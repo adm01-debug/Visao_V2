@@ -3,8 +3,13 @@ on:
   push:
     branches: [claude/test-runners-261119]
 jobs:
-  probe-checkout:
+  probe-checkoutsha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: echo "checkout sha OK"
+  probe-checkoutv4:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo "pos-checkout OK"
+      - run: echo "checkout v4 OK"
