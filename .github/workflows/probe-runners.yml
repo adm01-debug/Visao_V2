@@ -3,11 +3,18 @@ on:
   push:
     branches: [claude/test-runners-261119]
 jobs:
-  probe-latest:
+  probe-checkout:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "ubuntu-latest OK"
-  probe-2404:
-    runs-on: ubuntu-24.04
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: echo "checkout+setup-node OK"
+  probe-shell:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
-      - run: echo "ubuntu-24.04 OK"
+      - run: echo "bash shell OK"
