@@ -1,6 +1,7 @@
 name: Runner Probe
 on:
-  workflow_dispatch:
+  push:
+    branches: [claude/test-runners-261119]
 jobs:
   probe-latest:
     runs-on: ubuntu-latest
