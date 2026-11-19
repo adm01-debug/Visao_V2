@@ -1,0 +1,12 @@
+name: Runner Probe
+on:
+  workflow_dispatch:
+jobs:
+  probe-latest:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ubuntu-latest OK"
+  probe-2404:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "ubuntu-24.04 OK"
