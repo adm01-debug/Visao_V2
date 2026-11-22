@@ -22,7 +22,7 @@ As Edge Functions do backend rodam na nuvem e **não têm rota** até IPs de LAN
 ```bash
 docker run -d --restart=unless-stopped \
   --name visao-agent --network host \
-  -e BACKEND_URL="https://pmzxbffnbenkmzpnbehb.functions.supabase.co" \
+  -e BACKEND_URL="https://pmzxbffnbenkmzpnbehb.supabase.co" \
   -e AGENT_TOKEN="<cole aqui>" \
   -e ONVIF_USERNAME="admin" \
   -e ONVIF_PASSWORD="<senha ONVIF>" \
@@ -64,7 +64,7 @@ WantedBy=multi-user.target
 
 | Variável             | Obrigatória    | Default | Descrição                                                       |
 | -------------------- | -------------- | ------- | --------------------------------------------------------------- |
-| `BACKEND_URL`        | ✅             | —       | URL do projeto Supabase (`https://<ref>.functions.supabase.co`) |
+| `BACKEND_URL`        | ✅             | —       | URL do projeto Supabase (`https://<ref>.supabase.co`) |
 | `AGENT_TOKEN`        | ✅             | —       | Token opaco emitido no dashboard                                |
 | `ONVIF_USERNAME`     | ⚠️ recomendado | —       | Usuário ONVIF (senão só endpoint bruto é reportado)             |
 | `ONVIF_PASSWORD`     | ⚠️ recomendado | —       | Senha ONVIF                                                     |
