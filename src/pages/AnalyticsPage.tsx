@@ -66,6 +66,15 @@ interface CameraPerformance {
   detections: number;
 }
 
+/**
+ * Compara um timestamp ISO (UTC) com um dia local 'yyyy-MM-dd'.
+ * Evita o bug de atribuir eventos UTC ao dia errado em fusos negativos.
+ */
+export function sameLocalDay(iso: string | null | undefined, dayStr: string): boolean {
+  if (!iso) return false;
+  return format(new Date(iso), 'yyyy-MM-dd') === dayStr;
+}
+
 export function AnalyticsPage() {
   const [dateRange, setDateRange] = useState<DateRange>('7d');
   const [loading, setLoading] = useState(true);
@@ -182,15 +191,13 @@ export function AnalyticsPage() {
             date: dayStr,
             label: format(day, 'dd/MM', { locale: ptBR }),
             alerts:
-              alertsData?.filter((a) => format(new Date(a.created_at), 'yyyy-MM-dd') === dayStr)
+              alertsData?.filter((a) => sameLocalDay(a.created_at, dayStr))
                 .length || 0,
             analyses:
-              analysesData?.filter((a) => format(new Date(a.created_at), 'yyyy-MM-dd') === dayStr)
+              analysesData?.filter((a) => sameLocalDay(a.created_at, dayStr))
                 .length || 0,
             detections:
-              detectionsData?.filter(
-                (d) => d.created_at && format(new Date(d.created_at), 'yyyy-MM-dd') === dayStr
-              ).length || 0,
+              detectionsData?.filter((d) => sameLocalDay(d.created_at, dayStr)).length || 0,
             recordings: 0,
           };
         })
