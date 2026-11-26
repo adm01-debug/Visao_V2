@@ -83,6 +83,7 @@ Deno.serve(async (req: Request) => {
     schema_version?: string;
     data?: Record<string, unknown[]>;
     conflict_strategy?: string;
+    dry_run?: boolean;
   } | null;
   if (!body?.schema_version)
     return json({ error: 'Backup inválido: schema_version ausente' }, 422, cors);
@@ -99,7 +100,6 @@ Deno.serve(async (req: Request) => {
   if (!['skip', 'overwrite'].includes(strategy)) {
     return json({ error: 'conflict_strategy inválido (skip|overwrite)' }, 400, cors);
   }
-  // Import diferido para v1.1 — retorna preview seguro
   const preview = {
     would_import: {
       cameras: body.data?.cameras?.length ?? 0,
@@ -108,7 +108,35 @@ Deno.serve(async (req: Request) => {
       notifications: body.data?.notifications?.length ?? 0,
     },
     strategy,
-    note: 'Import execution reservado à Onda 46.1 — validação estrutural OK.',
   };
-  return json({ data: preview }, 202, cors);
+
+  // `dry_run` devolve só a prévia; a escrita de verdade é feita pela RPC
+  // `import_settings_backup`, que valida schema, limita o volume e roda com o
+  // JWT do chamador (a RLS decide o que ele pode criar). Assim o import não
+  // ganha um segundo interpretador de backup que possa divergir do banco.
+  if (body.dry_run === true) return json({ data: preview }, 200, cors);
+
+  const { data: imported, error: rpcError } = await supabase.rpc('import_settings_backup', {
+    _payload: {
+      schema_version: body.schema_version,
+      data: {
+        cameras: body.data?.cameras ?? [],
+        zones: body.data?.zones ?? [],
+        rules: body.data?.rules ?? [],
+      },
+    },
+    _strategy: strategy,
+  });
+  if (rpcError) {
+    return json(
+      {
+        error: rpcError.message,
+        hint: 'O backup precisa ter sido gerado por esta mesma versão (schema 1.0.0).',
+        preview,
+      },
+      422,
+      cors
+    );
+  }
+  return json({ data: imported, preview }, 200, cors);
 });
