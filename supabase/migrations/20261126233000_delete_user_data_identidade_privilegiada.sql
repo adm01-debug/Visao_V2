@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Exclusão de conta (LGPD) passa a funcionar quando chamada pela Edge Function.
 --
 -- Sintoma real: `delete-my-account` roda com a service role e chama
@@ -119,3 +121,15 @@ COMMENT ON FUNCTION public.delete_user_data(uuid) IS
 
 REVOKE ALL ON FUNCTION public.delete_user_data(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.delete_user_data(uuid) TO service_role;
+
+-- ROLLBACK:
+--   Devolve `delete_user_data` ao corpo anterior (identidade = auth.uid() e sem
+--   os grupos 2b/2c), reaplicando a funcao de
+--   supabase/migrations/20260513172507_a273368b-18d4-44e8-a3d2-93256a18cab5.sql
+--   e reafirmando o ACL:
+--     REVOKE ALL ON FUNCTION public.delete_user_data(uuid) FROM PUBLIC, anon, authenticated;
+--     GRANT EXECUTE ON FUNCTION public.delete_user_data(uuid) TO service_role;
+--   Sem isso, excluir conta pela Edge Function volta a abortar na auditoria
+--   (audit_logs.user_id NOT NULL) e a conta nunca e apagada.
+
+COMMIT;
