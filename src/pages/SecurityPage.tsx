@@ -17,7 +17,6 @@ import {
   AccessEventsList,
   SecurityListsPanel,
   SecurityMFAPanel,
-  AccountDeletionCard,
   type SecurityPerson,
   type SecurityStats,
   type ListType,
@@ -170,10 +169,7 @@ export function SecurityPage() {
             <SecurityListsPanel persons={securityPersons} onPersonsChange={setSecurityPersons} />
           </TabsContent>
           <TabsContent value="mfa" className="mt-4">
-            <div className="space-y-4">
-              <SecurityMFAPanel />
-              <AccountDeletionCard />
-            </div>
+            <SecurityMFAPanel />
           </TabsContent>
         </Tabs>
       </div>
