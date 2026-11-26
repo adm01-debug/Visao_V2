@@ -1,0 +1,98 @@
+[
+  {
+    "viewport": "desktop",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/almoxarifado' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:52:46.006Z"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/entrada-carga' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:52:46.006Z"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/refeitorio' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:52:46.006Z"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/almoxarifado' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:52:48.151Z"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/entrada-carga' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:52:48.151Z"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/refeitorio' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:52:48.151Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/almoxarifado' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:53:13.965Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/entrada-carga' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:53:13.966Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/dashboard",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/refeitorio' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/dashboard",
+    "timestamp": "2026-11-26T11:53:13.966Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/almoxarifado' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:53:17.822Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/entrada-carga' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:53:17.822Z"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/cameras",
+    "kind": "console.error",
+    "text": "Loading media from  'rtsp://demo.local/refeitorio' violates the following Content Security Policy directive: \"media-src 'self' blob: https:\". The action has been blocked.",
+    "url": "http://localhost:4173/cameras",
+    "timestamp": "2026-11-26T11:53:17.822Z"
+  }
+]
