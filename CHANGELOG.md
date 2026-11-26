@@ -1,5 +1,27 @@
 # Changelog
 
+## [2026-11-26] - Direito de exclusão da conta passa a existir na interface (feat)
+
+### Added
+
+- **`delete-my-account` era uma edge function sem consumidor.** A função apagava a conta em cascata
+  (`delete_user_data`) desde a onda de LGPD, mas só era exercível por fora do produto: nenhum botão,
+  nenhuma tela. Quem quisesse eliminar a própria conta precisava pedir para alguém com acesso ao banco.
+  Agora a aba **Segurança da Conta** (`/security`) traz o card "Excluir minha conta", com diálogo que exige
+  digitar `EXCLUIR` para confirmar, aviso explícito do que é apagado (câmeras, gravações, máscaras, alertas
+  e histórico, sem recuperação) e encerramento de sessão + redirecionamento para `/auth` quando termina.
+
+### Changed
+
+- `src/components/security/AccountDeletionCard.tsx` (novo) chama o endpoint já deployado
+  `supabase.functions.invoke('delete-my-account', { method: 'POST' })`, humaniza o erro do servidor com
+  `humanizeFunctionError` e **não** encerra a sessão quando a exclusão falha, para o usuário não ficar
+  logado em uma conta meio-apagada.
+- Exportado no barrel `src/components/security/index.ts` e montado dentro do `<TabsContent value="mfa">`
+  de `src/pages/SecurityPage.tsx`, que já se chama "Segurança da Conta".
+- Cobertura em `src/components/__tests__/AccountDeletionCard.test.tsx`: confirmação exata exigida,
+  caminho de sucesso (invoke → signOut → `/auth`) e caminho de falha (erro exibido, sessão preservada).
+
 ## [2026-11-26] - Máscaras de movimento passam a redigir o quadro analisado pela IA (fix)
 
 ### Fixed
