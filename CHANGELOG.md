@@ -1,5 +1,35 @@
 # Changelog
 
+## [2026-11-26] - Exclusão de conta: o botão existia, o caminho não (fix)
+
+### Fixed
+
+- **`delete_user_data` abortava antes de apagar qualquer coisa quando chamada pela Edge Function.**
+  `delete-my-account` roda com a service role, e nesse contexto `auth.uid()` é `NULL`. A função é
+  `SECURITY DEFINER` e usava `auth.uid()` como identidade da auditoria — o `INSERT INTO audit_logs(user_id, ...)`
+  violava `audit_logs.user_id NOT NULL` (coluna NOT NULL confirmada no banco) e a transação inteira desfazia.
+  Efeito prático: o direito de exclusão nunca funcionou; o titular recebia erro e nada era apagado. A migration
+  `20261126233000_delete_user_data_identidade_privilegiada.sql` passa a usar
+  `coalesce(auth.uid(), _target_user_id)` e registra `privileged_path` no JSON de auditoria. O guard de
+  autorização continua igual para JWT de terceiros (validado: chamada com claim de outro usuário devolve
+  "Acesso negado. Você só pode excluir sua própria conta.").
+- **A conta ficava meio-excluída por causa de FKs sem `ON DELETE CASCADE`.** `alertmanager_silences_audit.actor_user_id`
+  é `ON DELETE RESTRICT` + `NOT NULL`; com uma única linha de auditoria de silenciamento, o
+  `auth.admin.deleteUser` falhava com `23503` **depois** de os dados já terem sido apagados (reproduzido em
+  conta descartável). A função agora limpa `alertmanager_silences_audit`, `ppe_configs`, `ppe_zones`,
+  `ppe_violations` e `test_mode_sessions.created_by` antes do delete da Auth.
+- **Dados do titular ficavam para trás fora do caminho de cascade.** `behavior_analyses` guarda análise
+  comportamental com `image_url` e tinha 100 linhas reais de um único titular no banco, sem cascatear de
+  lugar nenhum e sem estar na lista da função; passou a ser apagada explicitamente. A mesma auditoria
+  apontou `camera_bandwidth_hourly`, que é uma **view** sobre `camera_bandwidth_samples` (esta sim
+  cascateia por `cameras`) — o `DELETE` nela abortava a transação, descoberto no teste com conta real.
+
+### Changed
+
+- `AccountDeletionCard` sai de `/security` (rota com `minRole="manager"`) e passa a viver em **Meu Perfil**
+  (`/profile`), que não tem restrição de papel — `operator` e `viewer` também são titulares de dados e
+  precisam conseguir exercer o direito de exclusão.
+
 ## [2026-11-26] - Direito de exclusão da conta passa a existir na interface (feat)
 
 ### Added
@@ -7,7 +37,7 @@
 - **`delete-my-account` era uma edge function sem consumidor.** A função apagava a conta em cascata
   (`delete_user_data`) desde a onda de LGPD, mas só era exercível por fora do produto: nenhum botão,
   nenhuma tela. Quem quisesse eliminar a própria conta precisava pedir para alguém com acesso ao banco.
-  Agora a aba **Segurança da Conta** (`/security`) traz o card "Excluir minha conta", com diálogo que exige
+  Agora **Meu Perfil** (`/profile`) traz o card "Excluir minha conta", com diálogo que exige
   digitar `EXCLUIR` para confirmar, aviso explícito do que é apagado (câmeras, gravações, máscaras, alertas
   e histórico, sem recuperação) e encerramento de sessão + redirecionamento para `/auth` quando termina.
 
@@ -17,8 +47,7 @@
   `supabase.functions.invoke('delete-my-account', { method: 'POST' })`, humaniza o erro do servidor com
   `humanizeFunctionError` e **não** encerra a sessão quando a exclusão falha, para o usuário não ficar
   logado em uma conta meio-apagada.
-- Exportado no barrel `src/components/security/index.ts` e montado dentro do `<TabsContent value="mfa">`
-  de `src/pages/SecurityPage.tsx`, que já se chama "Segurança da Conta".
+- Exportado no barrel `src/components/security/index.ts` e montado em `src/pages/ProfilePage.tsx`.
 - Cobertura em `src/components/__tests__/AccountDeletionCard.test.tsx`: confirmação exata exigida,
   caminho de sucesso (invoke → signOut → `/auth`) e caminho de falha (erro exibido, sessão preservada).
 
