@@ -23,7 +23,12 @@
 
 ### Added
 
-- `supabase/functions/_shared/storagePurge.ts` + `__tests__/storagePurge_test.ts` (7 testes Deno: avatar direto,
+- **Ordem de publicação.** As duas migrations (`20261126233000` e `20261127140000`) precisam estar aplicadas
+  **antes** de o front ir ao ar: a tela de exclusão chama a RPC `delete_user_data`, que a segunda versão
+  recria. Front novo com banco antigo devolve erro por função inexistente; banco novo com front antigo é
+  inofensivo (a RPC só é chamada pelo card). A Edge Function `delete-my-account` é publicada junto com as
+  migrations, não com o front.
+- `supabase/functions/_shared/storagePurge.ts` + `__tests__/storagePurge_test.ts` (8 testes Deno: avatar direto,
   subpastas de clipes, pasta vazia, bucket inexistente, erro real, paginação acima de 1000 itens, dois buckets).
 - `tests/rls/delete-account-lgpd.sql` + `scripts/check-delete-account-lgpd.mjs` (`npm run db:check:delete-account`,
   encadeado em `db:check:all`): transação com `ROLLBACK` que cria um titular, semeia auditoria privilegiada,
