@@ -49,6 +49,11 @@
   `justification` nulos e que o `DELETE FROM auth.users` não é mais bloqueado por FK.
 - `scripts/README.md` documenta a família `db:check:*`: o que é guardrail, quais invariantes cobrem e a regra
   de que um guardrail novo precisa entrar em `package.json` **e** na tabela.
+- **O guardrail sabe distinguir banco atrasado de regressão.** Ele valida o banco apontado por
+  `SUPABASE_DB_URL` (o estado real), não as migrations do repositório. Quando
+  `alertmanager_silences_audit.actor_user_id` ainda não é anulável — coluna ausente ou `NOT NULL` — o script
+  sai com código 3 e a mensagem "BANCO ATRASADO ... Isto não é regressão de código", em vez de estourar no
+  `UPDATE` de anonimização e parecer bug. As migrations da PR precisam estar aplicadas no banco alvo.
 
 ## [2026-11-26] - Exclusão de conta: o botão existia, o caminho não (fix)
 

@@ -24,6 +24,43 @@ if (!existsSync(SUITE)) {
 }
 
 const conn = process.env.SUPABASE_DB_URL || process.env.DATABASE_URL;
+const baseArgs = [...(conn ? [conn] : []), '-X', '-q', '-tA'];
+
+/**
+ * Pre-condicao: o banco alvo precisa ter a migration da PR aplicada.
+ *
+ * O gate roda contra o banco apontado por `SUPABASE_DB_URL` — o estado REAL, nao
+ * as migrations do repositorio. Se a coluna ainda for NOT NULL, a suite vai
+ * falhar no UPDATE de anonimizacao e o erro pareceria regressao de codigo.
+ * Aqui a diferenca entre "banco atrasado" e "regressao" fica explicita.
+ */
+function precheck() {
+  const res = execFileSync(
+    'psql',
+    [
+      ...baseArgs,
+      '-c',
+      "SELECT is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name='alertmanager_silences_audit' AND column_name='actor_user_id'",
+    ],
+    { encoding: 'utf8' }
+  ).trim();
+
+  if (res !== 'YES') {
+    console.error(
+      [
+        'BANCO ATRASADO: `alertmanager_silences_audit.actor_user_id` nao esta anulavel neste banco',
+        '(coluna ausente ou ainda NOT NULL).',
+        'A migration `20261127140000_delete_user_data_lgpd_storage_e_trilha.sql` nao foi aplicada aqui,',
+        'entao o guardrail nao consegue avaliar a anonimizacao da trilha. Aplique as migrations da PR',
+        'no banco alvo e rode de novo. Isto nao e regressao de codigo.',
+      ].join(' ')
+    );
+    process.exit(3);
+  }
+}
+
+precheck();
+
 // ON_ERROR_STOP garante exit code != 0 quando a suite dispara RAISE EXCEPTION.
 const args = [...(conn ? [conn] : []), '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-f', SUITE];
 
