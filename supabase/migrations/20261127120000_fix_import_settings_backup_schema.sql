@@ -4,6 +4,16 @@
 -- caia no EXCEPTION e era contado como "skipped", o import terminava com 200 e
 -- nada era restaurado. Tambem nao aplicava _strategy e nao remapeava as zonas
 -- para as cameras recem-criadas (novos IDs).
+--
+-- ROLLBACK:
+--   BEGIN;
+--   -- Reinstala a versao anterior da funcao, reexecutando a migracao antiga
+--   -- inteira (ela faz CREATE OR REPLACE com a definicao anterior):
+--   --   \i supabase/migrations/20260712214537_5c06469b-1790-4611-bffb-0650d3aa77f2.sql
+--   -- Efeito: o import volta a nao gravar nada e a ignorar _strategy.
+--   COMMIT;
+
+BEGIN;
 
 CREATE OR REPLACE FUNCTION public.import_settings_backup(_payload jsonb, _strategy text DEFAULT 'skip')
 RETURNS jsonb
@@ -450,3 +460,5 @@ $$;
 
 REVOKE ALL ON FUNCTION public.import_settings_backup(jsonb, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.import_settings_backup(jsonb, text) TO authenticated, service_role;
+
+COMMIT;
