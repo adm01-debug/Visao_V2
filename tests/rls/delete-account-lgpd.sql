@@ -21,8 +21,8 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.audit_logs (user_id, action, entity_type)
 VALUES ('e0000000-0000-4000-8000-000000000001', 'seed.guardrail', 'user');
 
-INSERT INTO public.cameras (id, user_id, name, status)
-VALUES ('c0000000-0000-4000-8000-000000000009', 'e0000000-0000-4000-8000-000000000001', 'Cam Guardrail', 'offline');
+INSERT INTO public.cameras (id, user_id, name, location, status)
+VALUES ('c0000000-0000-4000-8000-000000000009', 'e0000000-0000-4000-8000-000000000001', 'Cam Guardrail', 'Portaria', 'offline');
 
 INSERT INTO public.face_recognition_configs (user_id, enabled)
 VALUES ('e0000000-0000-4000-8000-000000000001', true);
@@ -31,8 +31,12 @@ INSERT INTO public.notification_configs (user_id, name, enabled)
 VALUES ('e0000000-0000-4000-8000-000000000001', 'Config Guardrail', true);
 
 INSERT INTO public.alertmanager_silences_audit
-  (action, actor_user_id, matchers, duration_minutes, comment, status)
-VALUES ('create', 'e0000000-0000-4000-8000-000000000001', '{"alertname":"x"}', 15, 'silenciado pelo titular', 'ok');
+  (action, actor_user_id, actor_email, ip_address, user_agent, matchers,
+   duration_minutes, comment, justification, status)
+VALUES ('create', 'e0000000-0000-4000-8000-000000000001',
+        'guardrail-lgpd@example.invalid', '203.0.113.9', 'guardrail-agent/1.0',
+        '{"alertname":"x"}', 15, 'silenciado pelo titular',
+        'manutencao programada do titular', 'ok');
 
 -- Caminho privilegiado: a Edge Function chama a RPC com a service role, sem o
 -- JWT do titular. `auth.uid()` e NULL aqui.
@@ -65,7 +69,8 @@ BEGIN
   SELECT count(*) INTO n FROM public.audit_logs WHERE user_id = uid AND action = 'seed.guardrail';
   IF n <> 1 THEN RAISE EXCEPTION 'FALHA trilha de auditoria comum foi apagada: %', n; END IF;
 
-  SELECT actor_user_id, comment INTO linha
+  SELECT actor_user_id, actor_email, ip_address, user_agent, comment, justification
+    INTO linha
     FROM public.alertmanager_silences_audit WHERE matchers = '{"alertname":"x"}'::jsonb;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'FALHA trilha de silenciamento foi apagada (evidencia de seguranca perdida)';
@@ -73,8 +78,20 @@ BEGIN
   IF linha.actor_user_id IS NOT NULL THEN
     RAISE EXCEPTION 'FALHA trilha de silenciamento manteve o vinculo com o titular: %', linha.actor_user_id;
   END IF;
+  IF linha.actor_email IS NOT NULL THEN
+    RAISE EXCEPTION 'FALHA email do titular permaneceu na trilha: %', linha.actor_email;
+  END IF;
+  IF linha.ip_address IS NOT NULL THEN
+    RAISE EXCEPTION 'FALHA IP do titular permaneceu na trilha: %', linha.ip_address;
+  END IF;
+  IF linha.user_agent IS NOT NULL THEN
+    RAISE EXCEPTION 'FALHA user_agent do titular permaneceu na trilha: %', linha.user_agent;
+  END IF;
   IF linha.comment IS NOT NULL THEN
     RAISE EXCEPTION 'FALHA comentario livre do silenciamento permaneceu: %', linha.comment;
+  END IF;
+  IF linha.justification IS NOT NULL THEN
+    RAISE EXCEPTION 'FALHA justificativa livre do silenciamento permaneceu: %', linha.justification;
   END IF;
 
   RAISE NOTICE 'PASS 1..7: auditoria privilegiada, expurgo LGPD e trilha anonimizada';

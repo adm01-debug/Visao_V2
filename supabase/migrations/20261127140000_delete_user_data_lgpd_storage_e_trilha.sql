@@ -112,8 +112,18 @@ BEGIN
   DELETE FROM public.ppe_configs WHERE user_id = _target_user_id;
   DELETE FROM public.ppe_zones WHERE user_id = _target_user_id;
   DELETE FROM public.test_mode_sessions WHERE created_by = _target_user_id;
+  -- A trilha e preservada como evidencia operacional do silenciamento, mas todo
+  -- campo que identifica o titular (ou que ele digitou) sai: actor_user_id,
+  -- actor_email, ip_address, user_agent, comment e justification sao dado
+  -- pessoal. action, matchers, duration_minutes, status, silence_id,
+  -- request_id e error_message ficam (nao identificam ninguem).
   UPDATE public.alertmanager_silences_audit
-     SET actor_user_id = NULL, comment = NULL
+     SET actor_user_id = NULL,
+         actor_email   = NULL,
+         ip_address    = NULL,
+         user_agent    = NULL,
+         comment       = NULL,
+         justification = NULL
    WHERE actor_user_id = _target_user_id;
 
   -- GRUPO 2c: dados do titular que nao passam por nenhum cascade

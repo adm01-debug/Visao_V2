@@ -10,31 +10,45 @@
   titular que pediu exclusão. A migration `20261127140000_delete_user_data_lgpd_storage_e_trilha.sql` passa a
   apagar `face_recognition_configs` por `user_id` dentro de `delete_user_data`.
 - **Os arquivos do usuário continuavam no Storage.** Apagar linhas de `storage.objects` por SQL não remove o
-  binário; `avatars/{user_id}/avatar.*` e `camera-clips/{user_id}/{camera_id}/*` permaneciam acessíveis por URL.
-  `delete-my-account` agora roda `purgeAllUserStorage` (novo `_shared/storagePurge.ts`, recursivo e paginado)
-  **antes** da RPC e do `auth.admin.deleteUser`; falha no Storage aborta a exclusão em vez de deixar o titular
-  com uma conta "apagada" cujos arquivos seguem no ar.
+  binário; `avatars/{user_id}/avatar.*`, `camera-clips/{user_id}/{camera_id}/*`,
+  `camera-snapshots/{user_id}/{camera_id}/*`, `camera-continuous/{user_id}/{camera_id}/*` e
+  `site-plans/{user_id}/*` permaneciam acessíveis por URL. `delete-my-account` agora **enumera** os objetos
+  (`collectAllUserStorage`), roda a RPC, **remove** o que foi enumerado (`removeUserStoragePaths`) e só então
+  chama `auth.admin.deleteUser`. A enumeração tem de vir antes do SQL porque `media_assets`/`site_plans` são
+  quem guarda o caminho dos binários — depois do `DELETE` ninguém mais sabe o que apagar. A remoção é
+  best-effort: o banco já foi limpo, então abortar ali trocaria "arquivo órfão" por "conta fantasma que não
+  sai"; a falha vira log com os caminhos residuais. Falha na enumeração ou na RPC aborta **antes** de destruir
+  qualquer coisa, então a conta continua íntegra e o titular pode tentar de novo.
+  Bucket `faces` fica fora: os objetos são gravados como `faces/{arquivo}`, sem o dono no caminho, e o heap
+  pode conter rosto de terceiros — não há atribuição possível por prefixo.
 - **A trilha de auditoria era apagada para destravar o `auth.admin.deleteUser`.** `alertmanager_silences_audit`
   tinha `actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT` e RLS sem `DELETE`: a única
   forma de liberar a FK era um `DELETE` privilegiado, ou seja, o direito ao esquecimento virava bypass de
   auditoria. Agora a FK é `ON DELETE SET NULL`, `delete_user_data` **anonimiza** a linha
-  (`actor_user_id` e `comment` = `NULL`) e preserva ação, matchers, duração e horário — a evidência de que o
-  silenciamento ocorreu continua existindo, sem o vínculo com a pessoa.
+  (`actor_user_id`, `actor_email`, `ip_address`, `user_agent`, `comment` e `justification` = `NULL`) e preserva
+  ação, matchers, duração, status e horário — a evidência de que o silenciamento ocorreu continua existindo,
+  sem nada que identifique a pessoa ou que ela tenha digitado.
 
 ### Added
 
 - **Ordem de publicação.** As duas migrations (`20261126233000` e `20261127140000`) precisam estar aplicadas
-  **antes** de o front ir ao ar: a tela de exclusão chama a RPC `delete_user_data`, que a segunda versão
-  recria. Front novo com banco antigo devolve erro por função inexistente; banco novo com front antigo é
-  inofensivo (a RPC só é chamada pelo card). A Edge Function `delete-my-account` é publicada junto com as
-  migrations, não com o front.
-- `supabase/functions/_shared/storagePurge.ts` + `__tests__/storagePurge_test.ts` (8 testes Deno: avatar direto,
-  subpastas de clipes, pasta vazia, bucket inexistente, erro real, paginação acima de 1000 itens, dois buckets).
+  **antes** de a Edge Function `delete-my-account` subir: é ela — não a tela — quem chama a RPC
+  `delete_user_data`, e a segunda versão da migration é quem a recria. Edge Function nova com banco antigo
+  devolve `function does not exist` e aborta antes de apagar qualquer coisa (a chamada à RPC antecede a
+  remoção no Storage). Banco novo com função antiga é inofensivo: a RPC fica disponível e só o front/Edge que
+  ainda não subiu não a usa. Front (card de exclusão) pode ir depois; ele apenas invoca a Edge Function.
+- `supabase/functions/_shared/storagePurge.ts` + `__tests__/storagePurge_test.ts` (11 testes Deno: avatar
+  direto, subpastas de clipes, pasta vazia, bucket inexistente, erro real de listagem, erro real de remoção,
+  paginação acima de 1000 itens, dois buckets, enumeração sem remoção, remoção exata do enumerado e cobertura
+  da lista de buckets).
 - `tests/rls/delete-account-lgpd.sql` + `scripts/check-delete-account-lgpd.mjs` (`npm run db:check:delete-account`,
   encadeado em `db:check:all`): transação com `ROLLBACK` que cria um titular, semeia auditoria privilegiada,
-  câmera, configuração biométrica, notificação e trilha de silenciamento, chama a RPC como `service_role` e
-  confere 8 pontos — incluindo que a trilha comum permanece, a de silenciamento permanece anonimizada e que o
-  `DELETE FROM auth.users` não é mais bloqueado por FK.
+  câmera, configuração biométrica, notificação e trilha de silenciamento **com todos os campos pessoais
+  preenchidos**, chama a RPC como `service_role` e confere 8 pontos — incluindo que a trilha comum permanece,
+  que a de silenciamento permanece com `actor_user_id`/`actor_email`/`ip_address`/`user_agent`/`comment`/
+  `justification` nulos e que o `DELETE FROM auth.users` não é mais bloqueado por FK.
+- `scripts/README.md` documenta a família `db:check:*`: o que é guardrail, quais invariantes cobrem e a regra
+  de que um guardrail novo precisa entrar em `package.json` **e** na tabela.
 
 ## [2026-11-26] - Exclusão de conta: o botão existia, o caminho não (fix)
 

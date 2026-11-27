@@ -1,7 +1,10 @@
 import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  collectAllUserStorage,
   purgeUserStorage,
   purgeAllUserStorage,
+  removeUserStoragePaths,
+  USER_BUCKETS,
   type StorageBucketClientLike,
   type StorageClientLike,
   type StorageObjectEntry,
@@ -121,4 +124,52 @@ Deno.test('purgeAllUserStorage cobre avatar e clipes do bucket certo', async () 
   assertEquals(res.avatars, 1);
   assertEquals(res['camera-clips'], 1);
   assertEquals(removed.sort(), ['user-2/avatar.png', 'user-2/cam-a/clip.webm']);
+});
+
+Deno.test('collectAllUserStorage enumera sem remover nada', async () => {
+  removed = [];
+  const client = fakeClient({
+    avatars: { 'user-3': [{ name: 'avatar.png', id: 'a' }] },
+    'camera-clips': {
+      'user-3': [{ name: 'cam-a', id: null }],
+      'user-3/cam-a': [{ name: 'clip.webm', id: 'v' }],
+    },
+    'camera-snapshots': {
+      'user-3': [{ name: 'cam-a', id: null }],
+      'user-3/cam-a': [{ name: '1_abc.jpg', id: 's' }],
+    },
+    'camera-continuous': {},
+    'site-plans': { 'user-3': [{ name: 'planta.png', id: 'p' }] },
+  });
+
+  const paths = await collectAllUserStorage(client, 'user-3');
+
+  // Enumerar nao pode apagar: a exclusao de conta faz o expurgo SQL entre as
+  // duas metades, e se o SQL falhar os arquivos precisam continuar la.
+  assertEquals(removed, []);
+  assertEquals(paths.avatars, ['user-3/avatar.png']);
+  assertEquals(paths['camera-clips'], ['user-3/cam-a/clip.webm']);
+  assertEquals(paths['camera-snapshots'], ['user-3/cam-a/1_abc.jpg']);
+  assertEquals(paths['camera-continuous'], []);
+  assertEquals(paths['site-plans'], ['user-3/planta.png']);
+});
+
+Deno.test('removeUserStoragePaths remove exatamente o que foi enumerado', async () => {
+  removed = [];
+  const client = fakeClient({});
+  const res = await removeUserStoragePaths(client, {
+    avatars: ['user-4/avatar.png'],
+    'site-plans': ['user-4/planta.png'],
+  });
+  assertEquals(res.avatars, 1);
+  assertEquals(res['site-plans'], 1);
+  assertEquals(res['camera-clips'], 0);
+  assertEquals(removed.sort(), ['user-4/avatar.png', 'user-4/planta.png']);
+});
+
+Deno.test('USER_BUCKETS cobre todo bucket com o dono no primeiro nivel', () => {
+  assertEquals(
+    [...USER_BUCKETS],
+    ['avatars', 'camera-clips', 'camera-snapshots', 'camera-continuous', 'site-plans']
+  );
 });
