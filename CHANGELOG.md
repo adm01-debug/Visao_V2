@@ -1,5 +1,36 @@
 # Changelog
 
+## [2026-11-27] - Exclusão de conta: dado biométrico, binário no Storage e trilha de auditoria (fix)
+
+### Fixed
+
+- **Configuração biométrica sobrevivia à exclusão.** `face_recognition_configs.user_id` é `NOT NULL` e **não** tem
+  FK para `auth.users`; a única cascata vem de `camera_id → cameras ON DELETE CASCADE`. Uma preferência salva sem
+  câmera associada (tela de Configurações) ficava órfã depois da conta apagada — dado biométrico residual de um
+  titular que pediu exclusão. A migration `20261127140000_delete_user_data_lgpd_storage_e_trilha.sql` passa a
+  apagar `face_recognition_configs` por `user_id` dentro de `delete_user_data`.
+- **Os arquivos do usuário continuavam no Storage.** Apagar linhas de `storage.objects` por SQL não remove o
+  binário; `avatars/{user_id}/avatar.*` e `camera-clips/{user_id}/{camera_id}/*` permaneciam acessíveis por URL.
+  `delete-my-account` agora roda `purgeAllUserStorage` (novo `_shared/storagePurge.ts`, recursivo e paginado)
+  **antes** da RPC e do `auth.admin.deleteUser`; falha no Storage aborta a exclusão em vez de deixar o titular
+  com uma conta "apagada" cujos arquivos seguem no ar.
+- **A trilha de auditoria era apagada para destravar o `auth.admin.deleteUser`.** `alertmanager_silences_audit`
+  tinha `actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT` e RLS sem `DELETE`: a única
+  forma de liberar a FK era um `DELETE` privilegiado, ou seja, o direito ao esquecimento virava bypass de
+  auditoria. Agora a FK é `ON DELETE SET NULL`, `delete_user_data` **anonimiza** a linha
+  (`actor_user_id` e `comment` = `NULL`) e preserva ação, matchers, duração e horário — a evidência de que o
+  silenciamento ocorreu continua existindo, sem o vínculo com a pessoa.
+
+### Added
+
+- `supabase/functions/_shared/storagePurge.ts` + `__tests__/storagePurge_test.ts` (7 testes Deno: avatar direto,
+  subpastas de clipes, pasta vazia, bucket inexistente, erro real, paginação acima de 1000 itens, dois buckets).
+- `tests/rls/delete-account-lgpd.sql` + `scripts/check-delete-account-lgpd.mjs` (`npm run db:check:delete-account`,
+  encadeado em `db:check:all`): transação com `ROLLBACK` que cria um titular, semeia auditoria privilegiada,
+  câmera, configuração biométrica, notificação e trilha de silenciamento, chama a RPC como `service_role` e
+  confere 8 pontos — incluindo que a trilha comum permanece, a de silenciamento permanece anonimizada e que o
+  `DELETE FROM auth.users` não é mais bloqueado por FK.
+
 ## [2026-11-26] - Exclusão de conta: o botão existia, o caminho não (fix)
 
 ### Fixed

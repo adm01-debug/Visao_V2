@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { checkRateLimit } from '../_shared/rateLimiter.ts';
+import { purgeAllUserStorage } from '../_shared/storagePurge.ts';
 
 const log = createLogger('delete-my-account');
 
@@ -59,7 +60,24 @@ serve(async (req) => {
     // Client Admin para realizar as operações destrutivas
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-    // 1. Chamar a função SQL que limpa os dados em cascata nas tabelas públicas
+    // 1. Remover os arquivos do titular no Storage (avatar e clipes). Vem ANTES
+    //    do expurgo SQL: apagar as referências sem apagar o binário deixaria
+    //    dado pessoal para trás sem forma de encontrá-lo depois. Se falhar, nada
+    //    é apagado — é melhor recusar a exclusão do que entregá-la pela metade.
+    try {
+      const purged = await purgeAllUserStorage(adminClient.storage, userId);
+      log.info('Storage do titular limpo', { userId, purged });
+    } catch (storageError) {
+      log.error('Erro ao limpar Storage do titular', {
+        userId,
+        error: storageError instanceof Error ? storageError.message : 'Unknown error',
+      });
+      throw new Error(
+        `Erro ao remover os arquivos da conta: ${storageError instanceof Error ? storageError.message : 'Unknown error'}`
+      );
+    }
+
+    // 2. Chamar a função SQL que limpa os dados em cascata nas tabelas públicas
     const { error: dbError } = await adminClient.rpc('delete_user_data', {
       _target_user_id: userId,
     });
@@ -69,7 +87,7 @@ serve(async (req) => {
       throw new Error(`Erro ao limpar dados: ${dbError.message}`);
     }
 
-    // 2. Deletar o usuário da autenticação
+    // 3. Deletar o usuário da autenticação
     const { error: authDeleteError } = await adminClient.auth.admin.deleteUser(userId);
 
     if (authDeleteError) {
