@@ -21,9 +21,10 @@ type BackupPayload = {
   };
 };
 
-// Contrato real da RPC `import_settings_backup`: { imported: {...}, skipped }
+// Contrato real da RPC `import_settings_backup`: { imported: {...}, updated, skipped }
 type ImportResult = {
-  imported?: { cameras?: number; zones?: number; rules?: number };
+  imported?: { cameras?: number; zones?: number; rules?: number; notifications?: number };
+  updated?: number;
   skipped?: number;
 };
 
@@ -34,13 +35,17 @@ const COUNT_LABELS: Array<[keyof BackupCounts, string]> = [
   ['notifications', 'notificações'],
 ];
 
+function listOf(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
 function countOf(payload: BackupPayload): BackupCounts {
   const data = payload.data ?? {};
   return {
-    cameras: data.cameras?.length ?? 0,
-    zones: data.zones?.length ?? 0,
-    rules: data.rules?.length ?? 0,
-    notifications: data.notifications?.length ?? 0,
+    cameras: listOf(data.cameras).length,
+    zones: listOf(data.zones).length,
+    rules: listOf(data.rules).length,
+    notifications: listOf(data.notifications).length,
   };
 }
 
@@ -95,6 +100,13 @@ export function SettingsBackupCard() {
       toast.error('Arquivo não é um JSON válido');
       return;
     }
+    if (
+      parsed.data !== undefined &&
+      (typeof parsed.data !== 'object' || parsed.data === null || Array.isArray(parsed.data))
+    ) {
+      toast.error('Arquivo inválido: o campo "data" deve ser um objeto');
+      return;
+    }
     if (parsed.schema_version !== SCHEMA_VERSION) {
       toast.error(
         `Backup incompatível: esperado schema ${SCHEMA_VERSION}, recebido ${parsed.schema_version ?? 'nenhum'}`
@@ -123,7 +135,11 @@ export function SettingsBackupCard() {
     }
     const summary = (data?.data ?? data ?? {}) as ImportResult;
     const inserted = summary.imported ?? {};
-    const totalInserted = (inserted.cameras ?? 0) + (inserted.zones ?? 0) + (inserted.rules ?? 0);
+    const totalInserted =
+      (inserted.cameras ?? 0) +
+      (inserted.zones ?? 0) +
+      (inserted.rules ?? 0) +
+      (inserted.notifications ?? 0);
     const skipped = summary.skipped ?? 0;
     setResult(
       `${totalInserted} registro(s) importado(s)` +
@@ -190,10 +206,12 @@ export function SettingsBackupCard() {
               Registros já existentes são preservados; a importação só adiciona o que falta. Zonas
               de câmeras que não existem no ambiente são ignoradas.
             </p>
-            <p className="text-xs text-muted-foreground">
-              Notificações não são importadas nesta versão ({pending.counts.notifications} no
-              arquivo).
-            </p>
+            {pending.counts.notifications > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {pending.counts.notifications} configuração(ões) de notificação serão criadas no seu
+                usuário.
+              </p>
+            )}
             <div className="flex gap-2">
               <Button onClick={handleConfirm} disabled={importing}>
                 {importing ? 'Importando…' : 'Confirmar importação'}
@@ -218,9 +236,10 @@ export function SettingsBackupCard() {
             Somente identificação e conteúdo de configuração; nenhuma credencial.
           </p>
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            <li>Câmeras: nome, local, tipo, estado</li>
-            <li>Zonas: nome, coordenadas e a câmera dona</li>
+            <li>Câmeras: nome, local e estado</li>
+            <li>Zonas: nome, pontos do polígono e a câmera dona</li>
             <li>Regras: nome, descrição, condições, ações e se está ativa</li>
+            <li>Notificações: canais, filtros de severidade e horários</li>
           </ul>
         </div>
       </CardContent>

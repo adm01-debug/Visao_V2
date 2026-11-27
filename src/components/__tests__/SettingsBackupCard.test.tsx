@@ -60,6 +60,30 @@ describe('SettingsBackupCard', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Backup gerado (2 câmeras, 1 zonas)');
   });
 
+  it('avisa quando o servidor falha ao gerar o backup em vez de baixar arquivo vazio', async () => {
+    invoke.mockResolvedValue({
+      data: null,
+      error: { message: 'relation "cameras" does not exist' },
+    });
+    render(<SettingsBackupCard />);
+
+    fireEvent.click(screen.getByRole('button', { name: /exportar configuração/i }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('recusa arquivo cujo campo data não é um objeto', async () => {
+    render(<SettingsBackupCard />);
+
+    pickFile(jsonFile({ schema_version: '1.0.0', data: 'cameras' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(String(toastError.mock.calls[0][0])).toContain('data');
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
   it('recusa arquivo com schema incompatível sem chamar o servidor', async () => {
     render(<SettingsBackupCard />);
 
