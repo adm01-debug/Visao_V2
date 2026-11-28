@@ -90,33 +90,34 @@ jobs:
             exit 1
           fi
 
-          # `-w` só imprime o status HTTP: o corpo pode conter nomes de câmera.
+          # `-w` so imprime o status HTTP: o corpo pode conter nomes de camera.
           body=$(mktemp)
           code=$(curl -sS -m 60 -o "$body" -w '%{http_code}' \
             -X POST "${SUPABASE_URL%/}/rest/v1/rpc/evaluate_maintenance_alerts" \
             -H "apikey: ${SERVICE_ROLE_KEY}" \
             -H "Authorization: Bearer ${SERVICE_ROLE_KEY}" \
             -H 'Content-Type: application/json' \
-            -d '{}' 2>&1) || code="curl_falhou"
+            -d '{}' 2>/dev/null) || code="curl_falhou"
 
           # A mensagem pode ter aspas escapadas; `grep -oP` pega o valor inteiro.
           erro=$(grep -oP '"message"\s*:\s*"\K(?:[^"\\]|\\.)*' "$body" | head -1 | sed 's/\\"/"/g')
           rm -f "$body"
+          : "${erro:=}"
 
           {
             echo "### Resultado"
             echo ""
             echo "HTTP: \`$code\`"
-            [ -n "$erro" ] && echo "mensagem: \`$erro\`"
+            if [ -n "$erro" ]; then echo "mensagem: \`$erro\`"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
           if printf '%s' "$erro" | grep -qi 'ambiguous'; then
-            echo "::error::R1 NÃO aplicado em produção — evaluate_maintenance_alerts() ainda falha com ambiguidade de 'severity'."
+            echo "::error::R1 NAO aplicado em producao - evaluate_maintenance_alerts() ainda falha com ambiguidade de 'severity'."
             exit 1
           fi
           if [ "$code" = "200" ]; then
-            echo "R1 aplicado: a função executou sem erro."
+            echo "R1 aplicado: a funcao executou sem erro."
             exit 0
           fi
-          echo "::error::Resposta inesperada ($code) — não é possível afirmar nem negar o R1. Mensagem: $erro"
+          echo "::error::Resposta inesperada ($code) - nao e possivel afirmar nem negar o R1. Mensagem: $erro"
           exit 1
