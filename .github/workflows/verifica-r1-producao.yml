@@ -10,6 +10,12 @@ name: Verificar R1 em produção
 # segue respondendo com ambiguidade de `severity`. Reexecutar depois do `db push`.
 on:
   workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Recriar a funcao em producao antes de verificar (DDL)'
+        type: choice
+        options: ['nao', 'sim']
+        default: 'nao'
 
 permissions:
   contents: read
@@ -24,6 +30,49 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Aplicar o R1 em produção (corpo da migration)
+        if: ${{ inputs.aplicar == 'sim' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          # O corpo vem do proprio repositorio (migration), nao de entrada do usuario:
+          # o gatilho so escolhe ENTRE aplicar ou so verificar.
+          python3 - "$SUPABASE_URL" "$SERVICE_ROLE_KEY" <<'PY'
+          import json, re, sys, urllib.request, urllib.error
+
+          url, key = sys.argv[1].rstrip('/'), sys.argv[2]
+          sql = open('supabase/functions/_shared/_r1_function.sql', encoding='utf-8').read()
+
+          # mcp_exec executa UMA instrucao por chamada: separa CREATE FUNCTION do COMMENT.
+          m = re.search(r'^(COMMENT ON FUNCTION\b.*)$', sql, re.S | re.M)
+          create, comment = (sql[:m.start()].rstrip(), m.group(1).strip()) if m else (sql, None)
+
+          def call(statement):
+              req = urllib.request.Request(
+                  f'{url}/rest/v1/rpc/mcp_exec',
+                  data=json.dumps({'sql': statement}).encode(),
+                  headers={'apikey': key, 'Authorization': f'Bearer {key}',
+                           'Content-Type': 'application/json'},
+                  method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return r.status, json.loads(r.read() or b'{}')
+              except urllib.error.HTTPError as e:
+                  return e.code, json.loads(e.read() or b'{}')
+
+          for label, stmt in (('CREATE FUNCTION', create), ('COMMENT ON FUNCTION', comment)):
+              if not stmt:
+                  continue
+              code, body = call(stmt)
+              msg = str(body.get('message', ''))[:300]
+              print(f'{label}: HTTP {code} {msg}')
+              if code != 200 or 'ok' not in body:
+                  sys.exit(f'aplicacao falhou em {label}')
+          print('R1 aplicado: funcao recriada sem ambiguidade.')
+          PY
+
       - name: Invocar a função e classificar o resultado
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
