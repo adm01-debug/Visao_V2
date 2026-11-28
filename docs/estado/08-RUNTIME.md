@@ -198,6 +198,12 @@ Amostra do que está a zero (lista completa em `_FATOS_RUNTIME.md`):
 Vários desses domínios **têm cron job ativo rodando com sucesso** — o job executa, não encontra
 nada para processar, e registra sucesso. Sucesso de cron não é prova de feature viva.
 
+> **Confirmado na lista real de crones (run `46199689026`).** `cron.job WHERE active` devolve, entre
+> outros, `deliverability-alerts-hourly`, `glacier-stuck-monitor-15min`, `heal-local-agents`,
+> `onvif-event-puller-minutely` e `drain-default-partitions-daily` — **todos apontando para domínios
+> cujas tabelas estão a zero**. São alarmes que vigiam o vazio: nunca vão disparar porque nunca há
+> nada para eles encontrarem.
+
 ---
 
 ## R5 — O que está bom (não distorcer o quadro)
