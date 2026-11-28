@@ -191,6 +191,23 @@ jobs:
                   "WHERE active ORDER BY jobname",
               ),
               (
+                  "tabelas orfas no padrao _mAAAA_MM",
+                  "SELECT c.relname, c.relkind, "
+                  "(SELECT count(*) FROM pg_inherits i WHERE i.inhrelid = c.oid)::text "
+                  "AS herda_de, "
+                  "(SELECT count(*) FROM pg_depend d WHERE d.objid = c.oid "
+                  "AND d.deptype = 'n')::text AS dependentes, "
+                  "pg_total_relation_size(c.oid)::text AS bytes "
+                  "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relname ~ '_m[0-9]{4}_[0-9]{2}$' "
+                  "ORDER BY 1 LIMIT 60",
+              ),
+              (
+                  "linhas vivas nas tabelas orfas",
+                  "SELECT string_agg(relname || '=' || n_live_tup, ', ' ORDER BY relname) "
+                  "FROM pg_stat_user_tables WHERE relname ~ '_m[0-9]{4}_[0-9]{2}$'",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
