@@ -186,6 +186,11 @@ jobs:
                   "WHERE n.nspname = 'public' AND c.relkind = 'p'",
               ),
               (
+                  "crons ativos que rodam sem nenhum erro acumulado",
+                  "SELECT jobname || ' (' || schedule || ')' FROM cron.job "
+                  "WHERE active ORDER BY jobname",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
