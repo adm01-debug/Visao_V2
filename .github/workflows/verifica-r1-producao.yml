@@ -30,6 +30,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: supabase/functions/_shared/_r1_function.sql
+          sparse-checkout-cone-mode: false
+
       - name: Aplicar o R1 em produção (corpo da migration)
         if: ${{ inputs.aplicar == 'sim' }}
         env:
