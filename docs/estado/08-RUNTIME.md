@@ -174,6 +174,12 @@ passam despercebidas justamente por isso.
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** para as features correspondentes
 
+> **Medido no banco de produção — 2026-11-28, run `46199689026`.** `pg_stat_user_tables` dá
+> **178 tabelas com `n_live_tup = 0`, de 222** (80%). O número da auditoria original (108 de 169)
+> piorou: o schema cresceu e a proporção de tabelas dormentes subiu de 64% para 80%. E
+> `pg_class WHERE relkind = 'p'` devolve **`0`** tabelas particionadas — confirma a correção do
+> R5 abaixo: as "partições" são heaps órfãos.
+
 Tabela vazia com migration própria, RLS e índices é a prova mais barata de feature dormente.
 Amostra do que está a zero (lista completa em `_FATOS_RUNTIME.md`):
 
