@@ -239,6 +239,18 @@ jobs:
                   "ORDER BY id DESC LIMIT 5) s",
               ),
               (
+                  "crons que vigiam o vazio: ultimo resultado",
+                  "SELECT jobname || ' -> ok=' || (succeeded::text) || ' fail=' "
+                  "|| (failed::text) FROM cron.job j LEFT JOIN (SELECT jobid, "
+                  "bool_and(status = 'succeeded') AS succeeded, count(*) FILTER "
+                  "(WHERE status = 'failed') AS failed, max(start_time) AS ultimo "
+                  "FROM cron.job_run_details GROUP BY jobid) d ON d.jobid = j.jobid "
+                  "WHERE j.jobname IN ('deliverability-alerts-hourly', "
+                  "'glacier-stuck-monitor-15min', 'heal-local-agents', "
+                  "'onvif-event-puller-minutely', 'drain-default-partitions-daily', "
+                  "'ensure-future-partitions-daily') ORDER BY 1",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
