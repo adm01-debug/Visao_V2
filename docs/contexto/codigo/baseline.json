@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "39403317cc49917261bf32b2990ff745cb7f80c5",
+  "commit": "c53a5d282b35bfa5844325fc062cfb698261e0c0",
   "branch": "main",
-  "data_commit": "2026-11-28T18:12:12-03:00",
+  "data_commit": "2026-11-28T18:42:39-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "c53a5d28",
+    "data": "2026-11-28",
+    "assunto": "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)"
+   },
    {
     "sha": "39403317",
     "data": "2026-11-28",
@@ -126,18 +131,13 @@
     "sha": "77f8a4df",
     "data": "2026-11-26",
     "assunto": "fix(a11y): destrava o E2E corrigindo violacoes critical/serious nos 6 projetos (#225)"
-   },
-   {
-    "sha": "e7192cd4",
-    "data": "2026-11-26",
-    "assunto": "fix(máscaras): máscaras de movimento redigem o quadro enviado à análise (#230)"
    }
   ],
   "arquivos_mudados_7d": 198,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "CHANGELOG.md",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "bun.lock",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "pasta": "src/components/ptz",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 57
+    "commits": 58
    },
    {
     "autor": "dependabot[bot]",

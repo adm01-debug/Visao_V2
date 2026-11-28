@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "39403317cc49917261bf32b2990ff745cb7f80c5",
+  "sha": "c53a5d282b35bfa5844325fc062cfb698261e0c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-11-28 21:17 UTC",
+  "generated_at": "2026-11-28 21:47 UTC",
   "files_total": 3084,
   "code_files": 2357,
   "code_lines": 380645
@@ -178315,10 +178315,21 @@
   }
  },
  "git": {
-  "sha": "39403317cc49917261bf32b2990ff745cb7f80c5",
+  "sha": "c53a5d282b35bfa5844325fc062cfb698261e0c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "c53a5d2",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)",
+    "files": [
+     "bun.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "3940331",
     "date": "2026-11-28",
@@ -178814,13 +178825,6 @@
      "src/config/models_config.ts",
      "src/hooks/useFaceAPI.ts"
     ]
-   },
-   {
-    "sha": "11cc5de",
-    "date": "2026-11-21",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): corrige status e refina criterios de cobertura",
-    "files": []
    }
   ],
   "hot_files": [
@@ -178830,7 +178834,7 @@
    ],
    [
     "package.json",
-    10
+    11
    ],
    [
     "scripts/README.md",
@@ -178841,16 +178845,16 @@
     6
    ],
    [
-    "docs/agentes/github-ci.md",
+    "bun.lock",
     4
    ],
    [
-    "bun.lock",
-    3
+    "package-lock.json",
+    4
    ],
    [
-    "package-lock.json",
-    3
+    "docs/agentes/github-ci.md",
+    4
    ],
    [
     "scripts/check-cron-jobs-commands.mjs",
