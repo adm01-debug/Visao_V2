@@ -175,6 +175,17 @@ jobs:
                   "AND pg_get_function_identity_arguments(p.oid) = '_camera_id uuid, _key text'",
               ),
               (
+                  "R4 - quantas tabelas de public estao vazias",
+                  "SELECT count(*) FILTER (WHERE n_live_tup = 0)::text || ' vazias de ' "
+                  "|| count(*)::text AS placar FROM pg_stat_user_tables",
+              ),
+              (
+                  "tabelas realmente particionadas (relkind p)",
+                  "SELECT count(*)::text AS particionadas FROM pg_class c "
+                  "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relkind = 'p'",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
