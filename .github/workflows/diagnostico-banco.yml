@@ -1,0 +1,89 @@
+name: Diagnostico do banco de producao
+
+# Leitura pura contra o banco de producao via `mcp_exec` (SECURITY DEFINER,
+# GRANT so a service_role). Responde, com dado real e nao com inferencia de
+# arquivo, o que os docs de estado afirmam sobre paridade codigo x banco.
+#
+# Nao escreve nada. Cada consulta e um statement; a saida vai para o log
+# truncada e para o resumo do job.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnosticar:
+    name: Consultas de leitura no banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Consultar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/mcp_exec"
+          key = os.environ["SERVICE_ROLE_KEY"]
+          headers = {
+              "apikey": key,
+              "Authorization": "Bearer " + key,
+              "Content-Type": "application/json",
+          }
+
+          consultas = [
+              (
+                  "migrations registradas",
+                  "SELECT count(*) AS total FROM supabase_migrations.schema_migrations",
+              ),
+              (
+                  "assinatura get_camera_stream_url (R2)",
+                  "SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.proname IN "
+                  "('get_camera_stream_url', 'get_camera_stream_url_v2') ORDER BY 1",
+              ),
+              (
+                  "tabelas sem policy RLS",
+                  "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity "
+                  "AND NOT EXISTS (SELECT 1 FROM pg_policy pol WHERE pol.polrelid = c.oid) "
+                  "ORDER BY 1 LIMIT 40",
+              ),
+              (
+                  "funcoes SECURITY DEFINER sem search_path",
+                  "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.prosecdef "
+                  "AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) c "
+                  "WHERE c LIKE 'search_path=%') ORDER BY 1 LIMIT 40",
+              ),
+          ]
+
+          resumo = []
+          for titulo, sql in consultas:
+              payload = json.dumps({"sql": sql, "max_rows": 60}).encode()
+              req = urllib.request.Request(url, data=payload, method="POST", headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as resp:
+                      corpo = resp.read().decode("utf-8", "replace")
+                      status = resp.status
+              except urllib.error.HTTPError as exc:
+                  corpo = exc.read(500).decode("utf-8", "replace")
+                  status = exc.code
+              print("### " + titulo)
+              print("HTTP", status)
+              print(corpo[:4000])
+              print("")
+              resumo.append("### " + titulo + "\n\n```\n" + corpo[:1500] + "\n```\n")
+
+          destino = os.environ.get("GITHUB_STEP_SUMMARY")
+          if destino:
+              with open(destino, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(resumo))
+          PYEOF
