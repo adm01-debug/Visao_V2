@@ -19,6 +19,11 @@ tabelas que nunca receberam um registro.
 
 ---
 
+> **Gates de banco, medidos em produção (run `46198906977`).** Duas consultas que costumam
+> acusar dívida voltaram **vazias**: tabelas com RLS ligada e **nenhuma** policy → `0` linhas;
+> funções `SECURITY DEFINER` **sem** `search_path` fixo → `0` linhas. A postura de segurança do
+> schema está limpa pelos dois critérios.
+
 ## R1 — `evaluate_maintenance_alerts()` falha em 100% das execuções há 14 dias
 
 **Classificação: ✅ RESOLVIDO EM PRODUÇÃO** (DDL aplicado e verificado ao vivo em 2026-11-28)
@@ -79,7 +84,16 @@ recebendo 1.310 linhas de outras rotinas, o que mascara o buraco.
 
 ## R2 — Fallback de resolução de URL de câmera permanentemente quebrado
 
-**Classificação: 🟨 IMPLEMENTADO_PARCIAL** (caminho principal funciona, fallback nunca funcionou)
+**Classificação: ✅ RESOLVIDO E VERIFICADO NO BANCO** (o fallback v1 voltou a resolver)
+
+> **Verificado contra o banco de produção — 2026-11-28, run `46199503040`.** A consulta ao
+> catálogo devolve `get_camera_stream_url(_camera_id uuid, _key text)` — **existe uma sobrecarga
+> com exatamente os nomes que o código passou a usar**. E
+> `supabase/functions/resolve-camera-url/index.ts:118-121` já chama
+> `rpc('get_camera_stream_url', { _camera_id, _key })`, com o comentário explicando que `p_*` era
+> reportado como inexistente (PGRST202). O código corrigiu e o banco confirma.
+>
+> O risco descrito abaixo era real enquanto o código mandava `p_camera_id`; hoje não é mais.
 
 `public.edge_function_error_audit` é a **maior tabela de negócio do banco (49 MB, 90.462 linhas)**
 e — verificado — **100% dessas linhas são do mesmo erro, da mesma função**:
@@ -126,6 +140,11 @@ em massa.
 ## R3 — Migrations: o ambiente não é reconstruível a partir do repositório
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** (o pipeline existe como arquivos, não como processo)
+
+> **Confirmado contra o banco de produção — 2026-11-28, run `46198906977`.**
+> `SELECT count(*) FROM supabase_migrations.schema_migrations` → **`3`**. Os 373 arquivos de
+> `supabase/migrations/` não construíram este banco. O diagnóstico abaixo deixou de ser
+> inferência de arquivo: é medido.
 
 | Medida                                            | Valor            |
 | ------------------------------------------------- | ---------------- |
