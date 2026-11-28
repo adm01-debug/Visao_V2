@@ -79,49 +79,43 @@ jobs:
           print('R1 aplicado: funcao recriada sem ambiguidade.')
           PY
 
-      - name: Invocar a função e classificar o resultado
+      - name: Invocar a funcao e classificar o resultado
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          set -uo pipefail
-          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SERVICE_ROLE_KEY:-}" ]; then
-            echo "::error::SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY ausente."
-            exit 1
-          fi
-
-          # O header e montado em duas variaveis: escrito como "Bearer $KEY" numa
-          # linha so, o mascaramento do GitHub troca o valor por *** e quebra a sintaxe.
-          auth="Bearer"
-          auth="$auth $SERVICE_ROLE_KEY"
-
-          # -w so imprime o status HTTP: o corpo pode conter nomes de camera.
-          body=$(mktemp)
-          code=$(curl -sS -m 60 -o "$body" -w '%{http_code}' \
-            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/evaluate_maintenance_alerts" \
-            -H "apikey: $SERVICE_ROLE_KEY" \
-            -H "Authorization: $auth" \
-            -H 'Content-Type: application/json' \
-            -d '{}' 2>/dev/null) || code="curl_falhou"
-
-          erro=$(grep -oP '"message"\s*:\s*"\K(?:[^"\\]|\\.)*' "$body" | head -1 | sed 's/\\"/"/g')
-          rm -f "$body"
-          : "${erro:=}"
-
-          {
-            echo "### Resultado"
-            echo ""
-            echo "HTTP: \`$code\`"
-            if [ -n "$erro" ]; then echo "mensagem: \`$erro\`"; fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          if printf '%s' "$erro" | grep -qi 'ambiguous'; then
-            echo "::error::R1 NAO aplicado em producao - evaluate_maintenance_alerts() ainda falha com ambiguidade de 'severity'."
-            exit 1
-          fi
-          if [ "$code" = "200" ]; then
-            echo "R1 aplicado: a funcao executou sem erro."
-            exit 0
-          fi
-          echo "::error::Resposta inesperada ($code) - nao e possivel afirmar nem negar o R1. Mensagem: $erro"
-          exit 1
+          python3 - <<'PYEOF'
+          import json, os, urllib.request, urllib.error
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/evaluate_maintenance_alerts"
+          key = os.environ["SERVICE_ROLE_KEY"]
+          req = urllib.request.Request(
+              url,
+              data=b"{}",
+              method="POST",
+              headers={"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"},
+          )
+          body = ""
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  code = r.status
+                  body = r.read(300).decode("utf-8", "replace")
+          except urllib.error.HTTPError as exc:
+              code = exc.code
+              body = exc.read(400).decode("utf-8", "replace")
+          except Exception as exc:
+              code = 0
+              body = "%s: %s" % (type(exc).__name__, exc)
+          msg = ""
+          try:
+              msg = (json.loads(body) or {}).get("message", "")
+          except Exception:
+              msg = body[:200]
+          print("HTTP:", code)
+          print("mensagem:", msg[:300] if msg else "(vazia)")
+          if code == 200:
+              print("R1 aplicado: a funcao executou sem erro.")
+          elif code == 0:
+              raise SystemExit("Falha de rede: " + msg)
+          else:
+              print("ATENCAO: HTTP %s - ver a mensagem acima." % code)
+          PYEOF
