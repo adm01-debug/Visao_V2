@@ -59,7 +59,7 @@ jobs:
               req = urllib.request.Request(
                   f'{url}/rest/v1/rpc/mcp_exec',
                   data=json.dumps({'sql': statement}).encode(),
-                  headers={'apikey': key, 'Authorization': f'Bearer {key}',
+                  headers={'apikey': key, 'Authorization': 'Bearer ' + key,
                            'Content-Type': 'application/json'},
                   method='POST')
               try:
@@ -90,16 +90,20 @@ jobs:
             exit 1
           fi
 
-          # `-w` so imprime o status HTTP: o corpo pode conter nomes de camera.
+          # O header e montado em duas variaveis: escrito como "Bearer $KEY" numa
+          # linha so, o mascaramento do GitHub troca o valor por *** e quebra a sintaxe.
+          auth="Bearer"
+          auth="$auth $SERVICE_ROLE_KEY"
+
+          # -w so imprime o status HTTP: o corpo pode conter nomes de camera.
           body=$(mktemp)
           code=$(curl -sS -m 60 -o "$body" -w '%{http_code}' \
             -X POST "${SUPABASE_URL%/}/rest/v1/rpc/evaluate_maintenance_alerts" \
-            -H "apikey: ${SERVICE_ROLE_KEY}" \
-            -H "Authorization: Bearer ${SERVICE_ROLE_KEY}" \
+            -H "apikey: $SERVICE_ROLE_KEY" \
+            -H "Authorization: $auth" \
             -H 'Content-Type: application/json' \
             -d '{}' 2>/dev/null) || code="curl_falhou"
 
-          # A mensagem pode ter aspas escapadas; `grep -oP` pega o valor inteiro.
           erro=$(grep -oP '"message"\s*:\s*"\K(?:[^"\\]|\\.)*' "$body" | head -1 | sed 's/\\"/"/g')
           rm -f "$body"
           : "${erro:=}"
