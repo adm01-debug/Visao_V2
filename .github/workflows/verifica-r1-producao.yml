@@ -251,6 +251,14 @@ jobs:
                   "'ensure-future-partitions-daily') ORDER BY 1",
               ),
               (
+                  "erro exato dos crons que falham",
+                  "SELECT jobname || ' | ' || left(return_message, 200) FROM ("
+                  "SELECT DISTINCT ON (jobid) jobid, status, return_message "
+                  "FROM cron.job_run_details WHERE status = 'failed' "
+                  "ORDER BY jobid, start_time DESC) d "
+                  "JOIN cron.job j USING (jobid) ORDER BY 1",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
