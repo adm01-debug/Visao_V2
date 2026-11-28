@@ -168,6 +168,13 @@ jobs:
                   "ORDER BY 1 LIMIT 40",
               ),
               (
+                  "R2 - o fallback v1 resolve com os nomes do codigo",
+                  "SELECT 'get_camera_stream_url' AS rpc, count(*)::text AS sobrecargas "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.proname = 'get_camera_stream_url' "
+                  "AND pg_get_function_identity_arguments(p.oid) = '_camera_id uuid, _key text'",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
