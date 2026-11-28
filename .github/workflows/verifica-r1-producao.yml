@@ -227,6 +227,18 @@ jobs:
                   "ORDER BY 1 LIMIT 5",
               ),
               (
+                  "parents de particao: relkind e relispartition",
+                  "SELECT c.relname, c.relkind, c.relispartition::text FROM pg_class c "
+                  "JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' "
+                  "AND c.relname IN ('plate_detections', 'recognition_logs')",
+              ),
+              (
+                  "resultado dos jobs de particao (ultimas 5)",
+                  "SELECT string_agg(ok::text || '/' || coalesce(array_length(ensured, 1), 0)"
+                  "::text, ', ') FROM (SELECT * FROM partition_maintenance_runs "
+                  "ORDER BY id DESC LIMIT 5) s",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
