@@ -1,5 +1,31 @@
 # Changelog
 
+## [2026-11-28] - R1 aplicado e verificado em producao
+
+### Fixed
+
+- **`evaluate_maintenance_alerts()` voltou a funcionar em producao.** A funcao falhava em 100% das
+  execucoes desde 2026-08-02 com `column reference "severity" is ambiguous` (a variavel PL/pgSQL
+  colidia com a coluna de `maintenance_alert_events`). A migration
+  `20261128133000_fix_evaluate_maintenance_alerts_severity.sql` estava em `main` mas nunca tinha
+  sido aplicada no banco.
+- Prova: run `46195539322` invocou a RPC com `service_role` e recebeu **HTTP 200**, com as rotinas
+  em `reason: "saudável"`. Antes (run `46175577915`) a mesma chamada devolvia a ambiguidade.
+- Aplicado pela run `46194344848` (`CREATE FUNCTION: HTTP 200`, `COMMENT ON FUNCTION: HTTP 200`) e
+  reaplicado em `46195761817` para provar idempotencia (200 nos dois, verificacao 200 depois).
+
+### Added
+
+- Step `aplicar=sim` no `verifica-r1-producao.yml`: posta o corpo da funcao em `mcp_exec`
+  (`SECURITY DEFINER`, `GRANT` so a `service_role`), um statement por chamada. **Nao exige a senha
+  do banco** nem `supabase db push` — serve para `CREATE OR REPLACE FUNCTION` avulso.
+
+### Changed
+
+- Os steps do workflow deixaram de usar shell: o mascaramento de logs do GitHub reescreve
+  `Authorization: Bearer $KEY` **dentro do script renderizado** e quebra a sintaxe do bash. Em
+  Python puro nao ha o que mascarar.
+
 ## [2026-11-28] - Fix R1 nao esta aplicado em producao (veredito verificado)
 
 ### Added

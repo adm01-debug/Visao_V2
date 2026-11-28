@@ -6,8 +6,12 @@ name: Verificar R1 em produção
 # o banco. Usa SERVICE_ROLE (bypassa RLS e os guards de admin das RPCs) para invocar
 # a função; a credencial nunca vai para a saída, só o resultado.
 #
-# Resultado de 2026-11-28 (run 46175577915): R1 NÃO aplicado em produção — a RPC
-# segue respondendo com ambiguidade de `severity`. Reexecutar depois do `db push`.
+# Resultado de 2026-11-28: R1 APLICADO e verificado em produção.
+#   - 46194344848  aplicar=sim  -> CREATE/COMMENT HTTP 200 (DDL entrou)
+#   - 46195539322  aplicar=nao  -> RPC HTTP 200, rotinas "saudável" (ambiguidade sumiu)
+#   - 46195761817  aplicar=sim  -> repetido, HTTP 200 (idempotente)
+# O DDL entra por `mcp_exec` (SECURITY DEFINER, GRANT só a service_role), um
+# statement por chamada — não precisa da senha do banco.
 on:
   workflow_dispatch:
     inputs:

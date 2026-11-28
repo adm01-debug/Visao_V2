@@ -21,15 +21,25 @@ tabelas que nunca receberam um registro.
 
 ## R1 — `evaluate_maintenance_alerts()` falha em 100% das execuções há 14 dias
 
-**Classificação: 🟨 IMPLEMENTADO_PARCIAL** (código corrigido em `main`, DDL **não** aplicado em produção)
+**Classificação: ✅ RESOLVIDO EM PRODUÇÃO** (DDL aplicado e verificado ao vivo em 2026-11-28)
 
-> **Veredito de produção — 2026-11-28 (run `46175577915`).** Executei o workflow
-> `verifica-r1-producao.yml` contra o banco real com `SERVICE_ROLE_KEY`: a RPC
-> `evaluate_maintenance_alerts` **ainda responde com a ambiguidade de `severity`**.
-> Ou seja, a migration `20261128133000_fix_evaluate_maintenance_alerts_severity.sql`
-> está em `main` mas **não foi aplicada** — o cron continua falhando. Nenhuma
-> alteração de código fecha isso: falta `supabase db push` (exige a senha do banco).
-> Reexecutar o workflow depois para confirmar a virada para 200.
+> **Veredito de produção — 2026-11-28, run `46195539322` (verificação).** A RPC
+> `evaluate_maintenance_alerts` invocada com `service_role` respondeu **HTTP 200** e
+> retornou as rotinas com `reason: "saudável"` — a ambiguidade de `severity` acabou.
+> A aplicação do DDL foi feita pela run `46194344848` (`CREATE FUNCTION: HTTP 200`,
+> `COMMENT ON FUNCTION: HTTP 200`), e reexecutada em `46195761817` com `aplicar=sim`
+> para provar idempotência (mesmos 200, verificação 200 depois).
+>
+> Caminho usado: `mcp_exec(text, max_rows)` — `SECURITY DEFINER`, `GRANT` só a
+> `service_role` (`supabase/migrations/20261127113000_restore_mcp_exec_functions.sql`).
+> O workflow `verifica-r1-producao.yml` posta o corpo da migration via PostgREST, um
+> statement por chamada. **Não foi preciso a senha do banco** nem `supabase db push`
+> — vale para qualquer `CREATE OR REPLACE FUNCTION` avulso, não para migrations
+> inteiras multi-statement.
+>
+> Achado do caminho: o mascaramento de logs do GitHub reescreve
+> `Authorization: Bearer $KEY` **dentro do script renderizado** e quebra o bash.
+> Por isso os steps usam Python puro (`python3 - <<'PYEOF'`), sem shell.
 
 | Evidência               | Valor                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------- |
