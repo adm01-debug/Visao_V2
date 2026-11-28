@@ -208,6 +208,25 @@ jobs:
                   "FROM pg_stat_user_tables WHERE relname ~ '_m[0-9]{4}_[0-9]{2}$'",
               ),
               (
+                  "quem referencia as tabelas orfas",
+                  "SELECT string_agg(DISTINCT p.proname, ', ' ORDER BY p.proname) "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.prosrc ~ '_m20[0-9]{2}_[0-9]{2}'",
+              ),
+              (
+                  "policies e triggers nas tabelas orfas",
+                  "SELECT count(*)::text AS policies FROM pg_policy pol "
+                  "JOIN pg_class c ON c.oid = pol.polrelid "
+                  "WHERE c.relname ~ '_m[0-9]{4}_[0-9]{2}$'",
+              ),
+              (
+                  "corpo da funcao que garante particoes futuras",
+                  "SELECT p.proname || ' :: ' || left(p.prosrc, 900) FROM pg_proc p "
+                  "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' "
+                  "AND (p.proname ILIKE '%partition%' OR p.prosrc ILIKE '%CREATE TABLE%_m%') "
+                  "ORDER BY 1 LIMIT 5",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
