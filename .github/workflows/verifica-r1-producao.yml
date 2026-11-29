@@ -260,12 +260,12 @@ jobs:
               ),
               (
                   "total de jobs, quantos ja falharam por startup timeout, e janela",
-                  "SELECT (SELECT count(*) FROM cron.job) || ' jobs; ' || "
+                  "SELECT (SELECT count(*) FROM cron.job) || ' jobs / ' || "
                   "(SELECT count(DISTINCT jobid) FROM cron.job_run_details "
                   "WHERE status = 'failed' AND return_message = 'job startup timeout') "
-                  "|| ' com startup timeout; ultima run: ' || "
+                  "|| ' com startup timeout / ultima run: ' || "
                   "(SELECT max(start_time)::text FROM cron.job_run_details) || "
-                  "; primeira run: ' || (SELECT min(start_time)::text "
+                  " ' / primeira run: ' || (SELECT min(start_time)::text "
                   "FROM cron.job_run_details)",
               ),
               (
