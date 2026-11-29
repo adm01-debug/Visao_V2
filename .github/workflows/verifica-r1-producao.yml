@@ -303,6 +303,21 @@ jobs:
                   "FROM cron.job GROUP BY schedule ORDER BY count(*) DESC",
               ),
               (
+                  "em que segundo do minuto os startup timeout acontecem",
+                  "SELECT extract(second FROM start_time)::int AS segundo "
+                  "|| 's = ' || count(*)::text FROM cron.job_run_details "
+                  "WHERE return_message = 'job startup timeout' "
+                  "GROUP BY 1 ORDER BY count(*) DESC LIMIT 10",
+              ),
+              (
+                  "quantos jobs rodam por minuto vs falham por minuto",
+                  "SELECT date_trunc('minute', start_time)::text || ' -> total=' "
+                  "|| count(*)::text || ' falhas=' || count(*) FILTER (WHERE "
+                  "status = 'failed')::text FROM cron.job_run_details "
+                  "GROUP BY date_trunc('minute', start_time) "
+                  "ORDER BY 1 DESC LIMIT 8",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
