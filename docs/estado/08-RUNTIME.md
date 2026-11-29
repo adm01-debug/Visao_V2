@@ -19,9 +19,32 @@ tabelas que nunca receberam um registro.
 
 ---
 
+> **Gates de banco, medidos em produção (run `46198906977`).** Duas consultas que costumam
+> acusar dívida voltaram **vazias**: tabelas com RLS ligada e **nenhuma** policy → `0` linhas;
+> funções `SECURITY DEFINER` **sem** `search_path` fixo → `0` linhas. A postura de segurança do
+> schema está limpa pelos dois critérios.
+
 ## R1 — `evaluate_maintenance_alerts()` falha em 100% das execuções há 14 dias
 
-**Classificação: 🟨 IMPLEMENTADO_PARCIAL** (código completo, execução sempre aborta)
+**Classificação: ✅ RESOLVIDO EM PRODUÇÃO** (DDL aplicado e verificado ao vivo em 2026-11-28)
+
+> **Veredito de produção — 2026-11-28, run `46195539322` (verificação).** A RPC
+> `evaluate_maintenance_alerts` invocada com `service_role` respondeu **HTTP 200** e
+> retornou as rotinas com `reason: "saudável"` — a ambiguidade de `severity` acabou.
+> A aplicação do DDL foi feita pela run `46194344848` (`CREATE FUNCTION: HTTP 200`,
+> `COMMENT ON FUNCTION: HTTP 200`), e reexecutada em `46195761817` com `aplicar=sim`
+> para provar idempotência (mesmos 200, verificação 200 depois).
+>
+> Caminho usado: `mcp_exec(text, max_rows)` — `SECURITY DEFINER`, `GRANT` só a
+> `service_role` (`supabase/migrations/20261127113000_restore_mcp_exec_functions.sql`).
+> O workflow `verifica-r1-producao.yml` posta o corpo da migration via PostgREST, um
+> statement por chamada. **Não foi preciso a senha do banco** nem `supabase db push`
+> — vale para qualquer `CREATE OR REPLACE FUNCTION` avulso, não para migrations
+> inteiras multi-statement.
+>
+> Achado do caminho: o mascaramento de logs do GitHub reescreve
+> `Authorization: Bearer $KEY` **dentro do script renderizado** e quebra o bash.
+> Por isso os steps usam Python puro (`python3 - <<'PYEOF'`), sem shell.
 
 | Evidência               | Valor                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------- |
@@ -61,7 +84,16 @@ recebendo 1.310 linhas de outras rotinas, o que mascara o buraco.
 
 ## R2 — Fallback de resolução de URL de câmera permanentemente quebrado
 
-**Classificação: 🟨 IMPLEMENTADO_PARCIAL** (caminho principal funciona, fallback nunca funcionou)
+**Classificação: ✅ RESOLVIDO E VERIFICADO NO BANCO** (o fallback v1 voltou a resolver)
+
+> **Verificado contra o banco de produção — 2026-11-28, run `46199503040`.** A consulta ao
+> catálogo devolve `get_camera_stream_url(_camera_id uuid, _key text)` — **existe uma sobrecarga
+> com exatamente os nomes que o código passou a usar**. E
+> `supabase/functions/resolve-camera-url/index.ts:118-121` já chama
+> `rpc('get_camera_stream_url', { _camera_id, _key })`, com o comentário explicando que `p_*` era
+> reportado como inexistente (PGRST202). O código corrigiu e o banco confirma.
+>
+> O risco descrito abaixo era real enquanto o código mandava `p_camera_id`; hoje não é mais.
 
 `public.edge_function_error_audit` é a **maior tabela de negócio do banco (49 MB, 90.462 linhas)**
 e — verificado — **100% dessas linhas são do mesmo erro, da mesma função**:
@@ -109,6 +141,11 @@ em massa.
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** (o pipeline existe como arquivos, não como processo)
 
+> **Confirmado contra o banco de produção — 2026-11-28, run `46198906977`.**
+> `SELECT count(*) FROM supabase_migrations.schema_migrations` → **`3`**. Os 373 arquivos de
+> `supabase/migrations/` não construíram este banco. O diagnóstico abaixo deixou de ser
+> inferência de arquivo: é medido.
+
 | Medida                                            | Valor            |
 | ------------------------------------------------- | ---------------- |
 | Migrations versionadas em `supabase/migrations/`  | **361 arquivos** |
@@ -133,9 +170,89 @@ passam despercebidas justamente por isso.
 
 ---
 
+## R6 — Agendador do banco: instabilidade HISTÓRICA, hoje estável
+
+**Classificação: ✅ ESTÁVEL AGORA — instabilidade medida e encerrada**
+
+Primeiro medi "56 de 70 jobs já falharam por `job startup timeout`" e quase reportei como incidente
+aberto. **Estava errado:** isso é o acumulado de cinco dias, não o estado atual. O corte por dia mostra:
+
+| Dia        | Runs   | Falhas    |
+| ---------- | ------ | --------- |
+| 2026-11-25 | 4.307  | **3.390** |
+| 2026-11-26 | 18.201 | 716       |
+| 2026-11-27 | 18.201 | **2.897** |
+| 2026-11-28 | 18.201 | **22**    |
+| 2026-11-29 | 480    | **0**     |
+
+**Hoje: 480 runs, zero falhas.** O minuto corrente medido deu `total=12 falhas=0`. Não há limite de
+conexão estourado (30 conexões de 60, `superuser_reserved=3`, zero `idle in transaction`).
+
+A causa dos dois picos é a mesma do R4: **o projeto Supabase caiu / ficou pausado** nos dias 25 e 27.
+Com o banco fora, o worker do `pg_cron` não inicia o job e grava `job startup timeout` — que não é
+erro de SQL nem de função. Quando o banco voltou, os crons voltaram sozinhos.
+
+**Única quebra corrente:** `evaluate-maintenance-alerts`, 3 falhas com a última em
+`2026-11-28 21:23` — **antes** da reaplicação do R1 (que rodou `succeeded` às 22:23 e 23:23, run
+`46204471658`). Ou seja: o R1 fechou a última quebra real do agendador.
+
+**Ação necessária:** nenhuma de código. O que resta é evitar a queda do banco (upgrade de compute),
+que é decisão de custo, não de engenharia.
+
+**Lição registrada:** `cron.job_run_details` acumula e nunca expira sozinho. Qualquer leitura de saúde
+de cron **precisa** de corte temporal (`start_time > now() - interval 'X'`); sem corte, o histórico de
+uma queda antiga parece incidente atual. Rodei essa leitura e me enganei por um turno.
+
+---
+
+## R4.1 — Particionamento: infraestrutura inteira existe, feature inteira inexiste
+
+**Classificação: ⬜ NUNCA FUNCIONOU** (medido em 2026-11-28, run `46202967354`)
+
+Não é particionamento quebrado. É particionamento que **nunca começou**.
+
+| Medido                                                     | Resultado                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------- |
+| `plate_detections` → `relkind` / `relispartition`          | `r` / **`false`** (heap comum)                                      |
+| `recognition_logs` → `relkind` / `relispartition`          | `r` / **`false`** (heap comum)                                      |
+| `pg_class WHERE relkind = 'p'` (tabelas particionadas)     | **`0`**                                                             |
+| `ensure_future_partitions` → últimas 5 runs (`ok/ensured`) | **`true/0, true/0, true/0, true/0, true/0`**                        |
+| Tabelas no padrão `_mAAAA_MM`                              | **18**, todas `relkind='r'`, `herda_de=0`, **0 linhas**, 48 KB cada |
+
+**A cadeia inteira está montada e não faz nada:**
+
+- `ensure_future_partitions()` e `drain_default_partitions()` existem, têm trava de advisory lock,
+  escrevem em `partition_maintenance_runs` — e devolvem `ensured = 0` em toda execução.
+- `get_partition_coverage()` filtra `p.relkind = 'p'`, que **nunca casa com nada**. A tela de
+  cobertura de partições mostra vazio por construção, não por falta de dados.
+- Os crons `ensure-future-partitions-daily`, `drain-default-partitions-daily` e
+  `partition-backlog-sampler` estão `active = true` e reportam **sucesso**.
+
+**As 18 "partições" são artefato de simulação, não de banco.**
+`scripts/simulate-wave15-scenarios.mjs:1-26` declara um `Set` de nomes `existing` **hardcoded**
+(`recognition_logs_m2026_05` … `plate_detections_m2027_01`) para simular horizonte de partição.
+Esses nomes existem como tabelas reais — vazias, sem `pg_inherits`, sem herança, com policies
+próprias (18 policies para 18 tabelas). Nenhuma linha jamais foi escrita nelas por roteamento.
+
+**Consequência de negócio:** `plate_detections` e `recognition_logs` crescem como heap único. Não
+há poda por mês, não há retenção por partição, e a drenagem do default nunca tem o que drenar. Se
+algum dia chegarem a milhões de linhas, o custo já estará pago em forma de tabela única e pesada.
+
+**O que NÃO vou fazer sem você decidir:** dropar as 18 tabelas e reconverter os parents em
+particionados exige reescrita de tabela com `ACCESS EXCLUSIVE` em produção — para tabelas que hoje
+estão vazias, o custo é mínimo, mas é DDL destrutivo. Fica medido e documentado até sua palavra.
+
+---
+
 ## R4 — 108 de 169 tabelas nunca receberam um registro (64%)
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** para as features correspondentes
+
+> **Medido no banco de produção — 2026-11-28, run `46199689026`.** `pg_stat_user_tables` dá
+> **178 tabelas com `n_live_tup = 0`, de 222** (80%). O número da auditoria original (108 de 169)
+> piorou: o schema cresceu e a proporção de tabelas dormentes subiu de 64% para 80%. E
+> `pg_class WHERE relkind = 'p'` devolve **`0`** tabelas particionadas — confirma a correção do
+> R5 abaixo: as "partições" são heaps órfãos.
 
 Tabela vazia com migration própria, RLS e índices é a prova mais barata de feature dormente.
 Amostra do que está a zero (lista completa em `_FATOS_RUNTIME.md`):
@@ -154,6 +271,12 @@ Amostra do que está a zero (lista completa em `_FATOS_RUNTIME.md`):
 
 Vários desses domínios **têm cron job ativo rodando com sucesso** — o job executa, não encontra
 nada para processar, e registra sucesso. Sucesso de cron não é prova de feature viva.
+
+> **Confirmado na lista real de crones (run `46199689026`).** `cron.job WHERE active` devolve, entre
+> outros, `deliverability-alerts-hourly`, `glacier-stuck-monitor-15min`, `heal-local-agents`,
+> `onvif-event-puller-minutely` e `drain-default-partitions-daily` — **todos apontando para domínios
+> cujas tabelas estão a zero**. São alarmes que vigiam o vazio: nunca vão disparar porque nunca há
+> nada para eles encontrarem.
 
 ---
 

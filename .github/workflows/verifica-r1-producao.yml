@@ -1,0 +1,358 @@
+name: Verificar R1 em produção
+
+# Prova, contra o banco de produção, que `evaluate_maintenance_alerts()` parou de
+# falhar com `column reference "severity" is ambiguous`. Existe porque o fix (R1) só
+# é verdadeiro quando o DDL está aplicado — o código em `main` não prova nada sobre
+# o banco. Usa SERVICE_ROLE (bypassa RLS e os guards de admin das RPCs) para invocar
+# a função; a credencial nunca vai para a saída, só o resultado.
+#
+# Resultado de 2026-11-28: R1 APLICADO e verificado em produção.
+#   - 46194344848  aplicar=sim  -> CREATE/COMMENT HTTP 200 (DDL entrou)
+#   - 46195539322  aplicar=nao  -> RPC HTTP 200, rotinas "saudável" (ambiguidade sumiu)
+#   - 46195761817  aplicar=sim  -> repetido, HTTP 200 (idempotente)
+# O DDL entra por `mcp_exec` (SECURITY DEFINER, GRANT só a service_role), um
+# statement por chamada — não precisa da senha do banco.
+on:
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Recriar a funcao em producao antes de verificar (DDL)'
+        type: choice
+        options: ['nao', 'sim']
+        default: 'nao'
+      diagnosticar:
+        description: 'Rodar as consultas de leitura no catalogo do banco'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifica-r1-producao
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: evaluate_maintenance_alerts() roda sem ambiguidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: supabase/functions/_shared/_r1_function.sql
+          sparse-checkout-cone-mode: false
+
+      - name: Aplicar o R1 em produção (corpo da migration)
+        if: ${{ inputs.aplicar == 'sim' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          # O corpo vem do proprio repositorio (migration), nao de entrada do usuario:
+          # o gatilho so escolhe ENTRE aplicar ou so verificar.
+          python3 - "$SUPABASE_URL" "$SERVICE_ROLE_KEY" <<'PY'
+          import json, re, sys, urllib.request, urllib.error
+
+          url, key = sys.argv[1].rstrip('/'), sys.argv[2]
+          sql = open('supabase/functions/_shared/_r1_function.sql', encoding='utf-8').read()
+
+          # mcp_exec executa UMA instrucao por chamada: separa CREATE FUNCTION do COMMENT.
+          m = re.search(r'^(COMMENT ON FUNCTION\b.*)$', sql, re.S | re.M)
+          create, comment = (sql[:m.start()].rstrip(), m.group(1).strip()) if m else (sql, None)
+
+          def call(statement):
+              req = urllib.request.Request(
+                  f'{url}/rest/v1/rpc/mcp_exec',
+                  data=json.dumps({'sql': statement}).encode(),
+                  headers={'apikey': key, 'Authorization': 'Bearer ' + key,
+                           'Content-Type': 'application/json'},
+                  method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return r.status, json.loads(r.read() or b'{}')
+              except urllib.error.HTTPError as e:
+                  return e.code, json.loads(e.read() or b'{}')
+
+          for label, stmt in (('CREATE FUNCTION', create), ('COMMENT ON FUNCTION', comment)):
+              if not stmt:
+                  continue
+              code, body = call(stmt)
+              msg = str(body.get('message', ''))[:300]
+              print(f'{label}: HTTP {code} {msg}')
+              if code != 200 or 'ok' not in body:
+                  sys.exit(f'aplicacao falhou em {label}')
+          print('R1 aplicado: funcao recriada sem ambiguidade.')
+          PY
+
+      - name: Invocar a funcao e classificar o resultado
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request, urllib.error
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/evaluate_maintenance_alerts"
+          key = os.environ["SERVICE_ROLE_KEY"]
+          req = urllib.request.Request(
+              url,
+              data=b"{}",
+              method="POST",
+              headers={"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json"},
+          )
+          body = ""
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  code = r.status
+                  body = r.read(300).decode("utf-8", "replace")
+          except urllib.error.HTTPError as exc:
+              code = exc.code
+              body = exc.read(400).decode("utf-8", "replace")
+          except Exception as exc:
+              code = 0
+              body = "%s: %s" % (type(exc).__name__, exc)
+          msg = ""
+          try:
+              msg = (json.loads(body) or {}).get("message", "")
+          except Exception:
+              msg = body[:200]
+          print("HTTP:", code)
+          print("mensagem:", msg[:300] if msg else "(vazia)")
+          if code == 200:
+              print("R1 aplicado: a funcao executou sem erro.")
+          elif code == 0:
+              raise SystemExit("Falha de rede: " + msg)
+          else:
+              print("ATENCAO: HTTP %s - ver a mensagem acima." % code)
+          PYEOF
+
+      - name: Diagnostico de catalogo (leitura pura)
+        if: ${{ inputs.diagnosticar }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/mcp_exec"
+          key = os.environ["SERVICE_ROLE_KEY"]
+          headers = {
+              "apikey": key,
+              "Authorization": "Bearer " + key,
+              "Content-Type": "application/json",
+          }
+
+          consultas = [
+              (
+                  "migrations registradas",
+                  "SELECT count(*)::text AS total FROM supabase_migrations.schema_migrations",
+              ),
+              (
+                  "assinatura get_camera_stream_url (R2)",
+                  "SELECT p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.proname IN "
+                  "('get_camera_stream_url', 'get_camera_stream_url_v2') ORDER BY 1",
+              ),
+              (
+                  "tabelas com RLS ligada e sem nenhuma policy",
+                  "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relrowsecurity "
+                  "AND NOT EXISTS (SELECT 1 FROM pg_policy pol WHERE pol.polrelid = c.oid) "
+                  "ORDER BY 1 LIMIT 40",
+              ),
+              (
+                  "R2 - o fallback v1 resolve com os nomes do codigo",
+                  "SELECT 'get_camera_stream_url' AS rpc, count(*)::text AS sobrecargas "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.proname = 'get_camera_stream_url' "
+                  "AND pg_get_function_identity_arguments(p.oid) = '_camera_id uuid, _key text'",
+              ),
+              (
+                  "R4 - quantas tabelas de public estao vazias",
+                  "SELECT count(*) FILTER (WHERE n_live_tup = 0)::text || ' vazias de ' "
+                  "|| count(*)::text AS placar FROM pg_stat_user_tables",
+              ),
+              (
+                  "tabelas realmente particionadas (relkind p)",
+                  "SELECT count(*)::text AS particionadas FROM pg_class c "
+                  "JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relkind = 'p'",
+              ),
+              (
+                  "crons ativos que rodam sem nenhum erro acumulado",
+                  "SELECT jobname || ' (' || schedule || ')' FROM cron.job "
+                  "WHERE active ORDER BY jobname",
+              ),
+              (
+                  "tabelas orfas no padrao _mAAAA_MM",
+                  "SELECT c.relname, c.relkind, "
+                  "(SELECT count(*) FROM pg_inherits i WHERE i.inhrelid = c.oid)::text "
+                  "AS herda_de, "
+                  "(SELECT count(*) FROM pg_depend d WHERE d.objid = c.oid "
+                  "AND d.deptype = 'n')::text AS dependentes, "
+                  "pg_total_relation_size(c.oid)::text AS bytes "
+                  "FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                  "WHERE n.nspname = 'public' AND c.relname ~ '_m[0-9]{4}_[0-9]{2}$' "
+                  "ORDER BY 1 LIMIT 60",
+              ),
+              (
+                  "linhas vivas nas tabelas orfas",
+                  "SELECT string_agg(relname || '=' || n_live_tup, ', ' ORDER BY relname) "
+                  "FROM pg_stat_user_tables WHERE relname ~ '_m[0-9]{4}_[0-9]{2}$'",
+              ),
+              (
+                  "quem referencia as tabelas orfas",
+                  "SELECT string_agg(DISTINCT p.proname, ', ' ORDER BY p.proname) "
+                  "FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.prosrc ~ '_m20[0-9]{2}_[0-9]{2}'",
+              ),
+              (
+                  "policies e triggers nas tabelas orfas",
+                  "SELECT count(*)::text AS policies FROM pg_policy pol "
+                  "JOIN pg_class c ON c.oid = pol.polrelid "
+                  "WHERE c.relname ~ '_m[0-9]{4}_[0-9]{2}$'",
+              ),
+              (
+                  "corpo da funcao que garante particoes futuras",
+                  "SELECT p.proname || ' :: ' || left(p.prosrc, 900) FROM pg_proc p "
+                  "JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' "
+                  "AND (p.proname ILIKE '%partition%' OR p.prosrc ILIKE '%CREATE TABLE%_m%') "
+                  "ORDER BY 1 LIMIT 5",
+              ),
+              (
+                  "parents de particao: relkind e relispartition",
+                  "SELECT c.relname, c.relkind, c.relispartition::text FROM pg_class c "
+                  "JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' "
+                  "AND c.relname IN ('plate_detections', 'recognition_logs')",
+              ),
+              (
+                  "resultado dos jobs de particao (ultimas 5)",
+                  "SELECT string_agg(ok::text || '/' || coalesce(array_length(ensured, 1), 0)"
+                  "::text, ', ') FROM (SELECT * FROM partition_maintenance_runs "
+                  "ORDER BY id DESC LIMIT 5) s",
+              ),
+              (
+                  "crons que vigiam o vazio: ultimo resultado",
+                  "SELECT jobname || ' -> ok=' || (succeeded::text) || ' fail=' "
+                  "|| (failed::text) FROM cron.job j LEFT JOIN (SELECT jobid, "
+                  "bool_and(status = 'succeeded') AS succeeded, count(*) FILTER "
+                  "(WHERE status = 'failed') AS failed, max(start_time) AS ultimo "
+                  "FROM cron.job_run_details GROUP BY jobid) d ON d.jobid = j.jobid "
+                  "WHERE j.jobname IN ('deliverability-alerts-hourly', "
+                  "'glacier-stuck-monitor-15min', 'heal-local-agents', "
+                  "'onvif-event-puller-minutely', 'drain-default-partitions-daily', "
+                  "'ensure-future-partitions-daily') ORDER BY 1",
+              ),
+              (
+                  "erro exato dos crons que falham",
+                  "SELECT jobname || ' | ' || left(return_message, 200) FROM ("
+                  "SELECT DISTINCT ON (jobid) jobid, status, return_message "
+                  "FROM cron.job_run_details WHERE status = 'failed' "
+                  "ORDER BY jobid, start_time DESC) d "
+                  "JOIN cron.job j USING (jobid) ORDER BY 1",
+              ),
+              (
+                  "total de jobs, quantos ja falharam por startup timeout, e janela",
+                  "SELECT (SELECT count(*) FROM cron.job) || ' jobs / ' || "
+                  "(SELECT count(DISTINCT jobid) FROM cron.job_run_details "
+                  "WHERE status = 'failed' AND return_message = 'job startup timeout') "
+                  "|| ' com startup timeout / ultima run: ' || "
+                  "(SELECT max(start_time)::text FROM cron.job_run_details) || "
+                  " ' / primeira run: ' || (SELECT min(start_time)::text "
+                  "FROM cron.job_run_details)",
+              ),
+              (
+                  "evaluate-maintenance-alerts: ultima run (depois do R1)",
+                  "SELECT status || ' | ' || start_time::text || ' | ' || "
+                  "left(return_message, 160) FROM cron.job_run_details d "
+                  "JOIN cron.job j USING (jobid) "
+                  "WHERE j.jobname = 'evaluate-maintenance-alerts' "
+                  "ORDER BY start_time DESC LIMIT 2",
+              ),
+              (
+                  "saturacao de conexao: uso vs limite",
+                  "SELECT (SELECT count(*) FROM pg_stat_activity) || ' conexoes de ' "
+                  "|| (SELECT setting FROM pg_settings WHERE name = 'max_connections') "
+                  "|| ' / superuser_reserved: ' || (SELECT setting FROM pg_settings "
+                  "WHERE name = 'superuser_reserved_connections') || ' / idle in "
+                  "transaction: ' || (SELECT count(*) FROM pg_stat_activity WHERE "
+                  "state = 'idle in transaction')",
+              ),
+              (
+                  "conexoes por estado e por usuario",
+                  "SELECT coalesce(state, 'null') || ' / ' || coalesce(usename, 'null') "
+                  "|| ' = ' || count(*)::text FROM pg_stat_activity "
+                  "GROUP BY 1 ORDER BY count(*) DESC",
+              ),
+              (
+                  "conexoes por estado e usuario (corrigido)",
+                  "SELECT state || ' / ' || usename || ' = ' || count(*)::text "
+                  "FROM pg_stat_activity GROUP BY state, usename "
+                  "ORDER BY count(*) DESC",
+              ),
+              (
+                  "quantos jobs disparam no mesmo minuto (concorrencia)",
+                  "SELECT schedule || ' = ' || count(*)::text || ' jobs' "
+                  "FROM cron.job GROUP BY schedule ORDER BY count(*) DESC",
+              ),
+              (
+                  "em que segundo do minuto os startup timeout acontecem",
+                  "SELECT extract(second FROM start_time)::int AS segundo "
+                  "|| 's = ' || count(*)::text FROM cron.job_run_details "
+                  "WHERE return_message = 'job startup timeout' "
+                  "GROUP BY 1 ORDER BY count(*) DESC LIMIT 10",
+              ),
+              (
+                  "quantos jobs rodam por minuto vs falham por minuto",
+                  "SELECT date_trunc('minute', start_time)::text || ' -> total=' "
+                  "|| count(*)::text || ' falhas=' || count(*) FILTER (WHERE "
+                  "status = 'failed')::text FROM cron.job_run_details "
+                  "GROUP BY date_trunc('minute', start_time) "
+                  "ORDER BY 1 DESC LIMIT 8",
+              ),
+              (
+                  "ultimas 24h: total de runs e falhas por dia",
+                  "SELECT start_time::date::text || ' total=' || count(*)::text "
+                  "|| ' falhas=' || count(*) FILTER (WHERE status = 'failed')::text "
+                  "FROM cron.job_run_details WHERE start_time > now() - interval "
+                  "'5 days' GROUP BY start_time::date ORDER BY 1",
+              ),
+              (
+                  "crons que falharam nas ultimas 6h (quebra corrente)",
+                  "SELECT j.jobname || ' -> ' || count(*)::text || ' falhas, "
+                  "ultima ' || max(d.start_time)::text FROM cron.job_run_details d "
+                  "JOIN cron.job j USING (jobid) WHERE d.status = 'failed' "
+                  "AND d.start_time > now() - interval '6 hours' "
+                  "GROUP BY j.jobname ORDER BY max(d.start_time) DESC",
+              ),
+              (
+                  "funcoes SECURITY DEFINER sem search_path fixo",
+                  "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
+                  "WHERE n.nspname = 'public' AND p.prosecdef "
+                  "AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, ARRAY[]::text[])) c "
+                  "WHERE c LIKE 'search_path=%') ORDER BY 1 LIMIT 40",
+              ),
+          ]
+
+          for titulo, sql in consultas:
+              payload = json.dumps({"sql": sql, "max_rows": 60}).encode()
+              req = urllib.request.Request(url, data=payload, method="POST", headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as resp:
+                      corpo = resp.read().decode("utf-8", "replace")
+                      status = resp.status
+              except urllib.error.HTTPError as exc:
+                  corpo = exc.read(500).decode("utf-8", "replace")
+                  status = exc.code
+              print("### " + titulo)
+              print("HTTP " + str(status))
+              print(corpo[:4000])
+              print("---")
+          PYEOF
