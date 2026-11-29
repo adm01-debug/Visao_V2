@@ -259,6 +259,24 @@ jobs:
                   "JOIN cron.job j USING (jobid) ORDER BY 1",
               ),
               (
+                  "total de jobs, quantos ja falharam por startup timeout, e janela",
+                  "SELECT (SELECT count(*) FROM cron.job) || ' jobs; ' || "
+                  "(SELECT count(DISTINCT jobid) FROM cron.job_run_details "
+                  "WHERE status = 'failed' AND return_message = 'job startup timeout') "
+                  "|| ' com startup timeout; ultima run: ' || "
+                  "(SELECT max(start_time)::text FROM cron.job_run_details) || "
+                  "; primeira run: ' || (SELECT min(start_time)::text "
+                  "FROM cron.job_run_details)",
+              ),
+              (
+                  "evaluate-maintenance-alerts: ultima run (depois do R1)",
+                  "SELECT status || ' | ' || start_time::text || ' | ' || "
+                  "left(return_message, 160) FROM cron.job_run_details d "
+                  "JOIN cron.job j USING (jobid) "
+                  "WHERE j.jobname = 'evaluate-maintenance-alerts' "
+                  "ORDER BY start_time DESC LIMIT 2",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
