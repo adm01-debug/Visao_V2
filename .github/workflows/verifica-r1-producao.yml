@@ -318,6 +318,21 @@ jobs:
                   "ORDER BY 1 DESC LIMIT 8",
               ),
               (
+                  "ultimas 24h: total de runs e falhas por dia",
+                  "SELECT start_time::date::text || ' total=' || count(*)::text "
+                  "|| ' falhas=' || count(*) FILTER (WHERE status = 'failed')::text "
+                  "FROM cron.job_run_details WHERE start_time > now() - interval "
+                  "'5 days' GROUP BY start_time::date ORDER BY 1",
+              ),
+              (
+                  "crons que falharam nas ultimas 6h (quebra corrente)",
+                  "SELECT j.jobname || ' -> ' || count(*)::text || ' falhas, "
+                  "ultima ' || max(d.start_time)::text FROM cron.job_run_details d "
+                  "JOIN cron.job j USING (jobid) WHERE d.status = 'failed' "
+                  "AND d.start_time > now() - interval '6 hours' "
+                  "GROUP BY j.jobname ORDER BY max(d.start_time) DESC",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
