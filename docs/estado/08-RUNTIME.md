@@ -170,39 +170,38 @@ passam despercebidas justamente por isso.
 
 ---
 
-## R6 — Agendador do banco: 56 de 70 crons falharam por `job startup timeout`
+## R6 — Agendador do banco: instabilidade HISTÓRICA, hoje estável
 
-**Classificação: 🔴 CRÍTICO — medido em produção, run `46205038356`**
+**Classificação: ✅ ESTÁVEL AGORA — instabilidade medida e encerrada**
 
-| Medido                                            | Resultado                                           |
-| ------------------------------------------------- | --------------------------------------------------- |
-| Total de jobs em `cron.job`                       | **70**                                              |
-| Jobs com ao menos uma falha `job startup timeout` | **56**                                              |
-| Pior caso isolado — `onvif-event-puller-minutely` | **512 falhas**                                      |
-| `heal-local-agents`                               | 64 falhas                                           |
-| `glacier-stuck-monitor-15min`                     | 17 falhas                                           |
-| `deliverability-alerts-hourly`                    | 8 falhas                                            |
-| Janela observada                                  | 2026-11-25 18:18 → 2026-11-29 00:16 (todos os dias) |
+Primeiro medi "56 de 70 jobs já falharam por `job startup timeout`" e quase reportei como incidente
+aberto. **Estava errado:** isso é o acumulado de cinco dias, não o estado atual. O corte por dia mostra:
 
-`job startup timeout` não é erro de função SQL. É o **worker do `pg_cron` não conseguindo sequer
-iniciar** o job — o banco está recusando conexão de background worker (limite de conexões, IO
-saturado ou o pool do PostgREST ocupando todos os slots). Quando isso ocorre, a função **nunca
-executa**: alarme, monitor, coleta de evento ONVIF, auto-cura de agente — nada roda.
+| Dia        | Runs   | Falhas    |
+| ---------- | ------ | --------- |
+| 2026-11-25 | 4.307  | **3.390** |
+| 2026-11-26 | 18.201 | 716       |
+| 2026-11-27 | 18.201 | **2.897** |
+| 2026-11-28 | 18.201 | **22**    |
+| 2026-11-29 | 480    | **0**     |
 
-**Por que ninguém viu:** `cron.job` não tem coluna de saúde. O `cron-watchdog-30m` — criado justamente
-para gritar quando um cron morre — está entre os que falham por startup timeout. **Os dois vigias
-estão cegos.**
+**Hoje: 480 runs, zero falhas.** O minuto corrente medido deu `total=12 falhas=0`. Não há limite de
+conexão estourado (30 conexões de 60, `superuser_reserved=3`, zero `idle in transaction`).
 
-**Isso reinterpreta todo o resto:** R4 ("178 de 222 tabelas vazias") não é excesso de tabela sem uso.
-É o efeito de metade dos coletores não rodar. A conclusão anterior — de que seriam features mortas —
-estava errada na causa; o código existe e corre, o agendador é que não o deixa começar.
+A causa dos dois picos é a mesma do R4: **o projeto Supabase caiu / ficou pausado** nos dias 25 e 27.
+Com o banco fora, o worker do `pg_cron` não inicia o job e grava `job startup timeout` — que não é
+erro de SQL nem de função. Quando o banco voltou, os crons voltaram sozinhos.
 
-**O R1 está confirmado mesmo assim** (run `46204471658`): `evaluate-maintenance-alerts` retornou
-`succeeded` às **22:23** e **23:23** de 2026-11-28, depois da aplicação. O `severity is ambiguous`
-remanescente no histórico é **anterior** ao fix.
+**Única quebra corrente:** `evaluate-maintenance-alerts`, 3 falhas com a última em
+`2026-11-28 21:23` — **antes** da reaplicação do R1 (que rodou `succeeded` às 22:23 e 23:23, run
+`46204471658`). Ou seja: o R1 fechou a última quebra real do agendador.
 
-**Isto é infraestrutura, não código.** Não se corrige em PR. Ação: inspecionar `pg_stat_activity`
-durante a janela do minuto cheio e considerar subir o compute do projeto (`pmzxbffnbenkmzpnbehb`).
+**Ação necessária:** nenhuma de código. O que resta é evitar a queda do banco (upgrade de compute),
+que é decisão de custo, não de engenharia.
+
+**Lição registrada:** `cron.job_run_details` acumula e nunca expira sozinho. Qualquer leitura de saúde
+de cron **precisa** de corte temporal (`start_time > now() - interval 'X'`); sem corte, o histórico de
+uma queda antiga parece incidente atual. Rodei essa leitura e me enganei por um turno.
 
 ---
 
