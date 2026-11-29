@@ -277,6 +277,21 @@ jobs:
                   "ORDER BY start_time DESC LIMIT 2",
               ),
               (
+                  "saturacao de conexao: uso vs limite",
+                  "SELECT (SELECT count(*) FROM pg_stat_activity) || ' conexoes de ' "
+                  "|| (SELECT setting FROM pg_settings WHERE name = 'max_connections') "
+                  "|| ' / superuser_reserved: ' || (SELECT setting FROM pg_settings "
+                  "WHERE name = 'superuser_reserved_connections') || ' / idle in "
+                  "transaction: ' || (SELECT count(*) FROM pg_stat_activity WHERE "
+                  "state = 'idle in transaction')",
+              ),
+              (
+                  "conexoes por estado e por usuario",
+                  "SELECT coalesce(state, 'null') || ' / ' || coalesce(usename, 'null') "
+                  "|| ' = ' || count(*)::text FROM pg_stat_activity "
+                  "GROUP BY 1 ORDER BY count(*) DESC",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
