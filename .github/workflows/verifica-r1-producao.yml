@@ -292,6 +292,17 @@ jobs:
                   "GROUP BY 1 ORDER BY count(*) DESC",
               ),
               (
+                  "conexoes por estado e usuario (corrigido)",
+                  "SELECT state || ' / ' || usename || ' = ' || count(*)::text "
+                  "FROM pg_stat_activity GROUP BY state, usename "
+                  "ORDER BY count(*) DESC",
+              ),
+              (
+                  "quantos jobs disparam no mesmo minuto (concorrencia)",
+                  "SELECT schedule || ' = ' || count(*)::text || ' jobs' "
+                  "FROM cron.job GROUP BY schedule ORDER BY count(*) DESC",
+              ),
+              (
                   "funcoes SECURITY DEFINER sem search_path fixo",
                   "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace "
                   "WHERE n.nspname = 'public' AND p.prosecdef "
