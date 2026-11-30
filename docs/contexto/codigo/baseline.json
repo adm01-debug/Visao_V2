@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c53a5d282b35bfa5844325fc062cfb698261e0c0",
+  "commit": "33637a9208b461715b3a4928df84da441e5ed196",
   "branch": "main",
-  "data_commit": "2026-11-28T18:42:39-03:00",
+  "data_commit": "2026-11-30T10:29:56-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "33637a92",
+    "data": "2026-11-30",
+    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)"
+   },
    {
     "sha": "c53a5d28",
     "data": "2026-11-28",
@@ -126,14 +131,9 @@
     "sha": "62787d62",
     "data": "2026-11-26",
     "assunto": "fix(máscaras): lista e edição do editor refletem a escrita na hora (#231)"
-   },
-   {
-    "sha": "77f8a4df",
-    "data": "2026-11-26",
-    "assunto": "fix(a11y): destrava o E2E corrigindo violacoes critical/serious nos 6 projetos (#225)"
    }
   ],
-  "arquivos_mudados_7d": 198,
+  "arquivos_mudados_7d": 176,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -266,6 +266,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 3
+   },
+   {
     "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "scripts/check-lockfile-parity.mjs",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/App.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 58
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",
