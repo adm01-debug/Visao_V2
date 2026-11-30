@@ -1,0 +1,24 @@
+0 verbose cli C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node.exe C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\bin\npm-cli.js
+1 info using npm@12.0.2
+2 info using node@v22.23.2
+3 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npmrc
+5 silly config load:file:C:\Users\Joaquim Ataides\.npmrc
+6 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\etc\npmrc
+7 verbose title npm exec prettier --list-different .github/workflows/contexto.yml ai-context.config.json scripts/ai-context/README.md scripts/ai-context/cenarios.mjs scripts/ai-context/gerar.mjs scripts/ai-context/gerar.unit.mjs scripts/regras_negocio/README.md scripts/supabase_snapshot/README.md
+8 verbose argv "exec" "--yes" "--" "prettier" "--list-different" ".github/workflows/contexto.yml" "ai-context.config.json" "scripts/ai-context/README.md" "scripts/ai-context/cenarios.mjs" "scripts/ai-context/gerar.mjs" "scripts/ai-context/gerar.unit.mjs" "scripts/regras_negocio/README.md" "scripts/supabase_snapshot/README.md"
+9 verbose logfile logs-max:10 dir:C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npm-cache\_logs\2026-11-11T21_51_35_781Z-
+10 verbose logfile C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npm-cache\_logs\2026-11-11T21_51_35_781Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 http cache https://registry.npmjs.org/prettier 13ms (cache hit)
+14 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+15 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+16 notice run vis-o@2.2.0 npx
+17 notice run prettier --list-different .github/workflows/contexto.yml ai-context.config.json scripts/ai-context/README.md scripts/ai-context/cenarios.mjs scripts/ai-context/gerar.mjs scripts/ai-context/gerar.unit.mjs scripts/regras_negocio/README.md scripts/supabase_snapshot/README.md
+18 verbose cwd C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase
+19 verbose os Windows_NT 10.0.26200
+20 verbose node v22.23.2
+21 verbose npm  v12.0.2
+22 verbose exit 0
+23 info ok

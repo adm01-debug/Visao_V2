@@ -1,0 +1,25 @@
+0 verbose cli C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node.exe C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\bin\npm-cli.js
+1 info using npm@12.0.2
+2 info using node@v22.23.2
+3 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npmrc
+5 silly config load:file:C:\Users\Joaquim Ataides\.npmrc
+6 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\etc\npmrc
+7 verbose title npm exec prettier --list-different .github/workflows/inventario-estado-semanal.yml inventario/estado/README.md inventario/estado/edges.json inventario/estado/rotas.json package.json scripts/inventario/README.md scripts/inventario/gerar-banco.mjs scripts/inventario/gerar-repo.mjs scripts/inventario/gerar-rotas.mjs scripts/inventario/inventario.unit.mjs scripts/inventario/mudou-conteudo.mjs
+8 verbose argv "exec" "--yes" "--" "prettier" "--list-different" ".github/workflows/inventario-estado-semanal.yml" "inventario/estado/README.md" "inventario/estado/edges.json" "inventario/estado/rotas.json" "package.json" "scripts/inventario/README.md" "scripts/inventario/gerar-banco.mjs" "scripts/inventario/gerar-repo.mjs" "scripts/inventario/gerar-rotas.mjs" "scripts/inventario/inventario.unit.mjs" "scripts/inventario/mudou-conteudo.mjs"
+9 verbose logfile logs-max:10 dir:C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npm-cache\_logs\2026-11-11T21_51_51_545Z-
+10 verbose logfile C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase\.npm-cache\_logs\2026-11-11T21_51_51_545Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+14 http cache https://registry.npmjs.org/prettier 14ms (cache hit)
+15 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+16 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+17 notice run vis-o@2.2.0 npx
+18 notice run prettier --list-different .github/workflows/inventario-estado-semanal.yml inventario/estado/README.md inventario/estado/edges.json inventario/estado/rotas.json package.json scripts/inventario/README.md scripts/inventario/gerar-banco.mjs scripts/inventario/gerar-repo.mjs scripts/inventario/gerar-rotas.mjs scripts/inventario/inventario.unit.mjs scripts/inventario/mudou-conteudo.mjs
+19 verbose cwd C:\Users\Joaquim Ataides\.copilot\chats\2026-11-11\copilot-ref-kind-pr-target-id-adm01-debu-4fddcc8e\visao_v2_rebase
+20 verbose os Windows_NT 10.0.26200
+21 verbose node v22.23.2
+22 verbose npm  v12.0.2
+23 verbose exit 0
+24 info ok
