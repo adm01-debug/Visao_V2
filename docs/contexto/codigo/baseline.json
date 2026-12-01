@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "33637a9208b461715b3a4928df84da441e5ed196",
+  "commit": "d5c502b44153d89c902fe78b40c093a2416d70d4",
   "branch": "main",
-  "data_commit": "2026-11-30T10:29:56-03:00",
+  "data_commit": "2026-12-01T08:50:38-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "d5c502b4",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)"
+   },
    {
     "sha": "33637a92",
     "data": "2026-11-30",
@@ -126,14 +131,9 @@
     "sha": "93603c55",
     "data": "2026-11-26",
     "assunto": "feat(contexto): devolve o manual de regras de negocio a main (#235)"
-   },
-   {
-    "sha": "62787d62",
-    "data": "2026-11-26",
-    "assunto": "fix(máscaras): lista e edição do editor refletem a escrita na hora (#231)"
    }
   ],
-  "arquivos_mudados_7d": 176,
+  "arquivos_mudados_7d": 166,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "bun.lock",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "src/components/ptz",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 59
+    "commits": 60
    },
    {
     "autor": "dependabot[bot]",

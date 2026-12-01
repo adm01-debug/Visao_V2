@@ -1,4 +1,4 @@
-# Graph Report - Visao_V2  (2026-11-30)
+# Graph Report - Visao_V2  (2026-12-01)
 
 ## Corpus Check
 - 2944 files · ~2,220,675 words
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `33637a92`
+- Built from commit: `d5c502b4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

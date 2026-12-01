@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "33637a9208b461715b3a4928df84da441e5ed196",
+  "sha": "d5c502b44153d89c902fe78b40c093a2416d70d4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-11-30 14:15 UTC",
+  "generated_at": "2026-12-01 12:26 UTC",
   "files_total": 3084,
   "code_files": 2357,
   "code_lines": 380645
@@ -178315,10 +178315,20 @@
   }
  },
  "git": {
-  "sha": "33637a9208b461715b3a4928df84da441e5ed196",
+  "sha": "d5c502b44153d89c902fe78b40c093a2416d70d4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "d5c502b",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)",
+    "files": [
+     "bun.lock",
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "33637a9",
     "date": "2026-11-30",
@@ -178789,42 +178799,12 @@
      "src/pages/ProductivityDashboardPage.tsx",
      "src/pages/goals-alerts/goalsTypes.ts"
     ]
-   },
-   {
-    "sha": "1b85fe3",
-    "date": "2026-11-22",
-    "author": "adm01-debug",
-    "subject": "fix(config): migra tooling do projeto morto fsisdfdwlbfeadwfqpir para pmzxbffnbenkmzpnbehb (#214)",
-    "files": [
-     ".github/workflows/inventario-estado-semanal.yml",
-     "AGENTS.md",
-     "CHANGELOG.md",
-     "agent/.env.example",
-     "agent/README.md",
-     "docs/agentes/banco.md",
-     "docs/agentes/deploy-infra.md",
-     "docs/api/RELEASE_NOTES_v1.0.0.md",
-     "docs/api/openapi.yaml",
-     "docs/runbooks/VisaoBlackboxProbeFailed.md",
-     "observability/blackbox/prometheus-scrape.yml",
-     "public/openapi.yaml",
-     "scripts/generate-api-sdk.mjs",
-     "scripts/inventario/README.md",
-     "scripts/inventario/gerar-banco.mjs",
-     "scripts/inventario/inventario.unit.mjs",
-     "scripts/run-camera-load-test.mjs",
-     "src/pages/LocalAgentsPage.tsx",
-     "src/sdk/visao-api-client.ts",
-     "supabase/config.toml",
-     "tests/load/k6-camera-previews.js",
-     "tests/load/k6-load-test.js"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    21
+    20
    ],
    [
     "package.json",
@@ -178840,11 +178820,11 @@
    ],
    [
     "bun.lock",
-    4
+    5
    ],
    [
     "package-lock.json",
-    4
+    5
    ],
    [
     "docs/agentes/github-ci.md",
@@ -178861,14 +178841,6 @@
    [
     "src/hooks/useMotionMasks.ts",
     3
-   ],
-   [
-    "AGENTS.md",
-    2
-   ],
-   [
-    "docs/api/RELEASE_NOTES_v1.0.0.md",
-    2
    ],
    [
     "docs/estado/05-INFRA-CI.md",
@@ -178895,12 +178867,20 @@
     2
    ],
    [
-    "docs/agentes/banco.md",
+    "tests/e2e/mobile-nav-content-overlap.spec.ts",
     2
    ],
    [
-    "tests/e2e/mobile-nav-content-overlap.spec.ts",
+    "tests/e2e/mobile-nav-scroll-positions.spec.ts",
     2
+   ],
+   [
+    "src/components/VideoStreamPlayer.tsx",
+    2
+   ],
+   [
+    "AGENTS.md",
+    1
    ]
   ]
  }

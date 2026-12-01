@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `33637a9208b461715b3a4928df84da441e5ed196` (2026-11-30T10:29:56-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5c502b44153d89c902fe78b40c093a2416d70d4` (2026-12-01T08:50:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -384,16 +384,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22256 nós · 38777 arestas · 1916 comunidades · grafo do commit `33637a92`
+- 22256 nós · 38777 arestas · 1916 comunidades · grafo do commit `d5c502b4`
 - comunidades maiores: button.tsx (536), cn (452), scripts (338), input.tsx (316), App.tsx (270), useAuth (204), switch.tsx (137), AddCameraDialog.tsx (125), PtzCalibrationPanel.tsx (125), rateLimiter.ts (118), DashboardV2.tsx (117), webhookSchemas.ts (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package.json (43)
-- package-lock.json (33)
+- package-lock.json (34)
 - CHANGELOG.md (25)
-- bun.lock (23)
+- bun.lock (24)
 - scripts/automation.config.json (7)
 - docs/agentes/github-ci.md (6)
 - scripts/README.md (6)
@@ -983,6 +983,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-26] - Backup da configuração passa a importar de verdade (feat)
 
 ## Últimos commits
+- 2026-12-01 `d5c502b4` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)
 - 2026-11-30 `33637a92` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)
 - 2026-11-28 `c53a5d28` chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)
 - 2026-11-28 `39403317` chore(deps): aplica os 4 bumps realmente novos do dependabot (#258)
@@ -997,7 +998,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `fe1d82c0` fix(db,edge): alerta de manutencao e fallback de URL de camera voltam a funcionar (#244)
 - 2026-11-28 `361fbfba` chore(e2e): um unico workflow roda em PR e na main (#243)
 - 2026-11-28 `aee5c4f8` fix(e2e): eleva o usuario de teste a admin no workflow da main (#242)
-- 2026-11-27 `bf109637` feat(drift): gate que compara o historico de migrations com o banco (#241)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
