@@ -233,8 +233,68 @@ Deno.test('removeUserStoragePaths conta so o lote que falhou e apaga o resto', a
 });
 
 Deno.test('USER_BUCKETS cobre todo bucket com o dono no primeiro nivel', () => {
+  // A lista anterior tinha 5 buckets e este teste os fixava como completos,
+  // travando o vao: `person-photos` (foto biometrica do cadastro de pessoas),
+  // `nvr-recordings` e `camera-thumbnails` existem em producao, tem layout
+  // `{user_id}/` verificado no codigo que escreve, e a exclusao de conta nao os
+  // tocava. Medido em storage.buckets em 2026-12-02.
   assertEquals(
     [...USER_BUCKETS],
-    ['avatars', 'camera-clips', 'camera-snapshots', 'camera-continuous', 'site-plans']
+    [
+      'avatars',
+      'camera-clips',
+      'camera-snapshots',
+      'camera-continuous',
+      'site-plans',
+      'person-photos',
+      'nvr-recordings',
+      'camera-thumbnails',
+    ]
   );
+});
+
+Deno.test('a exclusao de conta purga a foto biometrica de person-photos', async () => {
+  removed = [];
+  const titular = 'titular-1';
+  const client = fakeClient({
+    'person-photos': {
+      [titular]: [{ name: 'rosto-maria.jpg', id: 'o1' }],
+    },
+  });
+
+  const caminhos = await collectAllUserStorage(client, titular);
+  assertEquals(caminhos['person-photos'], [`${titular}/rosto-maria.jpg`]);
+
+  const res = await removeUserStoragePaths(client, caminhos);
+  assertEquals(res.removed['person-photos'], 1);
+  assertEquals(res.failures.length, 0);
+  assertEquals(removed, [`${titular}/rosto-maria.jpg`]);
+});
+
+Deno.test('a purga nao encosta na foto de OUTRO titular', async () => {
+  removed = [];
+  const client = fakeClient({
+    'person-photos': {
+      'titular-1': [{ name: 'minha.jpg', id: 'o1' }],
+      'titular-2': [{ name: 'de-outro.jpg', id: 'o2' }],
+    },
+  });
+
+  const caminhos = await collectAllUserStorage(client, 'titular-1');
+  await removeUserStoragePaths(client, caminhos);
+  assertEquals(removed, ['titular-1/minha.jpg']);
+});
+
+Deno.test('nvr-recordings e camera-thumbnails tambem saem na exclusao', async () => {
+  removed = [];
+  const titular = 'titular-1';
+  const client = fakeClient({
+    'nvr-recordings': { [titular]: [{ name: 'gravacao.mp4', id: 'o1' }] },
+    'camera-thumbnails': { [titular]: [{ name: 'thumb.jpg', id: 'o2' }] },
+  });
+
+  const res = await removeUserStoragePaths(client, await collectAllUserStorage(client, titular));
+  assertEquals(res.removed['nvr-recordings'], 1);
+  assertEquals(res.removed['camera-thumbnails'], 1);
+  assertEquals(removed.sort(), [`${titular}/gravacao.mp4`, `${titular}/thumb.jpg`].sort());
 });
