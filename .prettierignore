@@ -13,3 +13,10 @@ graphify-out/
 
 # inventario/estado: gerado por scripts/inventario (formato do gerador, nao do Prettier)
 inventario/estado
+
+# docs/estado/auditoria-planejado: evidência literal de auditoria. O Prettier
+# reinterpreta os marcadores de ênfase do Markdown e corrompe caminhos reais
+# citados no texto (src/hooks/__tests__ viraria **tests**, STATE_* viraria
+# STATE__). Os bytes valem como prova e ficam como foram escritos.
+docs/estado/auditoria-planejado/
+docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md
