@@ -17,6 +17,7 @@ import {
   ScanFace,
   Target,
   Activity,
+  Timer,
   TrendingUp,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,6 +48,7 @@ import { toast } from 'sonner';
 import { PageContent } from '@/components/layout/MainLayout';
 
 import { KPICard } from '@/components/analytics/KPICard';
+import { tempoDeResposta, rotuloDeTempo } from '@/lib/analytics/responseTime';
 import type { KPIData } from '@/components/analytics/KPICard';
 import { SimpleBarChart } from '@/components/analytics/SimpleBarChart';
 import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
@@ -96,6 +98,8 @@ export function AnalyticsPage() {
         { data: personsData },
         { data: analysesData },
         { data: detectionsData },
+        { data: ackData },
+        { data: prevAckData },
       ] = await Promise.all([
         supabase
           .from('alerts')
@@ -119,7 +123,22 @@ export function AnalyticsPage() {
           .select('id, camera_id, created_at')
           .gte('created_at', start.toISOString())
           .lte('created_at', end.toISOString()),
+        // KPI "Tempo de Resposta" (N-100): o dado vive em `event_alerts`
+        // (`triggered_at` + `acknowledged_at`), não em `alerts`.
+        supabase
+          .from('event_alerts')
+          .select('triggered_at, acknowledged_at')
+          .gte('triggered_at', start.toISOString())
+          .lte('triggered_at', end.toISOString()),
+        supabase
+          .from('event_alerts')
+          .select('triggered_at, acknowledged_at')
+          .gte('triggered_at', prevStart.toISOString())
+          .lt('triggered_at', start.toISOString()),
       ]);
+
+      const resposta = tempoDeResposta(ackData ?? []);
+      const respostaAnterior = tempoDeResposta(prevAckData ?? []);
 
       let analysisCount = 0,
         prevAnalysisCount = 0;
@@ -172,6 +191,24 @@ export function AnalyticsPage() {
           previousValue: personsData?.length || 0,
           icon: Users,
           variant: 'success',
+        },
+        {
+          // `semDado` em vez de 0: "0 min" leria como "respondemos
+          // instantaneamente", que é o oposto de "ninguém reconheceu".
+          label: 'Tempo de Resposta',
+          value: resposta.mediaMinutos ?? 0,
+          previousValue: respostaAnterior.mediaMinutos ?? 0,
+          displayValue: rotuloDeTempo(resposta.mediaMinutos),
+          semDado: resposta.mediaMinutos === null,
+          icon: Timer,
+          variant: 'warning',
+          nota:
+            resposta.mediaMinutos === null
+              ? resposta.pendentes > 0
+                ? `${resposta.pendentes} alerta(s) sem reconhecimento no período`
+                : 'Nenhum alerta de evento no período'
+              : `mediana ${rotuloDeTempo(resposta.medianaMinutos)} · ${resposta.reconhecidos} reconhecido(s)` +
+                (resposta.pendentes > 0 ? ` · ${resposta.pendentes} pendente(s)` : ''),
         },
       ]);
 

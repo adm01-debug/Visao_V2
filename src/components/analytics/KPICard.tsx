@@ -9,6 +9,20 @@ export interface KPIData {
   unit?: string;
   icon: React.ElementType;
   variant?: 'destructive' | 'primary' | 'success' | 'warning';
+  /**
+   * Texto que substitui o número formatado. Para KPI cuja unidade natural nao
+   * e contagem — "4,2 min", "1 h 10 min" — e para o travessao de "sem dado".
+   * O `value` numerico segue sendo usado na comparacao com o periodo anterior.
+   */
+  displayValue?: string;
+  /**
+   * `true` quando nao ha medicao no periodo. O cartao mostra travessao e nao
+   * desenha variacao: "0" num KPI de tempo de resposta leria como
+   * "respondemos instantaneamente", que e o oposto da verdade.
+   */
+  semDado?: boolean;
+  /** Linha de contexto sob o valor, no lugar da variacao. */
+  nota?: string;
   /** @deprecated Use variant instead */
   color?: string;
 }
@@ -43,7 +57,9 @@ export function KPICard({ data, loading }: { data: KPIData; loading?: boolean })
   }
 
   const change =
-    data.previousValue > 0 ? ((data.value - data.previousValue) / data.previousValue) * 100 : 0;
+    data.previousValue > 0 && !data.semDado
+      ? ((data.value - data.previousValue) / data.previousValue) * 100
+      : 0;
   const isPositive = change > 0;
   const isNeutral = change === 0;
   const Icon = data.icon;
@@ -67,12 +83,14 @@ export function KPICard({ data, loading }: { data: KPIData; loading?: boolean })
       </div>
       <div className="flex items-baseline gap-2">
         <span className="text-3xl font-bold font-mono tabular-nums text-foreground">
-          {data.value.toLocaleString('pt-BR')}
+          {data.semDado ? '—' : (data.displayValue ?? data.value.toLocaleString('pt-BR'))}
         </span>
         {data.unit && <span className="text-sm text-muted-foreground">{data.unit}</span>}
       </div>
       <div className="flex items-center gap-1.5 mt-3">
-        {isNeutral ? (
+        {data.nota ? (
+          <span className="text-[11px] text-muted-foreground">{data.nota}</span>
+        ) : isNeutral ? (
           <>
             <Minus className="w-3 h-3 text-muted-foreground" />
             <span className="text-xs text-muted-foreground">Sem alteração</span>
