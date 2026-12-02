@@ -47,6 +47,24 @@ import { join } from 'node:path';
 
 const STORAGE_STATE_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'user.json');
 
+/**
+ * Marca gravada por `global-setup.ts` quando o Supabase do projeto nao
+ * responde. `globalSetup` roda em outro processo, entao o sinal vem por
+ * arquivo. Com ela presente, rota autenticada e PULADA com motivo em vez de
+ * reprovar: um incidente de backend nao e regressao do codigo em revisao.
+ */
+const BACKEND_FORA_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'backend-fora.json');
+
+function motivoDeBackendFora(): string | null {
+  try {
+    if (!existsSync(BACKEND_FORA_PATH)) return null;
+    const bruto = JSON.parse(readFileSync(BACKEND_FORA_PATH, 'utf8')) as { motivo?: unknown };
+    return typeof bruto.motivo === 'string' && bruto.motivo ? bruto.motivo : 'sem detalhe';
+  } catch {
+    return null;
+  }
+}
+
 /** Margem de seguranÃ§a antes da expiraÃ§Ã£o do token para forÃ§ar re-autenticaÃ§Ã£o. */
 const TOKEN_REUSE_MARGIN_SECONDS = 5 * 60;
 
@@ -357,6 +375,23 @@ export async function gotoAuthenticated(
       : strategy === 'unavailable'
         ? 'no-credentials'
         : 'redirect-to-auth';
+
+  // Backend fora do ar tem precedencia sobre tudo: `global-setup.ts` sondou
+  // `/auth/v1/health` tres vezes e nao obteve resposta. Sem Auth, TODA rota
+  // autenticada redireciona para /auth, e reprovar aqui marcaria como
+  // regressao do codigo em revisao uma indisponibilidade do projeto — foi o que
+  // aconteceu em 2026-12-02, inclusive em PR que mexia so em `.md`.
+  const backendFora = motivoDeBackendFora();
+  if (backendFora) {
+    authLog(path, 'SKIP backend fora', backendFora);
+    test.skip(
+      true,
+      `Supabase do projeto nao respondeu (${backendFora}). E2E autenticado pulado: ` +
+        'a indisponibilidade nao e do codigo em revisao. Para reprovar nesse caso, ' +
+        'rode com E2E_FAIL_IF_BACKEND_DOWN=1.'
+    );
+    return false;
+  }
 
   const shouldFail = !escapeHatch && !allowSkip && (required || hasCredentials || gateContract);
 
