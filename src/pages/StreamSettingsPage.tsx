@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { useCameras, DbCamera } from '@/hooks/useCameras';
+import { useCameras, DbCamera, DbCameraUpdate } from '@/hooks/useCameras';
+import { useCameraVault } from '@/hooks/useCameraVault';
+import { buildRtspUrl } from '@/components/cameras/addCameraSchema';
 import { StreamConfigPanel } from '@/components/StreamConfigPanel';
 import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
 import {
@@ -25,11 +27,19 @@ import { useMediaMTX } from '@/hooks/useMediaMTX';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
+/** Valores aceitos pelo enum `public.stream_protocol` do banco. */
+const PROTOCOLOS_DE_STREAM = ['hls', 'rtsp', 'webrtc', 'mjpeg'] as const;
+
+function protocoloValido(valor: unknown): valor is DbCameraUpdate['stream_protocol'] {
+  return typeof valor === 'string' && (PROTOCOLOS_DE_STREAM as readonly string[]).includes(valor);
+}
+
 export default function StreamSettingsPage() {
   const { refresh: _refreshPaths } = useMediaMTX();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { cameras, loading: camerasLoading, updateCamera } = useCameras();
+  const { cameras, loading: camerasLoading, updateCamera, fetchCameras } = useCameras();
+  const { storeCredentials } = useCameraVault();
   const [selectedCamera, setSelectedCamera] = useState<DbCamera | null>(null);
   const [_testingStream, setTestingStream] = useState(false);
   const [_streamStatus, setStreamStatus] = useState<'idle' | 'testing' | 'success' | 'error'>(
@@ -44,13 +54,53 @@ export default function StreamSettingsPage() {
     }
   }, [searchParams, cameras]);
 
+  // Depois de salvar, o `stream_url` que o cofre sanitizou está na lista, não no
+  // objeto selecionado: sem isto o painel continuava mostrando a URL antiga.
+  useEffect(() => {
+    setSelectedCamera((atual) => {
+      if (!atual) return atual;
+      const fresca = cameras.find((c) => c.id === atual.id);
+      return fresca ?? atual;
+    });
+  }, [cameras]);
+
   const handleSaveConfig = async (configData: Record<string, unknown>) => {
     if (!selectedCamera) return;
+
+    const urlInformada = typeof configData.url === 'string' ? configData.url.trim() : '';
+    if (!urlInformada) {
+      toast.error('Informe a URL do stream');
+      return;
+    }
+
+    const usuario = typeof configData.username === 'string' ? configData.username.trim() : '';
+    const senha = typeof configData.password === 'string' ? configData.password : '';
+
+    let urlCompleta: string;
     try {
-      await updateCamera(selectedCamera.id, { stream_url: configData.url as string });
-      toast.success('Configuração de stream salva');
+      urlCompleta = buildRtspUrl(urlInformada, usuario || undefined, senha || undefined);
     } catch {
-      toast.error('Erro ao salvar configuração');
+      toast.error('URL de stream inválida');
+      return;
+    }
+
+    try {
+      // A URL vai ao cofre, não direto para a tabela: `set_camera_credentials`
+      // cifra a senha em `camera_credentials` e grava em `cameras.stream_url`
+      // apenas a URL já sanitizada. Antes esta página gravava a URL crua com a
+      // credencial em texto puro, ao contrário de AddCameraDialog.tsx:889.
+      await storeCredentials(selectedCamera.id, urlCompleta);
+
+      // O protocolo escolhido no painel era descartado: o enum do banco
+      // (`public.stream_protocol`) aceita exatamente os quatro valores do painel.
+      if (protocoloValido(configData.protocol)) {
+        await updateCamera(selectedCamera.id, { stream_protocol: configData.protocol });
+      } else {
+        await fetchCameras();
+      }
+      toast.success('Configuração de stream salva');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Erro ao salvar configuração');
     }
   };
 

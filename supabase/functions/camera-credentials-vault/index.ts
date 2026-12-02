@@ -259,6 +259,38 @@ Deno.serve(async (req) => {
       }
 
       case 'store': {
+        // A checagem de dono dentro de `set_camera_credentials` é inerte aqui: a
+        // RPC roda pelo client `service_role`, onde `auth.uid()` é NULL, então
+        // `owner <> auth.uid()` vira NULL e o RAISE nunca dispara (medido em
+        // produção). Sem esta checagem qualquer usuário autenticado podia
+        // sobrescrever a credencial e a `stream_url` da câmera de outro tenant.
+        const { data: dono, error: donoErr } = await admin
+          .from('cameras')
+          .select('user_id')
+          .eq('id', body.camera_id)
+          .maybeSingle();
+        if (donoErr) throw donoErr;
+        if (!dono) {
+          await logVaultAudit({
+            ...auditBase,
+            action: 'store',
+            success: false,
+            error_code: 'camera_not_found',
+            camera_id: body.camera_id,
+          });
+          return j({ error: 'camera_not_found' }, 404, cors);
+        }
+        if (dono.user_id !== userId && userRole !== 'admin') {
+          await logVaultAudit({
+            ...auditBase,
+            action: 'store',
+            success: false,
+            error_code: 'forbidden_not_owner',
+            camera_id: body.camera_id,
+          });
+          return j({ error: 'forbidden_not_owner' }, 403, cors);
+        }
+
         const { data, error } = await admin.rpc('set_camera_credentials', {
           _camera_id: body.camera_id,
           _url: body.stream_url,
