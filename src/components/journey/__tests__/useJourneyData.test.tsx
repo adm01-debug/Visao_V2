@@ -91,3 +91,107 @@ describe('useJourneyData — sem dado real no período', () => {
     expect(total).toBe(0);
   });
 });
+
+describe('useJourneyData — com registro real, o que não é medido sai como "não medido"', () => {
+  /** Hoje às 07:50 e 17:00 locais, para cair dentro do período "today". */
+  function horaDeHoje(h: number, m: number) {
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  }
+
+  function comLogs(eventos: unknown[] = []) {
+    from.mockImplementation((tabela: string) => {
+      if (tabela === 'zones')
+        return cadeia({
+          data: [{ id: 'z1', name: 'Linha de Produção', type: 'productive' }],
+          error: null,
+        });
+      if (tabela === 'registered_persons') return cadeia({ data: PESSOAS_REAIS, error: null });
+      if (tabela === 'recognition_logs')
+        return cadeia({
+          data: [
+            { id: 'l1', timestamp: horaDeHoje(7, 50), person_id: 'p1' },
+            { id: 'l2', timestamp: horaDeHoje(17, 0), person_id: 'p1' },
+          ],
+          error: null,
+        });
+      if (tabela === 'zone_events') return cadeia({ data: eventos, error: null });
+      return cadeia({ data: [], error: null });
+    });
+  }
+
+  it('sem evento de zona: minuto produtivo, ocioso e pausas ficam null, não zero', async () => {
+    comLogs([]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+
+    const e = result.current.journeyData[0]!;
+    expect(e.personName).toBe('Maria Silva');
+    expect(e.totalMinutes).toBe(550); // 07:50 → 17:00
+    expect(e.productiveMinutes).toBeNull();
+    expect(e.idleMinutes).toBeNull();
+    expect(e.breakCount).toBeNull();
+  });
+
+  it('entrada às 07:50 é pontual — regra de 08:15, não o nome da pessoa', async () => {
+    comLogs([]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+    expect(result.current.journeyData[0]!.punctuality).toBe('on_time');
+  });
+
+  it('a UI recebe travessão, nunca "0min", para o que não foi medido', async () => {
+    comLogs([]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+
+    expect(result.current.formatMinutes(result.current.journeyData[0]!.productiveMinutes)).toBe(
+      '—'
+    );
+    expect(result.current.formatMinutes(null)).toBe('—');
+    expect(result.current.formatMinutes(0)).toBe('0min');
+  });
+
+  it('stats não inventa média nem taxa: média null, pontualidade só sobre quem tem registro', async () => {
+    comLogs([]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+
+    expect(result.current.stats.avgProd).toBeNull();
+    expect(result.current.stats.totalProd).toBeNull();
+    expect(result.current.stats.totalIdle).toBeNull();
+    expect(result.current.stats.pessoasComMinutoMedido).toBe(0);
+    expect(result.current.stats.pessoasComVeredito).toBe(1);
+    expect(result.current.stats.onTimeRate).toBe(100);
+  });
+
+  it('com evento de zona de verdade, o minuto produtivo é calculado', async () => {
+    comLogs([
+      {
+        id: 'e1',
+        zone_id: 'z1',
+        timestamp: horaDeHoje(9, 0),
+        detected_objects: [{ person_id: 'p1', duration_minutes: 30 }],
+      },
+    ]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+
+    const e = result.current.journeyData[0]!;
+    expect(e.productiveMinutes).toBe(30);
+    expect(e.idleMinutes).toBe(520);
+    expect(result.current.stats.avgProd).toBe(30);
+    expect(result.current.stats.pessoasComMinutoMedido).toBe(1);
+  });
+
+  it('rótulo de pontualidade sem veredito é travessão, não "Atraso"', async () => {
+    comLogs([]);
+    const { result } = renderHook(() => useJourneyData(), { wrapper });
+    await waitFor(() => expect(result.current.journeyData).toHaveLength(1));
+
+    expect(result.current.rotuloDePontualidade(null)).toBe('—');
+    expect(result.current.rotuloDePontualidade('on_time')).toBe('Pontual');
+    expect(result.current.rotuloDePontualidade('late')).toBe('Atraso');
+  });
+});

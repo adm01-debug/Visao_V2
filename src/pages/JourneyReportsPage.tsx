@@ -143,7 +143,9 @@ export default function JourneyReportsPage() {
             </div>
             <div>
               <p className="text-2xl font-bold">{formatMinutes(stats.avgProd)}</p>
-              <p className="text-[11px] text-muted-foreground">Média Produtiva</p>
+              <p className="text-[11px] text-muted-foreground">
+                {stats.avgProd === null ? 'Média Produtiva — sem minuto medido' : 'Média Produtiva'}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -153,8 +155,14 @@ export default function JourneyReportsPage() {
               <Clock className="h-5 w-5 text-warning" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{stats.onTimeRate}%</p>
-              <p className="text-[11px] text-muted-foreground">Pontualidade</p>
+              <p className="text-2xl font-bold">
+                {stats.onTimeRate === null ? '—' : `${stats.onTimeRate}%`}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {stats.onTimeRate === null
+                  ? 'Pontualidade — sem registro de entrada'
+                  : `Pontualidade (${stats.pessoasComVeredito} com registro)`}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -165,7 +173,9 @@ export default function JourneyReportsPage() {
             </div>
             <div>
               <p className="text-2xl font-bold">{formatMinutes(stats.totalIdle)}</p>
-              <p className="text-[11px] text-muted-foreground">Total Ocioso</p>
+              <p className="text-[11px] text-muted-foreground">
+                {stats.totalIdle === null ? 'Total Ocioso — sem minuto medido' : 'Total Ocioso'}
+              </p>
             </div>
           </CardContent>
         </Card>
