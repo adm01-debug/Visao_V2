@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ec7c767ba8` · branch `main` · 2026-12-02 16:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c1eb1aad09` · branch `main` · 2026-12-02 16:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1194,7 +1194,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `face_unrecognized` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `heartbeat` | compara, escreve | `src/hooks/useDetachedMonitors.ts`<br>`src/lib/views/detachedMonitor.ts`<br>`src/pages/DetachedMonitorPage.tsx` |
 | `type` | `history` | compara, escreve | `src/components/settings/SystemSettingsTab.tsx`<br>`src/components/settings/useSettingsData.ts` |
-| `type` | `idle` | compara, escreve | `src/components/journey/useJourneyData.ts`<br>`src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
+| `type` | `idle` | compara, escreve | `src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
 | `type` | `idle_time` | escreve | `src/data/mockRules.ts` |
 | `type` | `image_url` | escreve | `supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>`supabase/functions/detect-faces/index.ts`<br>… +2 |
 | `type` | `info` | compara, escreve | `src/components/sidebar/components/nav/CollapsedCategory.tsx`<br>`src/components/ui/NotificationCenter.tsx` |
@@ -2571,11 +2571,7 @@ _nenhum item encontrado_
 | `backgroundColor: `hsl(var(--destructive) / ${Math.max(intensity * 0.8, 0.1)})`,` | `src/components/analytics/HourlyHeatmap.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/cameras/EnhancedCameraGrid.tsx` |
 | `+3% vs ontem` | `src/components/dashboard/DashboardAlerts.tsx` |
-| `minutes: Math.round(totalMin * 0.1),` | `src/components/journey/useJourneyData.ts` |
-| `minutes: Math.round(totalMin * 0.25),` | `src/components/journey/useJourneyData.ts` |
-| `minutes: Math.round(totalMin * 0.4),` | `src/components/journey/useJourneyData.ts` |
-| `{ zoneName: 'Estacionamento', minutes: Math.round(totalMin * 0.1), type: 'idle' },` | `src/components/journey/useJourneyData.ts` |
-| `{ zoneName: 'Refeitório', minutes: Math.round(totalMin * 0.15), type: 'idle' },` | `src/components/journey/useJourneyData.ts` |
+| `// total de pessoas incluindo quem nao tinha veredito — 0% aparecia como` | `src/components/journey/useJourneyData.ts` |
 | `rateRef.current = rateRef.current > 0 ? rateRef.current * 0.6 + instant * 0.4 : instant;` | `src/components/nvr-downloads/NvrDownloadJobRow.tsx` |
 | `// Usa 30% do range disponível na direção escolhida (mín 0.10, máx 0.40).` | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | `Math.abs(pLast - p0) > STALL_EPSILON * range * 0.5` | `src/components/ptz/PtzCalibrationPanel.tsx` |
@@ -3703,7 +3699,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2889 testes em 258 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2900 testes em 259 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3805,6 +3801,7 @@ _nenhum item encontrado_
 | `src/test/lib/featureFlags.test.ts` | 12 | FeatureFlagService · isEnabled · returns true for enabled flag · returns false for disabled flag … |
 | `supabase/functions/validate-rtsp-stream/__tests__/suggestions.test.ts` | 12 | computeScore: perfeito · computeScore: warn em latência 400ms · computeScore: critical em falha · suggestions: timeout gera crítica … |
 | `src/__tests__/lib/deviceEnrollment.test.ts` | 11 | deviceEnrollment — conexão por registro · aceita o segredo vigente e registra prova de vida · aceita o segredo anterior só dentro da graça · revogação vence segredo correto e apaga a graça … |
+| `src/components/journey/__tests__/useJourneyData.test.tsx` | 11 | useJourneyData — sem dado real no período · devolve lista VAZIA em vez de fabricar jornada · nenhuma pessoa real recebe veredito de pontualidade inventado · as estatísticas não somam minutos inventados … |
 | `src/lib/__tests__/motionMaskRedaction.test.ts` | 11 | buildFrameMaskPlan · ignora máscaras desabilitadas · ignora polígonos com menos de 3 pontos · separa include de exclude … |
 | `src/lib/__tests__/relayHealingArbiter.test.ts` | 11 | arbitrate — Onda 123 · mantém a escalada: caso esgotado é humano, não algorítmico (R0) · veta reinício quando o ambiente já é o culpado (R1, G2) · preserva ações não invasivas sob causa externa … |
 | `src/lib/alarms/__tests__/admissionBacklogAlert.test.ts` | 11 | Onda 232 — fan-in do passivo do expurgo · I2: sem execução legível não acusa passivo · I1: linha contestada não vira prova nem alívio · I3: passivo zerado na execução mais recente encerra … |
@@ -4137,6 +4134,7 @@ _nenhum item encontrado_
 | quem leu, a leitura não pode corroborar nada. | `src/components/faces/FaceEventTimeline.tsx` |
 | regra única. | `src/components/faces/PersonTimelineCard.tsx` |
 | desloca as vizinhas. Vacância sempre exibe o motivo declarado pela regra. | `src/components/favorite-views/FavoriteArrangementGrid.tsx` |
+| Regra de pontualidade: entrada ate 08:15 e pontual. Sem nenhum | `src/components/journey/useJourneyData.ts` |
 | * Largura máxima do conteúdo (centralizado). Default: `full` (sem limite). */ | `src/components/layout/MainLayout.tsx` |
 | * Apresentação apenas: toda decisão vem de `buildChronicSeriesBoard`. O que a | `src/components/maintenance/ChronicSeriesCard.tsx` |
 | Onda 148 — recorte por responsável. O estado guarda apenas a chave crua; | `src/components/maintenance/MaintenanceAlertsCard.tsx` |
@@ -4371,5 +4369,4 @@ _nenhum item encontrado_
 | uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | `mergedSources` some como identidade na fusão: guardamos o máximo, | `src/lib/alarms/admissionLedger.ts` |
-| contabilidade fechada garantida por CHECK. Mesmo assim, a UI **não pode** | `src/lib/alarms/admissionLedgerRows.ts` |
-| … +750 linhas — lista completa em `context.json` | |
+| … +751 linhas — lista completa em `context.json` | |

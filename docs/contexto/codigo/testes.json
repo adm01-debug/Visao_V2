@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 280,
+ "total": 281,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 215
+  "unit": 216
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 181
+   "arquivos": 182
   },
   {
    "padrao": "tests/",
@@ -686,6 +686,15 @@
     "src/components/cameras/LivePreviewPlayer.tsx"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/journey/__tests__/useJourneyData.test.tsx",
+   "tipo": "unit",
+   "linhas": 198,
+   "testa": [
+    "src/components/journey/useJourneyData.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/components/maintenance/__tests__/DeviceSilenceCard.test.tsx",
@@ -2516,6 +2525,7 @@
   "src/components/collab/CollabMembersCard.tsx": 1,
   "src/components/dashboard/DashboardCameraGrid.tsx": 1,
   "src/components/heatmap/HeatmapHeader.tsx": 1,
+  "src/components/journey/useJourneyData.ts": 1,
   "src/components/maintenance/DeviceSilenceCard.tsx": 1,
   "src/components/maintenance/EpisodeBridgeCard.tsx": 1,
   "src/components/navigation/bottomNavData.ts": 1,
@@ -2788,7 +2798,6 @@
    "scripts/ai-context/cenarios.mjs",
    "src/components/behavior/useBehaviorAnalysis.ts",
    "src/components/FaceRecognitionOverlay.tsx",
-   "src/components/journey/useJourneyData.ts",
    "src/components/license-plate/useLicensePlateData.ts",
    "src/components/notification-settings/useNotificationConfig.ts",
    "src/components/PaginationControls.tsx",

@@ -99,7 +99,7 @@
    "hooks_exportados": [
     "useJourneyData"
    ],
-   "linhas": 419,
+   "linhas": 447,
    "dominio": "components/journey",
    "tabelas": [
     "recognition_logs",
@@ -124,7 +124,7 @@
     "src/components/journey/ZoneBreakdown.tsx",
     "src/pages/JourneyReportsPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/license-plate/useLicensePlateData.ts",

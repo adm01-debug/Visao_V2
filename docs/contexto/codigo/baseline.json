@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
+  "commit": "c1eb1aad0976434b8df335f256f176bd0ca54520",
   "branch": "main",
-  "data_commit": "2026-12-02T12:38:25-03:00",
+  "data_commit": "2026-12-02T13:30:55-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "c1eb1aad",
+    "data": "2026-12-02",
+    "assunto": "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)"
+   },
    {
     "sha": "ec7c767b",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "91de4a31",
     "data": "2026-12-01",
     "assunto": "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)"
-   },
-   {
-    "sha": "88b8eaa4",
-    "data": "2026-12-01",
-    "assunto": "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)"
    }
   ],
-  "arquivos_mudados_7d": 232,
+  "arquivos_mudados_7d": 236,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -238,6 +238,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/estado/01-FRONTEND.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/estado/05-INFRA-CI.md",
     "mudancas": 4
    },
@@ -286,10 +290,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/estado/01-FRONTEND.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/estado/06-INTEGRACOES.md",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 86
+    "commits": 87
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3038,
-  "arquivos_codigo": 1959,
-  "linhas_codigo": 338791,
+  "arquivos_total": 3039,
+  "arquivos_codigo": 1960,
+  "linhas_codigo": 339046,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 280,
+  "testes": 281,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1751,8 +1751,8 @@
    "linhas": 4520
   },
   "src/components": {
-   "arquivos": 650,
-   "linhas": 88985
+   "arquivos": 651,
+   "linhas": 89230
   },
   "src/config": {
    "arquivos": 12,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 24897
+   "linhas": 24907
   },
   "src/providers": {
    "arquivos": 7,

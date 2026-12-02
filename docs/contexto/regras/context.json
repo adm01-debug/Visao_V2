@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
+  "sha": "c1eb1aad0976434b8df335f256f176bd0ca54520",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 16:24 UTC",
-  "files_total": 3113,
-  "code_files": 2372,
-  "code_lines": 382535
+  "generated_at": "2026-12-02 16:39 UTC",
+  "files_total": 3114,
+  "code_files": 2373,
+  "code_lines": 382790
  },
  "version": "1.3.2",
- "facts_hash": "5387da615d0f2d48",
+ "facts_hash": "2cefaf385c753900",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 967,
-   ".tsx": 703,
+   ".tsx": 704,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -49589,7 +49589,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 657,
+  "components_count": 658,
   "hooks": [
    {
     "name": "useContacts",
@@ -51169,8 +51169,8 @@
   },
   {
    "module": "src/components",
-   "files": 650,
-   "lines": 88985,
+   "files": 651,
+   "lines": 89230,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52094,7 +52094,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 24897,
+   "lines": 24907,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -63022,6 +63022,10 @@
    {
     "file": "src/components/favorite-views/FavoriteArrangementGrid.tsx",
     "text": "desloca as vizinhas. Vacância sempre exibe o motivo declarado pela regra."
+   },
+   {
+    "file": "src/components/journey/useJourneyData.ts",
+    "text": "Regra de pontualidade: entrada ate 08:15 e pontual. Sem nenhum"
    },
    {
     "file": "src/components/layout/MainLayout.tsx",
@@ -79710,36 +79714,6 @@
     "file": "src/components/journey/useJourneyData.ts",
     "field": "type",
     "value": "productive",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "field": "type",
-    "value": "productive",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "field": "type",
-    "value": "idle",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "field": "type",
-    "value": "idle",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "field": "type",
-    "value": "idle",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "field": "type",
-    "value": "productive",
     "kind": "compara"
    },
    {
@@ -87516,23 +87490,7 @@
    },
    {
     "file": "src/components/journey/useJourneyData.ts",
-    "line": "minutes: Math.round(totalMin * 0.1),"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "line": "minutes: Math.round(totalMin * 0.25),"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "line": "minutes: Math.round(totalMin * 0.4),"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "line": "{ zoneName: 'Estacionamento', minutes: Math.round(totalMin * 0.1), type: 'idle' },"
-   },
-   {
-    "file": "src/components/journey/useJourneyData.ts",
-    "line": "{ zoneName: 'Refeitório', minutes: Math.round(totalMin * 0.15), type: 'idle' },"
+    "line": "// total de pessoas incluindo quem nao tinha veredito — 0% aparecia como"
    },
    {
     "file": "src/components/nvr-downloads/NvrDownloadJobRow.tsx",
@@ -90835,6 +90793,50 @@
    {
     "file": "src/components/cameras/__tests__/LivePreviewPlayer.test.tsx",
     "name": "mostra estado de erro quando "
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "useJourneyData — sem dado real no período"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "devolve lista VAZIA em vez de fabricar jornada"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "nenhuma pessoa real recebe veredito de pontualidade inventado"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "as estatísticas não somam minutos inventados"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "useJourneyData — com registro real, o que não é medido sai como "
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "sem evento de zona: minuto produtivo, ocioso e pausas ficam null, não zero"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "entrada às 07:50 é pontual — regra de 08:15, não o nome da pessoa"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "a UI recebe travessão, nunca "
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "stats não inventa média nem taxa: média null, pontualidade só sobre quem tem registro"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "com evento de zona de verdade, o minuto produtivo é calculado"
+   },
+   {
+    "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
+    "name": "rótulo de pontualidade sem veredito é travessão, não "
    },
    {
     "file": "src/components/maintenance/__tests__/DeviceSilenceCard.test.tsx",
@@ -113845,12 +113847,6 @@
       "compara:src/components/journey/ZoneBreakdown.tsx",
       "compara:src/components/journey/useJourneyData.ts",
       "compara:src/pages/CollaboratorFlowMapPage.tsx",
-      "escreve:src/components/journey/useJourneyData.ts",
-      "escreve:src/pages/collaborator-flow/flowTypes.ts"
-     ],
-     "idle": [
-      "compara:src/pages/CollaboratorFlowMapPage.tsx",
-      "escreve:src/components/journey/useJourneyData.ts",
       "escreve:src/pages/collaborator-flow/flowTypes.ts"
      ],
      "blacklist": [
@@ -114148,6 +114144,10 @@
      ],
      "tipo": [
       "escreve:src/pages/AlertsPage.tsx"
+     ],
+     "idle": [
+      "compara:src/pages/CollaboratorFlowMapPage.tsx",
+      "escreve:src/pages/collaborator-flow/flowTypes.ts"
      ],
      "transit": [
       "escreve:src/pages/collaborator-flow/flowTypes.ts"
@@ -142790,7 +142790,7 @@
   },
   "src/components/journey/JourneyTable.tsx": {
    "path": "src/components/journey/JourneyTable.tsx",
-   "lines": 113,
+   "lines": 132,
    "exports": [
     "function JourneyTable"
    ]
@@ -142811,7 +142811,7 @@
   },
   "src/components/journey/useJourneyData.ts": {
    "path": "src/components/journey/useJourneyData.ts",
-   "lines": 419,
+   "lines": 447,
    "exports": [
     "interface JourneyEntry",
     "type PeriodFilter",
@@ -142884,33 +142884,11 @@
     {
      "field": "type",
      "value": "productive",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "productive",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "idle",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "idle",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "idle",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "productive",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Regra de pontualidade: entrada ate 08:15 e pontual. Sem nenhum"
    ],
    "hooks": [
     "useJourneyData"
@@ -142921,14 +142899,28 @@
     "return { start: startOfDay(subDays(now, 7)), end: endOfDay(now) };"
    ],
    "percents": [
-    "minutes: Math.round(totalMin * 0.1),",
-    "minutes: Math.round(totalMin * 0.25),",
-    "minutes: Math.round(totalMin * 0.4),",
-    "{ zoneName: 'Estacionamento', minutes: Math.round(totalMin * 0.1), type: 'idle' },",
-    "{ zoneName: 'Refeitório', minutes: Math.round(totalMin * 0.15), type: 'idle' },"
+    "// total de pessoas incluindo quem nao tinha veredito — 0% aparecia como"
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/components/journey/__tests__/useJourneyData.test.tsx": {
+   "path": "src/components/journey/__tests__/useJourneyData.test.tsx",
+   "lines": 198,
+   "is_test": true,
+   "tests": [
+    "useJourneyData — sem dado real no período",
+    "devolve lista VAZIA em vez de fabricar jornada",
+    "nenhuma pessoa real recebe veredito de pontualidade inventado",
+    "as estatísticas não somam minutos inventados",
+    "useJourneyData — com registro real, o que não é medido sai como ",
+    "sem evento de zona: minuto produtivo, ocioso e pausas ficam null, não zero",
+    "entrada às 07:50 é pontual — regra de 08:15, não o nome da pessoa",
+    "a UI recebe travessão, nunca ",
+    "stats não inventa média nem taxa: média null, pontualidade só sobre quem tem registro",
+    "com evento de zona de verdade, o minuto produtivo é calculado",
+    "rótulo de pontualidade sem veredito é travessão, não "
    ]
   },
   "src/components/layout/MainLayout.tsx": {
@@ -166174,7 +166166,7 @@
   },
   "src/pages/JourneyReportsPage.tsx": {
    "path": "src/pages/JourneyReportsPage.tsx",
-   "lines": 179,
+   "lines": 189,
    "exports": [
     "function JourneyReportsPage"
    ]
@@ -179046,10 +179038,23 @@
   }
  },
  "git": {
-  "sha": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
+  "sha": "c1eb1aad0976434b8df335f256f176bd0ca54520",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "c1eb1aa",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)",
+    "files": [
+     "docs/estado/01-FRONTEND.md",
+     "src/components/journey/JourneyTable.tsx",
+     "src/components/journey/__tests__/useJourneyData.test.tsx",
+     "src/components/journey/useJourneyData.ts",
+     "src/pages/JourneyReportsPage.tsx"
+    ]
+   },
    {
     "sha": "ec7c767",
     "date": "2026-12-02",
@@ -179374,31 +179379,20 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "3940331",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(deps): aplica os 4 bumps realmente novos do dependabot (#258)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    5
+    4
    ],
    [
     "bun.lock",
-    5
+    4
    ],
    [
     "package-lock.json",
-    5
+    4
    ],
    [
     ".gitignore",
@@ -179415,6 +179409,26 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "docs/estado/01-FRONTEND.md",
+    1
+   ],
+   [
+    "src/components/journey/JourneyTable.tsx",
+    1
+   ],
+   [
+    "src/components/journey/__tests__/useJourneyData.test.tsx",
+    1
+   ],
+   [
+    "src/components/journey/useJourneyData.ts",
+    1
+   ],
+   [
+    "src/pages/JourneyReportsPage.tsx",
+    1
    ],
    [
     "tests/e2e/filters-lifecycle.spec.ts",
@@ -179446,26 +179460,6 @@
    ],
    [
     "src/lib/alertSoundAssets.ts",
-    1
-   ],
-   [
-    "src/hooks/__tests__/useUserRole.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useUserRole.ts",
-    1
-   ],
-   [
-    "src/__tests__/components/controlesInertes.test.tsx",
-    1
-   ],
-   [
-    "src/components/HeatmapVisualization.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/DashboardCameraGrid.tsx",
     1
    ]
   ]

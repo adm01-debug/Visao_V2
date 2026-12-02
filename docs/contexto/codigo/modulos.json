@@ -1798,8 +1798,8 @@
   {
    "modulo": "components/journey",
    "arquivos": 3,
-   "testes": 0,
-   "linhas": 585,
+   "testes": 1,
+   "linhas": 632,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7804,7 +7804,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22808,
+   "linhas": 22818,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

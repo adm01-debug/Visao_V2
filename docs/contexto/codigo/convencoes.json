@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (181)",
+   "co-localizado (__tests__) (182)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)",
    "test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)",
    "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)",
    "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)",
-   "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)",
-   "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)"
+   "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

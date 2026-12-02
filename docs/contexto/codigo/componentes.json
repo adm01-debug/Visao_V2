@@ -3554,7 +3554,7 @@
     "JourneyTable"
    ],
    "export_default": null,
-   "linhas": 113,
+   "linhas": 132,
    "dominio": "components/journey",
    "hooks_locais": [],
    "tabelas": [],
@@ -9351,7 +9351,7 @@
     "JourneyReportsPage"
    ],
    "export_default": "JourneyReportsPage",
-   "linhas": 179,
+   "linhas": 189,
    "dominio": "pages",
    "hooks_locais": [
     "useJourneyData"
