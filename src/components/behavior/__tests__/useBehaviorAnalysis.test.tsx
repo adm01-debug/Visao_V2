@@ -39,6 +39,17 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/lib/logger', () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
+const capture = vi.fn();
+vi.mock('@/hooks/useFirstSnapshot', () => ({
+  useFirstSnapshot: () => ({
+    capture: (...a: unknown[]) => capture(...a),
+    reset: vi.fn(),
+    status: 'idle',
+    publicUrl: null,
+    error: null,
+  }),
+}));
+
 import { useBehaviorAnalysis } from '@/components/behavior/useBehaviorAnalysis';
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -67,20 +78,36 @@ const ANALISE_REAL = {
   recommendations: ['rec'],
 };
 
+/** Linhas devolvidas por tabela; cada teste ajusta o que precisa. */
+let linhasPorTabela: Record<string, unknown[]> = {};
+
 beforeEach(() => {
   invoke.mockReset();
   insert.mockReset();
   from.mockReset();
+  capture.mockReset();
   toastError.mockReset();
   toastSuccess.mockReset();
   insert.mockResolvedValue({ error: null });
-  // `select` é usado pela hidratação do histórico; devolve vazio.
-  from.mockImplementation(() => ({
-    insert: (...a: unknown[]) => insert(...a),
-    select: () => ({
-      eq: () => ({ order: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) }),
-    }),
-  }));
+  linhasPorTabela = { cameras: [], behavior_analyses: [] };
+
+  // O mock precisa casar com a FORMA REAL das queries, senão as duas queryFn
+  // estouram e `cameras`/`persistedAnalyses` ficam vazios para sempre — era o
+  // caso antes, e por isso hidratação e lista de câmeras nunca eram exercidas:
+  //   cameras:            .select(...).order('name')
+  //   behavior_analyses:  .select(...).order('created_at', {…}).limit(50)
+  from.mockImplementation((tabela: unknown) => {
+    const nome = String(tabela);
+    const resposta = () => Promise.resolve({ data: linhasPorTabela[nome] ?? [], error: null });
+    const comLimit = Object.assign(resposta(), { limit: () => resposta() });
+    return {
+      insert: (...a: unknown[]) => insert(...a),
+      select: () => ({
+        order: () => comLimit,
+      }),
+      update: () => ({ eq: () => Promise.resolve({ error: null }) }),
+    };
+  });
 });
 
 describe('useBehaviorAnalysis — edge indisponível', () => {
@@ -132,7 +159,8 @@ describe('useBehaviorAnalysis — edge indisponível', () => {
     await waitFor(() => expect(result.current.isAnalyzing).toBe(false));
   });
 
-  it('sem imagem, nem chama a edge — antes analisava uma foto de estoque da Unsplash', async () => {
+  it('sem imagem e sem HLS público: nem chama a edge e diz o que fazer', async () => {
+    capture.mockResolvedValue({ status: 'pending', reason: 'no_public_hls' });
     const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
 
     await act(async () => {
@@ -141,7 +169,8 @@ describe('useBehaviorAnalysis — edge indisponível', () => {
 
     expect(invoke).not.toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
-    expect(toastError).toHaveBeenCalledWith(expect.stringContaining('Sem imagem da câmera'));
+    expect(toastError).toHaveBeenCalledWith(expect.stringContaining('sem stream HLS público'));
+    expect(toastError.mock.calls[0]?.[0]).toContain('MediaMTX');
   });
 });
 
@@ -173,5 +202,102 @@ describe('useBehaviorAnalysis — edge disponível', () => {
     const corpo = (invoke.mock.calls[0]?.[1] as { body: Record<string, string> }).body;
     expect(corpo.imageUrl).toBe('https://exemplo/snap.jpg');
     expect(corpo.imageUrl).not.toContain('unsplash');
+  });
+});
+
+describe('useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem saída', () => {
+  it('captura o instantâneo na hora e analisa com a imagem capturada', async () => {
+    linhasPorTabela.cameras = [
+      {
+        id: 'cam-1',
+        name: 'Portaria',
+        status: 'online',
+        thumbnail: null,
+        stream_url: 'https://mtx/hls/cam1.m3u8',
+        substream_url: null,
+      },
+    ];
+    capture.mockResolvedValue({ status: 'done', publicUrl: 'https://bucket/cam-1.jpg' });
+    invoke.mockResolvedValue({ data: { success: true, analysis: ANALISE_REAL }, error: null });
+
+    const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
+    await waitFor(() => expect(result.current.cameras).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.analyzeCamera('cam-1', 'Portaria');
+    });
+
+    expect(capture).toHaveBeenCalledWith({
+      cameraId: 'cam-1',
+      hlsUrl: null,
+      fallbackHlsUrl: 'https://mtx/hls/cam1.m3u8',
+    });
+    const corpo = (invoke.mock.calls[0]?.[1] as { body: Record<string, string> }).body;
+    expect(corpo.imageUrl).toBe('https://bucket/cam-1.jpg');
+    expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('Análise concluída'));
+  });
+
+  it('falha de captura informa o motivo real, não "gere um instantâneo primeiro"', async () => {
+    capture.mockResolvedValue({ status: 'failed', reason: 'timeout ao abrir o HLS' });
+    const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
+
+    await act(async () => {
+      await result.current.analyzeCamera('cam-1', 'Portaria');
+    });
+
+    expect(invoke).not.toHaveBeenCalled();
+    expect(toastError.mock.calls[0]?.[0]).toContain('timeout ao abrir o HLS');
+  });
+});
+
+describe('useBehaviorAnalysis — hidratação do histórico', () => {
+  it('carrega as análises persistidas (o mock antigo nunca exercia este caminho)', async () => {
+    linhasPorTabela.behavior_analyses = [
+      {
+        id: 'a1',
+        camera_id: 'cam-1',
+        camera_name: 'Portaria',
+        people_count: 2,
+        productivity_score: 55,
+        behavioral_patterns: [],
+        zone_analysis: {},
+        alerts: [],
+        summary: 'persistida',
+        recommendations: [],
+        image_url: null,
+        created_at: '2026-12-01T10:00:00Z',
+      },
+    ];
+
+    const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
+
+    await waitFor(() => expect(result.current.analysisResults).toHaveLength(1));
+    expect(result.current.analysisResults[0]?.analysis.summary).toBe('persistida');
+    expect(result.current.analysisResults[0]?.cameraName).toBe('Portaria');
+  });
+});
+
+describe('useBehaviorAnalysis — causa real da falha da edge', () => {
+  it('mostra a causa que vem no corpo da resposta, não a mensagem genérica', async () => {
+    class ErroHttp extends Error {
+      context: Response;
+      constructor() {
+        super('Edge Function returned a non-2xx status code');
+        this.name = 'FunctionsHttpError';
+        this.context = new Response(
+          JSON.stringify({ error: 'LOVABLE_API_KEY is not configured' }),
+          { status: 500 }
+        );
+      }
+    }
+    invoke.mockResolvedValue({ data: null, error: new ErroHttp() });
+    const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
+
+    await act(async () => {
+      await result.current.analyzeCamera('cam-1', 'Portaria', 'https://exemplo/snap.jpg');
+    });
+
+    expect(toastError.mock.calls[0]?.[0]).toContain('LOVABLE_API_KEY is not configured');
+    expect(toastError.mock.calls[0]?.[0]).not.toContain('non-2xx status code');
   });
 });

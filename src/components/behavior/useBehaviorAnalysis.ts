@@ -1,9 +1,11 @@
 /* eslint-disable visao/no-hardcoded-colors -- Mapeamento de severidade para badges de toast (strings hex). */
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
+import { motivoDeErroDeEdge, motivoSincronoDeErro } from '@/lib/edgeErrorReason';
+import { useFirstSnapshot } from '@/hooks/useFirstSnapshot';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 
@@ -41,22 +43,6 @@ export interface AnalysisRecord {
   imageUrl?: string;
 }
 
-/**
- * Motivo legivel da falha. `supabase.functions.invoke` devolve um objeto
- * `{ message }` que NAO e instancia de Error, de modo que um
- * `err instanceof Error ? err.message : ...` perde a causa e mostra "motivo
- * desconhecido" justamente quando ela importa.
- */
-function motivoDaFalha(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'object' && err !== null && 'message' in err) {
-    const m = (err as { message: unknown }).message;
-    if (typeof m === 'string' && m.length > 0) return m;
-  }
-  if (typeof err === 'string' && err.length > 0) return err;
-  return 'motivo desconhecido';
-}
-
 export function useBehaviorAnalysis() {
   const { user } = useAuth();
   const userId = user?.id;
@@ -65,13 +51,15 @@ export function useBehaviorAnalysis() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisRecord[]>([]);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const { capture: capturarSnapshot } = useFirstSnapshot();
+  const queryClient = useQueryClient();
 
   const { data: cameras = [], isLoading: camerasLoading } = useQuery({
     queryKey: ['cameras-behavior'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cameras')
-        .select('id, name, status, thumbnail, stream_url')
+        .select('id, name, status, thumbnail, stream_url, substream_url')
         .order('name');
       if (error) throw error;
       return data || [];
@@ -126,16 +114,42 @@ export function useBehaviorAnalysis() {
 
   const analyzeCamera = useCallback(
     async (cameraId: string, cameraName: string, imageUrl?: string) => {
+      setIsAnalyzing(true);
+
       // A URL da imagem vinha de uma foto de banco de imagens da Unsplash quando
       // o chamador nao passava nenhuma: "analisar a camera" analisava um estoque
-      // da internet. Sem imagem nao ha o que analisar.
-      if (!imageUrl) {
-        toast.error('Sem imagem da câmera para analisar. Gere um instantâneo primeiro.');
-        return;
+      // da internet. Sem imagem nao ha o que analisar — mas mandar o usuario
+      // "gerar um instantaneo primeiro" era um beco sem saida: nenhuma camera
+      // tem thumbnail e a captura (`useFirstSnapshot`) estava ligada so no
+      // cadastro. Aqui ela e disparada na hora, a partir do HLS publico da
+      // camera, e o motivo real aparece quando nao da.
+      let finalImageUrl = imageUrl;
+      if (!finalImageUrl) {
+        const cam = cameras.find((c) => c.id === cameraId);
+        const resultado = await capturarSnapshot({
+          cameraId,
+          hlsUrl: cam?.substream_url ?? null,
+          fallbackHlsUrl: cam?.stream_url ?? null,
+        });
+        if (resultado.status === 'done' && resultado.publicUrl) {
+          finalImageUrl = resultado.publicUrl;
+          void queryClient.invalidateQueries({ queryKey: ['cameras-behavior'] });
+        } else if (resultado.status === 'pending') {
+          toast.error(
+            `${cameraName}: sem stream HLS público, então não há como capturar imagem. Publique o stream no MediaMTX e tente de novo.`
+          );
+          setIsAnalyzing(false);
+          return;
+        } else {
+          toast.error(
+            `${cameraName}: falha ao capturar imagem da câmera${
+              resultado.reason ? ` (${resultado.reason})` : ''
+            }.`
+          );
+          setIsAnalyzing(false);
+          return;
+        }
       }
-
-      setIsAnalyzing(true);
-      const finalImageUrl = imageUrl;
 
       let analysisData: BehaviorAnalysis;
 
@@ -153,7 +167,7 @@ export function useBehaviorAnalysis() {
         if (!data?.success) throw new Error(data?.error || 'Analysis failed');
         analysisData = data.analysis as BehaviorAnalysis;
       } catch (err) {
-        const motivo = motivoDaFalha(err);
+        const motivo = await motivoDeErroDeEdge(err);
         logger.warn('detect-behavior indisponivel', { cameraName, motivo });
         toast.error(`Análise de comportamento indisponível: ${motivo}`);
         setIsAnalyzing(false);
@@ -202,7 +216,7 @@ export function useBehaviorAnalysis() {
       );
       setIsAnalyzing(false);
     },
-    [userId]
+    [userId, cameras, capturarSnapshot, queryClient]
   );
 
   const analyzeFromFile = useCallback(async () => {
@@ -217,14 +231,29 @@ export function useBehaviorAnalysis() {
       const cameraId = 'upload';
       try {
         let analysisData: BehaviorAnalysis | null = null;
+
+        // Leitura do arquivo e chamada da edge em try/catch SEPARADOS: antes,
+        // um arquivo de 0 byte ou ilegivel era anunciado como "Analise de
+        // comportamento indisponivel", culpando o backend por um problema que
+        // estava no arquivo escolhido pelo usuario.
+        let base64: string;
         try {
           const reader = new FileReader();
-          const base64 = await new Promise<string>((resolve, reject) => {
+          base64 = await new Promise<string>((resolve, reject) => {
             reader.onload = (ev) => resolve((ev.target?.result as string)?.split(',')[1] ?? '');
             reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
             reader.readAsDataURL(file);
           });
           if (!base64) throw new Error('Arquivo vazio');
+        } catch (err) {
+          const motivo = motivoSincronoDeErro(err);
+          logger.warn('leitura de arquivo falhou (upload)', { motivo });
+          toast.error(`Não foi possível ler a imagem escolhida: ${motivo}`);
+          setIsAnalyzing(false);
+          return;
+        }
+
+        try {
           const { data, error } = await supabase.functions.invoke('detect-behavior', {
             body: { imageBase64: base64, cameraId, cameraName },
           });
@@ -233,7 +262,7 @@ export function useBehaviorAnalysis() {
           analysisData = data.analysis as BehaviorAnalysis;
         } catch (err) {
           // Mesmo motivo do analyzeCamera: nao fabricar e nao persistir.
-          const motivo = motivoDaFalha(err);
+          const motivo = await motivoDeErroDeEdge(err);
           logger.warn('detect-behavior indisponivel (upload)', { motivo });
           toast.error(`Análise de comportamento indisponível: ${motivo}`);
           setIsAnalyzing(false);
