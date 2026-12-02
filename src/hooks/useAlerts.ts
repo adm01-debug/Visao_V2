@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { mockAlerts } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRealtimeAlerts } from './useRealtimeAlerts';
 import { querySignal } from '@/lib/queryTimeout';
@@ -34,49 +33,6 @@ export function useAlerts() {
       // rm
     } finally {
       setLoading(false);
-    }
-  };
-
-  const seedAlerts = async () => {
-    if (!user) return;
-
-    try {
-      const { data: existingAlerts } = await supabase.from('alerts').select('id').limit(1);
-
-      if (existingAlerts && existingAlerts.length > 0) {
-        return; // Already has data
-      }
-
-      // Map old alert types to new ones
-      const mapAlertType = (type: string) => {
-        const typeMap: Record<
-          string,
-          'security' | 'safety' | 'operations' | 'access' | 'analytics'
-        > = {
-          security: 'security',
-          safety: 'safety',
-          productivity: 'operations',
-          intrusion: 'access',
-        };
-        return typeMap[type] || 'security';
-      };
-
-      const alertsToInsert: DbAlertInsert[] = mockAlerts.map((a) => ({
-        camera_name: a.cameraName,
-        type: mapAlertType(a.type),
-        severity: a.severity,
-        message: a.message,
-        timestamp: a.timestamp.toISOString(),
-        is_read: a.isRead,
-        user_id: user.id,
-      }));
-
-      const { error } = await supabase.from('alerts').insert(alertsToInsert);
-
-      if (error) throw error;
-      await fetchAlerts();
-    } catch (_err) {
-      // rm
     }
   };
 
@@ -176,7 +132,7 @@ export function useAlerts() {
 
   useEffect(() => {
     if (user) {
-      fetchAlerts().then(() => seedAlerts());
+      fetchAlerts();
     }
   }, [user]);
 
