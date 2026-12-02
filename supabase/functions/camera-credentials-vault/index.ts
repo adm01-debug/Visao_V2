@@ -1,7 +1,7 @@
 // Camera Credentials Vault — Onda Fortress 2 + 5 + 6
 // Ações: store | reveal | audit | migrate_batch | rotate_key | rotate_dek | rewrap_kek | backfill_envelope | stats
 // Toda ação é auditada em public.camera_vault_audit (append-only) — Onda 6.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://deno.land/x/zod@v3.23.8/mod.ts';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
@@ -99,6 +99,51 @@ async function logVaultAudit(input: VaultAuditInput): Promise<void> {
   }
 }
 
+/**
+ * Camera com credencial embutida no stream_url, lida com service_role.
+ *
+ * Nao usa audit_cameras_embedded_credentials(): aquela funcao filtra por
+ * `user_id = auth.uid() OR has_role(auth.uid(), 'admin')`, e esta edge chama
+ * com service_role, sem JWT, logo auth.uid() e NULL e o retorno e sempre 0
+ * linha. Ela tambem devolve o stream_url MASCARADO e nao devolve user_id, que
+ * sao exatamente os dois campos de que `audit` e `migrate_batch` precisam.
+ *
+ * Com o cliente service_role o RLS e dispensado, entao a leitura direta da
+ * tabela devolve o que falta. O escopo por usuario e aplicado aqui, para quem
+ * nao e admin.
+ */
+const CREDENCIAL_NO_URL = /:\/\/[^/@]+:[^/@]*@/;
+
+function mascara(url: string): string {
+  return url.replace(/:\/\/[^/@]+@/, '://***@');
+}
+
+async function camerasComCredencialEmbutida(
+  admin: SupabaseClient,
+  opts: { escopoUserId: string | null }
+): Promise<Array<{ camera_id: string; name: string; user_id: string; stream_url: string }>> {
+  let q = admin
+    .from('cameras')
+    .select('id, name, user_id, stream_url')
+    .not('stream_url', 'is', null)
+    .like('stream_url', '%@%');
+  if (opts.escopoUserId) q = q.eq('user_id', opts.escopoUserId);
+
+  const { data, error } = await q;
+  if (error) throw error;
+
+  return (
+    (data ?? []) as Array<{
+      id: string;
+      name: string;
+      user_id: string;
+      stream_url: string;
+    }>
+  )
+    .filter((c) => CREDENCIAL_NO_URL.test(c.stream_url))
+    .map((c) => ({ camera_id: c.id, name: c.name, user_id: c.user_id, stream_url: c.stream_url }));
+}
+
 Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
   const pre = handleCors(req);
@@ -188,17 +233,29 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case 'audit': {
-        const { data, error } = await admin.rpc('audit_cameras_embedded_credentials');
-        if (error) throw error;
-        const rows = (data ?? []) as Array<{ user_id: string }>;
-        const filtered = userRole === 'admin' ? rows : rows.filter((r) => r.user_id === userId);
+        const achadas = await camerasComCredencialEmbutida(admin, {
+          escopoUserId: userRole === 'admin' ? null : userId,
+        });
         await logVaultAudit({
           ...auditBase,
           action: 'audit',
           success: true,
-          affected_rows: filtered.length,
+          affected_rows: achadas.length,
         });
-        return j({ ok: true, cameras: filtered }, 200, cors);
+        // A credencial nunca sai daqui em texto puro.
+        return j(
+          {
+            ok: true,
+            cameras: achadas.map((c) => ({
+              camera_id: c.camera_id,
+              name: c.name,
+              user_id: c.user_id,
+              stream_url_masked: mascara(c.stream_url),
+            })),
+          },
+          200,
+          cors
+        );
       }
 
       case 'store': {
@@ -220,9 +277,10 @@ Deno.serve(async (req) => {
       case 'migrate_batch': {
         const denied = await denyAdmin('migrate_batch');
         if (denied) return denied;
-        const { data: audit, error: aerr } = await admin.rpc('audit_cameras_embedded_credentials');
-        if (aerr) throw aerr;
-        const list = ((audit ?? []) as Array<{ camera_id: string; stream_url: string }>).slice(
+        // Antes vinha de audit_cameras_embedded_credentials(), que devolvia 0
+        // linha para service_role e mascarava o stream_url: o loop abaixo
+        // cifraria '***' em vez da credencial.
+        const list = (await camerasComCredencialEmbutida(admin, { escopoUserId: null })).slice(
           0,
           body.limit
         );
