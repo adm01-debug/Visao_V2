@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a1f2f16c619ab273b34daf88885e68c49634f56",
+  "commit": "ce318b949c19c4d7342823b530edf08de05c46e8",
   "branch": "main",
-  "data_commit": "2026-12-02T09:01:01-03:00",
+  "data_commit": "2026-12-02T12:36:43-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "ce318b94",
+    "data": "2026-12-02",
+    "assunto": "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)"
+   },
    {
     "sha": "3a1f2f16",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "6796abd9",
     "data": "2026-12-01",
     "assunto": "infra(ci): workflow que prova o R1 contra o banco de produção (#247)"
-   },
-   {
-    "sha": "d5c502b4",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)"
    }
   ],
-  "arquivos_mudados_7d": 230,
+  "arquivos_mudados_7d": 232,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 84
+    "commits": 85
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3037,
-  "arquivos_codigo": 1958,
-  "linhas_codigo": 338409,
+  "arquivos_total": 3038,
+  "arquivos_codigo": 1959,
+  "linhas_codigo": 338755,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 279,
+  "testes": 280,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1788,7 +1788,7 @@
   },
   "src/lib": {
    "arquivos": 293,
-   "linhas": 55399
+   "linhas": 55504
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1815,8 +1815,8 @@
    "linhas": 931
   },
   "src/test": {
-   "arquivos": 15,
-   "linhas": 1397
+   "arquivos": 16,
+   "linhas": 1638
   },
   "src/types": {
    "arquivos": 20,
@@ -1966,7 +1966,7 @@
   "console_log": 750,
   "ts_ignore": 0,
   "eslint_disable": 2,
-  "todos": 5,
+  "todos": 7,
   "arquivos_acima_500_linhas": 50
  },
  "todos": [
@@ -1993,6 +1993,18 @@
    "linha": 6,
    "tipo": "TODO",
    "texto": "o espaço de estados possível da fila, e não só nos casos que alguém"
+  },
+  {
+   "arquivo": "src/lib/exportUtils.ts",
+   "linha": 97,
+   "tipo": "TODO",
+   "texto": "valor comecando com `= + - @ \\t \\r`, e isso"
+  },
+  {
+   "arquivo": "src/test/lib/exportInjecao.test.ts",
+   "linha": 83,
+   "tipo": "TODO",
+   "texto": "valor começando com = + - @,"
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

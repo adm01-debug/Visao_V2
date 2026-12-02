@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a1f2f16c6` · branch `main` · 2026-12-02 12:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce318b949c` · branch `main` · 2026-12-02 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2854 testes em 257 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2889 testes em 258 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3712,6 +3712,7 @@ _nenhum item encontrado_
 | `src/test/lib/ipUtils.test.ts` | 42 | ipUtils · isValidIPv4 · valid IPs · invalid IPs … |
 | `src/components/ptz/lib/__tests__/calibrationRules.boundary.test.ts` | 37 | computeRecaptureRequired — fronteira do limiar (default 10%) · não marca no valor exato do limiar (10.0) · não marca um ULP abaixo do limiar · marca um ULP acima do limiar (menor diferença representável em float64) … |
 | `src/__tests__/lib/collabNetwork.test.ts` | 35 | canonicalPlate · aceita as duas gerações de placa brasileira · ignora separadores, espaços e caixa · corrige confusão de OCR respeitando a posição … |
+| `src/test/lib/exportInjecao.test.ts` | 35 | escaparHtml · escapa os cinco metacaracteres · trata null e undefined como vazio · neutraliza %s … |
 | `supabase/functions/_shared/zoneMatcher.test.ts` | 35 | isPointInPolygon: ponto claramente interno · isPointInPolygon: ponto claramente externo · isPointInPolygon: polígono côncavo (formato L) · isPointInPolygon: polígono vazio devolve false … |
 | `src/lib/evidence/__tests__/custodyManifest.test.ts` | 34 | canonicalize (C7) · é indiferente à ordem das chaves · colapsa -0 em 0 — é o mesmo fato · recusa selar valores ambíguos … |
 | `tests/e2e/critical-paths.spec.ts` | 28 | Auth Flow — Complete Happy Paths · should toggle between Login and Signup tabs · should show password strength indicator on signup · should show validation error for empty email … |

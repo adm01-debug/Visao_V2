@@ -4108,13 +4108,19 @@
    "exports": [
     "alertExportHeaders",
     "cameraExportHeaders",
+    "celulaCsv",
+    "classeDaCelula",
+    "escaparHtml",
     "exportAlerts",
     "exportCameras",
     "exportToCSV",
-    "exportToPDF"
+    "exportToPDF",
+    "montarCsv",
+    "montarHtmlDeImpressao",
+    "protegerContraFormula"
    ],
    "export_default": null,
-   "linhas": 240,
+   "linhas": 345,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -4132,7 +4138,7 @@
     "components/recognition-logs",
     "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)",
    "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)",
    "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)",
    "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)",
-   "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)",
-   "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)"
+   "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

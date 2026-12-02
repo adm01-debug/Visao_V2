@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a1f2f16c619ab273b34daf88885e68c49634f56",
+  "sha": "ce318b949c19c4d7342823b530edf08de05c46e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 12:07 UTC",
-  "files_total": 3112,
-  "code_files": 2371,
-  "code_lines": 382153
+  "generated_at": "2026-12-02 15:44 UTC",
+  "files_total": 3113,
+  "code_files": 2372,
+  "code_lines": 382499
  },
  "version": "1.3.2",
- "facts_hash": "ade01169c02e748b",
+ "facts_hash": "552350c384bfd8d9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 966,
+   ".ts": 967,
    ".tsx": 703,
    ".sql": 393,
    ".mjs": 288,
@@ -51895,7 +51895,7 @@
   {
    "module": "src/lib",
    "files": 293,
-   "lines": 55399,
+   "lines": 55504,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -51933,7 +51933,7 @@
     "errorReporter.ts: ErrorReport, errorReporter",
     "errorTracking.ts: captureException, captureMessage",
     "escalationProfiles.ts: EscalationAnchorMode, EscalationProfile, OPERATIONAL_PROFILE, SLOW_ACCOUNTING_PROFILE, ESCALATION_PROFILES, DEFAULT_ESCALATION_PROFILE",
-    "exportUtils.ts: exportToCSV, exportToPDF, alertExportHeaders, cameraExportHeaders, exportAlerts, exportCameras",
+    "exportUtils.ts: escaparHtml, classeDaCelula, protegerContraFormula, celulaCsv, montarCsv, exportToCSV",
     "fetcher.ts: tracedFetch, safeFetch",
     "file-validation.ts: validateFileSignature",
     "firmwareDetector.ts: FirmwareEvidenceKind, FirmwareEvidence, FirmwareMatch, OnvifProbe, detectFromBuffer, detectFromOnvifProbe",
@@ -52396,13 +52396,14 @@
   },
   {
    "module": "src/test",
-   "files": 15,
-   "lines": 1397,
+   "files": 16,
+   "lines": 1638,
    "tables": [],
    "exports": [],
    "docs": [
     "useManagedFilters.test.tsx: useManagedFilters — cobertura unitária. Cobre o ciclo \"Limpar filtros\": - confirmação via FilterPersistenceProvider (confirm + cancel) - toast detalhado (sonner mockado) - undo restaura filtros + chaves auxiliares de localStorage - snapshot de undo expira após 10s (timers fake) - persistência local …",
-    "alertSoundsVolume.test.ts: O volume geral tem de chegar ao ganho do oscilador. Defeito que este teste fixa: `globalVolume` era carregado do localStorage, limitado e persistido por `setSoundVolume`, mas nunca entrava em nenhuma reproducao — os 3 chamadores de `playBeep` passavam so `config.volume`. Mover o controle geral nao t …"
+    "alertSoundsVolume.test.ts: O volume geral tem de chegar ao ganho do oscilador. Defeito que este teste fixa: `globalVolume` era carregado do localStorage, limitado e persistido por `setSoundVolume`, mas nunca entrava em nenhuma reproducao — os 3 chamadores de `playBeep` passavam so `config.volume`. Mover o controle geral nao t …",
+    "exportInjecao.test.ts: O export tinha três furos, todos alimentados por dado que o usuário digita (nome de câmera, mensagem de alerta, nome de pessoa) e alcançados de 5 pontos da UI, inclusive o dashboard: 1. XSS no PDF — título, rótulos e toda célula iam crus para uma template string entregue por `printWindow.document.wr …"
    ],
    "deps": [
     "@testing-library/jest-dom",
@@ -52427,6 +52428,7 @@
     "src/test/lib/analytics.test.ts",
     "src/test/lib/dateUtils.test.ts",
     "src/test/lib/errorTracking.test.ts",
+    "src/test/lib/exportInjecao.test.ts",
     "src/test/lib/exportUtils.test.ts",
     "src/test/lib/featureFlags.test.ts",
     "src/test/lib/heatmapExport.test.ts",
@@ -97269,6 +97271,146 @@
    {
     "file": "src/test/lib/errorTracking.test.ts",
     "name": "logs error messages"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "escaparHtml"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "escapa os cinco metacaracteres"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "trata null e undefined como vazio"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "neutraliza %s"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "classeDaCelula"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "aceita só os valores conhecidos"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "devolve classe vazia para valor fora da lista branca"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não gera classe para chave que não é severity nem status"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "protegerContraFormula"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "prefixa %s com apóstrofo"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não mexe em texto comum"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "número puro %s não ganha apóstrofo"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "número puro %s sai cru na célula do CSV"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "decimal com vírgula é citado pelo CSV, mas sem apóstrofo dentro"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "placeholder %s de "
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "o número negativo vindo como number também passa intacto"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "mas expressão que começa com sinal AINDA é neutralizada"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "telefone com + continua neutralizado: o Excel tenta avaliar e erra"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "celulaCsv"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "cita valor com vírgula, aspas ou quebra de linha"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "protege de fórmula ANTES de citar — citar sozinho não impede a avaliação"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "devolve vazio para null e undefined"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "montarCsv — regressão apontada na revisão adversarial"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "a linha de canal de NVR sem número não ganha apóstrofo"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "confiança ausente exportada como "
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "montarCsv"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "neutraliza fórmula em célula e em cabeçalho"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não quebra a estrutura com aspas no dado"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "montarHtmlDeImpressao"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "devolve vazio sem dados"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não deixa o payload %s virar markup no corpo"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não deixa o payload %s executável no título"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não deixa o payload executável no rótulo do cabeçalho"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "não permite quebra do atributo class pela severidade"
+   },
+   {
+    "file": "src/test/lib/exportInjecao.test.ts",
+    "name": "mantém a classe legítima de severidade e status"
    },
    {
     "file": "src/test/lib/exportUtils.test.ts",
@@ -155177,9 +155319,15 @@
   },
   "src/lib/exportUtils.ts": {
    "path": "src/lib/exportUtils.ts",
-   "lines": 240,
+   "lines": 345,
    "exports": [
+    "function escaparHtml",
+    "function classeDaCelula",
+    "function protegerContraFormula",
+    "function celulaCsv",
+    "function montarCsv",
     "function exportToCSV",
+    "function montarHtmlDeImpressao",
     "function exportToPDF",
     "const alertExportHeaders",
     "const cameraExportHeaders",
@@ -168042,6 +168190,49 @@
     "logs error messages"
    ]
   },
+  "src/test/lib/exportInjecao.test.ts": {
+   "path": "src/test/lib/exportInjecao.test.ts",
+   "lines": 241,
+   "is_test": true,
+   "doc": "O export tinha três furos, todos alimentados por dado que o usuário digita (nome de câmera, mensagem de alerta, nome de pessoa) e alcançados de 5 pontos da UI, inclusive o dashboard: 1. XSS no PDF — título, rótulos e toda célula iam crus para uma template string entregue por `printWindow.document.wr …",
+   "tests": [
+    "escaparHtml",
+    "escapa os cinco metacaracteres",
+    "trata null e undefined como vazio",
+    "neutraliza %s",
+    "classeDaCelula",
+    "aceita só os valores conhecidos",
+    "devolve classe vazia para valor fora da lista branca",
+    "não gera classe para chave que não é severity nem status",
+    "protegerContraFormula",
+    "prefixa %s com apóstrofo",
+    "não mexe em texto comum",
+    "número puro %s não ganha apóstrofo",
+    "número puro %s sai cru na célula do CSV",
+    "decimal com vírgula é citado pelo CSV, mas sem apóstrofo dentro",
+    "placeholder %s de ",
+    "o número negativo vindo como number também passa intacto",
+    "mas expressão que começa com sinal AINDA é neutralizada",
+    "telefone com + continua neutralizado: o Excel tenta avaliar e erra",
+    "celulaCsv",
+    "cita valor com vírgula, aspas ou quebra de linha",
+    "protege de fórmula ANTES de citar — citar sozinho não impede a avaliação",
+    "devolve vazio para null e undefined",
+    "montarCsv — regressão apontada na revisão adversarial",
+    "a linha de canal de NVR sem número não ganha apóstrofo",
+    "confiança ausente exportada como ",
+    "montarCsv",
+    "neutraliza fórmula em célula e em cabeçalho",
+    "não quebra a estrutura com aspas no dado",
+    "montarHtmlDeImpressao",
+    "devolve vazio sem dados",
+    "não deixa o payload %s virar markup no corpo",
+    "não deixa o payload %s executável no título",
+    "não deixa o payload executável no rótulo do cabeçalho",
+    "não permite quebra do atributo class pela severidade",
+    "mantém a classe legítima de severidade e status"
+   ]
+  },
   "src/test/lib/exportUtils.test.ts": {
    "path": "src/test/lib/exportUtils.test.ts",
    "lines": 54,
@@ -178846,10 +179037,20 @@
   }
  },
  "git": {
-  "sha": "3a1f2f16c619ab273b34daf88885e68c49634f56",
+  "sha": "ce318b949c19c4d7342823b530edf08de05c46e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "ce318b9",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)",
+    "files": [
+     "src/lib/exportUtils.ts",
+     "src/test/lib/exportInjecao.test.ts"
+    ]
+   },
    {
     "sha": "3a1f2f1",
     "date": "2026-12-02",
@@ -179177,31 +179378,20 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "96939ec",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(deps): atualiza o grupo react e fecha a #216 (#251)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    7
+    6
    ],
    [
     "bun.lock",
-    7
+    6
    ],
    [
     "package-lock.json",
-    7
+    6
    ],
    [
     ".gitignore",
@@ -179218,6 +179408,14 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "src/lib/exportUtils.ts",
+    1
+   ],
+   [
+    "src/test/lib/exportInjecao.test.ts",
+    1
    ],
    [
     "src/contexts/NotificationContext.tsx",
@@ -179261,14 +179459,6 @@
    ],
    [
     "src/components/heatmap/HeatmapHeader.tsx",
-    1
-   ],
-   [
-    "src/lib/heatmapExport.ts",
-    1
-   ],
-   [
-    "src/pages/HeatmapPage.tsx",
     1
    ]
   ]

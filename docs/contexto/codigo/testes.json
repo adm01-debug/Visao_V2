@@ -6,12 +6,12 @@
   "playwright",
   "cypress"
  ],
- "total": 279,
+ "total": 280,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 214
+  "unit": 215
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 26
+   "arquivos": 27
   }
  ],
  "arquivos": [
@@ -1991,6 +1991,15 @@
    "casos": 6
   },
   {
+   "arquivo": "src/test/lib/exportInjecao.test.ts",
+   "tipo": "unit",
+   "linhas": 241,
+   "testa": [
+    "src/lib/exportUtils.ts"
+   ],
+   "casos": 28
+  },
+  {
    "arquivo": "src/test/lib/exportUtils.test.ts",
    "tipo": "unit",
    "linhas": 54,
@@ -2606,7 +2615,7 @@
   "src/lib/evidence/custodyDossier.ts": 1,
   "src/lib/evidence/custodyManifest.ts": 3,
   "src/lib/evidence/exportRegistryView.ts": 1,
-  "src/lib/exportUtils.ts": 1,
+  "src/lib/exportUtils.ts": 2,
   "src/lib/faces/attestationBatch.ts": 1,
   "src/lib/faces/attestationConference.ts": 2,
   "src/lib/faces/faceSearch.ts": 3,
