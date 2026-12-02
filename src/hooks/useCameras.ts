@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { mockCameras } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { querySignal } from '@/lib/queryTimeout';
 
@@ -33,36 +32,6 @@ export function useCameras() {
       // rm
     } finally {
       setLoading(false);
-    }
-  };
-
-  const seedCameras = async () => {
-    if (!user) return;
-
-    try {
-      const { data: existingCameras } = await supabase.from('cameras').select('id').limit(1);
-
-      if (existingCameras && existingCameras.length > 0) {
-        return; // Already has data
-      }
-
-      const camerasToInsert: DbCameraInsert[] = mockCameras.map((c) => ({
-        name: c.name,
-        location: c.location,
-        status: c.status,
-        detected_people: c.detectedPeople || 0,
-        alerts_count: c.alerts || 0,
-        last_activity: new Date().toISOString(),
-        user_id: user.id,
-      }));
-
-      const { error } = await supabase.from('cameras').insert(camerasToInsert);
-
-      if (error) throw error;
-      await fetchCameras();
-      toast.success('Câmeras inicializadas com sucesso');
-    } catch (_err) {
-      // rm
     }
   };
 
@@ -122,7 +91,7 @@ export function useCameras() {
 
   useEffect(() => {
     if (user) {
-      fetchCameras().then(() => seedCameras());
+      fetchCameras();
     }
   }, [user]);
 
