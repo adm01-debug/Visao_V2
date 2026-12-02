@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1efb288e94` · branch `main` · 2026-12-02 04:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25283c28f5` · branch `main` · 2026-12-02 05:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2814 testes em 253 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2834 testes em 255 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3784,6 +3784,7 @@ _nenhum item encontrado_
 | `src/lib/alarms/__tests__/chronicSeriesBoard.test.ts` | 13 | buildChronicSeriesBoard · classifica pela mesma escada da avaliação local · nunca resume série crítica · série sem carimbo de abertura fica sem registro, nunca calma … |
 | `src/lib/devices/__tests__/remoteCommandDelivery.test.ts` | 13 | coleta de comandos (Onda 194) · entrega a ordem mais antiga viável e apenas uma por vez · nunca entrega ordem vencida — ela morre na leitura · o poll é a prova de presença que faltava … |
 | `src/lib/vision/__tests__/inferenceCadence.test.ts` | 13 | inferenceCadence · descarta frame velho antes de qualquer outra consideração (C6) · sem atividade não roda nada · primeira aparição da trilha identifica sem esperar intervalo (C4) … |
+| `src/test/lib/heatmapExport.test.ts` | 13 | faixaDaHora · formata a hora como faixa de uma hora · vira a meia-noite em vez de gerar 24:00 · linhasDeExportacaoDeZonas … |
 | `supabase/functions/_shared/__tests__/failureBlame_test.ts` | 13 | simulação cobre centenas de cenários distintos · invariante: função total, sempre no vocabulário fechado · invariante: determinismo — mesma entrada, mesmo veredito · invariante: cancelamento do chamador nunca acusa terceiros … |
 | `scripts/check-schema-drift.test.mjs` | 12 | sem achados nao reporta problema · SECURITY DEFINER sem search_path e reportado · definer perdido em producao e reportado — regressao do incidente evaluate_and_restart_streams · as duas checagens somam … |
 | `src/__tests__/lib/suppressionLedger.test.ts` | 12 | Onda 242 — trilha do ruído evitado · S1 agrega por condição preservando canais e instantes · S2 linha ilegível nunca vira economia · S3 supressão fora da janela é descartada … |
@@ -3870,6 +3871,7 @@ _nenhum item encontrado_
 | `tests/e2e/mobile-drawer.spec.ts` | 8 | Mobile drawer (BottomNavigation) · abre drawer ao tocar categoria ativa (Monitor) e fecha ao re-tocar · navega ao tocar categoria diferente (drawer não abre) · drawer fecha ao tocar no overlay (backdrop) … |
 | `cypress/e2e/auth.cy.ts` | 7 | Authentication · shows login form · shows email input · shows password input … |
 | `cypress/e2e/face-recognition.cy.ts` | 7 | Face Recognition · should display face recognition page · should show registered faces list · should allow uploading a new face … |
+| `src/__tests__/components/controlesInertes.test.tsx` | 7 | DashboardCameraGrid —  · é um link e aponta para a lista de câmeras · não deixa nenhum botão  · HeatmapHeader —  … |
 | `src/__tests__/lib/deviceConnect.test.ts` | 7 | deviceConnect — porta pública · toda recusa é byte a byte idêntica · aceitação devolve versão, aviso de segredo velho e TTL do servidor · corpo hostil não passa e não vira resposta distinta … |
 | `src/components/skeletons/__tests__/SkeletonDimensionSnapshots.test.tsx` | 7 | Snapshots de dimensões dos skeletons (anti-CLS) · CamerasSkeleton: footprint vertical estável · AlertsSkeleton: footprint vertical estável · ZonesSkeleton: footprint vertical estável … |
 | `src/components/skeletons/__tests__/SkeletonFallbackResilience.test.tsx` | 7 | SkeletonErrorBoundary — branded skeleton crash · renderiza SkeletonFallback quando o skeleton interno lança · respeita label customizado no fallback · withLazyLoad — lazy chunk rejection … |

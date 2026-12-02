@@ -2656,7 +2656,7 @@
     "DashboardCameraGrid"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 137,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -3205,7 +3205,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -3460,7 +3460,7 @@
     "HeatmapHeader"
    ],
    "export_default": null,
-   "linhas": 78,
+   "linhas": 93,
    "dominio": "components/heatmap",
    "hooks_locais": [],
    "tabelas": [],
@@ -3502,7 +3502,7 @@
     "HeatmapVisualization"
    ],
    "export_default": "memo",
-   "linhas": 302,
+   "linhas": 333,
    "dominio": "components",
    "hooks_locais": [
     "useAuth",
@@ -6782,7 +6782,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 313,
+   "usado_por": 312,
    "orfao": false
   },
   {
@@ -6846,7 +6846,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 249,
+   "usado_por": 248,
    "orfao": false
   },
   {
@@ -7577,7 +7577,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 77,
+   "usado_por": 76,
    "orfao": false
   },
   {
@@ -9288,11 +9288,9 @@
     "HeatmapPage"
    ],
    "export_default": "HeatmapPage",
-   "linhas": 181,
+   "linhas": 46,
    "dominio": "pages",
-   "hooks_locais": [
-    "useHeatmap"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 2,

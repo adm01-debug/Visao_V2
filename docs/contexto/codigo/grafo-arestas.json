@@ -748,6 +748,8 @@
    "src/hooks/useCameras.ts",
    "src/hooks/useHeatmap.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/exportUtils.ts",
+   "src/lib/heatmapExport.ts",
    "src/lib/utils.ts"
   ],
   "src/components/HighlightText.tsx": [
@@ -2412,6 +2414,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/heatmap/HeatmapHeader.tsx": [
+   "src/components/ExportMenu.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
    "src/lib/utils.ts"
@@ -5670,12 +5673,7 @@
   "src/pages/HeatmapPage.tsx": [
    "src/components/HeatmapVisualization.tsx",
    "src/components/PageMeta.tsx",
-   "src/components/layout/MainLayout.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/select.tsx",
-   "src/hooks/useHeatmap.tsx",
-   "src/lib/utils.ts"
+   "src/components/layout/MainLayout.tsx"
   ],
   "src/pages/HelpPage.tsx": [
    "src/components/PageMeta.tsx",

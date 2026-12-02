@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1efb288e945f8a40ba55c655b1ef41943315f863",
+  "commit": "25283c28f520f0835ad6e9e732f9d9d17d565625",
   "branch": "main",
-  "data_commit": "2026-12-02T01:24:00-03:00",
+  "data_commit": "2026-12-02T02:23:54-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "25283c28",
+    "data": "2026-12-02",
+    "assunto": "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)"
+   },
    {
     "sha": "1efb288e",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "c53a5d28",
     "data": "2026-11-28",
     "assunto": "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)"
-   },
-   {
-    "sha": "39403317",
-    "data": "2026-11-28",
-    "assunto": "chore(deps): aplica os 4 bumps realmente novos do dependabot (#258)"
    }
   ],
-  "arquivos_mudados_7d": 216,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 81
+    "commits": 82
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3031,
-  "arquivos_codigo": 1952,
-  "linhas_codigo": 337928,
+  "arquivos_total": 3034,
+  "arquivos_codigo": 1955,
+  "linhas_codigo": 338091,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 275,
+  "testes": 277,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1747,12 +1747,12 @@
    "linhas": 1038
   },
   "src/__tests__": {
-   "arquivos": 27,
-   "linhas": 4431
+   "arquivos": 28,
+   "linhas": 4520
   },
   "src/components": {
    "arquivos": 650,
-   "linhas": 88936
+   "linhas": 88985
   },
   "src/config": {
    "arquivos": 12,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 290,
-   "linhas": 55207
+   "arquivos": 291,
+   "linhas": 55282
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25032
+   "linhas": 24897
   },
   "src/providers": {
    "arquivos": 7,
@@ -1815,8 +1815,8 @@
    "linhas": 931
   },
   "src/test": {
-   "arquivos": 14,
-   "linhas": 1312
+   "arquivos": 15,
+   "linhas": 1397
   },
   "src/types": {
    "arquivos": 20,

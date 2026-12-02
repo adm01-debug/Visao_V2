@@ -6,7 +6,7 @@
   {
    "modulo": "__tests__",
    "arquivos": 0,
-   "testes": 27,
+   "testes": 28,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -35,7 +35,7 @@
    "modulo": "components",
    "arquivos": 120,
    "testes": 0,
-   "linhas": 17599,
+   "linhas": 17630,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -286,6 +286,7 @@
    "importado_por_outros_modulos": [
     "components/cameras",
     "components/dashboard",
+    "components/heatmap",
     "components/layout",
     "components/notifications",
     "components/people",
@@ -1321,7 +1322,7 @@
    "modulo": "components/dashboard",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 1493,
+   "linhas": 1496,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1419,6 +1420,7 @@
    ],
    "pacotes_externos": [
     "lucide-react",
+    "react-router-dom",
     "sonner"
    ]
   },
@@ -1761,7 +1763,7 @@
    "modulo": "components/heatmap",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 253,
+   "linhas": 268,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1785,6 +1787,7 @@
     "components"
    ],
    "depende_de_modulos": [
+    "components",
     "components/ui",
     "lib"
    ],
@@ -6741,9 +6744,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 73,
+   "arquivos": 74,
    "testes": 0,
-   "linhas": 10913,
+   "linhas": 10988,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7798,7 +7801,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22943,
+   "linhas": 22808,
    "itens_menu": [
     "Agenda",
     "Agendamentos",
@@ -9026,7 +9029,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 14,
+   "testes": 15,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

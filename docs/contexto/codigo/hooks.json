@@ -2833,10 +2833,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/HeatmapVisualization.tsx",
-    "src/pages/HeatmapPage.tsx"
+    "src/components/HeatmapVisualization.tsx"
    ],
    "coberto_por_testes": 0
   },
