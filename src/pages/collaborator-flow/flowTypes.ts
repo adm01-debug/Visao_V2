@@ -3,22 +3,16 @@
  * VISÃO - CollaboratorFlowMap Types & Helpers
  */
 
-export interface ZoneData {
-  id: string;
-  name: string;
-  type: string;
-  color: string;
-  currentPeople: number;
-  capacity: number;
-  avgDwell: number;
-}
-
-export interface FlowEdge {
-  from: string;
-  to: string;
-  count: number;
-  avgTransitTime: number;
-}
+/**
+ * `ZoneData`, `FlowEdge` e `DEMO_ZONES` foram removidos em 2026-12-02.
+ *
+ * `DEMO_ZONES` eram 8 zonas fictícias com ocupação e permanência fixas
+ * ("Linha de Produção A", 12 pessoas de 15, 120min): sem zona cadastrada, o
+ * mapa desenhava uma fábrica inteira que não existe. `ZoneData` e `FlowEdge`
+ * tipavam os números que a página inventava por hash. A métrica real, com
+ * `null` no que não tem fonte, está em `./flowMetrics.ts` (tipo
+ * `MetricaDeZona`), com teste em `__tests__/flowMetrics.test.ts`.
+ */
 
 export interface Bottleneck {
   zoneName: string;
@@ -26,81 +20,6 @@ export interface Bottleneck {
   severity: 'warning' | 'critical';
   metric: string;
 }
-
-export const DEMO_ZONES: ZoneData[] = [
-  {
-    id: 'z1',
-    name: 'Linha de Produção A',
-    type: 'productive',
-    color: 'hsl(142, 71%, 45%)',
-    currentPeople: 12,
-    capacity: 15,
-    avgDwell: 120,
-  },
-  {
-    id: 'z2',
-    name: 'Linha de Produção B',
-    type: 'productive',
-    color: 'hsl(142, 71%, 45%)',
-    currentPeople: 8,
-    capacity: 12,
-    avgDwell: 95,
-  },
-  {
-    id: 'z3',
-    name: 'Escritório',
-    type: 'productive',
-    color: 'hsl(217, 91%, 60%)',
-    currentPeople: 6,
-    capacity: 10,
-    avgDwell: 180,
-  },
-  {
-    id: 'z4',
-    name: 'Refeitório',
-    type: 'idle',
-    color: 'hsl(38, 92%, 50%)',
-    currentPeople: 14,
-    capacity: 8,
-    avgDwell: 35,
-  },
-  {
-    id: 'z5',
-    name: 'Estacionamento',
-    type: 'transit',
-    color: 'hsl(263, 90%, 64%)',
-    currentPeople: 3,
-    capacity: 50,
-    avgDwell: 5,
-  },
-  {
-    id: 'z6',
-    name: 'Área de Descanso',
-    type: 'idle',
-    color: 'hsl(38, 92%, 50%)',
-    currentPeople: 4,
-    capacity: 6,
-    avgDwell: 20,
-  },
-  {
-    id: 'z7',
-    name: 'Almoxarifado',
-    type: 'productive',
-    color: 'hsl(187, 96%, 42%)',
-    currentPeople: 2,
-    capacity: 4,
-    avgDwell: 15,
-  },
-  {
-    id: 'z8',
-    name: 'Entrada Principal',
-    type: 'transit',
-    color: 'hsl(263, 90%, 64%)',
-    currentPeople: 1,
-    capacity: 30,
-    avgDwell: 2,
-  },
-];
 
 export function getOccupancyColor(current: number, capacity: number) {
   const rate = current / capacity;
