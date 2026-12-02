@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d5c502b441` · branch `main` · 2026-12-01 12:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6796abd99b` · branch `main` · 2026-12-02 01:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3097,6 +3097,7 @@ _nenhum item encontrado_
 | `now() - (random() * interval '30 days')` | `supabase/seed_intelligence.sql` |
 | `now() - (random() * interval '30 days'),` | `supabase/seed_intelligence.sql` |
 | `(SELECT count(*) FROM public.ppe_violations WHERE created_at > now() - interval '24 hours') AS violations_24h;` | `supabase/seed_ppe.sql` |
+| `WHERE created_at < now() - interval '90 days';` | `supabase/functions/_shared/_r1_function.sql` |
 | `export const ENROLLMENT_TTL_MS = 24 * 60 * 60_000;` | `supabase/functions/_shared/deviceEnrollment.ts` |
 | `export const FUTURE_TOLERANCE_MS = 5 * 60 * 1000;` | `supabase/functions/_shared/evidenceSealRequest.ts` |
 | `export const MAX_WINDOW_MS = 24 * 60 * 60 * 1000;` | `supabase/functions/_shared/evidenceSealRequest.ts` |
@@ -3276,8 +3277,7 @@ _nenhum item encontrado_
 | `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `v_now timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '400 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `(v_row->>'registered_at')::timestamptz + interval '1 minute'` | `supabase/migrations/20260729152247_c834c24a-4e4c-4c8f-a542-9a201d4b8793.sql` |
-| `+ ((v_row->>'cadence_minutes')::int + 16) * interval '1 minute'` | `supabase/migrations/20260729152247_c834c24a-4e4c-4c8f-a542-9a201d4b8793.sql` |
-| … +55 linhas — lista completa em `context.json` | |
+| … +56 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

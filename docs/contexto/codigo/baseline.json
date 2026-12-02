@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5c502b44153d89c902fe78b40c093a2416d70d4",
+  "commit": "6796abd99b0dff51ef3bc8933543de09371e4585",
   "branch": "main",
-  "data_commit": "2026-12-01T08:50:38-03:00",
+  "data_commit": "2026-12-01T22:31:43-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6796abd9",
+    "data": "2026-12-01",
+    "assunto": "infra(ci): workflow que prova o R1 contra o banco de produção (#247)"
+   },
    {
     "sha": "d5c502b4",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "f5fc8ada",
     "data": "2026-11-27",
     "assunto": "fix(main): destrava o E2E — canal realtime sem colisao e scroll container focavel (#236)"
-   },
-   {
-    "sha": "93603c55",
-    "data": "2026-11-26",
-    "assunto": "feat(contexto): devolve o manual de regras de negocio a main (#235)"
    }
   ],
-  "arquivos_mudados_7d": 166,
+  "arquivos_mudados_7d": 169,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "CHANGELOG.md",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "pasta": "bun.lock",
@@ -160,11 +160,11 @@
     "mudancas": 11
    },
    {
-    "pasta": "src/components/sidebar",
-    "mudancas": 10
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 11
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/sidebar",
     "mudancas": 10
    },
    {
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "bun.lock",
@@ -232,6 +232,10 @@
    {
     "arquivo": ".github/workflows/e2e-playwright.yml",
     "mudancas": 5
+   },
+   {
+    "arquivo": "docs/estado/05-INFRA-CI.md",
+    "mudancas": 4
    },
    {
     "arquivo": "src/components/AlertsByCameraChart.tsx",
@@ -282,10 +286,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/estado/05-INFRA-CI.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/estado/06-INTEGRACOES.md",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3010,
+  "arquivos_total": 3012,
   "arquivos_codigo": 1946,
   "linhas_codigo": 337295,
   "rotas": 89,
@@ -337,7 +337,7 @@
   "migrations": 373,
   "cron_jobs": 48,
   "testes": 271,
-  "workflows": 45,
+  "workflows": 46,
   "scripts": 356,
   "docs_md": 408
  },

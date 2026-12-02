@@ -23,6 +23,7 @@
   "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
   "supabase/functions/_shared/__tests__/storagePurge_test.ts",
   "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
+  "supabase/functions/_shared/_r1_function.sql",
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/circuitBreaker.ts",
   "supabase/functions/_shared/contactId.ts",

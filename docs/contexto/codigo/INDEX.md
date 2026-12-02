@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5c502b44153d89c902fe78b40c093a2416d70d4` (2026-12-01T08:50:38-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6796abd99b0dff51ef3bc8933543de09371e4585` (2026-12-01T22:31:43-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1655), Markdown (408), SQL (391), JavaScript (299), JSON (100), YAML (79), Shell (17), Python (8)
+- linguagens: TypeScript (1655), Markdown (408), SQL (392), JavaScript (299), JSON (100), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3010 |
+| arquivos_total | 3012 |
 | arquivos_codigo | 1946 |
 | linhas_codigo | 337295 |
 | rotas | 89 |
@@ -49,7 +49,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | migrations | 373 |
 | cron_jobs | 48 |
 | testes | 271 |
-| workflows | 45 |
+| workflows | 46 |
 | scripts | 356 |
 | docs_md | 408 |
 
@@ -384,27 +384,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22256 nós · 38777 arestas · 1916 comunidades · grafo do commit `d5c502b4`
-- comunidades maiores: button.tsx (536), cn (452), scripts (338), input.tsx (316), App.tsx (270), useAuth (204), switch.tsx (137), AddCameraDialog.tsx (125), PtzCalibrationPanel.tsx (125), rateLimiter.ts (118), DashboardV2.tsx (117), webhookSchemas.ts (91)
+- 22271 nós · 38791 arestas · 1904 comunidades · grafo do commit `6796abd9`
+- comunidades maiores: badge.tsx (514), cn (409), scripts (338), button.tsx (331), Button (262), PtzCalibrationPanel.tsx (220), DashboardV2.tsx (157), useAuth (150), react (149), scroll-area.tsx (131), rateLimiter.ts (118), CamerasPage.tsx (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - package.json (43)
 - package-lock.json (34)
-- CHANGELOG.md (25)
+- CHANGELOG.md (26)
 - bun.lock (24)
 - scripts/automation.config.json (7)
 - docs/agentes/github-ci.md (6)
 - scripts/README.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
+- docs/estado/05-INFRA-CI.md (4)
 - src/components/AlertsByCameraChart.tsx (4)
 - src/hooks/useMotionMasks.ts (4)
 - src/hooks/usePPEDetection.ts (4)
 - src/index.css (4)
 - tests/e2e/auth-routes-mobile-nav.spec.ts (4)
-- tests/e2e/mobile-nav-class-presence.spec.ts (4)
 
 ## Workflows
 - `a11y-axe.yml` — Accessibility (axe-core) (pull_request, push, workflow_dispatch)
@@ -451,6 +451,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `stress-test.yml` — Stress Test (schedule, workflow_dispatch; cron 0 3 * * 0)
 - `terraform.yml` — Terraform (workflow_dispatch)
 - `test.yml` — CI (pull_request, push, workflow_dispatch)
+- `verifica-r1-producao.yml` — Verificar R1 em produção (workflow_dispatch)
 - `visual-regression.yml` — Visual Regression (push, workflow_dispatch)
 
 ## Scripts npm
@@ -801,7 +802,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/SECURITY.md` — Política de Segurança (10 linhas)
 - `AGENTS.md` — AGENTS.md — VISÃO V2 (138 linhas)
 - `ARCHITECTURE.md` — 🏗️ Architecture Overview (41 linhas)
-- `CHANGELOG.md` — Changelog (732 linhas)
+- `CHANGELOG.md` — Changelog (771 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta do Contribuidor (75 linhas)
 - `CONTRIBUTING.md` — 🤝 Guia de Contribuição - VISÃO (271 linhas)
@@ -980,9 +981,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/prod-readiness.md` — Visao_V2 - Prod Readiness Report (67 linhas)
 - `docs/qa-checklist-template.md` — ✅ Checklist Guiado de QA — Responsividade & Mobile Nav (211 linhas)
 - subpastas de docs/: docs/archive (20), docs/runbooks (16), docs/estado (10), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
-- CHANGELOG topo: [2026-11-26] - Backup da configuração passa a importar de verdade (feat)
+- CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-01 `6796abd9` infra(ci): workflow que prova o R1 contra o banco de produção (#247)
 - 2026-12-01 `d5c502b4` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)
 - 2026-11-30 `33637a92` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)
 - 2026-11-28 `c53a5d28` chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)
@@ -997,7 +999,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `5d9ef720` docs(estado): reconcilia contagens com o código de main e prova o falso-verde de banco (#245)
 - 2026-11-28 `fe1d82c0` fix(db,edge): alerta de manutencao e fallback de URL de camera voltam a funcionar (#244)
 - 2026-11-28 `361fbfba` chore(e2e): um unico workflow roda em PR e na main (#243)
-- 2026-11-28 `aee5c4f8` fix(e2e): eleva o usuario de teste a admin no workflow da main (#242)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
