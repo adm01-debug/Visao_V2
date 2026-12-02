@@ -397,7 +397,7 @@
   "principais": {
    "@supabase/supabase-js": "^2.119.2",
    "@tanstack/react-query": "^5.108.1",
-   "@tanstack/react-virtual": "^3.14.13",
+   "@tanstack/react-virtual": "^3.14.28",
    "date-fns": "^4.1.0",
    "framer-motion": "^14.14.0",
    "i18next": "^27.2.2",

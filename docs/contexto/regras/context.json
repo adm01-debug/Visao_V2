@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
+  "sha": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 02:48 UTC",
+  "generated_at": "2026-12-02 02:58 UTC",
   "files_total": 3099,
   "code_files": 2359,
   "code_lines": 380998
  },
  "version": "1.3.2",
- "facts_hash": "175c451f079d5b66",
+ "facts_hash": "67c9d9e94d70e223",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -102,7 +102,7 @@
     "in": "package.json"
    },
    "vite": {
-    "version": "^8.3.6",
+    "version": "^8.4.0",
     "role": "Bundler Vite",
     "in": "package.json"
    },
@@ -178626,10 +178626,21 @@
   }
  },
  "git": {
-  "sha": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
+  "sha": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "b9264be",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)",
+    "files": [
+     "bun.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "8d90e42",
     "date": "2026-12-01",
@@ -178984,34 +178995,24 @@
      "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
      "tests/rls/delete-account-lgpd.sql"
     ]
-   },
-   {
-    "sha": "7fdb9b0",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): espera o dado antes de cobrar o H1 nas rotas protegidas (#239)",
-    "files": [
-     "CHANGELOG.md",
-     "tests/e2e/auth-routes-mobile-nav.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    12
+    11
    ],
    [
     "package.json",
-    8
+    9
    ],
    [
     "bun.lock",
-    6
+    7
    ],
    [
     "package-lock.json",
-    6
+    7
    ],
    [
     "docs/estado/05-INFRA-CI.md",

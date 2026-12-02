@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
+  "commit": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
   "branch": "main",
-  "data_commit": "2026-12-01T23:47:30-03:00",
+  "data_commit": "2026-12-01T23:47:44-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "b9264be5",
+    "data": "2026-12-01",
+    "assunto": "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)"
+   },
    {
     "sha": "8d90e426",
     "data": "2026-12-01",
@@ -126,18 +131,13 @@
     "sha": "361fbfba",
     "data": "2026-11-28",
     "assunto": "chore(e2e): um unico workflow roda em PR e na main (#243)"
-   },
-   {
-    "sha": "aee5c4f8",
-    "data": "2026-11-28",
-    "assunto": "fix(e2e): eleva o usuario de teste a admin no workflow da main (#242)"
    }
   ],
   "arquivos_mudados_7d": 198,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "CHANGELOG.md",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "bun.lock",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 44
+    "mudancas": 45
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 70
+    "commits": 71
    },
    {
     "autor": "dependabot[bot]",
