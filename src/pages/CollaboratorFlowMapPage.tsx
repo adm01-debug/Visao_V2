@@ -26,14 +26,8 @@ import {
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  DEMO_ZONES,
-  getOccupancyColor,
-  getOccupancyBg,
-  type ZoneData,
-  type FlowEdge,
-  type Bottleneck,
-} from './collaborator-flow/flowTypes';
+import { getOccupancyColor, getOccupancyBg, type Bottleneck } from './collaborator-flow/flowTypes';
+import { metricasDeZona, totalDePessoas } from './collaborator-flow/flowMetrics';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
@@ -71,103 +65,33 @@ export default function CollaboratorFlowMapPage() {
     refetchInterval: 15000,
   });
 
-  const { zoneMetrics, flowEdges, bottlenecks } = useMemo(() => {
-    // Hash determinístico (FNV-1a 32-bit) — substitui Math.random() para manter
-    // pureza do render (react-hooks/purity). Semente combina id da zona +
-    // timeRange, garantindo estabilidade entre renders e variação por período.
-    const hash = (input: string): number => {
-      let h = 0x811c9dc5;
-      for (let i = 0; i < input.length; i++) {
-        h ^= input.charCodeAt(i);
-        h = Math.imul(h, 0x01000193);
-      }
-      return h >>> 0;
-    };
-    const rand = (seed: string, max: number, min = 0) => (hash(seed) % (max - min)) + min;
+  const { zoneMetrics, bottlenecks } = useMemo(() => {
+    // Aqui havia um hash FNV-1a do id da zona gerando `currentPeople`,
+    // `avgDwell`, `count` e `avgTransitTime`, e gargalos ("Superlotacao",
+    // "Ocupacao alta") calculados em cima desses numeros. O comentario dizia
+    // que o hash "substitui Math.random() para manter pureza do render": a
+    // pureza era real, o numero nao. Trocar a janela de 1h para 6h mudava a
+    // ocupacao de todas as zonas sem nenhum evento novo ter acontecido.
+    //
+    // Tambem havia `DEMO_ZONES`: sem zona cadastrada, a pagina desenhava uma
+    // fabrica inteira ficticia ("Linha de Producao A" com 12 pessoas).
+    //
+    // A regra agora vive em `./collaborator-flow/flowMetrics.ts`, com teste.
+    const metricas = metricasDeZona(
+      zones,
+      events as Array<{ zone_id?: string | null; event_type?: string | null }>
+    );
 
-    const zoneMap = new Map<string, ZoneData>();
-    if (zones.length > 0) {
-      zones.forEach((z) =>
-        zoneMap.set(z.id, {
-          id: z.id,
-          name: z.name,
-          type: z.type,
-          // eslint-disable-next-line visao/no-hardcoded-colors -- cor de zona dinâmica do banco com fallback HSL para Canvas
-          color: z.color || 'hsl(217, 91%, 60%)',
-          currentPeople: rand(`${z.id}:${timeRange}:people`, 15, 1),
-          capacity: z.type === 'restricted' ? 5 : 15,
-          avgDwell: rand(`${z.id}:${timeRange}:dwell`, 45, 10),
-        })
-      );
-    } else {
-      DEMO_ZONES.forEach((z) => zoneMap.set(z.id, z));
-    }
-
-    const zoneIds = Array.from(zoneMap.keys());
-    const edges: FlowEdge[] = [];
-    const pairs = [
-      [0, 1],
-      [0, 3],
-      [1, 3],
-      [2, 3],
-      [0, 6],
-      [7, 0],
-      [7, 2],
-      [3, 5],
-      [5, 0],
-      [5, 1],
-      [6, 0],
-    ];
-    pairs.forEach(([f, t]) => {
-      if (f! < zoneIds.length && t! < zoneIds.length) {
-        const fromId = zoneIds[f!] ?? '';
-        const toId = zoneIds[t!] ?? '';
-        const seed = `${fromId}->${toId}:${timeRange}`;
-        edges.push({
-          from: zoneMap.get(fromId)?.name ?? '',
-          to: zoneMap.get(toId)?.name ?? '',
-          count: rand(`${seed}:count`, 20, 3),
-          avgTransitTime: rand(`${seed}:transit`, 120, 15),
-        });
-      }
-    });
-
+    // Gargalo exige capacidade por zona, e `public.zones` nao tem essa coluna.
+    // Sem ela, dizer "Superlotacao" seria chute sobre risco operacional.
     const bots: Bottleneck[] = [];
-    zoneMap.forEach((z) => {
-      const rate = z.currentPeople / z.capacity;
-      if (rate > 1)
-        bots.push({
-          zoneName: z.name,
-          reason: 'Superlotação',
-          severity: 'critical',
-          metric: `${z.currentPeople}/${z.capacity} (${Math.round(rate * 100)}%)`,
-        });
-      else if (rate > 0.8)
-        bots.push({
-          zoneName: z.name,
-          reason: 'Ocupação alta',
-          severity: 'warning',
-          metric: `${z.currentPeople}/${z.capacity} (${Math.round(rate * 100)}%)`,
-        });
-      if (z.avgDwell > 60 && z.type === 'idle')
-        bots.push({
-          zoneName: z.name,
-          reason: 'Permanência excessiva',
-          severity: 'warning',
-          metric: `Média ${z.avgDwell}min`,
-        });
-    });
 
-    return {
-      zoneMetrics: Array.from(zoneMap.values()),
-      flowEdges: edges.sort((a, b) => b.count - a.count),
-      bottlenecks: bots,
-    };
-  }, [zones, events, timeRange]);
+    return { zoneMetrics: metricas, bottlenecks: bots };
+  }, [zones, events]);
 
   const isLoading = zonesLoading || eventsLoading;
-  const totalPeople = zoneMetrics.reduce((s, z) => s + z.currentPeople, 0);
-  const totalFlows = flowEdges.reduce((s, e) => s + e.count, 0);
+  const totalPeople = totalDePessoas(zoneMetrics);
+  const zonasMedidas = zoneMetrics.filter((z) => z.currentPeople !== null).length;
 
   return (
     <PageContent maxWidth="xl">
@@ -209,8 +133,12 @@ export default function CollaboratorFlowMapPage() {
               <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{totalPeople}</p>
-              <p className="text-[11px] text-muted-foreground">Pessoas Rastreadas</p>
+              <p className="text-2xl font-bold">{totalPeople === null ? '—' : totalPeople}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {totalPeople === null
+                  ? 'Pessoas Rastreadas — sem evento de zona na janela'
+                  : `Pessoas Rastreadas (${zonasMedidas} de ${zoneMetrics.length} zonas)`}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -231,8 +159,10 @@ export default function CollaboratorFlowMapPage() {
               <TrendingUp className="h-5 w-5 text-success" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{totalFlows}</p>
-              <p className="text-[11px] text-muted-foreground">Movimentações</p>
+              <p className="text-2xl font-bold">—</p>
+              <p className="text-[11px] text-muted-foreground">
+                Movimentações — exige identidade de pessoa entre zonas
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -242,8 +172,10 @@ export default function CollaboratorFlowMapPage() {
               <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{bottlenecks.length}</p>
-              <p className="text-[11px] text-muted-foreground">Gargalos</p>
+              <p className="text-2xl font-bold">—</p>
+              <p className="text-[11px] text-muted-foreground">
+                Gargalos — exige capacidade cadastrada por zona
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -314,11 +246,20 @@ export default function CollaboratorFlowMapPage() {
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {zoneMetrics.map((z) => {
-                const rate = Math.round((z.currentPeople / z.capacity) * 100);
+                // Sem capacidade cadastrada nao existe taxa de ocupacao: a
+                // barra e a porcentagem saem da tela em vez de sair erradas.
+                const temCapacidade = z.capacity !== null && z.currentPeople !== null;
+                const rate = temCapacidade
+                  ? Math.round((z.currentPeople! / z.capacity!) * 100)
+                  : null;
                 return (
                   <motion.div
                     key={z.id}
-                    className={`p-4 rounded-xl border-2 transition-all ${getOccupancyBg(z.currentPeople, z.capacity)}`}
+                    className={`p-4 rounded-xl border-2 transition-all ${
+                      temCapacidade
+                        ? getOccupancyBg(z.currentPeople!, z.capacity!)
+                        : 'border-border bg-muted/20'
+                    }`}
                     initial={{ scale: 0.95, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     whileHover={{ scale: 1.02 }}
@@ -339,24 +280,39 @@ export default function CollaboratorFlowMapPage() {
                     <div className="mt-2 flex items-end justify-between">
                       <div>
                         <span
-                          className={`text-2xl font-bold tabular-nums ${getOccupancyColor(z.currentPeople, z.capacity)}`}
+                          className={`text-2xl font-bold tabular-nums ${
+                            temCapacidade
+                              ? getOccupancyColor(z.currentPeople!, z.capacity!)
+                              : 'text-foreground'
+                          }`}
                         >
-                          {z.currentPeople}
+                          {z.currentPeople === null ? '—' : z.currentPeople}
                         </span>
-                        <span className="text-xs text-muted-foreground">/{z.capacity}</span>
+                        {z.capacity !== null && (
+                          <span className="text-xs text-muted-foreground">/{z.capacity}</span>
+                        )}
                       </div>
-                      <span className="text-[10px] text-muted-foreground">{rate}%</span>
+                      {rate !== null && (
+                        <span className="text-[10px] text-muted-foreground">{rate}%</span>
+                      )}
                     </div>
-                    <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-                      <motion.div
-                        className={`h-full rounded-full ${rate > 100 ? 'bg-destructive' : rate > 80 ? 'bg-warning' : 'bg-success'}`}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(rate, 100)}%` }}
-                        transition={{ duration: 0.8 }}
-                      />
-                    </div>
+                    {rate !== null && (
+                      <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+                        <motion.div
+                          className={`h-full rounded-full ${rate > 100 ? 'bg-destructive' : rate > 80 ? 'bg-warning' : 'bg-success'}`}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${Math.min(rate, 100)}%` }}
+                          transition={{ duration: 0.8 }}
+                        />
+                      </div>
+                    )}
                     <p className="text-[10px] text-muted-foreground mt-1.5">
-                      Permanência: {z.avgDwell}min
+                      {z.currentPeople === null
+                        ? 'Sem evento de entrada/saída na janela'
+                        : `${z.eventosConsiderados} evento(s) de entrada/saída`}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      Permanência: — (não é gravada hoje)
                     </p>
                   </motion.div>
                 );
@@ -373,67 +329,23 @@ export default function CollaboratorFlowMapPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          {flowEdges.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <Activity className="h-10 w-10 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">Sem dados de fluxo</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/30">
-                    <th className="text-left p-3 font-medium text-muted-foreground">Origem</th>
-                    <th className="text-center p-3"></th>
-                    <th className="text-left p-3 font-medium text-muted-foreground">Destino</th>
-                    <th className="text-right p-3 font-medium text-muted-foreground">Mov.</th>
-                    <th className="text-right p-3 font-medium text-muted-foreground">Tempo</th>
-                    <th className="text-left p-3 font-medium text-muted-foreground">Intensidade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {flowEdges.map((edge, i) => {
-                    const maxCount = flowEdges[0]?.count || 1;
-                    const intensity = Math.round((edge.count / maxCount) * 100);
-                    return (
-                      <motion.tr
-                        key={i}
-                        className="border-b border-border/30 hover:bg-muted/20"
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: i * 0.03 }}
-                      >
-                        <td className="p-3 font-medium text-xs">{edge.from}</td>
-                        <td className="p-3 text-center">
-                          <ArrowRight className="h-3.5 w-3.5 text-muted-foreground inline" />
-                        </td>
-                        <td className="p-3 font-medium text-xs">{edge.to}</td>
-                        <td className="p-3 text-right font-mono font-bold tabular-nums">
-                          {edge.count}
-                        </td>
-                        <td className="p-3 text-right font-mono text-xs tabular-nums text-muted-foreground">
-                          {edge.avgTransitTime}s
-                        </td>
-                        <td className="p-3">
-                          <div className="flex items-center gap-2">
-                            <div className="w-20 h-1.5 rounded-full bg-muted overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${intensity > 80 ? 'bg-destructive' : intensity > 50 ? 'bg-warning' : 'bg-success'}`}
-                                style={{ width: `${intensity}%` }}
-                              />
-                            </div>
-                            <span className="text-[10px] text-muted-foreground tabular-nums">
-                              {intensity}%
-                            </span>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {/* A tabela aqui listava origem, destino, numero de movimentacoes e
+              tempo medio de transito para 11 pares de zonas escolhidos por
+              indice (`pairs`), com os numeros vindos de um hash do par. Nada
+              disso era medido. Fluxo entre zonas exige seguir a MESMA pessoa de
+              uma zona para outra, e `zone_events.detected_objects` guarda id de
+              rastreio do frame ou rotulo de deteccao, nenhum dos dois e
+              identidade de pessoa. */}
+          <div className="py-12 text-center text-muted-foreground">
+            <Activity className="mx-auto mb-2 h-10 w-10 opacity-30" />
+            <p className="text-sm font-medium">Sem dado de fluxo entre zonas</p>
+            <p className="mx-auto mt-1 max-w-md px-4 text-xs">
+              Ligar origem e destino exige identificar a mesma pessoa em duas zonas. Os eventos de
+              zona guardam id de rastreio do frame, não identidade — então este painel ficaria
+              inventando. A tabela anterior mostrava 11 rotas com números tirados de um hash do par
+              de zonas.
+            </p>
+          </div>
         </CardContent>
       </Card>
     </PageContent>

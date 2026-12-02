@@ -276,7 +276,7 @@ Seed de alertas falsos: ver N-007.
 | N-107 | Analytics `/analytics` sem dado inventado | 🟨 | [G] 01:136 | `Math.random` removido (0f04bf2); resta `recordings: 0` fixo e `uptime` 0/100 por status | Métrica de gravação real |
 | N-108 | Produtividade `/productivity` e Metas `/goals-alerts` | 🟨 | [G] 01:137-138; [D] grep `ProductivityDashboardPage.tsx:166-172` | `hourlyActivity` é curva determinística inventada; `goalsTypes.ts` → `current = 0` fixo | Fonte de dados real |
 | N-109 | Mapa de calor `/heatmap` (`heatmap_snapshots`) | 🟨 | [G] 01:139, 02:108; [D] IE22:229, IM22:237 | `useHeatmap.tsx:218` lê a tabela; **nenhum escritor** em `src`/edges/agent/workers; 0 linhas | Produtor de snapshots |
-| N-110 | Fluxo de colaboradores e relatórios de jornada | 🟨 | [G] 01:140-141; [D] grep `useJourneyData.ts:161-210` | `CollaboratorFlowMapPage.tsx:97-103` (`DEMO_ZONES`, ocupação por hash); `useJourneyData.ts:160-200` inventa 8 jornadas a partir do nome | Dado real ou estado vazio |
+| N-110 | Fluxo de colaboradores e relatórios de jornada | ✅ | [G] 01:140-141; [D] grep `useJourneyData.ts:161-210` | **Corrigido em 2026-12-02, nas duas telas.** Fluxo: hash FNV-1a, `DEMO_ZONES` e pares hardcoded removidos; ocupação passa a sair de `zone_events` (`collaborator-flow/flowMetrics.ts`, 12 testes) e o que não tem fonte mostra travessão com o motivo. Jornada: o bloco que inventava 8 jornadas a partir do nome saiu, e `productiveMinutes`/`idleMinutes`/`breakCount` viraram `number \| null` — `null` = não medido, nunca `0` | — |
 
 ### 4.12 IA/ML
 
