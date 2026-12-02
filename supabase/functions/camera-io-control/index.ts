@@ -134,7 +134,12 @@ Deno.serve(async (req) => {
     // 2. capability no servidor — a UI apenas antecipa esta recusa
     let canControl = isSystemCall;
     if (user) {
-      const { data: caps } = await admin.rpc('effective_capabilities', { p_user_id: user.id });
+      const { data: caps, error: capsErr } = await admin.rpc('effective_capabilities', {
+        _user_id: user.id,
+      });
+      // Falha na consulta de capability nao pode virar lista vazia: isso negava
+      // 403 silencioso e escondeu por meses o nome de argumento errado.
+      if (capsErr) return j({ error: 'capability_lookup_failed', detail: capsErr.message }, 500);
       const capList: string[] = Array.isArray(caps) ? (caps as string[]) : [];
       canControl = capList.includes('cameras.control_io');
     }

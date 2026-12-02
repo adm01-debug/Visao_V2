@@ -203,9 +203,9 @@ Deno.serve(async (req) => {
 
       case 'store': {
         const { data, error } = await admin.rpc('set_camera_credentials', {
-          p_camera_id: body.camera_id,
-          p_stream_url: body.stream_url,
-          p_key: VAULT_KEY,
+          _camera_id: body.camera_id,
+          _url: body.stream_url,
+          _key: VAULT_KEY,
         });
         if (error) throw error;
         await logVaultAudit({
@@ -230,9 +230,9 @@ Deno.serve(async (req) => {
           failed = 0;
         for (const row of list) {
           const { error } = await admin.rpc('set_camera_credentials', {
-            p_camera_id: row.camera_id,
-            p_stream_url: row.stream_url,
-            p_key: VAULT_KEY,
+            _camera_id: row.camera_id,
+            _url: row.stream_url,
+            _key: VAULT_KEY,
           });
           if (error) failed++;
           else migrated++;
@@ -278,8 +278,8 @@ Deno.serve(async (req) => {
           return j({ error: 'service_role_required' }, 403, cors);
         }
         const { data, error } = await admin.rpc('get_camera_stream_url', {
-          p_camera_id: body.camera_id,
-          p_key: VAULT_KEY,
+          _camera_id: body.camera_id,
+          _key: VAULT_KEY,
         });
         if (error) throw error;
         await logVaultAudit({
