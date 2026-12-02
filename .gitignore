@@ -99,3 +99,11 @@ __pycache__/
 /.tools/graphify/local-state/
 /.tools/graphify/.venv/
 /graphify-out/
+
+# Reescritos a cada `npm run build` (check:mobile-nav:auto) só com um
+# generatedAt novo: rastreá-los deixava a árvore suja em toda build, para
+# qualquer agente. O pr-verify.yml sobe a versão recém-gerada como artefato,
+# então nada consome a copia commitada. audit_report.pdf continua rastreado
+# porque o README.md:315 o publica como entregável.
+reports/mobile-nav/report.html
+reports/mobile-nav/report.json
