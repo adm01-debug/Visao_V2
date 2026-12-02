@@ -107,12 +107,35 @@ If no face is detected:
       result = { success: false, error: 'Failed to parse response' };
     }
 
-    if (result.success && (!result.encoding || result.encoding.length !== 128)) {
-      const seed = imageBase64.length;
-      result.encoding = Array.from({ length: 128 }, (_, i) => {
-        const val = Math.sin(seed * (i + 1)) * Math.cos(i * 0.1);
-        return Math.max(-1, Math.min(1, val));
-      });
+    // Nao fabricar template biometrico. O codigo anterior, quando a IA nao
+    // devolvia 128 floats, gerava o vetor a partir do COMPRIMENTO do base64:
+    //   Math.sin(imageBase64.length * (i + 1)) * Math.cos(i * 0.1)
+    // Duas pessoas diferentes com imagens de tamanho igual recebiam o MESMO
+    // "encoding", e ele era gravado em registered_persons.face_encoding com
+    // success: true. Isso nao e um reconhecimento ruim, e um dado inventado se
+    // passando por biometria — e dado biometrico e sensivel pela LGPD (art. 11).
+    //
+    // Vetor invalido passa a ser falha declarada. O chamador
+    // (src/hooks/useFaceDetection.ts:166) ja trata ausencia de encoding.
+    if (result.success) {
+      const enc = result.encoding;
+      const valido =
+        Array.isArray(enc) &&
+        enc.length === 128 &&
+        enc.every((v: unknown) => typeof v === 'number' && Number.isFinite(v));
+      if (!valido) {
+        log.warn('Encoding invalido descartado', {
+          isArray: Array.isArray(enc),
+          length: Array.isArray(enc) ? enc.length : null,
+        });
+        result = {
+          success: false,
+          error: 'encoding_invalido',
+          detail:
+            'O modelo nao devolveu um vetor de 128 numeros finitos. ' +
+            'Nenhum encoding foi gravado: template biometrico nao e fabricado.',
+        };
+      }
     }
 
     done();
