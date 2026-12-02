@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "581091352f735add480ac775da06e48273fa7f18",
+  "sha": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 03:37 UTC",
-  "files_total": 3101,
-  "code_files": 2360,
-  "code_lines": 381205
+  "generated_at": "2026-12-02 03:39 UTC",
+  "files_total": 3103,
+  "code_files": 2362,
+  "code_lines": 381449
  },
  "version": "1.3.2",
- "facts_hash": "a8e21052fdb4df35",
+ "facts_hash": "93d40de5764d78a0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,8 +885,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 960,
-   ".tsx": 698,
+   ".ts": 961,
+   ".tsx": 699,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -46432,7 +46432,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 107
+    "deps_count": 109
    },
    {
     "path": "",
@@ -49696,7 +49696,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 652,
+  "components_count": 653,
   "hooks": [
    {
     "name": "useContacts",
@@ -51272,8 +51272,8 @@
   },
   {
    "module": "src/components",
-   "files": 648,
-   "lines": 88821,
+   "files": 649,
+   "lines": 88950,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51998,7 +51998,7 @@
   {
    "module": "src/lib",
    "files": 290,
-   "lines": 55200,
+   "lines": 55207,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52497,12 +52497,13 @@
   },
   {
    "module": "src/test",
-   "files": 13,
-   "lines": 1204,
+   "files": 14,
+   "lines": 1312,
    "tables": [],
    "exports": [],
    "docs": [
-    "useManagedFilters.test.tsx: useManagedFilters — cobertura unitária. Cobre o ciclo \"Limpar filtros\": - confirmação via FilterPersistenceProvider (confirm + cancel) - toast detalhado (sonner mockado) - undo restaura filtros + chaves auxiliares de localStorage - snapshot de undo expira após 10s (timers fake) - persistência local …"
+    "useManagedFilters.test.tsx: useManagedFilters — cobertura unitária. Cobre o ciclo \"Limpar filtros\": - confirmação via FilterPersistenceProvider (confirm + cancel) - toast detalhado (sonner mockado) - undo restaura filtros + chaves auxiliares de localStorage - snapshot de undo expira após 10s (timers fake) - persistência local …",
+    "alertSoundsVolume.test.ts: O volume geral tem de chegar ao ganho do oscilador. Defeito que este teste fixa: `globalVolume` era carregado do localStorage, limitado e persistido por `setSoundVolume`, mas nunca entrava em nenhuma reproducao — os 3 chamadores de `playBeep` passavam so `config.volume`. Mover o controle geral nao t …"
    ],
    "deps": [
     "@testing-library/jest-dom",
@@ -52523,6 +52524,7 @@
     "src/test/hooks/hooks.test.ts",
     "src/test/hooks/useManagedFilters.test.tsx",
     "src/test/lib/alertSounds.test.ts",
+    "src/test/lib/alertSoundsVolume.test.ts",
     "src/test/lib/analytics.test.ts",
     "src/test/lib/dateUtils.test.ts",
     "src/test/lib/errorTracking.test.ts",
@@ -63230,6 +63232,10 @@
    {
     "file": "src/components/security/AccountDeletionCard.tsx",
     "text": "* A edge function `delete-my-account` (com rate limit e cascata via"
+   },
+   {
+    "file": "src/components/settings/AlertSoundSettings.tsx",
+    "text": "useMultiCameraRecognition) usavam apenas as funcoes de reproducao. Resultado:"
    },
    {
     "file": "src/components/sidebar/config/categories.ts",
@@ -97074,6 +97080,30 @@
    {
     "file": "src/test/lib/alertSounds.test.ts",
     "name": "frequency and volume increase with severity"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "alertSounds — volume geral"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "volume geral 100% mantém o volume da severidade"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "volume geral 50% corta o volume da severidade pela metade"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "volume geral 0 leva o ganho a zero — era o caso que nao funcionava"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "setSoundVolume em tempo de execucao afeta o som seguinte"
+   },
+   {
+    "file": "src/test/lib/alertSoundsVolume.test.ts",
+    "name": "o ganho efetivo nunca escapa de 0..1"
    },
    {
     "file": "src/test/lib/analytics.test.ts",
@@ -145246,6 +145276,16 @@
    "path": "src/components/security/index.ts",
    "lines": 8
   },
+  "src/components/settings/AlertSoundSettings.tsx": {
+   "path": "src/components/settings/AlertSoundSettings.tsx",
+   "lines": 127,
+   "exports": [
+    "function AlertSoundSettings"
+   ],
+   "rule_comments": [
+    "useMultiCameraRecognition) usavam apenas as funcoes de reproducao. Resultado:"
+   ]
+  },
   "src/components/settings/AnalysisSettingsTab.tsx": {
    "path": "src/components/settings/AnalysisSettingsTab.tsx",
    "lines": 89,
@@ -145319,7 +145359,7 @@
   },
   "src/components/settings/NotificationSettingsTab.tsx": {
    "path": "src/components/settings/NotificationSettingsTab.tsx",
-   "lines": 197,
+   "lines": 199,
    "exports": [
     "function NotificationSettingsTab"
    ]
@@ -154508,7 +154548,7 @@
   },
   "src/lib/alertSounds.ts": {
    "path": "src/lib/alertSounds.ts",
-   "lines": 224,
+   "lines": 231,
    "exports": [
     "type AlertSeverity",
     "type ToneType",
@@ -167814,6 +167854,20 @@
     "frequency and volume increase with severity"
    ]
   },
+  "src/test/lib/alertSoundsVolume.test.ts": {
+   "path": "src/test/lib/alertSoundsVolume.test.ts",
+   "lines": 108,
+   "is_test": true,
+   "doc": "O volume geral tem de chegar ao ganho do oscilador. Defeito que este teste fixa: `globalVolume` era carregado do localStorage, limitado e persistido por `setSoundVolume`, mas nunca entrava em nenhuma reproducao — os 3 chamadores de `playBeep` passavam so `config.volume`. Mover o controle geral nao t …",
+   "tests": [
+    "alertSounds — volume geral",
+    "volume geral 100% mantém o volume da severidade",
+    "volume geral 50% corta o volume da severidade pela metade",
+    "volume geral 0 leva o ganho a zero — era o caso que nao funcionava",
+    "setSoundVolume em tempo de execucao afeta o som seguinte",
+    "o ganho efetivo nunca escapa de 0..1"
+   ]
+  },
   "src/test/lib/analytics.test.ts": {
    "path": "src/test/lib/analytics.test.ts",
    "lines": 42,
@@ -178661,10 +178715,22 @@
   }
  },
  "git": {
-  "sha": "581091352f735add480ac775da06e48273fa7f18",
+  "sha": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "f72f648",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
+    "files": [
+     "src/components/settings/AlertSoundSettings.tsx",
+     "src/components/settings/NotificationSettingsTab.tsx",
+     "src/lib/alertSounds.ts",
+     "src/test/lib/alertSoundsVolume.test.ts"
+    ]
+   },
    {
     "sha": "5810913",
     "date": "2026-12-02",
@@ -178997,16 +179063,6 @@
      "CHANGELOG.md",
      "docs/AUTOMACAO_LOCAL.md"
     ]
-   },
-   {
-    "sha": "aee5c4f",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): eleva o usuario de teste a admin no workflow da main (#242)",
-    "files": [
-     ".github/workflows/e2e.yml",
-     "CHANGELOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -179024,7 +179080,7 @@
    ],
    [
     "CHANGELOG.md",
-    7
+    6
    ],
    [
     "docs/estado/05-INFRA-CI.md",
@@ -179047,8 +179103,20 @@
     2
    ],
    [
-    ".github/workflows/e2e.yml",
-    2
+    "src/components/settings/AlertSoundSettings.tsx",
+    1
+   ],
+   [
+    "src/components/settings/NotificationSettingsTab.tsx",
+    1
+   ],
+   [
+    "src/lib/alertSounds.ts",
+    1
+   ],
+   [
+    "src/test/lib/alertSoundsVolume.test.ts",
+    1
    ],
    [
     "scripts/check-supabase-build-env.mjs",
@@ -179076,18 +179144,6 @@
    ],
    [
     "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
-    1
-   ],
-   [
-    ".gitignore",
-    1
-   ],
-   [
-    "audit_report.pdf",
-    1
-   ],
-   [
-    "reports/mobile-nav/report.html",
     1
    ]
   ]

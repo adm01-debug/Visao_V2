@@ -6,12 +6,12 @@
   "playwright",
   "cypress"
  ],
- "total": 272,
+ "total": 273,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 207
+  "unit": 208
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 24
+   "arquivos": 25
   }
  ],
  "arquivos": [
@@ -1907,6 +1907,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/test/lib/alertSoundsVolume.test.ts",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [
+    "src/lib/alertSounds.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/lib/analytics.test.ts",
    "tipo": "unit",
    "linhas": 42,
@@ -2498,7 +2507,7 @@
   "src/lib/alarms/eventAdmission.ts": 1,
   "src/lib/alarms/reconcileSnapshotRetention.ts": 1,
   "src/lib/alarms/schemeCatalog.ts": 1,
-  "src/lib/alertSounds.ts": 1,
+  "src/lib/alertSounds.ts": 2,
   "src/lib/analytics.ts": 1,
   "src/lib/analytics/dwellTracker.ts": 1,
   "src/lib/browserInfo.ts": 1,

@@ -3199,6 +3199,13 @@
    "src/components/security/SecurityStatsCards.tsx",
    "src/components/security/SecurityTypes.ts"
   ],
+  "src/components/settings/AlertSoundSettings.tsx": [
+   "src/components/settings/SettingsSection.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/slider.tsx",
+   "src/components/ui/switch.tsx",
+   "src/lib/alertSounds.ts"
+  ],
   "src/components/settings/AnalysisSettingsTab.tsx": [
    "src/components/settings/SettingsSection.tsx",
    "src/components/settings/types.ts",
@@ -3247,6 +3254,7 @@
    "src/lib/browserNotifications.ts"
   ],
   "src/components/settings/NotificationSettingsTab.tsx": [
+   "src/components/settings/AlertSoundSettings.tsx",
    "src/components/settings/SettingsSection.tsx",
    "src/components/settings/types.ts",
    "src/components/ui/badge.tsx",

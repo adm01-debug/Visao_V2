@@ -2047,7 +2047,7 @@
     "updateSoundSettings"
    ],
    "export_default": null,
-   "linhas": 224,
+   "linhas": 231,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2056,11 +2056,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
+    "components/settings",
     "hooks"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `581091352f` · branch `main` · 2026-12-02 03:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f72f648717` · branch `main` · 2026-12-02 03:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3702,7 +3702,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2793 testes em 250 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2799 testes em 251 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3888,6 +3888,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/axisRangeVisualizer.test.tsx` | 6 | PtzAxisRangeVisualizer · renderiza posição dentro do intervalo calibrado · marca posição fora do intervalo com classe destrutiva · não renderiza marcas de observado quando não fornecido … |
 | `src/components/ptz/__tests__/preflight.test.ts` | 6 | computePhaseTimeout · retorna fallback quando sweep é nulo/inválido · aplica piso de 4s quando sweep é muito curto · usa sweep * 1.5 dentro do intervalo … |
 | `src/lib/__tests__/cacheUtils.test.ts` | 6 | cacheUtils · deve salvar e recuperar dados da memória · deve salvar e recuperar dados do localStorage · deve expirar dados após o TTL … |
+| `src/test/lib/alertSoundsVolume.test.ts` | 6 | alertSounds — volume geral · volume geral 100% mantém o volume da severidade · volume geral 50% corta o volume da severidade pela metade · volume geral 0 leva o ganho a zero — era o caso que nao funcionava … |
 | `supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts` | 6 | backup nao leva usuario e senha da URL do webhook · backup nao leva segredo em query string · token no caminho de servicos conhecidos sai redigido · URL sem credencial e caminho legivel passam inteiros … |
 | `tests/e2e/accessibility.spec.ts` | 6 | Accessibility · should have lang attribute on html · all images should have alt text · interactive elements should be keyboard accessible … |
 | `tests/e2e/auth-routes-mobile-nav.spec.ts` | 6 | All Auth Routes — Desktop · ${route.name} (${route.path}) carrega sem erros · All Auth Routes — Mobile (iPhone 12) · ${route.name} (${route.path}) — saúde + BottomNav + padding … |
@@ -4153,6 +4154,7 @@ _nenhum item encontrado_
 | * VISÃO - Rule Conditions Section | `src/components/rule-editor/ConditionsSection.tsx` |
 | * VISÃO - Rule Schedule Section | `src/components/rule-editor/ScheduleSection.tsx` |
 | * A edge function `delete-my-account` (com rate limit e cascata via | `src/components/security/AccountDeletionCard.tsx` |
+| useMultiCameraRecognition) usavam apenas as funcoes de reproducao. Resultado: | `src/components/settings/AlertSoundSettings.tsx` |
 | Onda 139: convite recebido tem prazo — o contador é o que impede que | `src/components/sidebar/config/categories.ts` |
 | * SkeletonFallback - Skeleton genérico mínimo, sem dependências externas | `src/components/skeletons/SkeletonFallback.tsx` |
 | (apenas `cn` + Tailwind animate-pulse). Usado como último recurso quando | `src/components/skeletons/SkeletonFallback.tsx` |
@@ -4362,5 +4364,4 @@ _nenhum item encontrado_
 | retenção (Onda 135). Acusar duas vezes com peso máximo é ruído. | `src/lib/alarms/admissionOrphanAlert.ts` |
 | L4. Crescimento é **estrito** e medido apenas no bloco contíguo com órfão, | `src/lib/alarms/admissionOrphanTrend.ts` |
 | * `lastValidRun` deve ser a execução válida mais recente (a leitura da Onda | `src/lib/alarms/admissionReconciliation.ts` |
-| NUNCA deve ser passada como válida — a função reconfere de todo modo. | `src/lib/alarms/admissionReconciliation.ts` |
-| … +745 linhas — lista completa em `context.json` | |
+| … +746 linhas — lista completa em `context.json` | |

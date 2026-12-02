@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 632,
+ "total": 633,
  "orfaos": 66,
  "nomes_duplicados": {
   "ActionSheet": [
@@ -5558,6 +5558,20 @@
    "orfao": true
   },
   {
+   "arquivo": "src/components/settings/AlertSoundSettings.tsx",
+   "exports": [
+    "AlertSoundSettings"
+   ],
+   "export_default": null,
+   "linhas": 127,
+   "dominio": "components/settings",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/AnalysisSettingsTab.tsx",
    "exports": [
     "AnalysisSettingsTab"
@@ -5640,7 +5654,7 @@
     "NotificationSettingsTab"
    ],
    "export_default": null,
-   "linhas": 197,
+   "linhas": 199,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -5676,7 +5690,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -6767,7 +6781,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 312,
+   "usado_por": 313,
    "orfao": false
   },
   {
@@ -7670,7 +7684,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "orfao": false
   },
   {
@@ -7714,7 +7728,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 44,
+   "usado_por": 45,
    "orfao": false
   },
   {

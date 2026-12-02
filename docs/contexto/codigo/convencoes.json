@@ -6,7 +6,7 @@
    "src/pages (77)"
   ],
   "componentes": [
-   "src/components (524)",
+   "src/components (525)",
    "src/pages (84)",
    "src/contexts (11)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (632)"
+  ".tsx (633)"
  ],
  "alias_imports": {
   "agent/": {},
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
    "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)",
    "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)",
    "fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)",
-   "fix(biometria): para de fabricar template facial quando a IA falha (#280)",
-   "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)"
+   "fix(biometria): para de fabricar template facial quando a IA falha (#280)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

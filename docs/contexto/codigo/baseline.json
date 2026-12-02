@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "581091352f735add480ac775da06e48273fa7f18",
+  "commit": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
   "branch": "main",
-  "data_commit": "2026-12-02T00:36:05-03:00",
+  "data_commit": "2026-12-02T00:36:15-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "f72f6487",
+    "data": "2026-12-02",
+    "assunto": "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)"
+   },
    {
     "sha": "58109135",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "f815201e",
     "data": "2026-11-28",
     "assunto": "docs(estado): registra prova no ci do guardrail de banco (#249)"
-   },
-   {
-    "sha": "14acde3a",
-    "data": "2026-11-28",
-    "assunto": "docs(estado): mede e fecha a lacuna \"nao compilei\" da auditoria de frontend (#248)"
    }
   ],
-  "arquivos_mudados_7d": 202,
+  "arquivos_mudados_7d": 206,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 75
+    "commits": 76
    },
    {
     "autor": "dependabot[bot]",
@@ -322,21 +322,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3027,
-  "arquivos_codigo": 1947,
-  "linhas_codigo": 337461,
+  "arquivos_total": 3029,
+  "arquivos_codigo": 1949,
+  "linhas_codigo": 337705,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 84,
   "modulos": 146,
-  "componentes": 632,
+  "componentes": 633,
   "hooks": 231,
   "edge_functions": 73,
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 272,
+  "testes": 273,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1751,8 +1751,8 @@
    "linhas": 4217
   },
   "src/components": {
-   "arquivos": 648,
-   "linhas": 88821
+   "arquivos": 649,
+   "linhas": 88950
   },
   "src/config": {
    "arquivos": 12,
@@ -1788,7 +1788,7 @@
   },
   "src/lib": {
    "arquivos": 290,
-   "linhas": 55200
+   "linhas": 55207
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1815,8 +1815,8 @@
    "linhas": 931
   },
   "src/test": {
-   "arquivos": 13,
-   "linhas": 1204
+   "arquivos": 14,
+   "linhas": 1312
   },
   "src/types": {
    "arquivos": 20,
