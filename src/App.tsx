@@ -255,6 +255,17 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/cameras/novo"
                                 element={<Navigate to="/cameras?novo=1" replace />}
                               />
+                              {/* 5 pontos da UI linkam /cameras/:id (NvrDetailPage "Abrir canal",
+                                  GlobalSearch, CamerasGridWidget) e nao havia rota: caiam no 404.
+                                  O detalhe de camera e a propria pagina de status. O destino
+                                  relativo "status" resolve para /cameras/:id/status. Os caminhos
+                                  estaticos /cameras/novo e /cameras/frota continuam vencendo
+                                  porque o React Router ranqueia segmento estatico acima de
+                                  dinamico, independente da ordem. */}
+                              <Route
+                                path="/cameras/:id"
+                                element={<Navigate to="status" replace />}
+                              />
                               <Route
                                 path="/cameras/:id/status"
                                 element={
