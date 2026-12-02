@@ -4178,7 +4178,8 @@
    "src/integrations/supabase/types.ts"
   ],
   "src/contexts/NotificationContext.tsx": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/alertSoundAssets.ts"
   ],
   "src/contexts/ThemeContext.tsx": [
    "src/contexts/ThemeProvider.tsx",
@@ -4275,6 +4276,9 @@
    "src/hooks/useTitle.ts",
    "src/hooks/useToggle.ts",
    "src/hooks/useWindowSize.ts"
+  ],
+  "src/hooks/notifications/notificationTypes.ts": [
+   "src/lib/alertSoundAssets.ts"
   ],
   "src/hooks/ppe/usePPELocalML.ts": [
    "src/hooks/ppe/types.ts",
@@ -4621,6 +4625,7 @@
   ],
   "src/hooks/useRealtimeAlertNotifications.ts": [
    "src/integrations/supabase/client.ts",
+   "src/lib/alertSoundAssets.ts",
    "src/lib/browserNotifications.ts"
   ],
   "src/hooks/useRealtimeAlerts.ts": [

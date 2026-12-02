@@ -715,7 +715,7 @@
    "hooks_exportados": [
     "useNotifications"
    ],
-   "linhas": 193,
+   "linhas": 196,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -3870,7 +3870,7 @@
    "hooks_exportados": [
     "useRealtimeAlertNotifications"
    ],
-   "linhas": 275,
+   "linhas": 279,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

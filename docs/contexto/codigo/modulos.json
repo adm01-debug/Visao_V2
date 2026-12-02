@@ -4921,7 +4921,7 @@
    "modulo": "contexts",
    "arquivos": 12,
    "testes": 0,
-   "linhas": 1007,
+   "linhas": 1010,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5091,7 +5091,7 @@
    "modulo": "hooks",
    "arquivos": 157,
    "testes": 0,
-   "linhas": 19608,
+   "linhas": 19612,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6028,7 +6028,7 @@
    "modulo": "hooks/notifications",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 71,
+   "linhas": 76,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6051,7 +6051,9 @@
    "importado_por_outros_modulos": [
     "hooks"
    ],
-   "depende_de_modulos": [],
+   "depende_de_modulos": [
+    "lib"
+   ],
    "pacotes_externos": []
   },
   {
@@ -6744,9 +6746,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 74,
+   "arquivos": 75,
    "testes": 0,
-   "linhas": 10988,
+   "linhas": 11032,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7050,6 +7052,7 @@
     "contexts",
     "contexts/a11y",
     "hooks",
+    "hooks/notifications",
     "hooks/video-stream",
     "lib/devices",
     "lib/insightface",
@@ -7086,7 +7089,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 34,
+   "testes": 35,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 245,
+ "total": 246,
  "por_camada": {
   "config": 11,
   "contexts": 4,
   "data": 4,
   "integrations": 6,
-  "lib": 187,
+  "lib": 188,
   "middleware": 6,
   "providers": 1,
   "python": 6,
@@ -2022,6 +2022,33 @@
    "usado_por_modulos": [
     "components/alarms",
     "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/alertSoundAssets.ts",
+   "camada": "lib",
+   "exports": [
+    "ChaveDeSom",
+    "SONS_DE_ALERTA",
+    "VOLUME_PADRAO"
+   ],
+   "export_default": null,
+   "linhas": 44,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "contexts",
+    "hooks",
+    "hooks/notifications"
    ],
    "coberto_por_testes": 1,
    "orfao": false

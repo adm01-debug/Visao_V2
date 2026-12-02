@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21a63edf42` · branch `main` · 2026-12-02 05:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a1f2f16c6` · branch `main` · 2026-12-02 12:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2844 testes em 256 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2854 testes em 257 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3817,6 +3817,7 @@ _nenhum item encontrado_
 | `src/__tests__/lib/maintenanceDispatchPolicy.test.ts` | 10 | maintenanceDispatchPolicy — Onda 111 · despacha alerta crítico recém-criado · não reenvia alerta já entregue · respeita o backoff exponencial após falha … |
 | `src/__tests__/lib/suppressionRetention.test.ts` | 10 | Onda 243 — retenção da trilha de supressão · T1 relógio ilegível recusa o expurgo inteiro · T2 prazo fora da faixa recusa em vez de  · T3 empate exato no corte preserva a linha … |
 | `src/hooks/__tests__/useUserRole.test.tsx` | 10 | papelMaisAlto · escolhe pela hierarquia, não pela ordem recebida · cai para viewer sem papel nenhum · ignora valor desconhecido em vez de aceitá-lo como papel … |
+| `src/lib/__tests__/alertSoundAssets.test.ts` | 10 | SONS_DE_ALERTA · declara os quatro papéis de som · o arquivo de  · o caminho de  … |
 | `src/lib/__tests__/relayLease.test.ts` | 10 | relayLease — Onda 121 · nunca reentrega tarefa com lease vigente (I1) · trata lease ausente como vencido para não criar tarefa zumbi · reentrega com recuo e janela justa (I4) … |
 | `src/lib/__tests__/resilience.test.ts` | 10 | CircuitBreaker · deve iniciar no estado CLOSED · deve executar funções com sucesso e permanecer CLOSED · deve abrir o circuito após atingir o limite de falhas … |
 | `src/lib/alarms/__tests__/reconcileSnapshotRetention.test.ts` | 10 | reconcileSnapshotRetention (Onda 237) · N1: relógio ilegível recusa sem apagar · N2: prazo fora da faixa recusa o expurgo inteiro · N3: empate no corte preserva a foto … |

@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 278,
+ "total": 279,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 213
+  "unit": 214
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 180
+   "arquivos": 181
   },
   {
    "padrao": "tests/",
@@ -922,6 +922,16 @@
     "src/layouts/MainLayout.tsx"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/lib/__tests__/alertSoundAssets.test.ts",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/hooks/notifications/notificationTypes.ts",
+    "src/lib/alertSoundAssets.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/lib/__tests__/bottomNavBadge.test.ts",
@@ -2524,6 +2534,7 @@
   "src/config/models_config.ts": 1,
   "src/hooks/clip-recorder/types.ts": 1,
   "src/hooks/clip-recorder/useClipStorage.ts": 1,
+  "src/hooks/notifications/notificationTypes.ts": 1,
   "src/hooks/useCameras.ts": 1,
   "src/hooks/useCollabGovernance.ts": 1,
   "src/hooks/useFrameBuffer.ts": 1,
@@ -2559,6 +2570,7 @@
   "src/lib/alarms/eventAdmission.ts": 1,
   "src/lib/alarms/reconcileSnapshotRetention.ts": 1,
   "src/lib/alarms/schemeCatalog.ts": 1,
+  "src/lib/alertSoundAssets.ts": 1,
   "src/lib/alertSounds.ts": 2,
   "src/lib/analytics.ts": 1,
   "src/lib/analytics/dwellTracker.ts": 1,

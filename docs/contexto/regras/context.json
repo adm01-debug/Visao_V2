@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "21a63edf42798057b029ded7f1bda9348b3168a0",
+  "sha": "3a1f2f16c619ab273b34daf88885e68c49634f56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 05:36 UTC",
-  "files_total": 3110,
-  "code_files": 2369,
-  "code_lines": 382024
+  "generated_at": "2026-12-02 12:07 UTC",
+  "files_total": 3112,
+  "code_files": 2371,
+  "code_lines": 382153
  },
  "version": "1.3.2",
- "facts_hash": "71f181363fffc169",
+ "facts_hash": "ade01169c02e748b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 964,
+   ".ts": 966,
    ".tsx": 703,
    ".sql": 393,
    ".mjs": 288,
@@ -44831,7 +44831,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "",
@@ -44856,7 +44856,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 104
+    "deps_count": 105
    },
    {
     "path": "",
@@ -44879,7 +44879,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 91
    },
    {
     "path": "",
@@ -44898,7 +44898,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 88
    },
    {
     "path": "",
@@ -44930,7 +44930,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "",
@@ -44953,7 +44953,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -44995,7 +44995,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 102
+    "deps_count": 103
    },
    {
     "path": "",
@@ -45020,7 +45020,7 @@
      "get_bandwidth_summary",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -45046,7 +45046,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -45069,7 +45069,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "",
@@ -45094,7 +45094,7 @@
      "get_operational_metrics",
      "healing_arbiter_invariants"
     ],
-    "deps_count": 88
+    "deps_count": 89
    },
    {
     "path": "",
@@ -45118,7 +45118,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -45176,7 +45176,7 @@
      "my_capabilities",
      "release_ptz_lock"
     ],
-    "deps_count": 188
+    "deps_count": 189
    },
    {
     "path": "",
@@ -45215,7 +45215,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -45237,7 +45237,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -45269,7 +45269,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "",
@@ -45299,7 +45299,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 167
+    "deps_count": 168
    },
    {
     "path": "",
@@ -45338,7 +45338,7 @@
      "revoke_device",
      "rotate_device_secret"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -45365,7 +45365,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 95
+    "deps_count": 96
    },
    {
     "path": "",
@@ -45390,7 +45390,7 @@
      "get_operational_metrics",
      "treat_event_alert"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -45416,7 +45416,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 89
    },
    {
     "path": "",
@@ -45442,7 +45442,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -45469,7 +45469,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 101
+    "deps_count": 102
    },
    {
     "path": "",
@@ -45494,7 +45494,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 91
    },
    {
     "path": "",
@@ -45516,7 +45516,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -45542,7 +45542,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 92
    },
    {
     "path": "",
@@ -45565,7 +45565,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -45588,7 +45588,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 86
    },
    {
     "path": "",
@@ -45624,7 +45624,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 83
+    "deps_count": 84
    },
    {
     "path": "",
@@ -45652,7 +45652,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 102
+    "deps_count": 103
    },
    {
     "path": "",
@@ -45675,7 +45675,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 86
    },
    {
     "path": "",
@@ -45703,7 +45703,7 @@
      "get_operational_metrics",
      "get_relay_agent_reliability"
     ],
-    "deps_count": 91
+    "deps_count": 92
    },
    {
     "path": "",
@@ -45742,7 +45742,7 @@
      "reconcile_abandoned_episodes",
      "undelivered_critical_count"
     ],
-    "deps_count": 126
+    "deps_count": 127
    },
    {
     "path": "",
@@ -45766,7 +45766,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 89
    },
    {
     "path": "",
@@ -45788,7 +45788,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "",
@@ -45814,7 +45814,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 93
    },
    {
     "path": "",
@@ -45836,7 +45836,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -45859,7 +45859,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 86
    },
    {
     "path": "",
@@ -45882,7 +45882,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -45906,7 +45906,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -46000,7 +46000,7 @@
      "preview_success_alert",
      "terminate_db_session"
     ],
-    "deps_count": 164
+    "deps_count": 165
    },
    {
     "path": "",
@@ -46022,7 +46022,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "",
@@ -46049,7 +46049,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -46073,7 +46073,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46101,7 +46101,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 103
+    "deps_count": 104
    },
    {
     "path": "",
@@ -46132,7 +46132,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -46158,7 +46158,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "",
@@ -46182,7 +46182,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 83
    },
    {
     "path": "",
@@ -46207,7 +46207,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 93
+    "deps_count": 94
    },
    {
     "path": "",
@@ -46230,7 +46230,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46254,7 +46254,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -46289,7 +46289,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46314,7 +46314,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "",
@@ -46344,7 +46344,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "",
@@ -46369,7 +46369,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 110
+    "deps_count": 111
    },
    {
     "path": "",
@@ -46392,7 +46392,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 84
+    "deps_count": 85
    },
    {
     "path": "",
@@ -46417,7 +46417,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 81
+    "deps_count": 82
    },
    {
     "path": "",
@@ -46446,7 +46446,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 140
+    "deps_count": 141
    },
    {
     "path": "",
@@ -46469,7 +46469,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 86
    },
    {
     "path": "",
@@ -46494,7 +46494,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -46516,7 +46516,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 88
    },
    {
     "path": "",
@@ -46541,7 +46541,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -46567,7 +46567,7 @@
      "grant_capability",
      "revoke_capability_grant"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46590,7 +46590,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46620,7 +46620,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 143
+    "deps_count": 144
    },
    {
     "path": "*",
@@ -51497,7 +51497,7 @@
   {
    "module": "src/contexts",
    "files": 15,
-   "lines": 1354,
+   "lines": 1357,
    "tables": [
     "cameras"
    ],
@@ -51583,7 +51583,7 @@
   {
    "module": "src/hooks",
    "files": 186,
-   "lines": 22914,
+   "lines": 22923,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -51894,8 +51894,8 @@
   },
   {
    "module": "src/lib",
-   "files": 291,
-   "lines": 55282,
+   "files": 293,
+   "lines": 55399,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -51910,6 +51910,7 @@
     "accessibility.ts: isFocusable, getFocusableElements, trapFocus, announceToScreenReader, getContrastRatio, meetsContrastAA",
     "agentHealing.ts: AgentHealingSeverity, AgentHealingAction, AgentHealingThresholds, DEFAULT_AGENT_HEALING_THRESHOLDS, AgentRelayStats, EMPTY_RELAY_STATS",
     "agentRestartBudget.ts: AdmissionAction, AdmissionSeverity, RestartBudgetPolicy, DEFAULT_RESTART_BUDGET_POLICY, AdmissionCandidate, AdmissionInput",
+    "alertSoundAssets.ts: SONS_DE_ALERTA, ChaveDeSom, VOLUME_PADRAO",
     "alertSounds.ts: AlertSeverity, ToneType, TONE_TYPES, SoundConfig, SoundSettings, getSoundSettings",
     "analytics.ts: initAnalytics, trackEvent, trackPageView, trackError, setUser, trackTiming",
     "browserInfo.ts: BrowserInfo, detectBrowser, resolutionBucket",
@@ -51945,8 +51946,7 @@
     "lazyHls.ts: getHls, getCachedHls",
     "lazyLoad.tsx: LoadingFallback, PageLoadingFallback, withLazyLoad, LazyPages",
     "livePreviewErrors.ts: LivePreviewErrorCode, LivePreviewErrorInfo, resolveLivePreviewError, LIVE_PREVIEW_ERROR_CODES",
-    "logger.ts: LogLevel, LogEntry, setGlobalTraceId, getGlobalTraceId, logger",
-    "maintenanceEscalation.ts: MaintenanceSeverity, EscalationVerdictSeverity, EscalationLevel, ESCALATION_LEVEL_LABELS, EscalationThresholds, DEFAULT_ESCALATION_THRESHOLDS"
+    "logger.ts: LogLevel, LogEntry, setGlobalTraceId, getGlobalTraceId, logger"
    ],
    "docs": [
     "accessibility.ts: Accessibility Utilities - VISÃO Assistentes para conformidade com WCAG 2.1 AA.",
@@ -51964,6 +51964,8 @@
     "date-fns",
     "jspdf",
     "lucide-react",
+    "node:fs",
+    "node:path",
     "react",
     "tailwind-merge",
     "vitest",
@@ -51979,6 +51981,7 @@
     "src/lib/accessibility.ts",
     "src/lib/agentHealing.ts",
     "src/lib/agentRestartBudget.ts",
+    "src/lib/alertSoundAssets.ts",
     "src/lib/alertSounds.ts",
     "src/lib/analytics.ts",
     "src/lib/browserInfo.ts",
@@ -52050,12 +52053,11 @@
     "src/lib/wizardClient.ts",
     "src/lib/wizardTemplateRecommendation.ts",
     "src/lib/zoneGeometry.ts",
+    "src/lib/__tests__/alertSoundAssets.test.ts",
     "src/lib/__tests__/bottomNavBadge.test.ts",
     "src/lib/__tests__/browserInfo.test.ts",
     "src/lib/__tests__/cacheUtils.test.ts",
-    "src/lib/__tests__/clipRetention.test.ts",
-    "src/lib/__tests__/clipStorageUrls.test.ts",
-    "src/lib/__tests__/consoleEscalationProfile.test.ts"
+    "src/lib/__tests__/clipRetention.test.ts"
    ]
   },
   {
@@ -91687,6 +91689,46 @@
    {
     "file": "src/layouts/__tests__/MainLayout.test.tsx",
     "name": "renders shell chrome around children"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "SONS_DE_ALERTA"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "declara os quatro papéis de som"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "o arquivo de "
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "o caminho de "
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "dá volume maior ao crítico que à notificação comum"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "ALERT_SOUNDS"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "não aponta mais para o critical.mp3 inexistente"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "tem arquivo em disco para todas as chaves, incluindo o aviso que faltava"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "distingue o som crítico do som de notificação comum"
+   },
+   {
+    "file": "src/lib/__tests__/alertSoundAssets.test.ts",
+    "name": "o som padrão da configuração também existe em disco"
    },
    {
     "file": "src/lib/__tests__/bottomNavBadge.test.ts",
@@ -148251,7 +148293,7 @@
   },
   "src/contexts/NotificationContext.tsx": {
    "path": "src/contexts/NotificationContext.tsx",
-   "lines": 193,
+   "lines": 196,
    "exports": [
     "function NotificationProvider",
     "const useNotifications"
@@ -152350,7 +152392,7 @@
   },
   "src/hooks/useRealtimeAlertNotifications.ts": {
    "path": "src/hooks/useRealtimeAlertNotifications.ts",
-   "lines": 275,
+   "lines": 279,
    "exports": [
     "function useRealtimeAlertNotifications"
    ],
@@ -153937,7 +153979,7 @@
   },
   "src/hooks/notifications/notificationTypes.ts": {
    "path": "src/hooks/notifications/notificationTypes.ts",
-   "lines": 71,
+   "lines": 76,
    "exports": [
     "type NotificationChannel",
     "type NotificationSeverity",
@@ -154572,6 +154614,15 @@
    "percents": [
     "// 15% por varredura: numa frota de 60, no máximo 9 reinícios a cada 10 min.",
     "// 40% da frota muda ⇒ a causa é do ambiente, não dos agentes."
+   ]
+  },
+  "src/lib/alertSoundAssets.ts": {
+   "path": "src/lib/alertSoundAssets.ts",
+   "lines": 44,
+   "exports": [
+    "const SONS_DE_ALERTA",
+    "type ChaveDeSom",
+    "const VOLUME_PADRAO"
    ]
   },
   "src/lib/alertSounds.ts": {
@@ -156466,6 +156517,24 @@
    ],
    "percents": [
     "const MIN_AREA = 0.0001; // 0.01% da imagem normalizada"
+   ]
+  },
+  "src/lib/__tests__/alertSoundAssets.test.ts": {
+   "path": "src/lib/__tests__/alertSoundAssets.test.ts",
+   "lines": 73,
+   "is_test": true,
+   "doc": "O alerta crítico ficava mudo: `notificationTypes.ts` apontava para `/sounds/critical.mp3`, arquivo que nunca existiu em `public/sounds/`. E os outros dois caminhos de som baixavam o áudio de `assets.mixkit.co` — num produto de vigilância, alarme que depende de CDN de terceiro fica mudo quando o host …",
+   "tests": [
+    "SONS_DE_ALERTA",
+    "declara os quatro papéis de som",
+    "o arquivo de ",
+    "o caminho de ",
+    "dá volume maior ao crítico que à notificação comum",
+    "ALERT_SOUNDS",
+    "não aponta mais para o critical.mp3 inexistente",
+    "tem arquivo em disco para todas as chaves, incluindo o aviso que faltava",
+    "distingue o som crítico do som de notificação comum",
+    "o som padrão da configuração também existe em disco"
    ]
   },
   "src/lib/__tests__/bottomNavBadge.test.ts": {
@@ -178777,10 +178846,23 @@
   }
  },
  "git": {
-  "sha": "21a63edf42798057b029ded7f1bda9348b3168a0",
+  "sha": "3a1f2f16c619ab273b34daf88885e68c49634f56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "3a1f2f1",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)",
+    "files": [
+     "src/contexts/NotificationContext.tsx",
+     "src/hooks/notifications/notificationTypes.ts",
+     "src/hooks/useRealtimeAlertNotifications.ts",
+     "src/lib/__tests__/alertSoundAssets.test.ts",
+     "src/lib/alertSoundAssets.ts"
+    ]
+   },
    {
     "sha": "21a63ed",
     "date": "2026-12-02",
@@ -179106,36 +179188,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "4b1acbe",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat(backup): import da configuracao passa a gravar de verdade e fecha a #234 (#250)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/api/RELEASE_NOTES_v1.0.0.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-settings-backup-import.mjs",
-     "src/components/__tests__/SettingsBackupCard.test.tsx",
-     "src/components/settings/SettingsBackupCard.tsx",
-     "src/components/settings/SystemSettingsTab.tsx",
-     "src/pages/SettingsPage.tsx",
-     "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
-     "supabase/functions/_shared/cors.ts",
-     "supabase/functions/_shared/redactWebhookUrl.ts",
-     "supabase/functions/settings-backup/index.ts",
-     "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
-     "tests/rls/settings-backup-import.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    8
+    7
    ],
    [
     "bun.lock",
@@ -179154,14 +179212,6 @@
     2
    ],
    [
-    "scripts/README.md",
-    2
-   ],
-   [
-    "scripts/automation.config.json",
-    2
-   ],
-   [
     "supabase/functions/camera-credentials-vault/index.ts",
     2
    ],
@@ -179170,8 +179220,24 @@
     2
    ],
    [
-    "CHANGELOG.md",
-    2
+    "src/contexts/NotificationContext.tsx",
+    1
+   ],
+   [
+    "src/hooks/notifications/notificationTypes.ts",
+    1
+   ],
+   [
+    "src/hooks/useRealtimeAlertNotifications.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/alertSoundAssets.test.ts",
+    1
+   ],
+   [
+    "src/lib/alertSoundAssets.ts",
+    1
    ],
    [
     "src/hooks/__tests__/useUserRole.test.tsx",
@@ -179203,14 +179269,6 @@
    ],
    [
     "src/pages/HeatmapPage.tsx",
-    1
-   ],
-   [
-    "src/test/lib/heatmapExport.test.ts",
-    1
-   ],
-   [
-    "src/pages/HelpPage.tsx",
     1
    ]
   ]
