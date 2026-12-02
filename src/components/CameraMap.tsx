@@ -5,16 +5,7 @@ import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { useFeatureReadyMark } from '@/hooks/useFeatureReadyMark';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, MapPin } from 'lucide-react';
-import { CHART_COLORS } from '@/constants/chartColors';
-
-interface Camera {
-  id: string;
-  name: string;
-  location: string;
-  status: 'online' | 'offline' | 'alert' | 'warning';
-  latitude?: number | null;
-  longitude?: number | null;
-}
+import { construirConteudoDoPopup, getStatusColor, type Camera } from '@/components/cameraMapPopup';
 
 interface CameraMapProps {
   cameras: Camera[];
@@ -32,21 +23,6 @@ const locationCoordinates: Record<string, [number, number]> = {
   'Área de Produção': [-46.632, -23.5508],
   Refeitório: [-46.6345, -23.5512],
   Recepção: [-46.6338, -23.5503],
-};
-
-const getStatusColor = (status: Camera['status']) => {
-  switch (status) {
-    case 'online':
-      return CHART_COLORS.cameraOnline;
-    case 'offline':
-      return CHART_COLORS.cameraOffline;
-    case 'alert':
-      return CHART_COLORS.cameraAlert;
-    case 'warning':
-      return CHART_COLORS.cameraWarning;
-    default:
-      return CHART_COLORS.cameraOffline;
-  }
 };
 
 export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapProps) {
@@ -144,32 +120,9 @@ export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapP
       el.addEventListener('mouseleave', handleMouseLeave);
       el.addEventListener('click', handleClick);
 
-      // eslint-disable-next-line visao/no-hardcoded-colors -- HTML inline injetado no Mapbox popup; não consome CSS vars
-      const popup = new mapboxgl.Popup({ offset: 25, closeButton: false }).setHTML(`
-        <div style="padding: 8px; min-width: 150px;">
-          <strong style="font-size: 14px;">${camera.name}</strong>
-          <p style="margin: 4px 0; font-size: 12px; color: hsl(220, 9%, 46%);">${camera.location}</p>
-          <span style="
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            background: ${getStatusColor(camera.status)}20;
-            color: ${getStatusColor(camera.status)};
-            font-weight: 500;
-          ">
-            ${
-              camera.status === 'online'
-                ? 'Online'
-                : camera.status === 'offline'
-                  ? 'Offline'
-                  : camera.status === 'alert'
-                    ? 'Alerta'
-                    : 'Atenção'
-            }
-          </span>
-        </div>
-      `);
+      const popup = new mapboxgl.Popup({ offset: 25, closeButton: false }).setDOMContent(
+        construirConteudoDoPopup(camera)
+      );
 
       const marker = new mapboxgl.Marker(el).setLngLat(coords).setPopup(popup).addTo(map.current!);
 
