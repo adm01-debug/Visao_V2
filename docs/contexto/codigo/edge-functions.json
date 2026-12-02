@@ -363,15 +363,15 @@
    "nome": "camera-credentials-vault",
    "entrada": "supabase/functions/camera-credentials-vault/index.ts",
    "arquivos": 1,
-   "linhas": 385,
+   "linhas": 443,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
     "camera_vault_audit",
+    "cameras",
     "user_roles"
    ],
    "rpcs": [
-    "audit_cameras_embedded_credentials",
     "backfill_envelope_encryption",
     "envelope_encryption_stats",
     "get_camera_stream_url",

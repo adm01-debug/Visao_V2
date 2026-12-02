@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4a82f9a526b155b4c1bc4871f0670151638655bd` (2026-12-02T00:11:09-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `14b005984d5aeb041bdf8339697c047eb7be7a7a` (2026-12-02T00:11:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3025 |
 | arquivos_codigo | 1946 |
-| linhas_codigo | 337277 |
+| linhas_codigo | 337335 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -238,7 +238,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `analyze-image` — tabelas: -; chamada por 3 arquivo(s) do front
 - `analyze-license-plate` — tabelas: -; chamada por 1 arquivo(s) do front
 - `archive-warm-to-cold` — tabelas: media_assets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `camera-credentials-vault` — tabelas: camera_vault_audit, user_roles; chamada por 2 arquivo(s) do front
+- `camera-credentials-vault` — tabelas: camera_vault_audit, cameras, user_roles; chamada por 2 arquivo(s) do front
 - `camera-health-monitor` — tabelas: alerts, camera_health_state, cameras, notification_configs, stream_health_checks; chamada por 2 arquivo(s) do front, por SQL/cron
 - `camera-io-control` — tabelas: camera_io_ports, camera_ptz_config, cameras, io_actuation_log; chamada por 1 arquivo(s) do front
 - `camera-port-probe` — tabelas: -; chamada por 2 arquivo(s) do front
@@ -384,8 +384,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22588 nós · 39101 arestas · 1948 comunidades · grafo do commit `4a82f9a5`
-- comunidades maiores: button.tsx (510), cn (479), react (345), App.tsx (345), scripts (338), select.tsx (150), rateLimiter.ts (118), PtzCalibrationPanel.tsx (106), logger (98), webhookSchemas.ts (91), snapshot.py (89), gerar.mjs (86)
+- 22590 nós · 39103 arestas · 1949 comunidades · grafo do commit `14b00598`
+- comunidades maiores: badge.tsx (625), cn (409), react (368), scripts (338), useAuth (158), PtzCalibrationPanel.tsx (152), useCameras (135), App.tsx (125), DashboardV2.tsx (115), webhookSchemas.ts (107), AddCameraDialog.tsx (97), snapshot.py (89)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -984,6 +984,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-02 `14b00598` fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)
 - 2026-12-02 `4a82f9a5` fix(biometria): para de fabricar template facial quando a IA falha (#280)
 - 2026-12-01 `b9264be5` chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)
 - 2026-12-01 `8d90e426` chore(security): remove a migrate-helper, que entregava a chave mestra (#275)
@@ -998,7 +999,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `6796abd9` infra(ci): workflow que prova o R1 contra o banco de produção (#247)
 - 2026-12-01 `d5c502b4` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)
 - 2026-11-30 `33637a92` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)
-- 2026-11-28 `c53a5d28` chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

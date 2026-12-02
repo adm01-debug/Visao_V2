@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4a82f9a526b155b4c1bc4871f0670151638655bd",
+  "commit": "14b005984d5aeb041bdf8339697c047eb7be7a7a",
   "branch": "main",
-  "data_commit": "2026-12-02T00:11:09-03:00",
+  "data_commit": "2026-12-02T00:11:20-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "14b00598",
+    "data": "2026-12-02",
+    "assunto": "fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)"
+   },
    {
     "sha": "4a82f9a5",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "5d9ef720",
     "data": "2026-11-28",
     "assunto": "docs(estado): reconcilia contagens com o código de main e prova o falso-verde de banco (#245)"
-   },
-   {
-    "sha": "fe1d82c0",
-    "data": "2026-11-28",
-    "assunto": "fix(db,edge): alerta de manutencao e fallback de URL de camera voltam a funcionar (#244)"
    }
   ],
   "arquivos_mudados_7d": 199,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 72
+    "commits": 73
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3025,
   "arquivos_codigo": 1946,
-  "linhas_codigo": 337277,
+  "linhas_codigo": 337335,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -1824,7 +1824,7 @@
   },
   "supabase/functions": {
    "arquivos": 137,
-   "linhas": 29707
+   "linhas": 29765
   },
   "tailwind.config.ts": {
    "arquivos": 1,
