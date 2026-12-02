@@ -41,6 +41,22 @@ export interface AnalysisRecord {
   imageUrl?: string;
 }
 
+/**
+ * Motivo legivel da falha. `supabase.functions.invoke` devolve um objeto
+ * `{ message }` que NAO e instancia de Error, de modo que um
+ * `err instanceof Error ? err.message : ...` perde a causa e mostra "motivo
+ * desconhecido" justamente quando ela importa.
+ */
+function motivoDaFalha(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const m = (err as { message: unknown }).message;
+    if (typeof m === 'string' && m.length > 0) return m;
+  }
+  if (typeof err === 'string' && err.length > 0) return err;
+  return 'motivo desconhecido';
+}
+
 export function useBehaviorAnalysis() {
   const { user } = useAuth();
   const userId = user?.id;
@@ -110,25 +126,38 @@ export function useBehaviorAnalysis() {
 
   const analyzeCamera = useCallback(
     async (cameraId: string, cameraName: string, imageUrl?: string) => {
+      // A URL da imagem vinha de uma foto de banco de imagens da Unsplash quando
+      // o chamador nao passava nenhuma: "analisar a camera" analisava um estoque
+      // da internet. Sem imagem nao ha o que analisar.
+      if (!imageUrl) {
+        toast.error('Sem imagem da câmera para analisar. Gere um instantâneo primeiro.');
+        return;
+      }
+
       setIsAnalyzing(true);
-      const finalImageUrl =
-        imageUrl || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800';
+      const finalImageUrl = imageUrl;
 
-      let analysisData: BehaviorAnalysis | null;
-      let source: 'edge' | 'local' = 'local';
+      let analysisData: BehaviorAnalysis;
 
-      // Tenta a edge function primeiro; se falhar (deploy ausente / sem créditos),
-      // gera análise mock determinística para a tela ficar útil.
+      // A analise vem da edge `detect-behavior`. Quando ela falha, NAO se
+      // fabrica resultado: o bloco catch chamava generateMockBehavior e o
+      // registro simulado seguia para o insert em `behavior_analyses`, onde
+      // ficava indistinguivel de analise real no historico. Hoje a edge falha
+      // sempre, porque le LOVABLE_API_KEY e esse segredo nao existe em
+      // producao — ou seja, toda analise gravada a partir daqui seria inventada.
       try {
-        const body: Record<string, string> = { cameraId, cameraName };
-        body.imageUrl = finalImageUrl;
-        const { data, error } = await supabase.functions.invoke('detect-behavior', { body });
+        const { data, error } = await supabase.functions.invoke('detect-behavior', {
+          body: { cameraId, cameraName, imageUrl: finalImageUrl },
+        });
         if (error) throw error;
         if (!data?.success) throw new Error(data?.error || 'Analysis failed');
         analysisData = data.analysis as BehaviorAnalysis;
-        source = 'edge';
-      } catch {
-        analysisData = generateMockBehavior(cameraName);
+      } catch (err) {
+        const motivo = motivoDaFalha(err);
+        logger.warn('detect-behavior indisponivel', { cameraName, motivo });
+        toast.error(`Análise de comportamento indisponível: ${motivo}`);
+        setIsAnalyzing(false);
+        return;
       }
 
       const timestamp = new Date().toISOString();
@@ -169,9 +198,7 @@ export function useBehaviorAnalysis() {
       }
 
       toast.success(
-        source === 'edge'
-          ? `Análise concluída: ${analysisData.behavioral_patterns.length} padrão(ões) detectado(s)`
-          : `Análise simulada (IA offline): ${analysisData.behavioral_patterns.length} padrão(ões)`
+        `Análise concluída: ${analysisData.behavioral_patterns.length} padrão(ões) detectado(s)`
       );
       setIsAnalyzing(false);
     },
@@ -204,8 +231,13 @@ export function useBehaviorAnalysis() {
           if (error) throw error;
           if (!data.success) throw new Error(data.error);
           analysisData = data.analysis as BehaviorAnalysis;
-        } catch {
-          analysisData = generateMockBehavior(cameraName);
+        } catch (err) {
+          // Mesmo motivo do analyzeCamera: nao fabricar e nao persistir.
+          const motivo = motivoDaFalha(err);
+          logger.warn('detect-behavior indisponivel (upload)', { motivo });
+          toast.error(`Análise de comportamento indisponível: ${motivo}`);
+          setIsAnalyzing(false);
+          return;
         }
 
         const timestamp = new Date().toISOString();
@@ -311,74 +343,5 @@ export function useBehaviorAnalysis() {
     stats,
     patternDistribution,
     severityDistribution,
-  };
-}
-
-const MOCK_PATTERN_TYPES: BehavioralPattern['pattern_type'][] = [
-  'excessive_conversation',
-  'cell_phone_usage',
-  'prolonged_absence',
-  'distraction',
-  'unauthorized_break',
-];
-
-const MOCK_LOCATIONS = [
-  'Centro da sala',
-  'Estação 4',
-  'Estação 7',
-  'Corredor B',
-  'Portaria',
-  'Sala de reunião',
-  'Galpão principal',
-  'Refeitório',
-];
-
-const MOCK_RECOMMENDATIONS = [
-  'Reforçar política de uso de celular',
-  'Estimular pausas curtas programadas',
-  'Verificar ausência com supervisor',
-  'Reforçar briefing de segurança',
-  'Comunicação via canal oficial',
-  'Manter monitoramento padrão',
-];
-
-function generateMockBehavior(cameraName: string): BehaviorAnalysis {
-  const seed = cameraName.length + new Date().getMinutes();
-  const peopleCount = 6 + (seed % 12);
-  const productivityScore = 55 + ((seed * 7) % 40);
-  const patternCount = 1 + (seed % 3);
-
-  const patterns: BehavioralPattern[] = Array.from({ length: patternCount }, (_, i) => {
-    const typeIdx = (seed + i) % MOCK_PATTERN_TYPES.length;
-    const locIdx = (seed * 3 + i) % MOCK_LOCATIONS.length;
-    return {
-      pattern_type: MOCK_PATTERN_TYPES[typeIdx]!,
-      confidence: 0.6 + ((seed * (i + 1)) % 35) / 100,
-      severity: (['low', 'medium', 'high'] as const)[(seed + i) % 3]!,
-      people_involved: 1 + ((seed + i) % 4),
-      estimated_duration_minutes: 3 + ((seed * (i + 2)) % 12),
-      location: MOCK_LOCATIONS[locIdx]!,
-      description: `Padrão detectado em ${MOCK_LOCATIONS[locIdx]} durante o turno.`,
-      recommendation: MOCK_RECOMMENDATIONS[(seed + i) % MOCK_RECOMMENDATIONS.length]!,
-    };
-  });
-
-  return {
-    people_count: peopleCount,
-    behavioral_patterns: patterns,
-    productivity_score: productivityScore,
-    zone_analysis: {
-      productive_zones_occupied: 4 + (seed % 5),
-      idle_zones_occupied: 1 + (seed % 3),
-      empty_workstations: seed % 2,
-    },
-    alerts: patterns.map((p) => ({
-      type: p.pattern_type === 'cell_phone_usage' ? 'phone' : 'behavior',
-      severity: p.severity,
-      message: p.description,
-      action_required: p.severity === 'high' || p.severity === 'critical',
-    })),
-    summary: `Análise simulada de ${cameraName}. ${patterns.length} padrão(ões) detectado(s). Score de produtividade ${productivityScore}%.`,
-    recommendations: patterns.map((p) => p.recommendation),
   };
 }
