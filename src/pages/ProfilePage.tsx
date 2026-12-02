@@ -21,7 +21,7 @@ import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
-import { AccountDeletionCard } from '@/components/security';
+import { AccountDeletionCard, DataExportCard } from '@/components/security';
 
 export default function ProfilePage() {
   const _navigate = useNavigate();
@@ -316,6 +316,7 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
+      <DataExportCard />
       <AccountDeletionCard />
     </PageContent>
   );
