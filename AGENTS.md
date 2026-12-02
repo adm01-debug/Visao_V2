@@ -68,8 +68,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - Nunca commite em `main`. Só escreva em branch que **você** criou nesta sessão; branch alheia ou já
   existente é somente leitura. Antes do push, confira que o último commit é seu.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_graphql`/`list_pull_requests`).
-  Hoje há fila de PRs do Dependabot + #162 (Prettier na `main`) + #163 (segredos) — confira antes de tocar
-  `package.json`, lockfiles ou `.md` da raiz.
+  Medido em 2026-12-02: #162 (Prettier na `main`) e #163 (segredos) estão **fechadas** e **não há PR do
+  Dependabot aberta**. Liste as abertas de verdade antes de tocar `package.json`, lockfiles ou `.md` da raiz.
 - Branch de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
 - Commit PT-BR, 1 atômico, `<tipo>(<escopo>): <assunto em minúsculas, ≤100 chars, sem ponto>`; tipos só os do
   `commitlint.config.js` (`feat fix docs style refactor perf test chore revert ci build` — não há `infra:`,
@@ -92,11 +92,14 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **`fsisdfdwlbfeadwfqpir` é o projeto Lovable ANTIGO** — já migrado (2026-07-31); dev/aponta para o oficial.
   Nunca escreva no antigo nem o use como alvo de deploy. O débito dos jobs de `pg_cron` que chamavam o
   host morto está **fechado**: medido em 2026-12-02, `0 de 70` jobs citam `fsisdfdwlbfeadwfqpir`.
-- **Não existe MCP do banco do VISÃO, mas existe acesso.** Em sessão de nuvem o proxy autentica
-  `api.supabase.com`, então `POST /v1/projects/pmzxbffnbenkmzpnbehb/database/query` roda SQL arbitrário
-  sem senha nem MCP (e `/secrets`, `/functions` leem e publicam edge). **Use e cite a medição** em vez de
+- **Existe MCP do banco do VISÃO**: `SUPABASEV_ISAO_V2 - MCP` (projeto `pmzxbffn`), com acesso a
+  DB/Auth/Storage/Functions; `supabase_db_query` roda SQL arbitrário (passe `read_only: true` em
+  diagnóstico). É o caminho preferido. A Management API (`api.supabase.com`) **não é mais garantida**:
+  medido em 2026-12-02, `POST /v1/projects/pmzxbffnbenkmzpnbehb/database/query` e
+  `GET /v1/projects/.../config/auth` devolveram **403 insufficient privileges** nesta sessão de nuvem —
+  não assuma que funciona, teste antes de planejar em cima dela. **Use e cite a medição** em vez de
   inferir do arquivo: 373 migrations no repo mas `schema_migrations` tem 3 linhas — migration no repo
-  **não** é schema aplicado. Fora da nuvem, sem MCP carregado → não invente SQL aplicado; pare e avise.
+  **não** é schema aplicado. Sem MCP carregado e sem Management API → não invente SQL aplicado; pare e avise.
   `SUPABASE - GESTÃO DE CLIENTES` = `pgxfvjmuubtbowutlide` (CRM) e `SUPABASE - GESTÃO DE PRODUTOS` =
   `doufsxqlfjyuvxuezpln` (Catálogo) são outros produtos, **somente leitura**, nunca alvo de DDL do VISÃO.
 - Diagnóstico = produção só leitura; teste = Postgres descartável. DDL só pelo fluxo de `banco.md`
