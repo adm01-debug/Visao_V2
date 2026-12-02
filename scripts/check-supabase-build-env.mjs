@@ -23,13 +23,17 @@
  * que não acontece.
  */
 import { loadEnv } from 'vite';
+import { stripEmptyViteEnv } from './vite-env-precedence.mjs';
 
 const MODE = process.env.NODE_ENV === 'development' ? 'development' : 'production';
 
 /** As duas que `src/integrations/supabase/client.ts` passa para createClient(). */
 const OBRIGATORIAS = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'];
 
-// Mesma resolução do Vite: arquivos .env do modo + process.env (este vence).
+// Mesma resolução do build: o vite.config.ts remove as VITE_* vazias do
+// ambiente antes de resolver, para o arquivo .env ter precedência. O gate
+// precisa fazer o mesmo, senão reprova um build que iria funcionar.
+stripEmptyViteEnv();
 const env = loadEnv(MODE, process.cwd(), '');
 
 const falhas = [];

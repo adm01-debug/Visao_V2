@@ -3,6 +3,18 @@ import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { componentTagger } from 'lovable-tagger';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { stripEmptyViteEnv } from './scripts/vite-env-precedence.mjs';
+
+// Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env: o
+// bundle de producao saiu sem VITE_SUPABASE_* por isso e o site servia tela
+// branca. Detalhe e evidencia em scripts/vite-env-precedence.mjs.
+const VITE_ENV_VAZIAS_IGNORADAS = stripEmptyViteEnv();
+if (VITE_ENV_VAZIAS_IGNORADAS.length > 0) {
+  console.warn(
+    `[vite] ignorando ${VITE_ENV_VAZIAS_IGNORADAS.length} VITE_* vazia(s) do ambiente, ` +
+      `o arquivo .env tem precedencia: ${VITE_ENV_VAZIAS_IGNORADAS.join(', ')}`
+  );
+}
 
 // Build ID — injected at compile time for version mismatch detection
 import { createHash } from 'node:crypto';
