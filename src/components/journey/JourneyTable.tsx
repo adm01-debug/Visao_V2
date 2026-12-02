@@ -7,7 +7,7 @@ import type { JourneyEntry } from './useJourneyData';
 interface JourneyTableProps {
   data: JourneyEntry[];
   isLoading: boolean;
-  formatMinutes: (min: number) => string;
+  formatMinutes: (min: number | null) => string;
 }
 
 function PunctualityBadge({ p }: { p: JourneyEntry['punctuality'] }) {
@@ -32,6 +32,18 @@ function PunctualityBadge({ p }: { p: JourneyEntry['punctuality'] }) {
       );
     case 'absent':
       return <Badge className="bg-muted text-muted-foreground text-[10px]">❌ Ausente</Badge>;
+    default:
+      // Sem registro de entrada no periodo: nao ha veredito. Dizer "Atraso"
+      // aqui seria acusar pessoa real com base em ausencia de dado.
+      return (
+        <Badge
+          variant="outline"
+          className="text-[10px] text-muted-foreground"
+          title="Sem registro de entrada no período"
+        >
+          — sem dado
+        </Badge>
+      );
   }
 }
 
@@ -96,7 +108,14 @@ export function JourneyTable({ data, isLoading, formatMinutes }: JourneyTablePro
                     <td className="p-3 text-right font-mono text-xs text-warning tabular-nums">
                       {formatMinutes(j.idleMinutes)}
                     </td>
-                    <td className="p-3 text-center font-mono text-xs">{j.breakCount}</td>
+                    <td
+                      className="p-3 text-center font-mono text-xs"
+                      title={
+                        j.breakCount === null ? 'Não há registro de pausa no banco' : undefined
+                      }
+                    >
+                      {j.breakCount === null ? '—' : j.breakCount}
+                    </td>
                     <td className="p-3 text-center">
                       <PunctualityBadge p={j.punctuality} />
                     </td>

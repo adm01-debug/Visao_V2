@@ -15,10 +15,27 @@ export interface JourneyEntry {
   lastSeen: string;
   totalMinutes: number;
   zoneBreakdown: { zoneName: string; minutes: number; type: string }[];
-  productiveMinutes: number;
-  idleMinutes: number;
-  breakCount: number;
-  punctuality: 'on_time' | 'late' | 'very_late' | 'absent';
+  /**
+   * `null` = nao ha como saber, nao e zero. Minuto produtivo sai de
+   * `zone_events.detected_objects[].person_id` + `duration_minutes`, e NENHUM
+   * dos dois escritores desse campo grava esses dois campos:
+   * `supabase/functions/process-frame/index.ts:292` grava
+   * `{label, confidence, bbox, camera_id, event_id}` e
+   * `src/hooks/zone-detection/useZoneEventCreator.ts:70` grava
+   * `{id, type, position}`. Sem produtor, reportar `0` seria dizer que o
+   * colaborador real passou a jornada inteira ocioso.
+   */
+  productiveMinutes: number | null;
+  /** `null` pelo mesmo motivo de `productiveMinutes`. */
+  idleMinutes: number | null;
+  /**
+   * `null` = desconhecido. Era `Math.max(1, Math.floor(totalMin / 120))`:
+   * um numero de pausas inventado a partir do tempo total, sem nenhum registro
+   * de pausa no banco. Numero inventado sobre pessoa real nao volta.
+   */
+  breakCount: number | null;
+  /** `null` quando nao houve nenhum registro de entrada no periodo. */
+  punctuality: 'on_time' | 'late' | 'very_late' | 'absent' | null;
 }
 
 export type PeriodFilter = 'today' | 'yesterday' | '7d' | '30d';
@@ -157,58 +174,23 @@ export function useJourneyData() {
           }
         }
 
-        if (personJourneys.size === 0 && personsList.length > 0 && !selectedZoneName) {
-          const mock = personsList
-            .slice(0, Math.min(8, personsList.length))
-            .map((p): JourneyEntry => {
-              const baseHour = 7 + Math.floor(((p.name?.length || 1) * 3) % 3);
-              const baseMin = (p.name?.charCodeAt(0) || 65) % 30;
-              const exitHour = 17 + ((p.name?.length || 1) % 3);
-              const totalMin = (exitHour - baseHour) * 60 - baseMin;
-              const productiveRatio = 0.6 + ((p.name?.charCodeAt(1) || 66) % 30) / 100;
-              const productiveMin = Math.round(totalMin * productiveRatio);
-              const punct: JourneyEntry['punctuality'] =
-                baseHour < 8
-                  ? 'on_time'
-                  : baseHour === 8 && baseMin <= 10
-                    ? 'on_time'
-                    : baseHour === 8
-                      ? 'late'
-                      : 'very_late';
-              return {
-                personId: p.id,
-                personName: p.name,
-                department: p.department,
-                firstSeen: `${String(baseHour).padStart(2, '0')}:${String(baseMin).padStart(2, '0')}`,
-                lastSeen: `${String(exitHour).padStart(2, '0')}:${String((baseMin + 15) % 60).padStart(2, '0')}`,
-                totalMinutes: totalMin,
-                zoneBreakdown: [
-                  {
-                    zoneName: 'Linha de Produção',
-                    minutes: Math.round(totalMin * 0.4),
-                    type: 'productive',
-                  },
-                  {
-                    zoneName: 'Escritório',
-                    minutes: Math.round(totalMin * 0.25),
-                    type: 'productive',
-                  },
-                  { zoneName: 'Refeitório', minutes: Math.round(totalMin * 0.15), type: 'idle' },
-                  {
-                    zoneName: 'Área de Descanso',
-                    minutes: Math.round(totalMin * 0.1),
-                    type: 'idle',
-                  },
-                  { zoneName: 'Estacionamento', minutes: Math.round(totalMin * 0.1), type: 'idle' },
-                ],
-                productiveMinutes: productiveMin,
-                idleMinutes: totalMin - productiveMin,
-                breakCount: 2 + ((p.name?.length || 1) % 4),
-                punctuality: punct,
-              };
-            });
-          return mock;
-        }
+        // Aqui havia um bloco que, quando nao existia visita real de zona mas
+        // existiam pessoas cadastradas, FABRICAVA a jornada de ate 8 pessoas
+        // REAIS: nome e departamento verdadeiros vindos de `registered_persons`,
+        // e horario de entrada, horario de saida, minutos produtivos, numero de
+        // pausas e — o mais grave — o veredito de pontualidade
+        // ('on_time' | 'late' | 'very_late') derivados de `p.name.length` e
+        // `p.name.charCodeAt(0)`. Nada no retorno marcava o dado como simulado.
+        //
+        // Ou seja: a tela podia apontar um funcionario real como "muito
+        // atrasado" com base nos codigos das letras do nome dele. Se o dono
+        // agisse sobre isso, agiria sobre invencao.
+        //
+        // E disparava SEMPRE hoje: medido em producao em 2026-12-02, os 148
+        // recognition_logs com `recognized` e `person_id` vao de 2026-07-10 a
+        // 2026-08-09, entao qualquer periodo recente devolve zero e caia no
+        // bloco. JourneyTable.tsx:54-57 ja tem o estado vazio
+        // ("Nenhum dado de jornada encontrado"), que e a verdade.
 
         const realEntries = Array.from(personJourneys.entries()).map(([id, j]): JourneyEntry => {
           const sorted = j.timestamps.sort((a, b) => a.getTime() - b.getTime());
@@ -223,9 +205,15 @@ export function useJourneyData() {
                 ? 'productive'
                 : 'idle',
           }));
-          const productiveMin = zoneBreakdown
-            .filter((z) => z.type === 'productive')
-            .reduce((s, z) => s + z.minutes, 0);
+          // Sem visita de zona atribuida a esta pessoa nao existe minuto
+          // produtivo medido. Devolver 0 faria a tela afirmar que o
+          // colaborador real ficou a jornada inteira ocioso.
+          const temDadoDeZona = zoneBreakdown.length > 0;
+          const productiveMin = temDadoDeZona
+            ? zoneBreakdown
+                .filter((z) => z.type === 'productive')
+                .reduce((s, z) => s + z.minutes, 0)
+            : null;
           return {
             personId: id,
             personName: j.name,
@@ -235,14 +223,16 @@ export function useJourneyData() {
             totalMinutes: totalMin,
             zoneBreakdown,
             productiveMinutes: productiveMin,
-            idleMinutes: totalMin - productiveMin,
-            breakCount: Math.max(1, Math.floor(totalMin / 120)),
-            punctuality:
-              first && first.getHours() < 8
+            idleMinutes: productiveMin === null ? null : Math.max(0, totalMin - productiveMin),
+            // Nao existe registro de pausa no banco: desconhecido, nao 1.
+            breakCount: null,
+            // Regra de pontualidade: entrada ate 08:15 e pontual. Sem nenhum
+            // registro de entrada no periodo nao ha veredito a dar.
+            punctuality: !first
+              ? null
+              : first.getHours() < 8 || (first.getHours() === 8 && first.getMinutes() <= 15)
                 ? 'on_time'
-                : first && first.getHours() === 8 && first.getMinutes() <= 15
-                  ? 'on_time'
-                  : 'late',
+                : 'late',
           };
         });
         return realEntries;
@@ -254,20 +244,53 @@ export function useJourneyData() {
     staleTime: 30000,
   });
 
-  const formatMinutes = (min: number) => {
+  /** `null` = nao medido. Sai como travessao, nunca como "0min". */
+  const formatMinutes = (min: number | null) => {
+    if (min === null) return '—';
     const h = Math.floor(min / 60);
     const m = min % 60;
     return h > 0 ? `${h}h${m > 0 ? `${String(m).padStart(2, '0')}min` : ''}` : `${m}min`;
   };
 
+  /** Rotulo curto da pontualidade; sem veredito sai como travessao. */
+  const rotuloDePontualidade = (p: JourneyEntry['punctuality']) =>
+    p === null
+      ? '—'
+      : p === 'on_time'
+        ? 'Pontual'
+        : p === 'late'
+          ? 'Atraso'
+          : p === 'very_late'
+            ? 'Muito atrasado'
+            : 'Ausente';
+
   const stats = useMemo(() => {
-    const totalProd = journeyData.reduce((s, j) => s + j.productiveMinutes, 0);
-    const totalIdle = journeyData.reduce((s, j) => s + j.idleMinutes, 0);
-    const avgProd = journeyData.length > 0 ? Math.round(totalProd / journeyData.length) : 0;
-    const onTimeCount = journeyData.filter((j) => j.punctuality === 'on_time').length;
+    // Media e total agregam SO quem tem minuto medido. Antes, pessoa sem dado
+    // entrava como 0 e puxava a media para baixo, e `onTimeRate` dividia pelo
+    // total de pessoas incluindo quem nao tinha veredito — 0% aparecia como
+    // "nenhum pontual" quando o certo e "sem dado".
+    const comProd = journeyData.filter(
+      (j): j is JourneyEntry & { productiveMinutes: number; idleMinutes: number } =>
+        j.productiveMinutes !== null && j.idleMinutes !== null
+    );
+    const comVeredito = journeyData.filter((j) => j.punctuality !== null);
+    const totalProd = comProd.reduce((s, j) => s + j.productiveMinutes, 0);
+    const totalIdle = comProd.reduce((s, j) => s + j.idleMinutes, 0);
+    const avgProd = comProd.length > 0 ? Math.round(totalProd / comProd.length) : null;
+    const onTimeCount = comVeredito.filter((j) => j.punctuality === 'on_time').length;
     const onTimeRate =
-      journeyData.length > 0 ? Math.round((onTimeCount / journeyData.length) * 100) : 0;
-    return { totalProd, totalIdle, avgProd, onTimeCount, onTimeRate };
+      comVeredito.length > 0 ? Math.round((onTimeCount / comVeredito.length) * 100) : null;
+    return {
+      totalProd: comProd.length > 0 ? totalProd : null,
+      totalIdle: comProd.length > 0 ? totalIdle : null,
+      avgProd,
+      onTimeCount,
+      onTimeRate,
+      /** Quantas pessoas têm minuto de zona medido — 0 significa "sem dado". */
+      pessoasComMinutoMedido: comProd.length,
+      /** Quantas pessoas têm registro de entrada no período. */
+      pessoasComVeredito: comVeredito.length,
+    };
   }, [journeyData]);
 
   const exportPDF = useCallback(async () => {
@@ -304,7 +327,11 @@ export function useJourneyData() {
     y += 5;
     doc.text(`Tempo Produtivo Total: ${formatMinutes(stats.totalProd)}`, 14, y);
     y += 5;
-    doc.text(`Pontuais: ${stats.onTimeCount}/${journeyData.length} (${stats.onTimeRate}%)`, 14, y);
+    doc.text(
+      `Pontuais: ${stats.onTimeCount}/${stats.pessoasComVeredito} (${stats.onTimeRate === null ? '—' : `${stats.onTimeRate}%`})`,
+      14,
+      y
+    );
     y += 5;
     if (zoneActive && zoneName) {
       const zoneTotal = journeyData.reduce((s, j) => s + zoneMinutesFor(j), 0);
@@ -359,8 +386,8 @@ export function useJourneyData() {
         formatMinutes(j.totalMinutes),
         formatMinutes(j.productiveMinutes),
         formatMinutes(j.idleMinutes),
-        String(j.breakCount),
-        j.punctuality === 'on_time' ? 'Pontual' : 'Atraso',
+        j.breakCount === null ? '—' : String(j.breakCount),
+        rotuloDePontualidade(j.punctuality),
       ];
       const row = zoneActive ? [...base, formatMinutes(zoneMinutesFor(j))] : base;
       row.forEach((val, i) => doc.text(val, colX[i]!, y));
@@ -380,9 +407,9 @@ export function useJourneyData() {
     setSending(true);
     try {
       const { start } = getDateRange();
-      let msg = `📊 *Relatório de Jornada*\n📅 ${format(start, 'dd/MM/yyyy')}\n\n👥 Colaboradores: ${journeyData.length}\n✅ Pontuais: ${stats.onTimeCount}/${journeyData.length}\n⏱ Produtivo: ${formatMinutes(stats.totalProd)}\n💤 Ocioso: ${formatMinutes(stats.totalIdle)}\n\n`;
+      let msg = `📊 *Relatório de Jornada*\n📅 ${format(start, 'dd/MM/yyyy')}\n\n👥 Colaboradores: ${journeyData.length}\n✅ Pontuais: ${stats.onTimeCount}/${stats.pessoasComVeredito}\n⏱ Produtivo: ${formatMinutes(stats.totalProd)}\n💤 Ocioso: ${formatMinutes(stats.totalIdle)}\n\n`;
       for (const j of journeyData.slice(0, 10)) {
-        msg += `👤 *${j.personName}*\n  🕐 ${j.firstSeen} → ${j.lastSeen} (${formatMinutes(j.totalMinutes)})\n  📈 Prod: ${formatMinutes(j.productiveMinutes)} | Ocioso: ${formatMinutes(j.idleMinutes)}\n  ${j.punctuality === 'on_time' ? '✅ Pontual' : '⚠️ Atrasado'}\n\n`;
+        msg += `👤 *${j.personName}*\n  🕐 ${j.firstSeen} → ${j.lastSeen} (${formatMinutes(j.totalMinutes)})\n  📈 Prod: ${formatMinutes(j.productiveMinutes)} | Ocioso: ${formatMinutes(j.idleMinutes)}\n  ${j.punctuality === 'on_time' ? '✅ Pontual' : j.punctuality === null ? '— sem registro de entrada' : '⚠️ Atrasado'}\n\n`;
       }
       if (journeyData.length > 10) msg += `... e mais ${journeyData.length - 10} colaboradores`;
       const { error } = await supabase.functions.invoke('send-telegram', {
@@ -411,6 +438,7 @@ export function useJourneyData() {
     refetch,
     stats,
     formatMinutes,
+    rotuloDePontualidade,
     exportPDF,
     sendViaTelegram,
     sending,
