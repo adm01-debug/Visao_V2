@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `caafd1a96b` · branch `main` · 2026-12-02 02:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8d90e426d2` · branch `main` · 2026-12-02 02:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -203,7 +203,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 298 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 297 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -269,7 +269,6 @@
 - `supabase/functions/insightface-migrate-batch/index.ts`
 - `supabase/functions/maintenance-alerts-dispatch/index.ts`
 - `supabase/functions/metrics-prometheus/index.ts`
-- `supabase/functions/migrate-helper/index.ts`
 - `supabase/functions/monitoring-center-dispatch/index.ts`
 - `supabase/functions/nvr-recording-convert/index.ts`
 - `supabase/functions/nvr-recording-download/index.ts`
@@ -355,7 +354,8 @@
 - `supabase/migrations/20260717195647_fd7923b2-b028-4e12-811b-c6c3eb10baa4.sql`
 - `supabase/migrations/20260717202732_09450288-1d61-4974-bc09-0cbab9b7d1bf.sql`
 - `supabase/migrations/20260721181802_30486a8b-3816-4ce1-b40a-2acb3ea49a32.sql`
-- … +148 (lista completa em `context.json`)
+- `supabase/migrations/20260721222153_762b5cac-1fdb-431b-bc86-246438377a2c.sql`
+- … +147 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -642,7 +642,6 @@
 - `preview-telemetry-alert`
 - `watchdog-ack-sla-alert`
 - `maintenance-alerts-dispatch`
-- `migrate-helper`
 
 ## Rotas protegidas no front
 

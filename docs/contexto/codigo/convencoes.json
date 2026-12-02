@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)",
+   "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)",
+   "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)",
    "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)",
-   "fix(rotas): /cameras/:id deixa de cair no 404 (#271)",
-   "fix(deploy): headers de seguranca passam a sair no Vercel (#272)",
-   "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)",
-   "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)"
+   "fix(rotas): /cameras/:id deixa de cair no 404 (#271)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

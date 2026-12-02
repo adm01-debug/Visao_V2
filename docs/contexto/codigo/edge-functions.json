@@ -2,14 +2,13 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 74,
+ "total": 73,
  "verify_jwt_false": [
   "csp-anomaly-notify",
   "glacier-stuck-monitor",
   "health",
   "maintenance-alerts-dispatch",
   "metrics-prometheus",
-  "migrate-helper",
   "preview-telemetry-alert",
   "stream-health-probe",
   "vault-coverage-watchdog",
@@ -1502,33 +1501,6 @@
    "chamada_pelo_front": [
     "src/components/admin/PrometheusMetricsCard.tsx"
    ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
-   "testes": 0
-  },
-  {
-   "nome": "migrate-helper",
-   "entrada": "supabase/functions/migrate-helper/index.ts",
-   "arquivos": 1,
-   "linhas": 52,
-   "verify_jwt": false,
-   "metodos": [
-    "OPTIONS"
-   ],
-   "tabelas": [],
-   "rpcs": [],
-   "env": [
-    "MIGRATE_HELPER_ACCESS_KEY",
-    "SUPABASE_DB_URL",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [],
-   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,

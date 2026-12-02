@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1656)",
-   "Markdown (421)",
+   "TypeScript (1655)",
+   "Markdown (422)",
    "SQL (393)",
    "JavaScript (299)",
-   "JSON (100)",
+   "JSON (99)",
    "YAML (80)",
    "Shell (17)",
    "Python (8)"
@@ -1799,7 +1799,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — VISÃO V2",
-   "linhas": 138
+   "linhas": 144
   },
   {
    "arquivo": "ARCHITECTURE.md",
@@ -2700,7 +2700,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 23
+   "arquivos_md": 24
   },
   {
    "pasta": "docs/archive",
@@ -2815,7 +2815,6 @@
    "MEDIAMTX_API_URL",
    "MEDIAMTX_API_USER",
    "MEDIAMTX_HLS_BASE",
-   "MIGRATE_HELPER_ACCESS_KEY",
    "PROMETHEUS_METRICS_BEARER_TOKEN",
    "R2_ACCESS_KEY_ID",
    "R2_ACCOUNT_ID",
@@ -2827,7 +2826,6 @@
    "S3_COLD_BUCKET",
    "S3_COLD_STORAGE_CLASS",
    "SUPABASE_ANON_KEY",
-   "SUPABASE_DB_URL",
    "SUPABASE_SERVICE_ROLE_KEY",
    "SUPABASE_URL",
    "TELEGRAM_BOT_TOKEN",
@@ -3231,7 +3229,6 @@
    "health",
    "maintenance-alerts-dispatch",
    "metrics-prometheus",
-   "migrate-helper",
    "preview-telemetry-alert",
    "stream-health-probe",
    "vault-coverage-watchdog",

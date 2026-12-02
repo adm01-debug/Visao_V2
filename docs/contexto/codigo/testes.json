@@ -2961,7 +2961,6 @@
    "maintenance-alerts-dispatch",
    "mediamtx-proxy",
    "metrics-prometheus",
-   "migrate-helper",
    "monitoring-center-dispatch",
    "nvr-recording-convert",
    "nvr-recording-download",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
+  "sha": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 02:18 UTC",
-  "files_total": 3101,
-  "code_files": 2360,
-  "code_lines": 381050
+  "generated_at": "2026-12-02 02:48 UTC",
+  "files_total": 3099,
+  "code_files": 2359,
+  "code_lines": 380998
  },
  "version": "1.3.2",
- "facts_hash": "c835e5e07ccedc26",
+ "facts_hash": "175c451f079d5b66",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -884,7 +884,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 961,
+   ".ts": 960,
    ".tsx": 698,
    ".sql": 393,
    ".mjs": 287,
@@ -908,8 +908,7 @@
     "vault-coverage-watchdog",
     "preview-telemetry-alert",
     "watchdog-ack-sla-alert",
-    "maintenance-alerts-dispatch",
-    "migrate-helper"
+    "maintenance-alerts-dispatch"
    ],
    "auth": {}
   },
@@ -47770,28 +47769,6 @@
     "idempotency": false
    },
    {
-    "name": "migrate-helper",
-    "file": "supabase/functions/migrate-helper/index.ts",
-    "methods": [
-     "OPTIONS"
-    ],
-    "auth": "PÚBLICA (verify_jwt=false em config.toml)",
-    "tables": [],
-    "env": [
-     "MIGRATE_HELPER_ACCESS_KEY",
-     "SUPABASE_DB_URL",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "Edge function temporária para migração de banco. Cole em: Cloud > Edge Functions > migrate-helper > View code Após a migração, remova esta função.",
-    "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
     "name": "monitoring-center-dispatch",
     "file": "supabase/functions/monitoring-center-dispatch/index.ts",
     "methods": [
@@ -52665,8 +52642,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 139,
-   "lines": 30002,
+   "files": 138,
+   "lines": 29950,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -55704,9 +55681,6 @@
    "MEDIAMTX_HLS_BASE": [
     "supabase/functions/rtsp-preview/index.ts"
    ],
-   "MIGRATE_HELPER_ACCESS_KEY": [
-    "supabase/functions/migrate-helper/index.ts"
-   ],
    "MOBILE_NAV_CLASS_AUTH_BYPASS": [
     "tests/e2e/helpers/authSession.ts"
    ],
@@ -55932,8 +55906,7 @@
     "scripts/check-settings-backup-import.mjs",
     "scripts/exercise-healing-loop.mjs",
     "scripts/seed-healing-ci-user.mjs",
-    "scripts/supabase_snapshot/snapshot.py",
-    "supabase/functions/migrate-helper/index.ts"
+    "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PROJECT_REF": [
     "scripts/inventario/gerar-banco.mjs",
@@ -55977,7 +55950,6 @@
     "supabase/functions/insightface-migrate-batch/index.ts",
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "supabase/functions/metrics-prometheus/index.ts",
-    "supabase/functions/migrate-helper/index.ts",
     "supabase/functions/monitoring-center-dispatch/index.ts",
     "supabase/functions/nvr-recording-convert/index.ts",
     "supabase/functions/nvr-recording-download/index.ts",
@@ -56051,7 +56023,6 @@
     "supabase/functions/insightface-migrate-batch/index.ts",
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "supabase/functions/metrics-prometheus/index.ts",
-    "supabase/functions/migrate-helper/index.ts",
     "supabase/functions/monitoring-center-dispatch/index.ts",
     "supabase/functions/nvr-recording-convert/index.ts",
     "supabase/functions/nvr-recording-download/index.ts",
@@ -117536,7 +117507,6 @@
    "supabase/functions/insightface-migrate-batch/index.ts",
    "supabase/functions/maintenance-alerts-dispatch/index.ts",
    "supabase/functions/metrics-prometheus/index.ts",
-   "supabase/functions/migrate-helper/index.ts",
    "supabase/functions/monitoring-center-dispatch/index.ts",
    "supabase/functions/nvr-recording-convert/index.ts",
    "supabase/functions/nvr-recording-download/index.ts",
@@ -118053,8 +118023,7 @@
    "vault-coverage-watchdog",
    "preview-telemetry-alert",
    "watchdog-ack-sla-alert",
-   "maintenance-alerts-dispatch",
-   "migrate-helper"
+   "maintenance-alerts-dispatch"
   ],
   "auth_config": {},
   "grants": [
@@ -172993,18 +172962,6 @@
    "doc": "Wave Storage 17 — /metrics endpoint no formato Prometheus exposition Autenticado via Bearer token (PROMETHEUS_METRICS_BEARER_TOKEN). Rate-limited. Exporta SLO de tiering, contagem de restaurações Glacier e alertas presos.",
    "uses_service_role": true
   },
-  "supabase/functions/migrate-helper/index.ts": {
-   "path": "supabase/functions/migrate-helper/index.ts",
-   "lines": 52,
-   "env": [
-    "MIGRATE_HELPER_ACCESS_KEY",
-    "SUPABASE_DB_URL",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "doc": "Edge function temporária para migração de banco. Cole em: Cloud > Edge Functions > migrate-helper > View code Após a migração, remova esta função.",
-   "uses_service_role": true
-  },
   "supabase/functions/monitoring-center-dispatch/index.ts": {
    "path": "supabase/functions/monitoring-center-dispatch/index.ts",
    "lines": 181,
@@ -178669,10 +178626,42 @@
   }
  },
  "git": {
-  "sha": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
+  "sha": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "8d90e42",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)",
+    "files": [
+     "supabase/config.toml",
+     "supabase/functions/migrate-helper/index.ts"
+    ]
+   },
+   {
+    "sha": "1329380",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)",
+    "files": [
+     "AGENTS.md",
+     "docs/estado/11-CREDENCIAIS-PRODUCAO.md"
+    ]
+   },
+   {
+    "sha": "c236633",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)",
+    "files": [
+     ".gitignore",
+     "audit_report.pdf",
+     "reports/mobile-nav/report.html",
+     "reports/mobile-nav/report.json"
+    ]
+   },
    {
     "sha": "caafd1a",
     "date": "2026-12-01",
@@ -179005,67 +178994,16 @@
      "CHANGELOG.md",
      "tests/e2e/auth-routes-mobile-nav.spec.ts"
     ]
-   },
-   {
-    "sha": "3728c29",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(ci): guardrail do cron tolera banco atrasado no CI (#237)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/agentes/banco.md",
-     "docs/agentes/github-ci.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-cron-jobs-commands.mjs",
-     "scripts/check-cron-jobs-commands.test.mjs"
-    ]
-   },
-   {
-    "sha": "0da1d64",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(agendamentos): array_agg com alias explicito no executor de agendamentos (#229)",
-    "files": [
-     "CHANGELOG.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-camera-schedules-executor.mjs",
-     "scripts/check-camera-schedules-executor.test.mjs",
-     "src/components/schedules/ScheduleForm.tsx",
-     "src/hooks/useArmDisarm.ts",
-     "src/hooks/useCameraSchedules.ts",
-     "supabase/migrations/20261126150000_fix_execute_camera_schedules_array_agg.sql",
-     "tests/rls/camera-schedules-executor.sql"
-    ]
-   },
-   {
-    "sha": "698ac21",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(cron): automações agendadas voltam a falar com o projeto Supabase vivo (#232)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/agentes/github-ci.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-cron-jobs-commands.mjs",
-     "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
-     "tests/rls/cron-jobs-commands.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    15
+    12
    ],
    [
     "package.json",
-    11
+    8
    ],
    [
     "bun.lock",
@@ -179076,24 +179014,20 @@
     6
    ],
    [
-    "scripts/README.md",
-    6
-   ],
-   [
-    "scripts/automation.config.json",
-    6
-   ],
-   [
     "docs/estado/05-INFRA-CI.md",
     3
    ],
    [
-    "docs/agentes/github-ci.md",
+    "scripts/README.md",
     3
    ],
    [
-    "scripts/check-cron-jobs-commands.mjs",
+    "scripts/automation.config.json",
     3
+   ],
+   [
+    "AGENTS.md",
+    2
    ],
    [
     ".github/workflows/pr-test-suite.yml",
@@ -179102,6 +179036,34 @@
    [
     ".github/workflows/e2e.yml",
     2
+   ],
+   [
+    "supabase/config.toml",
+    1
+   ],
+   [
+    "supabase/functions/migrate-helper/index.ts",
+    1
+   ],
+   [
+    "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
+    1
+   ],
+   [
+    ".gitignore",
+    1
+   ],
+   [
+    "audit_report.pdf",
+    1
+   ],
+   [
+    "reports/mobile-nav/report.html",
+    1
+   ],
+   [
+    "reports/mobile-nav/report.json",
+    1
    ],
    [
     "src/App.tsx",
@@ -179113,30 +179075,6 @@
    ],
    [
     "index.html",
-    1
-   ],
-   [
-    "vercel.json",
-    1
-   ],
-   [
-    "supabase/functions/camera-credentials-vault/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/camera-io-control/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/evidence-seal/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/timeline-attest/index.ts",
-    1
-   ],
-   [
-    ".prettierignore",
     1
    ]
   ]

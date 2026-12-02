@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2` (2026-12-01T23:10:01-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea` (2026-12-01T23:47:30-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1656), Markdown (421), SQL (393), JavaScript (299), JSON (100), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1655), Markdown (422), SQL (393), JavaScript (299), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3027 |
-| arquivos_codigo | 1947 |
-| linhas_codigo | 337306 |
+| arquivos_total | 3025 |
+| arquivos_codigo | 1946 |
+| linhas_codigo | 337254 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -44,14 +44,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | modulos | 146 |
 | componentes | 632 |
 | hooks | 231 |
-| edge_functions | 74 |
+| edge_functions | 73 |
 | tabelas | 185 |
 | migrations | 374 |
 | cron_jobs | 48 |
 | testes | 272 |
 | workflows | 46 |
 | scripts | 356 |
-| docs_md | 421 |
+| docs_md | 422 |
 
 ## Onde ficam as coisas
 - telas: src/pages (77)
@@ -272,7 +272,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `maintenance-alerts-dispatch` (verify_jwt=false) — tabelas: maintenance_alert_dispatches, maintenance_alert_events, maintenance_dispatch_runs, maintenance_dispatch_suppressions; chamada por 0 arquivo(s) do front, por SQL/cron
 - `mediamtx-proxy` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `metrics-prometheus` (verify_jwt=false) — tabelas: glacier_stuck_alerts; chamada por 1 arquivo(s) do front
-- `migrate-helper` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `monitoring-center-dispatch` — tabelas: monitoring_center_accounts; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `nvr-recording-convert` — tabelas: nvr_recording_downloads; chamada por 1 arquivo(s) do front
 - `nvr-recording-download` — tabelas: nvr_recording_downloads; chamada por 1 arquivo(s) do front
@@ -358,7 +357,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Integrações externas
 - SDKs: Supabase, i18next, react-query, zod
 - hosts mais citados: api.telegram.org, www.onvif.org, ai.gateway.lovable.dev, docs.oasis-open.org, pmzxbffnbenkmzpnbehb.supabase.co, x.supabase.co, api.resend.com, evil.example, qnjozykmaeifjqpicaue.supabase.co, assets.mixkit.co, www.google.com, 76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com, 837595d9-3a7f-4e37-9433-f7e4909f201a.lovableproject.com, a.com, alertas.minhaempresa.com.br
-- webhooks recebidos: csp-anomaly-notify, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, migrate-helper, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
+- webhooks recebidos: csp-anomaly-notify, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
 - env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
@@ -385,8 +384,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22583 nós · 39096 arestas · 1920 comunidades · grafo do commit `caafd1a9`
-- comunidades maiores: badge.tsx (490), scripts (338), App.tsx (316), react (287), cn (220), useAuth (191), DashboardV2.tsx (166), utils.ts (155), AddCameraDialog.tsx (144), IncidentNotificationsPage.tsx (121), rateLimiter.ts (116), tooltip.tsx (113)
+- 22588 nós · 39101 arestas · 1948 comunidades · grafo do commit `8d90e426`
+- comunidades maiores: button.tsx (510), cn (479), react (345), App.tsx (345), scripts (338), select.tsx (150), rateLimiter.ts (118), PtzCalibrationPanel.tsx (106), logger (98), webhookSchemas.ts (91), snapshot.py (89), gerar.mjs (86)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -400,12 +399,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/README.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
+- AGENTS.md (4)
 - docs/estado/05-INFRA-CI.md (4)
 - src/App.tsx (4)
 - src/components/AlertsByCameraChart.tsx (4)
 - src/hooks/useMotionMasks.ts (4)
 - src/hooks/usePPEDetection.ts (4)
-- src/index.css (4)
 
 ## Workflows
 - `a11y-axe.yml` — Accessibility (axe-core) (pull_request, push, workflow_dispatch)
@@ -801,7 +800,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/PULL_REQUEST_TEMPLATE.md` (18 linhas)
 - `.github/README.md` — 🔧 GitHub Configuration (79 linhas)
 - `.github/SECURITY.md` — Política de Segurança (10 linhas)
-- `AGENTS.md` — AGENTS.md — VISÃO V2 (138 linhas)
+- `AGENTS.md` — AGENTS.md — VISÃO V2 (144 linhas)
 - `ARCHITECTURE.md` — 🏗️ Architecture Overview (41 linhas)
 - `CHANGELOG.md` — Changelog (771 linhas)
 - `CLAUDE.md` (2 linhas)
@@ -981,10 +980,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/WEBSOCKET_GUIDE.md` — WebSocket Guide (75 linhas)
 - `docs/prod-readiness.md` — Visao_V2 - Prod Readiness Report (67 linhas)
 - `docs/qa-checklist-template.md` — ✅ Checklist Guiado de QA — Responsividade & Mobile Nav (211 linhas)
-- subpastas de docs/: docs/estado (23), docs/archive (20), docs/runbooks (16), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
+- subpastas de docs/: docs/estado (24), docs/archive (20), docs/runbooks (16), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-01 `8d90e426` chore(security): remove a migrate-helper, que entregava a chave mestra (#275)
+- 2026-12-01 `13293809` docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)
+- 2026-12-01 `c2366335` chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)
 - 2026-12-01 `caafd1a9` fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)
 - 2026-12-01 `3f190e26` fix(rotas): /cameras/:id deixa de cair no 404 (#271)
 - 2026-12-01 `5fe3170e` fix(deploy): headers de seguranca passam a sair no Vercel (#272)
@@ -997,9 +999,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `c53a5d28` chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)
 - 2026-11-28 `39403317` chore(deps): aplica os 4 bumps realmente novos do dependabot (#258)
 - 2026-11-28 `4873634b` chore(deps): aplica os 8 grupos restantes do dependabot de uma vez (#252)
-- 2026-11-28 `96939ecf` chore(deps): atualiza o grupo react e fecha a #216 (#251)
-- 2026-11-28 `4b1acbe1` feat(backup): import da configuracao passa a gravar de verdade e fecha a #234 (#250)
-- 2026-11-28 `8e8146b2` chore(inventario): estado real do projeto [auto] (#226)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

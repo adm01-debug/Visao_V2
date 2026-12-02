@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
+  "commit": "8d90e426d2d561cf0e8622d3af3b71c1c76ab1ea",
   "branch": "main",
-  "data_commit": "2026-12-01T23:10:01-03:00",
+  "data_commit": "2026-12-01T23:47:30-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "8d90e426",
+    "data": "2026-12-01",
+    "assunto": "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)"
+   },
+   {
+    "sha": "13293809",
+    "data": "2026-12-01",
+    "assunto": "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)"
+   },
+   {
+    "sha": "c2366335",
+    "data": "2026-12-01",
+    "assunto": "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)"
+   },
    {
     "sha": "caafd1a9",
     "data": "2026-12-01",
@@ -116,24 +131,9 @@
     "sha": "aee5c4f8",
     "data": "2026-11-28",
     "assunto": "fix(e2e): eleva o usuario de teste a admin no workflow da main (#242)"
-   },
-   {
-    "sha": "bf109637",
-    "data": "2026-11-27",
-    "assunto": "feat(drift): gate que compara o historico de migrations com o banco (#241)"
-   },
-   {
-    "sha": "dceac48c",
-    "data": "2026-11-27",
-    "assunto": "fix(rls): fecha policies abertas que anulam o isolamento por dono (#240)"
-   },
-   {
-    "sha": "9e5387c9",
-    "data": "2026-11-27",
-    "assunto": "fix(db): espera do restart de stream não estoura integer com attempt alto (#238)"
    }
   ],
-  "arquivos_mudados_7d": 191,
+  "arquivos_mudados_7d": 198,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -234,6 +234,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/estado/05-INFRA-CI.md",
     "mudancas": 4
    },
@@ -274,10 +278,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 67
+    "commits": 70
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3027,
-  "arquivos_codigo": 1947,
-  "linhas_codigo": 337306,
+  "arquivos_total": 3025,
+  "arquivos_codigo": 1946,
+  "linhas_codigo": 337254,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -332,14 +332,14 @@
   "modulos": 146,
   "componentes": 632,
   "hooks": 231,
-  "edge_functions": 74,
+  "edge_functions": 73,
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
   "testes": 272,
   "workflows": 46,
   "scripts": 356,
-  "docs_md": 421
+  "docs_md": 422
  },
  "por_pasta": {
   "agent/src": {
@@ -1823,8 +1823,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 138,
-   "linhas": 29736
+   "arquivos": 137,
+   "linhas": 29684
   },
   "tailwind.config.ts": {
    "arquivos": 1,
