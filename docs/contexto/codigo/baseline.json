@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "25283c28f520f0835ad6e9e732f9d9d17d565625",
+  "commit": "21a63edf42798057b029ded7f1bda9348b3168a0",
   "branch": "main",
-  "data_commit": "2026-12-02T02:23:54-03:00",
+  "data_commit": "2026-12-02T02:34:47-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "21a63edf",
+    "data": "2026-12-02",
+    "assunto": "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)"
+   },
    {
     "sha": "25283c28",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "33637a92",
     "data": "2026-11-30",
     "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)"
-   },
-   {
-    "sha": "c53a5d28",
-    "data": "2026-11-28",
-    "assunto": "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 225,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 82
+    "commits": 83
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3034,
-  "arquivos_codigo": 1955,
-  "linhas_codigo": 338091,
+  "arquivos_total": 3035,
+  "arquivos_codigo": 1956,
+  "linhas_codigo": 338280,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 277,
+  "testes": 278,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1771,8 +1771,8 @@
    "linhas": 577
   },
   "src/hooks": {
-   "arquivos": 185,
-   "linhas": 22725
+   "arquivos": 186,
+   "linhas": 22914
   },
   "src/i18n": {
    "arquivos": 1,

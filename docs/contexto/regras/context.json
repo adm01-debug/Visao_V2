@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "25283c28f520f0835ad6e9e732f9d9d17d565625",
+  "sha": "21a63edf42798057b029ded7f1bda9348b3168a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 05:25 UTC",
-  "files_total": 3109,
-  "code_files": 2368,
-  "code_lines": 381835
+  "generated_at": "2026-12-02 05:36 UTC",
+  "files_total": 3110,
+  "code_files": 2369,
+  "code_lines": 382024
  },
  "version": "1.3.2",
- "facts_hash": "f79564c2fb0a084d",
+ "facts_hash": "71f181363fffc169",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 964,
-   ".tsx": 702,
+   ".tsx": 703,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -51582,8 +51582,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 185,
-   "lines": 22725,
+   "files": 186,
+   "lines": 22914,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -63438,6 +63438,18 @@
    {
     "file": "src/hooks/useTestMode.ts",
     "text": "por regra em /automation-rules)."
+   },
+   {
+    "file": "src/hooks/useUserRole.ts",
+    "text": "* A consulta anterior pedia `.order('role').limit(1)` e dependia da ordem de"
+   },
+   {
+    "file": "src/hooks/useUserRole.ts",
+    "text": "Falha de leitura nao pode virar \"viewer\" calado: o erro sobe para que o"
+   },
+   {
+    "file": "src/hooks/useUserRole.ts",
+    "text": "cai para o minimo em vez de liberar acesso que nao foi confirmado."
    },
    {
     "file": "src/hooks/useVisionMetrics.ts",
@@ -76290,6 +76302,11 @@
     "file": "src/hooks/useTitle.ts",
     "name": "DEFAULT_TITLE",
     "value": "'VIS-O'"
+   },
+   {
+    "file": "src/hooks/useUserRole.ts",
+    "name": "PAPEL_PADRAO",
+    "value": "'viewer'"
    },
    {
     "file": "src/hooks/clip-recorder/useClipStorage.ts",
@@ -91558,6 +91575,46 @@
    {
     "file": "src/hooks/__tests__/useMotionMasks.test.ts",
     "name": "usa um canal realtime novo a cada montagem, mesmo no mesmo milissegundo"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "papelMaisAlto"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "escolhe pela hierarquia, não pela ordem recebida"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "cai para viewer sem papel nenhum"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "ignora valor desconhecido em vez de aceitá-lo como papel"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "useUserRole"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "resolve o papel mais alto do usuário"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "falha fechada: erro de leitura não libera acesso"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "não fica carregando para sempre sem usuário autenticado"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "consulta uma única vez para vários chamadores simultâneos"
+   },
+   {
+    "file": "src/hooks/__tests__/useUserRole.test.tsx",
+    "name": "reusa o cache em nova montagem, sem consulta nova"
    },
    {
     "file": "src/hooks/clip-recorder/__tests__/useClipStorage.test.ts",
@@ -153396,9 +153453,11 @@
   },
   "src/hooks/useUserRole.ts": {
    "path": "src/hooks/useUserRole.ts",
-   "lines": 79,
+   "lines": 116,
    "exports": [
     "type AppRole",
+    "function papelMaisAlto",
+    "const chaveDoPapelDoUsuario",
     "function useUserRole"
    ],
    "tables": [
@@ -153419,6 +153478,12 @@
      "values": "admin | manager | operator | viewer"
     }
    ],
+   "params": [
+    {
+     "name": "PAPEL_PADRAO",
+     "value": "'viewer'"
+    }
+   ],
    "status_values": [
     {
      "field": "role",
@@ -153428,6 +153493,11 @@
    ],
    "role_checks": [
     "admin"
+   ],
+   "rule_comments": [
+    "* A consulta anterior pedia `.order('role').limit(1)` e dependia da ordem de",
+    "Falha de leitura nao pode virar \"viewer\" calado: o erro sobe para que o",
+    "cai para o minimo em vez de liberar acesso que nao foi confirmado."
    ],
    "hooks": [
     "useUserRole"
@@ -153579,6 +153649,27 @@
     "reflete no item o interruptor ligado/desligado",
     "não consulta o banco quando a análise contínua está desligada",
     "usa um canal realtime novo a cada montagem, mesmo no mesmo milissegundo"
+   ]
+  },
+  "src/hooks/__tests__/useUserRole.test.tsx": {
+   "path": "src/hooks/__tests__/useUserRole.test.tsx",
+   "lines": 152,
+   "is_test": true,
+   "doc": "O papel do usuário era buscado por cada chamador com useState/useEffect próprios: 13 pontos no app, uma consulta nova a `user_roles` por montagem, e a rota protegida travada num skeleton até a resposta. Estes testes fixam o contrato novo: uma consulta compartilhada, papel mais alto por hierarquia e …",
+   "temporal": [
+    "defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: 5 * 60 * 1000 } },"
+   ],
+   "tests": [
+    "papelMaisAlto",
+    "escolhe pela hierarquia, não pela ordem recebida",
+    "cai para viewer sem papel nenhum",
+    "ignora valor desconhecido em vez de aceitá-lo como papel",
+    "useUserRole",
+    "resolve o papel mais alto do usuário",
+    "falha fechada: erro de leitura não libera acesso",
+    "não fica carregando para sempre sem usuário autenticado",
+    "consulta uma única vez para vários chamadores simultâneos",
+    "reusa o cache em nova montagem, sem consulta nova"
    ]
   },
   "src/hooks/analysis/useAnalysisExecution.ts": {
@@ -178686,10 +178777,20 @@
   }
  },
  "git": {
-  "sha": "25283c28f520f0835ad6e9e732f9d9d17d565625",
+  "sha": "21a63edf42798057b029ded7f1bda9348b3168a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "21a63ed",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)",
+    "files": [
+     "src/hooks/__tests__/useUserRole.test.tsx",
+     "src/hooks/useUserRole.ts"
+    ]
+   },
    {
     "sha": "25283c2",
     "date": "2026-12-02",
@@ -179029,16 +179130,6 @@
      "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
      "tests/rls/settings-backup-import.sql"
     ]
-   },
-   {
-    "sha": "8e8146b",
-    "date": "2026-11-28",
-    "author": "github-actions[bot]",
-    "subject": "chore(inventario): estado real do projeto [auto] (#226)",
-    "files": [
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
@@ -179083,6 +179174,14 @@
     2
    ],
    [
+    "src/hooks/__tests__/useUserRole.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useUserRole.ts",
+    1
+   ],
+   [
     "src/__tests__/components/controlesInertes.test.tsx",
     1
    ],
@@ -179112,14 +179211,6 @@
    ],
    [
     "src/pages/HelpPage.tsx",
-    1
-   ],
-   [
-    "src/__tests__/components/cameraMapPopup.test.tsx",
-    1
-   ],
-   [
-    "src/components/CameraMap.tsx",
     1
    ]
   ]

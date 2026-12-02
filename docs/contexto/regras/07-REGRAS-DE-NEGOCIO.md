@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `25283c28f5` · branch `main` · 2026-12-02 05:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21a63edf42` · branch `main` · 2026-12-02 05:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2764,6 +2764,7 @@ _nenhum item encontrado_
 | `DEFAULT_MAX_SIZE` | `5` | `src/hooks/useStorage.ts` |
 | `DEFAULT_CACHE_CONTROL` | `'3600'` | `src/hooks/useStorage.ts` |
 | `DEFAULT_TITLE` | `'VIS-O'` | `src/hooks/useTitle.ts` |
+| `PAPEL_PADRAO` | `'viewer'` | `src/hooks/useUserRole.ts` |
 | `BUCKET` | `'camera-clips'` | `src/hooks/clip-recorder/useClipStorage.ts` |
 | `ALERT_COOLDOWN_MS` | `30000` | `src/hooks/plate-detections/plateDetectionTypes.ts` |
 | `RESULT` | `'lovable-preview-auth:result'` | `src/integrations/supabase/previewAuthStorage.ts` |
@@ -2971,8 +2972,7 @@ _nenhum item encontrado_
 | `MAX_FAVORITE_VIEWS` | `24` | `src/lib/views/favoriteViewRestore.ts` |
 | `DEFAULT_MAX_CASCADE` | `4` | `src/lib/vision/pipelineCycle.ts` |
 | `DEFAULT_FACE_THRESHOLD` | `0.62` | `src/lib/vision/processors/index.ts` |
-| `AGENT_ONLINE_THRESHOLD_MS` | `5` | `src/pages/LocalAgentsPage.tsx` |
-| … +130 linhas — lista completa em `context.json` | | |
+| … +131 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2834 testes em 255 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2844 testes em 256 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3816,6 +3816,7 @@ _nenhum item encontrado_
 | `src/__tests__/lib/conditionSilenceView.test.ts` | 10 | Onda 241 — silêncio visível por condição · R2 — perfil operacional nunca silencia · R2 — a janela é a mesma que a edge function aplica (paridade Q2) · R3 — falha de transporte não cala … |
 | `src/__tests__/lib/maintenanceDispatchPolicy.test.ts` | 10 | maintenanceDispatchPolicy — Onda 111 · despacha alerta crítico recém-criado · não reenvia alerta já entregue · respeita o backoff exponencial após falha … |
 | `src/__tests__/lib/suppressionRetention.test.ts` | 10 | Onda 243 — retenção da trilha de supressão · T1 relógio ilegível recusa o expurgo inteiro · T2 prazo fora da faixa recusa em vez de  · T3 empate exato no corte preserva a linha … |
+| `src/hooks/__tests__/useUserRole.test.tsx` | 10 | papelMaisAlto · escolhe pela hierarquia, não pela ordem recebida · cai para viewer sem papel nenhum · ignora valor desconhecido em vez de aceitá-lo como papel … |
 | `src/lib/__tests__/relayLease.test.ts` | 10 | relayLease — Onda 121 · nunca reentrega tarefa com lease vigente (I1) · trata lease ausente como vencido para não criar tarefa zumbi · reentrega com recuo e janela justa (I4) … |
 | `src/lib/__tests__/resilience.test.ts` | 10 | CircuitBreaker · deve iniciar no estado CLOSED · deve executar funções com sucesso e permanecer CLOSED · deve abrir o circuito após atingir o limite de falhas … |
 | `src/lib/alarms/__tests__/reconcileSnapshotRetention.test.ts` | 10 | reconcileSnapshotRetention (Onda 237) · N1: relógio ilegível recusa sem apagar · N2: prazo fora da faixa recusa o expurgo inteiro · N3: empate no corte preserva a foto … |
@@ -4239,6 +4240,9 @@ _nenhum item encontrado_
 | Don't retry auth/permission errors. | `src/hooks/useSlowQueries.ts` |
 | * Tamanho máximo do arquivo em bytes (padrão: 5MB) */ | `src/hooks/useStorage.ts` |
 | por regra em /automation-rules). | `src/hooks/useTestMode.ts` |
+| * A consulta anterior pedia `.order('role').limit(1)` e dependia da ordem de | `src/hooks/useUserRole.ts` |
+| Falha de leitura nao pode virar "viewer" calado: o erro sobe para que o | `src/hooks/useUserRole.ts` |
+| cai para o minimo em vez de liberar acesso que nao foi confirmado. | `src/hooks/useUserRole.ts` |
 | H1 — O livro mora em `useRef`: um ciclo por frame não pode custar um render | `src/hooks/useVisionMetrics.ts` |
 | decide nada: ele apenas guarda o estado entre renders, encaminha chamadas e | `src/hooks/useVisionPipeline.ts` |
 | instante não pode disparar um render por frame. O render só acontece | `src/hooks/useVisionPipeline.ts` |
@@ -4366,7 +4370,4 @@ _nenhum item encontrado_
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | `mergedSources` some como identidade na fusão: guardamos o máximo, | `src/lib/alarms/admissionLedger.ts` |
 | contabilidade fechada garantida por CHECK. Mesmo assim, a UI **não pode** | `src/lib/alarms/admissionLedgerRows.ts` |
-| R5. Origem vista **apenas** em linha malformada nunca é `covered`: ela é | `src/lib/alarms/admissionLedgerRows.ts` |
-| retenção (Onda 135). Acusar duas vezes com peso máximo é ruído. | `src/lib/alarms/admissionOrphanAlert.ts` |
-| L4. Crescimento é **estrito** e medido apenas no bloco contíguo com órfão, | `src/lib/alarms/admissionOrphanTrend.ts` |
-| … +747 linhas — lista completa em `context.json` | |
+| … +750 linhas — lista completa em `context.json` | |

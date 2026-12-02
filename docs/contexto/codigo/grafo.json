@@ -145,11 +145,11 @@
    "importado_por": 16
   },
   {
-   "arquivo": "src/components/ui/popover.tsx",
-   "importado_por": 14
+   "arquivo": "src/hooks/useUserRole.ts",
+   "importado_por": 15
   },
   {
-   "arquivo": "src/hooks/useUserRole.ts",
+   "arquivo": "src/components/ui/popover.tsx",
    "importado_por": 14
   },
   {

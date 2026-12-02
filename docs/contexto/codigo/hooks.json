@@ -4656,7 +4656,7 @@
    "hooks_exportados": [
     "useUserRole"
    ],
-   "linhas": 79,
+   "linhas": 116,
    "dominio": "hooks",
    "tabelas": [
     "user_roles"
@@ -4665,8 +4665,8 @@
    "edges": [],
    "hooks_internos": [
     "useAuth",
-    "useEffect",
-    "useState"
+    "useCallback",
+    "useQuery"
    ],
    "canais_realtime": [],
    "usado_por": 13,
@@ -4685,7 +4685,7 @@
     "src/pages/AcessoNegado.tsx",
     "src/pages/UserManagementPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useVideoStream.ts",

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1663)",
+   "TypeScript (1664)",
    "Markdown (423)",
    "SQL (393)",
    "JavaScript (300)",
@@ -3266,7 +3266,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 14
+    "ocorrencias": 15
    },
    {
     "papel": "alert",
@@ -3305,7 +3305,19 @@
     "ocorrencias": 4
    },
    {
+    "papel": "manager",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "operator",
+    "ocorrencias": 4
+   },
+   {
     "papel": "presentation",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "viewer",
     "ocorrencias": 4
    },
    {
@@ -3318,18 +3330,6 @@
    },
    {
     "papel": "link",
-    "ocorrencias": 3
-   },
-   {
-    "papel": "manager",
-    "ocorrencias": 3
-   },
-   {
-    "papel": "operator",
-    "ocorrencias": 3
-   },
-   {
-    "papel": "viewer",
     "ocorrencias": 3
    },
    {

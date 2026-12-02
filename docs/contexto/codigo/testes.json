@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 277,
+ "total": 278,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 212
+  "unit": 213
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 179
+   "arquivos": 180
   },
   {
    "padrao": "tests/",
@@ -885,6 +885,15 @@
     "src/hooks/useMotionMasks.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useUserRole.test.tsx",
+   "tipo": "unit",
+   "linhas": 152,
+   "testa": [
+    "src/hooks/useUserRole.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/hooks/clip-recorder/__tests__/useClipStorage.test.ts",
@@ -2523,7 +2532,7 @@
   "src/hooks/useMotionMasks.ts": 1,
   "src/hooks/useNotifications.ts": 1,
   "src/hooks/useSidebarStatus.ts": 1,
-  "src/hooks/useUserRole.ts": 1,
+  "src/hooks/useUserRole.ts": 2,
   "src/hooks/video-stream/useStreamStats.ts": 1,
   "src/layouts/MainLayout.tsx": 1,
   "src/lib/agentHealing.ts": 1,

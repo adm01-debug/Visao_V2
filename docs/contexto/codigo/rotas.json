@@ -163,10 +163,12 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useEffect",
     "useLocation",
     "useNavigate",
+    "useQuery",
     "useState",
     "useUserRole"
    ],

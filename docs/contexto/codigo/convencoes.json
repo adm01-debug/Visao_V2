@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (179)",
+   "co-localizado (__tests__) (180)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)",
    "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)",
    "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)",
    "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)",
-   "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)",
-   "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)"
+   "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
