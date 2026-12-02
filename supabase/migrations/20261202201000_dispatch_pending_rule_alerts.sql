@@ -78,7 +78,7 @@ BEGIN
                 -- alertas historicos. Backfill por UPDATE foi descartado:
                 -- reescrever 53 mil linhas estourou o statement_timeout no
                 -- ensaio contra producao.
-                AND created_at >= '2026-12-02T20:30:00Z'::timestamptz
+                AND created_at >= '2026-12-02T02:25:00Z'::timestamptz
               ORDER BY created_at
               LIMIT p_limit
                 FOR UPDATE SKIP LOCKED
