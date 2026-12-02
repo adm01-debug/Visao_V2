@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
+  "commit": "1efb288e945f8a40ba55c655b1ef41943315f863",
   "branch": "main",
-  "data_commit": "2026-12-02T01:23:19-03:00",
+  "data_commit": "2026-12-02T01:24:00-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "1efb288e",
+    "data": "2026-12-02",
+    "assunto": "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)"
+   },
+   {
+    "sha": "f4ae2714",
+    "data": "2026-12-02",
+    "assunto": "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)"
+   },
    {
     "sha": "185e21f6",
     "data": "2026-12-02",
@@ -121,19 +131,9 @@
     "sha": "39403317",
     "data": "2026-11-28",
     "assunto": "chore(deps): aplica os 4 bumps realmente novos do dependabot (#258)"
-   },
-   {
-    "sha": "4873634b",
-    "data": "2026-11-28",
-    "assunto": "chore(deps): aplica os 8 grupos restantes do dependabot de uma vez (#252)"
-   },
-   {
-    "sha": "96939ecf",
-    "data": "2026-11-28",
-    "assunto": "chore(deps): atualiza o grupo react e fecha a #216 (#251)"
    }
   ],
-  "arquivos_mudados_7d": 212,
+  "arquivos_mudados_7d": 216,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 79
+    "commits": 81
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3029,
-  "arquivos_codigo": 1950,
-  "linhas_codigo": 337810,
+  "arquivos_total": 3031,
+  "arquivos_codigo": 1952,
+  "linhas_codigo": 337928,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 274,
+  "testes": 275,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1747,12 +1747,12 @@
    "linhas": 1038
   },
   "src/__tests__": {
-   "arquivos": 26,
-   "linhas": 4358
+   "arquivos": 27,
+   "linhas": 4431
   },
   "src/components": {
-   "arquivos": 649,
-   "linhas": 88898
+   "arquivos": 650,
+   "linhas": 88936
   },
   "src/config": {
    "arquivos": 12,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25025
+   "linhas": 25032
   },
   "src/providers": {
    "arquivos": 7,

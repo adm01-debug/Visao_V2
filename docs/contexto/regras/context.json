@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
+  "sha": "1efb288e945f8a40ba55c655b1ef41943315f863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 04:25 UTC",
-  "files_total": 3104,
-  "code_files": 2363,
-  "code_lines": 381554
+  "generated_at": "2026-12-02 04:34 UTC",
+  "files_total": 3106,
+  "code_files": 2365,
+  "code_lines": 381672
  },
  "version": "1.3.2",
- "facts_hash": "0a259b79b0c8cd48",
+ "facts_hash": "fce95b1ae479f601",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,8 +885,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 961,
-   ".tsx": 700,
+   ".ts": 962,
+   ".tsx": 701,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -49589,7 +49589,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 654,
+  "components_count": 656,
   "hooks": [
    {
     "name": "useContacts",
@@ -51112,17 +51112,17 @@
   },
   {
    "module": "src/__tests__",
-   "files": 26,
-   "lines": 4358,
+   "files": 27,
+   "lines": 4431,
    "tables": [],
    "exports": [],
    "docs": [
+    "cameraMapPopup.test.tsx: XSS armazenado no popup do mapa de câmeras. O popup era montado com `setHTML()` interpolando `camera.name` e `camera.location` crus. O nome é digitado pelo usuário em `AddCameraDialog`, sem validação, e o CSP do app traz `'unsafe-inline'` em `script-src`, logo não barraria o payload. Uma câmera cham …",
     "notificationsPanel.test.tsx: Painel de notificações — o comportamento que não existia. `NotificationBell` era um `<Button>` sem `onClick`. O hook já expunha `markAsRead`, `markAllAsRead` e `deleteNotification`, e nada na UI chamava as três. Estes testes fixam que clicar no sino abre a lista e que as três ações chegam ao hook.",
     "collabNotificationSilencing.test.ts: Onda 131 — Simulação massiva do silenciamento de avisos colaborativos. A suíte não valida \"a função devolve o que escrevi\": ela varre o produto cartesiano de tipo × preferência × relógio procurando o caso em que um aviso que precisa ser visto some, ou em que o prazo é respeitado só de um lado.",
     "maintenanceConditionThrottle.test.ts: Onda 240 — silêncio por condição no despacho externo (leis Q1–Q10).",
     "suppressionLedger.test.ts: Onda 242 — leis S1–S10 da trilha do ruído evitado.",
-    "suppressionRetention.test.ts: Onda 243 — leis T1–T9 da guarda de retenção da trilha de supressão.",
-    "camerasRoutes.test.tsx: Rotas de /cameras — a dinâmica :id não pode engolir as estáticas. 5 pontos da UI linkam `/cameras/:id` (NvrDetailPage \"Abrir canal\", GlobalSearch, CamerasGridWidget) e não havia rota: caíam no 404. A rota nova redireciona para `/cameras/:id/status`. O risco da correção não é o redirect, é o ranqueam …"
+    "suppressionRetention.test.ts: Onda 243 — leis T1–T9 da guarda de retenção da trilha de supressão."
    ],
    "deps": [
     "@testing-library/react",
@@ -51137,6 +51137,7 @@
     "supabase/functions"
    ],
    "file_list": [
+    "src/__tests__/components/cameraMapPopup.test.tsx",
     "src/__tests__/components/collabGovernanceCards.test.tsx",
     "src/__tests__/components/notificationsPanel.test.tsx",
     "src/__tests__/lib/agentHealing.test.ts",
@@ -51167,8 +51168,8 @@
   },
   {
    "module": "src/components",
-   "files": 649,
-   "lines": 88898,
+   "files": 650,
+   "lines": 88936,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52090,7 +52091,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25025,
+   "lines": 25032,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -60374,15 +60375,7 @@
    },
    {
     "file": "src/components/CameraMap.tsx",
-    "msg": "\n                    ? "
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
     "msg": ", label: "
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "msg": ":\n      return CHART_COLORS.cameraAlert;\n    case "
    },
    {
     "file": "src/components/ClipRecorderControls.tsx",
@@ -60467,6 +60460,10 @@
    {
     "file": "src/components/TelegramConfig.tsx",
     "msg": ";\nimport { cn } from "
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "msg": ":\n      return CHART_COLORS.cameraAlert;\n    case "
    },
    {
     "file": "src/components/admin/AgentHealingCard.tsx",
@@ -62827,6 +62824,10 @@
    {
     "file": "src/components/RuleEditor.tsx",
     "text": "* VISÃO - Rule Editor (Refactored)"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "text": "digitado pelo usuário em `AddCameraDialog` e não tem validação, e o CSP do"
    },
    {
     "file": "src/components/admin/AgentHealingCard.tsx",
@@ -78305,12 +78306,6 @@
    {
     "file": "src/components/CameraMap.tsx",
     "field": "status",
-    "value": "online",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
     "value": "warning",
     "kind": "escreve"
    },
@@ -78325,48 +78320,6 @@
     "field": "status",
     "value": "offline",
     "kind": "escreve"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "online",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "offline",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "alert",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "online",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "offline",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "alert",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "field": "status",
-    "value": "warning",
-    "kind": "compara"
    },
    {
     "file": "src/components/CameraModal.tsx",
@@ -78840,6 +78793,36 @@
     "file": "src/components/ZoneOverlay.tsx",
     "field": "type",
     "value": "occupancy",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "field": "status",
+    "value": "online",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "field": "status",
+    "value": "online",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "field": "status",
+    "value": "offline",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "field": "status",
+    "value": "alert",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "field": "status",
+    "value": "warning",
     "kind": "compara"
    },
    {
@@ -88933,6 +88916,30 @@
    {
     "file": "scripts/autofix-lint/run.test.mjs",
     "name": "workflow publica somente patch apos verificacoes obrigatorias"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "popup do mapa de câmeras"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "mostra nome e local como texto legível"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "nao interpreta marcacao vinda do NOME: %s"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "nao interpreta marcacao vinda do LOCAL: %s"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "o popup inteiro nao tem nenhum elemento alem dos 3 previstos"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "traduz o status em vez de vazar o valor cru"
    },
    {
     "file": "src/__tests__/components/collabGovernanceCards.test.tsx",
@@ -114205,13 +114212,13 @@
      ],
      "online": [
       "compara:src/components/CameraCard.tsx",
-      "compara:src/components/CameraMap.tsx",
       "compara:src/components/CameraModal.tsx",
       "compara:src/components/Dashboard.tsx",
       "compara:src/components/GlobalSearch.tsx",
       "compara:src/components/MultiCameraRecognition.tsx",
       "compara:src/components/ReportsPanel.tsx",
       "compara:src/components/StatusIndicator.tsx",
+      "compara:src/components/cameraMapPopup.ts",
       "compara:src/components/dashboard/CameraStreamCard.tsx",
       "compara:src/components/ptz/RelayHealthWatchdog.tsx",
       "compara:src/components/search/searchHelpers.tsx",
@@ -114229,6 +114236,7 @@
       "compara:src/pages/StreamSettingsPage.tsx",
       "escreve:src/components/CameraMap.tsx",
       "escreve:src/components/LazyCameraMap.tsx",
+      "escreve:src/components/cameraMapPopup.ts",
       "escreve:src/components/cameras/EnhancedCameraGrid.tsx",
       "escreve:src/components/ui/CameraFocusMode.tsx",
       "escreve:src/data/mockData.ts",
@@ -114236,9 +114244,9 @@
       "escreve:src/stores/cameraStore.ts"
      ],
      "warning": [
-      "compara:src/components/CameraMap.tsx",
       "compara:src/components/Dashboard.tsx",
       "compara:src/components/StatusIndicator.tsx",
+      "compara:src/components/cameraMapPopup.ts",
       "compara:src/pages/CameraStatusPage.tsx",
       "compara:src/pages/DashboardV2.tsx",
       "compara:src/pages/GoalsAlertsPage.tsx",
@@ -114248,11 +114256,11 @@
       "escreve:src/data/mockData.ts"
      ],
      "alert": [
-      "compara:src/components/CameraMap.tsx",
       "compara:src/components/Dashboard.tsx",
       "compara:src/components/GlobalSearch.tsx",
       "compara:src/components/ReportsPanel.tsx",
       "compara:src/components/StatusIndicator.tsx",
+      "compara:src/components/cameraMapPopup.ts",
       "compara:src/components/cameras/CameraCard.tsx",
       "compara:src/components/dashboard/CameraStreamCard.tsx",
       "compara:src/components/search/searchHelpers.tsx",
@@ -114270,11 +114278,11 @@
       "escreve:supabase/functions/process-automation-rules/index.ts"
      ],
      "offline": [
-      "compara:src/components/CameraMap.tsx",
       "compara:src/components/Dashboard.tsx",
       "compara:src/components/GlobalSearch.tsx",
       "compara:src/components/ReportsPanel.tsx",
       "compara:src/components/StatusIndicator.tsx",
+      "compara:src/components/cameraMapPopup.ts",
       "compara:src/components/cameras/CameraCard.tsx",
       "compara:src/components/cameras/CameraDetailView.tsx",
       "compara:src/components/dashboard/StreamCameraCard.tsx",
@@ -135701,6 +135709,27 @@
    "lines": 2,
    "doc": "/ <reference types=\"vite/client\" />"
   },
+  "src/__tests__/components/cameraMapPopup.test.tsx": {
+   "path": "src/__tests__/components/cameraMapPopup.test.tsx",
+   "lines": 73,
+   "is_test": true,
+   "errors": [
+    " })\n    );\n    const tags = Array.from(el.querySelectorAll(",
+    " })).textContent).toContain("
+   ],
+   "rule_comments": [
+    "sem validação, e o CSP do app traz `'unsafe-inline'` em `script-src`, logo"
+   ],
+   "doc": "XSS armazenado no popup do mapa de câmeras. O popup era montado com `setHTML()` interpolando `camera.name` e `camera.location` crus. O nome é digitado pelo usuário em `AddCameraDialog`, sem validação, e o CSP do app traz `'unsafe-inline'` em `script-src`, logo não barraria o payload. Uma câmera cham …",
+   "tests": [
+    "popup do mapa de câmeras",
+    "mostra nome e local como texto legível",
+    "nao interpreta marcacao vinda do NOME: %s",
+    "nao interpreta marcacao vinda do LOCAL: %s",
+    "o popup inteiro nao tem nenhum elemento alem dos 3 previstos",
+    "traduz o status em vez de vazar o valor cru"
+   ]
+  },
   "src/__tests__/components/collabGovernanceCards.test.tsx": {
    "path": "src/__tests__/components/collabGovernanceCards.test.tsx",
    "lines": 207,
@@ -136894,14 +136923,12 @@
   },
   "src/components/CameraMap.tsx": {
    "path": "src/components/CameraMap.tsx",
-   "lines": 247,
+   "lines": 200,
    "exports": [
     "function CameraMap"
    ],
    "errors": [
-    "\n                    ? ",
-    ", label: ",
-    ":\n      return CHART_COLORS.cameraAlert;\n    case "
+    ", label: "
    ],
    "status_values": [
     {
@@ -136911,11 +136938,6 @@
     },
     {
      "field": "status",
-     "value": "online",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
      "value": "warning",
      "kind": "escreve"
     },
@@ -136928,41 +136950,6 @@
      "field": "status",
      "value": "offline",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "online",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "offline",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "alert",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "online",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "offline",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "alert",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "warning",
-     "kind": "compara"
     }
    ],
    "percents": [
@@ -138488,6 +138475,49 @@
     }
    ],
    "doc": "VISÃO - ZoneOverlay (Refactored) Types extracted to ./zone-overlay/zoneOverlayTypes.ts"
+  },
+  "src/components/cameraMapPopup.ts": {
+   "path": "src/components/cameraMapPopup.ts",
+   "lines": 85,
+   "exports": [
+    "interface Camera",
+    "const getStatusColor",
+    "function construirConteudoDoPopup"
+   ],
+   "errors": [
+    ":\n      return CHART_COLORS.cameraAlert;\n    case "
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "online",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "online",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "offline",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "alert",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "warning",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "digitado pelo usuário em `AddCameraDialog` e não tem validação, e o CSP do"
+   ],
+   "doc": "Popup e cores do mapa de câmeras. Fica em módulo próprio, fora do componente, por dois motivos: o `react-refresh/only-export-components` reclama de arquivo de componente que exporta função, e a construção do popup é a **fronteira de segurança** desta tela — vale ser um módulo testável sem WebGL, que …"
   },
   "src/components/index.ts": {
    "path": "src/components/index.ts",
@@ -165606,7 +165636,7 @@
   },
   "src/pages/HelpPage.tsx": {
    "path": "src/pages/HelpPage.tsx",
-   "lines": 280,
+   "lines": 287,
    "exports": [
     "function HelpPage"
    ],
@@ -178526,10 +178556,30 @@
   }
  },
  "git": {
-  "sha": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
+  "sha": "1efb288e945f8a40ba55c655b1ef41943315f863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "1efb288",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)",
+    "files": [
+     "src/pages/HelpPage.tsx"
+    ]
+   },
+   {
+    "sha": "f4ae271",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)",
+    "files": [
+     "src/__tests__/components/cameraMapPopup.test.tsx",
+     "src/components/CameraMap.tsx",
+     "src/components/cameraMapPopup.ts"
+    ]
+   },
    {
     "sha": "185e21f",
     "date": "2026-12-02",
@@ -178853,26 +178903,6 @@
     "files": [
      "docs/estado/05-INFRA-CI.md"
     ]
-   },
-   {
-    "sha": "14acde3",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "docs(estado): mede e fecha a lacuna \"nao compilei\" da auditoria de frontend (#248)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/estado/01-FRONTEND.md"
-    ]
-   },
-   {
-    "sha": "36b1dba",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "infra(ci): guardrail de banco para de fingir que passa (#246)",
-    "files": [
-     ".github/workflows/pr-test-suite.yml",
-     "CHANGELOG.md"
-    ]
    }
   ],
   "hot_files": [
@@ -178887,10 +178917,6 @@
    [
     "package-lock.json",
     7
-   ],
-   [
-    "CHANGELOG.md",
-    4
    ],
    [
     ".gitignore",
@@ -178917,8 +178943,28 @@
     2
    ],
    [
+    "CHANGELOG.md",
+    2
+   ],
+   [
     "docs/estado/05-INFRA-CI.md",
     2
+   ],
+   [
+    "src/pages/HelpPage.tsx",
+    1
+   ],
+   [
+    "src/__tests__/components/cameraMapPopup.test.tsx",
+    1
+   ],
+   [
+    "src/components/CameraMap.tsx",
+    1
+   ],
+   [
+    "src/components/cameraMapPopup.ts",
+    1
    ],
    [
     "src/components/CameraModal.tsx",
@@ -178938,22 +178984,6 @@
    ],
    [
     "README.md",
-    1
-   ],
-   [
-    "src/__tests__/components/notificationsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/NotificationBell.tsx",
-    1
-   ],
-   [
-    "src/components/NotificationsPanel.tsx",
-    1
-   ],
-   [
-    "src/components/settings/AlertSoundSettings.tsx",
     1
    ]
   ]

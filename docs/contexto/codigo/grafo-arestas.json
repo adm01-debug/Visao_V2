@@ -609,8 +609,8 @@
    "src/lib/utils.ts"
   ],
   "src/components/CameraMap.tsx": [
+   "src/components/cameraMapPopup.ts",
    "src/components/ui/skeleton.tsx",
-   "src/constants/chartColors.ts",
    "src/hooks/useFeatureReadyMark.ts",
    "src/hooks/useMapboxToken.ts"
   ],
@@ -1787,6 +1787,9 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
+  ],
+  "src/components/cameraMapPopup.ts": [
+   "src/constants/chartColors.ts"
   ],
   "src/components/cameras/AddCameraDialog.tsx": [
    "src/components/cameras/FirmwareAutodetectCard.tsx",

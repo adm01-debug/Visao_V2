@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `185e21f6f7` · branch `main` · 2026-12-02 04:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1efb288e94` · branch `main` · 2026-12-02 04:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1344,7 +1344,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `absent` | escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `acknowledged` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`supabase/functions/public-api/index.ts` |
 | `status` | `active` | compara, escreve | `src/components/PersonCard.tsx`<br>`src/components/collab/CollabMembersCard.tsx`<br>`src/hooks/useCollabGovernance.ts`<br>`src/hooks/useDeviceRegistrations.ts`<br>`src/lib/agentHealing.ts`<br>… +6 |
-| `status` | `alert` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +14 |
+| `status` | `alert` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +15 |
 | `status` | `already_running` | escreve | `supabase/functions/nvr-recording-convert/index.ts` |
 | `status` | `authorized` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/alpr/ALPRVehicleHistory.tsx`<br>`src/components/license-plate/PlateDetectionList.tsx`<br>`src/hooks/plate-detections/plateDetectionTypes.ts`<br>`src/hooks/usePlateDetections.ts` |
 | `status` | `awaiting_presence` | compara | `src/components/devices/RemoteCommandPanel.tsx`<br>`src/lib/devices/remoteCommandDelivery.ts`<br>`supabase/functions/_shared/remoteCommandDelivery.ts` |
@@ -1392,11 +1392,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `no_result` | compara | `src/lib/vision/processorContract.ts` |
 | `status` | `noop` | escreve | `supabase/functions/storage-tiering-orchestrator/index.ts` |
 | `status` | `number` | compara | `src/providers/QueryProvider.tsx` |
-| `status` | `offline` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +13 |
+| `status` | `offline` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +14 |
 | `status` | `ok` | compara, escreve | `src/components/cameras/CameraTestHistoryCard.tsx`<br>`src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/components/ptz/PtzCalibratedPresetsPanel.tsx`<br>`src/hooks/useStreamHealth.ts`<br>`src/lib/evidence/exportRegistryView.ts`<br>… +7 |
 | `status` | `on_time` | escreve | `src/lib/cronSchedule.ts` |
 | `status` | `on_track` | compara, escreve | `src/pages/GoalsAlertsPage.tsx`<br>`src/pages/goals-alerts/CollaboratorKPICard.tsx`<br>`src/pages/goals-alerts/goalsTypes.ts` |
-| `status` | `online` | compara, escreve | `src/components/CameraCard.tsx`<br>`src/components/CameraMap.tsx`<br>`src/components/CameraModal.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>… +22 |
+| `status` | `online` | compara, escreve | `src/components/CameraCard.tsx`<br>`src/components/CameraMap.tsx`<br>`src/components/CameraModal.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>… +23 |
 | `status` | `open` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`src/lib/maintenance/maintenanceConsoleView.ts`<br>`src/lib/maintenance/ownerAging.ts`<br>`src/lib/maintenance/ownerFilter.ts`<br>`supabase/functions/process-frame/index.ts` |
 | `status` | `paused` | escreve | `src/hooks/useContinuousAnalysis.ts`<br>`src/hooks/useVideoStream.ts`<br>`src/hooks/video-stream/useStreamControls.ts` |
 | `status` | `pending` | compara, escreve, filtra | `src/components/cameras/AddCameraDialog.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`src/hooks/useCameraIngest.ts`<br>`src/hooks/useDeviceSilence.ts`<br>`src/hooks/useFirstSnapshot.ts`<br>… +13 |
@@ -3492,9 +3492,7 @@ _nenhum item encontrado_
 | ;   const Icon = isAlert ? AlertTriangle : (ANALYSIS_ICONS[item.analysisType ??  | `src/components/AnalysisHistoryPanel.tsx` |
 | Sessão não encontrada | `src/components/AuthCallback.tsx` |
 |  className= | `src/components/CameraCard.tsx` |
-|                      ?  | `src/components/CameraMap.tsx` |
 | , label:  | `src/components/CameraMap.tsx` |
-| :       return CHART_COLORS.cameraAlert;     case  | `src/components/CameraMap.tsx` |
 | Erro ao processar gravação | `src/components/ClipRecorderControls.tsx` |
 | Erro na gravação | `src/components/ClipRecorderControls.tsx` |
 | Gravação local (sem nuvem) | `src/components/ClipRecorderControls.tsx` |
@@ -3516,6 +3514,7 @@ _nenhum item encontrado_
 | Digite uma URL de stream | `src/components/StreamConfigPanel.tsx` |
 | URL do stream é obrigatória | `src/components/StreamConfigPanel.tsx` |
 | ; import { cn } from  | `src/components/TelegramConfig.tsx` |
+| :       return CHART_COLORS.cameraAlert;     case  | `src/components/cameraMapPopup.ts` |
 | ; import { AlertTriangle, HeartPulse, RefreshCw } from  | `src/components/admin/AgentHealingCard.tsx` |
 | ; import { useAgentHealingTrail } from  | `src/components/admin/AgentHealingTrailCard.tsx` |
 | ; import { Progress } from  | `src/components/admin/AgentRestartBudgetCard.tsx` |
@@ -3669,7 +3668,8 @@ _nenhum item encontrado_
 | Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +392 linhas — lista completa em `context.json` | |
+| Pré-voo abortado. Dome parado. | `src/components/ptz/PtzLimitPreflightDialog.tsx` |
+| … +391 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2808 testes em 252 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2814 testes em 253 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3882,6 +3882,7 @@ _nenhum item encontrado_
 | `src/test/middleware/rateLimit.test.ts` | 7 | rateLimitMiddleware · allows requests within limit · blocks requests over limit · different IPs have separate limits … |
 | `tests/e2e/auth.spec.ts` | 7 | Authentication Flow · should show login page on root · should show password field · should show validation error on empty submit … |
 | `scripts/autofix-lint/run.test.mjs` | 6 | selecao exclui delecoes e preserva renomeados e nomes especiais · executa verificacao sem fix depois de corrigir, com argv seguro · erro nao corrigivel bloqueia mesmo sem diff · main e develop sao bloqueadas incluindo refs completas … |
+| `src/__tests__/components/cameraMapPopup.test.tsx` | 6 | popup do mapa de câmeras · mostra nome e local como texto legível · nao interpreta marcacao vinda do NOME: %s · nao interpreta marcacao vinda do LOCAL: %s … |
 | `src/__tests__/routing/camerasRoutes.test.tsx` | 6 | rotas de /cameras · /cameras/:id redireciona para o status da câmera, em vez de 404 · /cameras/frota continua caindo no painel da frota, não na rota dinâmica · /cameras/novo continua indo para a lista com o modal aberto … |
 | `src/components/__tests__/SettingsBackupCard.test.tsx` | 6 | SettingsBackupCard · exporta a configuração pela edge function e baixa o arquivo · avisa quando o servidor falha ao gerar o backup em vez de baixar arquivo vazio · recusa arquivo cujo campo data não é um objeto … |
 | `src/components/admin/__tests__/CronStaleBadge.test.tsx` | 6 | CronStaleBadge · não renderiza para não-admin · não renderiza quando role está carregando · não renderiza quando nenhum job stale … |
@@ -4083,6 +4084,7 @@ _nenhum item encontrado_
 | * Componente LazyLoad - Carrega conteúdo apenas quando visível | `src/components/LazyLoad.tsx` |
 | Mostra apenas uma vez — usuário pode dispensar. | `src/components/PWAMigrationBanner.tsx` |
 | * VISÃO - Rule Editor (Refactored) | `src/components/RuleEditor.tsx` |
+| digitado pelo usuário em `AddCameraDialog` e não tem validação, e o CSP do | `src/components/cameraMapPopup.ts` |
 | detectou e qual degrau da escada de cura foi aplicado. Somente leitura — as | `src/components/admin/AgentHealingCard.tsx` |
 | lacuna respondendo a duas perguntas: qual regra vetou, e o que teria | `src/components/admin/AgentHealingTrailCard.tsx` |
 | * Somente leitura: nenhuma escrita, nenhum botão de ação sobre o agente. | `src/components/admin/AgentHealingTrailCard.tsx` |
@@ -4365,5 +4367,4 @@ _nenhum item encontrado_
 | R5. Origem vista **apenas** em linha malformada nunca é `covered`: ela é | `src/lib/alarms/admissionLedgerRows.ts` |
 | retenção (Onda 135). Acusar duas vezes com peso máximo é ruído. | `src/lib/alarms/admissionOrphanAlert.ts` |
 | L4. Crescimento é **estrito** e medido apenas no bloco contíguo com órfão, | `src/lib/alarms/admissionOrphanTrend.ts` |
-| * `lastValidRun` deve ser a execução válida mais recente (a leitura da Onda | `src/lib/alarms/admissionReconciliation.ts` |
-| … +746 linhas — lista completa em `context.json` | |
+| … +747 linhas — lista completa em `context.json` | |

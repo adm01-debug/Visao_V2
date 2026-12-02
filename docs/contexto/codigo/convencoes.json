@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (177)",
+   "co-localizado (__tests__) (178)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)",
+   "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)",
    "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)",
    "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)",
-   "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)",
-   "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
-   "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)"
+   "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
