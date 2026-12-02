@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { RefreshCw, Thermometer } from 'lucide-react';
+import { ExportMenu } from '@/components/ExportMenu';
 import { cn } from '@/lib/utils';
 
 interface HeatmapHeaderProps {
@@ -20,6 +21,10 @@ interface HeatmapHeaderProps {
   setPeriod: (v: '1h' | '6h' | '24h' | '7d') => void;
   loading: boolean;
   onRefresh: () => void;
+  /** Export das zonas exibidas. Ausente = nada a exportar, menu não aparece. */
+  onExportCSV?: () => void;
+  onExportPDF?: () => void;
+  exportDisabled?: boolean;
 }
 
 export function HeatmapHeader({
@@ -30,6 +35,9 @@ export function HeatmapHeader({
   setPeriod,
   loading,
   onRefresh,
+  onExportCSV,
+  onExportPDF,
+  exportDisabled,
 }: HeatmapHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -71,6 +79,13 @@ export function HeatmapHeader({
         <Button variant="outline" size="icon" onClick={onRefresh} aria-label="Atualizar">
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
         </Button>
+        {onExportCSV && onExportPDF && (
+          <ExportMenu
+            onExportCSV={onExportCSV}
+            onExportPDF={onExportPDF}
+            disabled={exportDisabled}
+          />
+        )}
       </div>
     </div>
   );
