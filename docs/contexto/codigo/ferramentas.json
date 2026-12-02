@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1655)",
+   "TypeScript (1656)",
    "Markdown (421)",
    "SQL (393)",
    "JavaScript (299)",
@@ -2965,7 +2965,7 @@
    "build": "npm run build",
    "rewrites": 1,
    "redirects": 0,
-   "headers": 0,
+   "headers": 3,
    "ignore_command": null,
    "crons": []
   }

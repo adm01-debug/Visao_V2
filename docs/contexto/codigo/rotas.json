@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 89,
+  "urls": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 84,
@@ -4032,6 +4032,30 @@
     "tooltip"
    ],
    "arquivos_puxados": 497
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "Navigate"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": false,
+   "tipo": "redirect",
+   "caminho": "/cameras/:id",
+   "componente": null,
+   "arquivo": null,
+   "definida_em": "src/App.tsx",
+   "redireciona": "status",
+   "hooks": [],
+   "hooks_locais": [],
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [],
+   "arquivos_puxados": 0
   },
   {
    "protegida": true,

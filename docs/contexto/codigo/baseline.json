@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1f7f3d91634d94af76cafa7df1e36954c4fbcfd9",
+  "commit": "3f190e26eac5128dea7243348373182761bbf426",
   "branch": "main",
-  "data_commit": "2026-12-01T22:58:55-03:00",
+  "data_commit": "2026-12-01T23:09:50-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "3f190e26",
+    "data": "2026-12-01",
+    "assunto": "fix(rotas): /cameras/:id deixa de cair no 404 (#271)"
+   },
+   {
+    "sha": "5fe3170e",
+    "data": "2026-12-01",
+    "assunto": "fix(deploy): headers de seguranca passam a sair no Vercel (#272)"
+   },
    {
     "sha": "1f7f3d91",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "32261733",
     "data": "2026-11-27",
     "assunto": "fix(lgpd): exclusão de conta passa a apagar de fato, com tela em Meu Perfil (#233)"
-   },
-   {
-    "sha": "7fdb9b02",
-    "data": "2026-11-27",
-    "assunto": "fix(e2e): espera o dado antes de cobrar o H1 nas rotas protegidas (#239)"
-   },
-   {
-    "sha": "3728c29a",
-    "data": "2026-11-27",
-    "assunto": "fix(ci): guardrail do cron tolera banco atrasado no CI (#237)"
    }
   ],
-  "arquivos_mudados_7d": 188,
+  "arquivos_mudados_7d": 191,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -238,6 +238,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/AlertsByCameraChart.tsx",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "scripts/check-cron-jobs-commands.mjs",
     "mudancas": 3
-   },
-   {
-    "arquivo": "scripts/check-lockfile-parity.mjs",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 64
+    "commits": 66
    },
    {
     "autor": "dependabot[bot]",
@@ -322,10 +322,10 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3026,
-  "arquivos_codigo": 1946,
-  "linhas_codigo": 337235,
-  "rotas": 89,
+  "arquivos_total": 3027,
+  "arquivos_codigo": 1947,
+  "linhas_codigo": 337306,
+  "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 84,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 271,
+  "testes": 272,
   "workflows": 46,
   "scripts": 356,
   "docs_md": 421
@@ -1740,11 +1740,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1027
+   "linhas": 1038
   },
   "src/__tests__": {
-   "arquivos": 24,
-   "linhas": 4157
+   "arquivos": 25,
+   "linhas": 4217
   },
   "src/components": {
    "arquivos": 648,
@@ -1894,7 +1894,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1027
+   "linhas": 1038
   },
   {
    "arquivo": "scripts/automation.mjs",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f7f3d9163` · branch `main` · 2026-12-02 02:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3f190e26ea` · branch `main` · 2026-12-02 02:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3702,7 +3702,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2787 testes em 249 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2793 testes em 250 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3880,6 +3880,7 @@ _nenhum item encontrado_
 | `src/test/middleware/rateLimit.test.ts` | 7 | rateLimitMiddleware · allows requests within limit · blocks requests over limit · different IPs have separate limits … |
 | `tests/e2e/auth.spec.ts` | 7 | Authentication Flow · should show login page on root · should show password field · should show validation error on empty submit … |
 | `scripts/autofix-lint/run.test.mjs` | 6 | selecao exclui delecoes e preserva renomeados e nomes especiais · executa verificacao sem fix depois de corrigir, com argv seguro · erro nao corrigivel bloqueia mesmo sem diff · main e develop sao bloqueadas incluindo refs completas … |
+| `src/__tests__/routing/camerasRoutes.test.tsx` | 6 | rotas de /cameras · /cameras/:id redireciona para o status da câmera, em vez de 404 · /cameras/frota continua caindo no painel da frota, não na rota dinâmica · /cameras/novo continua indo para a lista com o modal aberto … |
 | `src/components/__tests__/SettingsBackupCard.test.tsx` | 6 | SettingsBackupCard · exporta a configuração pela edge function e baixa o arquivo · avisa quando o servidor falha ao gerar o backup em vez de baixar arquivo vazio · recusa arquivo cujo campo data não é um objeto … |
 | `src/components/admin/__tests__/CronStaleBadge.test.tsx` | 6 | CronStaleBadge · não renderiza para não-admin · não renderiza quando role está carregando · não renderiza quando nenhum job stale … |
 | `src/components/cameras/__tests__/LivePreviewPlayer.resilience.test.tsx` | 6 | LivePreviewPlayer — resiliência · mediamtx_pull_failed: exibe título + sugestão específica e NÃO chama stop (sem sessão) · hls_timeout: watchdog dispara após 10s sem canplay, chama stop e mostra sugestão · canplay antes do prazo cancela o watchdog (sem falha espúria) … |
