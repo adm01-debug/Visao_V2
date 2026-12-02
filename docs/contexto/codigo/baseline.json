@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ce318b949c19c4d7342823b530edf08de05c46e8",
+  "commit": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
   "branch": "main",
-  "data_commit": "2026-12-02T12:36:43-03:00",
+  "data_commit": "2026-12-02T12:38:25-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "ec7c767b",
+    "data": "2026-12-02",
+    "assunto": "test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)"
+   },
    {
     "sha": "ce318b94",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "88b8eaa4",
     "data": "2026-12-01",
     "assunto": "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)"
-   },
-   {
-    "sha": "6796abd9",
-    "data": "2026-12-01",
-    "assunto": "infra(ci): workflow que prova o R1 contra o banco de produção (#247)"
    }
   ],
   "arquivos_mudados_7d": 232,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 85
+    "commits": 86
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3038,
   "arquivos_codigo": 1959,
-  "linhas_codigo": 338755,
+  "linhas_codigo": 338791,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -1836,7 +1836,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7057
+   "linhas": 7093
   },
   "tests/load": {
    "arquivos": 2,

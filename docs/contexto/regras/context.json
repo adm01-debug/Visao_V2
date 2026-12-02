@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ce318b949c19c4d7342823b530edf08de05c46e8",
+  "sha": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 15:44 UTC",
+  "generated_at": "2026-12-02 16:24 UTC",
   "files_total": 3113,
   "code_files": 2372,
-  "code_lines": 382499
+  "code_lines": 382535
  },
  "version": "1.3.2",
- "facts_hash": "552350c384bfd8d9",
+ "facts_hash": "5387da615d0f2d48",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52853,7 +52853,7 @@
   {
    "module": "tests",
    "files": 49,
-   "lines": 8681,
+   "lines": 8717,
    "tables": [],
    "exports": [
     "global-setup.ts: globalSetup, E2E_STORAGE_STATE_PATH, async",
@@ -178136,7 +178136,7 @@
   },
   "tests/e2e/filters-lifecycle.spec.ts": {
    "path": "tests/e2e/filters-lifecycle.spec.ts",
-   "lines": 178,
+   "lines": 214,
    "is_test": true,
    "env": [
     "SUPABASE_ANON_KEY",
@@ -178149,7 +178149,16 @@
     {
      "name": "SCOPE",
      "value": "'recognition-logs'"
+    },
+    {
+     "name": "PRAZO_LIMPEZA_MS",
+     "value": "30"
     }
+   ],
+   "rule_comments": [
+    "não asserção, e não deve derrubar o cenário. Mas TIMEOUT estoura mesmo com",
+    "* Então a limpeza ganha prazo de verdade e UMA retentativa. Se ainda assim não",
+    "aí a falha aparece na asserção do próprio comportamento, que é onde deve"
    ],
    "temporal": [
     "await expect(search).toHaveValue('undo-teste', { timeout: 5000 });",
@@ -179037,10 +179046,19 @@
   }
  },
  "git": {
-  "sha": "ce318b949c19c4d7342823b530edf08de05c46e8",
+  "sha": "ec7c767ba874d75c0d230768a96db9ecae6887c3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "ec7c767",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)",
+    "files": [
+     "tests/e2e/filters-lifecycle.spec.ts"
+    ]
+   },
    {
     "sha": "ce318b9",
     "date": "2026-12-02",
@@ -179367,31 +179385,20 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "4873634",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(deps): aplica os 8 grupos restantes do dependabot de uma vez (#252)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    6
+    5
    ],
    [
     "bun.lock",
-    6
+    5
    ],
    [
     "package-lock.json",
-    6
+    5
    ],
    [
     ".gitignore",
@@ -179408,6 +179415,10 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "tests/e2e/filters-lifecycle.spec.ts",
+    1
    ],
    [
     "src/lib/exportUtils.ts",
@@ -179455,10 +179466,6 @@
    ],
    [
     "src/components/dashboard/DashboardCameraGrid.tsx",
-    1
-   ],
-   [
-    "src/components/heatmap/HeatmapHeader.tsx",
     1
    ]
   ]

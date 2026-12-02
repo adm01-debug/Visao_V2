@@ -2250,7 +2250,7 @@
   {
    "arquivo": "tests/e2e/filters-lifecycle.spec.ts",
    "tipo": "e2e",
-   "linhas": 178,
+   "linhas": 214,
    "testa": [],
    "casos": 4
   },
