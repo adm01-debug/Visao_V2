@@ -5,6 +5,7 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
+import { signWebhook } from '../_shared/webhookHmac.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -80,7 +81,7 @@ serve(async (req) => {
     }
 
     const { data: finalResult, fromCache } = await withIdempotency(idempotencyKey, async () => {
-      const results: Record<string, { success: boolean; error?: string }> = {};
+      const results: Record<string, { success: boolean; error?: string; signed?: boolean }> = {};
 
       log.info('Processing alert notification', {
         alertId: notification.alertId,
@@ -252,6 +253,36 @@ serve(async (req) => {
         const webhookUrls = notification.recipients?.webhookUrls || [];
         if (webhookUrls.length > 0) {
           try {
+            // O corpo e montado UMA vez: a assinatura cobre exatamente os bytes
+            // enviados, entao ele nao pode ser remontado por URL.
+            const corpoWebhook = JSON.stringify({
+              event: 'alert.created',
+              alertId: notification.alertId,
+              type: notification.type,
+              severity: notification.severity,
+              message: notification.message,
+              cameraName: notification.cameraName,
+              timestamp: notification.timestamp,
+            });
+
+            // HMAC-SHA256 sobre `${timestamp}.${body}`, no header
+            // X-VISAO-Signature, como docs/api/RELEASE_NOTES_v1.0.0.md:100-106 ja
+            // documentava e nenhum chamador enviava: signWebhook estava escrito em
+            // _shared/webhookHmac.ts com zero importadores.
+            const segredoAssinatura = Deno.env.get('WEBHOOK_SIGNING_SECRET');
+            const assinatura = segredoAssinatura
+              ? await signWebhook(segredoAssinatura, corpoWebhook)
+              : null;
+            if (!assinatura) {
+              // Sem segredo configurado o webhook continua saindo, para nao
+              // derrubar quem depende dele hoje, mas isso fica visivel na
+              // resposta e no log em vez de passar calado.
+              log.warn('WEBHOOK_SIGNING_SECRET ausente: webhook enviado sem assinatura', {
+                alertId: notification.alertId,
+                traceId,
+              });
+            }
+
             for (const url of webhookUrls) {
               // Validate webhook URL — must be external http/https, not internal/metadata
               let parsedWebhookUrl: URL;
@@ -281,21 +312,16 @@ serve(async (req) => {
                 url,
                 {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    event: 'alert.created',
-                    alertId: notification.alertId,
-                    type: notification.type,
-                    severity: notification.severity,
-                    message: notification.message,
-                    cameraName: notification.cameraName,
-                    timestamp: notification.timestamp,
-                  }),
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(assinatura ? { 'X-VISAO-Signature': assinatura } : {}),
+                  },
+                  body: corpoWebhook,
                 },
                 DEFAULT_TIMEOUTS.webhook
               );
             }
-            results.webhook = { success: true };
+            results.webhook = { success: true, signed: Boolean(assinatura) };
           } catch (err) {
             results.webhook = {
               success: false,
