@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "dcc4c62ed38bed326ad93a87544f8532826bd458",
+  "sha": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 04:04 UTC",
+  "generated_at": "2026-12-02 04:22 UTC",
   "files_total": 3105,
   "code_files": 2364,
   "code_lines": 381787
@@ -178679,10 +178679,21 @@
   }
  },
  "git": {
-  "sha": "dcc4c62ed38bed326ad93a87544f8532826bd458",
+  "sha": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "82d044f",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)",
+    "files": [
+     ".gitignore",
+     "README.md",
+     "audit_report.pdf"
+    ]
+   },
    {
     "sha": "dcc4c62",
     "date": "2026-12-02",
@@ -179014,17 +179025,6 @@
      "docs/estado/05-INFRA-CI.md",
      "docs/estado/06-INTEGRACOES.md"
     ]
-   },
-   {
-    "sha": "fe1d82c",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix(db,edge): alerta de manutencao e fallback de URL de camera voltam a funcionar (#244)",
-    "files": [
-     "CHANGELOG.md",
-     "supabase/functions/resolve-camera-url/index.ts",
-     "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -179042,11 +179042,19 @@
    ],
    [
     "CHANGELOG.md",
-    5
+    4
    ],
    [
     "docs/estado/05-INFRA-CI.md",
     3
+   ],
+   [
+    ".gitignore",
+    2
+   ],
+   [
+    "audit_report.pdf",
+    2
    ],
    [
     "scripts/README.md",
@@ -179063,6 +179071,10 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "README.md",
+    1
    ],
    [
     "src/__tests__/components/notificationsPanel.test.tsx",
@@ -179094,18 +179106,6 @@
    ],
    [
     "scripts/check-supabase-build-env.mjs",
-    1
-   ],
-   [
-    "vite.config.ts",
-    1
-   ],
-   [
-    "docs/estado/12-SESSAO-2026-12-02.md",
-    1
-   ],
-   [
-    "supabase/functions/generate-face-encoding/index.ts",
     1
    ]
   ]

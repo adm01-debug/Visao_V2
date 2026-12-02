@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)",
    "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)",
    "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
    "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)",
-   "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)",
-   "fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)"
+   "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

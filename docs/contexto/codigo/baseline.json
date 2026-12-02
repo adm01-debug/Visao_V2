@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dcc4c62ed38bed326ad93a87544f8532826bd458",
+  "commit": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
   "branch": "main",
-  "data_commit": "2026-12-02T01:02:34-03:00",
+  "data_commit": "2026-12-02T01:13:12-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "82d044fb",
+    "data": "2026-12-02",
+    "assunto": "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)"
+   },
    {
     "sha": "dcc4c62e",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "4b1acbe1",
     "data": "2026-11-28",
     "assunto": "feat(backup): import da configuracao passa a gravar de verdade e fecha a #234 (#250)"
-   },
-   {
-    "sha": "8e8146b2",
-    "data": "2026-11-28",
-    "assunto": "chore(inventario): estado real do projeto [auto] (#226)"
    }
   ],
-  "arquivos_mudados_7d": 208,
+  "arquivos_mudados_7d": 209,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 77
+    "commits": 78
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3031,
+  "arquivos_total": 3030,
   "arquivos_codigo": 1951,
   "linhas_codigo": 338043,
   "rotas": 90,

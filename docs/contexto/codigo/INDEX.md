@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dcc4c62ed38bed326ad93a87544f8532826bd458` (2026-12-02T01:02:34-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0` (2026-12-02T01:13:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3031 |
+| arquivos_total | 3030 |
 | arquivos_codigo | 1951 |
 | linhas_codigo | 338043 |
 | rotas | 90 |
@@ -384,7 +384,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22638 nós · 39194 arestas · 1942 comunidades · grafo do commit `dcc4c62e`
+- 22638 nós · 39194 arestas · 1942 comunidades · grafo do commit `82d044fb`
 - comunidades maiores: button.tsx (507), App.tsx (371), scripts (339), input.tsx (244), cn (220), react (179), utils.ts (156), CameraDetailView.tsx (140), rateLimiter.ts (126), DashboardV2.tsx (124), switch.tsx (121), RuleFormDialog.tsx (104)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -811,7 +811,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `ESTADO_ATUAL.md` — ESTADO ATUAL DO SISTEMA — Auditoria (316 linhas)
 - `FUNCIONALIDADES_COMPLETAS.md` — VisionAI — Levantamento Exaustivo de Funcionalidades (476 linhas)
 - `POSTING_RULES.md` — POSTING_RULES.md — Regras de contribuição (65 linhas)
-- `README.md` — 🎥 VISÃO - Sistema de Vigilância Inteligente (346 linhas)
+- `README.md` — 🎥 VISÃO - Sistema de Vigilância Inteligente (345 linhas)
 - `SECURITY.md` — 🔒 Política de Segurança — VISÃO (96 linhas)
 - `audit_report.md` — AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0) (98 linhas)
 - `docs/ACCESSIBILITY.md` — ♿ Accessibility Guide - Projeto VISÃO (135 linhas)
@@ -985,6 +985,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-02 `82d044fb` chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)
 - 2026-12-02 `dcc4c62e` feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)
 - 2026-12-02 `f72f6487` fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)
 - 2026-12-02 `58109135` fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)
@@ -999,7 +1000,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `3f190e26` fix(rotas): /cameras/:id deixa de cair no 404 (#271)
 - 2026-12-01 `5fe3170e` fix(deploy): headers de seguranca passam a sair no Vercel (#272)
 - 2026-12-01 `1f7f3d91` fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)
-- 2026-12-01 `91de4a31` docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
