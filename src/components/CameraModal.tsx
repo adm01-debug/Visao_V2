@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { X, ExternalLink, Settings, Bell, History, MapPin, Save } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, ExternalLink, Settings, History, MapPin, Save } from 'lucide-react';
 import { Camera } from '@/types/surveillance';
 import { VideoStreamPlayer } from './VideoStreamPlayer';
 import { CameraPlaceholder } from './cameras/CameraPlaceholder';
@@ -110,15 +111,23 @@ export function CameraModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <Bell className="w-5 h-5 text-muted-foreground" />
-            </button>
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <Settings className="w-5 h-5 text-muted-foreground" />
-            </button>
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <ExternalLink className="w-5 h-5 text-muted-foreground" />
-            </button>
+            {/* Eram 3 <button> SEM onClick e sem aria-label: o usuario clicava e
+                nada acontecia, e o leitor de tela nao anunciava nada.
+
+                O de sino saiu: /alerts nao aceita filtro por camera
+                (AlertsPage nao le a query string), entao o botao nao tinha
+                destino honesto. O de engrenagem saiu por duplicar a aba
+                "Informacoes", que e onde as configuracoes desta camera estao.
+
+                O de link externo tinha destino real e virou link. */}
+            <Link
+              to={`/cameras/${camera.id}/status`}
+              onClick={onClose}
+              className="rounded-lg p-2 transition-colors hover:bg-secondary"
+              aria-label={`Abrir a pagina da camera ${camera.name}`}
+            >
+              <ExternalLink className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            </Link>
             <button
               onClick={onClose}
               className="p-2 rounded-lg hover:bg-secondary transition-colors ml-2"
