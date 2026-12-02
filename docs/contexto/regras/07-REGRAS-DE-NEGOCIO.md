@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef248ea798` · branch `main` · 2026-12-02 03:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `581091352f` · branch `main` · 2026-12-02 03:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4064,6 +4064,8 @@ _nenhum item encontrado_
 | Comentário | Arquivo |
 |---|---|
 | * StorageState gerado pelo global-setup. Aplicado apenas se já existir | `playwright.config.ts` |
+| Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env. | `vite.config.ts` |
+| required", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o | `vite.config.ts` |
 | testes de render legítimos estouravam o prazo e — pior — o teste abortado | `vitest.config.ts` |
 | ---- Re-export barrels (apenas re-exports, sem lógica) ---- | `vitest.config.ts` |
 | Filtros Types testados em paralelo. Ordem importa apenas para logs. | `agent/src/discover.ts` |
@@ -4361,6 +4363,4 @@ _nenhum item encontrado_
 | L4. Crescimento é **estrito** e medido apenas no bloco contíguo com órfão, | `src/lib/alarms/admissionOrphanTrend.ts` |
 | * `lastValidRun` deve ser a execução válida mais recente (a leitura da Onda | `src/lib/alarms/admissionReconciliation.ts` |
 | NUNCA deve ser passada como válida — a função reconfere de todo modo. | `src/lib/alarms/admissionReconciliation.ts` |
-| J3 — sem execução legível a contabilidade não pode ser acusada. | `src/lib/alarms/admissionReconciliation.ts` |
-| G2. O prazo conta pelo **fim** da janela (`windowEnd`), nunca pela criação | `src/lib/alarms/admissionRetention.ts` |
-| … +743 linhas — lista completa em `context.json` | |
+| … +745 linhas — lista completa em `context.json` | |

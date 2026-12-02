@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 356,
+ "total": 357,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1295,6 +1295,19 @@
    "env": [],
    "npm_scripts": [
     "check:single"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-supabase-build-env.mjs",
+   "descricao": "* Gate de build — o bundle não sai sem a configuração do Supabase.",
+   "linhas": 94,
+   "env": [
+    "NODE_ENV"
+   ],
+   "npm_scripts": [
+    "check:supabase-build-env"
    ],
    "workflows": [],
    "orfao": false

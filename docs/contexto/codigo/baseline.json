@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef248ea7980642b46500402db261b6bc4453053d",
+  "commit": "581091352f735add480ac775da06e48273fa7f18",
   "branch": "main",
-  "data_commit": "2026-12-02T00:18:34-03:00",
+  "data_commit": "2026-12-02T00:36:05-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "58109135",
+    "data": "2026-12-02",
+    "assunto": "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)"
+   },
    {
     "sha": "ef248ea7",
     "data": "2026-12-02",
@@ -126,18 +131,13 @@
     "sha": "14acde3a",
     "data": "2026-11-28",
     "assunto": "docs(estado): mede e fecha a lacuna \"nao compilei\" da auditoria de frontend (#248)"
-   },
-   {
-    "sha": "36b1dba2",
-    "data": "2026-11-28",
-    "assunto": "infra(ci): guardrail de banco para de fingir que passa (#246)"
    }
   ],
-  "arquivos_mudados_7d": 200,
+  "arquivos_mudados_7d": 202,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "CHANGELOG.md",
@@ -176,19 +176,19 @@
     "mudancas": 10
    },
    {
+    "pasta": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
     "pasta": "src/components/ui",
     "mudancas": 8
    },
    {
-    "pasta": "scripts/automation.config.json",
+    "pasta": "scripts/README.md",
     "mudancas": 7
    },
    {
     "pasta": "docs/agentes/github-ci.md",
-    "mudancas": 6
-   },
-   {
-    "pasta": "scripts/README.md",
     "mudancas": 6
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 45
+    "mudancas": 46
    },
    {
     "arquivo": "package-lock.json",
@@ -215,14 +215,14 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/README.md",
     "mudancas": 7
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/README.md",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 74
+    "commits": 75
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3026,
-  "arquivos_codigo": 1946,
-  "linhas_codigo": 337335,
+  "arquivos_total": 3027,
+  "arquivos_codigo": 1947,
+  "linhas_codigo": 337461,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -338,7 +338,7 @@
   "cron_jobs": 48,
   "testes": 272,
   "workflows": 46,
-  "scripts": 356,
+  "scripts": 357,
   "docs_md": 423
  },
  "por_pasta": {
@@ -809,6 +809,10 @@
   "scripts/check-single-usage.mjs": {
    "arquivos": 1,
    "linhas": 40
+  },
+  "scripts/check-supabase-build-env.mjs": {
+   "arquivos": 1,
+   "linhas": 94
   },
   "scripts/check-suppression-retention.ts": {
    "arquivos": 1,
@@ -1840,7 +1844,7 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 188
+   "linhas": 220
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -1959,7 +1963,7 @@
  ],
  "qualidade": {
   "any": 44,
-  "console_log": 749,
+  "console_log": 750,
   "ts_ignore": 0,
   "eslint_disable": 2,
   "todos": 5,

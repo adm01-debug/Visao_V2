@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ef248ea7980642b46500402db261b6bc4453053d` (2026-12-02T00:18:34-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `581091352f735add480ac775da06e48273fa7f18` (2026-12-02T00:36:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1655), Markdown (423), SQL (393), JavaScript (299), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1655), Markdown (423), SQL (393), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3026 |
-| arquivos_codigo | 1946 |
-| linhas_codigo | 337335 |
+| arquivos_total | 3027 |
+| arquivos_codigo | 1947 |
+| linhas_codigo | 337461 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -50,7 +50,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | cron_jobs | 48 |
 | testes | 272 |
 | workflows | 46 |
-| scripts | 356 |
+| scripts | 357 |
 | docs_md | 423 |
 
 ## Onde ficam as coisas
@@ -384,19 +384,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22605 nós · 39117 arestas · 1939 comunidades · grafo do commit `ef248ea7`
-- comunidades maiores: badge.tsx (516), cn (441), button.tsx (356), scripts (338), DashboardV2.tsx (211), useAuth (173), Button (168), layout/MainLayout.tsx (135), rateLimiter.ts (120), App.tsx (112), webhookSchemas.ts (91), AlertsPage.tsx (90)
+- 22611 nós · 39122 arestas · 1948 comunidades · grafo do commit `58109135`
+- comunidades maiores: Button (490), cn (433), scripts (339), button.tsx (335), react (300), App.tsx (211), PageContent (136), PtzCalibrationPanel.tsx (123), rateLimiter.ts (109), DashboardV2.tsx (104), webhookSchemas.ts (91), alarmSchemeForm.ts (90)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package.json (45)
+- package.json (46)
 - package-lock.json (36)
 - CHANGELOG.md (26)
 - bun.lock (26)
-- scripts/automation.config.json (7)
+- scripts/automation.config.json (8)
+- scripts/README.md (7)
 - docs/agentes/github-ci.md (6)
-- scripts/README.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
 - AGENTS.md (4)
@@ -467,6 +467,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `check:no-plain-rtsp`: `node scripts/check-no-plain-rtsp.mjs`
 - `check:vault-audit-coverage`: `node scripts/check-vault-audit-coverage.mjs`
 - `check:env-contract`: `node scripts/check-env-contract.mjs`
+- `check:supabase-build-env`: `node scripts/check-supabase-build-env.mjs`
 - `simulate:env-contract`: `node scripts/simulate-env-contract-scenarios.mjs`
 - `simulate:wave-fortress-3`: `node scripts/simulate-wave-fortress-3-scenarios.mjs`
 - `simulate:wave-fortress-4`: `node scripts/simulate-wave-fortress-4-scenarios.mjs`
@@ -476,7 +477,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `loadtest:cameras`: `node scripts/run-camera-load-test.mjs`
 - `loadtest:cameras:dry`: `node scripts/run-camera-load-test.mjs --dry-run --cameras=100 --concurrency=25 --scenario=ramp`
 - `loadtest:cameras:k6`: `k6 run tests/load/k6-camera-previews.js`
-- `build`: `npm run check:mobile-nav:auto && npm run check:page-content && npm run check:single && npm run check:skeletons -- --skip-build && npm run gen:audit-pdf && vite build && node scripts/generate-version-json.mjs && npm run check:critical-path && npm run check:tailwind-animations`
+- `build`: `npm run check:mobile-nav:auto && npm run check:page-content && npm run check:single && npm run check:skeletons -- --skip-build && npm run gen:audit-pdf && npm run check:supabase-build-env && vite build && node scripts/generate-version-json.mjs && npm run check:critical-path && npm run check:tailwind-animations`
 - `gen:audit-pdf`: `node scripts/generate-audit-pdf.mjs`
 - `check:tailwind-animations`: `node scripts/check-tailwind-animations.mjs`
 - `build-storybook`: `storybook build`
@@ -984,6 +985,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-02 `58109135` fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)
 - 2026-12-02 `ef248ea7` docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)
 - 2026-12-02 `14b00598` fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)
 - 2026-12-02 `4a82f9a5` fix(biometria): para de fabricar template facial quando a IA falha (#280)
@@ -998,7 +1000,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-01 `91de4a31` docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)
 - 2026-12-01 `88b8eaa4` fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)
 - 2026-12-01 `6796abd9` infra(ci): workflow que prova o R1 contra o banco de produção (#247)
-- 2026-12-01 `d5c502b4` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

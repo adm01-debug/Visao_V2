@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ef248ea7980642b46500402db261b6bc4453053d",
+  "sha": "581091352f735add480ac775da06e48273fa7f18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 03:26 UTC",
-  "files_total": 3100,
-  "code_files": 2359,
-  "code_lines": 381079
+  "generated_at": "2026-12-02 03:37 UTC",
+  "files_total": 3101,
+  "code_files": 2360,
+  "code_lines": 381205
  },
  "version": "1.3.2",
- "facts_hash": "f1ee9444b3605c8d",
+ "facts_hash": "a8e21052fdb4df35",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -125,6 +125,7 @@
    "check:no-plain-rtsp": "node scripts/check-no-plain-rtsp.mjs",
    "check:vault-audit-coverage": "node scripts/check-vault-audit-coverage.mjs",
    "check:env-contract": "node scripts/check-env-contract.mjs",
+   "check:supabase-build-env": "node scripts/check-supabase-build-env.mjs",
    "simulate:env-contract": "node scripts/simulate-env-contract-scenarios.mjs",
    "simulate:wave-fortress-3": "node scripts/simulate-wave-fortress-3-scenarios.mjs",
    "simulate:wave-fortress-4": "node scripts/simulate-wave-fortress-4-scenarios.mjs",
@@ -134,7 +135,7 @@
    "loadtest:cameras": "node scripts/run-camera-load-test.mjs",
    "loadtest:cameras:dry": "node scripts/run-camera-load-test.mjs --dry-run --cameras=100 --concurrency=25 --scenario=ramp",
    "loadtest:cameras:k6": "k6 run tests/load/k6-camera-previews.js",
-   "build": "npm run check:mobile-nav:auto && npm run check:page-content && npm run check:single && npm run check:skeletons -- --skip-build && npm run gen:audit-pdf && vite build && node scripts/generate-version-json.mjs && npm run check:critical-path && npm run check:tailwind-animations",
+   "build": "npm run check:mobile-nav:auto && npm run check:page-content && npm run check:single && npm run check:skeletons -- --skip-build && npm run gen:audit-pdf && npm run check:supabase-build-env && vite build && node scripts/generate-version-json.mjs && npm run check:critical-path && npm run check:tailwind-animations",
    "gen:audit-pdf": "node scripts/generate-audit-pdf.mjs",
    "check:tailwind-animations": "node scripts/check-tailwind-animations.mjs",
    "build-storybook": "storybook build",
@@ -887,7 +888,7 @@
    ".ts": 960,
    ".tsx": 698,
    ".sql": 393,
-   ".mjs": 287,
+   ".mjs": 288,
    ".js": 11,
    ".py": 8,
    ".cjs": 2
@@ -50802,7 +50803,7 @@
   {
    "module": "(raiz)",
    "files": 12,
-   "lines": 987,
+   "lines": 1019,
    "tables": [],
    "exports": [
     "cypress.config.ts: defineConfig",
@@ -51003,8 +51004,8 @@
   },
   {
    "module": "scripts",
-   "files": 352,
-   "lines": 80609,
+   "files": 353,
+   "lines": 80703,
    "tables": [
     "a",
     "alerts",
@@ -55691,6 +55692,7 @@
    ],
    "NODE_ENV": [
     "scripts/ai-context/cenarios.mjs",
+    "scripts/check-supabase-build-env.mjs",
     "scripts/maintenance/maintenance.unit.mjs"
    ],
    "ONVIF_PASSWORD": [
@@ -62872,6 +62874,14 @@
    {
     "file": "playwright.config.ts",
     "text": "* StorageState gerado pelo global-setup. Aplicado apenas se já existir"
+   },
+   {
+    "file": "vite.config.ts",
+    "text": "Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env."
+   },
+   {
+    "file": "vite.config.ts",
+    "text": "required\", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o"
    },
    {
     "file": "vitest.config.ts",
@@ -129199,13 +129209,17 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 188,
+   "lines": 220,
    "exports": [
     "default defineConfig"
    ],
    "env": [
     "ANALYZE",
     "CI_JOB_ID"
+   ],
+   "rule_comments": [
+    "Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.",
+    "required\", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o"
    ]
   },
   "vitest.config.ts": {
@@ -131278,6 +131292,19 @@
      "name": "ROOT",
      "value": "'src'"
     }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-supabase-build-env.mjs": {
+   "path": "scripts/check-supabase-build-env.mjs",
+   "lines": 94,
+   "env": [
+    "NODE_ENV"
+   ],
+   "rule_comments": [
+    "`#root` sem filhos e, no console, `supabaseUrl is required`. O bundle",
+    "Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.",
+    "required\", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o"
    ],
    "doc": "!/usr/bin/env node"
   },
@@ -178634,10 +178661,23 @@
   }
  },
  "git": {
-  "sha": "ef248ea7980642b46500402db261b6bc4453053d",
+  "sha": "581091352f735add480ac775da06e48273fa7f18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "5810913",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)",
+    "files": [
+     "package.json",
+     "scripts/README.md",
+     "scripts/automation.config.json",
+     "scripts/check-supabase-build-env.mjs",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "ef248ea",
     "date": "2026-12-02",
@@ -178967,33 +179007,11 @@
      ".github/workflows/e2e.yml",
      "CHANGELOG.md"
     ]
-   },
-   {
-    "sha": "bf10963",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "feat(drift): gate que compara o historico de migrations com o banco (#241)",
-    "files": [
-     ".github/workflows/pr-test-suite.yml",
-     "CHANGELOG.md",
-     "docs/agentes/github-ci.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-schema-drift.mjs",
-     "scripts/check-schema-drift.test.mjs",
-     "scripts/definer-esperados.json",
-     "supabase/migrations/20261127113000_restore_mcp_exec_functions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    8
-   ],
-   [
-    "CHANGELOG.md",
     8
    ],
    [
@@ -179005,16 +179023,12 @@
     7
    ],
    [
+    "CHANGELOG.md",
+    7
+   ],
+   [
     "docs/estado/05-INFRA-CI.md",
     3
-   ],
-   [
-    "supabase/functions/camera-credentials-vault/index.ts",
-    2
-   ],
-   [
-    "AGENTS.md",
-    2
    ],
    [
     "scripts/README.md",
@@ -179025,12 +179039,24 @@
     2
    ],
    [
-    ".github/workflows/pr-test-suite.yml",
+    "supabase/functions/camera-credentials-vault/index.ts",
+    2
+   ],
+   [
+    "AGENTS.md",
     2
    ],
    [
     ".github/workflows/e2e.yml",
     2
+   ],
+   [
+    "scripts/check-supabase-build-env.mjs",
+    1
+   ],
+   [
+    "vite.config.ts",
+    1
    ],
    [
     "docs/estado/12-SESSAO-2026-12-02.md",
@@ -179062,10 +179088,6 @@
    ],
    [
     "reports/mobile-nav/report.html",
-    1
-   ],
-   [
-    "reports/mobile-nav/report.json",
     1
    ]
   ]
