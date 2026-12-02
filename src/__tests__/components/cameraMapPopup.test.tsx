@@ -11,7 +11,7 @@
  * Estes testes fixam que o valor é tratado como TEXTO, nunca como marcação.
  */
 import { describe, expect, it } from 'vitest';
-import { construirConteudoDoPopup, type Camera } from '@/components/CameraMap';
+import { construirConteudoDoPopup, type Camera } from '@/components/cameraMapPopup';
 
 function camera(over: Partial<Camera> = {}): Camera {
   return {
