@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
+  "sha": "4a82f9a526b155b4c1bc4871f0670151638655bd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 02:58 UTC",
+  "generated_at": "2026-12-02 03:12 UTC",
   "files_total": 3099,
   "code_files": 2359,
-  "code_lines": 380998
+  "code_lines": 381021
  },
  "version": "1.3.2",
- "facts_hash": "67c9d9e94d70e223",
+ "facts_hash": "470befa541cba202",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52643,7 +52643,7 @@
   {
    "module": "supabase/functions",
    "files": 138,
-   "lines": 29950,
+   "lines": 29973,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -88018,7 +88018,7 @@
    },
    {
     "file": "supabase/functions/generate-face-encoding/index.ts",
-    "line": "const val = Math.sin(seed * (i + 1)) * Math.cos(i * 0.1);"
+    "line": "// Math.sin(imageBase64.length * (i + 1)) * Math.cos(i * 0.1)"
    },
    {
     "file": "supabase/functions/insightface-encode/index.ts",
@@ -172577,7 +172577,7 @@
   },
   "supabase/functions/generate-face-encoding/index.ts": {
    "path": "supabase/functions/generate-face-encoding/index.ts",
-   "lines": 138,
+   "lines": 161,
    "env": [
     "LOVABLE_API_KEY"
    ],
@@ -172612,7 +172612,7 @@
     }
    ],
    "percents": [
-    "const val = Math.sin(seed * (i + 1)) * Math.cos(i * 0.1);"
+    "// Math.sin(imageBase64.length * (i + 1)) * Math.cos(i * 0.1)"
    ]
   },
   "supabase/functions/get-mapbox-token/index.ts": {
@@ -178626,10 +178626,19 @@
   }
  },
  "git": {
-  "sha": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
+  "sha": "4a82f9a526b155b4c1bc4871f0670151638655bd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "4a82f9a",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(biometria): para de fabricar template facial quando a IA falha (#280)",
+    "files": [
+     "supabase/functions/generate-face-encoding/index.ts"
+    ]
+   },
    {
     "sha": "b9264be",
     "date": "2026-12-01",
@@ -178971,40 +178980,16 @@
      "scripts/check-cron-jobs-commands.mjs",
      "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql"
     ]
-   },
-   {
-    "sha": "3226173",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(lgpd): exclusão de conta passa a apagar de fato, com tela em Meu Perfil (#233)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/estado/03-BACKEND-EDGE.md",
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-delete-account-lgpd.mjs",
-     "src/components/__tests__/AccountDeletionCard.test.tsx",
-     "src/components/security/AccountDeletionCard.tsx",
-     "src/components/security/index.ts",
-     "src/pages/ProfilePage.tsx",
-     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
-     "supabase/functions/_shared/storagePurge.ts",
-     "supabase/functions/delete-my-account/index.ts",
-     "supabase/migrations/20261126233000_delete_user_data_identidade_privilegiada.sql",
-     "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
-     "tests/rls/delete-account-lgpd.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    11
+    10
    ],
    [
     "package.json",
-    9
+    8
    ],
    [
     "bun.lock",
@@ -179019,15 +179004,15 @@
     3
    ],
    [
+    "AGENTS.md",
+    2
+   ],
+   [
     "scripts/README.md",
-    3
+    2
    ],
    [
     "scripts/automation.config.json",
-    3
-   ],
-   [
-    "AGENTS.md",
     2
    ],
    [
@@ -179037,6 +179022,10 @@
    [
     ".github/workflows/e2e.yml",
     2
+   ],
+   [
+    "supabase/functions/generate-face-encoding/index.ts",
+    1
    ],
    [
     "supabase/config.toml",
@@ -179072,10 +179061,6 @@
    ],
    [
     "src/__tests__/routing/camerasRoutes.test.tsx",
-    1
-   ],
-   [
-    "index.html",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9264be5a8` · branch `main` · 2026-12-02 02:58 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4a82f9a526` · branch `main` · 2026-12-02 03:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2657,7 +2657,7 @@ _nenhum item encontrado_
 | `* exponential backoff (300ms base, ×3, +25% jitter). Total budget` | `supabase/functions/_shared/replicate.ts` |
 | `const jitter = base * 0.25 * Math.random();` | `supabase/functions/_shared/replicate.ts` |
 | `const jitter = delay * 0.2 * Math.random();` | `supabase/functions/_shared/retry.ts` |
-| `const val = Math.sin(seed * (i + 1)) * Math.cos(i * 0.1);` | `supabase/functions/generate-face-encoding/index.ts` |
+| `// Math.sin(imageBase64.length * (i + 1)) * Math.cos(i * 0.1)` | `supabase/functions/generate-face-encoding/index.ts` |
 | `* Cache hit rate on continuous camera feeds: ~90% → ~10× cost reduction.` | `supabase/functions/insightface-encode/index.ts` |
 | `const p95 = ls[Math.min(ls.length - 1, Math.floor(ls.length * 0.95))];` | `supabase/functions/validate-rtsp-stream/rtspClient.ts` |
 | `// 429 é sinal esperado em burst; falha só se ultrapassar 20% do total.` | `tests/load/k6-camera-previews.js` |

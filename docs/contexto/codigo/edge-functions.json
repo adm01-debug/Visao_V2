@@ -1103,7 +1103,7 @@
    "nome": "generate-face-encoding",
    "entrada": "supabase/functions/generate-face-encoding/index.ts",
    "arquivos": 1,
-   "linhas": 138,
+   "linhas": 161,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

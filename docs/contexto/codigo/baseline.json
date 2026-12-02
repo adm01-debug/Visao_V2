@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b9264be5a8ebd129f72d9ce7ff49f5749c8be5de",
+  "commit": "4a82f9a526b155b4c1bc4871f0670151638655bd",
   "branch": "main",
-  "data_commit": "2026-12-01T23:47:44-03:00",
+  "data_commit": "2026-12-02T00:11:09-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "4a82f9a5",
+    "data": "2026-12-02",
+    "assunto": "fix(biometria): para de fabricar template facial quando a IA falha (#280)"
+   },
    {
     "sha": "b9264be5",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "fe1d82c0",
     "data": "2026-11-28",
     "assunto": "fix(db,edge): alerta de manutencao e fallback de URL de camera voltam a funcionar (#244)"
-   },
-   {
-    "sha": "361fbfba",
-    "data": "2026-11-28",
-    "assunto": "chore(e2e): um unico workflow roda em PR e na main (#243)"
    }
   ],
-  "arquivos_mudados_7d": 198,
+  "arquivos_mudados_7d": 199,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 71
+    "commits": 72
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3025,
   "arquivos_codigo": 1946,
-  "linhas_codigo": 337254,
+  "linhas_codigo": 337277,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -1824,7 +1824,7 @@
   },
   "supabase/functions": {
    "arquivos": 137,
-   "linhas": 29684
+   "linhas": 29707
   },
   "tailwind.config.ts": {
    "arquivos": 1,
