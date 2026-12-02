@@ -16,10 +16,12 @@ This document outlines security best practices for the VIS-O application.
 
 ### Session Management
 
-- JWT tokens with 15-minute expiry
-- Refresh tokens with 7-day expiry
-- Secure, HttpOnly cookies
-- Token rotation on use
+- JWT do Supabase Auth; expiração e rotação são configuradas no projeto
+  Supabase, não no front
+- **Não há cookie HttpOnly.** A sessão fica no storage do browser
+  (`src/integrations/supabase/client.ts:14-15`): é uma SPA, sem servidor de
+  sessão. Qualquer texto que diga "Secure, HttpOnly cookies" neste projeto está
+  errado
 
 ## Input Validation
 
