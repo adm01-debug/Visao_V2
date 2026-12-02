@@ -2926,6 +2926,14 @@
       "manual": ["node", "--test", "scripts/check-schema-drift.test.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-9e420c5e9c609643",
+      "kind": "legacy",
+      "files": ["scripts/check-supabase-build-env.mjs"],
+      "manual": ["node", "scripts/check-supabase-build-env.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de build que barra bundle sem VITE_SUPABASE_*; referencias literais: package.json:scripts (encadeado em build). O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

@@ -3,12 +3,32 @@ import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { componentTagger } from 'lovable-tagger';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { stripEmptyViteEnv } from './scripts/vite-env-precedence.mjs';
-
-// Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env: o
-// bundle de producao saiu sem VITE_SUPABASE_* por isso e o site servia tela
-// branca. Detalhe e evidencia em scripts/vite-env-precedence.mjs.
-const VITE_ENV_VAZIAS_IGNORADAS = stripEmptyViteEnv();
+// Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.
+//
+// O Vite da precedencia a process.env sobre os arquivos .env. Uma variavel
+// declarada no painel do Vercel SEM valor chega como string vazia, vence o
+// .env.production e o bundle sai sem configuracao. Foi assim que o site de
+// producao passou a servir tela branca em 2026-12-02: "supabaseUrl is
+// required", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o
+// build local do mesmo commit embutindo-a 6 vezes.
+//
+// Variavel vazia nao e configuracao: e ausencia de configuracao. Removê-la de
+// process.env devolve a precedencia ao arquivo, que e o que o repo versiona de
+// proposito.
+//
+// As 6 linhas estao duplicadas em vite.config.ts e em
+// scripts/check-supabase-build-env.mjs de proposito: o contrato de
+// scripts/automation.config.json exige que todo caller de um helper seja ele
+// mesmo um arquivo registrado, e vite.config.ts nao fica em scripts/. Duplicar
+// 6 linhas transparentes custa menos que distorcer o registro. Se mexer em uma,
+// mexa na outra.
+const VITE_ENV_VAZIAS_IGNORADAS: string[] = [];
+for (const nome of Object.keys(process.env)) {
+  if (!nome.startsWith('VITE_')) continue;
+  if (String(process.env[nome] ?? '').trim() !== '') continue;
+  delete process.env[nome];
+  VITE_ENV_VAZIAS_IGNORADAS.push(nome);
+}
 if (VITE_ENV_VAZIAS_IGNORADAS.length > 0) {
   console.warn(
     `[vite] ignorando ${VITE_ENV_VAZIAS_IGNORADAS.length} VITE_* vazia(s) do ambiente, ` +

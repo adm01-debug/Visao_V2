@@ -23,17 +23,38 @@
  * que não acontece.
  */
 import { loadEnv } from 'vite';
-import { stripEmptyViteEnv } from './vite-env-precedence.mjs';
 
 const MODE = process.env.NODE_ENV === 'development' ? 'development' : 'production';
 
 /** As duas que `src/integrations/supabase/client.ts` passa para createClient(). */
 const OBRIGATORIAS = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'];
 
-// Mesma resolução do build: o vite.config.ts remove as VITE_* vazias do
-// ambiente antes de resolver, para o arquivo .env ter precedência. O gate
-// precisa fazer o mesmo, senão reprova um build que iria funcionar.
-stripEmptyViteEnv();
+// Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.
+//
+// O Vite da precedencia a process.env sobre os arquivos .env. Uma variavel
+// declarada no painel do Vercel SEM valor chega como string vazia, vence o
+// .env.production e o bundle sai sem configuracao. Foi assim que o site de
+// producao passou a servir tela branca em 2026-12-02: "supabaseUrl is
+// required", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o
+// build local do mesmo commit embutindo-a 6 vezes.
+//
+// Variavel vazia nao e configuracao: e ausencia de configuracao. Removê-la de
+// process.env devolve a precedencia ao arquivo, que e o que o repo versiona de
+// proposito.
+//
+// As 6 linhas estao duplicadas em vite.config.ts e em
+// scripts/check-supabase-build-env.mjs de proposito: o contrato de
+// scripts/automation.config.json exige que todo caller de um helper seja ele
+// mesmo um arquivo registrado, e vite.config.ts nao fica em scripts/. Duplicar
+// 6 linhas transparentes custa menos que distorcer o registro. Se mexer em uma,
+// mexa na outra.
+// O gate precisa resolver igual ao build, senao reprova um build que iria
+// funcionar.
+for (const nome of Object.keys(process.env)) {
+  if (!nome.startsWith('VITE_')) continue;
+  if (String(process.env[nome] ?? '').trim() !== '') continue;
+  delete process.env[nome];
+}
 const env = loadEnv(MODE, process.cwd(), '');
 
 const falhas = [];
