@@ -43,7 +43,7 @@ gpg --import docs/security/pgp-public-key.asc
 
 ### Autenticação e autorização
 
-- Supabase Auth com HIBP habilitado e política de senha forte.
+- Supabase Auth; política de senha forte aplicada no front (`src/lib/passwordPolicy.ts`: mínimo 8, 3 de 5 requisitos, lista de vazadas, padrões óbvios). O espelho dessa política no servidor (HIBP e `password_required_characters` do Supabase Auth) está **NÃO VERIFICADO** — a Management API devolveu 403 para `/config/auth` em 2026-12-02.
 - Row Level Security (RLS) em 100% das tabelas públicas — isolamento por `auth.uid()`.
 - RBAC via `user_roles` (admin/manager/operator/viewer) + função `has_role` `SECURITY DEFINER`.
 - Rotas protegidas via `ProtectedLayoutRoute` / `ProtectedRoute`.
