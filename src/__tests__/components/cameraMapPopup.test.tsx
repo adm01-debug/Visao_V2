@@ -11,7 +11,7 @@
  * Estes testes fixam que o valor é tratado como TEXTO, nunca como marcação.
  */
 import { describe, expect, it } from 'vitest';
-import { construirConteudoDoPopup, type Camera } from '@/components/cameraMapPopup';
+import { construirConteudoDoPopup, coordenadaReal, type Camera } from '@/components/cameraMapPopup';
 
 function camera(over: Partial<Camera> = {}): Camera {
   return {
@@ -68,5 +68,50 @@ describe('popup do mapa de câmeras', () => {
     expect(construirConteudoDoPopup(camera({ status: 'warning' })).textContent).toContain(
       'Atenção'
     );
+  });
+});
+
+describe('coordenadaReal', () => {
+  const base = {
+    id: 'c1',
+    name: 'Portaria',
+    location: 'Entrada Principal',
+    status: 'online' as const,
+  };
+
+  it('aceita coordenada válida e devolve [lng, lat] na ordem do Mapbox', () => {
+    expect(coordenadaReal({ ...base, longitude: -46.6333, latitude: -23.5505 })).toEqual([
+      -46.6333, -23.5505,
+    ]);
+  });
+
+  it('aceita o marco zero (0, 0) — é coordenada válida, não ausência', () => {
+    expect(coordenadaReal({ ...base, longitude: 0, latitude: 0 })).toEqual([0, 0]);
+  });
+
+  it('null quando falta latitude ou longitude', () => {
+    expect(coordenadaReal({ ...base, longitude: -46.6, latitude: null })).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: null, latitude: -23.5 })).toBeNull();
+    expect(coordenadaReal(base)).toBeNull();
+  });
+
+  it('null para valor não numérico ou não finito', () => {
+    expect(
+      coordenadaReal({ ...base, longitude: '-46.6' as unknown as number, latitude: -23.5 })
+    ).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: NaN, latitude: -23.5 })).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: Infinity, latitude: -23.5 })).toBeNull();
+  });
+
+  it('null fora da faixa geográfica — evita pino em lugar impossível', () => {
+    expect(coordenadaReal({ ...base, longitude: -200, latitude: -23.5 })).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: 181, latitude: -23.5 })).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: -46.6, latitude: 91 })).toBeNull();
+    expect(coordenadaReal({ ...base, longitude: -46.6, latitude: -90.1 })).toBeNull();
+  });
+
+  it('o nome do local NÃO vira coordenada — era a fabricação antiga', () => {
+    expect(coordenadaReal({ ...base, location: 'Entrada Principal' })).toBeNull();
+    expect(coordenadaReal({ ...base, location: 'Refeitório' })).toBeNull();
   });
 });

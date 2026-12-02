@@ -17,6 +17,23 @@ export interface Camera {
   longitude?: number | null;
 }
 
+/**
+ * Longitude e latitude válidas, ou `null` quando a câmera não tem posição.
+ *
+ * `CameraMap.tsx` tinha uma tabela de coordenadas inventadas por nome de local
+ * e, quando o nome não casava, um fallback `[-46.6333 + index * 0.001,
+ * -23.5505 + index * 0.0005]`: as câmeras eram espalhadas em fila a partir de um
+ * ponto no centro de São Paulo. Num mapa de operação de segurança, pino em
+ * lugar errado é pior que pino nenhum.
+ */
+export function coordenadaReal(camera: Camera): [number, number] | null {
+  const { longitude: lng, latitude: lat } = camera;
+  if (typeof lng !== 'number' || typeof lat !== 'number') return null;
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+  if (lng < -180 || lng > 180 || lat < -90 || lat > 90) return null;
+  return [lng, lat];
+}
+
 const ROTULO_DE_STATUS: Record<Camera['status'], string> = {
   online: 'Online',
   offline: 'Offline',
