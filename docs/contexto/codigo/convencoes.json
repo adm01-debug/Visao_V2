@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)",
    "fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)",
    "fix(biometria): para de fabricar template facial quando a IA falha (#280)",
    "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)",
-   "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)",
-   "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)"
+   "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

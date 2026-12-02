@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "14b005984d5aeb041bdf8339697c047eb7be7a7a",
+  "sha": "ef248ea7980642b46500402db261b6bc4453053d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 03:20 UTC",
-  "files_total": 3099,
+  "generated_at": "2026-12-02 03:26 UTC",
+  "files_total": 3100,
   "code_files": 2359,
   "code_lines": 381079
  },
@@ -178634,10 +178634,19 @@
   }
  },
  "git": {
-  "sha": "14b005984d5aeb041bdf8339697c047eb7be7a7a",
+  "sha": "ef248ea7980642b46500402db261b6bc4453053d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "ef248ea",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)",
+    "files": [
+     "docs/estado/12-SESSAO-2026-12-02.md"
+    ]
+   },
    {
     "sha": "14b0059",
     "date": "2026-12-02",
@@ -178976,25 +178985,15 @@
      "scripts/definer-esperados.json",
      "supabase/migrations/20261127113000_restore_mcp_exec_functions.sql"
     ]
-   },
-   {
-    "sha": "dceac48",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(rls): fecha policies abertas que anulam o isolamento por dono (#240)",
-    "files": [
-     "CHANGELOG.md",
-     "supabase/migrations/20261127103000_close_open_rls_policies.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "CHANGELOG.md",
-    9
+    "package.json",
+    8
    ],
    [
-    "package.json",
+    "CHANGELOG.md",
     8
    ],
    [
@@ -179034,6 +179033,10 @@
     2
    ],
    [
+    "docs/estado/12-SESSAO-2026-12-02.md",
+    1
+   ],
+   [
     "supabase/functions/generate-face-encoding/index.ts",
     1
    ],
@@ -179063,10 +179066,6 @@
    ],
    [
     "reports/mobile-nav/report.json",
-    1
-   ],
-   [
-    "src/App.tsx",
     1
    ]
   ]
