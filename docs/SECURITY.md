@@ -80,10 +80,19 @@ const alertSchema = z.object({
 
 ## 8. LGPD Compliance
 
-- ✅ Consentimento explícito
-- ✅ Direito ao esquecimento
-- ✅ Exportação de dados
-- ✅ Logs de auditoria
+Estado real, conferido em 2026-12-02 — os check marks anteriores não
+correspondiam ao código:
+
+| Direito                                | Estado | Onde                                                                                                                                             |
+| -------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Exportação / portabilidade (art. 18 V) | ✅     | edge `export-my-data` + `security/DataExportCard` em `/profile`. Exporta as mesmas 54 tabelas que a exclusão apaga, com teste de paridade        |
+| Direito ao esquecimento (art. 18 VI)   | ✅     | edge `delete-my-account` → `delete_user_data` + purga dos 10 buckets (`_shared/storagePurge.ts`)                                                 |
+| Logs de auditoria                      | ✅     | `camera_vault_audit`, `edge_function_error_audit`, `api_usage_logs`                                                                              |
+| **Consentimento explícito (art. 11)**  | ❌     | **não existe**: nenhuma coluna `consent_*` no schema e nenhuma tela de consentimento. Biometria é coletada sem registro de consentimento (N-170) |
+
+> O item de consentimento é obrigação legal para dado biométrico (art. 11) e
+> está aberto. Não marque como feito até existir coluna de consentimento,
+> registro de quem consentiu e quando, e tela que colha isso.
 
 ---
 
