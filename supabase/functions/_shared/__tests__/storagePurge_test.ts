@@ -238,6 +238,12 @@ Deno.test('USER_BUCKETS cobre todo bucket com o dono no primeiro nivel', () => {
   // `nvr-recordings` e `camera-thumbnails` existem em producao, tem layout
   // `{user_id}/` verificado no codigo que escreve, e a exclusao de conta nao os
   // tocava. Medido em storage.buckets em 2026-12-02.
+  //
+  // `recordings` e `heatmap-snapshots` entraram depois: a nota que os excluia
+  // dizia que nenhum codigo os referencia e que o layout nao foi verificado, e
+  // as duas coisas eram falsas — `public-api/index.ts:386-388` assina URL em
+  // `recordings`, e `20260404155413_*.sql:67-70,85-88` IMPOE
+  // `(storage.foldername(name))[1] = auth.uid()::text` nos dois.
   assertEquals(
     [...USER_BUCKETS],
     [
@@ -249,8 +255,48 @@ Deno.test('USER_BUCKETS cobre todo bucket com o dono no primeiro nivel', () => {
       'person-photos',
       'nvr-recordings',
       'camera-thumbnails',
+      'recordings',
+      'heatmap-snapshots',
     ]
   );
+});
+
+Deno.test('a exclusao de conta purga o clipe do titular em recordings', async () => {
+  removed = [];
+  const titular = 'titular-9';
+  const client = fakeClient({
+    recordings: {
+      [titular]: [{ name: 'evidencia.mp4', id: 'o9' }],
+    },
+    'heatmap-snapshots': {
+      [titular]: [{ name: 'mapa.png', id: 'o10' }],
+    },
+  });
+
+  const caminhos = await collectAllUserStorage(client, titular);
+  assertEquals(caminhos['recordings'], [`${titular}/evidencia.mp4`]);
+  assertEquals(caminhos['heatmap-snapshots'], [`${titular}/mapa.png`]);
+
+  const res = await removeUserStoragePaths(client, caminhos);
+  assertEquals(res.removed['recordings'], 1);
+  assertEquals(res.removed['heatmap-snapshots'], 1);
+  assertEquals(res.failures.length, 0);
+});
+
+Deno.test('clipe de OUTRO titular em recordings nao e tocado', async () => {
+  removed = [];
+  const titular = 'titular-9';
+  const client = fakeClient({
+    recordings: {
+      [titular]: [{ name: 'meu.mp4', id: 'o11' }],
+      'titular-10': [{ name: 'do-outro.mp4', id: 'o12' }],
+    },
+  });
+
+  const caminhos = await collectAllUserStorage(client, titular);
+  assertEquals(caminhos['recordings'], [`${titular}/meu.mp4`]);
+  await removeUserStoragePaths(client, caminhos);
+  assertEquals(removed, [`${titular}/meu.mp4`]);
 });
 
 Deno.test('a exclusao de conta purga a foto biometrica de person-photos', async () => {

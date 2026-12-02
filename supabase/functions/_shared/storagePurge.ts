@@ -29,13 +29,29 @@
  * existe justamente porque o bucket nao esta nos tipos gerados. Nao havia nada
  * a purgar ali; o vao real eram os tres buckets acima.
  *
- * Seguem DE FORA, de proposito, com o motivo medido:
- *   - `heatmap-snapshots` -> o bucket existe, mas nenhum codigo escreve nele
- *     (o mapa de calor usa a TABELA `heatmap_snapshots`, nao o bucket).
- *   - `recordings`        -> o bucket existe e nenhum codigo o referencia.
- * Incluir bucket cujo layout nao foi verificado daria falsa cobertura: a purga
- * e escopada ao prefixo `{user_id}/`, entao um layout diferente seria varrido
- * sem achar nada e a lista afirmaria protecao que nao existe.
+ *   - `heatmap-snapshots` -> `{user_id}/{arquivo}`
+ *   - `recordings`        -> `{user_id}/{arquivo}`
+ *
+ * Correcao de uma nota anterior DESTE arquivo, que dizia que `recordings` e
+ * `heatmap-snapshots` ficavam de fora porque "nenhum codigo os referencia" e
+ * porque "o layout nao foi verificado". As duas afirmacoes estao erradas:
+ *   - `supabase/functions/public-api/index.ts:386-388` serve clipe de
+ *     `video_clips` com `storage.from('recordings').createSignedUrl(...)`.
+ *   - o layout `{user_id}/` dos dois nao e so verificavel, e IMPOSTO pelo
+ *     banco: `supabase/migrations/20260404155413_*.sql:67-70,85-88` cria
+ *     `recordings_insert_own` e `heatmap_snapshots_insert_own` com
+ *     `WITH CHECK (bucket_id = '<bucket>' AND (storage.foldername(name))[1] =
+ *     auth.uid()::text)`, mais as equivalentes de SELECT/UPDATE/DELETE, e
+ *     `20260404164601_*.sql:5` deixou os dois privados.
+ * Com o layout imposto, os dois entram na lista. O custo de incluir e uma
+ * chamada `list` por bucket quando nao ha objeto, o mesmo argumento que ja
+ * justificava manter `camera-continuous` aqui.
+ *
+ * Limite honesto: objeto gravado ANTES de 2026-04-04, quando a policy de
+ * INSERT de `heatmap-snapshots` ainda nao exigia prefixo
+ * (`20260315200012_*.sql:11`), pode nao ter `{user_id}/` no caminho e nao
+ * seria varrido. Medido em producao em 2026-12-02, `storage.objects` tem 0
+ * linhas em todos os buckets, logo nao existe objeto nessa condicao.
  */
 
 export interface StorageObjectEntry {
@@ -161,6 +177,11 @@ export const USER_BUCKETS = [
   'person-photos',
   'nvr-recordings',
   'camera-thumbnails',
+  // Layout `{user_id}/` IMPOSTO por RLS (ver o cabecalho). Sem estes dois, o
+  // clipe e o instantaneo do titular sobreviviam a exclusao da conta e, depois
+  // de `auth.admin.deleteUser`, ninguem mais conseguiria enumera-los.
+  'recordings',
+  'heatmap-snapshots',
 ] as const;
 
 /** Mapa bucket -> caminhos dos objetos do titular. */

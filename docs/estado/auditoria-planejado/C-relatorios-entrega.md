@@ -123,7 +123,7 @@ Método: script de checagem por nome/caminho (`find` por basename/stem + `grep "
 
 | Item planejado | Fonte (doc:linha) | Status | Evidência (arquivo:linha / comando → resultado) | O que falta |
 |---|---|---|---|---|
-| Exclusão de conta ponta a ponta (card em `/profile` → edge `delete-my-account` → RPC → purge de Storage) | CHANGELOG.md:232-262,311-334 | 🟨 | Front e edge no repo: `src/pages/ProfilePage.tsx:24,319`, `src/components/security/AccountDeletionCard.tsx:54`, `supabase/functions/delete-my-account/index.ts` (4 refs a `collectAllUserStorage`/`removeUserStoragePaths`), `_shared/storagePurge.ts`. O próprio CHANGELOG.md:254-262 exige migrations aplicadas ANTES da edge; deploy da edge e apply NÃO VERIFICADOS. Bucket `faces` fica fora da purga (CHANGELOG.md:242-243) | Confirmar ordem de publicação em produção; purga do bucket `faces` |
+| Exclusão de conta ponta a ponta (card em `/profile` → edge `delete-my-account` → RPC → purge de Storage) | CHANGELOG.md:232-262,311-334 | 🟨 | Front e edge no repo: `src/pages/ProfilePage.tsx:24,319`, `src/components/security/AccountDeletionCard.tsx:54`, `supabase/functions/delete-my-account/index.ts` (4 refs a `collectAllUserStorage`/`removeUserStoragePaths`), `_shared/storagePurge.ts`. O próprio CHANGELOG.md:254-262 exige migrations aplicadas ANTES da edge; deploy da edge e apply NÃO VERIFICADOS. O bucket `faces` de CHANGELOG.md:242-243 **não existe** (medido em `storage.buckets`, 2026-12-02): nada a purgar ali. A lista de purga foi de 5 para 10 buckets em 2026-12-02 | Confirmar ordem de publicação em produção |
 
 ### API/SDK/Webhooks
 
