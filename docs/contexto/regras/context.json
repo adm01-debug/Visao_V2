@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6796abd99b0dff51ef3bc8933543de09371e4585",
+  "sha": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 01:33 UTC",
-  "files_total": 3086,
-  "code_files": 2358,
-  "code_lines": 380911
+  "generated_at": "2026-12-02 01:54 UTC",
+  "files_total": 3087,
+  "code_files": 2359,
+  "code_lines": 380964
  },
  "version": "1.3.2",
- "facts_hash": "abffd7338a045712",
+ "facts_hash": "394131b69fd8ab0e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "languages": {
    ".ts": 961,
    ".tsx": 697,
-   ".sql": 392,
+   ".sql": 393,
    ".mjs": 287,
    ".js": 11,
    ".py": 8,
@@ -19028,16 +19028,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own cameras",
-    "table": "cameras",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own stream recordings",
     "table": "stream_recordings",
     "cmd": "DELETE",
@@ -19148,16 +19138,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own zones",
-    "table": "zones",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own analysis",
     "table": "analysis_history",
     "cmd": "DELETE",
@@ -19188,16 +19168,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own analysis",
-    "table": "analysis_history",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own zone events",
     "table": "zone_events",
     "cmd": "DELETE",
@@ -19221,16 +19191,6 @@
     "name": "Users can update their own zone events",
     "table": "zone_events",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own zone events",
-    "table": "zone_events",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -19371,16 +19331,6 @@
     "name": "Users can update their own alerts",
     "table": "alerts",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own alerts",
-    "table": "alerts",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -19568,16 +19518,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own persons",
-    "table": "registered_persons",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own plates",
     "table": "registered_plates",
     "cmd": "DELETE",
@@ -19601,16 +19541,6 @@
     "name": "Users can update their own plates",
     "table": "registered_plates",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own plates",
-    "table": "registered_plates",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -21778,16 +21708,6 @@
     "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
    },
    {
-    "name": "Users can view their own plate detections",
-    "table": "plate_detections",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
-   },
-   {
     "name": "Users can insert their own plate detections",
     "table": "plate_detections",
     "cmd": "INSERT",
@@ -21811,16 +21731,6 @@
     "name": "Users can delete their own plate detections",
     "table": "plate_detections",
     "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
-   },
-   {
-    "name": "Users can view their own recognition logs",
-    "table": "recognition_logs",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "(SELECT auth.uid()) = user_id",
@@ -22806,6 +22716,116 @@
     "using": "EXISTS (SELECT 1 FROM public.cameras c WHERE c.id = ppe_violations.camera_id AND c.user_id = auth.uid())",
     "check": "EXISTS (SELECT 1 FROM public.cameras c WHERE c.id = ppe_violations.camera_id AND c.user_id = auth.uid())",
     "src": "supabase/migrations/20261127103000_close_open_rls_policies.sql"
+   },
+   {
+    "name": "Users can view their own cameras",
+    "table": "cameras",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own alerts",
+    "table": "alerts",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own zones",
+    "table": "zones",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own zone events",
+    "table": "zone_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own persons",
+    "table": "registered_persons",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own plates",
+    "table": "registered_plates",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own plate detections",
+    "table": "plate_detections",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own recognition logs",
+    "table": "recognition_logs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own analysis",
+    "table": "analysis_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own panic_events",
+    "table": "panic_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Admins and managers can view panic events",
+    "table": "panic_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    }
   ],
   "triggers": [
@@ -34162,6 +34182,7 @@
    "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
    "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql",
+   "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -43169,6 +43190,86 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "cameras",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "zones",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "zone_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "registered_persons",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "registered_plates",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "plate_detections",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "recognition_logs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "analysis_history",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "panic_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    }
   ],
   "raises": [
@@ -44759,7 +44860,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 106
+    "deps_count": 104
    },
    {
     "path": "",
@@ -44784,7 +44885,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 90
    },
    {
     "path": "",
@@ -44908,7 +45009,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 104
+    "deps_count": 102
    },
    {
     "path": "",
@@ -45099,7 +45200,7 @@
      "my_capabilities",
      "release_ptz_lock"
     ],
-    "deps_count": 190
+    "deps_count": 188
    },
    {
     "path": "",
@@ -45229,7 +45330,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 168
+    "deps_count": 167
    },
    {
     "path": "",
@@ -45297,7 +45398,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 97
+    "deps_count": 95
    },
    {
     "path": "",
@@ -45433,7 +45534,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 90
    },
    {
     "path": "",
@@ -45485,7 +45586,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 89
    },
    {
     "path": "",
@@ -45721,7 +45822,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 88
    },
    {
     "path": "",
@@ -45820,7 +45921,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 85
    },
    {
     "path": "",
@@ -45845,7 +45946,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 89
    },
    {
     "path": "",
@@ -46018,7 +46119,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 100
+    "deps_count": 98
    },
    {
     "path": "",
@@ -46211,7 +46312,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 89
    },
    {
     "path": "",
@@ -46274,7 +46375,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 89
    },
    {
     "path": "",
@@ -46383,7 +46484,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 84
    },
    {
     "path": "",
@@ -46440,7 +46541,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 142
+    "deps_count": 140
    },
    {
     "path": "",
@@ -46465,7 +46566,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 85
    },
    {
     "path": "",
@@ -46542,7 +46643,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 86
    },
    {
     "path": "",
@@ -46626,7 +46727,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 145
+    "deps_count": 143
    },
    {
     "path": "*",
@@ -51554,7 +51655,7 @@
   {
    "module": "src/hooks",
    "files": 185,
-   "lines": 22800,
+   "lines": 22725,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -51687,7 +51788,6 @@
     "src/components",
     "src/config",
     "src/contexts",
-    "src/data",
     "src/integrations",
     "src/lib",
     "src/providers",
@@ -52723,8 +52823,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 373,
-   "lines": 38886,
+   "files": 374,
+   "lines": 39014,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -100044,16 +100144,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own cameras",
-    "table": "cameras",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own stream recordings",
     "table": "stream_recordings",
     "cmd": "DELETE",
@@ -100164,16 +100254,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own zones",
-    "table": "zones",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own analysis",
     "table": "analysis_history",
     "cmd": "DELETE",
@@ -100204,16 +100284,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own analysis",
-    "table": "analysis_history",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own zone events",
     "table": "zone_events",
     "cmd": "DELETE",
@@ -100237,16 +100307,6 @@
     "name": "Users can update their own zone events",
     "table": "zone_events",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own zone events",
-    "table": "zone_events",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -100387,16 +100447,6 @@
     "name": "Users can update their own alerts",
     "table": "alerts",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own alerts",
-    "table": "alerts",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -100584,16 +100634,6 @@
     "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
    },
    {
-    "name": "Users can view their own persons",
-    "table": "registered_persons",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
     "name": "Users can delete their own plates",
     "table": "registered_plates",
     "cmd": "DELETE",
@@ -100617,16 +100657,6 @@
     "name": "Users can update their own plates",
     "table": "registered_plates",
     "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "auth.uid() = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260404155606_76d7a62e-b825-499f-92ac-5b7d6f304ad8.sql"
-   },
-   {
-    "name": "Users can view their own plates",
-    "table": "registered_plates",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "auth.uid() = user_id",
@@ -102794,16 +102824,6 @@
     "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
    },
    {
-    "name": "Users can view their own plate detections",
-    "table": "plate_detections",
-    "cmd": "SELECT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
-   },
-   {
     "name": "Users can insert their own plate detections",
     "table": "plate_detections",
     "cmd": "INSERT",
@@ -102827,16 +102847,6 @@
     "name": "Users can delete their own plate detections",
     "table": "plate_detections",
     "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "(SELECT auth.uid()) = user_id",
-    "check": "",
-    "src": "supabase/migrations/20260726151023_949c1004-b792-435d-89e6-9701091180d0.sql"
-   },
-   {
-    "name": "Users can view their own recognition logs",
-    "table": "recognition_logs",
-    "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "(SELECT auth.uid()) = user_id",
@@ -103822,6 +103832,116 @@
     "using": "EXISTS (SELECT 1 FROM public.cameras c WHERE c.id = ppe_violations.camera_id AND c.user_id = auth.uid())",
     "check": "EXISTS (SELECT 1 FROM public.cameras c WHERE c.id = ppe_violations.camera_id AND c.user_id = auth.uid())",
     "src": "supabase/migrations/20261127103000_close_open_rls_policies.sql"
+   },
+   {
+    "name": "Users can view their own cameras",
+    "table": "cameras",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own alerts",
+    "table": "alerts",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own zones",
+    "table": "zones",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own zone events",
+    "table": "zone_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own persons",
+    "table": "registered_persons",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own plates",
+    "table": "registered_plates",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own plate detections",
+    "table": "plate_detections",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own recognition logs",
+    "table": "recognition_logs",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own analysis",
+    "table": "analysis_history",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Users can view their own panic_events",
+    "table": "panic_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(select auth.uid()) = user_id",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Admins and managers can view panic events",
+    "table": "panic_events",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role)",
+    "check": "",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    }
   ],
   "db_triggers": [
@@ -112425,20 +112545,12 @@
     "limit": "5000"
    },
    {
-    "file": "src/hooks/useAlerts.ts",
-    "limit": "1"
-   },
-   {
     "file": "src/hooks/useAuditLogs.ts",
     "limit": "100"
    },
    {
     "file": "src/hooks/useBandwidthMonitor.ts",
     "limit": "200"
-   },
-   {
-    "file": "src/hooks/useCameras.ts",
-    "limit": "1"
    },
    {
     "file": "src/hooks/useChronicSeries.ts",
@@ -112614,6 +112726,10 @@
    },
    {
     "file": "supabase/functions/vault-coverage-watchdog/index.ts",
+    "limit": "1"
+   },
+   {
+    "file": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
     "limit": "1"
    }
   ],
@@ -115086,7 +115202,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -115106,7 +115222,7 @@
     "SELECT": [
      "public: true",
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -115453,7 +115569,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -116253,7 +116369,9 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: auth.uid() = user_id",
-     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')"
+     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+     "authenticated: (select auth.uid()) = user_id",
+     "authenticated: public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role)"
     ],
     "INSERT": [
      "authenticated: auth.uid() = user_id"
@@ -116305,7 +116423,7 @@
    "plate_detections": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: (SELECT auth.uid()) = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "authenticated: (SELECT auth.uid()) = user_id"
@@ -116574,7 +116692,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: (SELECT auth.uid()) = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -116766,7 +116884,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -116784,7 +116902,7 @@
    "registered_plates": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "authenticated: auth.uid() = user_id"
@@ -117187,7 +117305,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -117206,7 +117324,7 @@
     "rls": "enabled",
     "SELECT": [
      "public: true",
-     "authenticated: auth.uid() = user_id"
+     "authenticated: (select auth.uid()) = user_id"
     ],
     "INSERT": [
      "public: true",
@@ -126683,6 +126801,86 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "cameras",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "zones",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "zone_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "registered_persons",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "registered_plates",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "plate_detections",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "recognition_logs",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "analysis_history",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "panic_events",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    }
   ],
   "guards": [
@@ -148747,7 +148945,7 @@
   },
   "src/hooks/useAlerts.ts": {
    "path": "src/hooks/useAlerts.ts",
-   "lines": 196,
+   "lines": 152,
    "exports": [
     "type DbAlert",
     "type DbAlertInsert",
@@ -148758,14 +148956,6 @@
     {
      "table": "alerts",
      "op": "select"
-    },
-    {
-     "table": "alerts",
-     "op": "select"
-    },
-    {
-     "table": "alerts",
-     "op": "insert"
     },
     {
      "table": "alerts",
@@ -148795,9 +148985,6 @@
    ],
    "hooks": [
     "useAlerts"
-   ],
-   "pagination": [
-    "1"
    ]
   },
   "src/hooks/useAnalysisStream.ts": {
@@ -149268,7 +149455,7 @@
   },
   "src/hooks/useCameras.ts": {
    "path": "src/hooks/useCameras.ts",
-   "lines": 140,
+   "lines": 109,
    "exports": [
     "type DbCamera",
     "type DbCameraInsert",
@@ -149279,14 +149466,6 @@
     {
      "table": "cameras",
      "op": "select"
-    },
-    {
-     "table": "cameras",
-     "op": "select"
-    },
-    {
-     "table": "cameras",
-     "op": "insert"
     },
     {
      "table": "cameras",
@@ -149311,9 +149490,6 @@
    ],
    "hooks": [
     "useCameras"
-   ],
-   "pagination": [
-    "1"
    ]
   },
   "src/hooks/useCapabilities.ts": {
@@ -177230,6 +177406,13 @@
     "WHERE created_at < now() - interval '90 days';"
    ]
   },
+  "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql": {
+   "path": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
+   "lines": 128,
+   "pagination": [
+    "1"
+   ]
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -178334,10 +178517,21 @@
   }
  },
  "git": {
-  "sha": "6796abd99b0dff51ef3bc8933543de09371e4585",
+  "sha": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "88b8eaa",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)",
+    "files": [
+     "src/hooks/useAlerts.ts",
+     "src/hooks/useCameras.ts",
+     "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+    ]
+   },
    {
     "sha": "6796abd",
     "date": "2026-12-01",
@@ -178799,26 +178993,12 @@
      "src/lib/frameCapture.ts",
      "src/lib/motionMaskRedaction.ts"
     ]
-   },
-   {
-    "sha": "2e6ff99",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat(navegacao): expoe no menu as rotas que so existiam digitando a url (#227)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/estado/01-FRONTEND.md",
-     "src/components/navigation/__tests__/navRoutes.test.ts",
-     "src/components/navigation/bottomNavData.ts",
-     "src/components/sidebar/config/categories.ts",
-     "src/components/sidebar/hooks/useSidebarState.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    21
+    20
    ],
    [
     "package.json",
@@ -178861,7 +179041,11 @@
     3
    ],
    [
-    "docs/estado/01-FRONTEND.md",
+    "src/hooks/useAlerts.ts",
+    2
+   ],
+   [
+    "src/hooks/useCameras.ts",
     2
    ],
    [
@@ -178891,10 +179075,6 @@
    [
     "src/components/VideoStreamPlayer.tsx",
     2
-   ],
-   [
-    ".github/workflows/verifica-r1-producao.yml",
-    1
    ]
   ]
  }

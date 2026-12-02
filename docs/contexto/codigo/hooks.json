@@ -1332,7 +1332,7 @@
    "hooks_exportados": [
     "useAlerts"
    ],
-   "linhas": 196,
+   "linhas": 152,
    "dominio": "hooks",
    "tabelas": [
     "alerts"
@@ -1638,7 +1638,7 @@
    "hooks_exportados": [
     "useCameras"
    ],
-   "linhas": 140,
+   "linhas": 109,
    "dominio": "hooks",
    "tabelas": [
     "cameras"

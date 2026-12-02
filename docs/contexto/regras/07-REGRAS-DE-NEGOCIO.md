@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6796abd99b` · branch `main` · 2026-12-02 01:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88b8eaa4bf` · branch `main` · 2026-12-02 01:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -72,7 +72,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cameras` | Users can delete their own cameras | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `cameras` | Users can insert their own cameras | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `cameras` | Users can update their own cameras | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `cameras` | Users can view their own cameras | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `stream_recordings` | Users can delete their own stream recordings | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `stream_recordings` | Users can insert their own stream recordings | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `stream_recordings` | Users can update their own stream recordings | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
@@ -84,15 +83,12 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `zones` | Users can delete their own zones | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `zones` | Users can insert their own zones | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `zones` | Users can update their own zones | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `zones` | Users can view their own zones | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `analysis_history` | Users can delete their own analysis | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `analysis_history` | Users can insert their own analysis | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `analysis_history` | Users can update their own analysis history | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `analysis_history` | Users can view their own analysis | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `zone_events` | Users can delete their own zone events | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `zone_events` | Users can insert their own zone events | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `zone_events` | Users can update their own zone events | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `zone_events` | Users can view their own zone events | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `vehicles` | Users can delete their own vehicles | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `vehicles` | Users can insert their own vehicles | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `vehicles` | Users can update their own vehicles | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
@@ -107,7 +103,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `alerts` | Users can delete their own alerts | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `alerts` | Users can insert their own alerts | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `alerts` | Users can update their own alerts | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `alerts` | Users can view their own alerts | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `heatmap_snapshots` | Users can delete their own heatmap snapshots | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `heatmap_snapshots` | Users can insert their own heatmap snapshots | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `heatmap_snapshots` | Users can view their own heatmap snapshots | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
@@ -126,11 +121,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `registered_persons` | Users can delete their own persons | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `registered_persons` | Users can insert their own persons | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `registered_persons` | Users can update their own persons | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `registered_persons` | Users can view their own persons | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `registered_plates` | Users can delete their own plates | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `registered_plates` | Users can insert their own plates | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `registered_plates` | Users can update their own plates | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
-| `registered_plates` | Users can view their own plates | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
 | `recording_configs` | Users can delete their own recording configs | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `recording_configs` | Users can insert their own recording configs | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
 | `recording_configs` | Users can update their own recording configs | UPDATE | authenticated | permissive | `auth.uid() = user_id` |  |
@@ -311,7 +304,14 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `local_agents` | own agents update | UPDATE | authenticated | permissive | `auth.uid() = user_id` | `auth.uid() = user_id` |
 | `local_agents` | own agents delete | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
 | `agent_discoveries` | own discoveries select | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
-| … +139 linhas — lista completa em `context.json` | | | | | | |
+| `agent_discoveries` | own discoveries delete | DELETE | authenticated | permissive | `auth.uid() = user_id` |  |
+| `agent_relay_tasks` | relay_tasks_owner_select | SELECT | authenticated | permissive | `auth.uid() = user_id` |  |
+| `agent_relay_tasks` | relay_tasks_owner_insert | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
+| `agent_relay_purge_runs` | Admins can view purge runs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `agent_discoveries_purge_runs` | Admins can view discoveries purge runs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `edge_function_error_audit` | admins_read_edge_errors | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `connectivity_resolution_telemetry` | Users insert own connectivity telemetry | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
+| … +141 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -3316,10 +3316,8 @@ _nenhum item encontrado_
 | 1 | `src/components/settings/useSettingsData.ts` |
 | 50 | `src/hooks/useAccessEvents.ts` |
 | 5000 | `src/hooks/useAdmissionCoverage.ts` |
-| 1 | `src/hooks/useAlerts.ts` |
 | 100 | `src/hooks/useAuditLogs.ts` |
 | 200 | `src/hooks/useBandwidthMonitor.ts` |
-| 1 | `src/hooks/useCameras.ts` |
 | 1 | `src/hooks/useChronicSeries.ts` |
 | 2000 | `src/hooks/useCommandReliability.ts` |
 | 1000 | `src/hooks/useDetectionReviews.ts` |
@@ -3364,6 +3362,7 @@ _nenhum item encontrado_
 | 0 | `supabase/functions/storage-tiering-orchestrator/index.ts` |
 | 1 | `supabase/functions/validate-rtsp-stream/criticalAlert.ts` |
 | 1 | `supabase/functions/vault-coverage-watchdog/index.ts` |
+| 1 | `supabase/migrations/20261202143000_restore_select_policies_core_tables.sql` |
 
 ## I. Regras implícitas em mensagens de erro/validação
 

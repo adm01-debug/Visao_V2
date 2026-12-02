@@ -4316,7 +4316,6 @@
   ],
   "src/hooks/useAlerts.ts": [
    "src/contexts/AuthContext.tsx",
-   "src/data/mockData.ts",
    "src/hooks/useRealtimeAlerts.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
@@ -4375,7 +4374,6 @@
   ],
   "src/hooks/useCameras.ts": [
    "src/contexts/AuthContext.tsx",
-   "src/data/mockData.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/queryTimeout.ts"

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6796abd99b` · branch `main` · 2026-12-02 01:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88b8eaa4bf` · branch `main` · 2026-12-02 01:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -30,8 +30,8 @@
 | `alarm_recurrence_purge_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `alarm_schemes` | enabled | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
 | `alertmanager_silences_audit` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | authenticated: false | authenticated: false |
-| `alerts` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
-| `analysis_history` | enabled | public: true<br>public: true<br>authenticated: auth.uid() = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id |
+| `alerts` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
+| `analysis_history` | enabled | public: true<br>public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id | public: true<br>public: true<br>authenticated: auth.uid() = user_id |
 | `analysis_sessions` | enabled | public: true<br>public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = analysis_sessions.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = analysis_sessions.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = analysis_sessions.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = analysis_sessions.camera_id AND cameras.user_id = auth.uid() ) |
 | `api_usage_logs` | enabled | authenticated: user_id = auth.uid() OR public.has_role(auth.uid(), 'admin') | — | — | — |
 | `arm_disarm_states` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
@@ -58,7 +58,7 @@
 | `camera_snapshots` | enabled | public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = camera_snapshots.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = camera_snapshots.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = camera_snapshots.camera_id AND cameras.user_id = auth.uid() ) | public: true<br>authenticated: EXISTS ( SELECT 1 FROM public.cameras WHERE cameras.id = camera_snapshots.camera_id AND cameras.user_id = auth.uid() ) |
 | `camera_vault_audit` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `camera_vault_coverage_alerts` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `cameras` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
+| `cameras` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
 | `collab_entries` | enabled | authenticated: owner_org_id IN (SELECT public.collab_user_orgs(auth.uid())) | — | — | — |
 | `collab_entry_purge_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `collab_governance_audit` | enabled | authenticated: organization_id IN (SELECT public.collab_user_orgs(auth.uid())) OR EXISTS (SELECT 1 FROM public.collab_networks n WHERE n.id  | — | — | — |
@@ -125,12 +125,12 @@
 | `onvif_event_subscriptions` | enabled | authenticated: auth.uid() = user_id | — | — | — |
 | `organization_members` | enabled | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) |
 | `organizations` | enabled | authenticated: public.is_org_member(id, auth.uid()) | authenticated: created_by = auth.uid() | authenticated: public.has_org_role(id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) | authenticated: public.has_org_role(id, auth.uid(), ARRAY['owner']::public.org_role[]) |
-| `panic_events` | enabled | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') | authenticated: auth.uid() = user_id |
+| `panic_events` | enabled | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')<br>authenticated: (select auth.uid()) = user_id<br>authenticated: public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role) | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id<br>authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') | authenticated: auth.uid() = user_id |
 | `partition_backlog_samples` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | — | — | — |
 | `partition_drain_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `partition_maintenance_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `partition_quarantine_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | — | — | — |
-| `plate_detections` | enabled | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id |
+| `plate_detections` | enabled | authenticated: (select auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id | authenticated: (SELECT auth.uid()) = user_id |
 | `plate_detections_default` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `plate_detections_m2026_05` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `plate_detections_m2026_06` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -153,7 +153,7 @@
 | `ptz_connection_attempts` | enabled | authenticated: auth.uid() = user_id OR public.has_role(auth.uid(), 'admin') | authenticated: auth.uid() = user_id | — | — |
 | `ptz_preflight_runs` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | — | — |
 | `query_telemetry` | não encontrado | sem RLS | authenticated: auth.uid() = user_id | sem RLS | sem RLS |
-| `recognition_logs` | enabled | public: true<br>authenticated: (SELECT auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id |
+| `recognition_logs` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id | public: true<br>authenticated: (SELECT auth.uid()) = user_id |
 | `recognition_logs_default` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `recognition_logs_m2026_05` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `recognition_logs_m2026_06` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
@@ -169,8 +169,8 @@
 | `recognition_logs_y2025_y2026_pre` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `recording_configs` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
 | `recording_sessions` | enabled | public: true | public: true | public: true | public: true |
-| `registered_persons` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
-| `registered_plates` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
+| `registered_persons` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
+| `registered_plates` | enabled | authenticated: (select auth.uid()) = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
 | `root_cause_correlation_runs` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | — | — | — |
 | `rtsp_preview_sessions` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
 | `rtsp_revalidation_schedules` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
@@ -198,8 +198,8 @@
 | `vehicles` | enabled | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id | authenticated: auth.uid() = user_id |
 | `video_clips` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
 | `wizard_telemetry` | enabled | authenticated: auth.uid() = user_id OR public.has_role(auth.uid(), 'admin') | authenticated: auth.uid() = user_id | — | — |
-| `zone_events` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
-| `zones` | enabled | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
+| `zone_events` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
+| `zones` | enabled | public: true<br>authenticated: (select auth.uid()) = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id | public: true<br>authenticated: auth.uid() = user_id |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
@@ -685,7 +685,7 @@ Middleware matcher (Next.js): nenhum
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
 | grant | authenticated | execute | `has_role`, `get_user_role`, `delete_user_data`, `get_operational_metrics`, `get_api_usage_stats`, `get_csp_report_stats`, `get_table_bloat_stats`, `get_long_running_sessions`, `get_blocking_locks`, `get_temp_file_offenders`, `get_temp_files_summary`, `get_table_bloat_estimate`, `get_txid_wraparound_status`, `acquire_ptz_lock`, `release_ptz_lock` … +82 |
-| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +53 |
+| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +63 |
 | grant | authenticated | select, insert | `media_forget_audit`, `stream_health_checks`, `stream_restart_events`, `wizard_telemetry`, `preview_telemetry_events`, `connectivity_resolution_telemetry`, `firmware_fingerprint_events`, `ptz_connection_attempts`, `ptz_preflight_runs`, `evidence_exports`, `evidence_exports`, `device_remote_commands`, `timeline_attestations`, `admission_ledger_windows` |
 | grant | authenticated | select, insert, delete | `timelapse_snapshots` |
 | grant | authenticated | select, insert, update, delete | `plate_detections_m2026_08`, `plate_detections_m2026_09`, `plate_detections_m2026_10`, `recognition_logs_m2026_08`, `recognition_logs_m2026_09`, `recognition_logs_m2026_10`, `plate_detections_m2026_11`, `plate_detections_m2026_12`, `plate_detections_m2027_01`, `recognition_logs_m2026_11`, `recognition_logs_m2026_12`, `recognition_logs_m2027_01`, `organizations`, `organization_members`, `camera_events` … +42 |

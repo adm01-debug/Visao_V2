@@ -740,11 +740,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components",
-    "data",
-    "hooks"
+    "data"
    ],
    "coberto_por_testes": 0,
    "orfao": false

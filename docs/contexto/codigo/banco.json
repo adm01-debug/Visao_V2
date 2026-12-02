@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 373,
+ "migrations": 374,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -17866,6 +17866,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Admins and managers can view panic events",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can delete their own panic events",
      "comando": "delete",
      "para": "authenticated",
@@ -17885,6 +17891,12 @@
     },
     {
      "nome": "Users can view their own panic events",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Users can view their own panic_events",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"

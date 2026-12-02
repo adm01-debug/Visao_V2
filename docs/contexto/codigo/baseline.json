@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6796abd99b0dff51ef3bc8933543de09371e4585",
+  "commit": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
   "branch": "main",
-  "data_commit": "2026-12-01T22:31:43-03:00",
+  "data_commit": "2026-12-01T22:51:11-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "88b8eaa4",
+    "data": "2026-12-01",
+    "assunto": "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)"
+   },
    {
     "sha": "6796abd9",
     "data": "2026-12-01",
@@ -126,14 +131,9 @@
     "sha": "698ac21a",
     "data": "2026-11-27",
     "assunto": "fix(cron): automações agendadas voltam a falar com o projeto Supabase vivo (#232)"
-   },
-   {
-    "sha": "f5fc8ada",
-    "data": "2026-11-27",
-    "assunto": "fix(main): destrava o E2E — canal realtime sem colisao e scroll container focavel (#236)"
    }
   ],
-  "arquivos_mudados_7d": 169,
+  "arquivos_mudados_7d": 170,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 61
+    "commits": 62
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3012,
+  "arquivos_total": 3013,
   "arquivos_codigo": 1946,
-  "linhas_codigo": 337295,
+  "linhas_codigo": 337220,
   "rotas": 89,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 231,
   "edge_functions": 74,
   "tabelas": 185,
-  "migrations": 373,
+  "migrations": 374,
   "cron_jobs": 48,
   "testes": 271,
   "workflows": 46,
@@ -1768,7 +1768,7 @@
   },
   "src/hooks": {
    "arquivos": 185,
-   "linhas": 22800
+   "linhas": 22725
   },
   "src/i18n": {
    "arquivos": 1,
