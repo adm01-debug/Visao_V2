@@ -4,6 +4,11 @@ import { detectBehaviorSchema, validateInput } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('detect-behavior');
 
@@ -73,10 +78,12 @@ serve(async (req) => {
     const { imageUrl, imageBase64, cameraId, cameraName } = validation.data;
     const traceId = req.headers.get('x-request-id') || undefined;
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      log.error('LOVABLE_API_KEY not configured');
-      return new Response(JSON.stringify({ error: 'LOVABLE_API_KEY is not configured' }), {
+    // Provedor de visao resolvido em `_shared/visionProvider.ts`: SiliconFlow
+    // por padrao, Lovable como fallback enquanto a chave nova nao existir.
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) {
+      log.error('vision provider not configured', { detalhe: provedor.detalhe });
+      return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -88,14 +95,11 @@ serve(async (req) => {
 
     log.info('Starting behavior analysis', { cameraId, cameraName, traceId });
 
-    const response = await fetchWithRetry('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetchWithRetry(provedor.endpoint, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers: headersDoProvedor(provedor),
       body: JSON.stringify({
-        model: 'google/gemini-1.5-flash',
+        model: provedor.modelo,
         messages: [
           { role: 'system', content: BEHAVIOR_PROMPT },
           {
@@ -115,7 +119,11 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      log.error('AI gateway error', { status: response.status, error: errorText });
+      log.error('AI gateway error', {
+        provedor: provedor.nome,
+        status: response.status,
+        error: errorText,
+      });
 
       if (response.status === 429) {
         return new Response(

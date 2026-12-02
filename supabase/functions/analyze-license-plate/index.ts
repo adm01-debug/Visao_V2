@@ -4,6 +4,11 @@ import { analyzeLicensePlateSchema, validateInput } from '../_shared/validation.
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('analyze-license-plate');
 
@@ -26,11 +31,10 @@ serve(async (req) => {
     const { image } = validation.data;
     const traceId = req.headers.get('x-request-id') || undefined;
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-
-    if (!LOVABLE_API_KEY) {
-      log.error('LOVABLE_API_KEY not configured');
-      return new Response(JSON.stringify({ error: 'API key not configured' }), {
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) {
+      log.error('vision provider not configured', { detalhe: provedor.detalhe });
+      return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -38,14 +42,11 @@ serve(async (req) => {
 
     log.info('Analyzing license plate', { traceId });
 
-    const response = await fetchWithRetry('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetchWithRetry(provedor.endpoint, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers: headersDoProvedor(provedor),
       body: JSON.stringify({
-        model: 'google/gemini-1.5-flash',
+        model: provedor.modelo,
         messages: [
           {
             role: 'system',

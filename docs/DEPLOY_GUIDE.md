@@ -88,8 +88,14 @@ supabase functions deploy
 ### Configurar Secrets
 
 ```bash
-# Configurar LOVABLE_API_KEY (obrigatório para IA)
-supabase secrets set LOVABLE_API_KEY=sua_chave_aqui
+# Configurar SILICONFLOW_API_KEY (obrigatório para IA)
+supabase secrets set SILICONFLOW_API_KEY=sua_chave_aqui
+
+# Opcional: região da conta (padrão é a global .com)
+# supabase secrets set SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+
+# Opcional: modelo de visão (padrão Qwen/Qwen2.5-VL-72B-Instruct)
+# supabase secrets set SILICONFLOW_VISION_MODEL=Qwen/Qwen2.5-VL-72B-Instruct
 
 # Configurar Resend (para emails)
 supabase secrets set RESEND_API_KEY=sua_chave_resend
@@ -272,14 +278,17 @@ supabase secrets set WHATSAPP_INSTANCE=visao_producao
 
 ### Supabase Secrets (Edge Functions)
 
-| Variável              | Obrigatório | Descrição                     |
-| --------------------- | ----------- | ----------------------------- |
-| `LOVABLE_API_KEY`     | ✅          | API Key do Lovable para IA    |
-| `RESEND_API_KEY`      | ❌          | API Key do Resend para emails |
-| `WHATSAPP_API_URL`    | ❌          | URL da API WhatsApp           |
-| `WHATSAPP_API_KEY`    | ❌          | Chave da API WhatsApp         |
-| `WHATSAPP_INSTANCE`   | ❌          | Nome da instância WhatsApp    |
-| `MAPBOX_ACCESS_TOKEN` | ❌          | Token do Mapbox para mapas    |
+| Variável                   | Obrigatório | Descrição                                                |
+| -------------------------- | ----------- | -------------------------------------------------------- |
+| `SILICONFLOW_API_KEY`      | ✅          | API Key da SiliconFlow para a camada de IA               |
+| `SILICONFLOW_BASE_URL`     | ❌          | Região da conta; padrão `https://api.siliconflow.com/v1` |
+| `SILICONFLOW_VISION_MODEL` | ❌          | Padrão `Qwen/Qwen2.5-VL-72B-Instruct`                    |
+| `LOVABLE_API_KEY`          | ❌          | Fallback, só usado se `SILICONFLOW_API_KEY` não existir  |
+| `RESEND_API_KEY`           | ❌          | API Key do Resend para emails                            |
+| `WHATSAPP_API_URL`         | ❌          | URL da API WhatsApp                                      |
+| `WHATSAPP_API_KEY`         | ❌          | Chave da API WhatsApp                                    |
+| `WHATSAPP_INSTANCE`        | ❌          | Nome da instância WhatsApp                               |
+| `MAPBOX_ACCESS_TOKEN`      | ❌          | Token do Mapbox para mapas                               |
 
 ### Frontend (.env.local)
 
@@ -292,12 +301,17 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 
 ## Troubleshooting
 
-### Erro: "LOVABLE_API_KEY not configured"
+### Erro: "Nenhum provedor de visão configurado"
+
+A mensagem completa nomeia o segredo que falta. Cadastre a chave e republique:
 
 ```bash
-supabase secrets set LOVABLE_API_KEY=sua_chave
+supabase secrets set SILICONFLOW_API_KEY=sua_chave
 supabase functions deploy analyze-image
 ```
+
+O provedor é resolvido em `supabase/functions/_shared/visionProvider.ts`, que
+vale para as 7 edges de IA de uma vez.
 
 ### Erro: "Rate limit exceeded"
 
