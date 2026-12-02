@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3f190e26eac5128dea7243348373182761bbf426",
+  "sha": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 02:13 UTC",
+  "generated_at": "2026-12-02 02:18 UTC",
   "files_total": 3101,
   "code_files": 2360,
   "code_lines": 381050
@@ -178669,10 +178669,21 @@
   }
  },
  "git": {
-  "sha": "3f190e26eac5128dea7243348373182761bbf426",
+  "sha": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "caafd1a",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)",
+    "files": [
+     "bun.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "3f190e2",
     "date": "2026-12-01",
@@ -179045,33 +179056,24 @@
      "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
      "tests/rls/cron-jobs-commands.sql"
     ]
-   },
-   {
-    "sha": "f5fc8ad",
-    "date": "2026-11-27",
-    "author": "adm01-debug",
-    "subject": "fix(main): destrava o E2E — canal realtime sem colisao e scroll container focavel (#236)",
-    "files": [
-     "CHANGELOG.md",
-     "docs/CODING_STYLE.md",
-     "src/components/SwipeableView.tsx",
-     "src/components/layout/MainLayout.tsx",
-     "src/hooks/__tests__/useMotionMasks.test.ts",
-     "src/hooks/useMotionMasks.ts",
-     "src/layouts/MainLayout.tsx",
-     "tests/e2e/mobile-nav-content-overlap.spec.ts",
-     "tests/e2e/mobile-nav-scroll-positions.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    16
+    15
    ],
    [
     "package.json",
-    10
+    11
+   ],
+   [
+    "bun.lock",
+    6
+   ],
+   [
+    "package-lock.json",
+    6
    ],
    [
     "scripts/README.md",
@@ -179080,14 +179082,6 @@
    [
     "scripts/automation.config.json",
     6
-   ],
-   [
-    "bun.lock",
-    5
-   ],
-   [
-    "package-lock.json",
-    5
    ],
    [
     "docs/estado/05-INFRA-CI.md",

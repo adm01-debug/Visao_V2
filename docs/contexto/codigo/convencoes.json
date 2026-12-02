@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)",
    "fix(rotas): /cameras/:id deixa de cair no 404 (#271)",
    "fix(deploy): headers de seguranca passam a sair no Vercel (#272)",
    "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)",
-   "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)",
-   "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)"
+   "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

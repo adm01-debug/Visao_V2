@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3f190e26eac5128dea7243348373182761bbf426",
+  "commit": "caafd1a96be8838fb3c6cf7e3f91bb65aa28aab2",
   "branch": "main",
-  "data_commit": "2026-12-01T23:09:50-03:00",
+  "data_commit": "2026-12-01T23:10:01-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "caafd1a9",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)"
+   },
    {
     "sha": "3f190e26",
     "data": "2026-12-01",
@@ -126,18 +131,13 @@
     "sha": "9e5387c9",
     "data": "2026-11-27",
     "assunto": "fix(db): espera do restart de stream não estoura integer com attempt alto (#238)"
-   },
-   {
-    "sha": "32261733",
-    "data": "2026-11-27",
-    "assunto": "fix(lgpd): exclusão de conta passa a apagar de fato, com tela em Meu Perfil (#233)"
    }
   ],
   "arquivos_mudados_7d": 191,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "CHANGELOG.md",
@@ -145,11 +145,11 @@
    },
    {
     "pasta": "bun.lock",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "pasta": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 43
+    "mudancas": 44
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 66
+    "commits": 67
    },
    {
     "autor": "dependabot[bot]",
