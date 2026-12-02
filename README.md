@@ -311,8 +311,7 @@ vis-o/
 
 O sistema passa por auditorias regulares de segurança, performance e conformidade.
 
-- [Relatório de Auditoria (Markdown)](audit_report.md)
-- [Relatório de Auditoria (PDF)](audit_report.pdf)
+- [Relatório de Auditoria](audit_report.md)
 
 Para gerar o PDF localmente ou no CI:
 

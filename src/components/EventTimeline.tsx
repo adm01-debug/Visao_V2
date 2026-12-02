@@ -1,5 +1,6 @@
 import { AlertTriangle, Users, Shield, Activity, Clock, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -44,56 +45,25 @@ const eventConfig = {
   },
 };
 
-const mockTimelineEvents: TimelineEvent[] = [
-  {
-    id: '1',
-    type: 'alert',
-    title: 'Colaborador sem EPI',
-    description: 'Detectado funcionário sem capacete na área de produção',
-    timestamp: new Date(Date.now() - 1000 * 60 * 2),
-  },
-  {
-    id: '2',
-    type: 'person',
-    title: '4 pessoas detectadas',
-    description: 'Aglomeração identificada próximo à máquina 3',
-    timestamp: new Date(Date.now() - 1000 * 60 * 8),
-  },
-  {
-    id: '3',
-    type: 'motion',
-    title: 'Movimento detectado',
-    description: 'Atividade incomum na área de estoque',
-    timestamp: new Date(Date.now() - 1000 * 60 * 15),
-  },
-  {
-    id: '4',
-    type: 'security',
-    title: 'Acesso não autorizado',
-    description: 'Tentativa de acesso em porta restrita',
-    timestamp: new Date(Date.now() - 1000 * 60 * 25),
-  },
-  {
-    id: '5',
-    type: 'person',
-    title: '2 pessoas detectadas',
-    description: 'Entrada de colaboradores registrada',
-    timestamp: new Date(Date.now() - 1000 * 60 * 35),
-  },
-];
-
-export function EventTimeline({
-  events = mockTimelineEvents,
-  onEventClick,
-}: Partial<EventTimelineProps>) {
+export function EventTimeline({ events = [], onEventClick }: Partial<EventTimelineProps>) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="font-semibold text-foreground">Eventos Recentes</h3>
-        <button className="text-xs text-primary hover:underline flex items-center gap-1">
-          Ver todos <ChevronRight className="w-3 h-3" />
-        </button>
+        {/* Era um <button> sem onClick. Agora leva de fato para a lista. */}
+        <Link to="/alerts" className="flex items-center gap-1 text-xs text-primary hover:underline">
+          Ver todos <ChevronRight className="w-3 h-3" aria-hidden="true" />
+        </Link>
       </div>
+
+      {events.length === 0 && (
+        // O default era mockTimelineEvents: sem eventos reais, a timeline exibia
+        // 3 eventos fabricados ("2 pessoas detectadas", etc.) como se fossem da
+        // camera. Agora diz a verdade.
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          Nenhum evento registrado para esta câmera.
+        </p>
+      )}
 
       <div className="relative">
         {/* Timeline line */}
