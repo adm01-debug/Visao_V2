@@ -620,7 +620,8 @@
   "src/components/CameraModal.tsx": [
    "src/components/EventTimeline.tsx",
    "src/components/StatusIndicator.tsx",
-   "src/components/VideoPlayer.tsx",
+   "src/components/VideoStreamPlayer.tsx",
+   "src/components/cameras/CameraPlaceholder.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -1125,11 +1126,6 @@
   ],
   "src/components/UserAvatar.tsx": [
    "src/components/ui/avatar.tsx"
-  ],
-  "src/components/VideoPlayer.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/slider.tsx",
-   "src/lib/utils.ts"
   ],
   "src/components/VideoStreamPlayer.tsx": [
    "src/components/AnalysisResultsOverlay.tsx",

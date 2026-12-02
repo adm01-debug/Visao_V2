@@ -6,7 +6,7 @@
    "src/pages (77)"
   ],
   "componentes": [
-   "src/components (525)",
+   "src/components (524)",
    "src/pages (84)",
    "src/contexts (11)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (633)"
+  ".tsx (632)"
  ],
  "alias_imports": {
   "agent/": {},
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)",
    "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)",
    "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)",
    "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
-   "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)",
-   "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)"
+   "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

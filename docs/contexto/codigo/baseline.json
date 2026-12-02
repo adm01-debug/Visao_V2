@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
+  "commit": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
   "branch": "main",
-  "data_commit": "2026-12-02T01:13:12-03:00",
+  "data_commit": "2026-12-02T01:23:19-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "185e21f6",
+    "data": "2026-12-02",
+    "assunto": "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)"
+   },
    {
     "sha": "82d044fb",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "96939ecf",
     "data": "2026-11-28",
     "assunto": "chore(deps): atualiza o grupo react e fecha a #216 (#251)"
-   },
-   {
-    "sha": "4b1acbe1",
-    "data": "2026-11-28",
-    "assunto": "feat(backup): import da configuracao passa a gravar de verdade e fecha a #234 (#250)"
    }
   ],
-  "arquivos_mudados_7d": 209,
+  "arquivos_mudados_7d": 212,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 78
+    "commits": 79
    },
    {
     "autor": "dependabot[bot]",
@@ -322,15 +322,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3030,
-  "arquivos_codigo": 1951,
-  "linhas_codigo": 338043,
+  "arquivos_total": 3029,
+  "arquivos_codigo": 1950,
+  "linhas_codigo": 337810,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 84,
   "modulos": 146,
-  "componentes": 633,
+  "componentes": 632,
   "hooks": 231,
   "edge_functions": 73,
   "tabelas": 185,
@@ -1751,8 +1751,8 @@
    "linhas": 4358
   },
   "src/components": {
-   "arquivos": 650,
-   "linhas": 89147
+   "arquivos": 649,
+   "linhas": 88898
   },
   "src/config": {
    "arquivos": 12,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25009
+   "linhas": 25025
   },
   "src/providers": {
    "arquivos": 7,

@@ -33,13 +33,13 @@
   },
   {
    "modulo": "components",
-   "arquivos": 120,
+   "arquivos": 119,
    "testes": 0,
-   "linhas": 17810,
+   "linhas": 17561,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 113,
+   "componentes": 112,
    "hooks_locais": [
     "useAccessEvents",
     "useActiveRelayAgents",
@@ -7798,7 +7798,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22920,
+   "linhas": 22936,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

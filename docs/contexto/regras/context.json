@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
+  "sha": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 04:22 UTC",
-  "files_total": 3105,
-  "code_files": 2364,
-  "code_lines": 381787
+  "generated_at": "2026-12-02 04:25 UTC",
+  "files_total": 3104,
+  "code_files": 2363,
+  "code_lines": 381554
  },
  "version": "1.3.2",
- "facts_hash": "99b11f2af1c93231",
+ "facts_hash": "0a259b79b0c8cd48",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 961,
-   ".tsx": 701,
+   ".tsx": 700,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -49589,7 +49589,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 655,
+  "components_count": 654,
   "hooks": [
    {
     "name": "useContacts",
@@ -51167,8 +51167,8 @@
   },
   {
    "module": "src/components",
-   "files": 650,
-   "lines": 89147,
+   "files": 649,
+   "lines": 88898,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51233,7 +51233,7 @@
     "CameraLayoutControls.tsx: CameraLayout, CameraLayoutControls",
     "CameraMap.tsx: CameraMap",
     "CameraMapSkeleton.tsx: CameraMapSkeleton",
-    "CameraModal.tsx: CameraModal",
+    "CameraModal.tsx: CameraModalEvent, CameraModal",
     "ClipRecorderControls.tsx: SavedClip, ClipRecorderControls",
     "ConfirmDialog.tsx: ConfirmDialog",
     "Dashboard.tsx: Dashboard",
@@ -52090,7 +52090,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25009,
+   "lines": 25025,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -60413,10 +60413,6 @@
     "msg": " || c.status === "
    },
    {
-    "file": "src/components/EventTimeline.tsx",
-    "msg": ",\n    title: "
-   },
-   {
     "file": "src/components/GlobalSearch.tsx",
     "msg": " &&\n                        "
    },
@@ -60471,14 +60467,6 @@
    {
     "file": "src/components/TelegramConfig.tsx",
     "msg": ";\nimport { cn } from "
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "msg": ", label: "
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "msg": ":\n        return "
    },
    {
     "file": "src/components/admin/AgentHealingCard.tsx",
@@ -62007,6 +61995,10 @@
    {
     "file": "src/pages/DashboardV2.tsx",
     "msg": " || c.status === "
+   },
+   {
+    "file": "src/pages/DashboardV2.tsx",
+    "msg": ".\n              type: (["
    },
    {
     "file": "src/pages/DeviceRegistrationsPage.tsx",
@@ -78378,6 +78370,18 @@
    },
    {
     "file": "src/components/CameraModal.tsx",
+    "field": "type",
+    "value": "alert",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/CameraModal.tsx",
+    "field": "status",
+    "value": "online",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/CameraModal.tsx",
     "field": "status",
     "value": "online",
     "kind": "compara"
@@ -78446,36 +78450,6 @@
     "file": "src/components/EventTimeline.tsx",
     "field": "type",
     "value": "alert",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/EventTimeline.tsx",
-    "field": "type",
-    "value": "alert",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/EventTimeline.tsx",
-    "field": "type",
-    "value": "person",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/EventTimeline.tsx",
-    "field": "type",
-    "value": "motion",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/EventTimeline.tsx",
-    "field": "type",
-    "value": "security",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/EventTimeline.tsx",
-    "field": "type",
-    "value": "person",
     "kind": "escreve"
    },
    {
@@ -78716,54 +78690,6 @@
     "file": "src/components/StatusIndicator.tsx",
     "field": "status",
     "value": "alert",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "alert",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "person",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "alert",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "motion",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "alert",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "alert",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "motion",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/VideoPlayer.tsx",
-    "field": "type",
-    "value": "person",
     "kind": "compara"
    },
    {
@@ -113410,7 +113336,6 @@
       "compara:src/components/AlertTrendsChart.tsx",
       "compara:src/pages/EvaluationPage.tsx",
       "compara:supabase/functions/process-automation-rules/index.ts",
-      "escreve:src/components/EventTimeline.tsx",
       "escreve:src/components/dashboard/EventSimulator.tsx",
       "escreve:src/components/notification-settings/useNotificationConfig.ts",
       "escreve:src/data/mockData.ts",
@@ -113442,9 +113367,8 @@
      ],
      "alert": [
       "compara:src/components/AnalysisHistoryPanel.tsx",
-      "compara:src/components/VideoPlayer.tsx",
+      "escreve:src/components/CameraModal.tsx",
       "escreve:src/components/EventTimeline.tsx",
-      "escreve:src/components/VideoPlayer.tsx",
       "escreve:src/hooks/useRealtimeAnalysisHistory.ts",
       "escreve:src/types/events.d.ts"
      ],
@@ -113488,18 +113412,10 @@
      ],
      "person": [
       "compara:src/components/ImageAnalysis.tsx",
-      "compara:src/components/VideoPlayer.tsx",
-      "escreve:src/components/EventTimeline.tsx",
-      "escreve:src/components/VideoPlayer.tsx",
       "escreve:src/components/video-player/types.ts",
       "escreve:src/hooks/useImageAnalysis.ts",
       "escreve:src/hooks/useZoneDetection.ts",
       "escreve:src/types/zones/types.ts"
-     ],
-     "motion": [
-      "compara:src/components/VideoPlayer.tsx",
-      "escreve:src/components/EventTimeline.tsx",
-      "escreve:src/components/VideoPlayer.tsx"
      ],
      "vehicle": [
       "compara:src/components/ImageAnalysis.tsx"
@@ -137064,8 +136980,9 @@
   },
   "src/components/CameraModal.tsx": {
    "path": "src/components/CameraModal.tsx",
-   "lines": 248,
+   "lines": 296,
    "exports": [
+    "interface CameraModalEvent",
     "function CameraModal"
    ],
    "html_constraints": [
@@ -137079,6 +136996,16 @@
     }
    ],
    "status_values": [
+    {
+     "field": "type",
+     "value": "alert",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "online",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "online",
@@ -137279,42 +137206,14 @@
   },
   "src/components/EventTimeline.tsx": {
    "path": "src/components/EventTimeline.tsx",
-   "lines": 155,
+   "lines": 125,
    "exports": [
     "function EventTimeline"
-   ],
-   "errors": [
-    ",\n    title: "
    ],
    "status_values": [
     {
      "field": "type",
      "value": "alert",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "alert",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "person",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "motion",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "security",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "person",
      "kind": "escreve"
     }
    ]
@@ -138412,59 +138311,6 @@
    "lines": 31,
    "exports": [
     "const UserAvatar"
-   ]
-  },
-  "src/components/VideoPlayer.tsx": {
-   "path": "src/components/VideoPlayer.tsx",
-   "lines": 267,
-   "exports": [
-    "function VideoPlayer"
-   ],
-   "errors": [
-    ", label: ",
-    ":\n        return "
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "alert",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "person",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "alert",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "motion",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "alert",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "alert",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "motion",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "person",
-     "kind": "compara"
-    }
    ]
   },
   "src/components/VideoStreamPlayer.tsx": {
@@ -165501,12 +165347,13 @@
   },
   "src/pages/DashboardV2.tsx": {
    "path": "src/pages/DashboardV2.tsx",
-   "lines": 596,
+   "lines": 612,
    "exports": [
     "function DashboardV2"
    ],
    "errors": [
-    " || c.status === "
+    " || c.status === ",
+    ".\n              type: (["
    ],
    "status_values": [
     {
@@ -178679,10 +178526,22 @@
   }
  },
  "git": {
-  "sha": "82d044fbc1c941f63aefad2a3e0ff4d3adeacbf0",
+  "sha": "185e21f6f749c32c6e3e54e4546282d36b58ece5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "185e21f",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)",
+    "files": [
+     "src/components/CameraModal.tsx",
+     "src/components/EventTimeline.tsx",
+     "src/components/VideoPlayer.tsx",
+     "src/pages/DashboardV2.tsx"
+    ]
+   },
    {
     "sha": "82d044f",
     "date": "2026-12-02",
@@ -179014,17 +178873,6 @@
      ".github/workflows/pr-test-suite.yml",
      "CHANGELOG.md"
     ]
-   },
-   {
-    "sha": "5d9ef72",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "docs(estado): reconcilia contagens com o código de main e prova o falso-verde de banco (#245)",
-    "files": [
-     "ESTADO_ATUAL.md",
-     "docs/estado/05-INFRA-CI.md",
-     "docs/estado/06-INTEGRACOES.md"
-    ]
    }
   ],
   "hot_files": [
@@ -179043,10 +178891,6 @@
    [
     "CHANGELOG.md",
     4
-   ],
-   [
-    "docs/estado/05-INFRA-CI.md",
-    3
    ],
    [
     ".gitignore",
@@ -179073,6 +178917,26 @@
     2
    ],
    [
+    "docs/estado/05-INFRA-CI.md",
+    2
+   ],
+   [
+    "src/components/CameraModal.tsx",
+    1
+   ],
+   [
+    "src/components/EventTimeline.tsx",
+    1
+   ],
+   [
+    "src/components/VideoPlayer.tsx",
+    1
+   ],
+   [
+    "src/pages/DashboardV2.tsx",
+    1
+   ],
+   [
     "README.md",
     1
    ],
@@ -179090,22 +178954,6 @@
    ],
    [
     "src/components/settings/AlertSoundSettings.tsx",
-    1
-   ],
-   [
-    "src/components/settings/NotificationSettingsTab.tsx",
-    1
-   ],
-   [
-    "src/lib/alertSounds.ts",
-    1
-   ],
-   [
-    "src/test/lib/alertSoundsVolume.test.ts",
-    1
-   ],
-   [
-    "scripts/check-supabase-build-env.mjs",
     1
    ]
   ]

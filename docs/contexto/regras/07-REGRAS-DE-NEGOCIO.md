@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `82d044fbc1` · branch `main` · 2026-12-02 04:22 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `185e21f6f7` · branch `main` · 2026-12-02 04:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1151,7 +1151,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `activity-feed` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `after_hours_movement` | escreve | `src/data/mockRules.ts` |
 | `type` | `agglomeration_detection` | escreve | `src/data/ruleTemplates.ts` |
-| `type` | `alert` | compara, escreve | `src/components/AnalysisHistoryPanel.tsx`<br>`src/components/EventTimeline.tsx`<br>`src/components/VideoPlayer.tsx`<br>`src/hooks/useRealtimeAnalysisHistory.ts`<br>`src/types/events.d.ts` |
+| `type` | `alert` | compara, escreve | `src/components/AnalysisHistoryPanel.tsx`<br>`src/components/CameraModal.tsx`<br>`src/components/EventTimeline.tsx`<br>`src/hooks/useRealtimeAnalysisHistory.ts`<br>`src/types/events.d.ts` |
 | `type` | `alerts` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/components/settings/SystemSettingsTab.tsx`<br>`src/components/settings/useSettingsData.ts` |
 | `type` | `alerts-chart` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `alerts-list` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
@@ -1204,7 +1204,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `layout-shift` | escreve | `src/lib/clsMonitor.ts` |
 | `type` | `loitering` | compara, escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `type` | `missing_object` | escreve | `src/lib/alarms/alarmScheme.ts` |
-| `type` | `motion` | compara, escreve | `src/components/EventTimeline.tsx`<br>`src/components/VideoPlayer.tsx` |
 | `type` | `motion_detection` | compara, escreve | `src/components/automation/RuleFormDialog.tsx`<br>`src/data/ruleTemplates.ts`<br>`src/lib/alarms/alarmScheme.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `type` | `multi` | compara | `src/components/ui/bottom-sheet/FilterBottomSheet.tsx` |
 | `type` | `neutral` | compara, escreve | `src/components/sidebar/components/AnimatedCategoryIcon.tsx`<br>`src/components/sidebar/components/nav/CategoryItem.tsx`<br>`src/components/sidebar/components/nav/CollapsedCategory.tsx` |
@@ -1218,7 +1217,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `people-count` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `people_count` | compara, escreve | `src/components/RuleEditor.tsx`<br>`src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `type` | `perimeter_breach` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
-| `type` | `person` | compara, escreve | `src/components/EventTimeline.tsx`<br>`src/components/ImageAnalysis.tsx`<br>`src/components/VideoPlayer.tsx`<br>`src/components/video-player/types.ts`<br>`src/hooks/useImageAnalysis.ts`<br>… +2 |
+| `type` | `person` | compara, escreve | `src/components/ImageAnalysis.tsx`<br>`src/components/video-player/types.ts`<br>`src/hooks/useImageAnalysis.ts`<br>`src/hooks/useZoneDetection.ts`<br>`src/types/zones/types.ts` |
 | `type` | `plate` | compara | `src/components/ImageAnalysis.tsx` |
 | `type` | `plate_allowed` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `plate_denied` | escreve | `src/lib/alarms/alarmScheme.ts` |
@@ -1236,7 +1235,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `safe` | filtra | `supabase/functions/process-frame/index.ts` |
 | `type` | `safety` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/components/cameras/CameraSetupWizard.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>… +4 |
 | `type` | `scene_change` | escreve | `src/data/ruleTemplates.ts`<br>`src/lib/alarms/alarmScheme.ts` |
-| `type` | `security` | compara, escreve | `src/components/AlertNotification.tsx`<br>`src/components/AlertTrendsChart.tsx`<br>`src/components/EventTimeline.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/notification-settings/useNotificationConfig.ts`<br>… +8 |
+| `type` | `security` | compara, escreve | `src/components/AlertNotification.tsx`<br>`src/components/AlertTrendsChart.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/notification-settings/useNotificationConfig.ts`<br>`src/data/mockData.ts`<br>… +7 |
 | `type` | `seek` | escreve | `src/types/file-system-access.d.ts` |
 | `type` | `signup` | compara | `src/components/AuthCallback.tsx` |
 | `type` | `single` | compara, escreve | `src/components/ui/bottom-sheet/FilterBottomSheet.tsx` |
@@ -1436,7 +1435,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unreadable` | compara, escreve | `src/lib/alarms/admissionPurgeHistory.ts` |
 | `status` | `unverified` | compara, escreve | `src/lib/evidence/exportRegistryView.ts` |
 | `status` | `valid` | compara, escreve | `src/components/maintenance/AdmissionPurgeHistoryCard.tsx`<br>`src/lib/alarms/admissionBacklogAlert.ts`<br>`src/lib/alarms/admissionOrphanTrend.ts`<br>`src/lib/alarms/admissionPurgeHistory.ts`<br>`src/lib/alarms/admissionReconciliation.ts` |
-| … +45 linhas — lista completa em `context.json` | | | |
+| `status` | `vip` | compara | `src/hooks/useFaceRecognitionAlerts.ts` |
+| … +44 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3502,7 +3502,6 @@ _nenhum item encontrado_
 | Não foi possível iniciar a gravação | `src/components/ClipRecorderControls.tsx` |
 | Stream não disponível para gravação | `src/components/ClipRecorderControls.tsx` |
 |  \|\| c.status ===  | `src/components/Dashboard.tsx` |
-| ,     title:  | `src/components/EventTimeline.tsx` |
 |  &&                          | `src/components/GlobalSearch.tsx` |
 | Erro ao analisar imagem. Verifique a qualidade da foto e tente novamente. | `src/components/LicensePlateRecognition.tsx` |
 | Faça login para analisar imagens | `src/components/LicensePlateRecognition.tsx` |
@@ -3517,8 +3516,6 @@ _nenhum item encontrado_
 | Digite uma URL de stream | `src/components/StreamConfigPanel.tsx` |
 | URL do stream é obrigatória | `src/components/StreamConfigPanel.tsx` |
 | ; import { cn } from  | `src/components/TelegramConfig.tsx` |
-| , label:  | `src/components/VideoPlayer.tsx` |
-| :         return  | `src/components/VideoPlayer.tsx` |
 | ; import { AlertTriangle, HeartPulse, RefreshCw } from  | `src/components/admin/AgentHealingCard.tsx` |
 | ; import { useAgentHealingTrail } from  | `src/components/admin/AgentHealingTrailCard.tsx` |
 | ; import { Progress } from  | `src/components/admin/AgentRestartBudgetCard.tsx` |
@@ -3669,7 +3666,10 @@ _nenhum item encontrado_
 | Nenhuma calibração para exportar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Recaptura guiada indisponível (driver não expõe GetStatus). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Revalidação indisponível (driver não expõe GetStatus) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +394 linhas — lista completa em `context.json` | |
+| Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
+| Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
+| Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
+| … +392 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
