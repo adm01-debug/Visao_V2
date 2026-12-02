@@ -581,6 +581,22 @@ export function DashboardV2() {
           camera={selectedCamera}
           isOpen={!!selectedCamera}
           onClose={() => setSelectedCamera(null)}
+          events={uiAlerts
+            .filter((a) => a.cameraId === selectedCamera.id)
+            .slice(0, 20)
+            .map((a) => ({
+              id: a.id,
+              // A timeline so conhece estes 4 tipos; o resto cai em 'alert'.
+              type: (['alert', 'motion', 'person', 'security'] as const).includes(
+                a.type as 'alert' | 'motion' | 'person' | 'security'
+              )
+                ? (a.type as 'alert' | 'motion' | 'person' | 'security')
+                : 'alert',
+              title: a.cameraName,
+              description: a.message,
+              timestamp: a.timestamp,
+              thumbnail: a.thumbnail,
+            }))}
           onUpdateCoordinates={async (id, latitude, longitude) => {
             await updateCamera(id, { latitude, longitude });
             setSelectedCamera((prev) => (prev ? { ...prev, latitude, longitude } : null));
