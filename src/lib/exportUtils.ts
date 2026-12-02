@@ -77,11 +77,39 @@ export function classeDaCelula(chave: string, valor: unknown): string {
 const INICIO_DE_FORMULA = /^[=+\-@\t\r]/;
 
 /**
- * Neutraliza formula prefixando com apostrofo, como recomenda o OWASP. O
- * apostrofo nao aparece na celula renderizada pela planilha.
+ * Valor que comeca com `+` ou `-` mas e so um NUMERO nao e formula: a planilha
+ * o le como numero e exibe igual. Prefixar transformava `-5` em texto `'-5`,
+ * perdendo o alinhamento, a soma e a ordenacao da coluna.
+ */
+const NUMERO_PURO = /^[+-]?\d+([.,]\d+)?$/;
+
+/**
+ * Hifen e mais sozinhos sao placeholder de "sem valor", nao formula. Tres
+ * chamadores geram exatamente isso: NvrDetailPage.tsx:445
+ * (`channel_number ?? '-'`), useRecognitionData.ts:134 e
+ * AnalysisHistoryPanel.tsx:161-166.
+ */
+const PLACEHOLDER = /^[+-]$/;
+
+/**
+ * Neutraliza formula prefixando com apostrofo, como recomenda o OWASP.
+ *
+ * A primeira versao prefixava TODO valor comecando com `= + - @ \t \r`, e isso
+ * era largo demais: pegava numero negativo (`-5` -> `'-5`) e o placeholder `-`
+ * que tres telas usam para "sem valor". Nenhum dos dois e formula. Agora o
+ * apostrofo so entra quando o valor pode ser avaliado:
+ *
+ *   =1+1                 -> '=1+1    (formula)
+ *   @SUM(A1:A9)          -> '@SUM…   (formula)
+ *   -1+1                 -> '-1+1    (expressao, nao e numero puro)
+ *   +55 11 99999-0000    -> '+55…    (o Excel tenta avaliar e da erro)
+ *   -5                   -> -5       (numero; continua numero)
+ *   -                    -> -        (placeholder; continua texto)
  */
 export function protegerContraFormula(texto: string): string {
-  return INICIO_DE_FORMULA.test(texto) ? `'${texto}` : texto;
+  if (!INICIO_DE_FORMULA.test(texto)) return texto;
+  if (NUMERO_PURO.test(texto) || PLACEHOLDER.test(texto)) return texto;
+  return `'${texto}`;
 }
 
 /** Celula de CSV: protege de formula e cita quando o conteudo exige. */

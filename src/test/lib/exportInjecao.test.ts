@@ -79,6 +79,49 @@ describe('protegerContraFormula', () => {
     expect(protegerContraFormula('Portaria Principal')).toBe('Portaria Principal');
     expect(protegerContraFormula('1+1')).toBe('1+1');
   });
+
+  // A primeira versão deste guard prefixava TODO valor começando com = + - @,
+  // e isso era largo demais: número negativo e o placeholder '-' não são
+  // fórmula, e virar texto faz a coluna perder alinhamento, soma e ordenação.
+  it.each(['-5', '-5.5', '-5,5', '+5', '+10', '-0', '42'])(
+    'número puro %s não ganha apóstrofo',
+    (valor) => {
+      expect(protegerContraFormula(valor)).toBe(valor);
+    }
+  );
+
+  it.each(['-5', '-5.5', '+5', '+10', '-0', '42'])(
+    'número puro %s sai cru na célula do CSV',
+    (valor) => {
+      expect(celulaCsv(valor)).toBe(valor);
+    }
+  );
+
+  it('decimal com vírgula é citado pelo CSV, mas sem apóstrofo dentro', () => {
+    // A vírgula é separador de campo, então o quote é obrigatório — e correto.
+    expect(celulaCsv('-5,5')).toBe('"-5,5"');
+    expect(celulaCsv('-5,5')).not.toContain("'");
+  });
+
+  it.each(['-', '+'])('placeholder %s de "sem valor" continua texto cru', (valor) => {
+    expect(protegerContraFormula(valor)).toBe(valor);
+    expect(celulaCsv(valor)).toBe(valor);
+  });
+
+  it('o número negativo vindo como number também passa intacto', () => {
+    expect(celulaCsv(-5)).toBe('-5');
+    expect(celulaCsv(-5.5)).toBe('-5.5');
+  });
+
+  it('mas expressão que começa com sinal AINDA é neutralizada', () => {
+    expect(protegerContraFormula('-1+1')).toBe("'-1+1");
+    expect(protegerContraFormula('+1+1')).toBe("'+1+1");
+    expect(protegerContraFormula('-2*3')).toBe("'-2*3");
+  });
+
+  it('telefone com + continua neutralizado: o Excel tenta avaliar e erra', () => {
+    expect(protegerContraFormula('+55 11 99999-0000')).toBe("'+55 11 99999-0000");
+  });
 });
 
 describe('celulaCsv', () => {
@@ -95,6 +138,24 @@ describe('celulaCsv', () => {
   it('devolve vazio para null e undefined', () => {
     expect(celulaCsv(null)).toBe('');
     expect(celulaCsv(undefined)).toBe('');
+  });
+});
+
+describe('montarCsv — regressão apontada na revisão adversarial', () => {
+  // NvrDetailPage.tsx:445 monta `channel_number: c.channel_number ?? '-'`, e a
+  // primeira versão do guard transformava a linha em `'-,Cam 1`.
+  it('a linha de canal de NVR sem número não ganha apóstrofo', () => {
+    const csv = montarCsv(
+      [{ channel_number: '-', name: 'Cam 1' }],
+      ['channel_number', 'name'],
+      ['Canal', 'Nome']
+    );
+    expect(csv.split('\n')[1]).toBe('-,Cam 1');
+  });
+
+  it('confiança ausente exportada como "-" não ganha apóstrofo', () => {
+    const csv = montarCsv([{ confidence: '-' }], ['confidence'], ['Confiança']);
+    expect(csv.split('\n')[1]).toBe('-');
   });
 });
 
