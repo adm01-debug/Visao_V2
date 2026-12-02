@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SettingsSection, SettingRow } from './SettingsSection';
+import { AlertSoundSettings } from './AlertSoundSettings';
 import type { NotificationSettings } from './types';
 
 interface Props {
@@ -42,6 +43,7 @@ export function NotificationSettingsTab({
 }: Props) {
   return (
     <div className="space-y-6 mt-6">
+      <AlertSoundSettings />
       <SettingsSection title="E-mail" description="Alertas por e-mail" icon={Mail}>
         <SettingRow label="Ativar E-mail">
           <Switch
