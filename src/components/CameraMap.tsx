@@ -5,7 +5,12 @@ import { useMapboxToken } from '@/hooks/useMapboxToken';
 import { useFeatureReadyMark } from '@/hooks/useFeatureReadyMark';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, MapPin } from 'lucide-react';
-import { construirConteudoDoPopup, getStatusColor, type Camera } from '@/components/cameraMapPopup';
+import {
+  construirConteudoDoPopup,
+  coordenadaReal,
+  getStatusColor,
+  type Camera,
+} from '@/components/cameraMapPopup';
 
 interface CameraMapProps {
   cameras: Camera[];
@@ -13,17 +18,21 @@ interface CameraMapProps {
   className?: string;
 }
 
-// Simulated coordinates based on location names (in production, these would come from the database)
-const locationCoordinates: Record<string, [number, number]> = {
-  'Entrada Principal': [-46.6333, -23.5505],
-  'Estacionamento A': [-46.634, -23.551],
-  'Estacionamento B': [-46.6325, -23.5515],
-  'Corredor Norte': [-46.6335, -23.55],
-  'Corredor Sul': [-46.633, -23.552],
-  'Área de Produção': [-46.632, -23.5508],
-  Refeitório: [-46.6345, -23.5512],
-  Recepção: [-46.6338, -23.5503],
-};
+/**
+ * Aqui havia uma tabela de coordenadas INVENTADAS por nome de local
+ * ("Entrada Principal" -> -46.6333, -23.5505) e, quando o nome não casava, um
+ * fallback `[-46.6333 + index * 0.001, -23.5505 + index * 0.0005]`: as câmeras
+ * eram espalhadas em fila a partir de um ponto no centro de São Paulo.
+ *
+ * O comentário original admitia: "Simulated coordinates based on location names
+ * (in production, these would come from the database)". Num mapa de operação de
+ * segurança, pino em lugar errado é pior que pino nenhum — quem despacha
+ * atendimento acredita na posição.
+ *
+ * A tabela `public.cameras` TEM `latitude` e `longitude`. Agora só entra no
+ * mapa a câmera que tem as duas, e as demais aparecem contadas, com o nome, em
+ * um aviso.
+ */
 
 export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapProps) {
   useFeatureReadyMark('CameraMap', { cameras: cameras?.length ?? 0 });
@@ -69,18 +78,10 @@ export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapP
     markersRef.current.forEach((marker) => marker.remove());
     markersRef.current = [];
 
-    // Add new markers
-    cameras.forEach((camera, index) => {
-      const coords: [number, number] =
-        camera.longitude !== null &&
-        camera.longitude !== undefined &&
-        camera.latitude !== null &&
-        camera.latitude !== undefined
-          ? [camera.longitude, camera.latitude]
-          : locationCoordinates[camera.location] || [
-              -46.6333 + index * 0.001,
-              -23.5505 + index * 0.0005,
-            ];
+    // Add new markers — somente para câmera com coordenada de verdade.
+    cameras.forEach((camera) => {
+      const coords = coordenadaReal(camera);
+      if (!coords) return;
 
       const el = document.createElement('div');
       el.className = 'camera-marker';
@@ -147,6 +148,9 @@ export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapP
     return <Skeleton className={`h-64 ${className}`} />;
   }
 
+  const comCoordenada = cameras.filter((c) => coordenadaReal(c) !== null);
+  const semCoordenada = cameras.filter((c) => coordenadaReal(c) === null);
+
   if (error) {
     return (
       <div
@@ -165,6 +169,36 @@ export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapP
   return (
     <div className={`relative rounded-lg overflow-hidden ${className}`}>
       <div ref={mapContainer} className="w-full h-full min-h-[300px]" />
+
+      {semCoordenada.length > 0 && (
+        <div
+          role="status"
+          className="absolute top-4 right-4 max-w-xs rounded-lg border border-warning/40 bg-background/95 px-3 py-2 shadow-lg backdrop-blur-sm"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+            <div>
+              <p className="text-xs font-medium text-foreground">
+                {semCoordenada.length} câmera(s) sem coordenada
+              </p>
+              <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                Não aparecem no mapa porque não têm latitude e longitude cadastradas. Antes eram
+                desenhadas em posição inventada.
+              </p>
+              <p
+                className="mt-1 truncate text-[11px] text-muted-foreground"
+                title={semCoordenada.map((c) => c.name).join(', ')}
+              >
+                {semCoordenada
+                  .slice(0, 3)
+                  .map((c) => c.name)
+                  .join(', ')}
+                {semCoordenada.length > 3 ? ` e mais ${semCoordenada.length - 3}` : ''}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Legend */}
       <div className="absolute bottom-4 left-4 bg-background/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
@@ -191,7 +225,9 @@ export function CameraMap({ cameras, onCameraClick, className = '' }: CameraMapP
       <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-sm rounded-lg px-3 py-2 shadow-lg">
         <div className="flex items-center gap-2">
           <MapPin className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium">{cameras.length} câmeras</span>
+          <span className="text-sm font-medium">
+            {comCoordenada.length} de {cameras.length} câmeras no mapa
+          </span>
         </div>
       </div>
     </div>
