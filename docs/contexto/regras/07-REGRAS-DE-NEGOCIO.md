@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88b8eaa4bf` · branch `main` · 2026-12-02 01:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1f7f3d9163` · branch `main` · 2026-12-02 02:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4362,4 +4362,4 @@ _nenhum item encontrado_
 | NUNCA deve ser passada como válida — a função reconfere de todo modo. | `src/lib/alarms/admissionReconciliation.ts` |
 | J3 — sem execução legível a contabilidade não pode ser acusada. | `src/lib/alarms/admissionReconciliation.ts` |
 | G2. O prazo conta pelo **fim** da janela (`windowEnd`), nunca pela criação | `src/lib/alarms/admissionRetention.ts` |
-| … +740 linhas — lista completa em `context.json` | |
+| … +743 linhas — lista completa em `context.json` | |

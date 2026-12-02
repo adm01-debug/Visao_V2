@@ -444,7 +444,7 @@
    "nome": "camera-io-control",
    "entrada": "supabase/functions/camera-io-control/index.ts",
    "arquivos": 1,
-   "linhas": 348,
+   "linhas": 353,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -961,7 +961,7 @@
    "nome": "evidence-seal",
    "entrada": "supabase/functions/evidence-seal/index.ts",
    "arquivos": 1,
-   "linhas": 220,
+   "linhas": 225,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -2472,7 +2472,7 @@
    "nome": "timeline-attest",
    "entrada": "supabase/functions/timeline-attest/index.ts",
    "arquivos": 1,
-   "linhas": 211,
+   "linhas": 216,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",

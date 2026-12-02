@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)",
+   "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)",
    "fix(rls): restaura SELECT das tabelas centrais e corta o seed de mock em produção (#268)",
    "infra(ci): workflow que prova o R1 contra o banco de produção (#247)",
-   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)",
-   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#265)",
-   "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)"
+   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

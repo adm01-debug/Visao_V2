@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
+  "sha": "1f7f3d91634d94af76cafa7df1e36954c4fbcfd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 01:54 UTC",
-  "files_total": 3087,
+  "generated_at": "2026-12-02 02:00 UTC",
+  "files_total": 3100,
   "code_files": 2359,
-  "code_lines": 380964
+  "code_lines": 380979
  },
  "version": "1.3.2",
- "facts_hash": "394131b69fd8ab0e",
+ "facts_hash": "0fa636afab38046e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52614,7 +52614,7 @@
   {
    "module": "supabase/functions",
    "files": 139,
-   "lines": 29987,
+   "lines": 30002,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -66729,6 +66729,10 @@
    },
    {
     "file": "supabase/functions/camera-io-control/index.ts",
+    "text": "Falha na consulta de capability nao pode virar lista vazia: isso negava"
+   },
+   {
+    "file": "supabase/functions/camera-io-control/index.ts",
     "text": "4. regra única de segurança"
    },
    {
@@ -66790,6 +66794,10 @@
    {
     "file": "supabase/functions/evidence-seal/index.ts",
     "text": "5. buildManifest (regra da Onda 156) — o veredito é derivado, nunca pedido"
+   },
+   {
+    "file": "supabase/functions/evidence-seal/index.ts",
+    "text": "Falha na consulta de capability nao pode virar lista vazia: isso negava"
    },
    {
     "file": "supabase/functions/evidence-seal/index.ts",
@@ -66970,6 +66978,10 @@
    {
     "file": "supabase/functions/send-alert-notification/index.ts",
     "text": "Validate webhook URL — must be external http/https, not internal/metadata"
+   },
+   {
+    "file": "supabase/functions/timeline-attest/index.ts",
+    "text": "Falha na consulta de capability nao pode virar lista vazia: isso negava"
    },
    {
     "file": "supabase/functions/timeline-attest/index.ts",
@@ -171544,7 +171556,7 @@
   },
   "supabase/functions/camera-io-control/index.ts": {
    "path": "supabase/functions/camera-io-control/index.ts",
-   "lines": 348,
+   "lines": 353,
    "tables": [
     {
      "table": "cameras",
@@ -171609,6 +171621,7 @@
     "serviço. Não há usuário, e não deve haver — a regra já foi autorizada",
     "registrando origem `rule`. Sistema não ganha passe livre no ioSafety.",
     "2. capability no servidor — a UI apenas antecipa esta recusa",
+    "Falha na consulta de capability nao pode virar lista vazia: isso negava",
     "4. regra única de segurança"
    ],
    "doc": "Onda 154 — camera-io-control: descoberta e acionamento de I/O físico ONVIF. Dois verbos, um único porteiro: { action: \"discover\", camera_id } → GetRelayOutputs + GetDigitalInputs { action: \"actuate\", camera_id, port_id, command, duration_ms? } Ordem das checagens (nunca inverter): 1. JWT válido → 40 …",
@@ -172244,7 +172257,7 @@
   },
   "supabase/functions/evidence-seal/index.ts": {
    "path": "supabase/functions/evidence-seal/index.ts",
-   "lines": 220,
+   "lines": 225,
    "tables": [
     {
      "table": "evidence_exports",
@@ -172293,6 +172306,7 @@
    "rule_comments": [
     "4. admitSealRequest (regra única, espelhada de _shared)  → 400/422",
     "5. buildManifest (regra da Onda 156) — o veredito é derivado, nunca pedido",
+    "Falha na consulta de capability nao pode virar lista vazia: isso negava",
     "recalculados pelo gatilho a partir do JSONB — enviá-los aqui é apenas",
     "Divergência entre a regra TS e o recálculo SQL é falha grave de",
     "integridade — nunca deve ser mascarada como erro genérico."
@@ -174851,7 +174865,7 @@
   },
   "supabase/functions/timeline-attest/index.ts": {
    "path": "supabase/functions/timeline-attest/index.ts",
-   "lines": 211,
+   "lines": 216,
    "tables": [
     {
      "table": "timeline_attestations",
@@ -174884,6 +174898,7 @@
     }
    ],
    "rule_comments": [
+    "Falha na consulta de capability nao pode virar lista vazia: isso negava",
     "Onda 202: três estados, não dois. Uma falha de leitura NÃO pode ser",
     "mandamos o mínimo obrigatório e deixamos o banco ser a fonte da verdade."
    ],
@@ -178517,10 +178532,44 @@
   }
  },
  "git": {
-  "sha": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
+  "sha": "1f7f3d91634d94af76cafa7df1e36954c4fbcfd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "1f7f3d9",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)",
+    "files": [
+     "supabase/functions/camera-credentials-vault/index.ts",
+     "supabase/functions/camera-io-control/index.ts",
+     "supabase/functions/evidence-seal/index.ts",
+     "supabase/functions/timeline-attest/index.ts"
+    ]
+   },
+   {
+    "sha": "91de4a3",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)",
+    "files": [
+     ".prettierignore",
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "docs/estado/auditoria-planejado/A1-produto.md",
+     "docs/estado/auditoria-planejado/A2-api-integracoes.md",
+     "docs/estado/auditoria-planejado/A3-frontend-ux.md",
+     "docs/estado/auditoria-planejado/B1-melhorias-pendentes.md",
+     "docs/estado/auditoria-planejado/B2a-planos-v16-v19.md",
+     "docs/estado/auditoria-planejado/B2b-planos-antigos.md",
+     "docs/estado/auditoria-planejado/B3-planos-v11-v15.md",
+     "docs/estado/auditoria-planejado/C-relatorios-entrega.md",
+     "docs/estado/auditoria-planejado/D-inventarios.md",
+     "docs/estado/auditoria-planejado/E-infra-ops.md",
+     "docs/estado/auditoria-planejado/F-estrategia-dominio.md",
+     "docs/estado/auditoria-planejado/G-estado-reverificado.md"
+    ]
+   },
    {
     "sha": "88b8eaa",
     "date": "2026-12-01",
@@ -178882,127 +178931,16 @@
      "src/lib/motionMaskEditSchema.ts",
      "src/pages/MotionMasksPage.tsx"
     ]
-   },
-   {
-    "sha": "77f8a4d",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): destrava o E2E corrigindo violacoes critical/serious nos 6 projetos (#225)",
-    "files": [
-     ".github/workflows/e2e-playwright.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/qa-console-full.yml",
-     "CHANGELOG.md",
-     "docs/MIGRATION.md",
-     "docs/TYPES.md",
-     "docs/agentes/github-ci.md",
-     "package.json",
-     "playwright.config.ts",
-     "scripts/generate-types.sh",
-     "scripts/seed-e2e-user.mjs",
-     "src/App.tsx",
-     "src/components/AlertCard.tsx",
-     "src/components/AlertTrendsChart.tsx",
-     "src/components/AlertsByCameraChart.tsx",
-     "src/components/BottomNavigation.tsx",
-     "src/components/ConfirmDialog.tsx",
-     "src/components/DateRangePicker.tsx",
-     "src/components/Header.tsx",
-     "src/components/NotificationBell.tsx",
-     "src/components/OnboardingTour.tsx",
-     "src/components/PWAMigrationBanner.tsx",
-     "src/components/PaginationControls.tsx",
-     "src/components/PanicButton.tsx",
-     "src/components/SearchInput.tsx",
-     "src/components/StatsCard.tsx",
-     "src/components/VideoStreamPlayer.tsx",
-     "src/components/__tests__/PWAMigrationBanner.test.tsx",
-     "src/components/alerts/AlertItem.tsx",
-     "src/components/alerts/AlertSeveritySummary.tsx",
-     "src/components/alerts/AlertStatsCards.tsx",
-     "src/components/alerts/AlertTypes.ts",
-     "src/components/alerts/alertFilterTypes.ts",
-     "src/components/cameras/CameraCard.tsx",
-     "src/components/dashboard/DashboardStats.tsx",
-     "src/components/dashboard/StreamCameraCard.tsx",
-     "src/components/dev/SkeletonFailureToggleButton.tsx",
-     "src/components/dev/SkeletonToggleButton.tsx",
-     "src/components/settings/GeneralSettingsTab.tsx",
-     "src/components/sidebar/components/CategoryStatusIndicator.tsx",
-     "src/components/sidebar/components/SearchTrigger.tsx",
-     "src/components/sidebar/components/SidebarFooter.tsx",
-     "src/components/sidebar/components/SidebarHeader.tsx",
-     "src/components/sidebar/components/SidebarMobile.tsx",
-     "src/components/sidebar/components/nav/NavItemCollapsed.tsx",
-     "src/components/sidebar/components/nav/NavItemLink.tsx",
-     "src/components/sidebar/components/nav/getBadgeClasses.ts",
-     "src/components/ui/badge.tsx",
-     "src/components/ui/popover.tsx",
-     "src/components/ui/progress.tsx",
-     "src/components/ui/segmented-control.tsx",
-     "src/hooks/useAlerts.ts",
-     "src/hooks/useCameras.ts",
-     "src/hooks/useRules.ts",
-     "src/index.css",
-     "src/lib/__tests__/queryTimeout.test.ts",
-     "src/lib/queryTimeout.ts",
-     "src/pages/AcessoNegado.tsx",
-     "src/pages/AlertsPage.tsx",
-     "src/pages/CamerasPage.tsx",
-     "src/pages/DashboardV2.tsx",
-     "src/pages/PeoplePage.tsx",
-     "src/providers/FilterPersistenceProvider.tsx",
-     "src/test/hooks/useManagedFilters.test.tsx",
-     "supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql",
-     "tailwind.config.ts",
-     "tests/e2e/a11y-axe-critical-routes.spec.ts",
-     "tests/e2e/accessibility.spec.ts",
-     "tests/e2e/auth-routes-mobile-nav.spec.ts",
-     "tests/e2e/filters-lifecycle.spec.ts",
-     "tests/e2e/global-setup.ts",
-     "tests/e2e/helpers/authSession.ts",
-     "tests/e2e/helpers/detectOverlap.ts",
-     "tests/e2e/helpers/lastRealElement.ts",
-     "tests/e2e/helpers/measureBottomNav.ts",
-     "tests/e2e/helpers/visibleClip.ts",
-     "tests/e2e/helpers/waitLayoutStable.ts",
-     "tests/e2e/mobile-drawer.spec.ts",
-     "tests/e2e/mobile-nav-content-overlap.spec.ts",
-     "tests/e2e/mobile-nav-measured-overlap.spec.ts",
-     "tests/e2e/mobile-nav-padding.spec.ts",
-     "tests/e2e/mobile-nav-scroll-positions.spec.ts",
-     "tests/e2e/mobile-nav-visual.spec.ts",
-     "tests/e2e/qa-visual-snapshots.spec.ts",
-     "tests/e2e/smoke-a11y-mobile.spec.ts",
-     "tests/e2e/smoke-client-navigation.spec.ts",
-     "tests/e2e/smoke-pages.spec.ts"
-    ]
-   },
-   {
-    "sha": "e7192cd",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix(máscaras): máscaras de movimento redigem o quadro enviado à análise (#230)",
-    "files": [
-     "CHANGELOG.md",
-     "src/components/VideoStreamPlayer.tsx",
-     "src/hooks/__tests__/useMotionMasks.test.ts",
-     "src/hooks/useMotionMasks.ts",
-     "src/lib/__tests__/frameCapture.test.ts",
-     "src/lib/__tests__/motionMaskRedaction.test.ts",
-     "src/lib/frameCapture.ts",
-     "src/lib/motionMaskRedaction.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "CHANGELOG.md",
-    20
+    18
    ],
    [
     "package.json",
-    11
+    10
    ],
    [
     "scripts/README.md",
@@ -179021,11 +178959,11 @@
     5
    ],
    [
-    "docs/agentes/github-ci.md",
-    4
+    "docs/estado/05-INFRA-CI.md",
+    3
    ],
    [
-    "docs/estado/05-INFRA-CI.md",
+    "docs/agentes/github-ci.md",
     3
    ],
    [
@@ -179033,27 +178971,7 @@
     3
    ],
    [
-    "src/hooks/__tests__/useMotionMasks.test.ts",
-    3
-   ],
-   [
-    "src/hooks/useMotionMasks.ts",
-    3
-   ],
-   [
-    "src/hooks/useAlerts.ts",
-    2
-   ],
-   [
-    "src/hooks/useCameras.ts",
-    2
-   ],
-   [
     ".github/workflows/pr-test-suite.yml",
-    2
-   ],
-   [
-    ".github/workflows/e2e-playwright.yml",
     2
    ],
    [
@@ -179061,20 +178979,40 @@
     2
    ],
    [
-    "tests/e2e/auth-routes-mobile-nav.spec.ts",
+    "src/hooks/__tests__/useMotionMasks.test.ts",
     2
    ],
    [
-    "tests/e2e/mobile-nav-content-overlap.spec.ts",
+    "src/hooks/useMotionMasks.ts",
     2
    ],
    [
-    "tests/e2e/mobile-nav-scroll-positions.spec.ts",
-    2
+    "supabase/functions/camera-credentials-vault/index.ts",
+    1
    ],
    [
-    "src/components/VideoStreamPlayer.tsx",
-    2
+    "supabase/functions/camera-io-control/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/evidence-seal/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/timeline-attest/index.ts",
+    1
+   ],
+   [
+    ".prettierignore",
+    1
+   ],
+   [
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    1
+   ],
+   [
+    "docs/estado/auditoria-planejado/A1-produto.md",
+    1
    ]
   ]
  }

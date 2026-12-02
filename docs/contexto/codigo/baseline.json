@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "88b8eaa4bf0fbdb7eb71e5fcffac8a3720d21e53",
+  "commit": "1f7f3d91634d94af76cafa7df1e36954c4fbcfd9",
   "branch": "main",
-  "data_commit": "2026-12-01T22:51:11-03:00",
+  "data_commit": "2026-12-01T22:58:55-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "1f7f3d91",
+    "data": "2026-12-01",
+    "assunto": "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)"
+   },
+   {
+    "sha": "91de4a31",
+    "data": "2026-12-01",
+    "assunto": "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)"
+   },
    {
     "sha": "88b8eaa4",
     "data": "2026-12-01",
@@ -121,19 +131,9 @@
     "sha": "3728c29a",
     "data": "2026-11-27",
     "assunto": "fix(ci): guardrail do cron tolera banco atrasado no CI (#237)"
-   },
-   {
-    "sha": "0da1d64d",
-    "data": "2026-11-27",
-    "assunto": "fix(agendamentos): array_agg com alias explicito no executor de agendamentos (#229)"
-   },
-   {
-    "sha": "698ac21a",
-    "data": "2026-11-27",
-    "assunto": "fix(cron): automações agendadas voltam a falar com o projeto Supabase vivo (#232)"
    }
   ],
-  "arquivos_mudados_7d": 170,
+  "arquivos_mudados_7d": 188,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -150,6 +150,10 @@
    {
     "pasta": "package-lock.json",
     "mudancas": 20
+   },
+   {
+    "pasta": "docs/estado/auditoria-planejado",
+    "mudancas": 12
    },
    {
     "pasta": "src/components/ptz",
@@ -190,10 +194,6 @@
    {
     "pasta": "src/components/cameras",
     "mudancas": 6
-   },
-   {
-    "pasta": ".github/workflows/e2e-playwright.yml",
-    "mudancas": 5
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 62
+    "commits": 64
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3013,
+  "arquivos_total": 3026,
   "arquivos_codigo": 1946,
-  "linhas_codigo": 337220,
+  "linhas_codigo": 337235,
   "rotas": 89,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -339,7 +339,7 @@
   "testes": 271,
   "workflows": 46,
   "scripts": 356,
-  "docs_md": 408
+  "docs_md": 421
  },
  "por_pasta": {
   "agent/src": {
@@ -1824,7 +1824,7 @@
   },
   "supabase/functions": {
    "arquivos": 138,
-   "linhas": 29721
+   "linhas": 29736
   },
   "tailwind.config.ts": {
    "arquivos": 1,
