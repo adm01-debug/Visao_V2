@@ -57,17 +57,53 @@ async function sessionToken(page: Page): Promise<string | null> {
  * teste seguinte e o valor digitado era revertido. Apagar a linha do próprio
  * usuário isola o cenário sem mascarar o comportamento do hook.
  */
+/**
+ * `failOnStatusCode: false` dizia a intenção certa — esta limpeza é isolamento,
+ * não asserção, e não deve derrubar o cenário. Mas TIMEOUT estoura mesmo com
+ * essa flag, e com os 10s padrão do `apiRequestContext` a chamada morria na
+ * latência do runner do CI: `TimeoutError: apiRequestContext.delete: Timeout
+ * 10000ms exceeded`, três vezes seguidas (as duas retentativas do Playwright
+ * não ajudam, porque o `beforeEach` refaz a mesma chamada).
+ *
+ * Não é problema de consulta: medido em produção, `user_filter_preferences` tem
+ * 2 linhas e índice em `(user_id, scope)`.
+ *
+ * Então a limpeza ganha prazo de verdade e UMA retentativa. Se ainda assim não
+ * passar, o cenário segue — e o motivo fica anotado no relatório, em vez de
+ * virar uma falha que aponta para o lugar errado. O risco de seguir é conhecido
+ * e está no comentário acima: a linha remota pode reverter o valor digitado, e
+ * aí a falha aparece na asserção do próprio comportamento, que é onde deve
+ * aparecer.
+ */
+const PRAZO_LIMPEZA_MS = 30_000;
+
 async function clearRemotePreferences(page: Page): Promise<void> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
   const token = await sessionToken(page);
   if (!token) return;
-  await page.request.delete(
-    `${SUPABASE_URL}/rest/v1/user_filter_preferences?scope=eq.${encodeURIComponent(SCOPE)}`,
-    {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
-      failOnStatusCode: false,
+
+  const url = `${SUPABASE_URL}/rest/v1/user_filter_preferences?scope=eq.${encodeURIComponent(SCOPE)}`;
+  const opcoes = {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+    failOnStatusCode: false,
+    timeout: PRAZO_LIMPEZA_MS,
+  };
+
+  for (let tentativa = 1; tentativa <= 2; tentativa++) {
+    try {
+      await page.request.delete(url, opcoes);
+      return;
+    } catch (err) {
+      const motivo = err instanceof Error ? err.message : String(err);
+      if (tentativa === 2) {
+        test.info().annotations.push({
+          type: 'limpeza-remota-falhou',
+          description: `DELETE em user_filter_preferences não completou em ${PRAZO_LIMPEZA_MS}ms, 2 tentativas: ${motivo}`,
+        });
+        return;
+      }
     }
-  );
+  }
 }
 
 test.describe('Filtros — ciclo confirmar/cancelar/desfazer/persistir (Recognition Logs)', () => {
