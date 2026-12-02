@@ -824,8 +824,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/NotificationBell.tsx": [
-   "src/components/ui/button.tsx",
-   "src/hooks/useNotifications.ts"
+   "src/components/NotificationsPanel.tsx"
   ],
   "src/components/NotificationConfig.tsx": [
    "src/components/ui/badge.tsx",
@@ -844,6 +843,16 @@
    "src/components/ui/slider.tsx",
    "src/components/ui/switch.tsx",
    "src/lib/utils.ts"
+  ],
+  "src/components/NotificationsPanel.tsx": [
+   "src/components/TimeAgo.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/popover.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useNotifications.ts"
   ],
   "src/components/OAuthButtons.tsx": [
    "src/components/ui/button.tsx",

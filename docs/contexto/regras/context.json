@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
+  "sha": "dcc4c62ed38bed326ad93a87544f8532826bd458",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 03:39 UTC",
-  "files_total": 3103,
-  "code_files": 2362,
-  "code_lines": 381449
+  "generated_at": "2026-12-02 04:04 UTC",
+  "files_total": 3105,
+  "code_files": 2364,
+  "code_lines": 381787
  },
  "version": "1.3.2",
- "facts_hash": "93d40de5764d78a0",
+ "facts_hash": "99b11f2af1c93231",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 961,
-   ".tsx": 699,
+   ".tsx": 701,
    ".sql": 393,
    ".mjs": 288,
    ".js": 11,
@@ -44826,9 +44826,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -44853,9 +44851,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -44878,9 +44874,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -44899,9 +44893,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -44933,9 +44925,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -44958,9 +44948,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45002,9 +44990,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45028,9 +45014,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_bandwidth_summary",
@@ -45056,8 +45040,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "detect-behavior",
-     "send-alert-notification"
+     "detect-behavior"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -45081,9 +45064,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45107,9 +45088,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics",
@@ -45134,9 +45113,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45187,7 +45164,6 @@
      "ptz-backends-test",
      "ptz-onvif-discover",
      "rtsp-preview",
-     "send-alert-notification",
      "upload-media",
      "validate-rtsp-stream",
      "wizard-apply-camera-setup"
@@ -45226,9 +45202,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_clear_notification_silence",
      "collab_invite_org",
@@ -45258,9 +45232,7 @@
      "test_mode_sessions",
      "user_roles"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45292,9 +45264,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45323,8 +45293,7 @@
     "invokes_transitive": [
      "analyze-image",
      "compare-faces",
-     "detect-faces",
-     "send-alert-notification"
+     "detect-faces"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -45360,9 +45329,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "enroll_device",
@@ -45417,9 +45384,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics",
@@ -45445,8 +45410,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "evidence-seal",
-     "send-alert-notification"
+     "evidence-seal"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -45472,8 +45436,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "compare-faces",
-     "send-alert-notification"
+     "compare-faces"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -45500,7 +45463,6 @@
      "zones"
     ],
     "invokes_transitive": [
-     "send-alert-notification",
      "timeline-attest"
     ],
     "rpc_transitive": [
@@ -45527,9 +45489,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45551,9 +45511,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45579,9 +45537,7 @@
      "zone_events",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45604,9 +45560,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45629,9 +45583,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45666,7 +45618,6 @@
      "zones"
     ],
     "invokes_transitive": [
-     "send-alert-notification",
      "send-telegram"
     ],
     "rpc_transitive": [
@@ -45719,9 +45670,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45747,8 +45696,7 @@
     ],
     "invokes_transitive": [
      "camera-port-probe",
-     "onvif-autodiscover",
-     "send-alert-notification"
+     "onvif-autodiscover"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -45780,9 +45728,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "acknowledge_maintenance_alert",
      "admission_ledger_reconcile",
@@ -45815,9 +45761,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45839,9 +45783,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45889,9 +45831,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45914,9 +45854,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45939,9 +45877,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -45965,9 +45901,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46016,7 +45950,6 @@
      "cron-watchdog",
      "cron-watchdog-escalate",
      "forget-user-media",
-     "send-alert-notification",
      "stream-health-probe"
     ],
     "rpc_transitive": [
@@ -46084,9 +46017,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46112,8 +46043,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "analyze-image",
-     "send-alert-notification"
+     "analyze-image"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -46138,9 +46068,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46167,8 +46095,7 @@
     ],
     "invokes_transitive": [
      "detect-faces",
-     "generate-face-encoding",
-     "send-alert-notification"
+     "generate-face-encoding"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -46200,9 +46127,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46227,8 +46152,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "delete-my-account",
-     "send-alert-notification"
+     "delete-my-account"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -46253,9 +46177,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46280,9 +46202,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46305,9 +46225,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46331,9 +46249,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46368,9 +46284,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46394,8 +46308,7 @@
      "zones"
     ],
     "invokes_transitive": [
-     "delete-my-account",
-     "send-alert-notification"
+     "delete-my-account"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -46425,7 +46338,6 @@
      "zones"
     ],
     "invokes_transitive": [
-     "send-alert-notification",
      "settings-backup"
     ],
     "rpc_transitive": [
@@ -46452,9 +46364,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46477,9 +46387,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46504,9 +46412,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46534,8 +46440,7 @@
     "invokes_transitive": [
      "analyze-image",
      "compare-faces",
-     "detect-faces",
-     "send-alert-notification"
+     "detect-faces"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -46559,9 +46464,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46585,7 +46488,6 @@
      "zones"
     ],
     "invokes_transitive": [
-     "send-alert-notification",
      "send-telegram"
     ],
     "rpc_transitive": [
@@ -46609,9 +46511,7 @@
      "rules",
      "user_roles"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46636,9 +46536,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46662,9 +46560,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics",
@@ -46689,9 +46585,7 @@
      "user_roles",
      "zones"
     ],
-    "invokes_transitive": [
-     "send-alert-notification"
-    ],
+    "invokes_transitive": [],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
@@ -46720,8 +46614,7 @@
     ],
     "invokes_transitive": [
      "compare-faces",
-     "detect-faces",
-     "send-alert-notification"
+     "detect-faces"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
@@ -49696,7 +49589,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 653,
+  "components_count": 655,
   "hooks": [
    {
     "name": "useContacts",
@@ -51219,11 +51112,12 @@
   },
   {
    "module": "src/__tests__",
-   "files": 25,
-   "lines": 4217,
+   "files": 26,
+   "lines": 4358,
    "tables": [],
    "exports": [],
    "docs": [
+    "notificationsPanel.test.tsx: Painel de notificações — o comportamento que não existia. `NotificationBell` era um `<Button>` sem `onClick`. O hook já expunha `markAsRead`, `markAllAsRead` e `deleteNotification`, e nada na UI chamava as três. Estes testes fixam que clicar no sino abre a lista e que as três ações chegam ao hook.",
     "collabNotificationSilencing.test.ts: Onda 131 — Simulação massiva do silenciamento de avisos colaborativos. A suíte não valida \"a função devolve o que escrevi\": ela varre o produto cartesiano de tipo × preferência × relógio procurando o caso em que um aviso que precisa ser visto some, ou em que o prazo é respeitado só de um lado.",
     "maintenanceConditionThrottle.test.ts: Onda 240 — silêncio por condição no despacho externo (leis Q1–Q10).",
     "suppressionLedger.test.ts: Onda 242 — leis S1–S10 da trilha do ruído evitado.",
@@ -51244,6 +51138,7 @@
    ],
    "file_list": [
     "src/__tests__/components/collabGovernanceCards.test.tsx",
+    "src/__tests__/components/notificationsPanel.test.tsx",
     "src/__tests__/lib/agentHealing.test.ts",
     "src/__tests__/lib/agentRestartBudget.test.ts",
     "src/__tests__/lib/clockSkew.test.ts",
@@ -51272,8 +51167,8 @@
   },
   {
    "module": "src/components",
-   "files": 649,
-   "lines": 88950,
+   "files": 650,
+   "lines": 89147,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51469,6 +51364,7 @@
     "src/components/NotificationBell.tsx",
     "src/components/NotificationConfig.tsx",
     "src/components/NotificationSettings.tsx",
+    "src/components/NotificationsPanel.tsx",
     "src/components/OAuthButtons.tsx",
     "src/components/OfflineIndicator.tsx",
     "src/components/OnboardingTour.tsx",
@@ -51483,8 +51379,7 @@
     "src/components/PersonForm.tsx",
     "src/components/PrefetchLink.tsx",
     "src/components/ProtectedRoute.tsx",
-    "src/components/RecognitionAnalytics.tsx",
-    "src/components/RecognitionLogs.tsx"
+    "src/components/RecognitionAnalytics.tsx"
    ]
   },
   {
@@ -87648,6 +87543,10 @@
     "line": "else if (recent < prev * 0.8) trend = 'down';"
    },
    {
+    "file": "src/components/NotificationsPanel.tsx",
+    "line": "* nenhuma. Em produção, 99,97% dos alertas nunca foram lidos — sem um leitor,"
+   },
+   {
     "file": "src/components/StatsCard.tsx",
     "line": "Math.max(0, num + Math.sin(i * 1.2) * (num * 0.15) + (i - 3) * (num * 0.03))"
    },
@@ -89144,6 +89043,42 @@
    {
     "file": "src/__tests__/components/collabGovernanceCards.test.tsx",
     "name": "suspende quem está ativo e reativa quem está suspenso"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "NotificationsPanel"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "o sino abre a lista ao ser clicado — antes nao fazia nada"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "mostra o contador de nao lidas no sino, com 9+ acima de nove"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "marcar como lida chega ao hook com o id certo"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "marcar todas chega ao hook"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "excluir chega ao hook com o id certo"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "nao oferece marcar como lida no que ja foi lido"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "estado vazio explica o que apareceria ali"
+   },
+   {
+    "file": "src/__tests__/components/notificationsPanel.test.tsx",
+    "name": "nao lida vem antes de lida, e critica antes de baixa"
    },
    {
     "file": "src/__tests__/lib/agentHealing.test.ts",
@@ -135876,6 +135811,26 @@
     "suspende quem está ativo e reativa quem está suspenso"
    ]
   },
+  "src/__tests__/components/notificationsPanel.test.tsx": {
+   "path": "src/__tests__/components/notificationsPanel.test.tsx",
+   "lines": 141,
+   "is_test": true,
+   "errors": [
+    ",\n    severity: "
+   ],
+   "doc": "Painel de notificações — o comportamento que não existia. `NotificationBell` era um `<Button>` sem `onClick`. O hook já expunha `markAsRead`, `markAllAsRead` e `deleteNotification`, e nada na UI chamava as três. Estes testes fixam que clicar no sino abre a lista e que as três ações chegam ao hook.",
+   "tests": [
+    "NotificationsPanel",
+    "o sino abre a lista ao ser clicado — antes nao fazia nada",
+    "mostra o contador de nao lidas no sino, com 9+ acima de nove",
+    "marcar como lida chega ao hook com o id certo",
+    "marcar todas chega ao hook",
+    "excluir chega ao hook com o id certo",
+    "nao oferece marcar como lida no que ja foi lido",
+    "estado vazio explica o que apareceria ali",
+    "nao lida vem antes de lida, e critica antes de baixa"
+   ]
+  },
   "src/__tests__/lib/agentHealing.test.ts": {
    "path": "src/__tests__/lib/agentHealing.test.ts",
    "lines": 133,
@@ -137747,10 +137702,8 @@
   },
   "src/components/NotificationBell.tsx": {
    "path": "src/components/NotificationBell.tsx",
-   "lines": 30,
-   "exports": [
-    "const NotificationBell"
-   ]
+   "lines": 11,
+   "doc": "Sino de notificações do cabeçalho. Era um `<Button>` sem `onClick`: mostrava o contador e, ao ser clicado, não fazia nada. O conteúdo e as ações vivem em `NotificationsPanel`, que abre o popover; este arquivo segue existindo porque `Header.tsx:112` o importa e porque o nome descreve o que o usuário …"
   },
   "src/components/NotificationConfig.tsx": {
    "path": "src/components/NotificationConfig.tsx",
@@ -137769,6 +137722,17 @@
     "const NotificationSettings"
    ],
    "doc": "VISÃO - Sistema de Vigilância Inteligente NotificationSettings Component"
+  },
+  "src/components/NotificationsPanel.tsx": {
+   "path": "src/components/NotificationsPanel.tsx",
+   "lines": 216,
+   "exports": [
+    "function NotificationsPanel"
+   ],
+   "doc": "Painel de notificações do sino do cabeçalho. Por que existe: `NotificationBell` era um `<Button>` **sem `onClick`** — mostrava o contador e, ao ser clicado, não fazia nada. O `useNotifications` já expunha `notifications`, `markAsRead`, `markAllAsRead` e `deleteNotification`, e nada na UI chamava ess …",
+   "percents": [
+    "* nenhuma. Em produção, 99,97% dos alertas nunca foram lidos — sem um leitor,"
+   ]
   },
   "src/components/OAuthButtons.tsx": {
    "path": "src/components/OAuthButtons.tsx",
@@ -178715,10 +178679,21 @@
   }
  },
  "git": {
-  "sha": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
+  "sha": "dcc4c62ed38bed326ad93a87544f8532826bd458",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "dcc4c62",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)",
+    "files": [
+     "src/__tests__/components/notificationsPanel.test.tsx",
+     "src/components/NotificationBell.tsx",
+     "src/components/NotificationsPanel.tsx"
+    ]
+   },
    {
     "sha": "f72f648",
     "date": "2026-12-02",
@@ -179050,19 +179025,6 @@
      "supabase/functions/resolve-camera-url/index.ts",
      "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql"
     ]
-   },
-   {
-    "sha": "361fbfb",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(e2e): um unico workflow roda em PR e na main (#243)",
-    "files": [
-     ".github/README.md",
-     ".github/workflows/e2e-playwright.yml",
-     ".github/workflows/e2e.yml",
-     "CHANGELOG.md",
-     "docs/AUTOMACAO_LOCAL.md"
-    ]
    }
   ],
   "hot_files": [
@@ -179080,7 +179042,7 @@
    ],
    [
     "CHANGELOG.md",
-    6
+    5
    ],
    [
     "docs/estado/05-INFRA-CI.md",
@@ -179101,6 +179063,18 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "src/__tests__/components/notificationsPanel.test.tsx",
+    1
+   ],
+   [
+    "src/components/NotificationBell.tsx",
+    1
+   ],
+   [
+    "src/components/NotificationsPanel.tsx",
+    1
    ],
    [
     "src/components/settings/AlertSoundSettings.tsx",
@@ -179132,18 +179106,6 @@
    ],
    [
     "supabase/functions/generate-face-encoding/index.ts",
-    1
-   ],
-   [
-    "supabase/config.toml",
-    1
-   ],
-   [
-    "supabase/functions/migrate-helper/index.ts",
-    1
-   ],
-   [
-    "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
     1
    ]
   ]

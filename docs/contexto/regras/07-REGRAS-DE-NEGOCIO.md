@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f72f648717` · branch `main` · 2026-12-02 03:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dcc4c62ed3` · branch `main` · 2026-12-02 04:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2561,6 +2561,7 @@ _nenhum item encontrado_
 | `border-radius: 50%;` | `src/components/CameraMap.tsx` |
 | `viewBox={`0 0 ${size} ${size * 0.85}`}` | `src/components/Gauge.tsx` |
 | `else if (recent < prev * 0.8) trend = 'down';` | `src/components/HeatmapVisualization.tsx` |
+| `* nenhuma. Em produção, 99,97% dos alertas nunca foram lidos — sem um leitor,` | `src/components/NotificationsPanel.tsx` |
 | `Math.max(0, num + Math.sin(i * 1.2) * (num * 0.15) + (i - 3) * (num * 0.03))` | `src/components/StatsCard.tsx` |
 | `0%, 100% {` | `src/components/TourHighlight.tsx` |
 | `50% {` | `src/components/TourHighlight.tsx` |
@@ -3702,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2799 testes em 251 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2808 testes em 252 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3832,6 +3833,7 @@ _nenhum item encontrado_
 | `supabase/functions/validate-rtsp-stream/__tests__/sdp.test.ts` | 10 | parseSdp: cliprect (ONVIF) resolve WxH e ordem correta · parseSdp: x-dimensions (Axis) + x-framerate · parseSdp: framesize (Dahua) WWWW-HHHH · parseSdp: fmtp com width/height/framerate … |
 | `scripts/check-camera-schedules-executor.test.mjs` | 9 | a senha do banco nunca sai no log do precheck · a suite cobre o executor sem JWT (contexto do pg_cron) · o rearme do front usa o mesmo ON CONFLICT (camera_id) validado na suite · a suite prova que o rearme manual passa pela RLS do usuario … |
 | `src/__tests__/components/collabGovernanceCards.test.tsx` | 9 | CollabInvitesCard · mostra o prazo e oferece revogação à dona da rede · não oferece ação alguma em convite vencido, mesmo com status pendente gravado · permite à organização convidada aceitar e recusar … |
+| `src/__tests__/components/notificationsPanel.test.tsx` | 9 | NotificationsPanel · o sino abre a lista ao ser clicado — antes nao fazia nada · mostra o contador de nao lidas no sino, com 9+ acima de nove · marcar como lida chega ao hook com o id certo … |
 | `src/__tests__/lib/maintenanceConditionThrottle.test.ts` | 9 | Onda 240 — silêncio por condição · Q1 expõe a chave da condição no item planejado · Q2 espelha a janela do perfil de escalada da Onda 238 · cala a reemissão diária da mesma condição no canal já notificado … |
 | `src/components/admin/__tests__/CronStaleWatcher.test.tsx` | 9 | CronStaleWatcher · não faz RPC quando usuário não é admin · não faz RPC enquanto role está carregando · dispara toast para cada job stale (admin) … |
 | `src/lib/alarms/__tests__/admissionOrphanTrend.test.ts` | 9 | admissionOrphanTrend · L2 — a foto mais recente zerada encerra a acusação · L3 — histórico curto é emergente, nunca persistente · L4/L5/L6 — crescimento, queda e estabilidade são vereditos distintos … |

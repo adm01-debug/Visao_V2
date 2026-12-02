@@ -3486,9 +3486,9 @@
    ],
    "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/NotificationBell.tsx"
+    "src/components/NotificationsPanel.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useNvrs.ts",

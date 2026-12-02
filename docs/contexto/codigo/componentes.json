@@ -4167,22 +4167,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/NotificationBell.tsx",
-   "exports": [
-    "NotificationBell"
-   ],
-   "export_default": "NotificationBell",
-   "linhas": 30,
-   "dominio": "components",
-   "hooks_locais": [
-    "useNotifications"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/NotificationConfig.tsx",
    "exports": [
     "NotificationConfig",
@@ -4211,6 +4195,22 @@
    "edges": [],
    "usado_por": 0,
    "orfao": true
+  },
+  {
+   "arquivo": "src/components/NotificationsPanel.tsx",
+   "exports": [
+    "NotificationsPanel"
+   ],
+   "export_default": "NotificationsPanel",
+   "linhas": 216,
+   "dominio": "components",
+   "hooks_locais": [
+    "useNotifications"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/nvr-downloads/NvrCredentialsDialog.tsx",
@@ -6496,7 +6496,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -6702,7 +6702,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 251,
+   "usado_por": 252,
    "orfao": false
   },
   {
@@ -7465,7 +7465,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "orfao": false
   },
   {
@@ -7523,7 +7523,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 46,
+   "usado_por": 47,
    "orfao": false
   },
   {
@@ -7590,7 +7590,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 24,
+   "usado_por": 25,
    "orfao": false
   },
   {
@@ -7670,7 +7670,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 118,
+   "usado_por": 119,
    "orfao": false
   },
   {

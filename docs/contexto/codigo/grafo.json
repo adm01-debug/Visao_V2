@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1676,
- "arestas": 4556,
+ "nos": 1677,
+ "arestas": 4563,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 252
+   "importado_por": 253
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 118
+   "importado_por": 119
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -57,12 +57,12 @@
    "importado_por": 50
   },
   {
-   "arquivo": "src/lib/logger.ts",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 47
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 46
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 47
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
@@ -97,12 +97,12 @@
    "importado_por": 27
   },
   {
-   "arquivo": "src/components/ui/table.tsx",
+   "arquivo": "src/components/ui/separator.tsx",
    "importado_por": 25
   },
   {
-   "arquivo": "src/components/ui/separator.tsx",
-   "importado_por": 24
+   "arquivo": "src/components/ui/table.tsx",
+   "importado_por": 25
   },
   {
    "arquivo": "src/components/ui/slider.tsx",
@@ -145,6 +145,10 @@
    "importado_por": 16
   },
   {
+   "arquivo": "src/components/ui/popover.tsx",
+   "importado_por": 14
+  },
+  {
    "arquivo": "src/hooks/useUserRole.ts",
    "importado_por": 14
   },
@@ -154,10 +158,6 @@
   },
   {
    "arquivo": "src/components/ui/avatar.tsx",
-   "importado_por": 13
-  },
-  {
-   "arquivo": "src/components/ui/popover.tsx",
    "importado_por": 13
   },
   {

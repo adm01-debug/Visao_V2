@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 273,
+ "total": 274,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 208
+  "unit": 209
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 176
+   "arquivos": 177
   },
   {
    "padrao": "tests/",
@@ -300,6 +300,16 @@
     "src/hooks/useCollabGovernance.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/__tests__/components/notificationsPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 141,
+   "testa": [
+    "src/components/NotificationsPanel.tsx",
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/__tests__/lib/agentHealing.test.ts",
@@ -2436,6 +2446,7 @@
   "src/components/BottomNavigation.tsx": 1,
   "src/components/GlobalSearch.tsx": 1,
   "src/components/LazyLoad.tsx": 1,
+  "src/components/NotificationsPanel.tsx": 1,
   "src/components/OfflineIndicator.tsx": 1,
   "src/components/PWAMigrationBanner.tsx": 1,
   "src/components/RuleExecutionHistory.tsx": 1,
@@ -2479,6 +2490,7 @@
   "src/hooks/useMLModels.ts": 1,
   "src/hooks/useManagedFilters.ts": 1,
   "src/hooks/useMotionMasks.ts": 1,
+  "src/hooks/useNotifications.ts": 1,
   "src/hooks/useSidebarStatus.ts": 1,
   "src/hooks/useUserRole.ts": 1,
   "src/hooks/video-stream/useStreamStats.ts": 1,
@@ -2846,7 +2858,6 @@
    "src/hooks/useMounted.ts",
    "src/hooks/useMultiCameraRecognition.ts",
    "src/hooks/useNetworkState.ts",
-   "src/hooks/useNotifications.ts",
    "src/hooks/useNvrs.ts",
    "src/hooks/useOffline.ts",
    "src/hooks/useOfflineSync.ts",

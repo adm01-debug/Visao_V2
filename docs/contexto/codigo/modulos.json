@@ -6,7 +6,7 @@
   {
    "modulo": "__tests__",
    "arquivos": 0,
-   "testes": 25,
+   "testes": 26,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -33,9 +33,9 @@
   },
   {
    "modulo": "components",
-   "arquivos": 119,
+   "arquivos": 120,
    "testes": 0,
-   "linhas": 17613,
+   "linhas": 17810,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

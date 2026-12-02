@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f72f648717d9b670caa86904902fd8e06fdcfbb3",
+  "commit": "dcc4c62ed38bed326ad93a87544f8532826bd458",
   "branch": "main",
-  "data_commit": "2026-12-02T00:36:15-03:00",
+  "data_commit": "2026-12-02T01:02:34-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "dcc4c62e",
+    "data": "2026-12-02",
+    "assunto": "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)"
+   },
    {
     "sha": "f72f6487",
     "data": "2026-12-02",
@@ -126,14 +131,9 @@
     "sha": "8e8146b2",
     "data": "2026-11-28",
     "assunto": "chore(inventario): estado real do projeto [auto] (#226)"
-   },
-   {
-    "sha": "f815201e",
-    "data": "2026-11-28",
-    "assunto": "docs(estado): registra prova no ci do guardrail de banco (#249)"
    }
   ],
-  "arquivos_mudados_7d": 206,
+  "arquivos_mudados_7d": 208,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 76
+    "commits": 77
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3029,
-  "arquivos_codigo": 1949,
-  "linhas_codigo": 337705,
+  "arquivos_total": 3031,
+  "arquivos_codigo": 1951,
+  "linhas_codigo": 338043,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 185,
   "migrations": 374,
   "cron_jobs": 48,
-  "testes": 273,
+  "testes": 274,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1747,12 +1747,12 @@
    "linhas": 1038
   },
   "src/__tests__": {
-   "arquivos": 25,
-   "linhas": 4217
+   "arquivos": 26,
+   "linhas": 4358
   },
   "src/components": {
-   "arquivos": 649,
-   "linhas": 88950
+   "arquivos": 650,
+   "linhas": 89147
   },
   "src/config": {
    "arquivos": 12,
