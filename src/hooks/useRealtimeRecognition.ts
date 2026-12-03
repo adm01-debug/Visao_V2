@@ -1,11 +1,32 @@
 /**
  * Hook para reconhecimento facial em tempo real
  * Captura frames de uma câmera/vídeo e compara com pessoas cadastradas
+ *
+ * ## Por que local e não edge function
+ *
+ * A versão anterior chamava `supabase.functions.invoke('compare-faces')`
+ * esperando `data.results[]`, mas a edge `compare-faces` só aceita
+ * `{ sourceImage, targetImage, threshold }` (sem galeria, sem `results`).
+ * Toda captura caía no catch e a tela dizia "Erro desconhecido": o
+ * reconhecimento nunca aconteceu.
+ *
+ * O cadastro de pessoas grava o descritor do face-api.js (128D) em
+ * `registered_persons.face_encoding`, e `useFaceAPI` extrai esse mesmo
+ * descritor do frame no navegador. Reconhecer localmente usa a régua certa,
+ * sem rede por captura. O julgamento é do módulo puro
+ * `@/lib/faces/localFaceMatch` — aqui não há segunda definição de "conhecido".
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useFaceAPI } from './useFaceAPI';
+import {
+  LOCAL_FACE_MODEL_VERSION,
+  matchLocalFace,
+  describeLocalFaceRejection,
+  type LocalFaceGalleryEntry,
+} from '@/lib/faces/localFaceMatch';
 
 export interface RecognizedFace {
   id: string;
@@ -73,9 +94,77 @@ export interface UseRealtimeRecognitionOptions {
   onError?: (error: string) => void;
 }
 
+/**
+ * Converte a "similaridade" configurada (0-1) no corte de distância euclidiana
+ * usado pelo face-api. `similarity = 1 - distance / 2` é a conversão inversa
+ * de `toSimilarity` em `localFaceMatch`.
+ */
+export const distanceFromSimilarity = (similarity: number): number =>
+  Math.min(2, Math.max(0.01, (1 - similarity) * 2));
+
+/** Carrega a galeria de descritores face-api do dono (RLS aplica o filtro). */
+export async function loadLocalFaceGallery(): Promise<LocalFaceGalleryEntry[]> {
+  const { data, error } = await supabase
+    .from('registered_persons')
+    .select('id, name, list_type, face_encoding, is_active')
+    .eq('is_active', true)
+    .not('face_encoding', 'is', null);
+  if (error) throw error;
+
+  const rows = (data ?? []) as unknown as Array<{
+    id: string;
+    name: string | null;
+    list_type: string | null;
+    face_encoding: unknown;
+  }>;
+
+  const entries: LocalFaceGalleryEntry[] = [];
+  for (const row of rows) {
+    const raw = row.face_encoding;
+    const parsed: unknown =
+      typeof raw === 'string'
+        ? (() => {
+            try {
+              return JSON.parse(raw);
+            } catch {
+              return null;
+            }
+          })()
+        : raw;
+    const candidate = Array.isArray(parsed)
+      ? parsed
+      : (parsed as { encoding?: unknown } | null)?.encoding;
+    if (!Array.isArray(candidate)) continue;
+    const descriptor = candidate.map((v) => Number(v));
+
+    entries.push({
+      id: row.id,
+      personId: row.id,
+      personName: row.name,
+      listType: row.list_type,
+      descriptor,
+      modelVersion: LOCAL_FACE_MODEL_VERSION,
+    });
+  }
+  return entries;
+}
+
+/** Decodifica base64 (com ou sem data URL) em HTMLImageElement carregado. */
+function base64ToImage(imageBase64: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const src = imageBase64.startsWith('data:')
+      ? imageBase64
+      : `data:image/jpeg;base64,${imageBase64}`;
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Falha ao decodificar o quadro capturado'));
+    img.src = src;
+  });
+}
+
 export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = {}) {
   const {
-    cameraId = 'default',
+    cameraId: _cameraId = 'default',
     cameraName: _cameraName = 'Câmera',
     config: userConfig,
     onFaceRecognized,
@@ -85,6 +174,7 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
   } = options;
 
   const config = { ...defaultConfig, ...userConfig };
+  const cameraId = _cameraId;
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -100,7 +190,14 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isProcessingRef = useRef(false);
   const alertCooldownRef = useRef<Map<string, number>>(new Map());
+  const galleryRef = useRef<{ at: number; entries: LocalFaceGalleryEntry[] }>({
+    at: 0,
+    entries: [],
+  });
+
+  const faceAPI = useFaceAPI({ autoLoadModels: true });
 
   /**
    * Captura um frame do vídeo como base64
@@ -120,9 +217,17 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
     canvas.height = video.videoHeight;
     ctx.drawImage(video, 0, 0);
 
-    // Converter para base64 (qualidade 80%)
     const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
     return dataUrl.split(',')[1] ?? '';
+  }, []);
+
+  /** Galeria com cache de 60 s: cadastro novo aparece sem recarregar a página. */
+  const gallery = useCallback(async (): Promise<LocalFaceGalleryEntry[]> => {
+    const now = Date.now();
+    if (now - galleryRef.current.at < 60_000) return galleryRef.current.entries;
+    const entries = await loadLocalFaceGallery();
+    galleryRef.current = { at: now, entries };
+    return entries;
   }, []);
 
   /**
@@ -135,56 +240,73 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
       setError(null);
 
       try {
-        const { data, error: fnError } = await supabase.functions.invoke('compare-faces', {
-          body: {
-            imageBase64,
-            cameraId,
-            threshold: config.matchThreshold,
-          },
-        });
-
-        if (fnError) {
-          throw new Error(fnError.message);
+        if (!faceAPI.modelsLoaded) await faceAPI.loadModels();
+        if (!faceAPI.modelsLoaded) {
+          throw new Error(faceAPI.error || 'Modelos de reconhecimento indisponíveis');
         }
 
-        if (!data.success) {
-          if (data.error === 'Rate limit exceeded') {
-            // Silently skip on rate limit
-            return [];
-          }
-          throw new Error(data.error);
-        }
-
+        const img = await base64ToImage(imageBase64);
+        const detections = await faceAPI.detectFaces(img);
+        const known = await gallery();
+        const threshold = distanceFromSimilarity(config.matchThreshold);
         const processingTime = Date.now() - startTime;
         const faces: RecognizedFace[] = [];
 
-        for (const result of data.results || []) {
+        for (const detection of detections.slice(0, Math.max(1, config.maxFaces))) {
+          const descriptor = detection.descriptor ? Array.from(detection.descriptor) : [];
+          const match = matchLocalFace(descriptor, known, threshold, LOCAL_FACE_MODEL_VERSION);
+
+          if (!match.ok) {
+            // Recusa declarada: nada é afirmado sobre a pessoa.
+            setError(describeLocalFaceRejection(match.reason));
+          }
+
+          const best =
+            match.ok &&
+            match.outcome.best &&
+            (match.outcome.best.verdict === 'identified' ||
+              match.outcome.best.verdict === 'candidate')
+              ? match.outcome.best
+              : null;
+
           const face: RecognizedFace = {
-            id: `face-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            boundingBox: result.detectedFace.boundingBox,
-            confidence: result.detectedFace.confidence,
-            quality: result.detectedFace.quality,
-            attributes: result.detectedFace.attributes,
-            isKnown: result.isKnown,
-            bestMatch: result.bestMatch,
+            id: `face-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+            boundingBox: {
+              x: detection.box.x,
+              y: detection.box.y,
+              width: detection.box.width,
+              height: detection.box.height,
+            },
+            confidence: detection.score ?? 0,
+            quality: detection.score ?? 0,
+            isKnown: best !== null,
+            bestMatch: best
+              ? {
+                  personId: best.personId,
+                  personName: best.personName || 'Não identificado',
+                  photoUrl: null,
+                  listType: best.listType,
+                  similarity: best.similarity ?? 0,
+                }
+              : undefined,
             timestamp: new Date(),
           };
 
           faces.push(face);
 
           // Callbacks e alertas
-          if (result.isKnown && result.bestMatch) {
+          if (face.isKnown && face.bestMatch) {
             onFaceRecognized?.(face);
 
             // Verificar blacklist
-            if (result.bestMatch.listType === 'blacklist' && config.alertOnBlacklist) {
-              const cooldownKey = `blacklist-${result.bestMatch.personId}`;
+            if (face.bestMatch.listType === 'blacklist' && config.alertOnBlacklist) {
+              const cooldownKey = `blacklist-${face.bestMatch.personId}`;
               const lastAlert = alertCooldownRef.current.get(cooldownKey) || 0;
 
               if (Date.now() - lastAlert > config.alertCooldown * 1000) {
                 alertCooldownRef.current.set(cooldownKey, Date.now());
                 onBlacklistDetected?.(face);
-                toast.error(`ALERTA: ${result.bestMatch.personName} (bloqueado) detectado!`, {
+                toast.error(`ALERTA: ${face.bestMatch.personName} (bloqueado) detectado!`, {
                   duration: 10000,
                 });
               }
@@ -229,9 +351,19 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
         return [];
       } finally {
         setIsProcessing(false);
+        isProcessingRef.current = false;
       }
     },
-    [cameraId, config, onFaceRecognized, onUnknownFace, onBlacklistDetected, onError]
+    [
+      cameraId,
+      config,
+      faceAPI,
+      gallery,
+      onFaceRecognized,
+      onUnknownFace,
+      onBlacklistDetected,
+      onError,
+    ]
   );
 
   /**
@@ -249,21 +381,20 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
       setIsRunning(true);
 
       const captureAndProcess = async () => {
-        if (!isProcessing) {
-          const frame = captureFrame();
-          if (frame) {
-            await processFrame(frame);
-          }
+        if (isProcessingRef.current) return;
+        isProcessingRef.current = true;
+        const frame = captureFrame();
+        if (frame) {
+          await processFrame(frame);
+        } else {
+          isProcessingRef.current = false;
         }
       };
 
-      // Primeira captura
-      captureAndProcess();
-
-      // Configurar intervalo
+      void captureAndProcess();
       intervalRef.current = setInterval(captureAndProcess, config.captureInterval);
     },
-    [captureFrame, processFrame, config.captureInterval, isProcessing]
+    [captureFrame, processFrame, config.captureInterval]
   );
 
   /**

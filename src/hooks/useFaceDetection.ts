@@ -45,6 +45,19 @@ export interface UseFaceDetectionOptions {
 // HOOK PRINCIPAL
 // ============================================
 
+/** Decodifica base64/data-URL em imagem carregada; `null` quando inválida. */
+function base64ToImage(imageBase64: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const src = imageBase64.startsWith('data:')
+      ? imageBase64
+      : `data:image/jpeg;base64,${imageBase64}`;
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export function useFaceDetection(options: UseFaceDetectionOptions = {}) {
   const { useLocalDetection = true, autoLoadModels = true } = options;
 
@@ -110,8 +123,16 @@ export function useFaceDetection(options: UseFaceDetectionOptions = {}) {
       setError(null);
 
       try {
-        // Se input é string (base64), usar edge function
+        // Entrada base64 (foto de cadastro): face-api local, porque a edge
+        // `detect-faces` devolve só caixas e o cadastro precisa do descritor 128D.
         if (typeof input === 'string') {
+          if (useLocalDetection) {
+            const img = await base64ToImage(input);
+            if (img) {
+              const local = await detectFacesLocal(img);
+              if (local.length > 0) return local;
+            }
+          }
           return await detectFacesRemote(input);
         }
 
