@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 374,
+ "migrations": 375,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -384,6 +384,7 @@
   "check_relay_reliability_and_alert",
   "claim_agent_relay_tasks",
   "claim_monitoring_center_dispatches",
+  "claim_pending_rule_alerts",
   "classify_device_silence",
   "classify_retention_health",
   "cleanup_api_usage_logs",
@@ -451,6 +452,7 @@
   "device_remote_command_selftest",
   "device_remote_command_sweep_selftest",
   "device_silence_thresholds",
+  "dispatch_pending_rule_alerts",
   "dispatch_runs_selftest",
   "drain_default_partitions",
   "dwell_policy",
@@ -466,6 +468,7 @@
   "enforce_monitor_group_quota",
   "enforce_monitor_group_slot_limit",
   "enforce_timeline_attestation",
+  "enqueue_alert_for_rules",
   "enqueue_monitoring_center_event",
   "enroll_device",
   "ensure_future_partitions",
@@ -505,6 +508,7 @@
   "fanout_alert_notifications",
   "find_glacier_stuck_pending_alert",
   "finish_clip_recording",
+  "finish_rule_alert",
   "generate_ingest_stream_key",
   "get_api_usage_stats",
   "get_autovacuum_overrides",
@@ -635,7 +639,9 @@
   "rotate_camera_dek",
   "rotate_camera_vault_key",
   "rotate_device_secret",
+  "rule_alert_event",
   "rule_eligible_io_port",
+  "rule_lockdown_camera",
   "run_index_maintenance",
   "run_retention_cleanup",
   "run_selective_vacuum",
@@ -740,6 +746,13 @@
    "evento": "insert or update",
    "tabela": "alarm_schemes",
    "funcao": "enforce_alarm_scheme_rules"
+  },
+  {
+   "nome": "trg_alerts_enqueue_rules",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "alerts",
+   "funcao": "enqueue_alert_for_rules"
   },
   {
    "nome": "trigger_alert_notification",
@@ -1580,6 +1593,11 @@
    "nome": "admission-backlog-fanin",
    "agenda": "17 4 * * *",
    "migration": "20260728214725_dd10a129-4393-4fdd-bcf1-9ee1e9aebea0.sql"
+  },
+  {
+   "nome": "avaliar-regras-de-automacao",
+   "agenda": "45 * * * * *",
+   "migration": "20261203190000_liga_motor_de_regras.sql"
   },
   {
    "nome": "camera_health_monitor_every_3m",
@@ -4036,12 +4054,14 @@
    "usada_no_front": 13,
    "usada_em_edges": [
     "camera-health-monitor",
+    "process-automation-rules",
     "promote-test-executions",
     "public-api",
     "replay-rule-execution",
     "validate-rtsp-stream"
    ],
    "triggers": [
+    "trg_alerts_enqueue_rules",
     "trigger_alert_notification"
    ],
    "sem_rls": false,
@@ -4800,6 +4820,7 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
+    "process-automation-rules",
     "public-api"
    ],
    "triggers": [
@@ -8237,7 +8258,6 @@
     "evidence-seal",
     "fleet-health",
     "onvif-event-puller",
-    "process-automation-rules",
     "process-frame",
     "ptz-onvif-discover",
     "ptz-presets-import",
@@ -22322,6 +22342,182 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "rule_action_log": {
+   "colunas": {
+    "action": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "alert_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "alerts"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "detail": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigserial",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "is_test": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "outcome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "rule_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "rules"
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Dono lê o histórico das próprias regras",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "rule_action_log_alert_idx",
+     "colunas": "alert_id",
+     "unico": false
+    },
+    {
+     "nome": "rule_action_log_dedup_idx",
+     "colunas": "rule_id, action, created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "rule_action_log_rule_created_idx",
+     "colunas": "rule_id, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "alert_id->alerts",
+    "rule_id->rules"
+   ],
+   "criada_em": "20261203190000_liga_motor_de_regras.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "process-automation-rules"
+   ],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "rule_alert_queue": {
+   "colunas": {
+    "alert_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "alerts"
+    },
+    "attempts": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "claimed_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "enqueued_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "last_error": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "processed_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "rule_alert_queue_pendentes_idx",
+     "colunas": "enqueued_at",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "alert_id->alerts"
+   ],
+   "criada_em": "20261203190000_liga_motor_de_regras.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "rule_executions": {
    "colunas": {
     "actions_executed": {
@@ -26240,7 +26436,6 @@
    },
    "usada_no_front": 3,
    "usada_em_edges": [
-    "process-automation-rules",
     "public-api"
    ],
    "triggers": [
@@ -26941,6 +27136,11 @@
    "usada_em": 1
   },
   {
+   "nome": "finish_rule_alert",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_api_usage_stats",
    "definida": true,
    "usada_em": 1
@@ -27301,7 +27501,17 @@
    "usada_em": 1
   },
   {
+   "nome": "rule_alert_event",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "rule_eligible_io_port",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "rule_lockdown_camera",
    "definida": true,
    "usada_em": 1
   },

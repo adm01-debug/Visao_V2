@@ -6690,7 +6690,8 @@
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/testMode.ts",
    "supabase/functions/_shared/validation.ts",
-   "supabase/functions/_shared/zoneMatcher.ts"
+   "supabase/functions/_shared/zoneMatcher.ts",
+   "supabase/functions/process-automation-rules/engine.ts"
   ],
   "supabase/functions/process-frame/index.ts": [
    "supabase/functions/_shared/cors.ts",

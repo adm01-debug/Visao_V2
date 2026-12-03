@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `534061074317c4d2bcd1eee386645ea926e85618` (2026-12-03T12:44:16-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `974e80460d5fbe8e912ad2ccc0e2830422bac7d6` (2026-12-03T15:33:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1668), Markdown (423), SQL (393), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1670), Markdown (423), SQL (394), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3039 |
-| arquivos_codigo | 1960 |
-| linhas_codigo | 339072 |
+| arquivos_total | 3042 |
+| arquivos_codigo | 1962 |
+| linhas_codigo | 339972 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -45,10 +45,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 632 |
 | hooks | 231 |
 | edge_functions | 73 |
-| tabelas | 185 |
-| migrations | 374 |
-| cron_jobs | 48 |
-| testes | 281 |
+| tabelas | 187 |
+| migrations | 375 |
+| cron_jobs | 49 |
+| testes | 282 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
@@ -278,7 +278,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `onvif-autodiscover` — tabelas: agent_relay_tasks, local_agents; chamada por 2 arquivo(s) do front
 - `onvif-event-puller` — tabelas: camera_ptz_config, cameras, internal_cron_secrets, onvif_event_subscriptions; chamada por 0 arquivo(s) do front, por SQL/cron
 - `preview-telemetry-alert` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
-- `process-automation-rules` — tabelas: cameras, notification_configs, rule_executions, rules, video_clips; chamada por 0 arquivo(s) do front
+- `process-automation-rules` — tabelas: alerts, arm_disarm_states, notification_configs, rule_action_log, rule_executions, rules; chamada por 0 arquivo(s) do front
 - `process-frame` — tabelas: camera_detection_rules, camera_events, cameras, event_alerts, event_detections, organization_members, zone_events, zones; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `promote-hot-to-warm` — tabelas: media_assets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `promote-test-executions` — tabelas: alerts, notification_configs, rule_executions, test_mode_sessions; chamada por 1 arquivo(s) do front
@@ -306,6 +306,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Cron jobs (pg_cron / vercel)
 - `admission-backlog-fanin` 17 4 * * * (20260728214725_dd10a129-4393-4fdd-bcf1-9ee1e9aebea0.sql)
+- `avaliar-regras-de-automacao` 45 * * * * * (20261203190000_liga_motor_de_regras.sql)
 - `camera_health_monitor_every_3m` */3 * * * * → edge camera-health-monitor (20260722160517_e09ef3b9-cf60-4380-9b63-be6b03f1da08.sql)
 - `camera-clock-skew-daily` 37 2 * * * (20260726164045_4f752cdc-864d-4d6e-9af1-01bb6bd4ace1.sql)
 - `camera-schedules-tick` * * * * * (20260721223250_826b4eec-9373-499c-a8dd-ca1ec3bc9c2e.sql)
@@ -384,8 +385,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22695 nós · 39298 arestas · 1947 comunidades · grafo do commit `53406107`
-- comunidades maiores: cn (543), badge.tsx (508), scripts (339), App.tsx (319), button.tsx (306), useAuth (167), CamerasPage.tsx (139), LoadingStatesChecklistPage.tsx (132), rateLimiter.ts (127), PtzCalibrationPanel.tsx (121), DashboardV2.tsx (99), webhookSchemas.ts (91)
+- 22742 nós · 39377 arestas · 1947 comunidades · grafo do commit `974e8046`
+- comunidades maiores: button.tsx (539), cn (378), scripts (339), DashboardV2.tsx (275), react (266), Button (231), CameraSetupWizard.tsx (217), EvaluationPage.tsx (161), useAuth (126), rateLimiter.ts (123), PtzCalibrationPanel.tsx (112), webhookSchemas.ts (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -985,6 +986,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `974e8046` feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)
+- 2026-12-03 `21f2a83e` fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)
 - 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
 - 2026-12-03 `d18ab93f` fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)
 - 2026-12-02 `c1eb1aad` fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)
@@ -998,8 +1001,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `185e21f6` fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)
 - 2026-12-02 `82d044fb` chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)
 - 2026-12-02 `dcc4c62e` feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)
-- 2026-12-02 `f72f6487` fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)
-- 2026-12-02 `58109135` fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

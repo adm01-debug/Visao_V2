@@ -6,12 +6,12 @@
   "playwright",
   "cypress"
  ],
- "total": 281,
+ "total": 282,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 216
+  "unit": 217
  },
  "onde_ficam": [
   {
@@ -28,7 +28,7 @@
   },
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 27
+   "arquivos": 28
   }
  ],
  "arquivos": [
@@ -2174,6 +2174,15 @@
    "casos": 10
   },
   {
+   "arquivo": "supabase/functions/process-automation-rules/engine.test.ts",
+   "tipo": "unit",
+   "linhas": 222,
+   "testa": [
+    "supabase/functions/process-automation-rules/engine.ts"
+   ],
+   "casos": 23
+  },
+  {
    "arquivo": "supabase/functions/run-retention/index.test.ts",
    "tipo": "unit",
    "linhas": 40,
@@ -2266,16 +2275,16 @@
   {
    "arquivo": "tests/e2e/global-setup.ts",
    "tipo": "e2e",
-   "linhas": 750,
+   "linhas": 845,
    "testa": [],
    "casos": 2
   },
   {
    "arquivo": "tests/e2e/helpers/authSession.ts",
    "tipo": "e2e",
-   "linhas": 392,
+   "linhas": 427,
    "testa": [],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "tests/e2e/helpers/detectOverlap.ts",
@@ -2711,6 +2720,7 @@
   "supabase/functions/_shared/storagePurge.ts": 1,
   "supabase/functions/_shared/webhookSchemas.ts": 1,
   "supabase/functions/_shared/zoneMatcher.ts": 1,
+  "supabase/functions/process-automation-rules/engine.ts": 1,
   "supabase/functions/validate-rtsp-stream/criticalAlert.ts": 1,
   "supabase/functions/validate-rtsp-stream/sdp.ts": 1,
   "supabase/functions/validate-rtsp-stream/suggestions.ts": 1
@@ -3058,7 +3068,6 @@
    "onvif-autodiscover",
    "onvif-event-puller",
    "preview-telemetry-alert",
-   "process-automation-rules",
    "process-frame",
    "promote-hot-to-warm",
    "promote-test-executions",

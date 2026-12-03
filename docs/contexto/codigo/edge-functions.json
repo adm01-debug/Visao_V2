@@ -1719,21 +1719,26 @@
   {
    "nome": "process-automation-rules",
    "entrada": "supabase/functions/process-automation-rules/index.ts",
-   "arquivos": 1,
-   "linhas": 510,
+   "arquivos": 2,
+   "linhas": 1029,
    "verify_jwt": true,
    "metodos": [
-    "OPTIONS"
+    "OPTIONS",
+    "POST"
    ],
    "tabelas": [
-    "cameras",
+    "alerts",
+    "arm_disarm_states",
     "notification_configs",
+    "rule_action_log",
     "rule_executions",
-    "rules",
-    "video_clips"
+    "rules"
    ],
    "rpcs": [
-    "rule_eligible_io_port"
+    "finish_rule_alert",
+    "rule_alert_event",
+    "rule_eligible_io_port",
+    "rule_lockdown_camera"
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -1759,7 +1764,7 @@
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "process-frame",

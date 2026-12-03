@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5340610743` · branch `main` · 2026-12-03 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `974e80460d` · branch `main` · 2026-12-03 18:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -165,6 +165,8 @@
 | `root_cause_correlation_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `rtsp_preview_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `rtsp_revalidation_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `rule_action_log` | Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado. | 9 colunas | migration |
+| `rule_alert_queue` | Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts. | 7 colunas | migration |
 | `rule_executions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `rule_violations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
@@ -305,9 +307,7 @@
 | `AgentHealingSeverity` (TS) | ok \| warning \| critical |  | `src/lib/agentHealing.ts` |
 | `AgentHealingAction` (TS) | none \| nudge \| restart \| escalate |  | `src/lib/agentHealing.ts` |
 | `AdmissionAction` (TS) | nudge \| restart \| escalate |  | `src/lib/agentRestartBudget.ts` |
-| `AdmissionSeverity` (TS) | warning \| critical |  | `src/lib/agentRestartBudget.ts` |
-| `AdmissionOutcome` (TS) | admitted \| deferred \| suppressed |  | `src/lib/agentRestartBudget.ts` |
-| … +255 linhas — lista completa em `context.json` | | | |
+| … +258 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -511,7 +511,7 @@
 - `plate_detections_m2027_02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plate_detections_m2027_03.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plate_detections_y2025_y2026_pre.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 165/184 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `analysis_sessions`, `recording_configs`, `video_clips`, `registered_persons`, `face_recognition_configs`, `zones`, `zone_events`, `notification_configs`, `notification_history`, `notification_templates`, `rules`, `cameras` …
+- 165/186 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `analysis_sessions`, `recording_configs`, `video_clips`, `registered_persons`, `face_recognition_configs`, `zones`, `zone_events`, `notification_configs`, `notification_history`, `notification_templates`, `rules`, `cameras` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

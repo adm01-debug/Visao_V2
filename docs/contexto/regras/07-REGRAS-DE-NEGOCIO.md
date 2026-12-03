@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5340610743` · branch `main` · 2026-12-03 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `974e80460d` · branch `main` · 2026-12-03 18:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `agent_discoveries_purge_runs` | Admins can view discoveries purge runs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `edge_function_error_audit` | admins_read_edge_errors | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `connectivity_resolution_telemetry` | Users insert own connectivity telemetry | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
-| … +141 linhas — lista completa em `context.json` | | | | | | |
+| … +142 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `vehicles` | `(tabela)` | constraint vehicles_plate_format CHECK ( plate ~ '^[A-Z]{3}[0-9]{4}$' OR plate ~ '^[A-Z]{3}[0-9][A-Z][0-9]{2}$' ) NOT VALID, ADD CONSTRAINT vehicles_type_valid CHECK (type IN ('whitelist','blacklist','vip','suspect')) NOT VALID |
 | `arm_disarm_states` | `id` | PK; default gen_random_uuid() |
 | `arm_disarm_states` | `user_id` | obrigatório |
-| … +1476 linhas — lista completa em `context.json` | | |
+| … +1488 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -742,6 +742,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_block_dispatch_suppression_mutation | BEFORE UPDATE OR DELETE | `maintenance_dispatch_suppressions` | `block_dispatch_suppression_mutation` |  |
 | trg_block_suppression_purge_run_mutation | BEFORE UPDATE OR DELETE | `maintenance_suppression_purge_runs` | `block_retention_run_mutation` |  |
 | trg_block_dispatch_run_mutation | BEFORE UPDATE OR DELETE | `maintenance_dispatch_runs` | `block_dispatch_run_mutation` |  |
+| trg_alerts_enqueue_rules | AFTER INSERT | `alerts` | `enqueue_alert_for_rules` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1026,6 +1027,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `import_settings_backup` | Payload invalido: as colecoes devem ser listas | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `import_settings_backup` | Backup excede limite de 2000 registros combinados | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `delete_user_data` | Acesso negado. Você só pode excluir sua própria conta. | `supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql` |
+| `claim_pending_rule_alerts` | p_limit fora de 1..200: % | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
+| `claim_pending_rule_alerts` | p_lease_seconds fora de 30..600: % | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1146,7 +1149,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `UPDATE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
 | `type` | `abandoned_object` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `absence_detection` | escreve | `src/data/ruleTemplates.ts` |
-| `type` | `access` | compara, escreve | `src/components/dashboard/EventSimulator.tsx`<br>`src/pages/EvaluationPage.tsx`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `access` | compara, escreve | `src/components/dashboard/EventSimulator.tsx`<br>`src/pages/EvaluationPage.tsx` |
 | `type` | `ack` | compara, escreve | `src/components/admin/CronStaleWatcher.tsx` |
 | `type` | `activity-feed` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `after_hours_movement` | escreve | `src/data/mockRules.ts` |
@@ -1177,7 +1180,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `closed` | compara, escreve | `src/hooks/useDetachedMonitors.ts`<br>`src/lib/views/detachedMonitor.ts`<br>`src/pages/DetachedMonitorPage.tsx` |
 | `type` | `counting` | compara, escreve | `src/components/ZoneOverlay.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/ZoneEditorSheet.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/pages/zones/hooks/useZonesState.ts` |
 | `type` | `create` | compara, escreve | `src/hooks/useOfflineSync.ts`<br>`src/lib/offlineStorage.ts` |
-| `type` | `crowd_density` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `crowd_density` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `csp-violation` | compara, escreve | `supabase/functions/csp-report/index.ts` |
 | `type` | `danger` | compara, escreve | `src/components/sidebar/components/CategoryStatusIndicator.tsx`<br>`src/components/sidebar/components/nav/CollapsedCategory.tsx`<br>`src/components/ui/ModalProvider.tsx` |
 | `type` | `delete` | compara | `src/hooks/useOfflineSync.ts` |
@@ -1189,11 +1192,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `external_alarm` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `face` | compara, escreve | `src/components/DetectionOverlay.tsx`<br>`src/components/ImageAnalysis.tsx` |
 | `type` | `face_detected` | escreve | `src/lib/alarms/alarmScheme.ts` |
-| `type` | `face_recognition` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `face_recognition` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `face_recognized` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `face_unrecognized` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `heartbeat` | compara, escreve | `src/hooks/useDetachedMonitors.ts`<br>`src/lib/views/detachedMonitor.ts`<br>`src/pages/DetachedMonitorPage.tsx` |
 | `type` | `history` | compara, escreve | `src/components/settings/SystemSettingsTab.tsx`<br>`src/components/settings/useSettingsData.ts` |
+| `type` | `hour` | compara | `supabase/functions/process-automation-rules/engine.ts` |
 | `type` | `idle` | compara, escreve | `src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
 | `type` | `idle_time` | escreve | `src/data/mockRules.ts` |
 | `type` | `image_url` | escreve | `supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>`supabase/functions/detect-faces/index.ts`<br>… +2 |
@@ -1202,21 +1206,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `intrusion_ai` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `json_object` | escreve | `supabase/functions/analyze-image/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>`supabase/functions/detect-faces/index.ts`<br>`supabase/functions/generate-face-encoding/index.ts`<br>… +1 |
 | `type` | `layout-shift` | escreve | `src/lib/clsMonitor.ts` |
-| `type` | `loitering` | compara, escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `loitering` | escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts` |
+| `type` | `minute` | compara | `supabase/functions/process-automation-rules/engine.ts` |
 | `type` | `missing_object` | escreve | `src/lib/alarms/alarmScheme.ts` |
-| `type` | `motion_detection` | compara, escreve | `src/components/automation/RuleFormDialog.tsx`<br>`src/data/ruleTemplates.ts`<br>`src/lib/alarms/alarmScheme.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `motion_detection` | escreve | `src/components/automation/RuleFormDialog.tsx`<br>`src/data/ruleTemplates.ts`<br>`src/lib/alarms/alarmScheme.ts` |
 | `type` | `multi` | compara | `src/components/ui/bottom-sheet/FilterBottomSheet.tsx` |
 | `type` | `neutral` | compara, escreve | `src/components/sidebar/components/AnimatedCategoryIcon.tsx`<br>`src/components/sidebar/components/nav/CategoryItem.tsx`<br>`src/components/sidebar/components/nav/CollapsedCategory.tsx` |
-| `type` | `no_ppe` | compara, escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
-| `type` | `object_left` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `no_ppe` | escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts` |
+| `type` | `object_left` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `occupancy` | compara, escreve | `src/components/ZoneOverlay.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts` |
 | `type` | `offline` | compara, escreve | `supabase/functions/camera-health-monitor/index.ts` |
 | `type` | `operations` | escreve | `src/components/dashboard/EventSimulator.tsx`<br>`src/hooks/analysis/useThresholdChecker.ts` |
-| `type` | `panic` | compara | `src/components/AlertCard.tsx` |
+| `type` | `panic` | compara, escreve | `src/components/AlertCard.tsx`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `type` | `parking` | escreve | `src/components/zones/zonesConfig.ts` |
 | `type` | `people-count` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
-| `type` | `people_count` | compara, escreve | `src/components/RuleEditor.tsx`<br>`src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
-| `type` | `perimeter_breach` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `people_count` | escreve | `src/components/RuleEditor.tsx`<br>`src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts` |
+| `type` | `perimeter_breach` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `person` | compara, escreve | `src/components/ImageAnalysis.tsx`<br>`src/components/video-player/types.ts`<br>`src/hooks/useImageAnalysis.ts`<br>`src/hooks/useZoneDetection.ts`<br>`src/types/zones/types.ts` |
 | `type` | `plate` | compara | `src/components/ImageAnalysis.tsx` |
 | `type` | `plate_allowed` | escreve | `src/lib/alarms/alarmScheme.ts` |
@@ -1231,18 +1236,18 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `recurrent_vehicle` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `resource` | escreve | `src/lib/perfMetrics.ts` |
 | `type` | `restricted` | compara, escreve, filtra | `src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/hooks/zone-detection/useZoneEventCreator.ts`<br>`src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/zones/hooks/useZonesState.ts`<br>… +1 |
-| `type` | `restricted_area` | compara, escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `restricted_area` | escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts` |
 | `type` | `safe` | filtra | `supabase/functions/process-frame/index.ts` |
-| `type` | `safety` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/components/cameras/CameraSetupWizard.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>… +4 |
+| `type` | `safety` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/components/cameras/CameraSetupWizard.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>… +3 |
 | `type` | `scene_change` | escreve | `src/data/ruleTemplates.ts`<br>`src/lib/alarms/alarmScheme.ts` |
-| `type` | `security` | compara, escreve | `src/components/AlertNotification.tsx`<br>`src/components/AlertTrendsChart.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/notification-settings/useNotificationConfig.ts`<br>`src/data/mockData.ts`<br>… +7 |
+| `type` | `security` | compara, escreve | `src/components/AlertNotification.tsx`<br>`src/components/AlertTrendsChart.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/notification-settings/useNotificationConfig.ts`<br>`src/data/mockData.ts`<br>… +6 |
 | `type` | `seek` | escreve | `src/types/file-system-access.d.ts` |
 | `type` | `signup` | compara | `src/components/AuthCallback.tsx` |
 | `type` | `single` | compara, escreve | `src/components/ui/bottom-sheet/FilterBottomSheet.tsx` |
 | `type` | `spring` | escreve | `src/components/BottomNavigation.tsx`<br>`src/components/settings/GeneralSettingsTab.tsx`<br>`src/components/sidebar/components/AnimatedCategoryIcon.tsx`<br>`src/components/sidebar/components/CategoryStatusIndicator.tsx`<br>`src/components/sidebar/components/nav/CategoryItem.tsx`<br>… +13 |
 | `type` | `stats-overview` | compara, escreve | `src/components/widgets/WidgetRenderer.stories.tsx`<br>`src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `stream_critical` | escreve | `supabase/functions/validate-rtsp-stream/criticalAlert.ts` |
-| `type` | `string` | compara | `public/sw.js`<br>`src/lib/alarms/alarmScheme.ts` |
+| `type` | `string` | compara | `public/sw.js`<br>`src/lib/alarms/alarmScheme.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `type` | `success` | compara, escreve | `src/components/sidebar/components/nav/CollapsedCategory.tsx`<br>`src/components/sidebar/config/categories.ts`<br>`src/components/sidebar/types.ts`<br>`src/contexts/NotificationContext.tsx`<br>`src/stores/notificationStore.ts` |
 | `type` | `suggestion` | escreve | `eslint-rules/no-hardcoded-colors.js` |
 | `type` | `summary` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/lib/pdfGenerator.ts`<br>`src/lib/streamQualityReport.ts`<br>`src/pages/WeeklyReportPage.tsx` |
@@ -1260,11 +1265,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `unauthorized_access` | escreve | `src/data/mockRules.ts` |
 | `type` | `update` | compara | `src/hooks/useOfflineSync.ts` |
 | `type` | `vehicle` | compara | `src/components/ImageAnalysis.tsx` |
-| `type` | `vehicle_detection` | compara, escreve | `src/data/ruleTemplates.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
+| `type` | `vehicle_detection` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `video` | compara, escreve | `src/components/thumbnail/Thumbnail.tsx`<br>`src/stores/mediaStore.ts`<br>`src/stores/recordingStore.ts` |
 | `type` | `video_loss` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `visitor` | compara | `src/components/license-plate/PlateRegistrationForm.tsx` |
 | `type` | `warning` | compara | `src/components/sidebar/components/nav/CollapsedCategory.tsx` |
+| `type` | `weekday` | compara | `supabase/functions/process-automation-rules/engine.ts` |
 | `type` | `whitelist` | compara | `src/components/license-plate/PlateRegistrationForm.tsx`<br>`src/components/license-plate/VehiclesTab.tsx` |
 | `type` | `window` | escreve | `public/sw.js` |
 | `type` | `write` | escreve | `src/types/file-system-access.d.ts` |
@@ -1344,7 +1350,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `absent` | escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `acknowledged` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`supabase/functions/public-api/index.ts` |
 | `status` | `active` | compara, escreve | `src/components/PersonCard.tsx`<br>`src/components/collab/CollabMembersCard.tsx`<br>`src/hooks/useCollabGovernance.ts`<br>`src/hooks/useDeviceRegistrations.ts`<br>`src/lib/agentHealing.ts`<br>… +6 |
-| `status` | `alert` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +15 |
+| `status` | `alert` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +14 |
 | `status` | `already_running` | escreve | `supabase/functions/nvr-recording-convert/index.ts` |
 | `status` | `authorized` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/alpr/ALPRVehicleHistory.tsx`<br>`src/components/license-plate/PlateDetectionList.tsx`<br>`src/hooks/plate-detections/plateDetectionTypes.ts`<br>`src/hooks/usePlateDetections.ts` |
 | `status` | `awaiting_presence` | compara | `src/components/devices/RemoteCommandPanel.tsx`<br>`src/lib/devices/remoteCommandDelivery.ts`<br>`supabase/functions/_shared/remoteCommandDelivery.ts` |
@@ -1433,10 +1439,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unhealthy` | compara, escreve | `supabase/functions/health/index.ts` |
 | `status` | `unknown` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/ptz/RelayHealthWatchdog.tsx`<br>`src/hooks/ppe/usePPELocalML.ts`<br>`src/hooks/useFaceRecognitionAlerts.ts`<br>`src/hooks/useRelayAgentHealth.ts`<br>… +3 |
 | `status` | `unreadable` | compara, escreve | `src/lib/alarms/admissionPurgeHistory.ts` |
-| `status` | `unverified` | compara, escreve | `src/lib/evidence/exportRegistryView.ts` |
-| `status` | `valid` | compara, escreve | `src/components/maintenance/AdmissionPurgeHistoryCard.tsx`<br>`src/lib/alarms/admissionBacklogAlert.ts`<br>`src/lib/alarms/admissionOrphanTrend.ts`<br>`src/lib/alarms/admissionPurgeHistory.ts`<br>`src/lib/alarms/admissionReconciliation.ts` |
-| `status` | `vip` | compara | `src/hooks/useFaceRecognitionAlerts.ts` |
-| … +44 linhas — lista completa em `context.json` | | | |
+| … +47 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1742,7 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
 | MonitorLayout | 1x1 \| 2x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/favoriteViewRestore.ts` |
 | ConsumerHealth | idle \| flowing \| backlogged \| starved | `src/lib/vision/frameBus.ts` |
-| … +71 linhas — lista completa em `context.json` | | |
+| … +72 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2968,7 +2971,7 @@ _nenhum item encontrado_
 | `MAX_FAVORITE_VIEWS` | `24` | `src/lib/views/favoriteViewRestore.ts` |
 | `DEFAULT_MAX_CASCADE` | `4` | `src/lib/vision/pipelineCycle.ts` |
 | `DEFAULT_FACE_THRESHOLD` | `0.62` | `src/lib/vision/processors/index.ts` |
-| … +131 linhas — lista completa em `context.json` | | |
+| … +133 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3274,7 +3277,7 @@ _nenhum item encontrado_
 | `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `v_now timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '400 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `(v_row->>'registered_at')::timestamptz + interval '1 minute'` | `supabase/migrations/20260729152247_c834c24a-4e4c-4c8f-a542-9a201d4b8793.sql` |
-| … +56 linhas — lista completa em `context.json` | |
+| … +57 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -3354,6 +3357,7 @@ _nenhum item encontrado_
 | 50 | `supabase/functions/device-commands/index.ts` |
 | 20 | `supabase/functions/health/index.ts` |
 | 600 | `supabase/functions/maintenance-alerts-dispatch/index.ts` |
+| 1 | `supabase/functions/process-automation-rules/index.ts` |
 | 1 | `supabase/functions/promote-test-executions/index.ts` |
 | 500 | `supabase/functions/promote-test-executions/index.ts` |
 | 0 | `supabase/functions/storage-tiering-orchestrator/index.ts` |
@@ -3552,7 +3556,7 @@ _nenhum item encontrado_
 | Cadastro recusado | `src/components/alarms/AlarmSchemeFormDialog.tsx` |
 |  size= | `src/components/analysis-history/AnalysisHistoryFilters.tsx` |
 | ; export type SeverityFilter =  | `src/components/analysis-history/AnalysisHistoryFilters.tsx` |
-| , label:  | `src/components/automation/constants.ts` |
+| ,     label:  | `src/components/automation/constants.ts` |
 | ],   cameras: [],   zone_id: null,   schedule: {     enabled: false,     days: [1, 2, 3, 4, 5],     start_time:  | `src/components/automation/constants.ts` |
 | Arquivo vazio | `src/components/behavior/useBehaviorAnalysis.ts` |
 | Erro ao analisar imagem | `src/components/behavior/useBehaviorAnalysis.ts` |
@@ -3665,7 +3669,7 @@ _nenhum item encontrado_
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Pré-voo abortado. Dome parado. | `src/components/ptz/PtzLimitPreflightDialog.tsx` |
-| … +391 linhas — lista completa em `context.json` | |
+| … +394 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3699,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2900 testes em 259 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2923 testes em 260 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3724,6 +3728,7 @@ _nenhum item encontrado_
 | `cypress/e2e/security.cy.ts` | 23 | Security E2E · Autenticação · deve redirecionar para login se não autenticado · deve expirar sessão após inatividade … |
 | `src/__tests__/lib/monitoringCenter.test.ts` | 23 | Onda 126 — mapa Contact ID · todo evento mapeia para código Ademco de 3 dígitos e qualificador válido · eventos de vida (pânico/coação/incêndio) têm prioridade máxima · pares evento/restauro compartilham código e divergem no qualificador … |
 | `src/lib/faces/__tests__/attestationConference.test.ts` | 23 | conferAttestation — caminho feliz · confirma autenticidade quando conteúdo e registro concordam · aceita o mesmo instante escrito em formatos diferentes · I1 — falha de transporte nunca acusa … |
+| `supabase/functions/process-automation-rules/engine.test.ts` | 23 | compareValues: greater_than respeita o valor medido · compareValues: less_than, not_equals e equals · compareValues: operador desconhecido cai em equals · evaluateCondition: condição desconhecida não casa … |
 | `src/__tests__/lib/agentRestartBudget.test.ts` | 22 | perRunBudget · é proporcional à frota, com piso e teto · windowRemaining · desconta os reinícios já feitos e nunca fica negativo … |
 | `src/components/ptz/lib/__tests__/calibrationRules.test.ts` | 22 | computeRecaptureRequired · retorna todos false quando validation está vazia · não marca eixo quando error_pct é exatamente o limiar (comparação estrita) · marca eixo quando error_pct excede o limiar … |
 | `cypress/e2e/real-time-alerts.cy.ts` | 21 | Real-Time Alerts E2E · Recebimento de Alertas · deve receber alerta via WebSocket · deve tocar som de notificação … |
@@ -4047,7 +4052,6 @@ _nenhum item encontrado_
 | `sendEmail` | `supabase/functions/maintenance-alerts-dispatch/index.ts` |
 | `invoke(` | `supabase/functions/process-automation-rules/index.ts` |
 | `notify` | `supabase/functions/process-automation-rules/index.ts` |
-| `notify_error` | `supabase/functions/process-automation-rules/index.ts` |
 | `notify` | `supabase/functions/promote-test-executions/index.ts` |
 | `notifyActions` | `supabase/functions/promote-test-executions/index.ts` |
 | `notify_` | `supabase/functions/promote-test-executions/index.ts` |
@@ -4061,6 +4065,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20260808150000_seed_automation_rules.sql` |
 | `notify` | `supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql` |
 | `notify` | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
+| `notify` | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
 | `notify` | `tests/rls/cron-jobs-commands.sql` |
 | `notify` | `tests/rls/settings-backup-import.sql` |
 | `enqueue(` | `workers/media-uploader/index.mjs` |
@@ -4369,4 +4374,4 @@ _nenhum item encontrado_
 | uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | `mergedSources` some como identidade na fusão: guardamos o máximo, | `src/lib/alarms/admissionLedger.ts` |
-| … +751 linhas — lista completa em `context.json` | |
+| … +770 linhas — lista completa em `context.json` | |

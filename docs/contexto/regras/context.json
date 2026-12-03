@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "534061074317c4d2bcd1eee386645ea926e85618",
+  "sha": "974e80460d5fbe8e912ad2ccc0e2830422bac7d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 15:44 UTC",
-  "files_total": 3114,
-  "code_files": 2373,
-  "code_lines": 382816
+  "generated_at": "2026-12-03 18:37 UTC",
+  "files_total": 3117,
+  "code_files": 2376,
+  "code_lines": 384090
  },
  "version": "1.3.2",
- "facts_hash": "dd40119e097130d2",
+ "facts_hash": "0b6974ef8a1958bb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,9 +885,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 967,
+   ".ts": 969,
    ".tsx": 704,
-   ".sql": 393,
+   ".sql": 394,
    ".mjs": 288,
    ".js": 11,
    ".py": 8,
@@ -15319,6 +15319,134 @@
     "comment": "Onda 246 — livro append-only das execuções do despachante externo. Ausencia de linha nunca significa saude; significa que nao houve execucao registrada.",
     "origin": "migration"
    },
+   "rule_alert_queue": {
+    "columns": [
+     {
+      "name": "alert_id",
+      "type": "uuid PRIMARY KEY REFERENCES public.alerts(id) ON DELETE CASCADE",
+      "fk": "alerts.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "enqueued_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "attempts",
+      "type": "integer NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "claimed_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "processed_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "last_error",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "comment": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
+    "origin": "migration"
+   },
+   "rule_action_log": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigserial PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "rule_id",
+      "type": "uuid NOT NULL REFERENCES public.rules(id) ON DELETE CASCADE",
+      "fk": "rules.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "alert_id",
+      "type": "uuid NOT NULL REFERENCES public.alerts(id) ON DELETE CASCADE",
+      "fk": "alerts.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "action",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "outcome",
+      "type": "text NOT NULL CHECK (outcome IN ('done', 'rejected', 'skipped', 'failed'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "detail",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "is_test",
+      "type": "boolean NOT NULL DEFAULT false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "comment": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado.",
+    "origin": "migration"
+   },
    "behavior_analyses": {
     "columns": [
      {
@@ -22826,6 +22954,16 @@
     "using": "public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role)",
     "check": "",
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Dono lê o histórico das próprias regras",
+    "table": "rule_action_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (SELECT auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "triggers": [
@@ -23899,6 +24037,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260729154724_c83ef0d3-2399-4478-a5d5-eecb43e63785.sql"
+   },
+   {
+    "name": "trg_alerts_enqueue_rules",
+    "when": "AFTER INSERT",
+    "table": "alerts",
+    "function": "enqueue_alert_for_rules",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "functions": {
@@ -29608,6 +29755,94 @@
      "internal_cron_secrets"
     ]
    },
+   "enqueue_alert_for_rules": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.is_test IS TRUE THEN RETURN NEW; END IF; INSERT INTO public.rule_alert_queue (alert_id, user_id) VALUES (NEW.id, NEW.user_id) ON CONFLICT (alert_id) DO NOTHING; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "rule_alert_queue"
+    ]
+   },
+   "claim_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25, p_lease_seconds integer DEFAULT 120",
+    "returns": "TABLE (\n  alert_id uuid, type text, severity text, message text,\n  camera_id uuid, camera_name text, alert_ts timestamptz,\n  user_id uuid, is_test boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF p_limit IS NULL OR p_limit < 1 OR p_limit > 200 THEN RAISE EXCEPTION 'p_limit fora de 1..200: %', p_limit; END IF; IF p_lease_seconds IS NULL OR p_lease_seconds < 30 OR p_lease_seconds > 600 THEN RAISE EXCEPTION 'p_lease_seconds fora de 30..600: %', p_lease_seconds; END IF; RETURN QUERY WITH alvo AS ( SELECT q.alert_id FROM public.rule_alert_queue q WHERE q.processed_at IS NULL AND q.attempts < 3 AND (q.claimed_at IS NULL OR q.claimed_at < now() - make_interval(secs => p_lease_seconds)) ORDER BY q.enqueued_at LIMIT p_limit FOR UPDATE SKIP LOCKED ), claimed AS ( UPDATE public.rule_alert_queue q SET claimed_at = now(), attempts = q.attempts + 1 FROM alvo WHERE q.alert_id = alvo.alert_ …",
+    "raises": [
+     "p_limit fora de 1..200: %",
+     "p_lease_seconds fora de 30..600: %"
+    ],
+    "tables": [
+     "SKIP",
+     "alerts",
+     "alvo",
+     "claimed",
+     "rule_alert_queue"
+    ]
+   },
+   "finish_rule_alert": {
+    "args": "p_alert_id uuid, p_ok boolean, p_error text DEFAULT NULL",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.rule_alert_queue SET processed_at = CASE WHEN p_ok THEN now() ELSE processed_at END, last_error = p_error, claimed_at = NULL WHERE alert_id = p_alert_id; END;",
+    "raises": [],
+    "tables": [
+     "rule_alert_queue"
+    ]
+   },
+   "dispatch_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
+    "raises": [],
+    "tables": [
+     "_lote",
+     "claim_pending_rule_alerts"
+    ]
+   },
+   "rule_lockdown_camera": {
+    "args": "p_camera_id uuid, p_user_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _afetadas integer; BEGIN IF p_camera_id IS NULL THEN RETURN false; END IF; UPDATE public.cameras SET status = 'alert', updated_at = now() WHERE id = p_camera_id AND user_id = p_user_id AND status <> 'offline'; GET DIAGNOSTICS _afetadas = ROW_COUNT; RETURN _afetadas > 0; END;",
+    "raises": [],
+    "tables": [
+     "cameras"
+    ]
+   },
+   "rule_alert_event": {
+    "args": "p_camera_id uuid, p_alert_ts timestamptz, p_janela_segundos integer DEFAULT 300",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT jsonb_build_object( 'type', ze.event_type, 'zone_id', ze.zone_id, 'value', NULLIF( CASE jsonb_typeof(ze.detected_objects) WHEN 'array' THEN ze.detected_objects -> 0 ->> 'count' WHEN 'object' THEN ze.detected_objects ->> 'count' END, '')::numeric, 'object_ids', CASE jsonb_typeof(ze.detected_objects) WHEN 'array' THEN coalesce( (SELECT jsonb_agg(coalesce(o ->> 'id', o ->> 'label')) FROM jsonb_array_elements(ze.detected_objects) o WHERE coalesce(o ->> 'id', o ->> 'label') IS NOT NULL), '[]'::jsonb) ELSE '[]'::jsonb END ) FROM public.zone_events ze JOIN public.zones z ON z.id = ze.zone_id WHERE z.camera_id = p_camera_id AND ze.\"timestamp\" BETWEEN p_alert_ts - make_interval(secs => p_janel …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "zone_events",
+     "zones"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -33643,6 +33878,38 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20260810170000_notification_configs_user_id.sql"
+   },
+   {
+    "name": "rule_alert_queue_pendentes_idx",
+    "table": "rule_alert_queue",
+    "columns": "enqueued_at",
+    "unique": false,
+    "where": "WHERE processed_at IS NULL",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "name": "rule_action_log_alert_idx",
+    "table": "rule_action_log",
+    "columns": "alert_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "name": "rule_action_log_rule_created_idx",
+    "table": "rule_action_log",
+    "columns": "rule_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "name": "rule_action_log_dedup_idx",
+    "table": "rule_action_log",
+    "columns": "rule_id, action, created_at DESC",
+    "unique": false,
+    "where": "WHERE outcome = 'done'",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "cron_jobs": [
@@ -33765,6 +34032,12 @@
     "schedule": "*/3 * * * *",
     "body": "-- SELECT net.http_post( -- url := 'https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/camera-health-monitor', -- headers := '{\"Content-Type\":\"application/json\",\"apikey\":\"<anon key do projeto morto>\"}'::jsonb, -- body := '{}'::jsonb, -- timeout_milliseconds := 20000); --",
     "src": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql"
+   },
+   {
+    "job": "avaliar-regras-de-automacao",
+    "schedule": "45 * * * * *",
+    "body": "SELECT public.dispatch_pending_rule_alerts(40);",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "views": {
@@ -34183,6 +34456,7 @@
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
    "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql",
    "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
+   "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -34356,7 +34630,9 @@
    "admission_reconcile_purge_runs": "forced",
    "maintenance_dispatch_suppressions": "forced",
    "maintenance_suppression_purge_runs": "forced",
-   "maintenance_dispatch_runs": "forced"
+   "maintenance_dispatch_runs": "forced",
+   "rule_alert_queue": "enabled",
+   "rule_action_log": "enabled"
   },
   "grants": [
    {
@@ -43270,6 +43546,134 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_alert_queue",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "rule_alert_queue",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "usage",
+    "object": "rule_action_log_id_seq",
+    "objkind": "sequence",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "finish_rule_alert",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "finish_rule_alert",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_lockdown_camera",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rule_lockdown_camera",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_alert_event",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rule_alert_event",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "raises": [
@@ -44667,6 +45071,16 @@
     "function": "delete_user_data",
     "msg": "Acesso negado. Você só pode excluir sua própria conta.",
     "src": "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql"
+   },
+   {
+    "function": "claim_pending_rule_alerts",
+    "msg": "p_limit fora de 1..200: %",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "function": "claim_pending_rule_alerts",
+    "msg": "p_lease_seconds fora de 30..600: %",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "seed": [
@@ -44790,7 +45204,10 @@
    "table:timeline_attestations": "Onda 201: registro probatorio dos atestados de trajetoria. Append-only; colunas derivadas do documento em SQL.",
    "table:admission_ledger_windows": "Onda 227/228 — livro-caixa das decisões de admissão por origem e janela. Append-only.",
    "table:maintenance_dispatch_runs": "Onda 246 — livro append-only das execuções do despachante externo. Ausencia de linha nunca significa saude; significa que nao houve execucao registrada.",
-   "column:alertmanager_silences_audit.actor_user_id": "Autor do silenciamento. Vira NULL quando a conta e excluida (LGPD) - a trilha permanece anonimizada."
+   "column:alertmanager_silences_audit.actor_user_id": "Autor do silenciamento. Vira NULL quando a conta e excluida (LGPD) - a trilha permanece anonimizada.",
+   "table:rule_alert_queue": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
+   "column:rule_alert_queue.claimed_at": "Lease da tentativa em andamento; estourado sem processed_at, o alerta volta para a fila.",
+   "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -47829,12 +48246,13 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
-     "cameras",
+     "alerts",
+     "arm_disarm_states",
      "notification_configs",
+     "rule_action_log",
      "rule_executions",
      "rules",
      "test_mode_suppressions",
-     "video_clips",
      "zones"
     ],
     "env": [
@@ -47847,13 +48265,13 @@
     ],
     "doc": "",
     "errors": [
-     " })\n            .eq(",
-     ":\n          log.info("
+     ".\n *   2. UNITÁRIO (",
+     ":\n          // O alerta já existe: a ação ",
+     "rules: ${error.message}"
     ],
     "side_effects": [
      "invoke(",
-     "notify",
-     "notify_error"
+     "notify"
     ],
     "webhook_events": [],
     "idempotency": true
@@ -51170,7 +51588,7 @@
   {
    "module": "src/components",
    "files": 651,
-   "lines": 89256,
+   "lines": 89282,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52548,8 +52966,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 138,
-   "lines": 30031,
+   "files": 140,
+   "lines": 30775,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -52605,6 +53023,7 @@
     "registered_persons",
     "rtsp_preview_sessions",
     "rtsp_revalidation_schedules",
+    "rule_action_log",
     "rule_executions",
     "rules",
     "storage_tiering_runs",
@@ -52758,8 +53177,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 374,
-   "lines": 39014,
+   "files": 375,
+   "lines": 39388,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -52853,10 +53272,10 @@
   {
    "module": "tests",
    "files": 49,
-   "lines": 8717,
+   "lines": 8847,
    "tables": [],
    "exports": [
-    "global-setup.ts: globalSetup, E2E_STORAGE_STATE_PATH, async",
+    "global-setup.ts: DiagnosticoDeBackend, sondarBackend, globalSetup, E2E_STORAGE_STATE_PATH, async",
     "authSession.ts: isAuthRedirect, ensureAuthenticatedContext, getLastAuthStrategy, gotoAuthenticated",
     "detectOverlap.ts: OverlapResult, detectBottomNavOverlap, formatOverlapMessage",
     "discoverAuthRoutes.ts: getAuthenticatedRoutes, getLayoutAuthenticatedRoutes, getAuthenticatedRoutesForSweep",
@@ -53068,6 +53487,7 @@
      "src/hooks/usePlateDetections.ts",
      "src/hooks/zone-detection/useZoneEventCreator.ts",
      "supabase/functions/camera-health-monitor/index.ts",
+     "supabase/functions/process-automation-rules/index.ts",
      "supabase/functions/validate-rtsp-stream/criticalAlert.ts"
     ],
     "delete": [
@@ -53106,6 +53526,7 @@
     "upsert": [
      "src/hooks/useArmDisarm.ts",
      "src/pages/NvrDetailPage.tsx",
+     "supabase/functions/process-automation-rules/index.ts",
      "supabase/functions/public-api/index.ts"
     ],
     "update": [
@@ -53339,8 +53760,7 @@
     ],
     "update": [
      "src/hooks/useCameras.ts",
-     "src/hooks/useFirstSnapshot.ts",
-     "supabase/functions/process-automation-rules/index.ts"
+     "src/hooks/useFirstSnapshot.ts"
     ],
     "delete": [
      "src/hooks/useCameras.ts"
@@ -54056,6 +54476,14 @@
      "supabase/functions/rtsp-revalidate-scheduler/index.ts"
     ]
    },
+   "rule_action_log": {
+    "select": [
+     "supabase/functions/process-automation-rules/index.ts"
+    ],
+    "insert": [
+     "supabase/functions/process-automation-rules/index.ts"
+    ]
+   },
    "rule_executions": {
     "select": [
      "src/hooks/useRuleExecutions.ts",
@@ -54262,8 +54690,7 @@
    },
    "video_clips": {
     "insert": [
-     "src/hooks/clip-recorder/useClipStorage.ts",
-     "supabase/functions/process-automation-rules/index.ts"
+     "src/hooks/clip-recorder/useClipStorage.ts"
     ],
     "select": [
      "src/hooks/clip-recorder/useClipStorage.ts",
@@ -55106,6 +55533,13 @@
     "targets",
     "user_id"
    ],
+   "rule_action_log": [
+    "action",
+    "alert_id",
+    "created_at",
+    "outcome",
+    "rule_id"
+   ],
    "rule_executions": [
     "actions_executed",
     "alert_id",
@@ -55447,6 +55881,9 @@
    ],
    "E2E_AUTH_REQUIRED": [
     "tests/e2e/helpers/authSession.ts"
+   ],
+   "E2E_FAIL_IF_BACKEND_DOWN": [
+    "tests/e2e/global-setup.ts"
    ],
    "E2E_FORCE_RESEED": [
     "tests/e2e/global-setup.ts"
@@ -56216,6 +56653,9 @@
    "find_glacier_stuck_pending_alert": [
     "supabase/functions/glacier-stuck-monitor/index.ts"
    ],
+   "finish_rule_alert": [
+    "supabase/functions/process-automation-rules/index.ts"
+   ],
    "fixture_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -56463,7 +56903,13 @@
    "rotate_device_secret": [
     "src/hooks/useDeviceRegistrations.ts"
    ],
+   "rule_alert_event": [
+    "supabase/functions/process-automation-rules/index.ts"
+   ],
    "rule_eligible_io_port": [
+    "supabase/functions/process-automation-rules/index.ts"
+   ],
+   "rule_lockdown_camera": [
     "supabase/functions/process-automation-rules/index.ts"
    ],
    "run_retention_cleanup": [
@@ -56839,6 +57285,8 @@
     "zones",
     "zone_events",
     "alerts",
+    "rule_alert_queue",
+    "rule_action_log",
     "recording_sessions",
     "stream_recordings",
     "stream_stats",
@@ -56899,6 +57347,8 @@
     "zones",
     "zone_events",
     "alerts",
+    "rule_alert_queue",
+    "rule_action_log",
     "recording_sessions",
     "stream_recordings",
     "stream_stats",
@@ -56950,7 +57400,8 @@
    ],
    "rules": [
     "rule_violations",
-    "rule_executions"
+    "rule_executions",
+    "rule_action_log"
    ],
    "ppe_zones": [
     "ppe_violations"
@@ -56994,6 +57445,8 @@
     "zones",
     "zone_events",
     "alerts",
+    "rule_alert_queue",
+    "rule_action_log",
     "recording_sessions",
     "stream_recordings",
     "stream_stats",
@@ -57124,6 +57577,10 @@
    ],
    "device_registrations": [
     "device_remote_commands"
+   ],
+   "alerts": [
+    "rule_alert_queue",
+    "rule_action_log"
    ]
   },
   "tables_only_in_code": [
@@ -57205,6 +57662,7 @@
    "recognition_logs_y2025_y2026_pre",
    "recording_configs",
    "recording_sessions",
+   "rule_alert_queue",
    "rule_violations",
    "stream_recordings",
    "stream_stats",
@@ -59881,6 +60339,11 @@
     "values": "polygon | rectangle | circle | line"
    },
    {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "name": "RuleSkipReason",
+    "values": "matched | inactive | outside_schedule | camera_not_in_rule | severity_below_floor | conditions_empty | condition_failed"
+   },
+   {
     "file": "supabase/functions/validate-rtsp-stream/suggestions.ts",
     "name": "Severity",
     "values": "info | warn | critical"
@@ -60637,7 +61100,7 @@
    },
    {
     "file": "src/components/automation/constants.ts",
-    "msg": ", label: "
+    "msg": ",\n    label: "
    },
    {
     "file": "src/components/automation/constants.ts",
@@ -62493,11 +62956,15 @@
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "msg": " })\n            .eq("
+    "msg": ".\n *   2. UNITÁRIO ("
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "msg": ":\n          log.info("
+    "msg": ":\n          // O alerta já existe: a ação "
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "msg": "rules: ${error.message}"
    },
    {
     "file": "supabase/functions/promote-hot-to-warm/index.ts",
@@ -62570,6 +63037,14 @@
    {
     "file": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
     "msg": "),\n      ("
+   },
+   {
+    "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "msg": ",\n         updated_at = now()\n   WHERE id = p_camera_id\n     AND user_id = p_user_id\n     AND status <> "
+   },
+   {
+    "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "msg": ", apagando o diagnóstico que a saúde de stream já\n--      havia gravado. Agora só a câmera do evento é marcada, sem sobrescrever\n--      "
    },
    {
     "file": "tests/load/k6-camera-previews.js",
@@ -66648,6 +67123,10 @@
     "text": "* True quando a detecção casa espacialmente com a zona (ou regra sem zone_id). */"
    },
    {
+    "file": "supabase/functions/_shared/zoneMatcher.ts",
+    "text": "evento aconteceu dentro do perímetro da regra."
+   },
+   {
     "file": "supabase/functions/agent-ingest/index.ts",
     "text": "Must branch here before the hostname \"no dots\" check; global IPv6 addresses"
    },
@@ -66804,20 +67283,92 @@
     "text": "O prazo NÃO é estendido por um pull bem-sucedido: PullMessages não"
    },
    {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "text": "Onda 154 — a regra NÃO fala com o equipamento. Ela apenas registra"
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "pessoas. Aqui a decisão é uma função de (regra, evento) verificável por"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "- regra sem condição NÃO casa (antes casava tudo e notificava todo alerta);"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "- severidade da regra é piso opcional: filtra só quando a regra declara"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "* `zone_events.zone_id` — usado para casar o perímetro da regra. */"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "Código de evento exigido pela condição vale antes da família: uma regra"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "que pede `cross_line` não pode casar com `enter` do mesmo perímetro."
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "* Janela de horário da regra (dias 0=dom … 6=sáb, horários HH:MM locais). */"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "Regra com câmeras explícitas e alerta sem câmera: não há como provar que o"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "evento é da câmera da regra."
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "text": "pela mesa de operação. Se a regra tocasse o relé por conta própria,"
+    "text": "teste (replay-rule-execution) sobre um alerta específico."
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "text": "teríamos dois lugares aplicando (ou esquecendo) o intervalo mínimo."
+    "text": "resultando em -1 e descartando regra crítica."
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "text": "Resolve testContext efetivo para (usuário, câmera, regra) — herda campos do payload."
+    "text": "- `notify` dispara com limite por janela e só quando o canal tem destino"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "permite responder \"por que esta regra não disparou?\"."
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "* Já houve notificação desta regra para esta câmera na janela?"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "dia, e cada um não pode virar uma nova notificação."
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "O alerta já existe: a ação \"Criar Alerta\" da regra é o próprio"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "* Prova de que o evento ocorreu dentro do perímetro da regra."
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "- regra sem zona: sempre provado;"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "- evento em zona: a zona do evento precisa ser a da regra (e ativa);"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "vem do evento. `requireDetection` é ligado para que regra com perímetro"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "Regra com perímetro e evento sem zona: não há como provar que o objeto"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "text": "Devolve à fila com o erro: o lease expira e uma nova tentativa ocorre."
    },
    {
     "file": "supabase/functions/promote-test-executions/index.ts",
@@ -74875,6 +75426,66 @@
     "rule": "CONSTRAINT maintenance_dispatch_runs_muted_chk CHECK ( (outcome = 'muted') = (cardinality(channels) = 0 AND outcome <> 'error') )"
    },
    {
+    "table": "rule_alert_queue",
+    "column": "alert_id",
+    "rule": "PK; FK → alerts.id ON DELETE CASCADE"
+   },
+   {
+    "table": "rule_alert_queue",
+    "column": "user_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "rule_alert_queue",
+    "column": "enqueued_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "rule_alert_queue",
+    "column": "attempts",
+    "rule": "default 0"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "rule_id",
+    "rule": "obrigatório; FK → rules.id ON DELETE CASCADE"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "alert_id",
+    "rule": "obrigatório; FK → alerts.id ON DELETE CASCADE"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "user_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "action",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "outcome",
+    "rule": "obrigatório; CHECK outcome IN ('done', 'rejected', 'skipped', 'failed')"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "is_test",
+    "rule": "default false"
+   },
+   {
+    "table": "rule_action_log",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
     "table": "behavior_analyses",
     "column": "alerts",
     "rule": "obrigatório"
@@ -77850,6 +78461,16 @@
     "file": "supabase/functions/preview-telemetry-alert/index.ts",
     "name": "DEDUP_MS",
     "value": "60"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "name": "DEDUP_WINDOW_MINUTES",
+    "value": "10"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "name": "MAX_LOTE",
+    "value": "200"
    },
    {
     "file": "supabase/functions/promote-hot-to-warm/index.ts",
@@ -85027,6 +85648,24 @@
     "kind": "filtra"
    },
    {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "field": "type",
+    "value": "weekday",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "field": "type",
+    "value": "hour",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "field": "type",
+    "value": "minute",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/process-automation-rules/index.ts",
     "field": "status",
     "value": "recording",
@@ -85034,92 +85673,14 @@
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "status",
-    "value": "alert",
+    "field": "type",
+    "value": "panic",
     "kind": "escreve"
    },
    {
     "file": "supabase/functions/process-automation-rules/index.ts",
     "field": "type",
-    "value": "access",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "access",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "security",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "safety",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "people_count",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "crowd_density",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "face_recognition",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "vehicle_detection",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "motion_detection",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "restricted_area",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "perimeter_breach",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "no_ppe",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "loitering",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "field": "type",
-    "value": "object_left",
+    "value": "string",
     "kind": "compara"
    },
    {
@@ -87333,6 +87894,10 @@
    {
     "file": "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql",
     "line": "WHERE created_at < now() - interval '90 days';"
+   },
+   {
+    "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "line": "AND p_alert_ts + interval '30 seconds'"
    },
    {
     "file": "tests/rls/camera-schedules-executor.sql",
@@ -98751,6 +99316,98 @@
     "name": "health: should handle OPTIONS preflight"
    },
    {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "compareValues: greater_than respeita o valor medido"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "compareValues: less_than, not_equals e equals"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "compareValues: operador desconhecido cai em equals"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: condição desconhecida não casa"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: people_count NÃO casa por padrão (era true fixo)"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: people_count casa com evento de contagem acima do limite"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: crowd_density casa com medida de densidade"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: loitering compara segundos de permanência"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: no_ppe casa por tipo de alerta safety"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: face_recognition 0 exige evento com medida zero"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: restricted_area aceita evento de saída de área permitida"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: event_type específico precisa ser igual"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: regra sem condição NÃO casa (antes casava tudo)"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: todas as condições precisam ser verdadeiras (AND)"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: severidade do alerta abaixo do piso da regra não casa"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: severidade fora da lista não descarta a regra (bug do indexOf -1)"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: filtro de câmeras da regra"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: regra inativa nunca casa"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateRule: janela de horário fora do dia não casa"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "isWithinSchedule: sem agenda sempre dentro"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "isWithinSchedule: janela de horário dentro e fora"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "isWithinSchedule: janela que cruza a meia-noite"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "normalizeConditions: descarta lixo e mantém tipo"
+   },
+   {
     "file": "supabase/functions/run-retention/index.test.ts",
     "name": "run-retention: OPTIONS returns CORS ok"
    },
@@ -99755,10 +100412,6 @@
     "call": "notify"
    },
    {
-    "file": "supabase/functions/process-automation-rules/index.ts",
-    "call": "notify_error"
-   },
-   {
     "file": "supabase/functions/promote-test-executions/index.ts",
     "call": "notify"
    },
@@ -99808,6 +100461,10 @@
    },
    {
     "file": "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     "call": "notify"
    },
    {
@@ -104233,6 +104890,16 @@
     "using": "public.has_role((select auth.uid()), 'admin'::app_role) OR public.has_role((select auth.uid()), 'manager'::app_role)",
     "check": "",
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "name": "Dono lê o histórico das próprias regras",
+    "table": "rule_action_log",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = (SELECT auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "db_triggers": [
@@ -105306,6 +105973,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260729154724_c83ef0d3-2399-4478-a5d5-eecb43e63785.sql"
+   },
+   {
+    "name": "trg_alerts_enqueue_rules",
+    "when": "AFTER INSERT",
+    "table": "alerts",
+    "function": "enqueue_alert_for_rules",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "db_functions": {
@@ -111015,6 +111691,94 @@
      "internal_cron_secrets"
     ]
    },
+   "enqueue_alert_for_rules": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.is_test IS TRUE THEN RETURN NEW; END IF; INSERT INTO public.rule_alert_queue (alert_id, user_id) VALUES (NEW.id, NEW.user_id) ON CONFLICT (alert_id) DO NOTHING; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "rule_alert_queue"
+    ]
+   },
+   "claim_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25, p_lease_seconds integer DEFAULT 120",
+    "returns": "TABLE (\n  alert_id uuid, type text, severity text, message text,\n  camera_id uuid, camera_name text, alert_ts timestamptz,\n  user_id uuid, is_test boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF p_limit IS NULL OR p_limit < 1 OR p_limit > 200 THEN RAISE EXCEPTION 'p_limit fora de 1..200: %', p_limit; END IF; IF p_lease_seconds IS NULL OR p_lease_seconds < 30 OR p_lease_seconds > 600 THEN RAISE EXCEPTION 'p_lease_seconds fora de 30..600: %', p_lease_seconds; END IF; RETURN QUERY WITH alvo AS ( SELECT q.alert_id FROM public.rule_alert_queue q WHERE q.processed_at IS NULL AND q.attempts < 3 AND (q.claimed_at IS NULL OR q.claimed_at < now() - make_interval(secs => p_lease_seconds)) ORDER BY q.enqueued_at LIMIT p_limit FOR UPDATE SKIP LOCKED ), claimed AS ( UPDATE public.rule_alert_queue q SET claimed_at = now(), attempts = q.attempts + 1 FROM alvo WHERE q.alert_id = alvo.alert_ …",
+    "raises": [
+     "p_limit fora de 1..200: %",
+     "p_lease_seconds fora de 30..600: %"
+    ],
+    "tables": [
+     "SKIP",
+     "alerts",
+     "alvo",
+     "claimed",
+     "rule_alert_queue"
+    ]
+   },
+   "finish_rule_alert": {
+    "args": "p_alert_id uuid, p_ok boolean, p_error text DEFAULT NULL",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.rule_alert_queue SET processed_at = CASE WHEN p_ok THEN now() ELSE processed_at END, last_error = p_error, claimed_at = NULL WHERE alert_id = p_alert_id; END;",
+    "raises": [],
+    "tables": [
+     "rule_alert_queue"
+    ]
+   },
+   "dispatch_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
+    "raises": [],
+    "tables": [
+     "_lote",
+     "claim_pending_rule_alerts"
+    ]
+   },
+   "rule_lockdown_camera": {
+    "args": "p_camera_id uuid, p_user_id uuid",
+    "returns": "boolean",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _afetadas integer; BEGIN IF p_camera_id IS NULL THEN RETURN false; END IF; UPDATE public.cameras SET status = 'alert', updated_at = now() WHERE id = p_camera_id AND user_id = p_user_id AND status <> 'offline'; GET DIAGNOSTICS _afetadas = ROW_COUNT; RETURN _afetadas > 0; END;",
+    "raises": [],
+    "tables": [
+     "cameras"
+    ]
+   },
+   "rule_alert_event": {
+    "args": "p_camera_id uuid, p_alert_ts timestamptz, p_janela_segundos integer DEFAULT 300",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT jsonb_build_object( 'type', ze.event_type, 'zone_id', ze.zone_id, 'value', NULLIF( CASE jsonb_typeof(ze.detected_objects) WHEN 'array' THEN ze.detected_objects -> 0 ->> 'count' WHEN 'object' THEN ze.detected_objects ->> 'count' END, '')::numeric, 'object_ids', CASE jsonb_typeof(ze.detected_objects) WHEN 'array' THEN coalesce( (SELECT jsonb_agg(coalesce(o ->> 'id', o ->> 'label')) FROM jsonb_array_elements(ze.detected_objects) o WHERE coalesce(o ->> 'id', o ->> 'label') IS NOT NULL), '[]'::jsonb) ELSE '[]'::jsonb END ) FROM public.zone_events ze JOIN public.zones z ON z.id = ze.zone_id WHERE z.camera_id = p_camera_id AND ze.\"timestamp\" BETWEEN p_alert_ts - make_interval(secs => p_janel …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "zone_events",
+     "zones"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -112661,6 +113425,16 @@
     "function": "delete_user_data",
     "msg": "Acesso negado. Você só pode excluir sua própria conta.",
     "src": "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql"
+   },
+   {
+    "function": "claim_pending_rule_alerts",
+    "msg": "p_limit fora de 1..200: %",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "function": "claim_pending_rule_alerts",
+    "msg": "p_lease_seconds fora de 30..600: %",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "db_generated": [],
@@ -112998,6 +113772,10 @@
    {
     "file": "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "limit": "600"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/index.ts",
+    "limit": "1"
    },
    {
     "file": "supabase/functions/promote-test-executions/index.ts",
@@ -113646,13 +114424,15 @@
      ],
      "string": [
       "compara:public/sw.js",
-      "compara:src/lib/alarms/alarmScheme.ts"
+      "compara:src/lib/alarms/alarmScheme.ts",
+      "compara:supabase/functions/process-automation-rules/index.ts"
      ],
      "SKIP_WAITING": [
       "compara:public/sw.js"
      ],
      "panic": [
-      "compara:src/components/AlertCard.tsx"
+      "compara:src/components/AlertCard.tsx",
+      "escreve:supabase/functions/process-automation-rules/index.ts"
      ],
      "all": [
       "compara:src/components/AlertFilters.tsx",
@@ -113667,7 +114447,6 @@
       "compara:src/components/AlertNotification.tsx",
       "compara:src/components/AlertTrendsChart.tsx",
       "compara:src/pages/EvaluationPage.tsx",
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/components/dashboard/EventSimulator.tsx",
       "escreve:src/components/notification-settings/useNotificationConfig.ts",
       "escreve:src/data/mockData.ts",
@@ -113686,7 +114465,6 @@
       "compara:src/components/cameras/CameraSetupWizard.tsx",
       "compara:src/components/zones/ZoneCard.tsx",
       "compara:src/pages/EvaluationPage.tsx",
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/components/dashboard/EventSimulator.tsx",
       "escreve:src/components/zones/zonesConfig.ts",
       "escreve:src/data/mockData.ts",
@@ -113796,7 +114574,6 @@
       "compara:src/pages/EvaluationPage.tsx"
      ],
      "people_count": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/components/RuleEditor.tsx",
       "escreve:src/data/mockRules.ts",
       "escreve:src/data/ruleTemplates.ts"
@@ -113823,14 +114600,12 @@
       "escreve:src/components/admin/CronStaleWatcher.tsx"
      ],
      "motion_detection": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/components/automation/RuleFormDialog.tsx",
       "escreve:src/data/ruleTemplates.ts",
       "escreve:src/lib/alarms/alarmScheme.ts"
      ],
      "access": [
       "compara:src/pages/EvaluationPage.tsx",
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/components/dashboard/EventSimulator.tsx"
      ],
      "anomaly": [
@@ -113965,7 +114740,6 @@
       "escreve:src/data/mockRules.ts"
      ],
      "no_ppe": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/mockRules.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
@@ -113973,7 +114747,6 @@
       "escreve:src/data/mockRules.ts"
      ],
      "restricted_area": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/mockRules.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
@@ -113981,28 +114754,22 @@
       "escreve:src/data/mockRules.ts"
      ],
      "loitering": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/mockRules.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "perimeter_breach": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "object_left": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "crowd_density": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "face_recognition": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "vehicle_detection": [
-      "compara:supabase/functions/process-automation-rules/index.ts",
       "escreve:src/data/ruleTemplates.ts"
      ],
      "absence_detection": [
@@ -114194,6 +114961,15 @@
      "csp-violation": [
       "compara:supabase/functions/csp-report/index.ts",
       "escreve:supabase/functions/csp-report/index.ts"
+     ],
+     "weekday": [
+      "compara:supabase/functions/process-automation-rules/engine.ts"
+     ],
+     "hour": [
+      "compara:supabase/functions/process-automation-rules/engine.ts"
+     ],
+     "minute": [
+      "compara:supabase/functions/process-automation-rules/engine.ts"
      ],
      "safe": [
       "filtra:supabase/functions/process-frame/index.ts"
@@ -114597,8 +115373,7 @@
       "compara:src/pages/DashboardV2.tsx",
       "compara:src/pages/StreamSettingsPage.tsx",
       "escreve:src/components/CameraMap.tsx",
-      "escreve:src/data/mockData.ts",
-      "escreve:supabase/functions/process-automation-rules/index.ts"
+      "escreve:src/data/mockData.ts"
      ],
      "offline": [
       "compara:src/components/Dashboard.tsx",
@@ -117233,6 +118008,22 @@
      "authenticated: auth.uid() = user_id"
     ]
    },
+   "rule_action_log": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: user_id = (SELECT auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "rule_alert_queue": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "rule_executions": {
     "rls": "enabled",
     "SELECT": [
@@ -117957,6 +118748,7 @@
    "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
    "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
+   "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "tests/e2e/global-setup.ts",
    "tests/rls/dba-privileges.sql",
    "tests/rls/delete-account-lgpd.sql",
@@ -118007,6 +118799,7 @@
    "check_relay_reliability_and_alert",
    "claim_agent_relay_tasks",
    "claim_monitoring_center_dispatches",
+   "claim_pending_rule_alerts",
    "cleanup_api_usage_logs",
    "cleanup_edge_cache",
    "cleanup_old_analysis_history",
@@ -118049,6 +118842,7 @@
    "device_remote_command_delivery_selftest",
    "device_remote_command_selftest",
    "device_remote_command_sweep_selftest",
+   "dispatch_pending_rule_alerts",
    "dispatch_runs_selftest",
    "effective_app_role",
    "effective_capabilities",
@@ -118056,6 +118850,7 @@
    "enforce_monitor_group_ownership",
    "enforce_monitor_group_quota",
    "enforce_monitor_group_slot_limit",
+   "enqueue_alert_for_rules",
    "enqueue_monitoring_center_event",
    "enroll_device",
    "ensure_future_partitions",
@@ -118084,6 +118879,7 @@
    "fanout_alert_notifications",
    "find_glacier_stuck_pending_alert",
    "finish_clip_recording",
+   "finish_rule_alert",
    "get_api_usage_stats",
    "get_autovacuum_overrides",
    "get_bgwriter_stats",
@@ -118202,7 +118998,9 @@
    "rotate_camera_dek",
    "rotate_camera_vault_key",
    "rotate_device_secret",
+   "rule_alert_event",
    "rule_eligible_io_port",
+   "rule_lockdown_camera",
    "run_index_maintenance",
    "run_retention_cleanup",
    "run_selective_vacuum",
@@ -127159,6 +127957,134 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_alert_queue",
+    "objkind": "table",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "rule_alert_queue",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "anon",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "rule_action_log",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "usage",
+    "object": "rule_action_log_id_seq",
+    "objkind": "sequence",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "claim_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "claim_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "finish_rule_alert",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "finish_rule_alert",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_lockdown_camera",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rule_lockdown_camera",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "rule_alert_event",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "rule_alert_event",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "guards": [
@@ -127495,7 +128421,7 @@
    "alarm_recurrence_episodes"
   ],
   "tenant_missing": [],
-  "tenant_cov": 0.07,
+  "tenant_cov": 0.06,
   "soft_delete": [
    [
     "registered_persons",
@@ -128055,6 +128981,10 @@
     "created_at"
    ],
    "maintenance_dispatch_runs": [
+    "created_at"
+   ],
+   "rule_alert_queue": [],
+   "rule_action_log": [
     "created_at"
    ],
    "behavior_analyses": [
@@ -129352,7 +130282,7 @@
    "`plate_detections_m2027_02.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plate_detections_m2027_03.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plate_detections_y2025_y2026_pre.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "165/184 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `analysis_sessions`, `recording_configs`, `video_clips`, `registered_persons`, `face_recognition_configs`, `zones`, `zone_events`, `notification_configs`, `notification_history`, `notification_templates`, `rules`, `cameras` …",
+   "165/186 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `analysis_sessions`, `recording_configs`, `video_clips`, `registered_persons`, `face_recognition_configs`, `zones`, `zone_events`, `notification_configs`, `notification_history`, `notification_templates`, `rules`, `cameras` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -140776,7 +141706,7 @@
   },
   "src/components/automation/constants.ts": {
    "path": "src/components/automation/constants.ts",
-   "lines": 97,
+   "lines": 123,
    "exports": [
     "const CATEGORIES",
     "const SEVERITIES",
@@ -140787,7 +141717,7 @@
     "const defaultFormData"
    ],
    "errors": [
-    ", label: ",
+    ",\n    label: ",
     "],\n  cameras: [],\n  zone_id: null,\n  schedule: {\n    enabled: false,\n    days: [1, 2, 3, 4, 5],\n    start_time: "
    ],
    "doc": "VISÃO - Automation Rules Constants",
@@ -171105,7 +172035,7 @@
   },
   "supabase/functions/_shared/zoneMatcher.ts": {
    "path": "supabase/functions/_shared/zoneMatcher.ts",
-   "lines": 149,
+   "lines": 152,
    "exports": [
     "interface Point",
     "interface BoundingBox",
@@ -171143,7 +172073,8 @@
    "rule_comments": [
     "* VISÃO — Rule ⇔ Zone spatial matcher (Edge runtime port).",
     "Descarta detecções cujo bounding_box/ponto caem fora da zona atrelada à regra.",
-    "* True quando a detecção casa espacialmente com a zona (ou regra sem zone_id). */"
+    "* True quando a detecção casa espacialmente com a zona (ou regra sem zone_id). */",
+    "evento aconteceu dentro do perímetro da regra."
    ],
    "doc": "VISÃO — Rule ⇔ Zone spatial matcher (Edge runtime port). Espelha `src/hooks/zone-detection/matchesRuleZone.ts` para uso em Deno. Descarta detecções cujo bounding_box/ponto caem fora da zona atrelada à regra. A tabela `public.zones` guarda `points: JSONB` — pode ser: - `[{x,y}, ...]` → polígono legad …"
   },
@@ -173959,21 +174890,123 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/process-automation-rules/engine.test.ts": {
+   "path": "supabase/functions/process-automation-rules/engine.test.ts",
+   "lines": 222,
+   "is_test": true,
+   "errors": [
+    "],\n  cameras: [],\n  schedule: null,\n  is_active: true,\n  user_id: "
+   ],
+   "tests": [
+    "compareValues: greater_than respeita o valor medido",
+    "compareValues: less_than, not_equals e equals",
+    "compareValues: operador desconhecido cai em equals",
+    "evaluateCondition: condição desconhecida não casa",
+    "evaluateCondition: people_count NÃO casa por padrão (era true fixo)",
+    "evaluateCondition: people_count casa com evento de contagem acima do limite",
+    "evaluateCondition: crowd_density casa com medida de densidade",
+    "evaluateCondition: loitering compara segundos de permanência",
+    "evaluateCondition: no_ppe casa por tipo de alerta safety",
+    "evaluateCondition: face_recognition 0 exige evento com medida zero",
+    "evaluateCondition: restricted_area aceita evento de saída de área permitida",
+    "evaluateCondition: event_type específico precisa ser igual",
+    "evaluateRule: regra sem condição NÃO casa (antes casava tudo)",
+    "evaluateRule: todas as condições precisam ser verdadeiras (AND)",
+    "evaluateRule: severidade do alerta abaixo do piso da regra não casa",
+    "evaluateRule: severidade fora da lista não descarta a regra (bug do indexOf -1)",
+    "evaluateRule: filtro de câmeras da regra",
+    "evaluateRule: regra inativa nunca casa",
+    "evaluateRule: janela de horário fora do dia não casa",
+    "isWithinSchedule: sem agenda sempre dentro",
+    "isWithinSchedule: janela de horário dentro e fora",
+    "isWithinSchedule: janela que cruza a meia-noite",
+    "normalizeConditions: descarta lixo e mantém tipo"
+   ]
+  },
+  "supabase/functions/process-automation-rules/engine.ts": {
+   "path": "supabase/functions/process-automation-rules/engine.ts",
+   "lines": 310,
+   "exports": [
+    "interface AlertLike",
+    "interface RuleCondition",
+    "interface ScheduleJson",
+    "interface RuleLike",
+    "interface EventLike",
+    "interface RuleMatchContext",
+    "const CONDITION_EVENT_MAP",
+    "const DEDUP_WINDOW_MINUTES",
+    "function normalizeConditions",
+    "function compareValues",
+    "function evaluateCondition",
+    "function isWithinSchedule",
+    "type RuleSkipReason",
+    "interface RuleEvaluation",
+    "function evaluateRule"
+   ],
+   "enums": [
+    {
+     "name": "RuleSkipReason",
+     "values": "matched | inactive | outside_schedule | camera_not_in_rule | severity_below_floor | conditions_empty | condition_failed"
+    }
+   ],
+   "params": [
+    {
+     "name": "DEDUP_WINDOW_MINUTES",
+     "value": "10"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "weekday",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "hour",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "minute",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "pessoas. Aqui a decisão é uma função de (regra, evento) verificável por",
+    "- regra sem condição NÃO casa (antes casava tudo e notificava todo alerta);",
+    "- severidade da regra é piso opcional: filtra só quando a regra declara",
+    "* `zone_events.zone_id` — usado para casar o perímetro da regra. */",
+    "Código de evento exigido pela condição vale antes da família: uma regra",
+    "que pede `cross_line` não pode casar com `enter` do mesmo perímetro.",
+    "* Janela de horário da regra (dias 0=dom … 6=sáb, horários HH:MM locais). */",
+    "Regra com câmeras explícitas e alerta sem câmera: não há como provar que o",
+    "evento é da câmera da regra."
+   ]
+  },
   "supabase/functions/process-automation-rules/index.ts": {
    "path": "supabase/functions/process-automation-rules/index.ts",
-   "lines": 510,
+   "lines": 719,
    "tables": [
+    {
+     "table": "rule_action_log",
+     "op": "select"
+    },
+    {
+     "table": "arm_disarm_states",
+     "op": "upsert"
+    },
+    {
+     "table": "alerts",
+     "op": "insert"
+    },
     {
      "table": "notification_configs",
      "op": "select"
     },
     {
-     "table": "video_clips",
+     "table": "rule_action_log",
      "op": "insert"
-    },
-    {
-     "table": "cameras",
-     "op": "update"
     },
     {
      "table": "rule_executions",
@@ -173985,12 +175018,21 @@
     }
    ],
    "table_cols": {
-    "notification_configs": [
-     "enabled",
-     "user_id"
+    "rule_action_log": [
+     "action",
+     "alert_id",
+     "created_at",
+     "outcome",
+     "rule_id"
     ],
-    "cameras": [
-     "user_id"
+    "notification_configs": [
+     "channels",
+     "email_recipients",
+     "enabled",
+     "phone_recipients",
+     "severity_filter",
+     "user_id",
+     "webhook_urls"
     ],
     "rules": [
      "is_active",
@@ -173998,7 +175040,10 @@
     ]
    },
    "rpc": [
-    "rule_eligible_io_port"
+    "finish_rule_alert",
+    "rule_alert_event",
+    "rule_eligible_io_port",
+    "rule_lockdown_camera"
    ],
    "invokes": [
     "camera-io-control"
@@ -174008,8 +175053,15 @@
     "SUPABASE_URL"
    ],
    "errors": [
-    " })\n            .eq(",
-    ":\n          log.info("
+    ".\n *   2. UNITÁRIO (",
+    ":\n          // O alerta já existe: a ação ",
+    "rules: ${error.message}"
+   ],
+   "params": [
+    {
+     "name": "MAX_LOTE",
+     "value": "200"
+    }
    ],
    "status_values": [
     {
@@ -174018,91 +175070,37 @@
      "kind": "escreve"
     },
     {
-     "field": "status",
-     "value": "alert",
+     "field": "type",
+     "value": "panic",
      "kind": "escreve"
     },
     {
      "field": "type",
-     "value": "access",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "access",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "security",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "safety",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "people_count",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "crowd_density",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "face_recognition",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "vehicle_detection",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "motion_detection",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "restricted_area",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "perimeter_breach",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "no_ppe",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "loitering",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "object_left",
+     "value": "string",
      "kind": "compara"
     }
    ],
    "rule_comments": [
-    "Onda 154 — a regra NÃO fala com o equipamento. Ela apenas registra",
-    "pela mesa de operação. Se a regra tocasse o relé por conta própria,",
-    "teríamos dois lugares aplicando (ou esquecendo) o intervalo mínimo.",
-    "Resolve testContext efetivo para (usuário, câmera, regra) — herda campos do payload."
+    "teste (replay-rule-execution) sobre um alerta específico.",
+    "resultando em -1 e descartando regra crítica.",
+    "- `notify` dispara com limite por janela e só quando o canal tem destino",
+    "permite responder \"por que esta regra não disparou?\".",
+    "* Já houve notificação desta regra para esta câmera na janela?",
+    "dia, e cada um não pode virar uma nova notificação.",
+    "O alerta já existe: a ação \"Criar Alerta\" da regra é o próprio",
+    "* Prova de que o evento ocorreu dentro do perímetro da regra.",
+    "- regra sem zona: sempre provado;",
+    "- evento em zona: a zona do evento precisa ser a da regra (e ativa);",
+    "vem do evento. `requireDetection` é ligado para que regra com perímetro",
+    "Regra com perímetro e evento sem zona: não há como provar que o objeto",
+    "Devolve à fila com o erro: o lease expira e uma nova tentativa ocorre."
    ],
    "side_effects": [
     "invoke(",
-    "notify",
-    "notify_error"
+    "notify"
+   ],
+   "pagination": [
+    "1"
    ],
    "uses_service_role": true
   },
@@ -177928,6 +178926,21 @@
     "1"
    ]
   },
+  "supabase/migrations/20261203190000_liga_motor_de_regras.sql": {
+   "path": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+   "lines": 374,
+   "errors": [
+    ",\n         updated_at = now()\n   WHERE id = p_camera_id\n     AND user_id = p_user_id\n     AND status <> ",
+    ", apagando o diagnóstico que a saúde de stream já\n--      havia gravado. Agora só a câmera do evento é marcada, sem sobrescrever\n--      "
+   ],
+   "temporal": [
+    "AND p_alert_ts + interval '30 seconds'"
+   ],
+   "side_effects": [
+    "notify"
+   ],
+   "uses_service_role": true
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -178169,9 +179182,11 @@
   },
   "tests/e2e/global-setup.ts": {
    "path": "tests/e2e/global-setup.ts",
-   "lines": 750,
+   "lines": 845,
    "is_test": true,
    "exports": [
+    "interface DiagnosticoDeBackend",
+    "function sondarBackend",
     "function globalSetup",
     "const E2E_STORAGE_STATE_PATH",
     "default async"
@@ -178179,6 +179194,7 @@
    "env": [
     "E2E_ALLOW_ADMIN_ROLE",
     "E2E_ALLOW_AUTH_REDIRECT_SKIP",
+    "E2E_FAIL_IF_BACKEND_DOWN",
     "E2E_FORCE_RESEED",
     "E2E_RESET_PASSWORD",
     "E2E_TEST_EMAIL",
@@ -178190,6 +179206,7 @@
     "VITE_SUPABASE_URL"
    ],
    "errors": [
+    "[e2e-setup] Backend indisponível (${diagnostico.motivo}) e ",
     "[e2e-setup] Login REST de ${email} em ${supabaseUrl} foi recusado ",
     "[e2e-setup] Timeout de ${ms}ms aguardando ${input} "
    ],
@@ -178241,6 +179258,7 @@
     "apenas no ambiente CI (GitHub Secret). O storageState em disco não é",
     "nao pode virar \"credencial recusada\" nem derrubar 350 specs.",
     "- `expires_at` ausente, no passado, ou expira em < 5 min",
+    "Marca velha atrapalharia o run seguinte; sem permissao, segue.",
     "(26/11) não pode virar \"credencial recusada\" depois de 3 tentativas.",
     "se ainda houver prazo (senão o setup estoura o limite prometido)."
    ],
@@ -178687,7 +179705,7 @@
   },
   "tests/e2e/helpers/authSession.ts": {
    "path": "tests/e2e/helpers/authSession.ts",
-   "lines": 392,
+   "lines": 427,
    "is_test": true,
    "exports": [
     "function isAuthRedirect",
@@ -179041,10 +180059,34 @@
   }
  },
  "git": {
-  "sha": "534061074317c4d2bcd1eee386645ea926e85618",
+  "sha": "974e80460d5fbe8e912ad2ccc0e2830422bac7d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "974e804",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)",
+    "files": [
+     "src/components/automation/constants.ts",
+     "supabase/functions/_shared/zoneMatcher.ts",
+     "supabase/functions/process-automation-rules/engine.test.ts",
+     "supabase/functions/process-automation-rules/engine.ts",
+     "supabase/functions/process-automation-rules/index.ts",
+     "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+    ]
+   },
+   {
+    "sha": "21f2a83",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)",
+    "files": [
+     "tests/e2e/global-setup.ts",
+     "tests/e2e/helpers/authSession.ts"
+    ]
+   },
    {
     "sha": "5340610",
     "date": "2026-12-03",
@@ -179357,42 +180399,11 @@
      "src/hooks/useCameras.ts",
      "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
     ]
-   },
-   {
-    "sha": "6796abd",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "infra(ci): workflow que prova o R1 contra o banco de produção (#247)",
-    "files": [
-     ".github/workflows/verifica-r1-producao.yml",
-     "CHANGELOG.md",
-     "docs/estado/05-INFRA-CI.md",
-     "docs/estado/08-RUNTIME.md",
-     "supabase/functions/_shared/_r1_function.sql"
-    ]
-   },
-   {
-    "sha": "d5c502b",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica (#266)",
-    "files": [
-     "bun.lock",
-     "package-lock.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    3
-   ],
-   [
-    "bun.lock",
-    3
-   ],
-   [
-    "package-lock.json",
     3
    ],
    [
@@ -179406,6 +180417,46 @@
    [
     "supabase/functions/camera-credentials-vault/index.ts",
     2
+   ],
+   [
+    "bun.lock",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "src/components/automation/constants.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/zoneMatcher.ts",
+    1
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.ts",
+    1
+   ],
+   [
+    "supabase/functions/process-automation-rules/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    1
+   ],
+   [
+    "tests/e2e/global-setup.ts",
+    1
+   ],
+   [
+    "tests/e2e/helpers/authSession.ts",
+    1
    ],
    [
     "src/components/navigation/__tests__/navRoutes.test.ts",
@@ -179429,38 +180480,6 @@
    ],
    [
     "src/components/journey/useJourneyData.ts",
-    1
-   ],
-   [
-    "src/pages/JourneyReportsPage.tsx",
-    1
-   ],
-   [
-    "tests/e2e/filters-lifecycle.spec.ts",
-    1
-   ],
-   [
-    "src/lib/exportUtils.ts",
-    1
-   ],
-   [
-    "src/test/lib/exportInjecao.test.ts",
-    1
-   ],
-   [
-    "src/contexts/NotificationContext.tsx",
-    1
-   ],
-   [
-    "src/hooks/notifications/notificationTypes.ts",
-    1
-   ],
-   [
-    "src/hooks/useRealtimeAlertNotifications.ts",
-    1
-   ],
-   [
-    "src/lib/__tests__/alertSoundAssets.test.ts",
     1
    ]
   ]

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "534061074317c4d2bcd1eee386645ea926e85618",
+  "commit": "974e80460d5fbe8e912ad2ccc0e2830422bac7d6",
   "branch": "main",
-  "data_commit": "2026-12-03T12:44:16-03:00",
+  "data_commit": "2026-12-03T15:33:51-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "974e8046",
+    "data": "2026-12-03",
+    "assunto": "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)"
+   },
+   {
+    "sha": "21f2a83e",
+    "data": "2026-12-03",
+    "assunto": "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)"
+   },
    {
     "sha": "53406107",
     "data": "2026-12-03",
@@ -121,19 +131,9 @@
     "sha": "caafd1a9",
     "data": "2026-12-01",
     "assunto": "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)"
-   },
-   {
-    "sha": "3f190e26",
-    "data": "2026-12-01",
-    "assunto": "fix(rotas): /cameras/:id deixa de cair no 404 (#271)"
-   },
-   {
-    "sha": "5fe3170e",
-    "data": "2026-12-01",
-    "assunto": "fix(deploy): headers de seguranca passam a sair no Vercel (#272)"
    }
   ],
-  "arquivos_mudados_7d": 236,
+  "arquivos_mudados_7d": 240,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -160,6 +160,10 @@
     "mudancas": 12
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 12
+   },
+   {
     "pasta": "src/components/admin",
     "mudancas": 11
    },
@@ -168,12 +172,8 @@
     "mudancas": 11
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 11
-   },
-   {
     "pasta": "tests/e2e/helpers",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": "scripts/automation.config.json",
@@ -270,6 +270,14 @@
     "mudancas": 4
    },
    {
+    "arquivo": "tests/e2e/global-setup.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "tests/e2e/helpers/authSession.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "tests/e2e/mobile-nav-class-presence.spec.ts",
     "mudancas": 4
    },
@@ -288,20 +296,12 @@
    {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/estado/06-INTEGRACOES.md",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "scripts/check-cron-jobs-commands.mjs",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 89
+    "commits": 91
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3039,
-  "arquivos_codigo": 1960,
-  "linhas_codigo": 339072,
+  "arquivos_total": 3042,
+  "arquivos_codigo": 1962,
+  "linhas_codigo": 339972,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -333,10 +333,10 @@
   "componentes": 632,
   "hooks": 231,
   "edge_functions": 73,
-  "tabelas": 185,
-  "migrations": 374,
-  "cron_jobs": 48,
-  "testes": 281,
+  "tabelas": 187,
+  "migrations": 375,
+  "cron_jobs": 49,
+  "testes": 282,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1752,7 +1752,7 @@
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89256
+   "linhas": 89282
   },
   "src/config": {
    "arquivos": 12,
@@ -1827,8 +1827,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 137,
-   "linhas": 29765
+   "arquivos": 139,
+   "linhas": 30509
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1836,7 +1836,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7093
+   "linhas": 7223
   },
   "tests/load": {
    "arquivos": 2,
@@ -1925,6 +1925,10 @@
    "linhas": 724
   },
   {
+   "arquivo": "supabase/functions/process-automation-rules/index.ts",
+   "linhas": 719
+  },
+  {
    "arquivo": "scripts/maintenance/run.mjs",
    "linhas": 710
   },
@@ -1955,10 +1959,6 @@
   {
    "arquivo": "src/lib/evidence/custodyManifest.ts",
    "linhas": 627
-  },
-  {
-   "arquivo": "supabase/functions/_shared/custodyManifest.ts",
-   "linhas": 627
   }
  ],
  "qualidade": {
@@ -1966,7 +1966,7 @@
   "console_log": 750,
   "ts_ignore": 0,
   "eslint_disable": 2,
-  "todos": 7,
+  "todos": 8,
   "arquivos_acima_500_linhas": 50
  },
  "todos": [
@@ -2005,6 +2005,12 @@
    "linha": 83,
    "tipo": "TODO",
    "texto": "valor começando com = + - @,"
+  },
+  {
+   "arquivo": "tests/e2e/global-setup.ts",
+   "linha": 646,
+   "tipo": "TODO",
+   "texto": "shard de E2E ficava vermelho — inclusive"
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
