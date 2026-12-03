@@ -74,7 +74,7 @@ interface NotifConfig {
 
 const MAX_LOTE = 200;
 
-function parseBatch(raw: unknown): { alerts: AlertLike[] } | null {
+export function parseBatch(raw: unknown): { alerts: AlertLike[] } | null {
   if (!raw || typeof raw !== 'object') return null;
   const body = raw as Record<string, unknown>;
   if (!Array.isArray(body.alerts)) return null;
@@ -86,7 +86,10 @@ function parseBatch(raw: unknown): { alerts: AlertLike[] } | null {
 }
 
 function toAlert(raw: Record<string, unknown>): AlertLike | null {
-  const id = typeof raw.id === 'string' ? raw.id : null;
+  // `claim_pending_rule_alerts` devolve `alert_id` (não `id`); aceitar os dois
+  // evita que o lote inteiro caia na validação unitária do zod.
+  const rawId = raw.id ?? raw.alert_id;
+  const id = typeof rawId === 'string' ? rawId : null;
   const userId = typeof raw.user_id === 'string' ? raw.user_id : null;
   if (!id || !userId) return null;
   return {
