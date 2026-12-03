@@ -3313,7 +3313,7 @@
    "hooks_exportados": [
     "useMonitorGroups"
    ],
-   "linhas": 194,
+   "linhas": 191,
    "dominio": "hooks",
    "tabelas": [
     "monitor_group_cameras",
@@ -3337,7 +3337,7 @@
     "src/components/monitor-groups/MonitorGroupSelector.tsx",
     "src/pages/SchedulesPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useMotionMasks.ts",

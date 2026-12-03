@@ -16,12 +16,12 @@
    "src/stores (17)"
   ],
   "servicos_logica": [
-   "src/lib (190)",
+   "src/lib (192)",
    "src/stores (18)",
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (183)",
+   "co-localizado (__tests__) (185)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
+   "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)",
+   "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)",
    "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)",
-   "fix(facial): reconhecimento passa a comparar descritores reais (#329)",
-   "fix(automacao): cron do motor passa a rodar a cada minuto (#328)",
-   "fix(automacao): lote do cron volta a ser aceito pela edge (#327)",
-   "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)"
+   "fix(facial): reconhecimento passa a comparar descritores reais (#329)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

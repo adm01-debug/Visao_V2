@@ -2405,7 +2405,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/select.tsx",
    "src/lib/utils.ts",
-   "src/lib/views/favoriteViewRestore.ts"
+   "src/lib/views/favoriteViewRestore.ts",
+   "src/lib/views/monitorLayouts.ts"
   ],
   "src/components/favorite-views/FavoriteViewsBar.tsx": [
    "src/components/ui/badge.tsx",
@@ -2649,7 +2650,8 @@
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/select.tsx",
    "src/hooks/useMonitorGroups.ts",
-   "src/lib/utils.ts"
+   "src/lib/utils.ts",
+   "src/lib/views/monitorLayouts.ts"
   ],
   "src/components/monitor-groups/MonitorGroupSelector.tsx": [
    "src/components/ui/button.tsx",
@@ -4570,7 +4572,8 @@
   ],
   "src/hooks/useMonitorGroups.ts": [
    "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/views/monitorLayouts.ts"
   ],
   "src/hooks/useMotionMasks.ts": [
    "src/contexts/AuthContext.tsx",
@@ -5219,6 +5222,9 @@
   "src/lib/viewportPrefetch.ts": [
    "src/lib/routePrefetch.ts"
   ],
+  "src/lib/views/favoriteViewRestore.ts": [
+   "src/lib/views/monitorLayouts.ts"
+  ],
   "src/lib/vision/pipelineCycle.ts": [
    "src/lib/vision/frameBus.ts",
    "src/lib/vision/inferenceCadence.ts",
@@ -5361,6 +5367,7 @@
    "src/components/ui/skeleton.tsx",
    "src/constants/chartColors.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/analytics/responseTime.ts",
    "src/lib/dateGrouping.ts",
    "src/lib/utils.ts"
   ],

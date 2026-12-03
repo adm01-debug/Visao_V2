@@ -434,6 +434,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -528,7 +529,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -776,6 +777,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -870,7 +872,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -1120,6 +1122,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -1214,7 +1217,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -1485,6 +1488,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -1578,7 +1582,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -1825,6 +1829,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -1918,7 +1923,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -2165,6 +2170,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -2258,7 +2264,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -2568,6 +2574,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -2661,7 +2668,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -2911,6 +2918,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -3005,7 +3013,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -3252,6 +3260,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -3345,7 +3354,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -3597,6 +3606,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -3693,7 +3703,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 520
+   "arquivos_puxados": 521
   },
   {
    "protegida": true,
@@ -3940,6 +3950,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -4033,7 +4044,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -4306,6 +4317,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -4400,7 +4412,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -4652,6 +4664,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -4749,7 +4762,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -5020,6 +5033,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -5113,7 +5127,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -5360,6 +5374,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -5453,7 +5468,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -5701,6 +5716,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -5794,7 +5810,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -6073,6 +6089,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -6166,7 +6183,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -6413,6 +6430,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -6506,7 +6524,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -6762,6 +6780,7 @@
     "device_registration_audit",
     "device_registrations",
     "device_remote_commands",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -6859,7 +6878,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": false,
@@ -7146,6 +7165,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -7239,7 +7259,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 527
+   "arquivos_puxados": 528
   },
   {
    "protegida": true,
@@ -7491,6 +7511,7 @@
     "cameras",
     "connectivity_resolution_telemetry",
     "detection_reviews",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -7585,7 +7606,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -7932,7 +7953,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -8179,6 +8200,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -8273,7 +8295,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -8615,7 +8637,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -8862,6 +8884,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -8955,7 +8978,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -9274,6 +9297,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -9367,7 +9391,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -9614,6 +9638,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -9707,7 +9732,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -9954,6 +9979,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -10047,7 +10073,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -10294,6 +10320,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -10387,7 +10414,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -10634,6 +10661,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -10727,7 +10755,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -11052,6 +11080,7 @@
     "device_registration_audit",
     "device_registrations",
     "device_remote_commands",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -11157,7 +11186,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 541
+   "arquivos_puxados": 542
   },
   {
    "protegida": true,
@@ -11438,6 +11467,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -11531,7 +11561,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -11778,6 +11808,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -11874,7 +11905,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -12122,6 +12153,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -12215,7 +12247,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -12489,6 +12521,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -12583,7 +12616,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -12831,6 +12864,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -12927,7 +12961,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -13189,6 +13223,7 @@
     "cron_watchdog_runs",
     "db_health_snapshots",
     "edge_function_error_audit",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "glacier_stuck_alerts",
@@ -13341,7 +13376,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 571
+   "arquivos_puxados": 572
   },
   {
    "protegida": true,
@@ -13588,6 +13623,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -13681,7 +13717,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -13929,6 +13965,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -14022,7 +14059,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -14296,6 +14333,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -14393,7 +14431,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 531
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -14640,6 +14678,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -14733,7 +14772,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -14980,6 +15019,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -15078,7 +15118,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -15325,6 +15365,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -15420,7 +15461,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -15667,6 +15708,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -15760,7 +15802,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -16053,6 +16095,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -16146,7 +16189,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -16393,6 +16436,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -16486,7 +16530,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -16733,6 +16777,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -16826,7 +16871,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -17073,6 +17118,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -17166,7 +17212,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -17413,6 +17459,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -17506,7 +17553,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -17766,6 +17813,7 @@
     "collab_notification_silences",
     "collab_notifications",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -17869,7 +17917,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": false,
@@ -18143,6 +18191,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "evidence_exports",
     "face_embeddings",
     "face_recognition_configs",
@@ -18238,7 +18287,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -18583,7 +18632,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -18830,6 +18879,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -18923,7 +18973,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -19207,6 +19257,7 @@
     "camera_schedules",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -19304,7 +19355,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -19552,6 +19603,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -19645,7 +19697,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -19893,6 +19945,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -19986,7 +20039,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -20234,6 +20287,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -20328,7 +20382,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 504
+   "arquivos_puxados": 505
   },
   {
    "protegida": true,
@@ -20577,6 +20631,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -20671,7 +20726,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -20919,6 +20974,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -21012,7 +21068,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -21260,6 +21316,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -21353,7 +21410,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": true,
@@ -21602,6 +21659,7 @@
     "cameras",
     "connectivity_resolution_telemetry",
     "dry_run_report_snapshots",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -21698,7 +21756,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -21947,6 +22005,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -22043,7 +22102,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 505
+   "arquivos_puxados": 506
   },
   {
    "protegida": true,
@@ -22291,6 +22350,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -22384,7 +22444,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   },
   {
    "protegida": false,
@@ -22659,6 +22719,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -22754,7 +22815,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -23001,6 +23062,7 @@
     "camera_ptz_locks",
     "cameras",
     "connectivity_resolution_telemetry",
+    "event_alerts",
     "face_embeddings",
     "face_recognition_configs",
     "heatmap_snapshots",
@@ -23094,7 +23156,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 503
+   "arquivos_puxados": 504
   }
  ],
  "rotas_http_backend": [

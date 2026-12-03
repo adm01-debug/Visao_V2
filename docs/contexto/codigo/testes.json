@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 285,
+ "total": 287,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 220
+  "unit": 222
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 183
+   "arquivos": 185
   },
   {
    "padrao": "tests/",
@@ -293,11 +293,11 @@
   {
    "arquivo": "src/__tests__/components/cameraMapPopup.test.tsx",
    "tipo": "unit",
-   "linhas": 73,
+   "linhas": 118,
    "testa": [
     "src/components/cameraMapPopup.ts"
    ],
-   "casos": 5
+   "casos": 11
   },
   {
    "arquivo": "src/__tests__/components/collabGovernanceCards.test.tsx",
@@ -1459,6 +1459,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/lib/analytics/__tests__/responseTime.test.ts",
+   "tipo": "unit",
+   "linhas": 144,
+   "testa": [
+    "src/lib/analytics/responseTime.ts"
+   ],
+   "casos": 15
+  },
+  {
    "arquivo": "src/lib/collab/__tests__/collabEntryLifecycle.test.ts",
    "tipo": "unit",
    "linhas": 122,
@@ -1835,6 +1844,17 @@
     "src/lib/retention/retentionRegistry.ts"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "src/lib/views/__tests__/monitorLayouts.test.ts",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [
+    "src/hooks/useMonitorGroups.ts",
+    "src/lib/views/favoriteViewRestore.ts",
+    "src/lib/views/monitorLayouts.ts"
+   ],
+   "casos": 12
   },
   {
    "arquivo": "src/lib/vision/__tests__/frameBus.test.ts",
@@ -2596,6 +2616,7 @@
   "src/hooks/useFrameBuffer.ts": 1,
   "src/hooks/useMLModels.ts": 1,
   "src/hooks/useManagedFilters.ts": 1,
+  "src/hooks/useMonitorGroups.ts": 1,
   "src/hooks/useMotionMasks.ts": 1,
   "src/hooks/useNotifications.ts": 1,
   "src/hooks/useSidebarStatus.ts": 1,
@@ -2631,6 +2652,7 @@
   "src/lib/alertSounds.ts": 3,
   "src/lib/analytics.ts": 1,
   "src/lib/analytics/dwellTracker.ts": 1,
+  "src/lib/analytics/responseTime.ts": 1,
   "src/lib/browserInfo.ts": 1,
   "src/lib/cacheUtils.ts": 1,
   "src/lib/clipRetention.ts": 1,
@@ -2724,6 +2746,8 @@
   "src/lib/snapshotAnnotator.ts": 1,
   "src/lib/utils.ts": 1,
   "src/lib/views/detachedMonitor.ts": 1,
+  "src/lib/views/favoriteViewRestore.ts": 1,
+  "src/lib/views/monitorLayouts.ts": 1,
   "src/lib/vision/frameBus.ts": 3,
   "src/lib/vision/inferenceCadence.ts": 3,
   "src/lib/vision/pipelineCycle.ts": 2,
@@ -2965,7 +2989,6 @@
    "src/hooks/useMediaQuery.ts",
    "src/hooks/useMinuteClock.ts",
    "src/hooks/useModelThresholds.ts",
-   "src/hooks/useMonitorGroups.ts",
    "src/hooks/useMount.ts",
    "src/hooks/useMounted.ts",
    "src/hooks/useMultiCameraRecognition.ts",

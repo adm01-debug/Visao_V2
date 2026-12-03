@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
+  "sha": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 22:49 UTC",
-  "files_total": 3122,
-  "code_files": 2381,
-  "code_lines": 385029
+  "generated_at": "2026-12-03 22:52 UTC",
+  "files_total": 3127,
+  "code_files": 2386,
+  "code_lines": 385666
  },
  "version": "1.3.2",
- "facts_hash": "1029fb517461093c",
+ "facts_hash": "f97ee79728dd8691",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,9 +885,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 974,
+   ".ts": 978,
    ".tsx": 704,
-   ".sql": 394,
+   ".sql": 395,
    ".mjs": 288,
    ".js": 11,
    ".py": 8,
@@ -6727,7 +6727,8 @@
      }
     ],
     "constraints": [
-     "UNIQUE (user_id, name)"
+     "UNIQUE (user_id, name)",
+     "constraint monitor_groups_layout_check CHECK (layout IN ('1x1', '2x1', '2x2', '3x2', '3x3', '4x4', '1+5', '2+8'))"
     ],
     "src": "supabase/migrations/20260721222153_762b5cac-1fdb-431b-bc86-246438377a2c.sql",
     "comment": "",
@@ -34450,6 +34451,7 @@
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
    "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql",
    "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
+   "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
@@ -45199,6 +45201,7 @@
    "table:admission_ledger_windows": "Onda 227/228 — livro-caixa das decisões de admissão por origem e janela. Append-only.",
    "table:maintenance_dispatch_runs": "Onda 246 — livro append-only das execuções do despachante externo. Ausencia de linha nunca significa saude; significa que nao houve execucao registrada.",
    "column:alertmanager_silences_audit.actor_user_id": "Autor do silenciamento. Vira NULL quando a conta e excluida (LGPD) - a trilha permanece anonimizada.",
+   "column:monitor_groups.layout": "Layout do mosaico. Conjunto fechado, espelhado em src/lib/views/monitorLayouts.ts: 1x1, 2x1, 2x2, 3x2, 3x3, 4x4 (grades) e 1+5, 2+8 (destaque).",
    "table:rule_alert_queue": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
    "column:rule_alert_queue.claimed_at": "Lease da tentativa em andamento; estourado sem processed_at, o alerta volta para a fila.",
    "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado."
@@ -45309,7 +45312,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 89
    },
    {
     "path": "",
@@ -45904,7 +45907,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46699,7 +46702,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 91
    },
    {
     "path": "",
@@ -51523,7 +51526,7 @@
   {
    "module": "src/__tests__",
    "files": 28,
-   "lines": 4520,
+   "lines": 4565,
    "tables": [],
    "exports": [],
    "docs": [
@@ -51580,7 +51583,7 @@
   {
    "module": "src/components",
    "files": 651,
-   "lines": 89333,
+   "lines": 89389,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51993,7 +51996,7 @@
   {
    "module": "src/hooks",
    "files": 186,
-   "lines": 23132,
+   "lines": 23129,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52304,8 +52307,8 @@
   },
   {
    "module": "src/lib",
-   "files": 296,
-   "lines": 56010,
+   "files": 300,
+   "lines": 56471,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52504,7 +52507,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 24907,
+   "lines": 24944,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -53171,8 +53174,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 375,
-   "lines": 39390,
+   "files": 376,
+   "lines": 39431,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -53907,6 +53910,7 @@
    },
    "event_alerts": {
     "select": [
+     "src/pages/AnalyticsPage.tsx",
      "src/pages/EventAlertsDashboardPage.tsx",
      "src/pages/NightSuspiciousEventsPage.tsx",
      "src/pages/WeeklyReportPage.tsx",
@@ -58939,11 +58943,6 @@
     "values": "alerts | cameras | people | zones | recordings | recognition-logs | analysis-history | license-plate-history"
    },
    {
-    "file": "src/hooks/useMonitorGroups.ts",
-    "name": "MonitorLayout",
-    "values": "1x1 | 2x2 | 3x3 | 4x4 | 1+5 | 2+8"
-   },
-   {
     "file": "src/hooks/useMotionMasks.ts",
     "name": "MaskMode",
     "values": "include | exclude"
@@ -59984,9 +59983,9 @@
     "values": "ok | warn | stalled | pending_first_run | never"
    },
    {
-    "file": "src/lib/views/favoriteViewRestore.ts",
+    "file": "src/lib/views/monitorLayouts.ts",
     "name": "MonitorLayout",
-    "values": "1x1 | 2x2 | 3x3 | 4x4 | 1+5 | 2+8"
+    "values": "1x1 | 2x1 | 2x2 | 3x2 | 3x3 | 4x4 | 1+5 | 2+8"
    },
    {
     "file": "src/lib/vision/frameBus.ts",
@@ -63296,6 +63295,10 @@
     "text": "- `undefined` → sem contexto de zona (regra sem `zone_id` ou alerta legado)."
    },
    {
+    "file": "src/components/CameraMap.tsx",
+    "text": "Add new markers — somente para câmera com coordenada de verdade."
+   },
+   {
     "file": "src/components/DigitalZoomOverlay.tsx",
     "text": "Renderiza apenas os botões — o transform em si é aplicado pelo consumidor"
    },
@@ -66450,6 +66453,10 @@
    {
     "file": "src/lib/views/favoriteViewRestore.ts",
     "text": "* Onda 188 — Visualizações favoritas: regra única de restauração de arranjo."
+   },
+   {
+    "file": "src/lib/views/monitorLayouts.ts",
+    "text": "CHECK, mas o front não deve confiar: linha antiga ou projeto sem a migration"
    },
    {
     "file": "src/lib/vision/frameBus.ts",
@@ -70533,6 +70540,11 @@
     "table": "monitor_groups",
     "column": "(tabela)",
     "rule": "UNIQUE (user_id, name)"
+   },
+   {
+    "table": "monitor_groups",
+    "column": "(tabela)",
+    "rule": "constraint monitor_groups_layout_check CHECK (layout IN ('1x1', '2x1', '2x2', '3x2', '3x3', '4x4', '1+5', '2+8'))"
    },
    {
     "table": "monitor_group_cameras",
@@ -88034,11 +88046,7 @@
   "percents": [
    {
     "file": "src/components/CameraMap.tsx",
-    "line": "-23.5505 + index * 0.0005,"
-   },
-   {
-    "file": "src/components/CameraMap.tsx",
-    "line": "-46.6333 + index * 0.001,"
+    "line": "* fallback `[-46.6333 + index * 0.001, -23.5505 + index * 0.0005]`: as câmeras"
    },
    {
     "file": "src/components/CameraMap.tsx",
@@ -88067,6 +88075,14 @@
    {
     "file": "src/components/TourHighlight.tsx",
     "line": "50% {"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "line": "* -23.5505 + index * 0.0005]`: as câmeras eram espalhadas em fila a partir de um"
+   },
+   {
+    "file": "src/components/cameraMapPopup.ts",
+    "line": "* e, quando o nome não casava, um fallback `[-46.6333 + index * 0.001,"
    },
    {
     "file": "src/components/admin/TableCacheStatsCard.tsx",
@@ -89525,6 +89541,34 @@
    {
     "file": "src/__tests__/components/cameraMapPopup.test.tsx",
     "name": "traduz o status em vez de vazar o valor cru"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "coordenadaReal"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "aceita coordenada válida e devolve [lng, lat] na ordem do Mapbox"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "aceita o marco zero (0, 0) — é coordenada válida, não ausência"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "null quando falta latitude ou longitude"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "null para valor não numérico ou não finito"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "null fora da faixa geográfica — evita pino em lugar impossível"
+   },
+   {
+    "file": "src/__tests__/components/cameraMapPopup.test.tsx",
+    "name": "o nome do local NÃO vira coordenada — era a fabricação antiga"
    },
    {
     "file": "src/__tests__/components/collabGovernanceCards.test.tsx",
@@ -94991,6 +95035,74 @@
     "name": "K7: sem catálogo conhecido não existe vínculo declarado (S6 não pode recusar no escuro)"
    },
    {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "tempoDeResposta"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "lista vazia não inventa número"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "média simples de dois alertas reconhecidos"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "alerta NÃO reconhecido fica fora da média — não entra como zero"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "tudo pendente devolve null, não zero"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "reconhecimento ANTES do disparo é descartado — desvio de relógio"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "data inválida é descartada sem quebrar"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "linha sem triggered_at é descarte, não pendência"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "reconhecimento instantâneo vale 0 minuto — é medição, não ausência"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "mediana mostra o caso típico quando um atraso distorce a média"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "mediana de lista ímpar é o valor do meio"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "arredonda para uma casa — minuto com 14 decimais não informa nada"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "rotuloDeTempo"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "null sai como travessão, nunca como zero"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "menos de um minuto sai em segundos"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "minutos abaixo de uma hora"
+   },
+   {
+    "file": "src/lib/analytics/__tests__/responseTime.test.ts",
+    "name": "uma hora ou mais sai em horas e minutos"
+   },
+   {
     "file": "src/lib/collab/__tests__/collabEntryLifecycle.test.ts",
     "name": "collabEntryLifecycle — fronteiras"
    },
@@ -97133,6 +97245,66 @@
    {
     "file": "src/lib/retention/__tests__/retentionRegistry.test.ts",
     "name": "estreia pendente nunca é acionável"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "paridade com docs/LAYOUTS.md e docs/VIDEO_STREAMING.md"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "os seis layouts de grade existem com a contagem de câmeras do doc"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "2x1 e 3x2 eram os que faltavam"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "os layouts de destaque que o produto já tinha continuam"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "nenhum layout excede o teto de 32 slots do banco"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "fonte única"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "useMonitorGroups e favoriteViewRestore reexportam o MESMO mapa"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "as funções antigas de favoriteViewRestore enxergam os layouts novos"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "todo layout tem rótulo e classe de grade — nada fica sem"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "a ordem de exibição vai do menor ao maior, com destaque no fim"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "todo layout colapsa em telas estreitas — mosaico de 16 no celular não serve"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "validação de valor vindo de fora"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "aceita os oito e recusa o resto"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "valor inválido cai para 2x2 em vez de quebrar a tela"
+   },
+   {
+    "file": "src/lib/views/__tests__/monitorLayouts.test.ts",
+    "name": "classe de grade de valor desconhecido não devolve vazio"
    },
    {
     "file": "src/lib/vision/__tests__/frameBus.test.ts",
@@ -118907,6 +119079,7 @@
    "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
    "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
+   "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "tests/e2e/global-setup.ts",
    "tests/rls/dba-privileges.sql",
@@ -137123,7 +137296,7 @@
   },
   "src/__tests__/components/cameraMapPopup.test.tsx": {
    "path": "src/__tests__/components/cameraMapPopup.test.tsx",
-   "lines": 73,
+   "lines": 118,
    "is_test": true,
    "errors": [
     " })\n    );\n    const tags = Array.from(el.querySelectorAll(",
@@ -137139,7 +137312,14 @@
     "nao interpreta marcacao vinda do NOME: %s",
     "nao interpreta marcacao vinda do LOCAL: %s",
     "o popup inteiro nao tem nenhum elemento alem dos 3 previstos",
-    "traduz o status em vez de vazar o valor cru"
+    "traduz o status em vez de vazar o valor cru",
+    "coordenadaReal",
+    "aceita coordenada válida e devolve [lng, lat] na ordem do Mapbox",
+    "aceita o marco zero (0, 0) — é coordenada válida, não ausência",
+    "null quando falta latitude ou longitude",
+    "null para valor não numérico ou não finito",
+    "null fora da faixa geográfica — evita pino em lugar impossível",
+    "o nome do local NÃO vira coordenada — era a fabricação antiga"
    ]
   },
   "src/__tests__/components/collabGovernanceCards.test.tsx": {
@@ -138350,7 +138530,7 @@
   },
   "src/components/CameraMap.tsx": {
    "path": "src/components/CameraMap.tsx",
-   "lines": 200,
+   "lines": 236,
    "exports": [
     "function CameraMap"
    ],
@@ -138379,9 +138559,11 @@
      "kind": "escreve"
     }
    ],
+   "rule_comments": [
+    "Add new markers — somente para câmera com coordenada de verdade."
+   ],
    "percents": [
-    "-23.5505 + index * 0.0005,",
-    "-46.6333 + index * 0.001,",
+    "* fallback `[-46.6333 + index * 0.001, -23.5505 + index * 0.0005]`: as câmeras",
     "border-radius: 50%;"
    ]
   },
@@ -139905,9 +140087,10 @@
   },
   "src/components/cameraMapPopup.ts": {
    "path": "src/components/cameraMapPopup.ts",
-   "lines": 85,
+   "lines": 102,
    "exports": [
     "interface Camera",
+    "function coordenadaReal",
     "const getStatusColor",
     "function construirConteudoDoPopup"
    ],
@@ -139944,7 +140127,11 @@
    "rule_comments": [
     "digitado pelo usuário em `AddCameraDialog` e não tem validação, e o CSP do"
    ],
-   "doc": "Popup e cores do mapa de câmeras. Fica em módulo próprio, fora do componente, por dois motivos: o `react-refresh/only-export-components` reclama de arquivo de componente que exporta função, e a construção do popup é a **fronteira de segurança** desta tela — vale ser um módulo testável sem WebGL, que …"
+   "doc": "Popup e cores do mapa de câmeras. Fica em módulo próprio, fora do componente, por dois motivos: o `react-refresh/only-export-components` reclama de arquivo de componente que exporta função, e a construção do popup é a **fronteira de segurança** desta tela — vale ser um módulo testável sem WebGL, que …",
+   "percents": [
+    "* -23.5505 + index * 0.0005]`: as câmeras eram espalhadas em fila a partir de um",
+    "* e, quando o nome não casava, um fallback `[-46.6333 + index * 0.001,"
+   ]
   },
   "src/components/index.ts": {
    "path": "src/components/index.ts",
@@ -141807,7 +141994,7 @@
   },
   "src/components/analytics/KPICard.tsx": {
    "path": "src/components/analytics/KPICard.tsx",
-   "lines": 103,
+   "lines": 121,
    "exports": [
     "interface KPIData",
     "function KPICard"
@@ -143835,7 +144022,7 @@
   },
   "src/components/favorite-views/FavoriteArrangementGrid.tsx": {
    "path": "src/components/favorite-views/FavoriteArrangementGrid.tsx",
-   "lines": 149,
+   "lines": 131,
    "exports": [
     "interface GridCameraOption",
     "const FavoriteArrangementGrid"
@@ -144541,7 +144728,7 @@
   },
   "src/components/monitor-groups/MonitorGroupEditor.tsx": {
    "path": "src/components/monitor-groups/MonitorGroupEditor.tsx",
-   "lines": 243,
+   "lines": 246,
    "exports": [
     "const MonitorGroupEditor"
    ],
@@ -152759,10 +152946,8 @@
   },
   "src/hooks/useMonitorGroups.ts": {
    "path": "src/hooks/useMonitorGroups.ts",
-   "lines": 194,
+   "lines": 191,
    "exports": [
-    "type MonitorLayout",
-    "const LAYOUT_SLOTS",
     "interface MonitorGroup",
     "interface MonitorGroupCamera",
     "interface UseMonitorGroupsReturn",
@@ -152816,12 +153001,6 @@
    "errors": [
     "Máximo 32 câmeras por grupo",
     "Nome do grupo é obrigatório"
-   ],
-   "enums": [
-    {
-     "name": "MonitorLayout",
-     "values": "1x1 | 2x2 | 3x3 | 4x4 | 1+5 | 2+8"
-    }
    ],
    "doc": "Onda Shinobi 3 — Hook de Grupos de Monitoramento CRUD + realtime subscription para monitor_groups e monitor_group_cameras. Todas as escritas assumem `auth.uid()` já autenticado (RLS enforça isolamento).",
    "hooks": [
@@ -160624,6 +160803,41 @@
     }
    ]
   },
+  "src/lib/analytics/responseTime.ts": {
+   "path": "src/lib/analytics/responseTime.ts",
+   "lines": 112,
+   "exports": [
+    "interface LinhaDeAlerta",
+    "interface TempoDeResposta",
+    "function tempoDeResposta",
+    "function rotuloDeTempo"
+   ]
+  },
+  "src/lib/analytics/__tests__/responseTime.test.ts": {
+   "path": "src/lib/analytics/__tests__/responseTime.test.ts",
+   "lines": 144,
+   "is_test": true,
+   "doc": "N-100: `docs/ANALYTICS_GUIDE.md:16` promete o KPI \"Tempo de Resposta\" com a fórmula `sum(tempo_resposta) / count` e a camada de analytics não tinha nenhuma ocorrência de `responseTime` nem de `acknowledged_at`. Estes testes travam os três cuidados que a fórmula do doc não tem e que, num painel de se …",
+   "tests": [
+    "tempoDeResposta",
+    "lista vazia não inventa número",
+    "média simples de dois alertas reconhecidos",
+    "alerta NÃO reconhecido fica fora da média — não entra como zero",
+    "tudo pendente devolve null, não zero",
+    "reconhecimento ANTES do disparo é descartado — desvio de relógio",
+    "data inválida é descartada sem quebrar",
+    "linha sem triggered_at é descarte, não pendência",
+    "reconhecimento instantâneo vale 0 minuto — é medição, não ausência",
+    "mediana mostra o caso típico quando um atraso distorce a média",
+    "mediana de lista ímpar é o valor do meio",
+    "arredonda para uma casa — minuto com 14 decimais não informa nada",
+    "rotuloDeTempo",
+    "null sai como travessão, nunca como zero",
+    "menos de um minuto sai em segundos",
+    "minutos abaixo de uma hora",
+    "uma hora ou mais sai em horas e minutos"
+   ]
+  },
   "src/lib/collab/collabEntryLifecycle.ts": {
    "path": "src/lib/collab/collabEntryLifecycle.ts",
    "lines": 123,
@@ -165761,11 +165975,8 @@
   },
   "src/lib/views/favoriteViewRestore.ts": {
    "path": "src/lib/views/favoriteViewRestore.ts",
-   "lines": 237,
+   "lines": 230,
    "exports": [
-    "type MonitorLayout",
-    "const LAYOUT_SLOTS",
-    "const MONITOR_LAYOUTS",
     "const MAX_SLOT_INDEX",
     "const MAX_FAVORITE_VIEWS",
     "function isMonitorLayout",
@@ -165782,12 +165993,6 @@
     "function cellsToSavedSlots",
     "function normalizeFavoriteName"
    ],
-   "enums": [
-    {
-     "name": "MonitorLayout",
-     "values": "1x1 | 2x2 | 3x3 | 4x4 | 1+5 | 2+8"
-    }
-   ],
    "params": [
     {
      "name": "MAX_SLOT_INDEX",
@@ -165800,6 +166005,51 @@
    ],
    "rule_comments": [
     "* Onda 188 — Visualizações favoritas: regra única de restauração de arranjo."
+   ]
+  },
+  "src/lib/views/monitorLayouts.ts": {
+   "path": "src/lib/views/monitorLayouts.ts",
+   "lines": 95,
+   "exports": [
+    "type MonitorLayout",
+    "const LAYOUT_SLOTS",
+    "const LAYOUT_LABELS",
+    "const MONITOR_LAYOUTS",
+    "function gridClassDoLayout",
+    "function ehMonitorLayout",
+    "function layoutOuPadrao"
+   ],
+   "enums": [
+    {
+     "name": "MonitorLayout",
+     "values": "1x1 | 2x1 | 2x2 | 3x2 | 3x3 | 4x4 | 1+5 | 2+8"
+    }
+   ],
+   "rule_comments": [
+    "CHECK, mas o front não deve confiar: linha antiga ou projeto sem a migration"
+   ]
+  },
+  "src/lib/views/__tests__/monitorLayouts.test.ts": {
+   "path": "src/lib/views/__tests__/monitorLayouts.test.ts",
+   "lines": 117,
+   "is_test": true,
+   "doc": "N-030: `docs/LAYOUTS.md:34-41` e `docs/VIDEO_STREAMING.md:80-89` descrevem os mesmos seis layouts de grade e o sistema oferecia quatro — faltavam o **Dual (2x1)** e o **Six (3x2)**. E o tipo `MonitorLayout` com o mapa `LAYOUT_SLOTS` estava escrito DUAS vezes (`hooks/useMonitorGroups.ts` e `lib/views …",
+   "tests": [
+    "paridade com docs/LAYOUTS.md e docs/VIDEO_STREAMING.md",
+    "os seis layouts de grade existem com a contagem de câmeras do doc",
+    "2x1 e 3x2 eram os que faltavam",
+    "os layouts de destaque que o produto já tinha continuam",
+    "nenhum layout excede o teto de 32 slots do banco",
+    "fonte única",
+    "useMonitorGroups e favoriteViewRestore reexportam o MESMO mapa",
+    "as funções antigas de favoriteViewRestore enxergam os layouts novos",
+    "todo layout tem rótulo e classe de grade — nada fica sem",
+    "a ordem de exibição vai do menor ao maior, com destaque no fim",
+    "todo layout colapsa em telas estreitas — mosaico de 16 no celular não serve",
+    "validação de valor vindo de fora",
+    "aceita os oito e recusa o resto",
+    "valor inválido cai para 2x2 em vez de quebrar a tela",
+    "classe de grade de valor desconhecido não devolve vazio"
    ]
   },
   "src/lib/vision/frameBus.ts": {
@@ -166468,7 +166718,7 @@
   },
   "src/pages/AnalyticsPage.tsx": {
    "path": "src/pages/AnalyticsPage.tsx",
-   "lines": 542,
+   "lines": 579,
    "exports": [
     "function AnalyticsPage"
    ],
@@ -166498,6 +166748,14 @@
      "op": "select"
     },
     {
+     "table": "event_alerts",
+     "op": "select"
+    },
+    {
+     "table": "event_alerts",
+     "op": "select"
+    },
+    {
      "table": "analysis_history",
      "op": "select"
     },
@@ -166523,6 +166781,10 @@
      "camera_id",
      "created_at",
      "id"
+    ],
+    "event_alerts": [
+     "acknowledged_at",
+     "triggered_at"
     ]
    },
    "errors": [
@@ -179238,6 +179500,11 @@
     "1"
    ]
   },
+  "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql": {
+   "path": "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
+   "lines": 41,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261203190000_liga_motor_de_regras.sql": {
    "path": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "lines": 376,
@@ -180371,10 +180638,52 @@
   }
  },
  "git": {
-  "sha": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
+  "sha": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "b6eb5fd",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/favorite-views/FavoriteArrangementGrid.tsx",
+     "src/components/monitor-groups/MonitorGroupEditor.tsx",
+     "src/hooks/useMonitorGroups.ts",
+     "src/lib/views/__tests__/monitorLayouts.test.ts",
+     "src/lib/views/favoriteViewRestore.ts",
+     "src/lib/views/monitorLayouts.ts",
+     "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql"
+    ]
+   },
+   {
+    "sha": "541a220",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)",
+    "files": [
+     "docs/ANALYTICS_GUIDE.md",
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/analytics/KPICard.tsx",
+     "src/lib/analytics/__tests__/responseTime.test.ts",
+     "src/lib/analytics/responseTime.ts",
+     "src/pages/AnalyticsPage.tsx"
+    ]
+   },
+   {
+    "sha": "af5dbb3",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/__tests__/components/cameraMapPopup.test.tsx",
+     "src/components/CameraMap.tsx",
+     "src/components/cameraMapPopup.ts"
+    ]
+   },
    {
     "sha": "6cfd27a",
     "date": "2026-12-03",
@@ -180667,45 +180976,24 @@
      "AGENTS.md",
      "docs/estado/11-CREDENCIAIS-PRODUCAO.md"
     ]
-   },
-   {
-    "sha": "c236633",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)",
-    "files": [
-     ".gitignore",
-     "audit_report.pdf",
-     "reports/mobile-nav/report.html",
-     "reports/mobile-nav/report.json"
-    ]
-   },
-   {
-    "sha": "caafd1a",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "3f190e2",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(rotas): /cameras/:id deixa de cair no 404 (#271)",
-    "files": [
-     "src/App.tsx",
-     "src/__tests__/routing/camerasRoutes.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "package.json",
-    3
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    4
+   ],
+   [
+    "src/__tests__/components/cameraMapPopup.test.tsx",
+    2
+   ],
+   [
+    "src/components/CameraMap.tsx",
+    2
+   ],
+   [
+    "src/components/cameraMapPopup.ts",
+    2
    ],
    [
     "src/components/settings/AlertSoundSettings.tsx",
@@ -180720,67 +181008,55 @@
     2
    ],
    [
-    ".gitignore",
+    "package.json",
     2
    ],
    [
-    "audit_report.pdf",
-    2
-   ],
-   [
-    "bun.lock",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "src/components/favorite-views/FavoriteArrangementGrid.tsx",
     1
    ],
    [
-    "src/lib/alertSoundPresets.ts",
+    "src/components/monitor-groups/MonitorGroupEditor.tsx",
     1
    ],
    [
-    "src/test/lib/alertSoundPresets.test.ts",
+    "src/hooks/useMonitorGroups.ts",
     1
    ],
    [
-    "src/hooks/useFaceDetection.ts",
+    "src/lib/views/__tests__/monitorLayouts.test.ts",
     1
    ],
    [
-    "src/hooks/useRealtimeRecognition.ts",
+    "src/lib/views/favoriteViewRestore.ts",
     1
    ],
    [
-    "src/hooks/useStreamFaceDetection.ts",
+    "src/lib/views/monitorLayouts.ts",
     1
    ],
    [
-    "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
     1
    ],
    [
-    "src/lib/faces/localFaceMatch.ts",
+    "docs/ANALYTICS_GUIDE.md",
     1
    ],
    [
-    "supabase/functions/process-automation-rules/parseBatch.test.ts",
+    "src/components/analytics/KPICard.tsx",
     1
    ],
    [
-    "src/components/automation/constants.ts",
+    "src/lib/analytics/__tests__/responseTime.test.ts",
     1
    ],
    [
-    "supabase/functions/_shared/zoneMatcher.ts",
+    "src/lib/analytics/responseTime.ts",
     1
    ],
    [
-    "supabase/functions/process-automation-rules/engine.test.ts",
+    "src/pages/AnalyticsPage.tsx",
     1
    ]
   ]

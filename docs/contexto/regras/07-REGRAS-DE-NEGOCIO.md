@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6cfd27a4d8` · branch `main` · 2026-12-03 22:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b6eb5fd3eb` · branch `main` · 2026-12-03 22:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `vehicles` | `(tabela)` | constraint vehicles_plate_format CHECK ( plate ~ '^[A-Z]{3}[0-9]{4}$' OR plate ~ '^[A-Z]{3}[0-9][A-Z][0-9]{2}$' ) NOT VALID, ADD CONSTRAINT vehicles_type_valid CHECK (type IN ('whitelist','blacklist','vip','suspect')) NOT VALID |
 | `arm_disarm_states` | `id` | PK; default gen_random_uuid() |
 | `arm_disarm_states` | `user_id` | obrigatório |
-| … +1488 linhas — lista completa em `context.json` | | |
+| … +1489 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1536,7 +1536,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AnalysisType | security \| productivity \| safety | `src/hooks/useImageAnalysis.ts` |
 | MAINTENANCE_BADGE_KEY | 'maintenance', 'open-count' | `src/hooks/useMaintenanceAlertBadge.ts` |
 | FilterScope | alerts \| cameras \| people \| zones \| recordings \| recognition-logs \| analysis-history \| license-plate-history | `src/hooks/useManagedFilters.ts` |
-| MonitorLayout | 1x1 \| 2x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/hooks/useMonitorGroups.ts` |
 | MaskMode | include \| exclude | `src/hooks/useMotionMasks.ts` |
 | LayoutType | 1x1 \| 2x2 \| 3x3 \| 4x4 | `src/hooks/useMultiCameraRecognition.ts` |
 | PtzCommand | move \| stop \| zoom \| focus \| iris \| goto_preset \| save_preset \| delete_preset \| home \| test \| get_status \| absolute_move | `src/hooks/usePtzControl.ts` |
@@ -1745,7 +1744,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| … +74 linhas — lista completa em `context.json` | | |
+| MonitorLayout | 1x1 \| 2x1 \| 2x2 \| 3x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/monitorLayouts.ts` |
+| … +73 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2559,8 +2559,7 @@ _nenhum item encontrado_
 
 | Trecho | Arquivo |
 |---|---|
-| `-23.5505 + index * 0.0005,` | `src/components/CameraMap.tsx` |
-| `-46.6333 + index * 0.001,` | `src/components/CameraMap.tsx` |
+| `* fallback `[-46.6333 + index * 0.001, -23.5505 + index * 0.0005]`: as câmeras` | `src/components/CameraMap.tsx` |
 | `border-radius: 50%;` | `src/components/CameraMap.tsx` |
 | `viewBox={`0 0 ${size} ${size * 0.85}`}` | `src/components/Gauge.tsx` |
 | `else if (recent < prev * 0.8) trend = 'down';` | `src/components/HeatmapVisualization.tsx` |
@@ -2568,6 +2567,8 @@ _nenhum item encontrado_
 | `Math.max(0, num + Math.sin(i * 1.2) * (num * 0.15) + (i - 3) * (num * 0.03))` | `src/components/StatsCard.tsx` |
 | `0%, 100% {` | `src/components/TourHighlight.tsx` |
 | `50% {` | `src/components/TourHighlight.tsx` |
+| `* -23.5505 + index * 0.0005]`: as câmeras eram espalhadas em fila a partir de um` | `src/components/cameraMapPopup.ts` |
+| `* e, quando o nome não casava, um fallback `[-46.6333 + index * 0.001,` | `src/components/cameraMapPopup.ts` |
 | `{lowCache} abaixo de 95%` | `src/components/admin/TableCacheStatsCard.tsx` |
 | `100% sinaliza over-indexing.` | `src/components/admin/TableSizeStatsCard.tsx` |
 | `d={getArcPath(segment.startAngle, segment.angle, size * 0.25, size * 0.45)}` | `src/components/analytics/DonutChart.tsx` |
@@ -3703,7 +3704,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2953 testes em 263 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2992 testes em 265 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3755,6 +3756,7 @@ _nenhum item encontrado_
 | `src/lib/alarms/__tests__/admissionPurgeHistory.test.ts` | 17 | readCount · aceita bigint textual do PostgREST · recusa texto não numérico e negativos · readPurgeRun … |
 | `src/lib/alarms/__tests__/alarmSchemeForm.test.ts` | 17 | parseIdList · aceita vírgula, ponto-e-vírgula e quebra de linha, deduplicando · F5 — entrada hostil não lança · admitSchemeSubmission … |
 | `src/lib/alarms/__tests__/episodeCommandQueue.test.ts` | 17 | episodeCommandQueue — idempotência · absorve o mesmo fato enfileirado duas vezes · descarta comandos malformados sem lançar · episodeCommandQueue — ordem e recuo … |
+| `src/lib/analytics/__tests__/responseTime.test.ts` | 17 | tempoDeResposta · lista vazia não inventa número · média simples de dois alertas reconhecidos · alerta NÃO reconhecido fica fora da média — não entra como zero … |
 | `src/lib/permissions/__tests__/capabilities.test.ts` | 17 | capabilities — piso dos papéis · C2: o piso é monotônico na hierarquia · C7: todo papel resolve mesmo sem concessão · admin cobre o catálogo inteiro … |
 | `src/test/lib/alertSoundPresets.test.ts` | 17 | PRESETS_DE_SOM · são exatamente os três nomes que a documentação promete · cada preset cobre as 4 severidades com os 6 campos · volume sempre dentro de 0 e 1 — fora disso o Web Audio satura … |
 | `src/__tests__/lib/agentHealing.test.ts` | 16 | computeDeafRatio · retorna null com amostra insuficiente · ignora tarefas ainda pendentes no denominador · decideAgentHealing … |
@@ -3771,6 +3773,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/relayRedeliveryHealth.test.ts` | 15 | wilsonLowerBound · devolve 0 sem amostra · nunca excede a proporção observada (I2) · converge para a proporção com amostra grande … |
 | `src/lib/faces/__tests__/attestationBatch.test.ts` | 15 | summarizeBatch · B3 — lote vazio é inconclusivo, jamais autêntico · B1 — o pior elemento define o cabeçalho, não a maioria · B2 — peça ilegível impede tom positivo mas não acusa … |
 | `src/lib/faces/__tests__/faceTimeline.test.ts` | 15 | faceTimeline — zoom · escolhe o passo mais grosso que cabe e recusa janela impossível · o passo mais fino disponível nunca estoura o teto de divisões · só oferece zooms que cabem, sempre em ordem declarada … |
+| `src/lib/views/__tests__/monitorLayouts.test.ts` | 15 | paridade com docs/LAYOUTS.md e docs/VIDEO_STREAMING.md · os seis layouts de grade existem com a contagem de câmeras do doc · 2x1 e 3x2 eram os que faltavam · os layouts de destaque que o produto já tinha continuam … |
 | `src/lib/vision/processors/__tests__/processors.test.ts` | 15 | adaptador de face · A1 trata backend indisponível como falha declarada, nunca como cena vazia · A2 aborta o backend travado no prazo em vez de segurar o slot · A3 degrada para rastreio e reporta quando não há comparador … |
 | `cypress/e2e/full-workflow.cy.ts` | 14 | Full Workflow E2E · Autenticação · deve realizar login com credenciais válidas · deve exibir erro com credenciais inválidas … |
 | `src/__tests__/lib/clockSkew.test.ts` | 14 | classifyClockSkew · exige amostras mínimas antes de qualquer veredito (I1) · classifica relógio dentro da tolerância como ok (I2) · classifica desvio moderado como atenção (I3) … |
@@ -3780,6 +3783,7 @@ _nenhum item encontrado_
 | `src/lib/alarms/__tests__/eventAdmission.test.ts` | 14 | admitEvent · admite dentro da janela declarada · recusa fora da janela informando o motivo exato · E1 — evento que ninguém vigia é recusa neutra … |
 | `src/lib/vision/__tests__/processorContract.test.ts` | 14 | processorContract — entrada · C1 deriva prazo do modo autorizado, nunca do processador · processorContract — saída · C2 trata laudo malformado como falha, nunca como sucesso silencioso … |
 | `supabase/functions/_shared/__tests__/storagePurge_test.ts` | 14 | purgeUserStorage remove arquivo direto do avatar · purgeUserStorage desce nas pastas de clipes por câmera · purgeUserStorage ignora pasta vazia · purgeUserStorage trata bucket inexistente como vazio … |
+| `src/__tests__/components/cameraMapPopup.test.tsx` | 13 | popup do mapa de câmeras · mostra nome e local como texto legível · nao interpreta marcacao vinda do NOME: %s · nao interpreta marcacao vinda do LOCAL: %s … |
 | `src/lib/__tests__/cronSchedule.test.ts` | 13 | parseCronSchedule · every minute · hourly at :15 · hourly rollover … |
 | `src/lib/__tests__/maintenanceOwner.test.ts` | 13 | readOwnerRouting · traduz todo o vocabulário do banco com rótulo e ação · não inventa responsável quando o alerta não é roteado por culpa · rebaixa rótulo desconhecido para triagem em vez de lançar … |
 | `src/lib/__tests__/ownerFilter.test.ts` | 13 | buildOwnerBuckets · particiona todas as linhas entre os baldes (I1) · não oferece balde vazio e mantém  · conta abertos e críticos por dono (I6) … |
@@ -3891,7 +3895,6 @@ _nenhum item encontrado_
 | `src/test/middleware/rateLimit.test.ts` | 7 | rateLimitMiddleware · allows requests within limit · blocks requests over limit · different IPs have separate limits … |
 | `tests/e2e/auth.spec.ts` | 7 | Authentication Flow · should show login page on root · should show password field · should show validation error on empty submit … |
 | `scripts/autofix-lint/run.test.mjs` | 6 | selecao exclui delecoes e preserva renomeados e nomes especiais · executa verificacao sem fix depois de corrigir, com argv seguro · erro nao corrigivel bloqueia mesmo sem diff · main e develop sao bloqueadas incluindo refs completas … |
-| `src/__tests__/components/cameraMapPopup.test.tsx` | 6 | popup do mapa de câmeras · mostra nome e local como texto legível · nao interpreta marcacao vinda do NOME: %s · nao interpreta marcacao vinda do LOCAL: %s … |
 | `src/__tests__/routing/camerasRoutes.test.tsx` | 6 | rotas de /cameras · /cameras/:id redireciona para o status da câmera, em vez de 404 · /cameras/frota continua caindo no painel da frota, não na rota dinâmica · /cameras/novo continua indo para a lista com o modal aberto … |
 | `src/components/__tests__/SettingsBackupCard.test.tsx` | 6 | SettingsBackupCard · exporta a configuração pela edge function e baixa o arquivo · avisa quando o servidor falha ao gerar o backup em vez de baixar arquivo vazio · recusa arquivo cujo campo data não é um objeto … |
 | `src/components/admin/__tests__/CronStaleBadge.test.tsx` | 6 | CronStaleBadge · não renderiza para não-admin · não renderiza quando role está carregando · não renderiza quando nenhum job stale … |
@@ -4090,6 +4093,7 @@ _nenhum item encontrado_
 | - `string` → nome da zona onde a detecção ocorreu (regra com `zone_id`). | `src/components/AlertCard.tsx` |
 | - `null`   → detecção ocorreu FORA da zona configurada na regra. | `src/components/AlertCard.tsx` |
 | - `undefined` → sem contexto de zona (regra sem `zone_id` ou alerta legado). | `src/components/AlertCard.tsx` |
+| Add new markers — somente para câmera com coordenada de verdade. | `src/components/CameraMap.tsx` |
 | Renderiza apenas os botões — o transform em si é aplicado pelo consumidor | `src/components/DigitalZoomOverlay.tsx` |
 | * Componente LazyLoad - Carrega conteúdo apenas quando visível | `src/components/LazyLoad.tsx` |
 | Mostra apenas uma vez — usuário pode dispensar. | `src/components/PWAMigrationBanner.tsx` |
@@ -4376,5 +4380,4 @@ _nenhum item encontrado_
 | apenas de performance. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
-| `mergedSources` some como identidade na fusão: guardamos o máximo, | `src/lib/alarms/admissionLedger.ts` |
-| … +771 linhas — lista completa em `context.json` | |
+| … +773 linhas — lista completa em `context.json` | |

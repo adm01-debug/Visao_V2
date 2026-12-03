@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
+  "commit": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
   "branch": "main",
-  "data_commit": "2026-12-03T19:49:00-03:00",
+  "data_commit": "2026-12-03T19:49:18-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "b6eb5fd3",
+    "data": "2026-12-03",
+    "assunto": "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)"
+   },
+   {
+    "sha": "541a2209",
+    "data": "2026-12-03",
+    "assunto": "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)"
+   },
+   {
+    "sha": "af5dbb35",
+    "data": "2026-12-03",
+    "assunto": "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)"
+   },
    {
     "sha": "6cfd27a4",
     "data": "2026-12-03",
@@ -116,24 +131,9 @@
     "sha": "ef248ea7",
     "data": "2026-12-02",
     "assunto": "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)"
-   },
-   {
-    "sha": "14b00598",
-    "data": "2026-12-02",
-    "assunto": "fix(cofre): audit e migrate_batch voltam a ver as cameras (#281)"
-   },
-   {
-    "sha": "4a82f9a5",
-    "data": "2026-12-02",
-    "assunto": "fix(biometria): para de fabricar template facial quando a IA falha (#280)"
-   },
-   {
-    "sha": "b9264be5",
-    "data": "2026-12-01",
-    "assunto": "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)"
    }
   ],
-  "arquivos_mudados_7d": 244,
+  "arquivos_mudados_7d": 256,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -234,6 +234,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/agentes/banco.md",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 95
+    "commits": 98
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3047,
-  "arquivos_codigo": 1967,
-  "linhas_codigo": 340909,
+  "arquivos_total": 3052,
+  "arquivos_codigo": 1971,
+  "linhas_codigo": 341505,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -334,9 +334,9 @@
   "hooks": 231,
   "edge_functions": 73,
   "tabelas": 187,
-  "migrations": 375,
+  "migrations": 376,
   "cron_jobs": 49,
-  "testes": 285,
+  "testes": 287,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1748,11 +1748,11 @@
   },
   "src/__tests__": {
    "arquivos": 28,
-   "linhas": 4520
+   "linhas": 4565
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89333
+   "linhas": 89389
   },
   "src/config": {
    "arquivos": 12,
@@ -1772,7 +1772,7 @@
   },
   "src/hooks": {
    "arquivos": 186,
-   "linhas": 23132
+   "linhas": 23129
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 296,
-   "linhas": 56010
+   "arquivos": 300,
+   "linhas": 56471
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 24907
+   "linhas": 24944
   },
   "src/providers": {
    "arquivos": 7,

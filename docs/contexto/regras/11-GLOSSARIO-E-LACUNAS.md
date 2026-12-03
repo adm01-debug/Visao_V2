@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6cfd27a4d8` · branch `main` · 2026-12-03 22:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b6eb5fd3eb` · branch `main` · 2026-12-03 22:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -284,7 +284,6 @@
 | `AnalysisType` (TS) | security \| productivity \| safety |  | `src/hooks/useImageAnalysis.ts` |
 | `MAINTENANCE_BADGE_KEY` (TS) | 'maintenance', 'open-count' |  | `src/hooks/useMaintenanceAlertBadge.ts` |
 | `FilterScope` (TS) | alerts \| cameras \| people \| zones \| recordings \| recognition-logs \| analysis-history \| license-plate-history |  | `src/hooks/useManagedFilters.ts` |
-| `MonitorLayout` (TS) | 1x1 \| 2x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 |  | `src/hooks/useMonitorGroups.ts` |
 | `MaskMode` (TS) | include \| exclude |  | `src/hooks/useMotionMasks.ts` |
 | `LayoutType` (TS) | 1x1 \| 2x2 \| 3x3 \| 4x4 |  | `src/hooks/useMultiCameraRecognition.ts` |
 | `PtzCommand` (TS) | move \| stop \| zoom \| focus \| iris \| goto_preset \| save_preset \| delete_preset \| home \| test \| get_status \| absolute_move |  | `src/hooks/usePtzControl.ts` |
@@ -307,7 +306,8 @@
 | `AgentHealingSeverity` (TS) | ok \| warning \| critical |  | `src/lib/agentHealing.ts` |
 | `AgentHealingAction` (TS) | none \| nudge \| restart \| escalate |  | `src/lib/agentHealing.ts` |
 | `AdmissionAction` (TS) | nudge \| restart \| escalate |  | `src/lib/agentRestartBudget.ts` |
-| … +260 linhas — lista completa em `context.json` | | | |
+| `AdmissionSeverity` (TS) | warning \| critical |  | `src/lib/agentRestartBudget.ts` |
+| … +259 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

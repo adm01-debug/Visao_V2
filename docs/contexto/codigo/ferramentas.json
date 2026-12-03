@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1675)",
+   "TypeScript (1679)",
    "Markdown (423)",
-   "SQL (394)",
+   "SQL (395)",
    "JavaScript (300)",
    "JSON (99)",
    "YAML (80)",
@@ -1885,7 +1885,7 @@
   {
    "arquivo": "docs/ANALYTICS_GUIDE.md",
    "titulo": "📊 Analytics Guide - Projeto VISÃO",
-   "linhas": 175
+   "linhas": 190
   },
   {
    "arquivo": "docs/API.md",
@@ -3258,7 +3258,7 @@
   "papeis_no_codigo": [
    {
     "papel": "status",
-    "ocorrencias": 31
+    "ocorrencias": 32
    },
    {
     "papel": "admin",
