@@ -5,6 +5,13 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { DetectedFace, ListType } from '@/components/FaceRecognitionOverlay';
+import { loadLocalFaceGallery } from './useRealtimeRecognition';
+import { useFaceAPI } from './useFaceAPI';
+import {
+  LOCAL_FACE_MODEL_VERSION,
+  matchLocalFace,
+  type LocalFaceGalleryEntry,
+} from '@/lib/faces/localFaceMatch';
 import { toast } from 'sonner';
 import { playAlertSound } from '@/lib/alertSounds';
 import type {
@@ -37,9 +44,14 @@ export function useStreamFaceDetection({
     avgProcessingTime: 0,
   });
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const galleryRef = useRef<{ at: number; entries: LocalFaceGalleryEntry[] }>({
+    at: 0,
+    entries: [],
+  });
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const processingTimesRef = useRef<number[]>([]);
   const lastAlertTimeRef = useRef<Map<string, number>>(new Map());
+  const faceAPI = useFaceAPI({ autoLoadModels: true });
 
   const captureFrame = useCallback((video: HTMLVideoElement): string | null => {
     try {
@@ -57,27 +69,42 @@ export function useStreamFaceDetection({
 
   const matchFaceWithRegistered = useCallback(
     async (
-      faceEncoding: unknown
+      faceEncoding: unknown,
+      thresholdDistance = 0.6
     ): Promise<{
       personId?: string;
       personName?: string;
       listType: ListType;
       isKnown: boolean;
+      similarity?: number;
     }> => {
-      try {
-        const response = await supabase.functions.invoke('compare-faces', {
-          body: { encoding: faceEncoding, threshold: 0.6 },
-        });
-        if (response.error) return { listType: 'unknown', isKnown: false };
-        const result = response.data;
-        if (result?.match && result?.person)
-          return {
-            personId: result.person.id,
-            personName: result.person.name,
-            listType: result.person.list_type || 'whitelist',
-            isKnown: true,
-          };
+      // Sem descritor não há o que comparar: recusa declarada, não "desconhecido".
+      if (!Array.isArray(faceEncoding) || faceEncoding.length === 0) {
         return { listType: 'unknown', isKnown: false };
+      }
+      try {
+        const now = Date.now();
+        if (now - galleryRef.current.at > 60_000) {
+          galleryRef.current = { at: now, entries: await loadLocalFaceGallery() };
+        }
+        const result = matchLocalFace(
+          faceEncoding.map((v) => Number(v)),
+          galleryRef.current.entries,
+          thresholdDistance,
+          LOCAL_FACE_MODEL_VERSION
+        );
+        if (!result.ok) return { listType: 'unknown', isKnown: false };
+        const best = result.outcome.best;
+        if (!best || best.verdict === 'unidentified' || best.verdict === 'incomparable') {
+          return { listType: 'unknown', isKnown: false };
+        }
+        return {
+          personId: best.personId,
+          personName: best.personName ?? undefined,
+          listType: (best.listType as ListType) || 'whitelist',
+          isKnown: true,
+          similarity: best.similarity ?? undefined,
+        };
       } catch {
         return { listType: 'unknown', isKnown: false };
       }
@@ -92,25 +119,54 @@ export function useStreamFaceDetection({
       setError(null);
       const startTime = performance.now();
       try {
-        const imageBase64 = captureFrame(videoElement);
-        if (!imageBase64) throw new Error('Falha ao capturar frame');
-        const { data, error: fnError } = await supabase.functions.invoke('detect-faces', {
-          body: { imageBase64 },
-        });
-        if (fnError) throw fnError;
-        const result = data as FaceDetectionResult;
-        if (!result?.faces || result.faces.length === 0) {
+        // O casamento 1:N exige o descritor do rosto. A edge `detect-faces`
+        // devolve apenas caixas (a IA de visão não produz descritor), então o
+        // descritor sai do face-api local — a mesma régua do cadastro (128D).
+        if (!faceAPI.modelsLoaded) await faceAPI.loadModels();
+        const localDetections = faceAPI.modelsLoaded ? await faceAPI.detectFaces(videoElement) : [];
+
+        type FrameFace = {
+          bbox: [number, number, number, number];
+          score: number;
+          descriptor?: Float32Array | number[];
+          attributes?: FaceDetectionResult['faces'][number]['attributes'];
+        };
+        let boxes: FrameFace[];
+        if (localDetections.length > 0) {
+          boxes = localDetections.map((d) => ({
+            bbox: [d.box.x, d.box.y, d.box.width, d.box.height] as [number, number, number, number],
+            score: d.score ?? 0,
+            descriptor: d.descriptor,
+          }));
+        } else {
+          const imageBase64 = captureFrame(videoElement);
+          if (!imageBase64) throw new Error('Falha ao capturar frame');
+          const { data, error: fnError } = await supabase.functions.invoke('detect-faces', {
+            body: { imageBase64 },
+          });
+          if (fnError) throw fnError;
+          const result = data as FaceDetectionResult;
+          boxes = (result?.faces ?? []).map((f) => ({
+            bbox: f.bbox,
+            score: f.confidence,
+            attributes: f.attributes,
+          }));
+        }
+        if (boxes.length === 0) {
           setFaces([]);
           return [];
         }
         const vw = videoElement.videoWidth || 640;
         const vh = videoElement.videoHeight || 480;
         const detectedFaces: DetectedFace[] = await Promise.all(
-          result.faces
-            .filter((f) => f.confidence >= minConfidence)
+          boxes
+            .filter((f) => f.score >= minConfidence)
             .map(async (face, index) => {
               const [x, y, width, height] = face.bbox;
-              const matchResult = await matchFaceWithRegistered(null);
+              const descriptor = face.descriptor;
+              const matchResult = await matchFaceWithRegistered(
+                descriptor ? Array.from(descriptor) : null
+              );
               return {
                 id: `${cameraId}-face-${index}-${Date.now()}`,
                 boundingBox: {
@@ -122,7 +178,7 @@ export function useStreamFaceDetection({
                 personId: matchResult.personId,
                 personName: matchResult.personName,
                 listType: matchResult.listType,
-                similarity: face.confidence,
+                similarity: matchResult.similarity ?? face.score ?? 0,
                 isKnown: matchResult.isKnown,
                 timestamp: new Date(),
                 emotions: face.attributes?.emotion
@@ -178,6 +234,7 @@ export function useStreamFaceDetection({
       captureFrame,
       isProcessing,
       matchFaceWithRegistered,
+      faceAPI,
       minConfidence,
       enableAlertSound,
       onAlert,
