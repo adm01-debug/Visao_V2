@@ -38,15 +38,41 @@ export const CONDITION_TYPES = [
   { value: 'recurrent_vehicle', label: 'Veículo Recorrente' },
 ];
 
+/**
+ * Ações que o motor realmente executa (supabase/functions/process-automation-rules).
+ * `record` saiu da lista: gravação exige o navegador (MediaRecorder); a ação era
+ * registrada sem gerar gravação. `dispatch` saiu: não existe destino de equipe
+ * de segurança configurado. Regras antigas que ainda as citam são recusadas com
+ * motivo registrado em `rule_action_log`.
+ */
 export const ACTIONS = [
-  { value: 'alert', label: 'Criar Alerta', description: 'Registra um alerta no sistema' },
-  { value: 'notify', label: 'Enviar Notificação', description: 'Notifica via canais configurados' },
-  { value: 'record', label: 'Iniciar Gravação', description: 'Começa a gravar a câmera' },
-  { value: 'lockdown', label: 'Modo Lockdown', description: 'Ativa modo de emergência' },
-  { value: 'dispatch', label: 'Despachar Segurança', description: 'Notifica equipe de segurança' },
-  { value: 'arm', label: 'Armar Câmera', description: 'Ativa monitoramento da câmera' },
-  { value: 'disarm', label: 'Desarmar Câmera', description: 'Desativa monitoramento da câmera' },
-  { value: 'panic', label: 'Alerta de Pânico', description: 'Dispara alerta de pânico geral' },
+  {
+    value: 'alert',
+    label: 'Registrar no Alerta',
+    description: 'Anota a regra no alerta que a disparou (não cria alerta duplicado)',
+  },
+  {
+    value: 'notify',
+    label: 'Enviar Notificação',
+    description: 'Notifica via e-mail, WhatsApp ou webhook configurados',
+  },
+  {
+    value: 'lockdown',
+    label: 'Destacar Câmera',
+    description: 'Marca a câmera do evento como alerta',
+  },
+  { value: 'arm', label: 'Armar Câmera', description: 'Arma a câmera do evento' },
+  { value: 'disarm', label: 'Desarmar Câmera', description: 'Desarma a câmera do evento' },
+  {
+    value: 'panic',
+    label: 'Alerta de Pânico',
+    description: 'Cria um alerta crítico de pânico para a câmera do evento',
+  },
+  {
+    value: 'trigger_output',
+    label: 'Acionar Saída',
+    description: 'Pulsa a saída de alarme habilitada na câmera',
+  },
 ];
 
 export const DAYS_OF_WEEK = [

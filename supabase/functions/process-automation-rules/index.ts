@@ -1,8 +1,38 @@
+/**
+ * VISÃO — Motor de regras de automação.
+ *
+ * Dois modos de entrada:
+ *   1. LOTE (cron, `{ alerts: [...] }`): vem de `dispatch_pending_rule_alerts`,
+ *      que já reivindicou as linhas da fila com lease. Aqui só se avalia e se
+ *      fecha cada alerta com `finish_rule_alert`.
+ *   2. UNITÁRIO (`{ alert, detection?, testContext? }`): replay manual do modo
+ *      teste (replay-rule-execution) sobre um alerta específico.
+ *
+ * O que mudou em relação à versão anterior (medida em 03/12 contra produção):
+ *   - `evaluateCondition` ignorava operador e valor: `people_count` e
+ *     `crowd_density` devolviam `true` sempre, e as demais condições comparavam
+ *     texto da mensagem. Agora a decisão vem de `engine.ts`, testado.
+ *   - `ruleMatchesAlert` fazia `severityLevels.indexOf('critical')` sobre uma
+ *     lista que não tinha o valor quando o alerta trazia severidade fora dela,
+ *     resultando em -1 e descartando regra crítica.
+ *   - `record` inseria `video_clips` com `status: 'recording'` e nenhum blob.
+ *     Como a gravação real exige o navegador (`MediaRecorder` em
+ *     `useClipStorage`), a ação passa a ser recusada com motivo explícito em
+ *     vez de gravar linha falsa no histórico de gravações.
+ *   - `dispatch` devolvia `success: true` sem enviar nada. Foi removida: não
+ *     existe destino configurado para "equipe de segurança". O editor não a
+ *     oferece mais.
+ *   - `lockdown` trocava o status de TODAS as câmeras do usuário. Agora toca só
+ *     a câmera do evento, via `rule_lockdown_camera`.
+ *   - `notify` dispara com limite por janela e só quando o canal tem destino
+ *     real configurado — antes, `push` (único canal configurado em produção)
+ *     gastava uma edge call por alerta para não entregar nada.
+ *   - Toda ação (feita ou recusada) vai para `rule_action_log`, que é o que
+ *     permite responder "por que esta regra não disparou?".
+ */
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
-import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import {
   fetchZonesById,
@@ -11,6 +41,17 @@ import {
   type ZoneRow,
 } from '../_shared/zoneMatcher.ts';
 import { isTestModeActive } from '../_shared/testMode.ts';
+import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
+import {
+  DEDUP_WINDOW_MINUTES,
+  evaluateRule,
+  type AlertLike,
+  type EventLike,
+  type RuleLike,
+} from './engine.ts';
+
+const log = createLogger('process-automation-rules');
 
 interface TestContext {
   userId?: string;
@@ -18,281 +59,311 @@ interface TestContext {
   ruleId?: string;
 }
 
-const log = createLogger('process-automation-rules');
-
-interface Alert {
-  id: string;
-  type: string;
-  severity: string;
-  message: string;
-  camera_id: string | null;
-  camera_name: string;
-  timestamp: string;
-  user_id: string;
-}
-
-interface RuleCondition {
-  type: string;
-  operator: string;
-  value: string | number;
-}
-
-interface Rule {
-  id: string;
-  name: string;
-  category: string;
-  severity: string;
-  conditions: RuleCondition[];
-  actions: string[];
-  cameras: string[];
-  schedule: { days?: number[]; start_time?: string; end_time?: string } | null;
-  is_active: boolean;
-  user_id: string;
-  zone_id?: string | null;
-}
-
 interface ActionResult {
   action: string;
-  success: boolean;
-  message: string;
+  outcome: 'done' | 'rejected' | 'skipped' | 'failed';
+  detail: string;
 }
 
-function isWithinSchedule(schedule: Rule['schedule']): boolean {
-  if (!schedule) return true;
-  const now = new Date();
-  const currentDay = now.getDay();
-  const currentTime = now.toTimeString().slice(0, 5);
-
-  if (schedule.days && schedule.days.length > 0) {
-    if (!schedule.days.includes(currentDay)) return false;
-  }
-  if (schedule.start_time && schedule.end_time) {
-    if (currentTime < schedule.start_time || currentTime > schedule.end_time) return false;
-  }
-  return true;
+interface NotifConfig {
+  channels: string[] | null;
+  email_recipients: string[] | null;
+  phone_recipients: string[] | null;
+  webhook_urls: string[] | null;
 }
 
-function evaluateCondition(condition: RuleCondition, alert: Alert): boolean {
-  const { type } = condition;
-  switch (type) {
-    case 'people_count':
-    case 'crowd_density':
-      return true;
-    case 'face_recognition':
-      return alert.type === 'access' || alert.message.toLowerCase().includes('reconhec');
-    case 'vehicle_detection':
-      return (
-        alert.type === 'access' ||
-        alert.message.toLowerCase().includes('veículo') ||
-        alert.message.toLowerCase().includes('placa')
-      );
-    case 'motion_detection':
-      return alert.type === 'security' || alert.message.toLowerCase().includes('movimento');
-    case 'restricted_area':
-    case 'perimeter_breach':
-      return (
-        alert.message.toLowerCase().includes('zona') ||
-        alert.message.toLowerCase().includes('perímetro') ||
-        alert.message.toLowerCase().includes('área')
-      );
-    case 'no_ppe':
-      return (
-        alert.type === 'safety' ||
-        alert.message.toLowerCase().includes('epi') ||
-        alert.message.toLowerCase().includes('capacete')
-      );
-    case 'loitering':
-      return (
-        alert.message.toLowerCase().includes('permanência') ||
-        alert.message.toLowerCase().includes('loitering')
-      );
-    case 'object_left':
-      return (
-        alert.message.toLowerCase().includes('objeto') ||
-        alert.message.toLowerCase().includes('abandonado')
-      );
-    default:
-      return false;
-  }
+const MAX_LOTE = 200;
+
+function parseBatch(raw: unknown): { alerts: AlertLike[] } | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const body = raw as Record<string, unknown>;
+  if (!Array.isArray(body.alerts)) return null;
+  const alerts = body.alerts
+    .filter((a): a is Record<string, unknown> => !!a && typeof a === 'object')
+    .map(toAlert)
+    .filter((a): a is AlertLike => a !== null);
+  return { alerts };
 }
 
-function ruleMatchesAlert(
-  rule: Rule,
-  alert: Alert,
-  detection: Detection | null | undefined,
-  zonesById: Map<string, ZoneRow>
-): boolean {
-  if (!rule.is_active) return false;
-  if (!isWithinSchedule(rule.schedule)) return false;
-  if (rule.cameras.length > 0 && alert.camera_id) {
-    if (!rule.cameras.includes(alert.camera_id)) return false;
-  }
-  const severityLevels = ['low', 'medium', 'high', 'critical'];
-  const ruleSeverityIndex = severityLevels.indexOf(rule.severity);
-  const alertSeverityIndex = severityLevels.indexOf(alert.severity);
-  if (alertSeverityIndex < ruleSeverityIndex) return false;
-  if (!matchesRuleZone(rule, detection ?? null, zonesById)) return false;
-  const conditions = Array.isArray(rule.conditions) ? rule.conditions : [];
-  if (conditions.length === 0) return true;
-  return conditions.every((condition) => evaluateCondition(condition, alert));
+function toAlert(raw: Record<string, unknown>): AlertLike | null {
+  const id = typeof raw.id === 'string' ? raw.id : null;
+  const userId = typeof raw.user_id === 'string' ? raw.user_id : null;
+  if (!id || !userId) return null;
+  return {
+    id,
+    type: String(raw.type ?? ''),
+    severity: raw.severity === null || raw.severity === undefined ? null : String(raw.severity),
+    message: String(raw.message ?? ''),
+    camera_id: typeof raw.camera_id === 'string' ? raw.camera_id : null,
+    camera_name: typeof raw.camera_name === 'string' ? raw.camera_name : null,
+    timestamp: typeof raw.timestamp === 'string' ? raw.timestamp : new Date().toISOString(),
+    user_id: userId,
+    is_test: raw.is_test === true,
+  };
 }
 
-type NotifConfig = Record<string, unknown> | null;
+/** Normaliza o evento vindo de `rule_alert_event` (medida + zona). */
+function toEvent(raw: unknown): EventLike | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const e = raw as Record<string, unknown>;
+  if (typeof e.type !== 'string') return null;
+  return {
+    type: e.type,
+    zone_id: typeof e.zone_id === 'string' ? e.zone_id : null,
+    value:
+      typeof e.value === 'number'
+        ? e.value
+        : e.value === null || e.value === undefined || e.value === ''
+          ? null
+          : Number(e.value),
+    object_ids: Array.isArray(e.object_ids) ? e.object_ids.map(String) : [],
+  };
+}
 
-async function getNotificationConfigCached(
+function hasDeliverableChannel(config: NotifConfig, severity: string): string[] {
+  const filter = (config as unknown as { severity_filter?: string[] }).severity_filter;
+  if (Array.isArray(filter) && filter.length > 0 && !filter.includes(severity)) return [];
+  const channels = Array.isArray(config.channels) ? config.channels : [];
+  // `push` e `sound` são entregues pelo próprio navegador via Realtime na
+  // tabela `alerts`; chamar a edge não entrega nada e só consome invocação.
+  return channels.filter((c) => {
+    if (c === 'email') return (config.email_recipients ?? []).length > 0;
+    if (c === 'whatsapp') return (config.phone_recipients ?? []).length > 0;
+    if (c === 'webhook') return (config.webhook_urls ?? []).length > 0;
+    return false;
+  });
+}
+
+/**
+ * Já houve notificação desta regra para esta câmera na janela?
+ * A câmera é o critério, não o alerta: câmera offline gera ~293 alertas por
+ * dia, e cada um não pode virar uma nova notificação.
+ */
+async function alreadyDelivered(
   supabase: SupabaseClient,
-  userId: string,
-  cache: Map<string, Promise<NotifConfig>>
-): Promise<NotifConfig> {
-  const existing = cache.get(userId);
-  if (existing) return existing;
-  const promise = (async (): Promise<NotifConfig> => {
-    const { data } = await supabase
-      .from('notification_configs')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('enabled', true)
-      .maybeSingle();
-    return (data as NotifConfig) ?? null;
-  })();
-  cache.set(userId, promise);
-  return promise;
+  ruleId: string,
+  alert: AlertLike
+): Promise<boolean> {
+  const since = new Date(Date.now() - DEDUP_WINDOW_MINUTES * 60_000).toISOString();
+  const { data, error } = await supabase
+    .from('rule_action_log')
+    .select('alert_id, alerts!inner(camera_id)')
+    .eq('rule_id', ruleId)
+    .eq('action', 'notify')
+    .eq('outcome', 'done')
+    .gte('created_at', since)
+    .eq('alerts.camera_id', alert.camera_id ?? '00000000-0000-0000-0000-000000000000')
+    .limit(1);
+  if (error) {
+    log.warn('dedup notify falhou', { error: error.message });
+    return false;
+  }
+  return (data ?? []).length > 0;
 }
 
 async function executeActions(
   supabase: SupabaseClient,
-  rule: Rule,
-  alert: Alert,
-  notifCache: Map<string, Promise<NotifConfig>>,
-  testContext: TestContext | undefined,
-  isTest: boolean
+  rule: RuleLike,
+  alert: AlertLike,
+  notifCache: Map<string, Promise<NotifConfig | null>>,
+  ruleTestMode: boolean
 ): Promise<ActionResult[]> {
   const results: ActionResult[] = [];
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const actions = Array.isArray(rule.actions) ? rule.actions : [];
 
-  for (const action of rule.actions) {
+  for (const action of actions) {
     try {
       switch (action) {
         case 'alert':
-          log.info('Alert action triggered', { ruleName: rule.name, alertId: alert.id, isTest });
+          // O alerta já existe: a ação "Criar Alerta" da regra é o próprio
+          // gatilho, não um efeito novo. Registrar é o correto — criar um
+          // segundo alerta duplicaria o evento e realimentaria o motor.
           results.push({
-            action: 'alert',
-            success: true,
-            message: `Alert notification created for rule "${rule.name}"${isTest ? ' [test]' : ''}`,
+            action,
+            outcome: 'done',
+            detail: 'Regra anotada no alerta que a disparou (sem alerta duplicado)',
           });
           break;
+
         case 'notify': {
-          const notifConfig = await getNotificationConfigCached(
-            supabase,
-            alert.user_id,
-            notifCache
-          );
-          if (!notifConfig) {
+          if (ruleTestMode) {
+            results.push({ action, outcome: 'skipped', detail: 'Modo teste ativo' });
+            break;
+          }
+          const config = await getNotificationConfigCached(supabase, alert.user_id, notifCache);
+          if (!config) {
             results.push({
-              action: 'notify',
-              success: false,
-              message: 'No notification config found',
+              action,
+              outcome: 'rejected',
+              detail: 'Sem configuração de notificação',
             });
             break;
           }
-          const channels = Array.isArray(notifConfig.channels)
-            ? (notifConfig.channels as string[])
-            : [];
+          const channels = hasDeliverableChannel(config, alert.severity ?? 'low');
           if (channels.length === 0) {
-            results.push({ action: 'notify', success: false, message: 'No channels configured' });
+            results.push({
+              action,
+              outcome: 'rejected',
+              detail:
+                'Nenhum canal configurado entrega alerta (push/som são entregues pelo app via Realtime)',
+            });
             break;
           }
-          // Propaga testContext ponta a ponta para exercitar o short-circuit
-          // em send-alert-notification / send-telegram durante o modo teste.
-          try {
-            const res = await fetch(`${supabaseUrl}/functions/v1/send-alert-notification`, {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${serviceKey}`,
-                'Content-Type': 'application/json',
-                'x-idempotency-key': `rule-${rule.id}-alert-${alert.id}`,
-              },
-              body: JSON.stringify({
-                alertId: alert.id,
-                type: alert.type,
-                severity: alert.severity,
-                message: alert.message,
-                cameraName: alert.camera_name,
-                timestamp: alert.timestamp,
-                channels,
-                recipients: {
-                  emails: (notifConfig.email_recipients as string[]) ?? [],
-                  phones: (notifConfig.phone_recipients as string[]) ?? [],
-                  webhookUrls: (notifConfig.webhook_urls as string[]) ?? [],
-                },
-                testContext,
-              }),
-            });
-            const payload = await res.json().catch(() => ({}));
-            const suppressed = payload?.testMode === true;
+          if (await alreadyDelivered(supabase, rule.id, alert)) {
             results.push({
-              action: 'notify',
-              success: res.ok,
-              message: res.ok
-                ? suppressed
-                  ? `Notification suppressed by test mode (${channels.length} channels)`
-                  : `Notification dispatched via ${channels.length} channels`
-                : `Notify failed: HTTP ${res.status}`,
+              action,
+              outcome: 'skipped',
+              detail: `Já notificado para esta câmera nos últimos ${DEDUP_WINDOW_MINUTES} min`,
             });
-          } catch (err) {
-            results.push({
-              action: 'notify',
-              success: false,
-              message: err instanceof Error ? err.message : 'notify_error',
-            });
+            break;
           }
-          break;
-        }
-        case 'record': {
-          const { error: clipError } = await supabase.from('video_clips').insert({
-            camera_id: alert.camera_id,
-            user_id: alert.user_id,
-            start_time: new Date().toISOString(),
-            status: 'recording',
+          const res = await fetch(`${supabaseUrl}/functions/v1/send-alert-notification`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${serviceKey}`,
+              'Content-Type': 'application/json',
+              'x-idempotency-key': `rule-${rule.id}-alert-${alert.id}`,
+            },
+            body: JSON.stringify({
+              alertId: alert.id,
+              type: alert.type,
+              severity: alert.severity ?? 'medium',
+              message: alert.message.slice(0, 2000) || 'Alerta',
+              cameraName: alert.camera_name || 'Câmera',
+              timestamp: alert.timestamp,
+              channels,
+              recipients: {
+                emails: config.email_recipients ?? [],
+                phones: config.phone_recipients ?? [],
+                webhookUrls: config.webhook_urls ?? [],
+              },
+            }),
           });
+          const payload = await res.json().catch(() => ({}));
+          const failed = Object.entries(
+            (payload?.results ?? {}) as Record<string, { success?: boolean; error?: string }>
+          )
+            .filter(([, r]) => !r.success)
+            .map(([ch, r]) => `${ch}: ${r.error ?? 'falhou'}`);
+          if (!res.ok || failed.length > 0) {
+            results.push({
+              action,
+              outcome: 'failed',
+              detail: `HTTP ${res.status} ${failed.join('; ')}`.trim(),
+            });
+            break;
+          }
           results.push({
-            action: 'record',
-            success: !clipError,
-            message: clipError ? clipError.message : `Recording started on ${alert.camera_name}`,
+            action,
+            outcome: 'done',
+            detail: `Notificado via ${channels.join(', ')}`,
           });
           break;
         }
+
+        case 'record':
+          results.push({
+            action,
+            outcome: 'rejected',
+            detail:
+              'Gravação exige o navegador (MediaRecorder); regra não inicia gravação por conta própria',
+          });
+          break;
+
         case 'lockdown': {
-          const { error: lockdownError } = await supabase
-            .from('cameras')
-            .update({ status: 'alert' })
-            .eq('user_id', alert.user_id);
+          if (ruleTestMode) {
+            results.push({ action, outcome: 'skipped', detail: 'Modo teste ativo' });
+            break;
+          }
+          const { data, error } = await supabase.rpc('rule_lockdown_camera', {
+            p_camera_id: alert.camera_id,
+            p_user_id: alert.user_id,
+          });
+          if (error) {
+            results.push({ action, outcome: 'failed', detail: error.message });
+            break;
+          }
           results.push({
-            action: 'lockdown',
-            success: !lockdownError,
-            message: lockdownError ? lockdownError.message : 'Lockdown mode activated',
+            action,
+            outcome: data ? 'done' : 'rejected',
+            detail: data
+              ? `Câmera ${alert.camera_name ?? alert.camera_id} marcada como alerta`
+              : 'Câmera do alerta não encontrada ou offline (status preservado)',
           });
           break;
         }
+
         case 'dispatch':
           results.push({
-            action: 'dispatch',
-            success: true,
-            message: `Dispatch request sent for ${alert.camera_name}`,
+            action,
+            outcome: 'skipped',
+            detail: 'Ação removida: nenhum destino de equipe de segurança está configurado',
           });
           break;
+
+        case 'arm':
+        case 'disarm': {
+          if (ruleTestMode) {
+            results.push({ action, outcome: 'skipped', detail: 'Modo teste ativo' });
+            break;
+          }
+          if (!alert.camera_id) {
+            results.push({ action, outcome: 'rejected', detail: 'Alerta sem câmera' });
+            break;
+          }
+          // Mesma tabela que o app usa (useArmDisarm): armar/desarmar a câmera
+          // do alerta passa a ter efeito real no painel de alarmes.
+          const { error: armError } = await supabase.from('arm_disarm_states').upsert(
+            {
+              user_id: alert.user_id,
+              camera_id: alert.camera_id,
+              state: action === 'arm' ? 'armed' : 'disarmed',
+              armed_by_email: action === 'arm' ? 'regra-automacao' : null,
+              armed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'camera_id' }
+          );
+          results.push({
+            action,
+            outcome: armError ? 'failed' : 'done',
+            detail: armError
+              ? armError.message
+              : `Câmera ${alert.camera_name ?? alert.camera_id} ${action === 'arm' ? 'armada' : 'desarmada'}`,
+          });
+          break;
+        }
+
+        case 'panic': {
+          if (ruleTestMode) {
+            results.push({ action, outcome: 'skipped', detail: 'Modo teste ativo' });
+            break;
+          }
+          // Alerta de pânico é um alerta novo, de tipo próprio, para a mesma
+          // câmera — o que a operação espera ao acionar emergência.
+          const { error: panicError } = await supabase.from('alerts').insert({
+            camera_id: alert.camera_id,
+            camera_name: alert.camera_name,
+            type: 'panic',
+            severity: 'critical',
+            message: `Alerta de pânico acionado pela regra "${rule.name}"`,
+            timestamp: new Date().toISOString(),
+            user_id: alert.user_id,
+            is_test: false,
+          });
+          results.push({
+            action,
+            outcome: panicError ? 'failed' : 'done',
+            detail: panicError ? panicError.message : 'Alerta de pânico registrado',
+          });
+          break;
+        }
+
         case 'trigger_output': {
-          // Onda 154 — a regra NÃO fala com o equipamento. Ela apenas registra
-          // a intenção na trilha e delega ao mesmo caminho de acionamento usado
-          // pela mesa de operação. Se a regra tocasse o relé por conta própria,
-          // teríamos dois lugares aplicando (ou esquecendo) o intervalo mínimo.
-          if (isTest) {
-            results.push({
-              action: 'trigger_output',
-              success: true,
-              message: 'Acionamento simulado [teste] — hardware não tocado',
-            });
+          if (ruleTestMode) {
+            results.push({ action, outcome: 'skipped', detail: 'Acionamento simulado [teste]' });
             break;
           }
           const { data: eligible } = await supabase.rpc('rule_eligible_io_port', {
@@ -302,19 +373,17 @@ async function executeActions(
           const port = Array.isArray(eligible) ? eligible[0] : null;
           if (!port) {
             results.push({
-              action: 'trigger_output',
-              success: false,
-              message: 'Nenhuma saída de alarme habilitada nesta câmera',
+              action,
+              outcome: 'rejected',
+              detail: 'Nenhuma saída de alarme habilitada nesta câmera',
             });
             break;
           }
           if ((port.cooldown_remaining_ms ?? 0) > 0) {
-            // Recusa por cooldown é resultado legítimo, não erro: evita sirene
-            // pipocando a cada frame durante um evento contínuo.
             results.push({
-              action: 'trigger_output',
-              success: false,
-              message: `Em intervalo mínimo (${port.cooldown_remaining_ms} ms restantes)`,
+              action,
+              outcome: 'skipped',
+              detail: `Em intervalo mínimo (${port.cooldown_remaining_ms} ms restantes)`,
             });
             break;
           }
@@ -329,180 +398,320 @@ async function executeActions(
             },
           });
           results.push({
-            action: 'trigger_output',
-            success: !ioError,
-            message: ioError
+            action,
+            outcome: ioError ? 'failed' : 'done',
+            detail: ioError
               ? ioError.message
               : `Saída ${port.port_token} pulsada por ${port.pulse_ms} ms`,
           });
           break;
         }
+
         default:
-          results.push({ action, success: false, message: `Unknown action: ${action}` });
+          results.push({ action, outcome: 'rejected', detail: `Ação desconhecida: ${action}` });
       }
     } catch (error) {
       results.push({
         action,
-        success: false,
-        message: error instanceof Error ? error.message : 'Unknown error',
+        outcome: 'failed',
+        detail: error instanceof Error ? error.message : 'Erro desconhecido',
       });
     }
   }
   return results;
 }
 
-async function logRuleExecution(
+async function getNotificationConfigCached(
   supabase: SupabaseClient,
-  rule: Rule,
-  alert: Alert,
-  results: ActionResult[],
-  startTime: number,
+  userId: string,
+  cache: Map<string, Promise<NotifConfig | null>>
+): Promise<NotifConfig | null> {
+  const existing = cache.get(userId);
+  if (existing) return existing;
+  const promise = (async (): Promise<NotifConfig | null> => {
+    const { data } = await supabase
+      .from('notification_configs')
+      .select('channels, email_recipients, phone_recipients, webhook_urls, severity_filter')
+      .eq('user_id', userId)
+      .eq('enabled', true)
+      .maybeSingle();
+    return (data as NotifConfig) ?? null;
+  })();
+  cache.set(userId, promise);
+  return promise;
+}
+
+async function logAction(
+  supabase: SupabaseClient,
+  rule: RuleLike,
+  alert: AlertLike,
+  result: ActionResult,
   isTest: boolean
 ): Promise<void> {
-  try {
-    const hasErrors = results.some((r) => !r.success);
-    const allFailed = results.every((r) => !r.success);
-    const status = allFailed ? 'error' : hasErrors ? 'partial' : 'success';
-    const errorMessage = hasErrors
-      ? results
-          .filter((r) => !r.success)
-          .map((r) => r.message)
-          .join('; ')
-      : null;
+  const { error } = await supabase.from('rule_action_log').insert({
+    rule_id: rule.id,
+    alert_id: alert.id,
+    user_id: alert.user_id,
+    action: result.action,
+    outcome: result.outcome,
+    detail: result.detail.slice(0, 1000),
+    is_test: isTest,
+  });
+  if (error) log.warn('rule_action_log insert falhou', { error: error.message });
+}
 
-    const { error } = await supabase.from('rule_executions').insert({
-      rule_id: rule.id,
-      user_id: alert.user_id,
-      alert_id: alert.id,
-      triggered_at: new Date().toISOString(),
-      actions_executed: results.map((r) => r.action),
-      status,
-      error_message: errorMessage,
-      execution_time_ms: Date.now() - startTime,
-      is_test: isTest,
-    });
+async function logExecution(
+  supabase: SupabaseClient,
+  rule: RuleLike,
+  alert: AlertLike,
+  results: ActionResult[],
+  startedAt: number,
+  isTest: boolean
+): Promise<void> {
+  const failures = results.filter((r) => r.outcome === 'failed');
+  const status =
+    failures.length === 0 ? 'success' : failures.length === results.length ? 'error' : 'partial';
+  const { error } = await supabase.from('rule_executions').insert({
+    rule_id: rule.id,
+    user_id: alert.user_id,
+    alert_id: alert.id,
+    triggered_at: new Date().toISOString(),
+    actions_executed: results.map((r) => r.action),
+    status,
+    error_message: failures.length
+      ? failures.map((f) => `${f.action}: ${f.detail}`).join('; ')
+      : null,
+    execution_time_ms: Date.now() - startedAt,
+    is_test: isTest,
+  });
+  if (error) log.warn('rule_executions insert falhou', { error: error.message });
+}
 
-    if (error) log.error('Failed to log rule execution', { error: error.message });
-  } catch (error) {
-    log.error('Failed to log rule execution', {
-      error: error instanceof Error ? error.message : 'Unknown',
-    });
+/**
+ * Prova de que o evento ocorreu dentro do perímetro da regra.
+ * - regra sem zona: sempre provado;
+ * - evento em zona: a zona do evento precisa ser a da regra (e ativa);
+ * - sem zona no evento: cai no matcher espacial (bbox/ponto) e, sem bbox,
+ *   fica fail-closed.
+ */
+function zoneProven(
+  rule: RuleLike,
+  event: EventLike | null,
+  detection: Detection | null,
+  zonesById: Map<string, ZoneRow>
+): boolean {
+  if (!rule.zone_id) return true;
+  if (event?.zone_id) {
+    return event.zone_id === rule.zone_id && zonesById.get(rule.zone_id)?.is_active === true;
   }
+  return matchesRuleZone(rule, detection, zonesById, { requireDetection: true });
+}
+
+async function processAlert(
+  supabase: SupabaseClient,
+  alert: AlertLike,
+  opts: {
+    detection?: unknown;
+    testContext?: TestContext;
+    rulesByUser: Map<string, RuleLike[]>;
+    notifCache: Map<string, Promise<NotifConfig | null>>;
+  }
+): Promise<{ alert_id: string; rules_evaluated: number; matched: unknown[] }> {
+  let rules = opts.rulesByUser.get(alert.user_id);
+  if (!rules) {
+    const { data, error } = await supabase
+      .from('rules')
+      .select('*')
+      .eq('user_id', alert.user_id)
+      .eq('is_active', true);
+    if (error) throw new Error(`rules: ${error.message}`);
+    rules = (data ?? []) as RuleLike[];
+    opts.rulesByUser.set(alert.user_id, rules);
+  }
+
+  // Evento associado: é o que dá a medida numérica das condições.
+  let event: EventLike | null = null;
+  if (alert.camera_id) {
+    const { data } = await supabase.rpc('rule_alert_event', {
+      p_camera_id: alert.camera_id,
+      p_alert_ts: alert.timestamp,
+      p_janela_segundos: 300,
+    });
+    event = toEvent(data);
+  }
+
+  const zoneIds = rules.map((r) => r.zone_id).filter((z): z is string => !!z);
+  const zonesById: Map<string, ZoneRow> =
+    zoneIds.length > 0
+      ? await fetchZonesById(supabase, alert.user_id, zoneIds)
+      : new Map<string, ZoneRow>();
+
+  // `detection` só existe no modo unitário (replay); no lote, a prova espacial
+  // vem do evento. `requireDetection` é ligado para que regra com perímetro
+  // não dispare por alerta sem bbox nem evento em zona.
+  const detection = (opts.detection ?? null) as Detection | null;
+
+  const matched: Array<{
+    rule_id: string;
+    rule_name: string;
+    is_test: boolean;
+    actions: ActionResult[];
+  }> = [];
+
+  for (const rule of rules) {
+    const evaluation = evaluateRule(rule, alert, { event });
+    if (!evaluation.matched) continue;
+    if (!zoneProven(rule, event, detection, zonesById)) {
+      // Regra com perímetro e evento sem zona: não há como provar que o objeto
+      // estava dentro da área. Recusa registrada, não silêncio.
+      await logAction(
+        supabase,
+        rule,
+        alert,
+        {
+          action: 'zone',
+          outcome: 'rejected',
+          detail: 'Evento sem zona nem detecção espacial: perímetro da regra não comprovado',
+        },
+        false
+      );
+      continue;
+    }
+    const startedAt = Date.now();
+    const testContext: TestContext = {
+      userId: opts.testContext?.userId ?? alert.user_id,
+      cameraId: opts.testContext?.cameraId ?? alert.camera_id ?? undefined,
+      ruleId: opts.testContext?.ruleId ?? rule.id,
+    };
+    const isTest = alert.is_test === true || (await isTestModeActive(testContext));
+    const results = await executeActions(supabase, rule, alert, opts.notifCache, isTest);
+    for (const result of results) {
+      if (result.outcome !== 'skipped') await logAction(supabase, rule, alert, result, isTest);
+    }
+    if (results.some((r) => r.outcome === 'done' || r.outcome === 'failed')) {
+      await logExecution(supabase, rule, alert, results, startedAt, isTest);
+    }
+    matched.push({ rule_id: rule.id, rule_name: rule.name, is_test: isTest, actions: results });
+  }
+
+  return { alert_id: alert.id, rules_evaluated: rules.length, matched };
 }
 
 const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'method_not_allowed' }), {
+      status: 405,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
   const rl = checkRateLimit(req, RATE_LIMITS.standard, 'process-rules', corsHeaders);
   if (!rl.allowed) return rl.response;
 
-  const done = log.time('process-rules');
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabase = createClient(supabaseUrl, serviceKey);
 
+  let body: unknown;
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    body = await req.json();
+  } catch {
+    return new Response(JSON.stringify({ error: 'invalid_json' }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
 
-    const rawBody = await req.json();
-    const validation = validateInput(processAutomationRulesSchema, rawBody, corsHeaders);
+  const parsed = parseBatch(body);
+  if (!parsed) {
+    const validation = validateInput(processAutomationRulesSchema, body, corsHeaders);
     if (!validation.success) return validation.response;
-    const { alert, detection, testContext: incomingTestContext } = validation.data;
-    const traceId = req.headers.get('x-request-id') || undefined;
+  }
+  // A partir daqui `body` já é: lote (`{alerts}`) ou unitário validado pelo zod.
 
-    log.info('Processing automation rules', {
-      alertId: alert.id,
-      userId: alert.user_id,
-      traceId,
-      hasDetection: !!detection,
-      hasTestContext: !!incomingTestContext,
-    });
+  const rulesByUser = new Map<string, RuleLike[]>();
+  const notifCache = new Map<string, Promise<NotifConfig | null>>();
 
-    const { data: rules, error: rulesError } = await supabase
-      .from('rules')
-      .select('*')
-      .eq('user_id', alert.user_id)
-      .eq('is_active', true);
-
-    if (rulesError) {
-      log.error('Failed to fetch rules', { error: rulesError.message });
-      return new Response(JSON.stringify({ error: rulesError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+  // ── Modo lote (cron) ───────────────────────────────────────────────────────
+  if (parsed && 'alerts' in parsed) {
+    const alerts = parsed.alerts.slice(0, MAX_LOTE);
+    const done = log.time('process-rules-lote');
+    const results: Array<{
+      alert_id: string;
+      ok: boolean;
+      rules_evaluated?: number;
+      matched?: unknown[];
+      error?: string;
+    }> = [];
+    for (const alert of alerts) {
+      try {
+        const out = await processAlert(supabase, alert, { rulesByUser, notifCache });
+        results.push({ ok: true, ...out });
+        await supabase.rpc('finish_rule_alert', {
+          p_alert_id: alert.id,
+          p_ok: true,
+          p_error: null,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'erro_unknown';
+        log.error('Falha ao processar alerta', { alertId: alert.id, error: message });
+        results.push({ alert_id: alert.id, ok: false, error: message });
+        // Devolve à fila com o erro: o lease expira e uma nova tentativa ocorre.
+        await supabase.rpc('finish_rule_alert', {
+          p_alert_id: alert.id,
+          p_ok: false,
+          p_error: message,
+        });
+      }
     }
-
-    // Pré-carrega zonas referenciadas pelas regras para filtro espacial.
-    const zoneIds = (rules || []).map((r) => (r as Rule).zone_id).filter((z): z is string => !!z);
-    const zonesById =
-      zoneIds.length > 0
-        ? await fetchZonesById(supabase, alert.user_id, zoneIds)
-        : new Map<string, ZoneRow>();
-
-    const evaluated = (rules || []).map((r) => r as Rule);
-    const matched = evaluated.filter((r) =>
-      ruleMatchesAlert(r, alert, detection ?? null, zonesById)
-    );
-    const filteredByZone = evaluated.filter((r) => r.zone_id && !matched.includes(r)).length;
-
-    const notifCache = new Map<string, Promise<NotifConfig>>();
-    const matchedRules = await Promise.all(
-      matched.map(async (r) => {
-        const startTime = Date.now();
-        // Resolve testContext efetivo para (usuário, câmera, regra) — herda campos do payload.
-        const effectiveTestContext: TestContext = {
-          userId: incomingTestContext?.userId ?? alert.user_id,
-          cameraId: incomingTestContext?.cameraId ?? alert.camera_id ?? undefined,
-          ruleId: incomingTestContext?.ruleId ?? r.id,
-        };
-        const isTest = await isTestModeActive(effectiveTestContext);
-        const results = await executeActions(
-          supabase,
-          r,
-          alert,
-          notifCache,
-          effectiveTestContext,
-          isTest
-        );
-        // fire-and-forget para não bloquear a resposta; erros já são logados internamente
-        void logRuleExecution(supabase, r, alert, results, startTime, isTest);
-        return { rule: r, results, isTest };
-      })
-    );
-
     done();
-    log.info('Rules processed', {
-      evaluated: rules?.length || 0,
-      matched: matchedRules.length,
-      filteredByZone,
-      traceId,
-    });
+    const processed = results.filter((r) => r.ok).length;
+    log.info('Lote processado', { total: alerts.length, processed });
+    return new Response(
+      JSON.stringify({
+        success: processed === alerts.length,
+        alerts_received: alerts.length,
+        alerts_processed: processed,
+        matched: results.reduce((n, r) => n + (r.matched?.length ?? 0), 0),
+        results,
+      }),
+      {
+        status: processed === alerts.length ? 200 : 207,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
+  }
 
+  // ── Modo unitário (replay manual) ──────────────────────────────────────────
+  const done = log.time('process-rules');
+  try {
+    const unitary = body as { alert: AlertLike; detection?: unknown; testContext?: TestContext };
+    const out = await processAlert(supabase, unitary.alert, {
+      detection: unitary.detection,
+      testContext: unitary.testContext,
+      rulesByUser,
+      notifCache,
+    });
+    done();
     return new Response(
       JSON.stringify({
         success: true,
-        alert_id: alert.id,
-        rules_evaluated: rules?.length || 0,
-        rules_matched: matchedRules.length,
-        rules_filtered_by_zone: filteredByZone,
-        executions: matchedRules.map(({ rule, results, isTest }) => ({
-          rule_id: rule.id,
-          rule_name: rule.name,
-          is_test: isTest,
-          actions: results,
-        })),
+        alert_id: out.alert_id,
+        rules_evaluated: out.rules_evaluated,
+        rules_matched: out.matched.length,
+        executions: out.matched,
       }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    log.error('Unhandled error', { error: error instanceof Error ? error.message : 'Unknown' });
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    log.error('Unhandled error', { error: message });
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 };
 
