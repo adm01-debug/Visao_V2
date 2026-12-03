@@ -88,8 +88,12 @@ supabase functions deploy
 ### Configurar Secrets
 
 ```bash
-# Configurar LOVABLE_API_KEY (obrigatório para IA)
-supabase secrets set LOVABLE_API_KEY=sua_chave_aqui
+# Configurar SILICONFLOW_API_KEY (obrigatório para IA — provedor de visão)
+supabase secrets set SILICONFLOW_API_KEY=sua_chave_aqui
+# Opcionais: trocar de região ou de modelo sem novo deploy de código
+# supabase secrets set SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+# supabase secrets set SILICONFLOW_VISION_MODEL=Qwen/Qwen2.5-VL-72B-Instruct
+# LOVABLE_API_KEY continua valendo como fallback enquanto a SiliconFlow não estiver configurada
 
 # Configurar Resend (para emails)
 supabase secrets set RESEND_API_KEY=sua_chave_resend
@@ -274,7 +278,10 @@ supabase secrets set WHATSAPP_INSTANCE=visao_producao
 
 | Variável              | Obrigatório | Descrição                     |
 | --------------------- | ----------- | ----------------------------- |
-| `LOVABLE_API_KEY`     | ✅          | API Key do Lovable para IA    |
+| `SILICONFLOW_API_KEY` | ✅          | API Key da SiliconFlow para IA |
+| `SILICONFLOW_BASE_URL` | ❌          | Base da API (padrão `https://api.siliconflow.com/v1`) |
+| `SILICONFLOW_VISION_MODEL` | ❌          | Modelo de visão (padrão `Qwen/Qwen2.5-VL-72B-Instruct`) |
+| `LOVABLE_API_KEY`     | ❌          | Fallback do provedor de visão |
 | `RESEND_API_KEY`      | ❌          | API Key do Resend para emails |
 | `WHATSAPP_API_URL`    | ❌          | URL da API WhatsApp           |
 | `WHATSAPP_API_KEY`    | ❌          | Chave da API WhatsApp         |
@@ -292,12 +299,17 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 
 ## Troubleshooting
 
-### Erro: "LOVABLE_API_KEY not configured"
+### Erro: "vision_provider_not_configured"
+
+As edges de visão respondem com a lista de segredos que faltam no corpo (`error`).
+O caminho novo é a SiliconFlow:
 
 ```bash
-supabase secrets set LOVABLE_API_KEY=sua_chave
+supabase secrets set SILICONFLOW_API_KEY=sua_chave
 supabase functions deploy analyze-image
 ```
+
+Enquanto `SILICONFLOW_API_KEY` não existir, `LOVABLE_API_KEY` atende (fallback).
 
 ### Erro: "Rate limit exceeded"
 
@@ -342,7 +354,7 @@ supabase/
 
 - [ ] Migrations aplicadas
 - [ ] Edge Functions deployadas
-- [ ] Secrets configurados (LOVABLE_API_KEY)
+- [ ] Secrets configurados (SILICONFLOW_API_KEY)
 - [ ] Buckets de storage criados
 - [ ] Câmera de teste cadastrada
 - [ ] Notificação de teste configurada
