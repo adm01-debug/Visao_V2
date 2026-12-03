@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `974e80460d` · branch `main` · 2026-12-03 18:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `311cf5c9ed` · branch `main` · 2026-12-03 19:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2923 testes em 260 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2925 testes em 261 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3955,6 +3955,7 @@ _nenhum item encontrado_
 | `src/components/__tests__/RuleExecutionHistory.test.tsx` | 2 | RuleExecutionHistory · renderiza sem erros com histórico vazio |
 | `src/hooks/__tests__/useMLModels.error.test.ts` | 2 | useMLModels — erro de carregamento chega ao chamador · expõe o erro real em  |
 | `src/layouts/__tests__/MainLayout.test.tsx` | 2 | MainLayout · renders shell chrome around children |
+| `supabase/functions/process-automation-rules/parseBatch.test.ts` | 2 | parseBatch reconhece o formato da fila (alert_id/alert_ts) · parseBatch devolve null para corpo unitário |
 | `tests/e2e/a11y-axe-critical-routes.spec.ts` | 2 | A11y (axe-core) — rotas críticas · ${route.name} (${route.path}) sem violações critical/serious |
 | `tests/e2e/cls-regression.spec.ts` | 2 | CLS regression · ${route} mantém CLS <= ${threshold} |
 | `tests/e2e/mobile-nav-class-presence.spec.ts` | 2 | Build gate: presença de mb-mobile-nav no DOM (mobile) · ${route} renderiza wrapper com classe \ |
@@ -4374,4 +4375,4 @@ _nenhum item encontrado_
 | uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | `mergedSources` some como identidade na fusão: guardamos o máximo, | `src/lib/alarms/admissionLedger.ts` |
-| … +770 linhas — lista completa em `context.json` | |
+| … +771 linhas — lista completa em `context.json` | |

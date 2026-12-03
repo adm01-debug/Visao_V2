@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(automacao): lote do cron volta a ser aceito pela edge (#327)",
    "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)",
    "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)",
    "test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)",
-   "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)",
-   "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)"
+   "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

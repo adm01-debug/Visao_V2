@@ -1720,7 +1720,7 @@
    "nome": "process-automation-rules",
    "entrada": "supabase/functions/process-automation-rules/index.ts",
    "arquivos": 2,
-   "linhas": 1029,
+   "linhas": 1032,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1764,7 +1764,7 @@
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "process-frame",

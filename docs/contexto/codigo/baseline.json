@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "974e80460d5fbe8e912ad2ccc0e2830422bac7d6",
+  "commit": "311cf5c9ed9e8463fc303b98414c09407c37f315",
   "branch": "main",
-  "data_commit": "2026-12-03T15:33:51-03:00",
+  "data_commit": "2026-12-03T16:33:33-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "311cf5c9",
+    "data": "2026-12-03",
+    "assunto": "fix(automacao): lote do cron volta a ser aceito pela edge (#327)"
+   },
    {
     "sha": "974e8046",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "c2366335",
     "data": "2026-12-01",
     "assunto": "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)"
-   },
-   {
-    "sha": "caafd1a9",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): override de ws fecha as 3 vulnerabilidades altas do npm audit (#274)"
    }
   ],
-  "arquivos_mudados_7d": 240,
+  "arquivos_mudados_7d": 241,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 91
+    "commits": 92
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3042,
-  "arquivos_codigo": 1962,
-  "linhas_codigo": 339972,
+  "arquivos_total": 3043,
+  "arquivos_codigo": 1963,
+  "linhas_codigo": 340008,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 375,
   "cron_jobs": 49,
-  "testes": 282,
+  "testes": 283,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1827,8 +1827,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 139,
-   "linhas": 30509
+   "arquivos": 140,
+   "linhas": 30545
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1926,7 +1926,7 @@
   },
   {
    "arquivo": "supabase/functions/process-automation-rules/index.ts",
-   "linhas": 719
+   "linhas": 722
   },
   {
    "arquivo": "scripts/maintenance/run.mjs",
