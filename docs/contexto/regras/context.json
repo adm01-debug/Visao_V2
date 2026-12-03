@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c1eb1aad0976434b8df335f256f176bd0ca54520",
+  "sha": "d18ab93f722e80b99f73ff8cccce7cccf55369a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-02 16:39 UTC",
+  "generated_at": "2026-12-03 13:11 UTC",
   "files_total": 3114,
   "code_files": 2373,
-  "code_lines": 382790
+  "code_lines": 382782
  },
  "version": "1.3.2",
- "facts_hash": "2cefaf385c753900",
+ "facts_hash": "ee8234e278c24317",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -51170,7 +51170,7 @@
   {
    "module": "src/components",
    "files": 651,
-   "lines": 89230,
+   "lines": 89222,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -145992,7 +145992,7 @@
   },
   "src/components/sidebar/config/categories.ts": {
    "path": "src/components/sidebar/config/categories.ts",
-   "lines": 443,
+   "lines": 435,
    "exports": [
     "const createSidebarCategories"
    ],
@@ -179038,10 +179038,19 @@
   }
  },
  "git": {
-  "sha": "c1eb1aad0976434b8df335f256f176bd0ca54520",
+  "sha": "d18ab93f722e80b99f73ff8cccce7cccf55369a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "d18ab93",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)",
+    "files": [
+     "src/components/sidebar/config/categories.ts"
+    ]
+   },
    {
     "sha": "c1eb1aa",
     "date": "2026-12-02",
@@ -179368,31 +179377,20 @@
     "files": [
      "AGENTS.md"
     ]
-   },
-   {
-    "sha": "c53a5d2",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore(deps): sobe axe-core/playwright e rollup-plugin-visualizer (#260)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
-    4
+    3
    ],
    [
     "bun.lock",
-    4
+    3
    ],
    [
     "package-lock.json",
-    4
+    3
    ],
    [
     ".gitignore",
@@ -179409,6 +179407,10 @@
    [
     "AGENTS.md",
     2
+   ],
+   [
+    "src/components/sidebar/config/categories.ts",
+    1
    ],
    [
     "docs/estado/01-FRONTEND.md",
@@ -179456,10 +179458,6 @@
    ],
    [
     "src/lib/__tests__/alertSoundAssets.test.ts",
-    1
-   ],
-   [
-    "src/lib/alertSoundAssets.ts",
     1
    ]
   ]

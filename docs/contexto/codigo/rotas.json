@@ -5,7 +5,7 @@
   "urls": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
-  "itens_menu": 84,
+  "itens_menu": 82,
   "lazy": 77
  },
  "urls": [
@@ -23920,15 +23920,6 @@
    "resolve_para": "src/pages/PeoplePage.tsx"
   },
   {
-   "rotulo": "Pessoas",
-   "destino": "/persons",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/sidebar/config/categories.ts",
-   "resolve_para": null
-  },
-  {
    "rotulo": "Placas",
    "destino": "/license-plate",
    "grupo": null,
@@ -24161,15 +24152,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/sidebar/config/categories.ts",
    "resolve_para": "src/pages/UserManagementPage.tsx"
-  },
-  {
-   "rotulo": "Veículos",
-   "destino": "/vehicles",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/sidebar/config/categories.ts",
-   "resolve_para": null
   },
   {
    "rotulo": "Visualizações",

@@ -1,7 +1,7 @@
-# Graph Report - Visao_V2  (2026-12-02)
+# Graph Report - Visao_V2  (2026-12-03)
 
 ## Corpus Check
-- 2974 files · ~2,323,632 words
+- 2974 files · ~2,323,610 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c1eb1aad`
+- Built from commit: `d18ab93f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)",
    "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)",
    "test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)",
    "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)",
-   "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)",
-   "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)"
+   "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

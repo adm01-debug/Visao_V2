@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c1eb1aad0976434b8df335f256f176bd0ca54520",
+  "commit": "d18ab93f722e80b99f73ff8cccce7cccf55369a0",
   "branch": "main",
-  "data_commit": "2026-12-02T13:30:55-03:00",
+  "data_commit": "2026-12-03T10:09:41-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "d18ab93f",
+    "data": "2026-12-03",
+    "assunto": "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)"
+   },
    {
     "sha": "c1eb1aad",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "1f7f3d91",
     "data": "2026-12-01",
     "assunto": "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)"
-   },
-   {
-    "sha": "91de4a31",
-    "data": "2026-12-01",
-    "assunto": "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)"
    }
   ],
   "arquivos_mudados_7d": 236,
@@ -164,12 +164,12 @@
     "mudancas": 11
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/sidebar",
     "mudancas": 11
    },
    {
-    "pasta": "src/components/sidebar",
-    "mudancas": 10
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 11
    },
    {
     "pasta": "tests/e2e/helpers",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 87
+    "commits": 88
    },
    {
     "autor": "dependabot[bot]",
@@ -324,11 +324,11 @@
  "contagens": {
   "arquivos_total": 3039,
   "arquivos_codigo": 1960,
-  "linhas_codigo": 339046,
+  "linhas_codigo": 339038,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
-  "itens_menu": 84,
+  "itens_menu": 82,
   "modulos": 146,
   "componentes": 632,
   "hooks": 231,
@@ -1752,7 +1752,7 @@
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89230
+   "linhas": 89222
   },
   "src/config": {
    "arquivos": 12,
