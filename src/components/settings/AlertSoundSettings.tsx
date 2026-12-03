@@ -25,10 +25,28 @@ import {
   setAlertSoundsMuted,
   getSoundVolume,
   setSoundVolume,
+  getSoundSettings,
+  updateSoundSettings,
   playAlertSound,
   playCriticalAlertSound,
   type AlertSeverity,
 } from '@/lib/alertSounds';
+import {
+  NOMES_DE_PRESET,
+  ROTULOS_DE_PRESET,
+  DESCRICOES_DE_PRESET,
+  configuracaoDoPreset,
+  presetDaConfiguracao,
+  ehNomeDePreset,
+  type PresetSelecionado,
+} from '@/lib/alertSoundPresets';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const SEVERIDADES: Array<{ valor: AlertSeverity; rotulo: string }> = [
   { valor: 'low', rotulo: 'Baixa' },
@@ -41,12 +59,23 @@ export function AlertSoundSettings() {
   const [mudo, setMudo] = useState(false);
   const [volume, setVolume] = useState(100);
   const [tocando, setTocando] = useState<AlertSeverity | null>(null);
+  const [preset, setPreset] = useState<PresetSelecionado>('padrao');
 
   // Lê o estado persistido só no cliente: em SSR/teste o localStorage pode
   // nem existir, e o módulo já trata isso devolvendo o padrão.
   useEffect(() => {
     setMudo(getAlertSoundsMuted());
     setVolume(Math.round(getSoundVolume() * 100));
+    setPreset(presetDaConfiguracao(getSoundSettings()));
+  }, []);
+
+  // Trocar de preset reescreve os 24 valores de uma vez (6 campos x 4
+  // severidades). "Personalizado" nao e escolhivel: e o que a tela mostra
+  // quando os valores salvos nao batem com nenhum preset.
+  const aplicarPreset = useCallback((valor: string) => {
+    if (!ehNomeDePreset(valor)) return;
+    updateSoundSettings(configuracaoDoPreset(valor));
+    setPreset(valor);
   }, []);
 
   const alternarMudo = useCallback((proximo: boolean) => {
@@ -78,6 +107,28 @@ export function AlertSoundSettings() {
       description="Vale neste navegador"
       icon={mudo ? VolumeX : Volume2}
     >
+      <SettingRow label="Perfil de som" description={DESCRICOES_DE_PRESET[preset]}>
+        <div className="w-44">
+          <Select value={preset} onValueChange={aplicarPreset} disabled={mudo}>
+            <SelectTrigger aria-label="Perfil de som dos alertas">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {NOMES_DE_PRESET.map((nome) => (
+                <SelectItem key={nome} value={nome}>
+                  {ROTULOS_DE_PRESET[nome]}
+                </SelectItem>
+              ))}
+              {preset === 'personalizado' && (
+                <SelectItem value="personalizado" disabled>
+                  {ROTULOS_DE_PRESET.personalizado}
+                </SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+      </SettingRow>
+
       <SettingRow label="Silenciar" description="Nenhum alerta emite som">
         <Switch
           checked={mudo}
