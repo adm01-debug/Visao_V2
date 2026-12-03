@@ -13,18 +13,11 @@
  *  4. Entrada inválida (slot fora da faixa, não inteiro) nunca é silenciada.
  */
 
-export type MonitorLayout = '1x1' | '2x2' | '3x3' | '4x4' | '1+5' | '2+8';
-
-export const LAYOUT_SLOTS: Record<MonitorLayout, number> = {
-  '1x1': 1,
-  '2x2': 4,
-  '3x3': 9,
-  '4x4': 16,
-  '1+5': 6,
-  '2+8': 10,
-};
-
-export const MONITOR_LAYOUTS = Object.keys(LAYOUT_SLOTS) as MonitorLayout[];
+// Mesma duplicacao do `useMonitorGroups`: a fonte unica agora e
+// `./monitorLayouts`. Reexportado para nao mexer em quem importa daqui.
+import { LAYOUT_SLOTS, type MonitorLayout } from './monitorLayouts';
+export type { MonitorLayout } from './monitorLayouts';
+export { LAYOUT_SLOTS, MONITOR_LAYOUTS } from './monitorLayouts';
 
 /** Teto físico de `monitor_group_cameras.slot_index` (CHECK 0..31 no banco). */
 export const MAX_SLOT_INDEX = 31;

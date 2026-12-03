@@ -31,8 +31,11 @@ import {
   type MonitorGroupCamera,
   type MonitorLayout,
 } from '@/hooks/useMonitorGroups';
+import { MONITOR_LAYOUTS, LAYOUT_LABELS } from '@/lib/views/monitorLayouts';
 
-const LAYOUTS: MonitorLayout[] = ['1x1', '2x2', '3x3', '4x4', '1+5', '2+8'];
+// A lista vinha escrita a mao aqui, uma quarta copia do conjunto de layouts.
+// Agora vem de `@/lib/views/monitorLayouts`, junto dos rotulos que o operador le.
+const LAYOUTS: readonly MonitorLayout[] = MONITOR_LAYOUTS;
 
 interface CameraOption {
   id: string;
@@ -130,7 +133,7 @@ function MonitorGroupEditorImpl({
                 <SelectContent>
                   {LAYOUTS.map((l) => (
                     <SelectItem key={l} value={l}>
-                      {l} · {LAYOUT_SLOTS[l]} slots
+                      {LAYOUT_LABELS[l]}
                     </SelectItem>
                   ))}
                 </SelectContent>
