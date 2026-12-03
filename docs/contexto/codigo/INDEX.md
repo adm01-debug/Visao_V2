@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d18ab93f722e80b99f73ff8cccce7cccf55369a0` (2026-12-03T10:09:41-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `534061074317c4d2bcd1eee386645ea926e85618` (2026-12-03T12:44:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3039 |
 | arquivos_codigo | 1960 |
-| linhas_codigo | 339038 |
+| linhas_codigo | 339072 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -384,8 +384,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22694 nós · 39297 arestas · 1956 comunidades · grafo do commit `d18ab93f`
-- comunidades maiores: button.tsx (623), App.tsx (435), cn (431), scripts (339), CameraSetupWizard.tsx (232), PtzCalibrationPanel.tsx (169), useAuth (149), rateLimiter.ts (128), react (106), webhookSchemas.ts (91), snapshot.py (89), useCameras (89)
+- 22695 nós · 39298 arestas · 1947 comunidades · grafo do commit `53406107`
+- comunidades maiores: cn (543), badge.tsx (508), scripts (339), App.tsx (319), button.tsx (306), useAuth (167), CamerasPage.tsx (139), LoadingStatesChecklistPage.tsx (132), rateLimiter.ts (127), PtzCalibrationPanel.tsx (121), DashboardV2.tsx (99), webhookSchemas.ts (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -985,6 +985,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
 - 2026-12-03 `d18ab93f` fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)
 - 2026-12-02 `c1eb1aad` fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)
 - 2026-12-02 `ec7c767b` test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)
@@ -999,7 +1000,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `dcc4c62e` feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)
 - 2026-12-02 `f72f6487` fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)
 - 2026-12-02 `58109135` fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)
-- 2026-12-02 `ef248ea7` docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

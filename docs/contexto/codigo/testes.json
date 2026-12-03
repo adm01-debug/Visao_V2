@@ -719,7 +719,7 @@
   {
    "arquivo": "src/components/navigation/__tests__/navRoutes.test.ts",
    "tipo": "unit",
-   "linhas": 146,
+   "linhas": 180,
    "testa": [
     "src/components/navigation/bottomNavData.ts",
     "src/components/sidebar/config/categories.ts",
@@ -727,7 +727,7 @@
     "src/hooks/useSidebarStatus.ts",
     "src/hooks/useUserRole.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/components/ptz/__tests__/axisRangeVisualizer.test.tsx",

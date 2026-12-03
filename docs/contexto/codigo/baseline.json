@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d18ab93f722e80b99f73ff8cccce7cccf55369a0",
+  "commit": "534061074317c4d2bcd1eee386645ea926e85618",
   "branch": "main",
-  "data_commit": "2026-12-03T10:09:41-03:00",
+  "data_commit": "2026-12-03T12:44:16-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "53406107",
+    "data": "2026-12-03",
+    "assunto": "test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)"
+   },
    {
     "sha": "d18ab93f",
     "data": "2026-12-03",
@@ -126,11 +131,6 @@
     "sha": "5fe3170e",
     "data": "2026-12-01",
     "assunto": "fix(deploy): headers de seguranca passam a sair no Vercel (#272)"
-   },
-   {
-    "sha": "1f7f3d91",
-    "data": "2026-12-01",
-    "assunto": "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)"
    }
   ],
   "arquivos_mudados_7d": 236,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 88
+    "commits": 89
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3039,
   "arquivos_codigo": 1960,
-  "linhas_codigo": 339038,
+  "linhas_codigo": 339072,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -1752,7 +1752,7 @@
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89222
+   "linhas": 89256
   },
   "src/config": {
    "arquivos": 12,
