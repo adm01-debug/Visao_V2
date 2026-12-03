@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b6eb5fd3eb` · branch `main` · 2026-12-03 22:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `af38e4e11f` · branch `main` · 2026-12-03 23:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1200,7 +1200,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `hour` | compara | `supabase/functions/process-automation-rules/engine.ts` |
 | `type` | `idle` | compara, escreve | `src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
 | `type` | `idle_time` | escreve | `src/data/mockRules.ts` |
-| `type` | `image_url` | escreve | `supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>`supabase/functions/detect-faces/index.ts`<br>… +2 |
+| `type` | `image_url` | escreve | `supabase/functions/_shared/visionProvider.ts`<br>`supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>… +3 |
 | `type` | `info` | compara, escreve | `src/components/sidebar/components/nav/CollapsedCategory.tsx`<br>`src/components/ui/NotificationCenter.tsx` |
 | `type` | `intrusion` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/data/mockData.ts`<br>`src/lib/alarms/alarmScheme.ts` |
 | `type` | `intrusion_ai` | escreve | `src/lib/alarms/alarmScheme.ts` |
@@ -1255,7 +1255,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `table` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/lib/pdfGenerator.ts`<br>`src/lib/streamQualityReport.ts`<br>`src/pages/WeeklyReportPage.tsx` |
 | `type` | `tampering` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `test` | escreve | `src/hooks/useNotifications.ts` |
-| `type` | `text` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/lib/pdfGenerator.ts`<br>`src/lib/streamQualityReport.ts`<br>`supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>… +5 |
+| `type` | `text` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/lib/pdfGenerator.ts`<br>`src/lib/streamQualityReport.ts`<br>`supabase/functions/_shared/visionProvider.ts`<br>`supabase/functions/analyze-image/index.ts`<br>… +6 |
 | `type` | `tipo` | escreve | `src/pages/AlertsPage.tsx` |
 | `type` | `transit` | escreve | `src/pages/collaborator-flow/flowTypes.ts` |
 | `type` | `tripwire` | compara, escreve | `src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/lib/alarms/alarmScheme.ts`<br>`src/pages/zones/hooks/useZonesState.ts` |
@@ -1745,7 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
 | MonitorLayout | 1x1 \| 2x1 \| 2x2 \| 3x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/monitorLayouts.ts` |
-| … +73 linhas — lista completa em `context.json` | | |
+| … +74 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2972,7 +2972,7 @@ _nenhum item encontrado_
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
 | `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
 | `HEARTBEAT_TIMEOUT_MS` | `15` | `src/lib/views/detachedMonitor.ts` |
-| … +139 linhas — lista completa em `context.json` | | |
+| … +141 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3670,7 +3670,7 @@ _nenhum item encontrado_
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Pré-voo abortado. Dome parado. | `src/components/ptz/PtzLimitPreflightDialog.tsx` |
-| … +394 linhas — lista completa em `context.json` | |
+| … +392 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3704,7 +3704,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2992 testes em 265 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2998 testes em 266 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3905,6 +3905,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/cacheUtils.test.ts` | 6 | cacheUtils · deve salvar e recuperar dados da memória · deve salvar e recuperar dados do localStorage · deve expirar dados após o TTL … |
 | `src/test/lib/alertSoundsVolume.test.ts` | 6 | alertSounds — volume geral · volume geral 100% mantém o volume da severidade · volume geral 50% corta o volume da severidade pela metade · volume geral 0 leva o ganho a zero — era o caso que nao funcionava … |
 | `supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts` | 6 | backup nao leva usuario e senha da URL do webhook · backup nao leva segredo em query string · token no caminho de servicos conhecidos sai redigido · URL sem credencial e caminho legivel passam inteiros … |
+| `supabase/functions/_shared/__tests__/visionProvider_test.ts` | 6 | sem nenhuma chave devolve provedor ausente nomeando o segredo · SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY · só LOVABLE_API_KEY mantém o fallback antigo · base e modelo da SiliconFlow são configuráveis … |
 | `tests/e2e/accessibility.spec.ts` | 6 | Accessibility · should have lang attribute on html · all images should have alt text · interactive elements should be keyboard accessible … |
 | `tests/e2e/auth-routes-mobile-nav.spec.ts` | 6 | All Auth Routes — Desktop · ${route.name} (${route.path}) carrega sem erros · All Auth Routes — Mobile (iPhone 12) · ${route.name} (${route.path}) — saúde + BottomNav + padding … |
 | `tests/e2e/navigation.spec.ts` | 6 | Navigation & Layout · should load the app without errors · should have proper meta tags · should have skip-to-content link … |
@@ -4380,4 +4381,4 @@ _nenhum item encontrado_
 | apenas de performance. | `src/lib/alarms/admissionBacklogAlert.ts` |
 | uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
 | I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
-| … +773 linhas — lista completa em `context.json` | |
+| … +774 linhas — lista completa em `context.json` | |

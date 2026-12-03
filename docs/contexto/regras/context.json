@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
+  "sha": "af38e4e11f04d04a136160ea1d03164eda4c6334",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 22:52 UTC",
-  "files_total": 3127,
-  "code_files": 2386,
-  "code_lines": 385666
+  "generated_at": "2026-12-03 23:13 UTC",
+  "files_total": 3129,
+  "code_files": 2388,
+  "code_lines": 385911
  },
  "version": "1.3.2",
- "facts_hash": "f97ee79728dd8691",
+ "facts_hash": "a7007484da7b4e69",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 978,
+   ".ts": 980,
    ".tsx": 704,
    ".sql": 395,
    ".mjs": 288,
@@ -47176,11 +47176,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -47197,11 +47195,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -47409,17 +47405,14 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
-     "AI gateway error: ${response.status}",
-     "LOVABLE_API_KEY not configured"
+     "AI gateway error: ${response.status}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -47587,11 +47580,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -47608,17 +47599,14 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
     "errors": [
-     "AI gateway error: ${response.status}",
-     "LOVABLE_API_KEY not configured"
+     "AI gateway error: ${response.status}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -47788,11 +47776,9 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "JWT do usuário",
+    "auth": "n/d",
     "tables": [],
-    "env": [
-     "LOVABLE_API_KEY"
-    ],
+    "env": [],
     "external": [],
     "invokes": [],
     "doc": "",
@@ -48289,14 +48275,13 @@
      "zones"
     ],
     "env": [
-     "LOVABLE_API_KEY",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
     "invokes": [],
-    "doc": "VISÃO — process-frame Pipeline de detecção por câmera: frame/recorte → Lovable AI (Gemini) → camera_events + event_detections → avalia camera_detection_rules → event_alerts (com cooldown) Body: { cameraId: string, organizationId: string, imageBase64?: string, // sem prefixo data: imageUrl?: string, …",
+    "doc": "VISÃO — process-frame Pipeline de detecção por câmera: frame/recorte → provedor de visão (seam visionProvider) → camera_events + event_detections → avalia camera_detection_rules → event_alerts (com cooldown) Body: { cameraId: string, organizationId: string, imageBase64?: string, // sem prefixo data: …",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -52963,8 +52948,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 141,
-   "lines": 30811,
+   "files": 143,
+   "lines": 31056,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53074,7 +53059,7 @@
     "timelineAttestation.ts: StayConfidence, TransitFlag, PersonStay, PersonTransit, PersonTimeline, ATTESTATION_FORMAT",
     "timeout.ts: TimeoutError, withTimeout, fetchWithTimeout, DEFAULT_TIMEOUTS",
     "validation.ts: uuidSchema, imageBase64Schema, analyzeImageSchema, analyzeLicensePlateSchema, detectFacesSchema, compareFacesSchema",
-    "webhookHmac.ts: signWebhook, verifyWebhook"
+    "visionProvider.ts: NomeDeProvedor, ProvedorDeVisao, ProvedorAusente, BASE_SILICONFLOW_PADRAO, MODELO_SILICONFLOW_PADRAO, BASE_LOVABLE"
    ],
    "docs": [
     "auth.ts: Shared Auth - Supabase Edge Functions Autenticação compartilhada com tipagem forte",
@@ -53131,6 +53116,7 @@
     "supabase/functions/_shared/timelineAttestation.ts",
     "supabase/functions/_shared/timeout.ts",
     "supabase/functions/_shared/validation.ts",
+    "supabase/functions/_shared/visionProvider.ts",
     "supabase/functions/_shared/webhookHmac.ts",
     "supabase/functions/_shared/webhookSchemas.ts",
     "supabase/functions/_shared/zoneMatcher.test.ts",
@@ -53141,6 +53127,7 @@
     "supabase/functions/_shared/__tests__/networkError_test.ts",
     "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
+    "supabase/functions/_shared/__tests__/visionProvider_test.ts",
     "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
     "supabase/functions/admin-slow-queries/index.test.ts",
     "supabase/functions/admin-slow-queries/index.ts",
@@ -53167,9 +53154,7 @@
     "supabase/functions/delete-my-account/index.ts",
     "supabase/functions/detect-behavior/index.ts",
     "supabase/functions/detect-faces/index.ts",
-    "supabase/functions/device-commands/index.ts",
-    "supabase/functions/device-connect/index.ts",
-    "supabase/functions/evidence-seal/index.ts"
+    "supabase/functions/device-commands/index.ts"
    ]
   },
   {
@@ -55982,15 +55967,6 @@
    "LOG_LEVEL": [
     "agent/src/index.ts",
     "supabase/functions/_shared/logger.ts"
-   ],
-   "LOVABLE_API_KEY": [
-    "supabase/functions/analyze-image/index.ts",
-    "supabase/functions/analyze-license-plate/index.ts",
-    "supabase/functions/compare-faces/index.ts",
-    "supabase/functions/detect-behavior/index.ts",
-    "supabase/functions/detect-faces/index.ts",
-    "supabase/functions/generate-face-encoding/index.ts",
-    "supabase/functions/process-frame/index.ts"
    ],
    "MAINTENANCE_ALERT_EMAIL": [
     "supabase/functions/maintenance-alerts-dispatch/index.ts"
@@ -60338,6 +60314,11 @@
     "values": "co_presence_conflict | unconfirmed_stay | open_stay | blind_gap | excluded_unverified | excluded_spoof_suspect | excluded_unidentified | truncated_result | subject_mismatch | no_observation | single_camera"
    },
    {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "name": "NomeDeProvedor",
+    "values": "siliconflow | lovable"
+   },
+   {
     "file": "supabase/functions/_shared/zoneMatcher.ts",
     "name": "ZoneShape",
     "values": "polygon | rectangle | circle | line"
@@ -62835,10 +62816,6 @@
     "msg": "AI gateway error: ${response.status}"
    },
    {
-    "file": "supabase/functions/compare-faces/index.ts",
-    "msg": "LOVABLE_API_KEY not configured"
-   },
-   {
     "file": "supabase/functions/connectivity-resolution-alert/index.ts",
     "msg": ",\n          msg: "
    },
@@ -62865,10 +62842,6 @@
    {
     "file": "supabase/functions/detect-faces/index.ts",
     "msg": "AI gateway error: ${response.status}"
-   },
-   {
-    "file": "supabase/functions/detect-faces/index.ts",
-    "msg": "LOVABLE_API_KEY not configured"
    },
    {
     "file": "supabase/functions/firmware-fingerprint/index.ts",
@@ -67089,6 +67062,10 @@
    {
     "file": "supabase/functions/_shared/validation.ts",
     "text": "Validation helper"
+   },
+   {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "text": "Ambiente sem permissão de env (teste, por exemplo): trata como ausente."
    },
    {
     "file": "supabase/functions/_shared/webhookSchemas.ts",
@@ -78259,6 +78236,16 @@
     "value": "'SHA-256'"
    },
    {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "name": "BASE_LOVABLE",
+    "value": "'https://ai.gateway.lovable.dev/v1'"
+   },
+   {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "name": "MODELO_LOVABLE",
+    "value": "'google/gemini-1.5-flash'"
+   },
+   {
     "file": "supabase/functions/agent-ingest/index.ts",
     "name": "RELAY_LONG_POLL_MS",
     "value": "15"
@@ -85121,6 +85108,18 @@
     "field": "status",
     "value": "succeeded",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/visionProvider.ts",
+    "field": "type",
+    "value": "image_url",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/agent-ingest/index.ts",
@@ -99261,6 +99260,30 @@
    {
     "file": "supabase/functions/_shared/__tests__/storagePurge_test.ts",
     "name": "USER_BUCKETS cobre todo bucket com o dono no primeiro nivel"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "sem nenhuma chave devolve provedor ausente nomeando o segredo"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "só LOVABLE_API_KEY mantém o fallback antigo"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "base e modelo da SiliconFlow são configuráveis"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "chave em branco é tratada como ausente"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    "name": "headersDoProvedor monta Authorization e Content-Type"
    },
    {
     "file": "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
@@ -114881,6 +114904,7 @@
       "compara:src/lib/pdfGenerator.ts",
       "escreve:src/components/ReportsPanel.tsx",
       "escreve:src/lib/streamQualityReport.ts",
+      "escreve:supabase/functions/_shared/visionProvider.ts",
       "escreve:supabase/functions/analyze-image/index.ts",
       "escreve:supabase/functions/analyze-license-plate/index.ts",
       "escreve:supabase/functions/compare-faces/index.ts",
@@ -115266,6 +115290,7 @@
       "escreve:src/types/rules.ts"
      ],
      "image_url": [
+      "escreve:supabase/functions/_shared/visionProvider.ts",
       "escreve:supabase/functions/analyze-image/index.ts",
       "escreve:supabase/functions/analyze-license-plate/index.ts",
       "escreve:supabase/functions/compare-faces/index.ts",
@@ -172314,6 +172339,53 @@
    ],
    "doc": "Shared Zod validation schemas for Edge Functions Centralized input validation for security hardening"
   },
+  "supabase/functions/_shared/visionProvider.ts": {
+   "path": "supabase/functions/_shared/visionProvider.ts",
+   "lines": 120,
+   "exports": [
+    "type NomeDeProvedor",
+    "interface ProvedorDeVisao",
+    "interface ProvedorAusente",
+    "const BASE_SILICONFLOW_PADRAO",
+    "const MODELO_SILICONFLOW_PADRAO",
+    "const BASE_LOVABLE",
+    "const MODELO_LOVABLE",
+    "function resolverProvedorDeVisao",
+    "function provedorAusente",
+    "function headersDoProvedor"
+   ],
+   "enums": [
+    {
+     "name": "NomeDeProvedor",
+     "values": "siliconflow | lovable"
+    }
+   ],
+   "params": [
+    {
+     "name": "BASE_LOVABLE",
+     "value": "'https://ai.gateway.lovable.dev/v1'"
+    },
+    {
+     "name": "MODELO_LOVABLE",
+     "value": "'google/gemini-1.5-flash'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "image_url",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Ambiente sem permissão de env (teste, por exemplo): trata como ausente."
+   ]
+  },
   "supabase/functions/_shared/webhookHmac.ts": {
    "path": "supabase/functions/_shared/webhookHmac.ts",
    "lines": 55,
@@ -172830,6 +172902,20 @@
     "USER_BUCKETS cobre todo bucket com o dono no primeiro nivel"
    ]
   },
+  "supabase/functions/_shared/__tests__/visionProvider_test.ts": {
+   "path": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+   "lines": 100,
+   "is_test": true,
+   "doc": "Testes do seam de visão (`visionProvider.ts`). Rodar: `deno test --allow-env supabase/functions/_shared/__tests__/visionProvider_test.ts` (o `--allow-env` só é necessário porque os testes leem `Deno.env`; as edges rodam com env liberado pelo runtime do Supabase).",
+   "tests": [
+    "sem nenhuma chave devolve provedor ausente nomeando o segredo",
+    "SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY",
+    "só LOVABLE_API_KEY mantém o fallback antigo",
+    "base e modelo da SiliconFlow são configuráveis",
+    "chave em branco é tratada como ausente",
+    "headersDoProvedor monta Authorization e Content-Type"
+   ]
+  },
   "supabase/functions/_shared/__tests__/webhookContractTests_test.ts": {
    "path": "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
    "lines": 1691,
@@ -173201,10 +173287,7 @@
   },
   "supabase/functions/analyze-image/index.ts": {
    "path": "supabase/functions/analyze-image/index.ts",
-   "lines": 208,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 210,
    "errors": [
     "AI gateway error: ${response.status}"
    ],
@@ -173243,10 +173326,7 @@
   },
   "supabase/functions/analyze-license-plate/index.ts": {
    "path": "supabase/functions/analyze-license-plate/index.ts",
-   "lines": 150,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 152,
    "errors": [
     "AI API error: ${response.status}"
    ],
@@ -173756,13 +173836,9 @@
   },
   "supabase/functions/compare-faces/index.ts": {
    "path": "supabase/functions/compare-faces/index.ts",
-   "lines": 142,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 144,
    "errors": [
-    "AI gateway error: ${response.status}",
-    "LOVABLE_API_KEY not configured"
+    "AI gateway error: ${response.status}"
    ],
    "status_values": [
     {
@@ -174007,10 +174083,7 @@
   },
   "supabase/functions/detect-behavior/index.ts": {
    "path": "supabase/functions/detect-behavior/index.ts",
-   "lines": 182,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 184,
    "errors": [
     "AI gateway error: ${response.status}"
    ],
@@ -174049,13 +174122,9 @@
   },
   "supabase/functions/detect-faces/index.ts": {
    "path": "supabase/functions/detect-faces/index.ts",
-   "lines": 137,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 139,
    "errors": [
-    "AI gateway error: ${response.status}",
-    "LOVABLE_API_KEY not configured"
+    "AI gateway error: ${response.status}"
    ],
    "status_values": [
     {
@@ -174470,10 +174539,7 @@
   },
   "supabase/functions/generate-face-encoding/index.ts": {
    "path": "supabase/functions/generate-face-encoding/index.ts",
-   "lines": 161,
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "lines": 163,
    "errors": [
     "AI gateway error: ${response.status}"
    ],
@@ -175680,7 +175746,7 @@
   },
   "supabase/functions/process-frame/index.ts": {
    "path": "supabase/functions/process-frame/index.ts",
-   "lines": 584,
+   "lines": 597,
    "tables": [
     {
      "table": "organization_members",
@@ -175783,7 +175849,6 @@
     ]
    },
    "env": [
-    "LOVABLE_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -175845,7 +175910,7 @@
      "kind": "filtra"
     }
    ],
-   "doc": "VISÃO — process-frame Pipeline de detecção por câmera: frame/recorte → Lovable AI (Gemini) → camera_events + event_detections → avalia camera_detection_rules → event_alerts (com cooldown) Body: { cameraId: string, organizationId: string, imageBase64?: string, // sem prefixo data: imageUrl?: string, …",
+   "doc": "VISÃO — process-frame Pipeline de detecção por câmera: frame/recorte → provedor de visão (seam visionProvider) → camera_events + event_detections → avalia camera_detection_rules → event_alerts (com cooldown) Body: { cameraId: string, organizationId: string, imageBase64?: string, // sem prefixo data: …",
    "temporal": [
     "const since = new Date(at.getTime() - 10 * 60 * 1000).toISOString();"
    ],
@@ -180638,10 +180703,29 @@
   }
  },
  "git": {
-  "sha": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
+  "sha": "af38e4e11f04d04a136160ea1d03164eda4c6334",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "af38e4e",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)",
+    "files": [
+     "docs/DEPLOY_GUIDE.md",
+     "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
+     "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+     "supabase/functions/_shared/visionProvider.ts",
+     "supabase/functions/analyze-image/index.ts",
+     "supabase/functions/analyze-license-plate/index.ts",
+     "supabase/functions/compare-faces/index.ts",
+     "supabase/functions/detect-behavior/index.ts",
+     "supabase/functions/detect-faces/index.ts",
+     "supabase/functions/generate-face-encoding/index.ts",
+     "supabase/functions/process-frame/index.ts"
+    ]
+   },
    {
     "sha": "b6eb5fd",
     "date": "2026-12-03",
@@ -180966,22 +181050,16 @@
      "supabase/config.toml",
      "supabase/functions/migrate-helper/index.ts"
     ]
-   },
-   {
-    "sha": "1329380",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)",
-    "files": [
-     "AGENTS.md",
-     "docs/estado/11-CREDENCIAIS-PRODUCAO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     4
+   ],
+   [
+    "supabase/functions/generate-face-encoding/index.ts",
+    2
    ],
    [
     "src/__tests__/components/cameraMapPopup.test.tsx",
@@ -181012,51 +181090,47 @@
     2
    ],
    [
+    "docs/DEPLOY_GUIDE.md",
+    1
+   ],
+   [
+    "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/visionProvider.ts",
+    1
+   ],
+   [
+    "supabase/functions/analyze-image/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/analyze-license-plate/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/compare-faces/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/detect-behavior/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/detect-faces/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/process-frame/index.ts",
+    1
+   ],
+   [
     "src/components/favorite-views/FavoriteArrangementGrid.tsx",
-    1
-   ],
-   [
-    "src/components/monitor-groups/MonitorGroupEditor.tsx",
-    1
-   ],
-   [
-    "src/hooks/useMonitorGroups.ts",
-    1
-   ],
-   [
-    "src/lib/views/__tests__/monitorLayouts.test.ts",
-    1
-   ],
-   [
-    "src/lib/views/favoriteViewRestore.ts",
-    1
-   ],
-   [
-    "src/lib/views/monitorLayouts.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
-    1
-   ],
-   [
-    "docs/ANALYTICS_GUIDE.md",
-    1
-   ],
-   [
-    "src/components/analytics/KPICard.tsx",
-    1
-   ],
-   [
-    "src/lib/analytics/__tests__/responseTime.test.ts",
-    1
-   ],
-   [
-    "src/lib/analytics/responseTime.ts",
-    1
-   ],
-   [
-    "src/pages/AnalyticsPage.tsx",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b6eb5fd3eb56a22d381aab898d63e9f32fafe576` (2026-12-03T19:49:18-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `af38e4e11f04d04a136160ea1d03164eda4c6334` (2026-12-03T20:10:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1679), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1681), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3052 |
-| arquivos_codigo | 1971 |
-| linhas_codigo | 341505 |
+| arquivos_total | 3054 |
+| arquivos_codigo | 1973 |
+| linhas_codigo | 341750 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 187 |
 | migrations | 376 |
 | cron_jobs | 49 |
-| testes | 287 |
+| testes | 288 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (524), src/pages (84), src/contexts (11)
 - hooks: src/hooks (171), src/components (21), src/stores (17)
 - servicos_logica: src/lib (192), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (185), tests/ (41), outro (31)
+- testes: co-localizado (__tests__) (186), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -357,9 +357,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Supabase, i18next, react-query, zod
-- hosts mais citados: api.telegram.org, www.onvif.org, ai.gateway.lovable.dev, docs.oasis-open.org, pmzxbffnbenkmzpnbehb.supabase.co, x.supabase.co, api.resend.com, evil.example, qnjozykmaeifjqpicaue.supabase.co, www.google.com, 76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com, 837595d9-3a7f-4e37-9433-f7e4909f201a.lovableproject.com, a.com, alertas.minhaempresa.com.br, api.exemplo.com
+- hosts mais citados: api.telegram.org, www.onvif.org, docs.oasis-open.org, pmzxbffnbenkmzpnbehb.supabase.co, x.supabase.co, api.resend.com, evil.example, qnjozykmaeifjqpicaue.supabase.co, www.google.com, 76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com, 837595d9-3a7f-4e37-9433-f7e4909f201a.lovableproject.com, a.com, ai.gateway.lovable.dev, alertas.minhaempresa.com.br, api.exemplo.com
 - webhooks recebidos: csp-anomaly-notify, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
-- env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, LOVABLE_API_KEY, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
+- env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
 - papéis no código: status (32), admin (15), alert (11), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
@@ -385,8 +385,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22801 nós · 39546 arestas · 1947 comunidades · grafo do commit `b6eb5fd3`
-- comunidades maiores: badge.tsx (512), cn (391), scripts (339), button.tsx (282), App.tsx (272), react (174), PageContent (139), EvaluationPage.tsx (134), AlertsPage.tsx (133), rateLimiter.ts (129), AddCameraDialog.tsx (96), useCameras (92)
+- 22817 nós · 39605 arestas · 1946 comunidades · grafo do commit `af38e4e1`
+- comunidades maiores: button.tsx (551), cn (432), scripts (339), layout/MainLayout.tsx (317), App.tsx (237), DashboardV2.tsx (163), CameraDetailView.tsx (160), PtzCalibrationPanel.tsx (141), react (140), rateLimiter.ts (118), AlertsPage.tsx (109), webhookSchemas.ts (92)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -855,7 +855,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DEPLOY.md` — Deploy Guide (12 linhas)
 - `docs/DEPLOYMENT.md` — 🚀 Guia de Deploy - VISÃO (228 linhas)
 - `docs/DEPLOY_ADVANCED.md` — 🚀 Guia de Deploy Avançado (118 linhas)
-- `docs/DEPLOY_GUIDE.md` — 🎬 VISÃO - Guia de Deploy Completo (355 linhas)
+- `docs/DEPLOY_GUIDE.md` — 🎬 VISÃO - Guia de Deploy Completo (367 linhas)
 - `docs/DEVELOPMENT.md` — Guia de Desenvolvimento - VISÃO (100 linhas)
 - `docs/DOCKER.md` — 🐳 Docker Guide - Projeto VISÃO (195 linhas)
 - `docs/DOCKER_GUIDE.md` — Docker Guide (28 linhas)
@@ -986,6 +986,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `af38e4e1` feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)
 - 2026-12-03 `b6eb5fd3` feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)
 - 2026-12-03 `541a2209` feat(analytics): KPI "Tempo de Resposta", com a fórmula que o doc não tinha (#315)
 - 2026-12-03 `af5dbb35` fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)
@@ -1000,7 +1001,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `c1eb1aad` fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)
 - 2026-12-02 `ec7c767b` test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)
 - 2026-12-02 `ce318b94` fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)
-- 2026-12-02 `3a1f2f16` fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

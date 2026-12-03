@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b6eb5fd3eb56a22d381aab898d63e9f32fafe576",
+  "commit": "af38e4e11f04d04a136160ea1d03164eda4c6334",
   "branch": "main",
-  "data_commit": "2026-12-03T19:49:18-03:00",
+  "data_commit": "2026-12-03T20:10:47-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "af38e4e1",
+    "data": "2026-12-03",
+    "assunto": "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)"
+   },
    {
     "sha": "b6eb5fd3",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "58109135",
     "data": "2026-12-02",
     "assunto": "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)"
-   },
-   {
-    "sha": "ef248ea7",
-    "data": "2026-12-02",
-    "assunto": "docs(estado): registra a sessao de 2026-12-02 com as medicoes (#282)"
    }
   ],
-  "arquivos_mudados_7d": 256,
+  "arquivos_mudados_7d": 193,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -152,15 +152,15 @@
     "mudancas": 22
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 14
+   },
+   {
     "pasta": "docs/estado/auditoria-planejado",
     "mudancas": 12
    },
    {
     "pasta": "src/components/ptz",
-    "mudancas": 12
-   },
-   {
-    "pasta": "supabase/functions/_shared",
     "mudancas": 12
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 98
+    "commits": 99
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3052,
-  "arquivos_codigo": 1971,
-  "linhas_codigo": 341505,
+  "arquivos_total": 3054,
+  "arquivos_codigo": 1973,
+  "linhas_codigo": 341750,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 376,
   "cron_jobs": 49,
-  "testes": 287,
+  "testes": 288,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1827,8 +1827,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 140,
-   "linhas": 30545
+   "arquivos": 142,
+   "linhas": 30790
   },
   "tailwind.config.ts": {
    "arquivos": 1,

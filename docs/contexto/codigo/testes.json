@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 287,
+ "total": 288,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 222
+  "unit": 223
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 185
+   "arquivos": 186
   },
   {
    "padrao": "tests/",
@@ -2171,6 +2171,15 @@
    "casos": 14
   },
   {
+   "arquivo": "supabase/functions/_shared/__tests__/visionProvider_test.ts",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "supabase/functions/_shared/visionProvider.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
    "tipo": "unit",
    "linhas": 1691,
@@ -2772,6 +2781,7 @@
   "supabase/functions/_shared/networkError.ts": 2,
   "supabase/functions/_shared/redactWebhookUrl.ts": 1,
   "supabase/functions/_shared/storagePurge.ts": 1,
+  "supabase/functions/_shared/visionProvider.ts": 1,
   "supabase/functions/_shared/webhookSchemas.ts": 1,
   "supabase/functions/_shared/zoneMatcher.ts": 1,
   "supabase/functions/process-automation-rules/engine.ts": 1,

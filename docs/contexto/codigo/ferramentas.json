@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1679)",
+   "TypeScript (1681)",
    "Markdown (423)",
    "SQL (395)",
    "JavaScript (300)",
@@ -2065,7 +2065,7 @@
   {
    "arquivo": "docs/DEPLOY_GUIDE.md",
    "titulo": "🎬 VISÃO - Guia de Deploy Completo",
-   "linhas": 355
+   "linhas": 367
   },
   {
    "arquivo": "docs/DEVELOPMENT.md",
@@ -2807,7 +2807,6 @@
    "ENVIRONMENT",
    "INGEST_WEBHOOK_SECRET",
    "LOG_LEVEL",
-   "LOVABLE_API_KEY",
    "MAINTENANCE_ALERT_EMAIL",
    "MAINTENANCE_ALERT_FROM",
    "MAPBOX_PUBLIC_TOKEN",
@@ -3007,10 +3006,6 @@
     "arquivos": 9
    },
    {
-    "host": "ai.gateway.lovable.dev",
-    "arquivos": 7
-   },
-   {
     "host": "docs.oasis-open.org",
     "arquivos": 6
    },
@@ -3051,6 +3046,10 @@
     "arquivos": 1
    },
    {
+    "host": "ai.gateway.lovable.dev",
+    "arquivos": 1
+   },
+   {
     "host": "alertas.minhaempresa.com.br",
     "arquivos": 1
    },
@@ -3064,6 +3063,14 @@
    },
    {
     "host": "api.replicate.com",
+    "arquivos": 1
+   },
+   {
+    "host": "api.siliconflow.cn",
+    "arquivos": 1
+   },
+   {
+    "host": "api.siliconflow.com",
     "arquivos": 1
    },
    {
@@ -3202,7 +3209,6 @@
    "BITRIX24_WEBHOOK_URL",
    "CSP_ALERT_TELEGRAM_BOT_TOKEN",
    "INGEST_WEBHOOK_SECRET",
-   "LOVABLE_API_KEY",
    "MAPBOX_ACCESS_TOKEN",
    "MAPBOX_PUBLIC_TOKEN",
    "OPENAI_API_KEY",

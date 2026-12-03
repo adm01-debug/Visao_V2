@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (185)",
+   "co-localizado (__tests__) (186)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)",
    "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
    "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)",
    "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)",
-   "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)",
-   "fix(facial): reconhecimento passa a comparar descritores reais (#329)"
+   "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -21,6 +21,7 @@
   "supabase/functions/_shared/__tests__/networkError_test.ts",
   "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
   "supabase/functions/_shared/__tests__/storagePurge_test.ts",
+  "supabase/functions/_shared/__tests__/visionProvider_test.ts",
   "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
   "supabase/functions/_shared/_r1_function.sql",
   "supabase/functions/_shared/auth.ts",
@@ -63,6 +64,7 @@
   "supabase/functions/_shared/timelineAttestation.ts",
   "supabase/functions/_shared/timeout.ts",
   "supabase/functions/_shared/validation.ts",
+  "supabase/functions/_shared/visionProvider.ts",
   "supabase/functions/_shared/webhookHmac.ts",
   "supabase/functions/_shared/webhookSchemas.ts",
   "supabase/functions/_shared/zoneMatcher.test.ts",
@@ -250,27 +252,24 @@
    "nome": "analyze-image",
    "entrada": "supabase/functions/analyze-image/index.ts",
    "arquivos": 1,
-   "linhas": 208,
+   "linhas": 210,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "retry.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/analysis/useAnalysisExecution.ts",
@@ -286,27 +285,24 @@
    "nome": "analyze-license-plate",
    "entrada": "supabase/functions/analyze-license-plate/index.ts",
    "arquivos": 1,
-   "linhas": 150,
+   "linhas": 152,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "retry.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/components/LicensePlateRecognition.tsx"
@@ -589,27 +585,24 @@
    "nome": "compare-faces",
    "entrada": "supabase/functions/compare-faces/index.ts",
    "arquivos": 1,
-   "linhas": 142,
+   "linhas": 144,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "timeout.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useMultiCameraRecognition.ts"
@@ -821,27 +814,24 @@
    "nome": "detect-behavior",
    "entrada": "supabase/functions/detect-behavior/index.ts",
    "arquivos": 1,
-   "linhas": 182,
+   "linhas": 184,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "retry.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/components/behavior/useBehaviorAnalysis.ts"
@@ -855,27 +845,24 @@
    "nome": "detect-faces",
    "entrada": "supabase/functions/detect-faces/index.ts",
    "arquivos": 1,
-   "linhas": 137,
+   "linhas": 139,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "timeout.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useFaceDetection.ts",
@@ -1101,27 +1088,24 @@
    "nome": "generate-face-encoding",
    "entrada": "supabase/functions/generate-face-encoding/index.ts",
    "arquivos": 1,
-   "linhas": 161,
+   "linhas": 163,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
    "rpcs": [],
-   "env": [
-    "LOVABLE_API_KEY"
-   ],
+   "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "retry.ts",
-    "validation.ts"
+    "validation.ts",
+    "visionProvider.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useFaceDetection.ts"
@@ -1768,7 +1752,7 @@
    "nome": "process-frame",
    "entrada": "supabase/functions/process-frame/index.ts",
    "arquivos": 1,
-   "linhas": 584,
+   "linhas": 597,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1785,21 +1769,19 @@
    ],
    "rpcs": [],
    "env": [
-    "LOVABLE_API_KEY",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [
-    "ai.gateway.lovable.dev"
-   ],
+   "hosts_externos": [],
    "usa_shared": [
     "cors.ts",
     "logger.ts",
     "rateLimiter.ts",
     "retry.ts",
+    "visionProvider.ts",
     "zoneMatcher.ts"
    ],
    "chamada_pelo_front": [],

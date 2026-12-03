@@ -6535,14 +6535,16 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/retry.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/analyze-license-plate/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/retry.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/archive-warm-to-cold/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -6578,7 +6580,8 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/timeout.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/connectivity-resolution-alert/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
@@ -6595,14 +6598,16 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/retry.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/detect-faces/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/timeout.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/device-commands/index.ts": [
    "supabase/functions/_shared/deviceConnect.ts",
@@ -6632,7 +6637,8 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/retry.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/visionProvider.ts"
   ],
   "supabase/functions/get-mapbox-token/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -6715,6 +6721,7 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/retry.ts",
+   "supabase/functions/_shared/visionProvider.ts",
    "supabase/functions/_shared/zoneMatcher.ts"
   ],
   "supabase/functions/promote-hot-to-warm/index.ts": [
