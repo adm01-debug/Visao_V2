@@ -32,10 +32,19 @@
  * commitado (`.auth/` está no `.gitignore`).
  */
 import type { FullConfig } from '@playwright/test';
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 const STORAGE_STATE_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'user.json');
+
+/**
+ * Marca de "backend fora do ar", lida por `helpers/authSession.ts`.
+ *
+ * `globalSetup` roda em outro processo que os workers do Playwright, entao
+ * `process.env` definido aqui NAO chega neles. O sinal vai por arquivo, no
+ * mesmo diretorio do storageState — que ja e o canal usado entre os dois.
+ */
+const BACKEND_FORA_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'backend-fora.json');
 const DEFAULT_EMAIL = 'e2e-bot@visao.test';
 /** Margem (s) — só reusa o storage state se o token ainda durar > 5 min. */
 const TOKEN_REUSE_MARGIN_SECONDS = 5 * 60;
@@ -563,6 +572,61 @@ async function warmUpAuth(supabaseUrl: string, anonKey: string): Promise<void> {
   );
 }
 
+export interface DiagnosticoDeBackend {
+  disponivel: boolean;
+  motivo: string;
+}
+
+/**
+ * Pergunta ao projeto se ele esta de pe, com 3 tentativas curtas.
+ *
+ * Qualquer resposta HTTP — inclusive 401 — conta como DISPONIVEL: significa que
+ * o gateway e o servico atenderam. Indisponivel e so timeout, erro de rede ou
+ * 5xx nas tres tentativas.
+ */
+export async function sondarBackend(
+  supabaseUrl: string,
+  anonKey: string,
+  tentativas = 3,
+  timeoutMs = 8_000
+): Promise<DiagnosticoDeBackend> {
+  // `/auth/v1/settings` e endpoint documentado do GoTrue e e o servico de que o
+  // seed depende. Medido em 2026-12-02, durante o incidente: sem `apikey` o
+  // gateway devolve 401 na hora (ele esta de pe), e COM `apikey` a requisicao
+  // nao completa — e exatamente essa diferenca que separa "projeto fora" de
+  // "chave errada". Por isso a sonda manda a chave e trata <500 como de pe.
+  const alvo = `${supabaseUrl.replace(/\/+$/, '')}/auth/v1/settings`;
+  let ultimo = 'sem resposta';
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      const resp = await fetchOnce(alvo, { headers: { apikey: anonKey } }, timeoutMs);
+      if (resp.status < 500) return { disponivel: true, motivo: `HTTP ${resp.status}` };
+      ultimo = `HTTP ${resp.status}`;
+    } catch (err) {
+      ultimo = err instanceof Error ? err.message.slice(0, 160) : 'erro desconhecido';
+    }
+    if (i < tentativas - 1) await new Promise((r) => setTimeout(r, 2_000));
+  }
+  return { disponivel: false, motivo: ultimo };
+}
+
+function marcarBackendFora(motivo: string): void {
+  try {
+    mkdirSync(dirname(BACKEND_FORA_PATH), { recursive: true });
+    writeFileSync(BACKEND_FORA_PATH, JSON.stringify({ motivo }, null, 2), 'utf8');
+  } catch {
+    // Sem poder gravar a marca, o comportamento volta ao anterior (falha).
+  }
+}
+
+function limparMarcaDeBackendFora(): void {
+  try {
+    if (existsSync(BACKEND_FORA_PATH)) rmSync(BACKEND_FORA_PATH);
+  } catch {
+    // Marca velha atrapalharia o run seguinte; sem permissao, segue.
+  }
+}
+
 export default async function globalSetup(config: FullConfig) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? '';
   const anonKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? '';
@@ -570,6 +634,37 @@ export default async function globalSetup(config: FullConfig) {
 
   if (!supabaseUrl || !anonKey) {
     log('warn', 'VITE_SUPABASE_URL/PUBLISHABLE_KEY ausentes — pulando seed.');
+    return;
+  }
+
+  limparMarcaDeBackendFora();
+
+  // Sonda de disponibilidade ANTES do seed.
+  //
+  // Por que existe: em 2026-12-02 o PostgREST do projeto parou de carregar o
+  // cache de schema e Auth/REST deixaram de responder. O setup estourava no
+  // timeout de `/auth/v1/token` e TODO shard de E2E ficava vermelho — inclusive
+  // em PRs que mexiam só em `.md`. CI vermelha que significa "o Supabase caiu"
+  // ensina a ignorar CI vermelha, que e o pior resultado possivel.
+  //
+  // Quando o backend nao responde, o run e PULADO com motivo, nao reprovado.
+  // Isso nao esconde regressao de codigo: nenhum diff de front derruba o
+  // `/auth/v1/health` do projeto. Para forcar falha mesmo assim, use
+  // `E2E_FAIL_IF_BACKEND_DOWN=1`.
+  const diagnostico = await sondarBackend(supabaseUrl, anonKey);
+  if (!diagnostico.disponivel) {
+    if (process.env.E2E_FAIL_IF_BACKEND_DOWN === '1') {
+      throw new Error(
+        `[e2e-setup] Backend indisponível (${diagnostico.motivo}) e ` +
+          'E2E_FAIL_IF_BACKEND_DOWN=1: reprovando como pedido.'
+      );
+    }
+    log(
+      'error',
+      `Backend indisponível (${diagnostico.motivo}). O E2E autenticado será PULADO ` +
+        'com motivo, em vez de reprovar — a falha não é do código em revisão.'
+    );
+    marcarBackendFora(diagnostico.motivo);
     return;
   }
 
