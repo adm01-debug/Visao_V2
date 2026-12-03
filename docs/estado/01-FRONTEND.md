@@ -1,4 +1,4 @@
-﻿# 01 — FRONTEND (auditoria por medição)
+# 01 — FRONTEND (auditoria por medição)
 
 > **Data:** 2026-08-16 · **Escopo:** `src/App.tsx`, `src/pages/`, `src/layouts/`, `src/providers/`, `src/contexts/`, `src/components/`
 > **Base factual do banco:** `docs/estado/_FATOS_RUNTIME.md` (medições diretas em produção).
