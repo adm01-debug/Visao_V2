@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `53f851bd42` · branch `main` · 2026-12-03 21:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60720c2a07` · branch `main` · 2026-12-03 22:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1701,6 +1701,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | FaceSearchRejection | window_missing \| window_inverted \| window_in_future \| window_too_long \| similarity_out_of_range \| age_range_inverted \| too_many_cameras | `src/lib/faces/faceSearch.ts` |
 | FaceTimelineRejection | window_invalid \| window_too_long_for_step \| step_unknown | `src/lib/faces/faceTimeline.ts` |
 | ZOOM_STEPS_MS | 24 * 60 * 60 * 1000, 6 * 60 * 60 * 1000, 60 * 60 * 1000, 15 * 60 * 1000, 5 * 60 * 1000, 60 * 1000, | `src/lib/faces/faceTimeline.ts` |
+| LocalFaceMatchRejection | query_descriptor_missing \| query_descriptor_degenerate \| empty_gallery | `src/lib/faces/localFaceMatch.ts` |
 | StayConfidence | confirmed \| unconfirmed | `src/lib/faces/personTimeline.ts` |
 | TransitFlag | confirmed \| unconfirmed \| co_presence_conflict | `src/lib/faces/personTimeline.ts` |
 | ReferenceMatchRejection | query_embedding_missing \| query_embedding_degenerate \| threshold_out_of_range \| empty_gallery | `src/lib/faces/referenceMatch.ts` |
@@ -1744,8 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
 | MonitorLayout | 1x1 \| 2x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/favoriteViewRestore.ts` |
-| ConsumerHealth | idle \| flowing \| backlogged \| starved | `src/lib/vision/frameBus.ts` |
-| … +72 linhas — lista completa em `context.json` | | |
+| … +73 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2903,6 +2903,12 @@ _nenhum item encontrado_
 | `UNKNOWN_ATTRIBUTE_POLICY` | `'exclude'` | `src/lib/faces/faceSearch.ts` |
 | `DAY_MS` | `24` | `src/lib/faces/faceSearch.ts` |
 | `MAX_BUCKETS` | `480` | `src/lib/faces/faceTimeline.ts` |
+| `LOCAL_FACE_MODEL_VERSION` | `'face-api-128'` | `src/lib/faces/localFaceMatch.ts` |
+| `LOCAL_FACE_DIM` | `128` | `src/lib/faces/localFaceMatch.ts` |
+| `DEFAULT_FACE_DISTANCE_THRESHOLD` | `0.6` | `src/lib/faces/localFaceMatch.ts` |
+| `FACE_CANDIDATE_MARGIN` | `0.08` | `src/lib/faces/localFaceMatch.ts` |
+| `FACE_AMBIGUITY_MARGIN` | `0.03` | `src/lib/faces/localFaceMatch.ts` |
+| `MAX_LOCAL_MATCHES` | `10` | `src/lib/faces/localFaceMatch.ts` |
 | `SESSION_GAP_MS` | `5` | `src/lib/faces/personTimeline.ts` |
 | `EDGE_TOLERANCE_MS` | `60` | `src/lib/faces/personTimeline.ts` |
 | `MIN_TRANSIT_MS` | `0` | `src/lib/faces/personTimeline.ts` |
@@ -2965,13 +2971,7 @@ _nenhum item encontrado_
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
 | `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
 | `HEARTBEAT_TIMEOUT_MS` | `15` | `src/lib/views/detachedMonitor.ts` |
-| `HEARTBEAT_INTERVAL_MS` | `4` | `src/lib/views/detachedMonitor.ts` |
-| `DETACHED_CHANNEL` | `'visao:detached-monitors'` | `src/lib/views/detachedMonitor.ts` |
-| `MAX_SLOT_INDEX` | `31` | `src/lib/views/favoriteViewRestore.ts` |
-| `MAX_FAVORITE_VIEWS` | `24` | `src/lib/views/favoriteViewRestore.ts` |
-| `DEFAULT_MAX_CASCADE` | `4` | `src/lib/vision/pipelineCycle.ts` |
-| `DEFAULT_FACE_THRESHOLD` | `0.62` | `src/lib/vision/processors/index.ts` |
-| … +133 linhas — lista completa em `context.json` | | |
+| … +139 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2925 testes em 261 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2936 testes em 262 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3814,6 +3814,7 @@ _nenhum item encontrado_
 | `src/lib/alarms/__tests__/alarmRecurrence.test.ts` | 11 | alarmRecurrence · não reincide com ocorrência isolada · agrupa série reincidente não crítica · nunca resume alarme crítico … |
 | `src/lib/devices/__tests__/commandSweep.test.ts` | 11 | varredura de ordens abandonadas (Onda 195) · não toca ordem viva na fila · distingue quem venceu antes e depois da entrega · prazo vence antes do empréstimo: ordem vencida está vencida … |
 | `src/lib/devices/__tests__/ioSafety.test.ts` | 11 | ioSafety.decideActuation · recusa antes de tudo quando falta a capacidade · recusa porta inexistente, desabilitada e entrada · usa a duração padrão da porta quando nenhuma é pedida … |
+| `src/lib/faces/__tests__/localFaceMatch.test.ts` | 11 | euclideanDistance · mede vetores do mesmo tamanho · recusa tamanhos diferentes e valores não finitos · matchLocalFace … |
 | `src/lib/maintenance/__tests__/escalationAckGate.test.ts` | 11 | Onda 249 — portão de reconhecimento da escada · Y1 — congela dentro da janela e decai depois dela · Y3 — condição resolvida honra o ack para sempre · Y4 — agravamento fura o congelamento na hora … |
 | `tests/e2e/rtsp-live-preview.spec.ts` | 11 | rtsp-preview — hardening (auth, validação, cleanup) · POST sem Authorization retorna 401 · OPTIONS (preflight CORS) responde 2xx com headers · método GET é rejeitado com 405 … |
 | `src/__tests__/lib/conditionSilenceView.test.ts` | 10 | Onda 241 — silêncio visível por condição · R2 — perfil operacional nunca silencia · R2 — a janela é a mesma que a edge function aplica (paridade Q2) · R3 — falha de transporte não cala … |
@@ -4236,7 +4237,6 @@ _nenhum item encontrado_
 | Autoplay blocked - user interaction required | `src/hooks/useRealtimeAlertNotifications.ts` |
 | Show browser push notification if enabled and permission granted | `src/hooks/useRealtimeAlerts.ts` |
 | * Máximo de faces por frame */ | `src/hooks/useRealtimeRecognition.ts` |
-| Silently skip on rate limit | `src/hooks/useRealtimeRecognition.ts` |
 | a regra única; aqui ela serve para *explicar* antes de tentar e para não | `src/hooks/useRemoteCommand.ts` |
 | mudá-la não deve provocar novo render. | `src/hooks/useSitePlans.ts` |
 | precisa repintar), mas expira por relógio, nunca por render. | `src/hooks/useSitePlans.ts` |
@@ -4245,6 +4245,7 @@ _nenhum item encontrado_
 | * Um único timer para todo o mapa: agenda-se o próximo vencimento em vez de | `src/hooks/useSitePlans.ts` |
 | Don't retry auth/permission errors. | `src/hooks/useSlowQueries.ts` |
 | * Tamanho máximo do arquivo em bytes (padrão: 5MB) */ | `src/hooks/useStorage.ts` |
+| devolve apenas caixas (a IA de visão não produz descritor), então o | `src/hooks/useStreamFaceDetection.ts` |
 | por regra em /automation-rules). | `src/hooks/useTestMode.ts` |
 | * A consulta anterior pedia `.order('role').limit(1)` e dependia da ordem de | `src/hooks/useUserRole.ts` |
 | Falha de leitura nao pode virar "viewer" calado: o erro sobe para que o | `src/hooks/useUserRole.ts` |

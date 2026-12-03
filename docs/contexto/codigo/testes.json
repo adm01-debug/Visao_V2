@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 283,
+ "total": 284,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 218
+  "unit": 219
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 182
+   "arquivos": 183
   },
   {
    "padrao": "tests/",
@@ -1655,6 +1655,15 @@
    "casos": 13
   },
   {
+   "arquivo": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+   "tipo": "unit",
+   "linhas": 116,
+   "testa": [
+    "src/lib/faces/localFaceMatch.ts"
+   ],
+   "casos": 9
+  },
+  {
    "arquivo": "src/lib/faces/__tests__/personTimeline.test.ts",
    "tipo": "unit",
    "linhas": 211,
@@ -2648,6 +2657,7 @@
   "src/lib/faces/attestationConference.ts": 2,
   "src/lib/faces/faceSearch.ts": 3,
   "src/lib/faces/faceTimeline.ts": 1,
+  "src/lib/faces/localFaceMatch.ts": 1,
   "src/lib/faces/personTimeline.ts": 2,
   "src/lib/faces/referenceMatch.ts": 1,
   "src/lib/faces/timelineAttestation.ts": 3,

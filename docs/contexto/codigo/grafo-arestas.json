@@ -4641,7 +4641,9 @@
    "src/integrations/supabase/types.ts"
   ],
   "src/hooks/useRealtimeRecognition.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/hooks/useFaceAPI.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/faces/localFaceMatch.ts"
   ],
   "src/hooks/useReferenceFaceMatch.ts": [
    "src/integrations/supabase/client.ts",
@@ -4717,8 +4719,11 @@
   "src/hooks/useStreamFaceDetection.ts": [
    "src/components/FaceRecognitionOverlay.tsx",
    "src/hooks/stream-face-detection/streamFaceTypes.ts",
+   "src/hooks/useFaceAPI.ts",
+   "src/hooks/useRealtimeRecognition.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/alertSounds.ts"
+   "src/lib/alertSounds.ts",
+   "src/lib/faces/localFaceMatch.ts"
   ],
   "src/hooks/useStreamHealth.ts": [
    "src/contexts/AuthContext.tsx",

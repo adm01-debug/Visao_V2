@@ -612,9 +612,7 @@
     "validation.ts"
    ],
    "chamada_pelo_front": [
-    "src/hooks/useMultiCameraRecognition.ts",
-    "src/hooks/useRealtimeRecognition.ts",
-    "src/hooks/useStreamFaceDetection.ts"
+    "src/hooks/useMultiCameraRecognition.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,

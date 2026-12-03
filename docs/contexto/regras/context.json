@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
+  "sha": "60720c2a07f54e373158cf3b77e79361ba8301fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 21:35 UTC",
-  "files_total": 3118,
-  "code_files": 2377,
-  "code_lines": 384128
+  "generated_at": "2026-12-03 22:38 UTC",
+  "files_total": 3120,
+  "code_files": 2379,
+  "code_lines": 384711
  },
  "version": "1.3.2",
- "facts_hash": "6b66f48208e41f54",
+ "facts_hash": "27cd026b0b5571f9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 970,
+   ".ts": 972,
    ".tsx": 704,
    ".sql": 394,
    ".mjs": 288,
@@ -45569,7 +45569,6 @@
      "camera-io-control",
      "camera-port-probe",
      "camera-ptz-control",
-     "compare-faces",
      "detect-faces",
      "onvif-autodiscover",
      "ptz-backends-test",
@@ -45710,7 +45709,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 168
+    "deps_count": 171
    },
    {
     "path": "",
@@ -45853,7 +45852,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 99
+    "deps_count": 100
    },
    {
     "path": "",
@@ -46857,7 +46856,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 141
+    "deps_count": 145
    },
    {
     "path": "",
@@ -47024,7 +47023,6 @@
      "zones"
     ],
     "invokes_transitive": [
-     "compare-faces",
      "detect-faces"
     ],
     "rpc_transitive": [
@@ -51995,7 +51993,7 @@
   {
    "module": "src/hooks",
    "files": 186,
-   "lines": 22923,
+   "lines": 23132,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52306,8 +52304,8 @@
   },
   {
    "module": "src/lib",
-   "files": 293,
-   "lines": 55504,
+   "files": 295,
+   "lines": 55878,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -54396,6 +54394,7 @@
      "src/hooks/useFaceRecognitionAlerts.ts",
      "src/hooks/useMultiCameraRecognition.ts",
      "src/hooks/useOfflineSync.ts",
+     "src/hooks/useRealtimeRecognition.ts",
      "src/hooks/useReferenceFaceMatch.ts",
      "src/hooks/useSchemeCatalog.ts",
      "src/hooks/useSidebarStatus.ts",
@@ -55490,6 +55489,7 @@
     "created_at",
     "department",
     "encoding_version",
+    "face_encoding",
     "id",
     "is_active",
     "list_type",
@@ -56979,8 +56979,7 @@
    ],
    "compare-faces": [
     "src/hooks/useMultiCameraRecognition.ts",
-    "src/hooks/useRealtimeRecognition.ts",
-    "src/hooks/useStreamFaceDetection.ts"
+    "src/hooks/useRealtimeRecognition.ts"
    ],
    "cron-watchdog": [
     "src/components/admin/CronWatchdogRunsCard.tsx"
@@ -59763,6 +59762,11 @@
     "values": "24 * 60 * 60 * 1000, 6 * 60 * 60 * 1000, 60 * 60 * 1000, 15 * 60 * 1000, 5 * 60 * 1000, 60 * 1000,"
    },
    {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "LocalFaceMatchRejection",
+    "values": "query_descriptor_missing | query_descriptor_degenerate | empty_gallery"
+   },
+   {
     "file": "src/lib/faces/personTimeline.ts",
     "name": "StayConfidence",
     "values": "confirmed | unconfirmed"
@@ -62158,7 +62162,7 @@
    },
    {
     "file": "src/hooks/useRealtimeRecognition.ts",
-    "msg": "ALERTA: ${result.bestMatch.personName} (bloqueado) detectado!"
+    "msg": "ALERTA: ${face.bestMatch.personName} (bloqueado) detectado!"
    },
    {
     "file": "src/hooks/useRealtimeRecognition.ts",
@@ -63877,10 +63881,6 @@
     "text": "* Máximo de faces por frame */"
    },
    {
-    "file": "src/hooks/useRealtimeRecognition.ts",
-    "text": "Silently skip on rate limit"
-   },
-   {
     "file": "src/hooks/useRemoteCommand.ts",
     "text": "a regra única; aqui ela serve para *explicar* antes de tentar e para não"
    },
@@ -63911,6 +63911,10 @@
    {
     "file": "src/hooks/useStorage.ts",
     "text": "* Tamanho máximo do arquivo em bytes (padrão: 5MB) */"
+   },
+   {
+    "file": "src/hooks/useStreamFaceDetection.ts",
+    "text": "devolve apenas caixas (a IA de visão não produz descritor), então o"
    },
    {
     "file": "src/hooks/useTestMode.ts",
@@ -77619,6 +77623,36 @@
     "file": "src/lib/faces/faceTimeline.ts",
     "name": "MAX_BUCKETS",
     "value": "480"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "LOCAL_FACE_MODEL_VERSION",
+    "value": "'face-api-128'"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "LOCAL_FACE_DIM",
+    "value": "128"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "DEFAULT_FACE_DISTANCE_THRESHOLD",
+    "value": "0.6"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "FACE_CANDIDATE_MARGIN",
+    "value": "0.08"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "FACE_AMBIGUITY_MARGIN",
+    "value": "0.03"
+   },
+   {
+    "file": "src/lib/faces/localFaceMatch.ts",
+    "name": "MAX_LOCAL_MATCHES",
+    "value": "10"
    },
    {
     "file": "src/lib/faces/personTimeline.ts",
@@ -96084,6 +96118,50 @@
    {
     "file": "src/lib/faces/__tests__/faceTimeline.test.ts",
     "name": "rotula o passo de forma legível"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "euclideanDistance"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "mede vetores do mesmo tamanho"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "recusa tamanhos diferentes e valores não finitos"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "matchLocalFace"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "identifica o mesmo vetor e explica o veredito"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "devolve unidentified para rosto distante, não "
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "marca ambiguous quando o topo empata com o segundo colocado"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "não compara descritor de outro modelo: incomparable, não "
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "recusa galeria vazia, descritor ausente e descritor degenerado"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "usa o corte informado pela configuração da câmera"
+   },
+   {
+    "file": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    "name": "descreve cada recusa em português"
    },
    {
     "file": "src/lib/faces/__tests__/personTimeline.test.ts",
@@ -151647,7 +151725,7 @@
   },
   "src/hooks/useFaceDetection.ts": {
    "path": "src/hooks/useFaceDetection.ts",
-   "lines": 221,
+   "lines": 242,
    "exports": [
     "interface DetectedFace",
     "interface UseFaceDetectionOptions",
@@ -153581,25 +153659,40 @@
   },
   "src/hooks/useRealtimeRecognition.ts": {
    "path": "src/hooks/useRealtimeRecognition.ts",
-   "lines": 333,
+   "lines": 464,
    "exports": [
     "interface RecognizedFace",
     "interface RealtimeRecognitionConfig",
     "interface UseRealtimeRecognitionOptions",
+    "const distanceFromSimilarity",
+    "function loadLocalFaceGallery",
     "function useRealtimeRecognition"
    ],
+   "tables": [
+    {
+     "table": "registered_persons",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "registered_persons": [
+     "face_encoding",
+     "id",
+     "is_active",
+     "list_type",
+     "name"
+    ]
+   },
    "invokes": [
     "compare-faces"
    ],
    "errors": [
-    "ALERTA: ${result.bestMatch.personName} (bloqueado) detectado!",
+    "ALERTA: ${face.bestMatch.personName} (bloqueado) detectado!",
     "Pessoa não identificada detectada"
    ],
    "rule_comments": [
-    "* Máximo de faces por frame */",
-    "Silently skip on rate limit"
+    "* Máximo de faces por frame */"
    ],
-   "doc": "Hook para reconhecimento facial em tempo real Captura frames de uma câmera/vídeo e compara com pessoas cadastradas",
    "hooks": [
     "useRealtimeRecognition"
    ],
@@ -154314,17 +154407,19 @@
   },
   "src/hooks/useStreamFaceDetection.ts": {
    "path": "src/hooks/useStreamFaceDetection.ts",
-   "lines": 241,
+   "lines": 298,
    "exports": [
     "function useStreamFaceDetection"
    ],
    "invokes": [
-    "compare-faces",
     "detect-faces"
    ],
    "errors": [
     "ALERTA: Pessoa bloqueada detectada!",
     "Falha ao capturar frame"
+   ],
+   "rule_comments": [
+    "devolve apenas caixas (a IA de visão não produz descritor), então o"
    ],
    "doc": "useStreamFaceDetection (Refactored) Types extracted to ./stream-face-detection/streamFaceTypes.ts",
    "hooks": [
@@ -163282,6 +163377,60 @@
     "if (stepMs >= 60 * 60 * 1000) return `${Math.round(stepMs / (60 * 60 * 1000))} h`;"
    ]
   },
+  "src/lib/faces/localFaceMatch.ts": {
+   "path": "src/lib/faces/localFaceMatch.ts",
+   "lines": 258,
+   "exports": [
+    "const LOCAL_FACE_MODEL_VERSION",
+    "const LOCAL_FACE_DIM",
+    "const DEFAULT_FACE_DISTANCE_THRESHOLD",
+    "const FACE_CANDIDATE_MARGIN",
+    "const FACE_AMBIGUITY_MARGIN",
+    "const MAX_LOCAL_MATCHES",
+    "type LocalFaceMatchVerdict",
+    "type LocalFaceMatchRejection",
+    "interface LocalFaceGalleryEntry",
+    "interface LocalFaceMatch",
+    "interface LocalFaceMatchOutcome",
+    "type LocalFaceMatchResponse",
+    "function euclideanDistance",
+    "function matchLocalFace",
+    "function describeLocalFaceRejection",
+    "function isIdentified"
+   ],
+   "enums": [
+    {
+     "name": "LocalFaceMatchRejection",
+     "values": "query_descriptor_missing | query_descriptor_degenerate | empty_gallery"
+    }
+   ],
+   "params": [
+    {
+     "name": "LOCAL_FACE_MODEL_VERSION",
+     "value": "'face-api-128'"
+    },
+    {
+     "name": "LOCAL_FACE_DIM",
+     "value": "128"
+    },
+    {
+     "name": "DEFAULT_FACE_DISTANCE_THRESHOLD",
+     "value": "0.6"
+    },
+    {
+     "name": "FACE_CANDIDATE_MARGIN",
+     "value": "0.08"
+    },
+    {
+     "name": "FACE_AMBIGUITY_MARGIN",
+     "value": "0.03"
+    },
+    {
+     "name": "MAX_LOCAL_MATCHES",
+     "value": "10"
+    }
+   ]
+  },
   "src/lib/faces/personTimeline.ts": {
    "path": "src/lib/faces/personTimeline.ts",
    "lines": 312,
@@ -163600,6 +163749,24 @@
     "recorte de balde devolve exatamente as leituras daquele intervalo",
     "zoom mais fino nunca inventa nem perde leitura",
     "rotula o passo de forma legível"
+   ]
+  },
+  "src/lib/faces/__tests__/localFaceMatch.test.ts": {
+   "path": "src/lib/faces/__tests__/localFaceMatch.test.ts",
+   "lines": 116,
+   "is_test": true,
+   "tests": [
+    "euclideanDistance",
+    "mede vetores do mesmo tamanho",
+    "recusa tamanhos diferentes e valores não finitos",
+    "matchLocalFace",
+    "identifica o mesmo vetor e explica o veredito",
+    "devolve unidentified para rosto distante, não ",
+    "marca ambiguous quando o topo empata com o segundo colocado",
+    "não compara descritor de outro modelo: incomparable, não ",
+    "recusa galeria vazia, descritor ausente e descritor degenerado",
+    "usa o corte informado pela configuração da câmera",
+    "descreve cada recusa em português"
    ]
   },
   "src/lib/faces/__tests__/personTimeline.test.ts": {
@@ -180083,10 +180250,23 @@
   }
  },
  "git": {
-  "sha": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
+  "sha": "60720c2a07f54e373158cf3b77e79361ba8301fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "60720c2",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(facial): reconhecimento passa a comparar descritores reais (#329)",
+    "files": [
+     "src/hooks/useFaceDetection.ts",
+     "src/hooks/useRealtimeRecognition.ts",
+     "src/hooks/useStreamFaceDetection.ts",
+     "src/lib/faces/__tests__/localFaceMatch.test.ts",
+     "src/lib/faces/localFaceMatch.ts"
+    ]
+   },
    {
     "sha": "53f851b",
     "date": "2026-12-03",
@@ -180397,18 +180577,6 @@
      "index.html",
      "vercel.json"
     ]
-   },
-   {
-    "sha": "1f7f3d9",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(edge): corrige nomes de argumento das RPCs contra a assinatura real do banco (#270)",
-    "files": [
-     "supabase/functions/camera-credentials-vault/index.ts",
-     "supabase/functions/camera-io-control/index.ts",
-     "supabase/functions/evidence-seal/index.ts",
-     "supabase/functions/timeline-attest/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -180433,16 +180601,32 @@
     2
    ],
    [
-    "supabase/functions/camera-credentials-vault/index.ts",
-    2
-   ],
-   [
     "bun.lock",
     2
    ],
    [
     "package-lock.json",
     2
+   ],
+   [
+    "src/hooks/useFaceDetection.ts",
+    1
+   ],
+   [
+    "src/hooks/useRealtimeRecognition.ts",
+    1
+   ],
+   [
+    "src/hooks/useStreamFaceDetection.ts",
+    1
+   ],
+   [
+    "src/lib/faces/__tests__/localFaceMatch.test.ts",
+    1
+   ],
+   [
+    "src/lib/faces/localFaceMatch.ts",
+    1
    ],
    [
     "supabase/functions/process-automation-rules/parseBatch.test.ts",
@@ -180474,22 +180658,6 @@
    ],
    [
     "src/components/navigation/__tests__/navRoutes.test.ts",
-    1
-   ],
-   [
-    "src/components/sidebar/config/categories.ts",
-    1
-   ],
-   [
-    "docs/estado/01-FRONTEND.md",
-    1
-   ],
-   [
-    "src/components/journey/JourneyTable.tsx",
-    1
-   ],
-   [
-    "src/components/journey/__tests__/useJourneyData.test.tsx",
     1
    ]
   ]

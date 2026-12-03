@@ -2467,10 +2467,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/hooks/useFaceDetection.ts",
     "src/hooks/useFaceRecognitionAlerts.ts",
+    "src/hooks/useRealtimeRecognition.ts",
+    "src/hooks/useStreamFaceDetection.ts",
     "src/pages/FaceRecognitionPage.tsx"
    ],
    "coberto_por_testes": 0
@@ -2480,7 +2482,7 @@
    "hooks_exportados": [
     "useFaceDetection"
    ],
-   "linhas": 221,
+   "linhas": 242,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -3944,22 +3946,25 @@
    "hooks_exportados": [
     "useRealtimeRecognition"
    ],
-   "linhas": 333,
+   "linhas": 464,
    "dominio": "hooks",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [
-    "compare-faces"
+   "tabelas": [
+    "registered_persons"
    ],
+   "rpcs": [],
+   "edges": [],
    "hooks_internos": [
     "useCallback",
     "useEffect",
+    "useFaceAPI",
+    "useRef",
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/LiveFaceRecognition.tsx",
+    "src/hooks/useStreamFaceDetection.ts",
     "src/pages/FaceRecognitionPage.tsx"
    ],
    "coberto_por_testes": 0
@@ -4445,17 +4450,17 @@
    "hooks_exportados": [
     "useStreamFaceDetection"
    ],
-   "linhas": 241,
+   "linhas": 298,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [
-    "compare-faces",
     "detect-faces"
    ],
    "hooks_internos": [
     "useCallback",
     "useEffect",
+    "useFaceAPI",
     "useState"
    ],
    "canais_realtime": [],

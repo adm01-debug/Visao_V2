@@ -16,12 +16,12 @@
    "src/stores (17)"
   ],
   "servicos_logica": [
-   "src/lib (188)",
+   "src/lib (189)",
    "src/stores (18)",
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (182)",
+   "co-localizado (__tests__) (183)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(facial): reconhecimento passa a comparar descritores reais (#329)",
    "fix(automacao): cron do motor passa a rodar a cada minuto (#328)",
    "fix(automacao): lote do cron volta a ser aceito pela edge (#327)",
    "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)",
-   "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)",
-   "test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)"
+   "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

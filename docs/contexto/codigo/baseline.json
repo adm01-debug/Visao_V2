@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
+  "commit": "60720c2a07f54e373158cf3b77e79361ba8301fc",
   "branch": "main",
-  "data_commit": "2026-12-03T18:35:02-03:00",
+  "data_commit": "2026-12-03T19:36:03-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "60720c2a",
+    "data": "2026-12-03",
+    "assunto": "fix(facial): reconhecimento passa a comparar descritores reais (#329)"
+   },
    {
     "sha": "53f851bd",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "8d90e426",
     "data": "2026-12-01",
     "assunto": "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)"
-   },
-   {
-    "sha": "13293809",
-    "data": "2026-12-01",
-    "assunto": "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)"
    }
   ],
-  "arquivos_mudados_7d": 237,
+  "arquivos_mudados_7d": 242,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 93
+    "commits": 94
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3043,
-  "arquivos_codigo": 1963,
-  "linhas_codigo": 340008,
+  "arquivos_total": 3045,
+  "arquivos_codigo": 1965,
+  "linhas_codigo": 340591,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 375,
   "cron_jobs": 49,
-  "testes": 283,
+  "testes": 284,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1772,7 +1772,7 @@
   },
   "src/hooks": {
    "arquivos": 186,
-   "linhas": 22923
+   "linhas": 23132
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 293,
-   "linhas": 55504
+   "arquivos": 295,
+   "linhas": 55878
   },
   "src/main.tsx": {
    "arquivos": 1,
