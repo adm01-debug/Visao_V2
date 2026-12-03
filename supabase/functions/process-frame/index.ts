@@ -2,7 +2,7 @@
  * VISÃO — process-frame
  *
  * Pipeline de detecção por câmera:
- *   frame/recorte → Lovable AI (Gemini) → camera_events + event_detections
+ *   frame/recorte → provedor de visão (seam visionProvider) → camera_events + event_detections
  *                → avalia camera_detection_rules → event_alerts (com cooldown)
  *
  * Body:
@@ -23,6 +23,11 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import { isBoxInZone, normalizeGeometry } from '../_shared/zoneMatcher.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('process-frame');
 
@@ -114,11 +119,19 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
     const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!LOVABLE_API_KEY || !SUPABASE_URL || !SERVICE_KEY) {
+    if (!SUPABASE_URL || !SERVICE_KEY) {
       return new Response(JSON.stringify({ error: 'server misconfigured' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) {
+      log.error(provedor.erro, { detalhe: provedor.detalhe });
+      return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -163,11 +176,11 @@ serve(async (req) => {
       ? { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
       : { type: 'image_url', image_url: { url: imageUrl } };
 
-    const aiRes = await fetchWithRetry('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiRes = await fetchWithRetry(provedor.endpoint, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: headersDoProvedor(provedor),
       body: JSON.stringify({
-        model: 'google/gemini-1.5-flash',
+        model: provedor.modelo,
         messages: [
           { role: 'system', content: DETECTION_PROMPT },
           { role: 'user', content: [{ type: 'text', text: 'Detect objects.' }, imageContent] },
@@ -233,7 +246,7 @@ serve(async (req) => {
           category: d.category?.toLowerCase() ?? null,
           confidence: Math.max(0, Math.min(1, d.confidence)),
           bbox: d.bbox ?? null,
-          model_name: 'google/gemini-1.5-flash',
+          model_name: provedor.modelo,
           attributes: d.attributes ?? {},
         }))
       );
