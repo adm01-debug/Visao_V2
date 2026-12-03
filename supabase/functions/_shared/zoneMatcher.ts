@@ -98,13 +98,16 @@ export function normalizeGeometry(raw: unknown): ZoneGeometry | null {
 export function matchesRuleZone(
   rule: RuleLike,
   detection: Detection | null | undefined,
-  zonesById: Map<string, ZoneRow>
+  zonesById: Map<string, ZoneRow>,
+  options: { requireDetection?: boolean } = {}
 ): boolean {
   if (!rule.zone_id) return true;
   if (!detection || (!detection.bounding_box && !detection.point)) {
-    // Sem payload espacial não é possível verificar — mantemos o disparo para
-    // preservar compatibilidade com callers legados que não enviam detection.
-    return true;
+    // Sem payload espacial não é possível verificar. O default preserva os
+    // callers legados (replay manual); o motor ligado a alertas reais passa
+    // `requireDetection` e fica fail-closed — alerta sem bbox não prova que o
+    // evento aconteceu dentro do perímetro da regra.
+    return options.requireDetection !== true;
   }
   const zone = zonesById.get(rule.zone_id);
   if (!zone || !zone.is_active) return false;
