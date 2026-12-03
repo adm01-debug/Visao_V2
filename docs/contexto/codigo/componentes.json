@@ -5105,9 +5105,11 @@
     "VideoPlayerDialog"
    ],
    "export_default": null,
-   "linhas": 132,
+   "linhas": 200,
    "dominio": "components/recordings",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "usePictureInPicture"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -7943,7 +7945,7 @@
     "VideoStreamPlayer"
    ],
    "export_default": "memo",
-   "linhas": 504,
+   "linhas": 522,
    "dominio": "components",
    "hooks_locais": [
     "useContinuousAnalysis",
@@ -7951,6 +7953,7 @@
     "useFrameBuffer",
     "useMLModels",
     "useMotionMasks",
+    "usePictureInPicture",
     "useStreamFaceDetection",
     "useVideoStream"
    ],

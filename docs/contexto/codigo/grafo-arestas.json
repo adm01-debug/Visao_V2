@@ -1143,6 +1143,7 @@
    "src/hooks/useFrameBuffer.ts",
    "src/hooks/useMLModels.ts",
    "src/hooks/useMotionMasks.ts",
+   "src/hooks/usePictureInPicture.ts",
    "src/hooks/useStreamFaceDetection.ts",
    "src/hooks/useVideoStream.ts",
    "src/lib/frameCapture.ts",
@@ -3044,6 +3045,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/slider.tsx",
+   "src/hooks/usePictureInPicture.ts",
    "src/lib/clipStorageUrls.ts"
   ],
   "src/components/reports/KpiMethodologyCard.tsx": [
@@ -4610,6 +4612,10 @@
   ],
   "src/hooks/usePerformance.ts": [
    "src/lib/logger.ts"
+  ],
+  "src/hooks/usePictureInPicture.ts": [
+   "src/lib/logger.ts",
+   "src/lib/pictureInPicture.ts"
   ],
   "src/hooks/usePlateDetections.ts": [
    "src/contexts/AuthContext.tsx",

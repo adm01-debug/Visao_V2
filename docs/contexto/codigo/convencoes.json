@@ -11,17 +11,17 @@
    "src/contexts (11)"
   ],
   "hooks": [
-   "src/hooks (171)",
+   "src/hooks (172)",
    "src/components (21)",
    "src/stores (17)"
   ],
   "servicos_logica": [
-   "src/lib (192)",
+   "src/lib (193)",
    "src/stores (18)",
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (186)",
+   "co-localizado (__tests__) (187)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)",
+   "fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)",
    "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)",
    "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
-   "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)",
-   "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)",
-   "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)"
+   "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1681)",
+   "TypeScript (1684)",
    "Markdown (423)",
    "SQL (395)",
    "JavaScript (300)",
@@ -2670,7 +2670,7 @@
   {
    "arquivo": "docs/VIDEO_STREAMING.md",
    "titulo": "📹 Video Streaming - Projeto VISÃO",
-   "linhas": 195
+   "linhas": 217
   },
   {
    "arquivo": "docs/VISUAL_BASELINE_CONVENTION.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "af38e4e11f04d04a136160ea1d03164eda4c6334",
+  "commit": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
   "branch": "main",
-  "data_commit": "2026-12-03T20:10:47-03:00",
+  "data_commit": "2026-12-03T20:26:13-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "c8ceed1a",
+    "data": "2026-12-03",
+    "assunto": "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)"
+   },
+   {
+    "sha": "21552985",
+    "data": "2026-12-03",
+    "assunto": "fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)"
+   },
    {
     "sha": "af38e4e1",
     "data": "2026-12-03",
@@ -121,19 +131,9 @@
     "sha": "dcc4c62e",
     "data": "2026-12-02",
     "assunto": "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)"
-   },
-   {
-    "sha": "f72f6487",
-    "data": "2026-12-02",
-    "assunto": "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)"
-   },
-   {
-    "sha": "58109135",
-    "data": "2026-12-02",
-    "assunto": "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)"
    }
   ],
-  "arquivos_mudados_7d": 193,
+  "arquivos_mudados_7d": 200,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -188,11 +188,11 @@
     "mudancas": 7
    },
    {
-    "pasta": "docs/agentes/github-ci.md",
-    "mudancas": 6
+    "pasta": "src/lib/__tests__",
+    "mudancas": 7
    },
    {
-    "pasta": "src/components/cameras",
+    "pasta": "docs/agentes/github-ci.md",
     "mudancas": 6
    }
   ],
@@ -226,15 +226,15 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/e2e-playwright.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 99
+    "commits": 101
    },
    {
     "autor": "dependabot[bot]",
@@ -322,21 +322,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3054,
-  "arquivos_codigo": 1973,
-  "linhas_codigo": 341750,
+  "arquivos_total": 3057,
+  "arquivos_codigo": 1976,
+  "linhas_codigo": 342180,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
   "componentes": 632,
-  "hooks": 231,
+  "hooks": 232,
   "edge_functions": 73,
   "tabelas": 187,
   "migrations": 376,
   "cron_jobs": 49,
-  "testes": 288,
+  "testes": 289,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1752,7 +1752,7 @@
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89389
+   "linhas": 89475
   },
   "src/config": {
    "arquivos": 12,
@@ -1771,8 +1771,8 @@
    "linhas": 577
   },
   "src/hooks": {
-   "arquivos": 186,
-   "linhas": 23129
+   "arquivos": 187,
+   "linhas": 23208
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 300,
-   "linhas": 56471
+   "arquivos": 302,
+   "linhas": 56736
   },
   "src/main.tsx": {
    "arquivos": 1,

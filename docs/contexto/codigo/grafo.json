@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1685,
- "arestas": 4584,
+ "nos": 1687,
+ "arestas": 4588,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -57,11 +57,11 @@
    "importado_por": 50
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 47
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 48
   },
   {
-   "arquivo": "src/lib/logger.ts",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 47
   },
   {
@@ -377,7 +377,7 @@
   {
    "modulo": "hooks",
    "depende_de": 34,
-   "importado_por": 40
+   "importado_por": 41
   },
   {
    "modulo": "components/ui",

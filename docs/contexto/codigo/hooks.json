@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 231,
+ "total": 232,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -3692,6 +3692,28 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/LazyLoad.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/usePictureInPicture.ts",
+   "hooks_exportados": [
+    "usePictureInPicture"
+   ],
+   "linhas": 79,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/VideoStreamPlayer.tsx",
+    "src/components/recordings/VideoPlayerDialog.tsx"
    ],
    "coberto_por_testes": 0
   },

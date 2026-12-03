@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `af38e4e11f04d04a136160ea1d03164eda4c6334` (2026-12-03T20:10:47-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c8ceed1aa7f7f761535c2dd565565b1e74bf89c8` (2026-12-03T20:26:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1681), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1684), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3054 |
-| arquivos_codigo | 1973 |
-| linhas_codigo | 341750 |
+| arquivos_total | 3057 |
+| arquivos_codigo | 1976 |
+| linhas_codigo | 342180 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
 | itens_menu | 82 |
 | modulos | 146 |
 | componentes | 632 |
-| hooks | 231 |
+| hooks | 232 |
 | edge_functions | 73 |
 | tabelas | 187 |
 | migrations | 376 |
 | cron_jobs | 49 |
-| testes | 288 |
+| testes | 289 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
@@ -56,9 +56,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (77)
 - componentes: src/components (524), src/pages (84), src/contexts (11)
-- hooks: src/hooks (171), src/components (21), src/stores (17)
-- servicos_logica: src/lib (192), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (186), tests/ (41), outro (31)
+- hooks: src/hooks (172), src/components (21), src/stores (17)
+- servicos_logica: src/lib (193), src/stores (18), src/config (11)
+- testes: co-localizado (__tests__) (187), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -69,14 +69,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components | 0 | 0 | 120 | 99 | 24 | 47 |
+| components | 0 | 0 | 120 | 100 | 24 | 47 |
 | components/admin | 0 | 0 | 62 | 8 | 7 | 21 |
 | components/alarms | 0 | 0 | 8 | 9 | 0 | 5 |
 | components/alerts | 0 | 0 | 7 | 0 | 0 | 0 |
 | components/analytics | 0 | 0 | 5 | 0 | 0 | 0 |
-| components/cameras | 0 | 0 | 22 | 38 | 14 | 24 |
+| components/cameras | 0 | 0 | 22 | 39 | 14 | 24 |
 | components/common | 0 | 0 | 15 | 0 | 0 | 0 |
-| components/dashboard | 0 | 0 | 13 | 34 | 3 | 8 |
+| components/dashboard | 0 | 0 | 13 | 35 | 3 | 8 |
 | components/emap | 0 | 0 | 10 | 0 | 0 | 0 |
 | components/faces | 0 | 0 | 6 | 1 | 1 | 2 |
 | components/license-plate | 0 | 0 | 6 | 2 | 0 | 2 |
@@ -89,18 +89,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/scanner | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/security | 0 | 0 | 11 | 3 | 2 | 4 |
 | components/settings | 0 | 0 | 14 | 5 | 1 | 10 |
-| components/sidebar | 0 | 0 | 21 | 96 | 24 | 47 |
+| components/sidebar | 0 | 0 | 21 | 97 | 24 | 47 |
 | components/skeletons | 0 | 0 | 13 | 0 | 0 | 0 |
 | components/ui | 0 | 0 | 80 | 8 | 0 | 0 |
 | components/video-player | 0 | 0 | 6 | 2 | 1 | 0 |
 | components/widgets | 0 | 0 | 33 | 4 | 0 | 2 |
-| components/zones | 0 | 0 | 5 | 24 | 2 | 5 |
-| config | 0 | 0 | 11 | 96 | 24 | 47 |
+| components/zones | 0 | 0 | 5 | 25 | 2 | 5 |
+| config | 0 | 0 | 11 | 97 | 24 | 47 |
 | constants | 0 | 0 | 22 | 0 | 0 | 0 |
 | contexts | 0 | 0 | 12 | 7 | 0 | 1 |
-| hooks | 0 | 0 | 157 | 158 | 13 | 70 |
-| layouts | 0 | 0 | 6 | 96 | 24 | 47 |
-| lib | 0 | 0 | 76 | 96 | 24 | 47 |
+| hooks | 0 | 0 | 158 | 159 | 13 | 70 |
+| layouts | 0 | 0 | 6 | 97 | 24 | 47 |
+| lib | 0 | 0 | 77 | 97 | 24 | 47 |
 | lib/alarms | 0 | 0 | 23 | 0 | 0 | 0 |
 | lib/collab | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/devices | 0 | 0 | 11 | 0 | 0 | 0 |
@@ -111,7 +111,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/retention | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/vision | 0 | 0 | 9 | 0 | 0 | 0 |
 | middleware | 0 | 0 | 6 | 0 | 0 | 0 |
-| pages | 76 | 75 | 75 | 140 | 38 | 102 |
+| pages | 76 | 75 | 75 | 141 | 38 | 102 |
 | pages/dev | 0 | 2 | 2 | 1 | 2 | 6 |
 | providers | 0 | 0 | 7 | 2 | 0 | 1 |
 | stores | 0 | 0 | 18 | 1 | 0 | 0 |
@@ -385,8 +385,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22817 nós · 39605 arestas · 1946 comunidades · grafo do commit `af38e4e1`
-- comunidades maiores: button.tsx (551), cn (432), scripts (339), layout/MainLayout.tsx (317), App.tsx (237), DashboardV2.tsx (163), CameraDetailView.tsx (160), PtzCalibrationPanel.tsx (141), react (140), rateLimiter.ts (118), AlertsPage.tsx (109), webhookSchemas.ts (92)
+- 22832 nós · 39644 arestas · 1948 comunidades · grafo do commit `c8ceed1a`
+- comunidades maiores: badge.tsx (498), cn (391), scripts (339), layout/MainLayout.tsx (271), react (234), button.tsx (223), App.tsx (211), LoadingStatesChecklistPage.tsx (151), PtzCalibrationPanel.tsx (124), AddCameraDialog.tsx (116), FaceRecognitionPage.tsx (112), rateLimiter.ts (96)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -398,9 +398,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (8)
 - scripts/README.md (7)
 - docs/agentes/github-ci.md (6)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (5)
 - AGENTS.md (4)
 - docs/estado/01-FRONTEND.md (4)
 - docs/estado/05-INFRA-CI.md (4)
@@ -976,7 +976,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/V20_IMPLEMENTATION.md` — 🚀 V20 Implementation Progress (70 linhas)
 - `docs/V21_COMPLETE.md` — 🚀 V21 Implementation Complete (41 linhas)
 - `docs/V24_COMPLETE.md` — 🚀 V24 Implementation Complete (39 linhas)
-- `docs/VIDEO_STREAMING.md` — 📹 Video Streaming - Projeto VISÃO (195 linhas)
+- `docs/VIDEO_STREAMING.md` — 📹 Video Streaming - Projeto VISÃO (217 linhas)
 - `docs/VISUAL_BASELINE_CONVENTION.md` — Convenção de Baselines Visuais (105 linhas)
 - `docs/WEBHOOKS.md` — 🔗 Webhooks Guide - Projeto VISÃO (186 linhas)
 - `docs/WEBSOCKET_GUIDE.md` — WebSocket Guide (75 linhas)
@@ -986,6 +986,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `c8ceed1a` feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)
+- 2026-12-03 `21552985` fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)
 - 2026-12-03 `af38e4e1` feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)
 - 2026-12-03 `b6eb5fd3` feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)
 - 2026-12-03 `541a2209` feat(analytics): KPI "Tempo de Resposta", com a fórmula que o doc não tinha (#315)
@@ -999,8 +1001,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
 - 2026-12-03 `d18ab93f` fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)
 - 2026-12-02 `c1eb1aad` fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)
-- 2026-12-02 `ec7c767b` test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)
-- 2026-12-02 `ce318b94` fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

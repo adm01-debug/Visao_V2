@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 288,
+ "total": 289,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 223
+  "unit": 224
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 186
+   "arquivos": 187
   },
   {
    "padrao": "tests/",
@@ -1131,6 +1131,15 @@
     "src/lib/maintenance/ownerFilter.ts"
    ],
    "casos": 11
+  },
+  {
+   "arquivo": "src/lib/__tests__/pictureInPicture.test.ts",
+   "tipo": "unit",
+   "linhas": 163,
+   "testa": [
+    "src/lib/pictureInPicture.ts"
+   ],
+   "casos": 19
   },
   {
    "arquivo": "src/lib/__tests__/productivityDescribe.test.ts",
@@ -2735,6 +2744,7 @@
   "src/lib/partitionBacklogTrend.ts": 1,
   "src/lib/permissions/capabilities.ts": 2,
   "src/lib/permissions/grantConsole.ts": 1,
+  "src/lib/pictureInPicture.ts": 1,
   "src/lib/productivityConfig.ts": 3,
   "src/lib/provenance/readingProvenance.ts": 1,
   "src/lib/queryTimeout.ts": 1,
@@ -3012,6 +3022,7 @@
    "src/hooks/usePagination.ts",
    "src/hooks/usePanicButton.ts",
    "src/hooks/usePerformance.ts",
+   "src/hooks/usePictureInPicture.ts",
    "src/hooks/usePlateDetections.ts",
    "src/hooks/usePPEDetection.ts",
    "src/hooks/usePreviewTelemetrySummary.ts",

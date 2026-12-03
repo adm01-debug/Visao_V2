@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "af38e4e11f04d04a136160ea1d03164eda4c6334",
+  "sha": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 23:13 UTC",
-  "files_total": 3129,
-  "code_files": 2388,
-  "code_lines": 385911
+  "generated_at": "2026-12-03 23:28 UTC",
+  "files_total": 3132,
+  "code_files": 2391,
+  "code_lines": 386341
  },
  "version": "1.3.2",
- "facts_hash": "a7007484da7b4e69",
+ "facts_hash": "37daa7eab34aed42",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 980,
+   ".ts": 983,
    ".tsx": 704,
    ".sql": 395,
    ".mjs": 288,
@@ -45589,7 +45589,7 @@
      "my_capabilities",
      "release_ptz_lock"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "",
@@ -45712,7 +45712,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 171
+    "deps_count": 173
    },
    {
     "path": "",
@@ -46643,7 +46643,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46859,7 +46859,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 145
+    "deps_count": 147
    },
    {
     "path": "",
@@ -47032,7 +47032,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 144
+    "deps_count": 145
    },
    {
     "path": "*",
@@ -50638,6 +50638,10 @@
     "file": "src/hooks/usePerformance.ts"
    },
    {
+    "name": "usePictureInPicture",
+    "file": "src/hooks/usePictureInPicture.ts"
+   },
+   {
     "name": "usePlateDetections",
     "file": "src/hooks/usePlateDetections.ts"
    },
@@ -51568,7 +51572,7 @@
   {
    "module": "src/components",
    "files": 651,
-   "lines": 89389,
+   "lines": 89475,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51980,8 +51984,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 186,
-   "lines": 23129,
+   "files": 187,
+   "lines": 23208,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52292,8 +52296,8 @@
   },
   {
    "module": "src/lib",
-   "files": 300,
-   "lines": 56471,
+   "files": 302,
+   "lines": 56736,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52428,6 +52432,7 @@
     "src/lib/partitionBacklogTrend.ts",
     "src/lib/pdfGenerator.ts",
     "src/lib/perfMetrics.ts",
+    "src/lib/pictureInPicture.ts",
     "src/lib/previewTelemetry.ts",
     "src/lib/productivityConfig.ts",
     "src/lib/queryTimeout.ts",
@@ -52454,8 +52459,7 @@
     "src/lib/zoneGeometry.ts",
     "src/lib/__tests__/alertSoundAssets.test.ts",
     "src/lib/__tests__/bottomNavBadge.test.ts",
-    "src/lib/__tests__/browserInfo.test.ts",
-    "src/lib/__tests__/cacheUtils.test.ts"
+    "src/lib/__tests__/browserInfo.test.ts"
    ]
   },
   {
@@ -59144,6 +59148,11 @@
     "values": "ok | warning | critical"
    },
    {
+    "file": "src/lib/pictureInPicture.ts",
+    "name": "AcaoDePip",
+    "values": "entrar | sair | indisponivel | aguardando-video"
+   },
+   {
     "file": "src/lib/previewTelemetry.ts",
     "name": "PreviewEventType",
     "values": "started | extended | stopped | failed"
@@ -63844,6 +63853,10 @@
     "text": "Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo"
    },
    {
+    "file": "src/hooks/usePictureInPicture.ts",
+    "text": "* O botão deve estar desabilitado. */"
+   },
+   {
     "file": "src/hooks/useProductivityConfig.ts",
     "text": "valores padrão (somente leitura em memória)."
    },
@@ -64178,6 +64191,18 @@
    {
     "file": "src/lib/partitionBacklogTrend.ts",
     "text": "O early-return acima garante samples.length > 0; o fallback existe apenas"
+   },
+   {
+    "file": "src/lib/pictureInPicture.ts",
+    "text": "mas não pode entrar agora — isso é `proximaAcaoDePip`."
+   },
+   {
+    "file": "src/lib/pictureInPicture.ts",
+    "text": "* O que o botão deve fazer agora."
+   },
+   {
+    "file": "src/lib/pictureInPicture.ts",
+    "text": "usuário, iframe sem permissão) e isso não pode derrubar o player."
    },
    {
     "file": "src/lib/previewTelemetry.ts",
@@ -77094,6 +77119,11 @@
     "file": "src/lib/perfMetrics.ts",
     "name": "RING_MAX",
     "value": "200"
+   },
+   {
+    "file": "src/lib/pictureInPicture.ts",
+    "name": "READY_STATE_MINIMO",
+    "value": "2"
    },
    {
     "file": "src/lib/relayRedeliveryHealth.ts",
@@ -93308,6 +93338,94 @@
    {
     "file": "src/lib/__tests__/ownerFilter.test.ts",
     "name": "mantém chave válida"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "pipSuportado"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "suportado com navegador habilitado e elemento permitindo"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não suportado quando o navegador não habilita"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não suportado quando o elemento tem disablePictureInPicture"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não suportado sem a função requestPictureInPicture"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não quebra com document ou video nulos (SSR, ref vazia)"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "vídeo ainda carregando é suportado — "
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "proximaAcaoDePip"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "entrar quando está pronto e nada está em PiP"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "sair quando ESTE vídeo é o que está em PiP"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "entrar quando OUTRO vídeo está em PiP — o navegador troca, não fecha"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "aguardando-video enquanto não há quadro decodificado"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "readyState 2 já basta: há quadro para exibir"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "indisponivel quando não há suporte"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "cada ação tem rótulo próprio, para tooltip e aria-label"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "alternarPip"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "entra chamando requestPictureInPicture"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "sai chamando exitPictureInPicture, não request"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não chama nada quando indisponível, e explica"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "não chama nada enquanto o vídeo não tem quadro"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "falha de ambiente não lança: devolve o motivo (iframe sem permissão)"
+   },
+   {
+    "file": "src/lib/__tests__/pictureInPicture.test.ts",
+    "name": "falha ao sair também é tratada"
    },
    {
     "file": "src/lib/__tests__/productivityDescribe.test.ts",
@@ -139936,7 +140054,7 @@
   },
   "src/components/VideoStreamPlayer.tsx": {
    "path": "src/components/VideoStreamPlayer.tsx",
-   "lines": 504,
+   "lines": 522,
    "exports": [
     "function VideoStreamPlayer",
     "default memo"
@@ -146318,7 +146436,7 @@
   },
   "src/components/recordings/VideoPlayerDialog.tsx": {
    "path": "src/components/recordings/VideoPlayerDialog.tsx",
-   "lines": 132,
+   "lines": 200,
    "exports": [
     "function VideoPlayerDialog"
    ],
@@ -153610,6 +153728,21 @@
     "useInView"
    ]
   },
+  "src/hooks/usePictureInPicture.ts": {
+   "path": "src/hooks/usePictureInPicture.ts",
+   "lines": 79,
+   "exports": [
+    "interface UsePictureInPictureReturn",
+    "function usePictureInPicture"
+   ],
+   "rule_comments": [
+    "* O botão deve estar desabilitado. */"
+   ],
+   "doc": "Hook de Picture-in-Picture para os players de vídeo. A decisão de \"o que o botão faz agora\" vive em `@/lib/pictureInPicture`, pura e testada. Aqui ficam só as partes que precisam do DOM: assinar os eventos `enterpictureinpicture`/`leavepictureinpicture` (a janela pode ser fechada pelo próprio navega …",
+   "hooks": [
+    "usePictureInPicture"
+   ]
+  },
   "src/hooks/usePlateDetections.ts": {
    "path": "src/hooks/usePlateDetections.ts",
    "lines": 303,
@@ -157281,6 +157414,37 @@
     }
    ]
   },
+  "src/lib/pictureInPicture.ts": {
+   "path": "src/lib/pictureInPicture.ts",
+   "lines": 102,
+   "exports": [
+    "interface DocumentoPip",
+    "interface VideoPip",
+    "const READY_STATE_MINIMO",
+    "type AcaoDePip",
+    "function pipSuportado",
+    "function proximaAcaoDePip",
+    "const ROTULOS_DE_PIP",
+    "function alternarPip"
+   ],
+   "enums": [
+    {
+     "name": "AcaoDePip",
+     "values": "entrar | sair | indisponivel | aguardando-video"
+    }
+   ],
+   "params": [
+    {
+     "name": "READY_STATE_MINIMO",
+     "value": "2"
+    }
+   ],
+   "rule_comments": [
+    "mas não pode entrar agora — isso é `proximaAcaoDePip`.",
+    "* O que o botão deve fazer agora.",
+    "usuário, iframe sem permissão) e isso não pode derrubar o player."
+   ]
+  },
   "src/lib/previewTelemetry.ts": {
    "path": "src/lib/previewTelemetry.ts",
    "lines": 89,
@@ -158429,6 +158593,39 @@
     "resolveOwnerFilter",
     "degrada chave inexistente, nula ou indefinida para ",
     "mantém chave válida"
+   ]
+  },
+  "src/lib/__tests__/pictureInPicture.test.ts": {
+   "path": "src/lib/__tests__/pictureInPicture.test.ts",
+   "lines": 163,
+   "is_test": true,
+   "rule_comments": [
+    "outro vídeo já em PiP, e falha de ambiente (iframe sem permissão, gesto"
+   ],
+   "doc": "N-029: `docs/VIDEO_STREAMING.md:148-158` documenta Picture-in-Picture desde sempre e `grep -rn pictureInPicture src` dava 0. O exemplo do próprio doc era ingênuo — checava só `document.pictureInPictureEnabled` e chamava `requestPictureInPicture()`. Estes testes fixam as quatro situações reais que es …",
+   "tests": [
+    "pipSuportado",
+    "suportado com navegador habilitado e elemento permitindo",
+    "não suportado quando o navegador não habilita",
+    "não suportado quando o elemento tem disablePictureInPicture",
+    "não suportado sem a função requestPictureInPicture",
+    "não quebra com document ou video nulos (SSR, ref vazia)",
+    "vídeo ainda carregando é suportado — ",
+    "proximaAcaoDePip",
+    "entrar quando está pronto e nada está em PiP",
+    "sair quando ESTE vídeo é o que está em PiP",
+    "entrar quando OUTRO vídeo está em PiP — o navegador troca, não fecha",
+    "aguardando-video enquanto não há quadro decodificado",
+    "readyState 2 já basta: há quadro para exibir",
+    "indisponivel quando não há suporte",
+    "cada ação tem rótulo próprio, para tooltip e aria-label",
+    "alternarPip",
+    "entra chamando requestPictureInPicture",
+    "sai chamando exitPictureInPicture, não request",
+    "não chama nada quando indisponível, e explica",
+    "não chama nada enquanto o vídeo não tem quadro",
+    "falha de ambiente não lança: devolve o motivo (iframe sem permissão)",
+    "falha ao sair também é tratada"
    ]
   },
   "src/lib/__tests__/productivityDescribe.test.ts": {
@@ -180703,10 +180900,35 @@
   }
  },
  "git": {
-  "sha": "af38e4e11f04d04a136160ea1d03164eda4c6334",
+  "sha": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "c8ceed1",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)",
+    "files": [
+     "docs/VIDEO_STREAMING.md",
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/VideoStreamPlayer.tsx",
+     "src/components/recordings/VideoPlayerDialog.tsx",
+     "src/hooks/usePictureInPicture.ts",
+     "src/lib/__tests__/pictureInPicture.test.ts",
+     "src/lib/pictureInPicture.ts"
+    ]
+   },
+   {
+    "sha": "2155298",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)",
+    "files": [
+     "public/_headers",
+     "vercel.json"
+    ]
+   },
    {
     "sha": "af38e4e",
     "date": "2026-12-03",
@@ -181029,33 +181251,12 @@
     "files": [
      "supabase/functions/generate-face-encoding/index.ts"
     ]
-   },
-   {
-    "sha": "b9264be",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)",
-    "files": [
-     "bun.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "8d90e42",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)",
-    "files": [
-     "supabase/config.toml",
-     "supabase/functions/migrate-helper/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    4
+    5
    ],
    [
     "supabase/functions/generate-face-encoding/index.ts",
@@ -181086,8 +181287,36 @@
     2
    ],
    [
-    "package.json",
-    2
+    "docs/VIDEO_STREAMING.md",
+    1
+   ],
+   [
+    "src/components/VideoStreamPlayer.tsx",
+    1
+   ],
+   [
+    "src/components/recordings/VideoPlayerDialog.tsx",
+    1
+   ],
+   [
+    "src/hooks/usePictureInPicture.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/pictureInPicture.test.ts",
+    1
+   ],
+   [
+    "src/lib/pictureInPicture.ts",
+    1
+   ],
+   [
+    "public/_headers",
+    1
+   ],
+   [
+    "vercel.json",
+    1
    ],
    [
     "docs/DEPLOY_GUIDE.md",
@@ -181103,34 +181332,6 @@
    ],
    [
     "supabase/functions/_shared/visionProvider.ts",
-    1
-   ],
-   [
-    "supabase/functions/analyze-image/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/analyze-license-plate/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/compare-faces/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/detect-behavior/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/detect-faces/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/process-frame/index.ts",
-    1
-   ],
-   [
-    "src/components/favorite-views/FavoriteArrangementGrid.tsx",
     1
    ]
   ]

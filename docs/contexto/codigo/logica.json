@@ -1,13 +1,13 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 250,
+ "total": 251,
  "por_camada": {
   "config": 11,
   "contexts": 4,
   "data": 4,
   "integrations": 6,
-  "lib": 192,
+  "lib": 193,
   "middleware": 6,
   "providers": 1,
   "python": 6,
@@ -5070,7 +5070,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 46,
+   "usado_por": 47,
    "usado_por_modulos": [
     "components",
     "components/behavior",
@@ -5950,6 +5950,36 @@
    "usado_por": 1,
    "usado_por_modulos": [
     "components/permissions"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/pictureInPicture.ts",
+   "camada": "lib",
+   "exports": [
+    "AcaoDePip",
+    "DocumentoPip",
+    "READY_STATE_MINIMO",
+    "ROTULOS_DE_PIP",
+    "VideoPip",
+    "alternarPip",
+    "pipSuportado",
+    "proximaAcaoDePip"
+   ],
+   "export_default": null,
+   "linhas": 102,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks"
    ],
    "coberto_por_testes": 1,
    "orfao": false

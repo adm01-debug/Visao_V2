@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `af38e4e11f` · branch `main` · 2026-12-03 23:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8ceed1aa7` · branch `main` · 2026-12-03 23:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1581,6 +1581,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | OnvifWsdl | device \| media_v10 \| media_v20 \| ptz_v20 \| imaging_v20 \| events \| analytics_v20 \| deviceIO \| replay \| search \| recording \| thermal \| accesscontrol | `src/lib/onvifProfiles.ts` |
 | OnvifProbeType | dn:NetworkVideoTransmitter \| tds:Device | `src/lib/onvifProfiles.ts` |
 | BacklogSeverity | ok \| warning \| critical | `src/lib/partitionBacklogTrend.ts` |
+| AcaoDePip | entrar \| sair \| indisponivel \| aguardando-video | `src/lib/pictureInPicture.ts` |
 | PreviewEventType | started \| extended \| stopped \| failed | `src/lib/previewTelemetry.ts` |
 | PRODUCTIVITY_EVENT_TYPES | 'alerts', 'panic', 'recognitions' | `src/lib/productivityConfig.ts` |
 | PRODUCTIVITY_SEVERITIES | 'low', 'medium', 'high', 'critical' | `src/lib/productivityConfig.ts` |
@@ -1744,8 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| MonitorLayout | 1x1 \| 2x1 \| 2x2 \| 3x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/monitorLayouts.ts` |
-| … +74 linhas — lista completa em `context.json` | | |
+| … +75 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2799,6 +2799,7 @@ _nenhum item encontrado_
 | `DB_VERSION` | `2` | `src/lib/offlineStorage.ts` |
 | `HOUR_MS` | `3` | `src/lib/partitionBacklogTrend.ts` |
 | `RING_MAX` | `200` | `src/lib/perfMetrics.ts` |
+| `READY_STATE_MINIMO` | `2` | `src/lib/pictureInPicture.ts` |
 | `WILSON_Z` | `1.959963984540054` | `src/lib/relayRedeliveryHealth.ts` |
 | `HOUR_MS` | `3` | `src/lib/rootCauseCorrelation.ts` |
 | `EPSILON` | `1` | `src/lib/zoneGeometry.ts` |
@@ -2971,8 +2972,7 @@ _nenhum item encontrado_
 | `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
 | `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
-| `HEARTBEAT_TIMEOUT_MS` | `15` | `src/lib/views/detachedMonitor.ts` |
-| … +141 linhas — lista completa em `context.json` | | |
+| … +142 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3704,7 +3704,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2998 testes em 266 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3020 testes em 267 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3732,6 +3732,7 @@ _nenhum item encontrado_
 | `supabase/functions/process-automation-rules/engine.test.ts` | 23 | compareValues: greater_than respeita o valor medido · compareValues: less_than, not_equals e equals · compareValues: operador desconhecido cai em equals · evaluateCondition: condição desconhecida não casa … |
 | `src/__tests__/lib/agentRestartBudget.test.ts` | 22 | perRunBudget · é proporcional à frota, com piso e teto · windowRemaining · desconta os reinícios já feitos e nunca fica negativo … |
 | `src/components/ptz/lib/__tests__/calibrationRules.test.ts` | 22 | computeRecaptureRequired · retorna todos false quando validation está vazia · não marca eixo quando error_pct é exatamente o limiar (comparação estrita) · marca eixo quando error_pct excede o limiar … |
+| `src/lib/__tests__/pictureInPicture.test.ts` | 22 | pipSuportado · suportado com navegador habilitado e elemento permitindo · não suportado quando o navegador não habilita · não suportado quando o elemento tem disablePictureInPicture … |
 | `cypress/e2e/real-time-alerts.cy.ts` | 21 | Real-Time Alerts E2E · Recebimento de Alertas · deve receber alerta via WebSocket · deve tocar som de notificação … |
 | `src/__tests__/lib/partitionBacklogTrend.test.ts` | 21 | theilSenSlopePerHour · recupera a inclinação exata de uma série perfeitamente linear · retorna null quando não há par com intervalo de tempo válido · ignora um pico isolado — a razão de não usar mínimos quadrados … |
 | `src/lib/__tests__/productivityPresets.test.ts` | 21 | matchPreset — reconhecimento exato · reconhece o padrão como o preset  · retorna o preset de horário comercial para a config equivalente · retorna o preset noturno mesmo com janela cruzando a meia-noite … |
@@ -4238,6 +4239,7 @@ _nenhum item encontrado_
 | dispara — ex: tempo mínimo de permanência, densidade de pessoas. | `src/hooks/useModelThresholds.ts` |
 | Falha de rede não pode zerar máscaras do mesmo escopo (a IA voltaria a | `src/hooks/useMotionMasks.ts` |
 | Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo | `src/hooks/usePPEDetection.ts` |
+| * O botão deve estar desabilitado. */ | `src/hooks/usePictureInPicture.ts` |
 | valores padrão (somente leitura em memória). | `src/hooks/useProductivityConfig.ts` |
 | Check push permission on mount | `src/hooks/useRealtimeAlertNotifications.ts` |
 | Autoplay blocked - user interaction required | `src/hooks/useRealtimeAlertNotifications.ts` |
@@ -4322,6 +4324,9 @@ _nenhum item encontrado_
 | * Severidade derivada apenas do valor absoluto corrente. */ | `src/lib/partitionBacklogTrend.ts` |
 | * Severidade derivada apenas do horizonte projetado de saturação. */ | `src/lib/partitionBacklogTrend.ts` |
 | O early-return acima garante samples.length > 0; o fallback existe apenas | `src/lib/partitionBacklogTrend.ts` |
+| mas não pode entrar agora — isso é `proximaAcaoDePip`. | `src/lib/pictureInPicture.ts` |
+| * O que o botão deve fazer agora. | `src/lib/pictureInPicture.ts` |
+| usuário, iframe sem permissão) e isso não pode derrubar o player. | `src/lib/pictureInPicture.ts` |
 | * Fire-and-forget: nunca deve bloquear o player em caso de falha do backend. | `src/lib/previewTelemetry.ts` |
 | apenas em `console.debug` durante desenvolvimento. | `src/lib/previewTelemetry.ts` |
 | entre elas cria dois erros simétricos — um de omissão, outro de comissão. | `src/lib/relayHealingArbiter.ts` |
@@ -4377,8 +4382,4 @@ _nenhum item encontrado_
 | * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
 | resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
 | * Trecho canônico que identifica a regra dentro do motivo gravado. */ | `src/lib/agents/healingTrail.ts` |
-| tela. Passivo crescente significa que linhas que já venceram o prazo de | `src/lib/alarms/admissionBacklogAlert.ts` |
-| apenas de performance. | `src/lib/alarms/admissionBacklogAlert.ts` |
-| uma rotina diária não pode gerar avisos de hora em hora, nem ficar | `src/lib/alarms/admissionBacklogAlert.ts` |
-| I1 — apenas execuções válidas. | `src/lib/alarms/admissionBacklogAlert.ts` |
-| … +774 linhas — lista completa em `context.json` | |
+| … +778 linhas — lista completa em `context.json` | |
