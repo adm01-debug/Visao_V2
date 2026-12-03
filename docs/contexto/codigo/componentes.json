@@ -5564,7 +5564,7 @@
     "AlertSoundSettings"
    ],
    "export_default": null,
-   "linhas": 127,
+   "linhas": 178,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -7577,7 +7577,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 76,
+   "usado_por": 77,
    "orfao": false
   },
   {

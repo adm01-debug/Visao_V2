@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60720c2a07` · branch `main` · 2026-12-03 22:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6cfd27a4d8` · branch `main` · 2026-12-03 22:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `AgentHealingSeverity` (TS) | ok \| warning \| critical |  | `src/lib/agentHealing.ts` |
 | `AgentHealingAction` (TS) | none \| nudge \| restart \| escalate |  | `src/lib/agentHealing.ts` |
 | `AdmissionAction` (TS) | nudge \| restart \| escalate |  | `src/lib/agentRestartBudget.ts` |
-| … +259 linhas — lista completa em `context.json` | | | |
+| … +260 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

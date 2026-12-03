@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60720c2a07` · branch `main` · 2026-12-03 22:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6cfd27a4d8` · branch `main` · 2026-12-03 22:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1561,6 +1561,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | AdmissionAction | nudge \| restart \| escalate | `src/lib/agentRestartBudget.ts` |
 | AdmissionSeverity | warning \| critical | `src/lib/agentRestartBudget.ts` |
 | AdmissionOutcome | admitted \| deferred \| suppressed | `src/lib/agentRestartBudget.ts` |
+| NOMES_DE_PRESET | 'discreto', 'padrao', 'urgente' | `src/lib/alertSoundPresets.ts` |
 | AlertSeverity | low \| medium \| high \| critical | `src/lib/alertSounds.ts` |
 | ToneType | sine \| square \| triangle \| sawtooth | `src/lib/alertSounds.ts` |
 | NotificationPermissionStatus | granted \| denied \| default | `src/lib/browserNotifications.ts` |
@@ -1744,8 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| MonitorLayout | 1x1 \| 2x2 \| 3x3 \| 4x4 \| 1+5 \| 2+8 | `src/lib/views/favoriteViewRestore.ts` |
-| … +73 linhas — lista completa em `context.json` | | |
+| … +74 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3703,7 +3703,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (2936 testes em 262 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2953 testes em 263 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3756,6 +3756,7 @@ _nenhum item encontrado_
 | `src/lib/alarms/__tests__/alarmSchemeForm.test.ts` | 17 | parseIdList · aceita vírgula, ponto-e-vírgula e quebra de linha, deduplicando · F5 — entrada hostil não lança · admitSchemeSubmission … |
 | `src/lib/alarms/__tests__/episodeCommandQueue.test.ts` | 17 | episodeCommandQueue — idempotência · absorve o mesmo fato enfileirado duas vezes · descarta comandos malformados sem lançar · episodeCommandQueue — ordem e recuo … |
 | `src/lib/permissions/__tests__/capabilities.test.ts` | 17 | capabilities — piso dos papéis · C2: o piso é monotônico na hierarquia · C7: todo papel resolve mesmo sem concessão · admin cobre o catálogo inteiro … |
+| `src/test/lib/alertSoundPresets.test.ts` | 17 | PRESETS_DE_SOM · são exatamente os três nomes que a documentação promete · cada preset cobre as 4 severidades com os 6 campos · volume sempre dentro de 0 e 1 — fora disso o Web Audio satura … |
 | `src/__tests__/lib/agentHealing.test.ts` | 16 | computeDeafRatio · retorna null com amostra insuficiente · ignora tarefas ainda pendentes no denominador · decideAgentHealing … |
 | `src/lib/collab/__tests__/collabNavBadge.test.ts` | 16 | ageInHours (C8) · entradas inválidas viram null em vez de NaN · timestamp no futuro nunca vira idade negativa · idade é medida em horas … |
 | `src/lib/devices/__tests__/onvifPullPointParse.test.ts` | 16 | parseSubscribeResponse · extrai endereço e carimbos independentemente do prefixo · é total diante de lixo · leaseFromDeviceClocks … |

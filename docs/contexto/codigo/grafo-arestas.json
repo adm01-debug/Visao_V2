@@ -3213,8 +3213,10 @@
   "src/components/settings/AlertSoundSettings.tsx": [
    "src/components/settings/SettingsSection.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
    "src/components/ui/slider.tsx",
    "src/components/ui/switch.tsx",
+   "src/lib/alertSoundPresets.ts",
    "src/lib/alertSounds.ts"
   ],
   "src/components/settings/AnalysisSettingsTab.tsx": [
@@ -4877,6 +4879,9 @@
   ],
   "src/lib/alarms/schemeCatalog.ts": [
    "src/lib/alarms/alarmScheme.ts"
+  ],
+  "src/lib/alertSoundPresets.ts": [
+   "src/lib/alertSounds.ts"
   ],
   "src/lib/alertSounds.ts": [
    "src/lib/logger.ts"

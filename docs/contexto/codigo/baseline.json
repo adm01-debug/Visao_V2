@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "60720c2a07f54e373158cf3b77e79361ba8301fc",
+  "commit": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
   "branch": "main",
-  "data_commit": "2026-12-03T19:36:03-03:00",
+  "data_commit": "2026-12-03T19:49:00-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6cfd27a4",
+    "data": "2026-12-03",
+    "assunto": "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)"
+   },
    {
     "sha": "60720c2a",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "b9264be5",
     "data": "2026-12-01",
     "assunto": "chore(deps): aplica os 4 bumps do Dependabot com os dois lockfiles em paridade (#276)"
-   },
-   {
-    "sha": "8d90e426",
-    "data": "2026-12-01",
-    "assunto": "chore(security): remove a migrate-helper, que entregava a chave mestra (#275)"
    }
   ],
-  "arquivos_mudados_7d": 242,
+  "arquivos_mudados_7d": 244,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 94
+    "commits": 95
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3045,
-  "arquivos_codigo": 1965,
-  "linhas_codigo": 340591,
+  "arquivos_total": 3047,
+  "arquivos_codigo": 1967,
+  "linhas_codigo": 340909,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 375,
   "cron_jobs": 49,
-  "testes": 284,
+  "testes": 285,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1752,7 +1752,7 @@
   },
   "src/components": {
    "arquivos": 651,
-   "linhas": 89282
+   "linhas": 89333
   },
   "src/config": {
    "arquivos": 12,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 295,
-   "linhas": 55878
+   "arquivos": 296,
+   "linhas": 56010
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1815,8 +1815,8 @@
    "linhas": 931
   },
   "src/test": {
-   "arquivos": 16,
-   "linhas": 1638
+   "arquivos": 17,
+   "linhas": 1773
   },
   "src/types": {
    "arquivos": 20,

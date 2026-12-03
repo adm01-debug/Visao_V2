@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "60720c2a07f54e373158cf3b77e79361ba8301fc",
+  "sha": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 22:38 UTC",
-  "files_total": 3120,
-  "code_files": 2379,
-  "code_lines": 384711
+  "generated_at": "2026-12-03 22:49 UTC",
+  "files_total": 3122,
+  "code_files": 2381,
+  "code_lines": 385029
  },
  "version": "1.3.2",
- "facts_hash": "27cd026b0b5571f9",
+ "facts_hash": "1029fb517461093c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 972,
+   ".ts": 974,
    ".tsx": 704,
    ".sql": 394,
    ".mjs": 288,
@@ -46754,7 +46754,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 110
+    "deps_count": 111
    },
    {
     "path": "",
@@ -51580,7 +51580,7 @@
   {
    "module": "src/components",
    "files": 651,
-   "lines": 89282,
+   "lines": 89333,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52304,8 +52304,8 @@
   },
   {
    "module": "src/lib",
-   "files": 295,
-   "lines": 55878,
+   "files": 296,
+   "lines": 56010,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52321,6 +52321,7 @@
     "agentHealing.ts: AgentHealingSeverity, AgentHealingAction, AgentHealingThresholds, DEFAULT_AGENT_HEALING_THRESHOLDS, AgentRelayStats, EMPTY_RELAY_STATS",
     "agentRestartBudget.ts: AdmissionAction, AdmissionSeverity, RestartBudgetPolicy, DEFAULT_RESTART_BUDGET_POLICY, AdmissionCandidate, AdmissionInput",
     "alertSoundAssets.ts: SONS_DE_ALERTA, ChaveDeSom, VOLUME_PADRAO",
+    "alertSoundPresets.ts: NOMES_DE_PRESET, NomeDePreset, PresetSelecionado, ROTULOS_DE_PRESET, DESCRICOES_DE_PRESET, PRESETS_DE_SOM",
     "alertSounds.ts: AlertSeverity, ToneType, TONE_TYPES, SoundConfig, SoundSettings, getSoundSettings",
     "analytics.ts: initAnalytics, trackEvent, trackPageView, trackError, setUser, trackTiming",
     "browserInfo.ts: BrowserInfo, detectBrowser, resolutionBucket",
@@ -52355,8 +52356,7 @@
     "ipUtils.ts: isValidIPv4, isValidIPv6, isLocalhost, isPrivateIP, ipToNumber, isIPInCIDR",
     "lazyHls.ts: getHls, getCachedHls",
     "lazyLoad.tsx: LoadingFallback, PageLoadingFallback, withLazyLoad, LazyPages",
-    "livePreviewErrors.ts: LivePreviewErrorCode, LivePreviewErrorInfo, resolveLivePreviewError, LIVE_PREVIEW_ERROR_CODES",
-    "logger.ts: LogLevel, LogEntry, setGlobalTraceId, getGlobalTraceId, logger"
+    "livePreviewErrors.ts: LivePreviewErrorCode, LivePreviewErrorInfo, resolveLivePreviewError, LIVE_PREVIEW_ERROR_CODES"
    ],
    "docs": [
     "accessibility.ts: Accessibility Utilities - VISÃO Assistentes para conformidade com WCAG 2.1 AA.",
@@ -52392,6 +52392,7 @@
     "src/lib/agentHealing.ts",
     "src/lib/agentRestartBudget.ts",
     "src/lib/alertSoundAssets.ts",
+    "src/lib/alertSoundPresets.ts",
     "src/lib/alertSounds.ts",
     "src/lib/analytics.ts",
     "src/lib/browserInfo.ts",
@@ -52466,8 +52467,7 @@
     "src/lib/__tests__/alertSoundAssets.test.ts",
     "src/lib/__tests__/bottomNavBadge.test.ts",
     "src/lib/__tests__/browserInfo.test.ts",
-    "src/lib/__tests__/cacheUtils.test.ts",
-    "src/lib/__tests__/clipRetention.test.ts"
+    "src/lib/__tests__/cacheUtils.test.ts"
    ]
   },
   {
@@ -52806,12 +52806,13 @@
   },
   {
    "module": "src/test",
-   "files": 16,
-   "lines": 1638,
+   "files": 17,
+   "lines": 1773,
    "tables": [],
    "exports": [],
    "docs": [
     "useManagedFilters.test.tsx: useManagedFilters — cobertura unitária. Cobre o ciclo \"Limpar filtros\": - confirmação via FilterPersistenceProvider (confirm + cancel) - toast detalhado (sonner mockado) - undo restaura filtros + chaves auxiliares de localStorage - snapshot de undo expira após 10s (timers fake) - persistência local …",
+    "alertSoundPresets.test.ts: N-043 da auditoria: a documentação promete os presets \"Discreto\", \"Padrão\" e \"Urgente\" e `grep -rn \"Discreto\\|'Urgente'\" src` dava **0**. Só havia configuração por severidade — 6 campos × 4 severidades = 24 números para o dono ajustar à mão numa tela de vigilância. Estes testes fixam o contrato dos …",
     "alertSoundsVolume.test.ts: O volume geral tem de chegar ao ganho do oscilador. Defeito que este teste fixa: `globalVolume` era carregado do localStorage, limitado e persistido por `setSoundVolume`, mas nunca entrava em nenhuma reproducao — os 3 chamadores de `playBeep` passavam so `config.volume`. Mover o controle geral nao t …",
     "exportInjecao.test.ts: O export tinha três furos, todos alimentados por dado que o usuário digita (nome de câmera, mensagem de alerta, nome de pessoa) e alcançados de 5 pontos da UI, inclusive o dashboard: 1. XSS no PDF — título, rótulos e toda célula iam crus para uma template string entregue por `printWindow.document.wr …"
    ],
@@ -52833,6 +52834,7 @@
     "src/test/setup.ts",
     "src/test/hooks/hooks.test.ts",
     "src/test/hooks/useManagedFilters.test.tsx",
+    "src/test/lib/alertSoundPresets.test.ts",
     "src/test/lib/alertSounds.test.ts",
     "src/test/lib/alertSoundsVolume.test.ts",
     "src/test/lib/analytics.test.ts",
@@ -59060,6 +59062,11 @@
     "file": "src/lib/agentRestartBudget.ts",
     "name": "AdmissionOutcome",
     "values": "admitted | deferred | suppressed"
+   },
+   {
+    "file": "src/lib/alertSoundPresets.ts",
+    "name": "NOMES_DE_PRESET",
+    "values": "'discreto', 'padrao', 'urgente'"
    },
    {
     "file": "src/lib/alertSounds.ts",
@@ -97686,6 +97693,74 @@
    {
     "file": "src/test/hooks/useManagedFilters.test.tsx",
     "name": "isActive default ignora valores iguais ao default e arrays vazios"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "PRESETS_DE_SOM"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "são exatamente os três nomes que a documentação promete"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "cada preset cobre as 4 severidades com os 6 campos"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "volume sempre dentro de 0 e 1 — fora disso o Web Audio satura"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "a severidade cresce dentro de cada preset: volume e bipes nunca caem"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "discreto é mais baixo que padrão, e urgente mais alto, em toda severidade"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "cada preset tem descrição própria, para a tela explicar a escolha"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "configuracaoDoPreset"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "devolve cópia: mexer no resultado não contamina a constante"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "presetDaConfiguracao"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "reconhece cada preset a partir da configuração"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "um único campo diferente já é "
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "timbre diferente também conta"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "ehNomeDePreset"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "aceita só os três nomes"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "integração com alertSounds"
+   },
+   {
+    "file": "src/test/lib/alertSoundPresets.test.ts",
+    "name": "aplicar um preset troca a configuração efetiva do módulo de som"
    },
    {
     "file": "src/test/lib/alertSounds.test.ts",
@@ -146465,7 +146540,7 @@
   },
   "src/components/settings/AlertSoundSettings.tsx": {
    "path": "src/components/settings/AlertSoundSettings.tsx",
-   "lines": 127,
+   "lines": 178,
    "exports": [
     "function AlertSoundSettings"
    ],
@@ -155791,6 +155866,27 @@
     "const SONS_DE_ALERTA",
     "type ChaveDeSom",
     "const VOLUME_PADRAO"
+   ]
+  },
+  "src/lib/alertSoundPresets.ts": {
+   "path": "src/lib/alertSoundPresets.ts",
+   "lines": 132,
+   "exports": [
+    "const NOMES_DE_PRESET",
+    "type NomeDePreset",
+    "type PresetSelecionado",
+    "const ROTULOS_DE_PRESET",
+    "const DESCRICOES_DE_PRESET",
+    "const PRESETS_DE_SOM",
+    "function presetDaConfiguracao",
+    "function configuracaoDoPreset",
+    "function ehNomeDePreset"
+   ],
+   "enums": [
+    {
+     "name": "NOMES_DE_PRESET",
+     "values": "'discreto', 'padrao', 'urgente'"
+    }
    ]
   },
   "src/lib/alertSounds.ts": {
@@ -169195,6 +169291,31 @@
     "isActive default ignora valores iguais ao default e arrays vazios"
    ]
   },
+  "src/test/lib/alertSoundPresets.test.ts": {
+   "path": "src/test/lib/alertSoundPresets.test.ts",
+   "lines": 135,
+   "is_test": true,
+   "doc": "N-043 da auditoria: a documentação promete os presets \"Discreto\", \"Padrão\" e \"Urgente\" e `grep -rn \"Discreto\\|'Urgente'\" src` dava **0**. Só havia configuração por severidade — 6 campos × 4 severidades = 24 números para o dono ajustar à mão numa tela de vigilância. Estes testes fixam o contrato dos …",
+   "tests": [
+    "PRESETS_DE_SOM",
+    "são exatamente os três nomes que a documentação promete",
+    "cada preset cobre as 4 severidades com os 6 campos",
+    "volume sempre dentro de 0 e 1 — fora disso o Web Audio satura",
+    "a severidade cresce dentro de cada preset: volume e bipes nunca caem",
+    "discreto é mais baixo que padrão, e urgente mais alto, em toda severidade",
+    "cada preset tem descrição própria, para a tela explicar a escolha",
+    "configuracaoDoPreset",
+    "devolve cópia: mexer no resultado não contamina a constante",
+    "presetDaConfiguracao",
+    "reconhece cada preset a partir da configuração",
+    "um único campo diferente já é ",
+    "timbre diferente também conta",
+    "ehNomeDePreset",
+    "aceita só os três nomes",
+    "integração com alertSounds",
+    "aplicar um preset troca a configuração efetiva do módulo de som"
+   ]
+  },
   "src/test/lib/alertSounds.test.ts": {
    "path": "src/test/lib/alertSounds.test.ts",
    "lines": 76,
@@ -180250,10 +180371,22 @@
   }
  },
  "git": {
-  "sha": "60720c2a07f54e373158cf3b77e79361ba8301fc",
+  "sha": "6cfd27a4d88d5c71d81faa1240ad08e686005473",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "6cfd27a",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/settings/AlertSoundSettings.tsx",
+     "src/lib/alertSoundPresets.ts",
+     "src/test/lib/alertSoundPresets.test.ts"
+    ]
+   },
    {
     "sha": "60720c2",
     "date": "2026-12-03",
@@ -180567,22 +180700,16 @@
      "src/App.tsx",
      "src/__tests__/routing/camerasRoutes.test.tsx"
     ]
-   },
-   {
-    "sha": "5fe3170",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "fix(deploy): headers de seguranca passam a sair no Vercel (#272)",
-    "files": [
-     "index.html",
-     "vercel.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
     3
+   ],
+   [
+    "src/components/settings/AlertSoundSettings.tsx",
+    2
    ],
    [
     "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
@@ -180607,6 +180734,18 @@
    [
     "package-lock.json",
     2
+   ],
+   [
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    1
+   ],
+   [
+    "src/lib/alertSoundPresets.ts",
+    1
+   ],
+   [
+    "src/test/lib/alertSoundPresets.test.ts",
+    1
    ],
    [
     "src/hooks/useFaceDetection.ts",
@@ -180642,22 +180781,6 @@
    ],
    [
     "supabase/functions/process-automation-rules/engine.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/process-automation-rules/engine.ts",
-    1
-   ],
-   [
-    "tests/e2e/global-setup.ts",
-    1
-   ],
-   [
-    "tests/e2e/helpers/authSession.ts",
-    1
-   ],
-   [
-    "src/components/navigation/__tests__/navRoutes.test.ts",
     1
    ]
   ]
