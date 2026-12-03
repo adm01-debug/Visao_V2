@@ -31,6 +31,7 @@ const HIERARCHY: Record<AppRole, number> = { viewer: 0, operator: 1, manager: 2,
 interface RouteInfo {
   path: string;
   minRole?: AppRole;
+  redirectTo?: string;
 }
 
 /** Rotas declaradas em App.tsx, com o guard `minRole` do proprio bloco. */
@@ -43,10 +44,27 @@ const appRoutes = (() => {
     const path = /path="([^"]+)"/.exec(block);
     if (!path) return;
     const guard = /minRole="(viewer|operator|manager|admin)"/.exec(block);
-    routes.push({ path: path[1], minRole: guard ? (guard[1] as AppRole) : undefined });
+    const destino = /<Navigate\b[^>]*\bto="([^"]+)"/.exec(block);
+    routes.push({
+      path: path[1],
+      minRole: guard ? (guard[1] as AppRole) : undefined,
+      redirectTo: destino ? destino[1] : undefined,
+    });
   });
   return routes;
 })();
+
+const canonicalPath = (path: string): string => {
+  const vistos = new Set<string>();
+  let atual = path;
+  while (vistos.size < 20) {
+    vistos.add(atual);
+    const rota = appRoutes.find((r) => r.path === atual);
+    if (!rota?.redirectTo) return atual;
+    atual = rota.redirectTo;
+  }
+  return atual;
+};
 
 const sidebarItems = createSidebarCategories(EMPTY_STATUS).flatMap((c) => c.items);
 const bottomItems = bottomClasses.flatMap((c) => c.items);
@@ -98,6 +116,22 @@ describe('menu x rotas (App.tsx)', () => {
     expect(ids.length).toBe(new Set(ids).size);
     const paths = items.map((i) => i.path);
     expect(paths.length).toBe(new Set(paths).size);
+  });
+
+  it.each([
+    ['sidebar', () => sidebarItems],
+    ['gaveta mobile', () => bottomItems],
+  ])('nenhum item de %s leva a tela de outro item via redirect', (_nome, get) => {
+    const telas = new Map<string, string>();
+    for (const item of get()) {
+      const tela = canonicalPath(item.path);
+      const jaApontado = telas.get(tela);
+      if (jaApontado && jaApontado !== item.path) {
+        throw new Error(`${item.path} redireciona para ${tela}, mesma tela de ${jaApontado}`);
+      }
+      telas.set(tela, item.path);
+    }
+    expect(telas.size).toBe(get().length);
   });
 
   it('o minRole das telas expostas nao e mais permissivo que o guard da rota', () => {
