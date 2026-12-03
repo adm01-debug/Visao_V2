@@ -282,6 +282,8 @@ SELECT cron.unschedule('avaliar-regras-de-automacao')
 
 SELECT cron.schedule(
   'avaliar-regras-de-automacao',
+  -- A cada minuto, no segundo 45. A forma de 6 campos roda so as 45min de
+  -- toda hora: a fila ficava parada 59 minutos.
   '45 * * * * *',
   $$SELECT public.dispatch_pending_rule_alerts(40);$$
 );
