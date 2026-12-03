@@ -227,7 +227,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         path: '/recognition-logs',
       },
       { id: 'license-plate', label: 'Placas', icon: Car, path: '/license-plate' },
-      { id: 'vehicles', label: 'Veículos', icon: Car, path: '/vehicles' },
       { id: 'heatmap', label: 'Mapa de Calor', icon: Flame, path: '/heatmap' },
       { id: 'reports', label: 'Relatórios', icon: FileText, path: '/reports' },
       {
@@ -261,13 +260,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         icon: Users,
         path: '/people',
         badge: status.registeredPersons > 0 ? status.registeredPersons : undefined,
-        minRole: 'operator',
-      },
-      {
-        id: 'persons',
-        label: 'Pessoas',
-        icon: Users,
-        path: '/persons',
         minRole: 'operator',
       },
       {
