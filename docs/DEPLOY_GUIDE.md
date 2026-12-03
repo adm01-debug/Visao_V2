@@ -276,17 +276,17 @@ supabase secrets set WHATSAPP_INSTANCE=visao_producao
 
 ### Supabase Secrets (Edge Functions)
 
-| Variável              | Obrigatório | Descrição                     |
-| --------------------- | ----------- | ----------------------------- |
-| `SILICONFLOW_API_KEY` | ✅          | API Key da SiliconFlow para IA |
-| `SILICONFLOW_BASE_URL` | ❌          | Base da API (padrão `https://api.siliconflow.com/v1`) |
+| Variável                   | Obrigatório | Descrição                                               |
+| -------------------------- | ----------- | ------------------------------------------------------- |
+| `SILICONFLOW_API_KEY`      | ✅          | API Key da SiliconFlow para IA                          |
+| `SILICONFLOW_BASE_URL`     | ❌          | Base da API (padrão `https://api.siliconflow.com/v1`)   |
 | `SILICONFLOW_VISION_MODEL` | ❌          | Modelo de visão (padrão `Qwen/Qwen2.5-VL-72B-Instruct`) |
-| `LOVABLE_API_KEY`     | ❌          | Fallback do provedor de visão |
-| `RESEND_API_KEY`      | ❌          | API Key do Resend para emails |
-| `WHATSAPP_API_URL`    | ❌          | URL da API WhatsApp           |
-| `WHATSAPP_API_KEY`    | ❌          | Chave da API WhatsApp         |
-| `WHATSAPP_INSTANCE`   | ❌          | Nome da instância WhatsApp    |
-| `MAPBOX_ACCESS_TOKEN` | ❌          | Token do Mapbox para mapas    |
+| `LOVABLE_API_KEY`          | ❌          | Fallback do provedor de visão                           |
+| `RESEND_API_KEY`           | ❌          | API Key do Resend para emails                           |
+| `WHATSAPP_API_URL`         | ❌          | URL da API WhatsApp                                     |
+| `WHATSAPP_API_KEY`         | ❌          | Chave da API WhatsApp                                   |
+| `WHATSAPP_INSTANCE`        | ❌          | Nome da instância WhatsApp                              |
+| `MAPBOX_ACCESS_TOKEN`      | ❌          | Token do Mapbox para mapas                              |
 
 ### Frontend (.env.local)
 
