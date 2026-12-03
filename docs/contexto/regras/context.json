@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "311cf5c9ed9e8463fc303b98414c09407c37f315",
+  "sha": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 19:34 UTC",
+  "generated_at": "2026-12-03 21:35 UTC",
   "files_total": 3118,
   "code_files": 2377,
-  "code_lines": 384126
+  "code_lines": 384128
  },
  "version": "1.3.2",
- "facts_hash": "be9e229623ae1b84",
+ "facts_hash": "6b66f48208e41f54",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -34032,12 +34032,6 @@
     "schedule": "*/3 * * * *",
     "body": "-- SELECT net.http_post( -- url := 'https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/camera-health-monitor', -- headers := '{\"Content-Type\":\"application/json\",\"apikey\":\"<anon key do projeto morto>\"}'::jsonb, -- body := '{}'::jsonb, -- timeout_milliseconds := 20000); --",
     "src": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql"
-   },
-   {
-    "job": "avaliar-regras-de-automacao",
-    "schedule": "45 * * * * *",
-    "body": "SELECT public.dispatch_pending_rule_alerts(40);",
-    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
    }
   ],
   "views": {
@@ -53178,7 +53172,7 @@
   {
    "module": "supabase/migrations",
    "files": 375,
-   "lines": 39388,
+   "lines": 39390,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -178958,7 +178952,7 @@
   },
   "supabase/migrations/20261203190000_liga_motor_de_regras.sql": {
    "path": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
-   "lines": 374,
+   "lines": 376,
    "errors": [
     ",\n         updated_at = now()\n   WHERE id = p_camera_id\n     AND user_id = p_user_id\n     AND status <> ",
     ", apagando o diagnóstico que a saúde de stream já\n--      havia gravado. Agora só a câmera do evento é marcada, sem sobrescrever\n--      "
@@ -180089,10 +180083,19 @@
   }
  },
  "git": {
-  "sha": "311cf5c9ed9e8463fc303b98414c09407c37f315",
+  "sha": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "53f851b",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(automacao): cron do motor passa a rodar a cada minuto (#328)",
+    "files": [
+     "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+    ]
+   },
    {
     "sha": "311cf5c",
     "date": "2026-12-03",
@@ -180406,34 +180409,16 @@
      "supabase/functions/evidence-seal/index.ts",
      "supabase/functions/timeline-attest/index.ts"
     ]
-   },
-   {
-    "sha": "91de4a3",
-    "date": "2026-12-01",
-    "author": "adm01-debug",
-    "subject": "docs(estado): auditoria planejado x implementado, 437 itens consolidados (#269)",
-    "files": [
-     ".prettierignore",
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "docs/estado/auditoria-planejado/A1-produto.md",
-     "docs/estado/auditoria-planejado/A2-api-integracoes.md",
-     "docs/estado/auditoria-planejado/A3-frontend-ux.md",
-     "docs/estado/auditoria-planejado/B1-melhorias-pendentes.md",
-     "docs/estado/auditoria-planejado/B2a-planos-v16-v19.md",
-     "docs/estado/auditoria-planejado/B2b-planos-antigos.md",
-     "docs/estado/auditoria-planejado/B3-planos-v11-v15.md",
-     "docs/estado/auditoria-planejado/C-relatorios-entrega.md",
-     "docs/estado/auditoria-planejado/D-inventarios.md",
-     "docs/estado/auditoria-planejado/E-infra-ops.md",
-     "docs/estado/auditoria-planejado/F-estrategia-dominio.md",
-     "docs/estado/auditoria-planejado/G-estado-reverificado.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
     3
+   ],
+   [
+    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    2
    ],
    [
     "supabase/functions/process-automation-rules/index.ts",
@@ -180477,10 +180462,6 @@
    ],
    [
     "supabase/functions/process-automation-rules/engine.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     1
    ],
    [

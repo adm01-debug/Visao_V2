@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "311cf5c9ed9e8463fc303b98414c09407c37f315",
+  "commit": "53f851bd42ac0d98a59c0dac29930f7f649cec68",
   "branch": "main",
-  "data_commit": "2026-12-03T16:33:33-03:00",
+  "data_commit": "2026-12-03T18:35:02-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "53f851bd",
+    "data": "2026-12-03",
+    "assunto": "fix(automacao): cron do motor passa a rodar a cada minuto (#328)"
+   },
    {
     "sha": "311cf5c9",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "13293809",
     "data": "2026-12-01",
     "assunto": "docs(estado): credenciais de producao medidas e AGENTS.md corrigido (#273)"
-   },
-   {
-    "sha": "c2366335",
-    "data": "2026-12-01",
-    "assunto": "chore(repo): para de rastrear o relatorio de mobile-nav que a build reescreve (#277)"
    }
   ],
-  "arquivos_mudados_7d": 241,
+  "arquivos_mudados_7d": 237,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 92
+    "commits": 93
    },
    {
     "autor": "dependabot[bot]",

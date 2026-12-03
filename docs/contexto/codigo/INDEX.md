@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `311cf5c9ed9e8463fc303b98414c09407c37f315` (2026-12-03T16:33:33-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `53f851bd42ac0d98a59c0dac29930f7f649cec68` (2026-12-03T18:35:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -385,7 +385,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22744 nós · 39380 arestas · 1959 comunidades · grafo do commit `311cf5c9`
+- 22744 nós · 39380 arestas · 1959 comunidades · grafo do commit `53f851bd`
 - comunidades maiores: button.tsx (608), cn (476), scripts (339), App.tsx (301), input.tsx (277), supabase/client.ts (260), UserManagementPage.tsx (111), PtzCalibrationPanel.tsx (110), rateLimiter.ts (110), webhookSchemas.ts (105), AlertsPage.tsx (99), snapshot.py (89)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -986,6 +986,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `53f851bd` fix(automacao): cron do motor passa a rodar a cada minuto (#328)
 - 2026-12-03 `311cf5c9` fix(automacao): lote do cron volta a ser aceito pela edge (#327)
 - 2026-12-03 `974e8046` feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)
 - 2026-12-03 `21f2a83e` fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)
@@ -1000,7 +1001,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `1efb288e` fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)
 - 2026-12-02 `f4ae2714` fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)
 - 2026-12-02 `185e21f6` fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)
-- 2026-12-02 `82d044fb` chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
