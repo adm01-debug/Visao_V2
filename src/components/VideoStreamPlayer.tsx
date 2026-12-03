@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
   Maximize,
+  PictureInPicture2,
   Minimize,
   Camera as CameraIcon,
   RefreshCw,
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { usePictureInPicture } from '@/hooks/usePictureInPicture';
 import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useVideoStream } from '@/hooks/useVideoStream';
@@ -104,6 +106,11 @@ export function VideoStreamPlayer({
     onError: (error) => onError?.(error.message),
     onSnapshot: (data) => onSnapshot?.(data),
   });
+
+  // N-029: `docs/VIDEO_STREAMING.md:148-158` documentava Picture-in-Picture e
+  // nada no codigo implementava. A decisao de o que o botao faz agora vive em
+  // `@/lib/pictureInPicture`, testada; aqui so o DOM.
+  const pip = usePictureInPicture(videoRef);
 
   // Onda Shinobi 2 — Digital Zoom (client-side, não afeta stream para IA)
   const digitalZoom = useDigitalZoom({
@@ -422,6 +429,14 @@ export function VideoStreamPlayer({
               <Brain className={cn('w-4 h-4', isAnalysisRunning && 'animate-pulse')} />
             </ControlButton>
             <ControlButton
+              tooltip={pip.rotulo}
+              onClick={() => void pip.alternar()}
+              active={pip.ativo}
+              disabled={pip.desabilitado}
+            >
+              <PictureInPicture2 className="w-4 h-4" />
+            </ControlButton>
+            <ControlButton
               tooltip="Estatísticas"
               onClick={() => setShowStatsOverlay((p) => !p)}
               active={showStatsOverlay}
@@ -469,11 +484,13 @@ function ControlButton({
   tooltip,
   onClick,
   active,
+  disabled,
   children,
 }: {
   tooltip: string;
   onClick: () => void;
   active?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -486,6 +503,7 @@ function ControlButton({
             'h-9 w-9 p-0 text-foreground hover:bg-background/20',
             active && 'bg-primary/40'
           )}
+          disabled={disabled}
           onClick={(e) => {
             e.stopPropagation();
             onClick();
