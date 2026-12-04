@@ -1,5 +1,5 @@
 import { logger } from '@/lib/logger';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { DbAlert } from './useAlerts';
@@ -30,16 +30,41 @@ interface UseRealtimeAlertsOptions {
   onAlertUpdated: (alert: DbAlert) => void;
   onAlertDeleted: (alertId: string) => void;
   enabled?: boolean;
+  /**
+   * Quando informado, o hook acumula em `alerts` apenas os alertas recebidos ao
+   * vivo cuja severidade esteja na lista. Sem este filtro o acumulo continua
+   * acontecendo para todas as severidades.
+   */
+  severity?: string[];
+  /** Teto do acumulo em memoria, para nao crescer sem limite numa tela aberta. */
+  maxAlerts?: number;
 }
+
+interface UseRealtimeAlertsResult {
+  /** Alertas recebidos ao vivo desde que o hook montou, mais recentes primeiro. */
+  alerts: DbAlert[];
+  /** true enquanto o canal realtime estiver inscrito e sem erro. */
+  isConnected: boolean;
+}
+
+const SEVERITY_FILTER_VAZIO: string[] = [];
 
 export function useRealtimeAlerts({
   onNewAlert,
   onAlertUpdated,
   onAlertDeleted,
   enabled = true,
-}: UseRealtimeAlertsOptions) {
+  severity = SEVERITY_FILTER_VAZIO,
+  maxAlerts = 50,
+}: UseRealtimeAlertsOptions): UseRealtimeAlertsResult {
+  const [alerts, setAlerts] = useState<DbAlert[]>([]);
+  const [isConnected, setIsConnected] = useState(false);
+
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      setIsConnected(false);
+      return;
+    }
 
     const channel = supabase
       .channel('alerts-realtime')
@@ -53,6 +78,12 @@ export function useRealtimeAlerts({
         (payload) => {
           const newAlert = payload.new as DbAlert;
           logger.debug('New alert received:', newAlert);
+
+          setAlerts((prev) =>
+            prev.some((a) => a.id === newAlert.id)
+              ? prev
+              : [newAlert, ...prev].slice(0, maxAlerts)
+          );
 
           // Show toast notification
           const typeLabel = alertTypeLabels[newAlert.type] || newAlert.type;
@@ -107,6 +138,11 @@ export function useRealtimeAlerts({
         (payload) => {
           const updatedAlert = payload.new as DbAlert;
           logger.debug('Alert updated:', updatedAlert);
+          setAlerts((prev) =>
+            prev.some((a) => a.id === updatedAlert.id)
+              ? prev.map((a) => (a.id === updatedAlert.id ? updatedAlert : a))
+              : prev
+          );
           onAlertUpdated(updatedAlert);
         }
       )
@@ -120,16 +156,26 @@ export function useRealtimeAlerts({
         (payload) => {
           const deletedId = payload.old.id as string;
           logger.debug('Alert deleted:', deletedId);
+          setAlerts((prev) => prev.filter((a) => a.id !== deletedId));
           onAlertDeleted(deletedId);
         }
       )
       .subscribe((status) => {
         logger.debug('Realtime subscription status:', status);
+        setIsConnected(status === 'SUBSCRIBED');
       });
 
     return () => {
       logger.debug('Unsubscribing from alerts realtime');
+      setIsConnected(false);
       supabase.removeChannel(channel);
     };
-  }, [enabled, onNewAlert, onAlertUpdated, onAlertDeleted]);
+  }, [enabled, onNewAlert, onAlertUpdated, onAlertDeleted, maxAlerts]);
+
+  // O filtro de severidade vale para o acumulo exposto; o callback continua
+  // recebendo tudo, porque quem ja consumia o hook depende disso.
+  const alertasFiltrados =
+    severity.length === 0 ? alerts : alerts.filter((a) => severity.includes(a.severity));
+
+  return { alerts: alertasFiltrados, isConnected };
 }
