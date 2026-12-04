@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f59a20aada685b93ff71974ac054208a2f550b1c",
+  "commit": "04f27ced86d6a405f68698cf24c38580af20a887",
   "branch": "main",
-  "data_commit": "2026-12-04T18:09:59-03:00",
+  "data_commit": "2026-12-04T18:10:06-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "04f27ced",
+    "data": "2026-12-04",
+    "assunto": "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)"
+   },
    {
     "sha": "f59a20aa",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "af38e4e1",
     "data": "2026-12-03",
     "assunto": "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)"
-   },
-   {
-    "sha": "b6eb5fd3",
-    "data": "2026-12-03",
-    "assunto": "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)"
    }
   ],
   "arquivos_mudados_7d": 226,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 122
+    "commits": 123
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3080,
   "arquivos_codigo": 1995,
-  "linhas_codigo": 344766,
+  "linhas_codigo": 344775,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31644
+   "linhas": 31653
   },
   "tailwind.config.ts": {
    "arquivos": 1,

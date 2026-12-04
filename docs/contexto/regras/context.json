@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f59a20aada685b93ff71974ac054208a2f550b1c",
+  "sha": "04f27ced86d6a405f68698cf24c38580af20a887",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 21:14 UTC",
+  "generated_at": "2026-12-04 21:18 UTC",
   "files_total": 3155,
   "code_files": 2414,
-  "code_lines": 389229
+  "code_lines": 389238
  },
  "version": "1.3.2",
- "facts_hash": "8bf24ae03b0bc9f3",
+ "facts_hash": "9d123b84842d296d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53021,7 +53021,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31910,
+   "lines": 31919,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -175182,7 +175182,7 @@
   },
   "supabase/functions/cron-watchdog/index.ts": {
    "path": "supabase/functions/cron-watchdog/index.ts",
-   "lines": 211,
+   "lines": 220,
    "tables": [
     {
      "table": "cron_watchdog_runs",
@@ -182023,10 +182023,19 @@
   }
  },
  "git": {
-  "sha": "f59a20aada685b93ff71974ac054208a2f550b1c",
+  "sha": "04f27ced86d6a405f68698cf24c38580af20a887",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "04f27ce",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)",
+    "files": [
+     "supabase/functions/cron-watchdog/index.ts"
+    ]
+   },
    {
     "sha": "f59a20a",
     "date": "2026-12-04",
@@ -182397,21 +182406,16 @@
      "src/lib/faces/__tests__/localFaceMatch.test.ts",
      "src/lib/faces/localFaceMatch.ts"
     ]
-   },
-   {
-    "sha": "53f851b",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(automacao): cron do motor passa a rodar a cada minuto (#328)",
-    "files": [
-     "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     10
+   ],
+   [
+    "supabase/functions/cron-watchdog/index.ts",
+    2
    ],
    [
     "src/pages/ProfilePage.tsx",
@@ -182439,10 +182443,6 @@
    ],
    [
     "src/hooks/useRealtimeAlerts.ts",
-    1
-   ],
-   [
-    "supabase/functions/cron-watchdog/index.ts",
     1
    ],
    [
