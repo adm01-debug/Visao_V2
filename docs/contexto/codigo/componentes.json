@@ -7462,15 +7462,15 @@
    "arquivo": "src/components/ui/PasswordStrength.tsx",
    "exports": [
     "PasswordStrength",
-    "PasswordStrengthResult"
+    "SENHA_MINIMA"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 111,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -9800,7 +9800,7 @@
     "ResetPasswordPage"
    ],
    "export_default": "ResetPasswordPage",
-   "linhas": 179,
+   "linhas": 187,
    "dominio": "pages",
    "hooks_locais": [
     "useToast"
@@ -9919,9 +9919,10 @@
     "StreamSettingsPage"
    ],
    "export_default": "StreamSettingsPage",
-   "linhas": 245,
+   "linhas": 295,
    "dominio": "pages",
    "hooks_locais": [
+    "useCameraVault",
     "useCameras",
     "useMediaMTX"
    ],

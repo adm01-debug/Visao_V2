@@ -8223,6 +8223,8 @@
     "nvr_id": "string | null",
     "ptz_capable": "boolean",
     "status": "Database[\"public\"][\"Enums\"][\"camera_status\"]",
+    "stream_protocol": "Database[\"public\"][\"Enums\"][\"stream_protocol\"] | null",
+    "stream_status": "Database[\"public\"][\"Enums\"][\"stream_status\"] | null",
     "stream_url": "string | null",
     "substream_enabled": "boolean",
     "substream_protocol": "string | null",
@@ -8234,8 +8236,6 @@
    },
    "drift": {
     "so_na_migration": [
-     "stream_protocol",
-     "stream_status",
      "stream_config",
      "last_frame_at",
      "fps",

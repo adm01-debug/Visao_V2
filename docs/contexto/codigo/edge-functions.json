@@ -364,7 +364,7 @@
    "nome": "camera-credentials-vault",
    "entrada": "supabase/functions/camera-credentials-vault/index.ts",
    "arquivos": 1,
-   "linhas": 443,
+   "linhas": 475,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

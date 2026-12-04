@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1694)",
+   "TypeScript (1696)",
    "Markdown (423)",
    "SQL (396)",
    "JavaScript (300)",
@@ -2560,7 +2560,7 @@
   {
    "arquivo": "docs/SECURITY_BEST_PRACTICES.md",
    "titulo": "Security Best Practices",
-   "linhas": 152
+   "linhas": 168
   },
   {
    "arquivo": "docs/SECURITY_GUIDE.md",

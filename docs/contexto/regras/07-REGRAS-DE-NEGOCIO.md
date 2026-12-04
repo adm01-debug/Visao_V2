@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9c87ef213` · branch `main` · 2026-12-04 05:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7363bcadcf` · branch `main` · 2026-12-04 05:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1039,6 +1039,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `analysis_sessions` | `status` | `idle`, `running`, `paused`, `error`, `stopped`, `scheduled` | `idle` |
 | `video_clips` | `status` | `completed`, `failed`, `processing`, `recording` | `recording` |
 | `cameras` | `status` | `online`, `offline`, `alert`, `warning` | `offline` |
+| `cameras` | `stream_status` | `disconnected`, `connecting`, `connected`, `playing`, `buffering`, `paused`, `error`, `reconnecting` |  |
 | `recording_sessions` | `status` | **livre (sem enum/CHECK)** | `recording` |
 | `stream_recordings` | `status` | `high`, `low`, `medium`, `mkv`, `mp4`, `recording`, `ultra`, `webm` | `recording` |
 | `stream_stats` | `connection_status` | `disconnected`, `connecting`, `connected`, `playing`, `buffering`, `paused`, `error`, `reconnecting` |  |
@@ -1439,7 +1440,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unknown` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/ptz/RelayHealthWatchdog.tsx`<br>`src/hooks/ppe/usePPELocalML.ts`<br>`src/hooks/useFaceRecognitionAlerts.ts`<br>`src/hooks/useRelayAgentHealth.ts`<br>… +3 |
 | `status` | `unreadable` | compara, escreve | `src/lib/alarms/admissionPurgeHistory.ts` |
 | `status` | `unverified` | compara, escreve | `src/lib/evidence/exportRegistryView.ts` |
-| … +46 linhas — lista completa em `context.json` | | | |
+| … +47 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2204,7 +2205,7 @@ _nenhum item encontrado_
   ```
 - **validatePassword(password: string)** — `src/constants/validation.ts`
   ```
-  
+  avaliarSenhaAceitavel(password);
   ```
 - **generateStreamKey()** — `src/hooks/useCameraIngest.ts`
   ```
@@ -2481,6 +2482,10 @@ _nenhum item encontrado_
 - **generateProductivityData(_persons: Array<{ id: string; name: string; department: string | null }>)** — `src/pages/ProductivityDashboardPage.tsx`
   ```
   return [];
+  ```
+- **protocoloValido(valor: unknown)** — `src/pages/StreamSettingsPage.tsx`
+  ```
+  return typeof valor === 'string' && (PROTOCOLOS_DE_STREAM as readonly string[]).includes(valor);
   ```
 - **totalDePessoas(metricas: readonly MetricaDeZona[])** — `src/pages/collaborator-flow/flowMetrics.ts`
   ```
@@ -2801,6 +2806,7 @@ _nenhum item encontrado_
 | `MAX_ENTRIES` | `500` | `src/lib/navigationCLSLog.ts` |
 | `DB_VERSION` | `2` | `src/lib/offlineStorage.ts` |
 | `HOUR_MS` | `3` | `src/lib/partitionBacklogTrend.ts` |
+| `SENHA_MINIMA` | `8` | `src/lib/passwordPolicy.ts` |
 | `RING_MAX` | `200` | `src/lib/perfMetrics.ts` |
 | `READY_STATE_MINIMO` | `2` | `src/lib/pictureInPicture.ts` |
 | `WILSON_Z` | `1.959963984540054` | `src/lib/relayRedeliveryHealth.ts` |
@@ -2974,8 +2980,7 @@ _nenhum item encontrado_
 | `WARN_CADENCE_FACTOR` | `2` | `src/lib/retention/retentionRegistry.ts` |
 | `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
-| `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
-| … +145 linhas — lista completa em `context.json` | | |
+| … +146 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3673,7 +3678,7 @@ _nenhum item encontrado_
 | Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +395 linhas — lista completa em `context.json` | |
+| … +396 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3707,7 +3712,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3071 testes em 272 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3087 testes em 273 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3765,6 +3770,7 @@ _nenhum item encontrado_
 | `src/lib/permissions/__tests__/capabilities.test.ts` | 17 | capabilities — piso dos papéis · C2: o piso é monotônico na hierarquia · C7: todo papel resolve mesmo sem concessão · admin cobre o catálogo inteiro … |
 | `src/test/lib/alertSoundPresets.test.ts` | 17 | PRESETS_DE_SOM · são exatamente os três nomes que a documentação promete · cada preset cobre as 4 severidades com os 6 campos · volume sempre dentro de 0 e 1 — fora disso o Web Audio satura … |
 | `src/__tests__/lib/agentHealing.test.ts` | 16 | computeDeafRatio · retorna null com amostra insuficiente · ignora tarefas ainda pendentes no denominador · decideAgentHealing … |
+| `src/lib/__tests__/passwordPolicy.test.ts` | 16 | SENHA_MINIMA · é 8, o valor que a doc de autenticação promete · getPasswordStrength · senha vazia não opina nem bloqueia (campo ainda não preenchido) … |
 | `src/lib/collab/__tests__/collabNavBadge.test.ts` | 16 | ageInHours (C8) · entradas inválidas viram null em vez de NaN · timestamp no futuro nunca vira idade negativa · idade é medida em horas … |
 | `src/lib/devices/__tests__/onvifPullPointParse.test.ts` | 16 | parseSubscribeResponse · extrai endereço e carimbos independentemente do prefixo · é total diante de lixo · leaseFromDeviceClocks … |
 | `src/lib/faces/__tests__/faceSearch.test.ts` | 16 | normalizeFaceSearchCriteria · recusa janela ausente e invertida · recusa janela no futuro e acima do teto · nunca deixa o fim ultrapassar o agora … |
@@ -4334,6 +4340,9 @@ _nenhum item encontrado_
 | * Severidade derivada apenas do valor absoluto corrente. */ | `src/lib/partitionBacklogTrend.ts` |
 | * Severidade derivada apenas do horizonte projetado de saturação. */ | `src/lib/partitionBacklogTrend.ts` |
 | O early-return acima garante samples.length > 0; o fallback existe apenas | `src/lib/partitionBacklogTrend.ts` |
+| a sua própria regra (`password.length < 6`) e `src/constants/validation.ts` | `src/lib/passwordPolicy.ts` |
+| * Regra em vigor: mínimo 8 caracteres, pelo menos 3 dos 5 requisitos, e nunca | `src/lib/passwordPolicy.ts` |
+| * Mínimo de caracteres exigido em cadastro e troca de senha. */ | `src/lib/passwordPolicy.ts` |
 | mas não pode entrar agora — isso é `proximaAcaoDePip`. | `src/lib/pictureInPicture.ts` |
 | * O que o botão deve fazer agora. | `src/lib/pictureInPicture.ts` |
 | usuário, iframe sem permissão) e isso não pode derrubar o player. | `src/lib/pictureInPicture.ts` |
@@ -4388,7 +4397,4 @@ _nenhum item encontrado_
 | reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
 | * Regra de robustez: motivo desconhecido NUNCA é descartado. Cai em | `src/lib/agents/healingTrail.ts` |
 | T5 cada regra do árbitro é reconhecida pelo seu texto canônico | `src/lib/agents/healingTrail.ts` |
-| * Regra que produziu a decisão. Os nomes seguem as âncoras R0..R3 documentadas | `src/lib/agents/healingTrail.ts` |
-| * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
-| resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
-| … +783 linhas — lista completa em `context.json` | |
+| … +787 linhas — lista completa em `context.json` | |

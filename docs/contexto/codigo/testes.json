@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 294,
+ "total": 295,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 229
+  "unit": 230
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 192
+   "arquivos": 193
   },
   {
    "padrao": "tests/",
@@ -1141,6 +1141,15 @@
     "src/lib/maintenance/ownerFilter.ts"
    ],
    "casos": 11
+  },
+  {
+   "arquivo": "src/lib/__tests__/passwordPolicy.test.ts",
+   "tipo": "unit",
+   "linhas": 88,
+   "testa": [
+    "src/lib/passwordPolicy.ts"
+   ],
+   "casos": 13
   },
   {
    "arquivo": "src/lib/__tests__/pictureInPicture.test.ts",
@@ -2789,6 +2798,7 @@
   "src/lib/navigation/navBadge.ts": 1,
   "src/lib/onvifProfiles.ts": 1,
   "src/lib/partitionBacklogTrend.ts": 1,
+  "src/lib/passwordPolicy.ts": 1,
   "src/lib/permissions/capabilities.ts": 2,
   "src/lib/permissions/grantConsole.ts": 1,
   "src/lib/pictureInPicture.ts": 1,

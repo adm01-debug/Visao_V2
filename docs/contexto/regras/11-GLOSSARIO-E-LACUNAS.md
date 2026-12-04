@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9c87ef213` · branch `main` · 2026-12-04 05:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7363bcadcf` · branch `main` · 2026-12-04 05:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -49,7 +49,7 @@
 | `camera_snapshots` | Capturas de tela das câmeras | 9 colunas | migration |
 | `camera_vault_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `camera_vault_coverage_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | types.ts |
-| `cameras` | _(sem COMMENT ON TABLE — significado não documentado)_ | 21 colunas | migration |
+| `cameras` | _(sem COMMENT ON TABLE — significado não documentado)_ | 23 colunas | migration |
 | `collab_entries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `collab_entry_purge_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `collab_governance_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |

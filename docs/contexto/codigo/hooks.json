@@ -1743,10 +1743,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/cameras/AddCameraDialog.tsx",
-    "src/components/security/CameraVaultAuditCard.tsx"
+    "src/components/security/CameraVaultAuditCard.tsx",
+    "src/pages/StreamSettingsPage.tsx"
    ],
    "coberto_por_testes": 0
   },

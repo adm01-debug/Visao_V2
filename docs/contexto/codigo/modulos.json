@@ -4167,7 +4167,7 @@
    "modulo": "components/ui",
    "arquivos": 80,
    "testes": 1,
-   "linhas": 9144,
+   "linhas": 8968,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4914,7 +4914,7 @@
    "modulo": "constants",
    "arquivos": 22,
    "testes": 0,
-   "linhas": 957,
+   "linhas": 963,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4944,7 +4944,9 @@
     "pages",
     "types/zones"
    ],
-   "depende_de_modulos": [],
+   "depende_de_modulos": [
+    "lib"
+   ],
    "pacotes_externos": []
   },
   {
@@ -6443,7 +6445,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 11353,
+   "linhas": 11363,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6782,9 +6784,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 77,
+   "arquivos": 78,
    "testes": 0,
-   "linhas": 11371,
+   "linhas": 11576,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7088,6 +7090,7 @@
     "components/webcam",
     "components/widgets",
     "components/zones",
+    "constants",
     "contexts",
     "contexts/a11y",
     "hooks",
@@ -7128,7 +7131,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 37,
+   "testes": 38,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -7846,7 +7849,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22814,
+   "linhas": 22872,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

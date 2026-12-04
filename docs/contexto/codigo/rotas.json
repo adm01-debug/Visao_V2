@@ -2318,7 +2318,7 @@
    "papeis": [
     "meter"
    ],
-   "arquivos_puxados": 18
+   "arquivos_puxados": 19
   },
   {
    "protegida": true,
@@ -19149,6 +19149,7 @@
    "hooks": [
     "useEffect",
     "useLocation",
+    "useMemo",
     "useNavigate",
     "useState",
     "useToast"
@@ -19162,9 +19163,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "meter"
    ],
-   "arquivos_puxados": 12
+   "arquivos_puxados": 14
   },
   {
    "protegida": true,
