@@ -99,7 +99,7 @@ describe('metricasDeZona', () => {
     const m = metricasDeZona(ZONAS, []);
     expect(m[0]?.name).toBe('Linha A');
     expect(m[0]?.color).toBe('hsl(1, 1%, 1%)');
-    expect(m[1]?.color).toBe('hsl(217, 91%, 60%)');
+    expect(m[1]?.color).toBe('hsl(var(--primary))');
   });
 
   it('expõe quantos eventos sustentam o número', () => {

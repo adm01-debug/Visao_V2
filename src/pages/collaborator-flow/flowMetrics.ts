@@ -61,7 +61,7 @@ export interface MetricaDeZona {
   eventosConsiderados: number;
 }
 
-const COR_PADRAO_DE_ZONA = 'hsl(217, 91%, 60%)';
+const COR_PADRAO_DE_ZONA = 'hsl(var(--primary))';
 
 function ehEntrada(tipo: string): boolean {
   return (TIPOS_DE_ENTRADA as readonly string[]).includes(tipo);
