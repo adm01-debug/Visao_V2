@@ -227,10 +227,10 @@ describe('useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem sa
       await result.current.analyzeCamera('cam-1', 'Portaria');
     });
 
+    // A analise so recebe o substream publico: a URL do cofre nao desce ao browser.
     expect(capture).toHaveBeenCalledWith({
       cameraId: 'cam-1',
       hlsUrl: null,
-      fallbackHlsUrl: 'https://mtx/hls/cam1.m3u8',
     });
     const corpo = (invoke.mock.calls[0]?.[1] as { body: Record<string, string> }).body;
     expect(corpo.imageUrl).toBe('https://bucket/cam-1.jpg');
