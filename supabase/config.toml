@@ -89,3 +89,5 @@ verify_jwt = false
 [functions.maintenance-alerts-dispatch]
 verify_jwt = false
 
+[functions.export-my-data]
+verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da funcao (auth.getUser)
