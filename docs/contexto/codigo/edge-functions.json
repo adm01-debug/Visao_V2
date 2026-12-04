@@ -292,7 +292,7 @@
    "nome": "analyze-license-plate",
    "entrada": "supabase/functions/analyze-license-plate/index.ts",
    "arquivos": 1,
-   "linhas": 152,
+   "linhas": 156,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

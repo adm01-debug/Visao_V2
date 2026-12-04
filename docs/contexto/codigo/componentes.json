@@ -3748,7 +3748,7 @@
     "LicensePlateRecognition"
    ],
    "export_default": "LicensePlateRecognition",
-   "linhas": 199,
+   "linhas": 202,
    "dominio": "components",
    "hooks_locais": [
     "useAuth",

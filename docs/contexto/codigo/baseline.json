@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d02af97278f8750990f26b675ac42f1d1161461a",
+  "commit": "6125e791b94b12c95a8ef8571be653fd03c264cd",
   "branch": "main",
-  "data_commit": "2026-12-04T18:38:32-03:00",
+  "data_commit": "2026-12-04T18:50:50-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6125e791",
+    "data": "2026-12-04",
+    "assunto": "fix: placa por regex nao reporta confianca inventada (#363)"
+   },
    {
     "sha": "d02af972",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "938ed480",
     "data": "2026-12-03",
     "assunto": "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)"
-   },
-   {
-    "sha": "c8ceed1a",
-    "data": "2026-12-03",
-    "assunto": "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)"
    }
   ],
-  "arquivos_mudados_7d": 228,
+  "arquivos_mudados_7d": 229,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 125
+    "commits": 126
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3081,
   "arquivos_codigo": 1996,
-  "linhas_codigo": 344865,
+  "linhas_codigo": 344872,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1756,7 +1756,7 @@
   },
   "src/components": {
    "arquivos": 654,
-   "linhas": 89875
+   "linhas": 89878
   },
   "src/config": {
    "arquivos": 12,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31672
+   "linhas": 31676
   },
   "tailwind.config.ts": {
    "arquivos": 1,
