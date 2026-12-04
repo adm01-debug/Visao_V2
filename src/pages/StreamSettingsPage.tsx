@@ -191,7 +191,7 @@ export default function StreamSettingsPage() {
                   cameras.map((camera) => {
                     const isSelected = selectedCamera?.id === camera.id;
                     const isOnline = camera.status === 'online' || camera.status === 'alert';
-                    const hasStream = !!camera.stream_url;
+                    const hasStream = !!camera.substream_url;
 
                     return (
                       <button
@@ -246,7 +246,7 @@ export default function StreamSettingsPage() {
           <section aria-label="Painel de configuração" className="lg:col-span-2 space-y-6">
             {selectedCamera ? (
               <>
-                {selectedCamera.stream_url && (
+                {selectedCamera.substream_url && (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -259,7 +259,7 @@ export default function StreamSettingsPage() {
                         cameraId={selectedCamera.id}
                         cameraName={selectedCamera.name}
                         location={selectedCamera.location}
-                        streamUrl={selectedCamera.stream_url}
+                        streamUrl={selectedCamera.substream_url}
                         showStats
                       />
                     </CardContent>
@@ -268,7 +268,6 @@ export default function StreamSettingsPage() {
                 <StreamConfigPanel
                   cameraId={selectedCamera.id}
                   cameraName={selectedCamera.name}
-                  initialStreamUrl={selectedCamera.stream_url || ''}
                   onSave={handleSaveConfig}
                   onTest={handleTestStream}
                 />
