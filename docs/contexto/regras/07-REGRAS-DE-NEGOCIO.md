@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `929049b35c` · branch `main` · 2026-12-04 22:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `33c049fc25` · branch `main` · 2026-12-04 22:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3674,7 +3674,7 @@ _nenhum item encontrado_
 | Meça o sweep real de ${AXIS_LABEL[axis]} antes de revalidar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Máximo (${cur.toFixed(2)}) precisa ser maior que o mínimo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Mínimo (${cur.toFixed(2)}) precisa ser menor que o máximo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +407 linhas — lista completa em `context.json` | |
+| … +411 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4093,6 +4093,8 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
 | `notify` | `supabase/migrations/20261204130000_regra_camera_offline.sql` |
 | `notify` | `supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql` |
+| `notify` | `supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql` |
+| `notify` | `supabase/migrations/20261204190000_guarda_stream_health_probe.sql` |
 | `notify` | `tests/rls/cron-jobs-commands.sql` |
 | `notify` | `tests/rls/settings-backup-import.sql` |
 | `enqueue(` | `workers/media-uploader/index.mjs` |
@@ -4401,4 +4403,4 @@ _nenhum item encontrado_
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
 | * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
 | * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
-| … +797 linhas — lista completa em `context.json` | |
+| … +798 linhas — lista completa em `context.json` | |

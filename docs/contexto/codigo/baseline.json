@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "929049b35cfd186e29ee9941f967d05f85430e03",
+  "commit": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
   "branch": "main",
-  "data_commit": "2026-12-04T19:45:05-03:00",
+  "data_commit": "2026-12-04T19:47:45-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "33c049fc",
+    "data": "2026-12-04",
+    "assunto": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)"
+   },
+   {
+    "sha": "0f7c6a83",
+    "data": "2026-12-04",
+    "assunto": "fix: exige x-cron-secret no stream-health-probe (#353)"
+   },
+   {
+    "sha": "e4bcfecf",
+    "data": "2026-12-04",
+    "assunto": "fix: remove as cameras semeadas por mockData.ts (#354)"
+   },
    {
     "sha": "929049b3",
     "data": "2026-12-04",
@@ -116,24 +131,9 @@
     "sha": "d99dbc4f",
     "data": "2026-12-03",
     "assunto": "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)"
-   },
-   {
-    "sha": "6720cacd",
-    "data": "2026-12-03",
-    "assunto": "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)"
-   },
-   {
-    "sha": "4c9e9632",
-    "data": "2026-12-03",
-    "assunto": "chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)"
-   },
-   {
-    "sha": "8f51203e",
-    "data": "2026-12-03",
-    "assunto": "fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)"
    }
   ],
-  "arquivos_mudados_7d": 230,
+  "arquivos_mudados_7d": 235,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 127
+    "commits": 130
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3082,
+  "arquivos_total": 3085,
   "arquivos_codigo": 1996,
-  "linhas_codigo": 344872,
+  "linhas_codigo": 344878,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 381,
+  "migrations": 384,
   "cron_jobs": 49,
   "testes": 299,
   "workflows": 46,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31676
+   "linhas": 31682
   },
   "tailwind.config.ts": {
    "arquivos": 1,

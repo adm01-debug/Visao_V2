@@ -6717,6 +6717,7 @@
    "supabase/functions/_shared/replicate.ts"
   ],
   "supabase/functions/maintenance-alerts-dispatch/index.ts": [
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/maintenanceDispatchPolicy.ts"
   ],
   "supabase/functions/mediamtx-proxy/index.ts": [
@@ -6844,6 +6845,7 @@
   ],
   "supabase/functions/stream-health-probe/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/maskSecrets.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],

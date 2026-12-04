@@ -1425,7 +1425,7 @@
    "nome": "maintenance-alerts-dispatch",
    "entrada": "supabase/functions/maintenance-alerts-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 404,
+   "linhas": 407,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1454,6 +1454,7 @@
     "api.telegram.org"
    ],
    "usa_shared": [
+    "cronGuard.ts",
     "maintenanceDispatchPolicy.ts"
    ],
    "chamada_pelo_front": [],
@@ -2442,7 +2443,7 @@
    "nome": "stream-health-probe",
    "entrada": "supabase/functions/stream-health-probe/index.ts",
    "arquivos": 1,
-   "linhas": 158,
+   "linhas": 161,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2463,6 +2464,7 @@
    "hosts_externos": [],
    "usa_shared": [
     "contractValidation.ts",
+    "cronGuard.ts",
     "maskSecrets.ts",
     "webhookSchemas.ts"
    ],

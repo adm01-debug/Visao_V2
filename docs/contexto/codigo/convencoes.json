@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)",
+   "fix: exige x-cron-secret no stream-health-probe (#353)",
+   "fix: remove as cameras semeadas por mockData.ts (#354)",
    "fix: corrige colunas do vigia de purga do relay (#356)",
-   "fix: placa por regex nao reporta confianca inventada (#363)",
-   "fix: watchdog cobra jobs diarios com janela correta (#362)",
-   "fix: hook de reconhecimento facial usa tabelas reais (#361)",
-   "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)"
+   "fix: placa por regex nao reporta confianca inventada (#363)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "929049b35cfd186e29ee9941f967d05f85430e03",
+  "sha": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 22:47 UTC",
-  "files_total": 3157,
-  "code_files": 2416,
-  "code_lines": 389420
+  "generated_at": "2026-12-04 22:54 UTC",
+  "files_total": 3160,
+  "code_files": 2419,
+  "code_lines": 389650
  },
  "version": "1.3.2",
- "facts_hash": "3054e54b298517c1",
+ "facts_hash": "a02a169b75e3ef6b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 998,
    ".tsx": 708,
-   ".sql": 400,
+   ".sql": 403,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29772,10 +29772,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "src": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
+    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert', 'maintenance-alerts-dispatch', 'stream-health-probe' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -34482,6 +34482,9 @@
    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
    "supabase/migrations/20261204130000_regra_camera_offline.sql",
    "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+   "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+   "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+   "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
    "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
@@ -53032,7 +53035,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31942,
+   "lines": 31948,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53243,8 +53246,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 381,
-   "lines": 39818,
+   "files": 384,
+   "lines": 40042,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -63208,6 +63211,22 @@
     "msg": ",\n      "
    },
    {
+    "file": "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+    "msg": ")\n--       THEN coalesce((SELECT jsonb_build_object("
+   },
+   {
+    "file": "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+    "msg": ",\n      "
+   },
+   {
+    "file": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    "msg": ",\n      "
+   },
+   {
+    "file": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    "msg": ",\n--                        "
+   },
+   {
     "file": "tests/load/k6-camera-previews.js",
     "msg": "ANON_KEY é obrigatório. Exporte antes de rodar."
    },
@@ -67782,6 +67801,10 @@
    {
     "file": "supabase/migrations/20260726211231_7178e6d5-c1d4-448f-afe8-dbb7dc7f7702.sql",
     "text": "Escrita apenas por rotinas SECURITY DEFINER; a API só lê."
+   },
+   {
+    "file": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    "text": "* * *\") e quem deve chamar. Esta migration"
    },
    {
     "file": "tests/load/k6-camera-previews.js",
@@ -101643,6 +101666,14 @@
     "call": "notify"
    },
    {
+    "file": "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    "call": "notify"
+   },
+   {
     "file": "tests/rls/cron-jobs-commands.sql",
     "call": "notify"
    },
@@ -112867,10 +112898,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "src": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
+    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert', 'maintenance-alerts-dispatch', 'stream-health-probe' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -176186,7 +176217,7 @@
   },
   "supabase/functions/maintenance-alerts-dispatch/index.ts": {
    "path": "supabase/functions/maintenance-alerts-dispatch/index.ts",
-   "lines": 404,
+   "lines": 407,
    "tables": [
     {
      "table": "maintenance_dispatch_runs",
@@ -178355,7 +178386,7 @@
   },
   "supabase/functions/stream-health-probe/index.ts": {
    "path": "supabase/functions/stream-health-probe/index.ts",
-   "lines": 158,
+   "lines": 161,
    "tables": [
     {
      "table": "cameras",
@@ -181019,6 +181050,35 @@
     "notify"
    ]
   },
+  "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql": {
+   "path": "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+   "lines": 84,
+   "errors": [
+    ")\n--       THEN coalesce((SELECT jsonb_build_object(",
+    ",\n      "
+   ],
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/migrations/20261204190000_guarda_stream_health_probe.sql": {
+   "path": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+   "lines": 85,
+   "errors": [
+    ",\n      ",
+    ",\n--                        "
+   ],
+   "rule_comments": [
+    "* * *\") e quem deve chamar. Esta migration"
+   ],
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql": {
+   "path": "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
+   "lines": 55
+  },
   "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql": {
    "path": "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
    "lines": 85,
@@ -182144,10 +182204,39 @@
   }
  },
  "git": {
-  "sha": "929049b35cfd186e29ee9941f967d05f85430e03",
+  "sha": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "33c049f",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)",
+    "files": [
+     "supabase/functions/maintenance-alerts-dispatch/index.ts",
+     "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql"
+    ]
+   },
+   {
+    "sha": "0f7c6a8",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: exige x-cron-secret no stream-health-probe (#353)",
+    "files": [
+     "supabase/functions/stream-health-probe/index.ts",
+     "supabase/migrations/20261204190000_guarda_stream_health_probe.sql"
+    ]
+   },
+   {
+    "sha": "e4bcfec",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: remove as cameras semeadas por mockData.ts (#354)",
+    "files": [
+     "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql"
+    ]
+   },
    {
     "sha": "929049b",
     "date": "2026-12-04",
@@ -182469,65 +182558,16 @@
      "src/lib/__tests__/pictureInPicture.test.ts",
      "src/lib/pictureInPicture.ts"
     ]
-   },
-   {
-    "sha": "2155298",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)",
-    "files": [
-     "public/_headers",
-     "vercel.json"
-    ]
-   },
-   {
-    "sha": "af38e4e",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)",
-    "files": [
-     "docs/DEPLOY_GUIDE.md",
-     "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
-     "supabase/functions/_shared/__tests__/visionProvider_test.ts",
-     "supabase/functions/_shared/visionProvider.ts",
-     "supabase/functions/analyze-image/index.ts",
-     "supabase/functions/analyze-license-plate/index.ts",
-     "supabase/functions/compare-faces/index.ts",
-     "supabase/functions/detect-behavior/index.ts",
-     "supabase/functions/detect-faces/index.ts",
-     "supabase/functions/generate-face-encoding/index.ts",
-     "supabase/functions/process-frame/index.ts"
-    ]
-   },
-   {
-    "sha": "b6eb5fd",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
-    "files": [
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "src/components/favorite-views/FavoriteArrangementGrid.tsx",
-     "src/components/monitor-groups/MonitorGroupEditor.tsx",
-     "src/hooks/useMonitorGroups.ts",
-     "src/lib/views/__tests__/monitorLayouts.test.ts",
-     "src/lib/views/favoriteViewRestore.ts",
-     "src/lib/views/monitorLayouts.ts",
-     "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    7
+    6
    ],
    [
     "supabase/functions/cron-watchdog/index.ts",
     3
-   ],
-   [
-    "supabase/functions/analyze-license-plate/index.ts",
-    2
    ],
    [
     "src/pages/ProfilePage.tsx",
@@ -182542,12 +182582,28 @@
     2
    ],
    [
-    "docs/DEPLOY_GUIDE.md",
+    "docs/SECURITY_BEST_PRACTICES.md",
     2
    ],
    [
-    "docs/SECURITY_BEST_PRACTICES.md",
-    2
+    "supabase/functions/maintenance-alerts-dispatch/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+    1
+   ],
+   [
+    "supabase/functions/stream-health-probe/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
+    1
    ],
    [
     "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
@@ -182555,6 +182611,10 @@
    ],
    [
     "src/components/LicensePlateRecognition.tsx",
+    1
+   ],
+   [
+    "supabase/functions/analyze-license-plate/index.ts",
     1
    ],
    [
@@ -182579,22 +182639,6 @@
    ],
    [
     "src/lib/avatarUrl.ts",
-    1
-   ],
-   [
-    "supabase/functions/admin-users/index.ts",
-    1
-   ],
-   [
-    "vite.config.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cronGuard.ts",
-    1
-   ],
-   [
-    "supabase/functions/glacier-stuck-monitor/index.ts",
     1
    ]
   ]
