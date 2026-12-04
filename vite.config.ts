@@ -30,6 +30,7 @@ for (const nome of Object.keys(process.env)) {
   VITE_ENV_VAZIAS_IGNORADAS.push(nome);
 }
 if (VITE_ENV_VAZIAS_IGNORADAS.length > 0) {
+  // eslint-disable-next-line no-console
   console.warn(
     `[vite] ignorando ${VITE_ENV_VAZIAS_IGNORADAS.length} VITE_* vazia(s) do ambiente, ` +
       `o arquivo .env tem precedencia: ${VITE_ENV_VAZIAS_IGNORADAS.join(', ')}`
