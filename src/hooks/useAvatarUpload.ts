@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { validateFileSignature } from '@/lib/file-validation';
+import { reassinarUrlDoAvatar } from '@/lib/avatarUrl';
 
 export function useAvatarUpload() {
   const { user } = useAuth();
@@ -32,11 +33,8 @@ export function useAvatarUpload() {
 
       if (uploadError) throw uploadError;
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('avatars').getPublicUrl(filePath);
-
-      const url = `${publicUrl}?t=${Date.now()}`;
+      // Bucket `avatars` e privado: a URL publica nunca abre.
+      const url = await reassinarUrlDoAvatar(filePath);
 
       await supabase
         .from('profiles')
