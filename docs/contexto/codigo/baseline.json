@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
+  "commit": "c264049ca45281ab68b6a8837c6d95225cca59d6",
   "branch": "main",
-  "data_commit": "2026-12-04T06:24:52-03:00",
+  "data_commit": "2026-12-04T07:51:28-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "c264049c",
+    "data": "2026-12-04",
+    "assunto": "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)"
+   },
    {
     "sha": "49c21152",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "53f851bd",
     "data": "2026-12-03",
     "assunto": "fix(automacao): cron do motor passa a rodar a cada minuto (#328)"
-   },
-   {
-    "sha": "311cf5c9",
-    "data": "2026-12-03",
-    "assunto": "fix(automacao): lote do cron volta a ser aceito pela edge (#327)"
    }
   ],
-  "arquivos_mudados_7d": 229,
+  "arquivos_mudados_7d": 230,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 116
+    "commits": 117
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3075,
+  "arquivos_total": 3076,
   "arquivos_codigo": 1992,
   "linhas_codigo": 344478,
   "rotas": 90,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 378,
+  "migrations": 379,
   "cron_jobs": 49,
   "testes": 297,
   "workflows": 46,

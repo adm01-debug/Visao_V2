@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
+  "sha": "c264049ca45281ab68b6a8837c6d95225cca59d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 09:40 UTC",
-  "files_total": 3150,
-  "code_files": 2409,
-  "code_lines": 388770
+  "generated_at": "2026-12-04 10:55 UTC",
+  "files_total": 3151,
+  "code_files": 2410,
+  "code_lines": 388846
  },
  "version": "1.3.2",
- "facts_hash": "b6e0eb40420cfc06",
+ "facts_hash": "d32c627e6ae6c266",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 995,
    ".tsx": 707,
-   ".sql": 397,
+   ".sql": 398,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -34479,6 +34479,7 @@
    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+   "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
    "supabase/migrations/20261204130000_regra_camera_offline.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
@@ -53228,8 +53229,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 378,
-   "lines": 39562,
+   "files": 379,
+   "lines": 39638,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -180724,6 +180725,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql": {
+   "path": "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
+   "lines": 76
+  },
   "supabase/migrations/20261204130000_regra_camera_offline.sql": {
    "path": "supabase/migrations/20261204130000_regra_camera_offline.sql",
    "lines": 45,
@@ -181849,10 +181854,19 @@
   }
  },
  "git": {
-  "sha": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
+  "sha": "c264049ca45281ab68b6a8837c6d95225cca59d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "c264049",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)",
+    "files": [
+     "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql"
+    ]
+   },
    {
     "sha": "49c2115",
     "date": "2026-12-04",
@@ -182219,19 +182233,6 @@
     "files": [
      "src/components/sidebar/config/categories.ts"
     ]
-   },
-   {
-    "sha": "c1eb1aa",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)",
-    "files": [
-     "docs/estado/01-FRONTEND.md",
-     "src/components/journey/JourneyTable.tsx",
-     "src/components/journey/__tests__/useJourneyData.test.tsx",
-     "src/components/journey/useJourneyData.ts",
-     "src/pages/JourneyReportsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -182260,16 +182261,16 @@
     2
    ],
    [
-    "docs/estado/01-FRONTEND.md",
-    2
-   ],
-   [
     "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     2
    ],
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
+    1
    ],
    [
     "supabase/migrations/20261204130000_regra_camera_offline.sql",
