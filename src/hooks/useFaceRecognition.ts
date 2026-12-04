@@ -7,19 +7,24 @@ import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
+/** Linha de `registered_persons` — a tabela real de pessoas cadastradas. */
 export interface KnownFace {
   id: string;
   name: string;
-  document?: string;
+  role?: string;
+  department?: string;
   list_type: 'whitelist' | 'blacklist' | 'vip' | 'unknown';
   notes?: string;
+  /** `registered_persons.photo_url` (bucket `person-photos`). */
   image_url?: string;
+  /** `registered_persons.face_encoding` (jsonb). */
   encoding?: number[];
   created_at: string;
-  last_seen?: string;
-  detection_count: number;
+  updated_at?: string;
+  is_active: boolean;
 }
 
+/** Linha de `recognition_logs` já enriquecida com nome da pessoa e da câmera. */
 export interface FaceDetection {
   id: string;
   camera_id: string;
@@ -40,7 +45,7 @@ export interface UseFaceRecognitionReturn {
   error: string | null;
   fetchKnownFaces: () => Promise<void>;
   fetchDetections: (limit?: number) => Promise<void>;
-  addPerson: (person: Omit<KnownFace, 'id' | 'created_at' | 'detection_count'>) => Promise<boolean>;
+  addPerson: (person: Omit<KnownFace, 'id' | 'created_at' | 'is_active'>) => Promise<boolean>;
   updatePerson: (id: string, person: Partial<KnownFace>) => Promise<boolean>;
   deletePerson: (id: string) => Promise<boolean>;
   uploadFaceImage: (file: File) => Promise<string | null>;
@@ -62,12 +67,12 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
     setError(null);
     try {
       const { data, error: fetchError } = await supabase
-        .from('known_faces' as never)
+        .from('registered_persons')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (fetchError) throw fetchError;
-      setKnownFaces(data || []);
+      setKnownFaces((data ?? []) as unknown as KnownFace[]);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao carregar faces';
       setError(message);
@@ -85,13 +90,42 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
     setIsLoading(true);
     try {
       const { data, error: fetchError } = await supabase
-        .from('face_detections' as never)
-        .select('*')
+        .from('recognition_logs')
+        .select(
+          'id, camera_id, person_id, confidence, recognized, timestamp, image_url, registered_persons(name, list_type), cameras(name)'
+        )
         .order('timestamp', { ascending: false })
         .limit(limit);
 
       if (fetchError) throw fetchError;
-      setDetections(data || []);
+
+      setDetections(
+        (data ?? []).map((row) => {
+          const r = row as unknown as {
+            id: string;
+            camera_id: string | null;
+            person_id: string | null;
+            confidence: number | null;
+            recognized: boolean;
+            timestamp: string;
+            image_url: string | null;
+            registered_persons: { name: string; list_type: string | null } | null;
+            cameras: { name: string } | null;
+          };
+          return {
+            id: r.id,
+            camera_id: r.camera_id ?? '',
+            camera_name: r.cameras?.name ?? 'Câmera desconhecida',
+            person_id: r.person_id ?? undefined,
+            person_name: r.registered_persons?.name ?? undefined,
+            confidence: r.confidence ?? 0,
+            timestamp: r.timestamp,
+            image_url: r.image_url ?? undefined,
+            is_known: r.recognized,
+            list_type: r.registered_persons?.list_type ?? undefined,
+          };
+        })
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao carregar detecções';
       setError(message);
@@ -108,12 +142,12 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
         const filePath = `faces/${fileName}`;
 
         const { error: uploadError } = await supabase.storage
-          .from('faces' as never)
+          .from('person-photos')
           .upload(filePath, file);
 
         if (uploadError) throw uploadError;
 
-        const { data } = supabase.storage.from('faces' as never).getPublicUrl(filePath);
+        const { data } = supabase.storage.from('person-photos').getPublicUrl(filePath);
         return data.publicUrl;
       } catch (_err) {
         toast({
@@ -128,12 +162,25 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
   );
 
   const addPerson = useCallback(
-    async (person: Omit<KnownFace, 'id' | 'created_at' | 'detection_count'>) => {
+    async (person: Omit<KnownFace, 'id' | 'created_at' | 'is_active'>) => {
       setIsLoading(true);
       try {
-        const { error: insertError } = await supabase
-          .from('known_faces' as never)
-          .insert([{ ...person, detection_count: 0 }] as never);
+        const { data: userData } = await supabase.auth.getUser();
+        if (!userData.user) throw new Error('Sessão expirada');
+
+        const { error: insertError } = await supabase.from('registered_persons').insert([
+          {
+            user_id: userData.user.id,
+            name: person.name,
+            role: person.role ?? null,
+            department: person.department ?? null,
+            list_type: person.list_type,
+            notes: person.notes ?? null,
+            photo_url: person.image_url ?? null,
+            face_encoding: (person.encoding ?? null) as never,
+            is_active: true,
+          },
+        ]);
 
         if (insertError) throw insertError;
 
@@ -159,8 +206,18 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
       setIsLoading(true);
       try {
         const { error: updateError } = await supabase
-          .from('known_faces' as never)
-          .update(person as never)
+          .from('registered_persons')
+          .update({
+            ...(person.name !== undefined && { name: person.name }),
+            ...(person.role !== undefined && { role: person.role }),
+            ...(person.department !== undefined && { department: person.department }),
+            ...(person.list_type !== undefined && { list_type: person.list_type }),
+            ...(person.notes !== undefined && { notes: person.notes }),
+            ...(person.image_url !== undefined && { photo_url: person.image_url }),
+            ...(person.encoding !== undefined && { face_encoding: person.encoding as never }),
+            ...(person.is_active !== undefined && { is_active: person.is_active }),
+            updated_at: new Date().toISOString(),
+          })
           .eq('id', id);
 
         if (updateError) throw updateError;
@@ -187,7 +244,7 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
       setIsLoading(true);
       try {
         const { error: deleteError } = await supabase
-          .from('known_faces' as never)
+          .from('registered_persons')
           .delete()
           .eq('id', id);
 
@@ -216,7 +273,8 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
       return knownFaces.filter(
         (f) =>
           f.name.toLowerCase().includes(lowerQuery) ||
-          f.document?.toLowerCase().includes(lowerQuery)
+          f.department?.toLowerCase().includes(lowerQuery) ||
+          f.notes?.toLowerCase().includes(lowerQuery)
       );
     },
     [knownFaces]
@@ -234,36 +292,20 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
 
   const getVIPs = useCallback(() => knownFaces.filter((f) => f.list_type === 'vip'), [knownFaces]);
 
-  // Subscribe to realtime updates
+  // registered_persons esta na publicacao realtime; recognition_logs saiu dela
+  // de proposito (volume alto), entao as deteccoes sao recarregadas sob demanda.
   useEffect(() => {
     const channel = supabase
-      .channel('faces-changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'known_faces' }, () => {
-        fetchKnownFaces();
+      .channel('registered-persons-changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_persons' }, () => {
+        void fetchKnownFaces();
       })
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'face_detections' },
-        (payload) => {
-          const detection = payload.new as FaceDetection;
-          setDetections((prev) => [detection, ...prev.slice(0, 99)]);
-
-          // Alert for blacklisted person
-          if (detection.list_type === 'blacklist') {
-            toast({
-              title: '🚨 ALERTA: Pessoa Bloqueada!',
-              description: `${detection.person_name || 'Pessoa desconhecida'} detectada`,
-              variant: 'destructive',
-            });
-          }
-        }
-      )
       .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [fetchKnownFaces, toast]);
+  }, [fetchKnownFaces]);
 
   return {
     knownFaces,
