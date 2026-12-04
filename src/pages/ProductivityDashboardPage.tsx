@@ -163,15 +163,18 @@ export default function ProductivityDashboardPage() {
   );
   /* eslint-enable visao/no-hardcoded-colors */
 
-  const hourlyActivity = useMemo(() => {
-    // Curva determinística seeded por timeFilter para evitar Math.random em render.
-    const seed = Array.from(timeFilter).reduce((s, c) => s + c.charCodeAt(0), 0);
-    return Array.from({ length: 10 }, (_, i) => ({
-      hora: `${8 + i}:00`,
-      produtivo: 60 + ((seed + i * 17) % 30),
-      ocioso: 5 + ((seed + i * 11) % 25),
-    }));
-  }, [timeFilter]);
+  // Aqui havia uma curva de 10 pontos de "Produtivo %" e "Ocioso %" por hora
+  // INVENTADA a partir dos códigos das letras do filtro de período
+  // (`seed = Array.from(timeFilter).reduce((s, c) => s + c.charCodeAt(0), 0)`).
+  // O comentário dizia que era "determinística para evitar Math.random em
+  // render" — determinística, sim, mas igualmente fabricada: trocar "today"
+  // por "week" mudava o gráfico sem nenhum dado novo ter chegado.
+  //
+  // Não existe fonte para atividade por hora: a tabela `activity_logs` citada
+  // em `:67` e em `pages/goals-alerts/goalsTypes.ts:102` não existe no schema
+  // (`grep activity_logs src/integrations/supabase/types.ts` → 0). Enquanto não
+  // houver, o cartão mostra estado vazio em vez de uma curva.
+  const hourlyActivity: Array<{ hora: string; produtivo: number; ocioso: number }> = [];
 
   const departmentStats = useMemo(() => {
     const map = new Map<string, number[]>();
@@ -378,29 +381,41 @@ export default function ProductivityDashboardPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={hourlyActivity}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis dataKey="hora" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} />
-                    <Tooltip />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Line
-                      type="monotone"
-                      dataKey="produtivo"
-                      stroke="hsl(var(--primary))"
-                      name="Produtivo %"
-                      strokeWidth={2}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="ocioso"
-                      stroke="hsl(var(--destructive))"
-                      name="Ocioso %"
-                      strokeWidth={2}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {hourlyActivity.length === 0 ? (
+                  <div className="flex h-[250px] flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                    <MapPin className="h-8 w-8 opacity-40" />
+                    <p className="text-sm font-medium">Sem dado de atividade por hora</p>
+                    <p className="max-w-xs text-xs">
+                      Esta curva depende de registro de atividade por faixa de hora, que o sistema
+                      ainda não grava. Antes, o gráfico era gerado a partir do nome do filtro de
+                      período — número inventado não volta.
+                    </p>
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <LineChart data={hourlyActivity}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis dataKey="hora" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="produtivo"
+                        stroke="hsl(var(--primary))"
+                        name="Produtivo %"
+                        strokeWidth={2}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="ocioso"
+                        stroke="hsl(var(--destructive))"
+                        name="Ocioso %"
+                        strokeWidth={2}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                )}
               </CardContent>
             </Card>
             {departmentStats.length > 1 && (
