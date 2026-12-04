@@ -50,7 +50,10 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
         if (data?.plate) {
           await addDetection({
             plate: data.plate,
-            confidence: data.confidence || 0.95,
+            // A edge devolve `confidence: null` quando leu a placa por regex, sem
+            // resposta estruturada da IA. Inventar 0.95 aqui fazia toda leitura
+            // de fallback parecer quase certa; 0 passa a significar "nao medido".
+            confidence: typeof data.confidence === 'number' ? data.confidence : 0,
             camera_name: 'Upload Manual',
             image_url: imageData.length < 50000 ? imageData : null,
             vehicle_type: data.vehicleType || 'unknown',
