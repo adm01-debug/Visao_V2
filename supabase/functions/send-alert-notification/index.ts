@@ -5,6 +5,8 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
+import { signWebhook } from '../_shared/webhookHmac.ts';
+import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -80,7 +82,16 @@ serve(async (req) => {
     }
 
     const { data: finalResult, fromCache } = await withIdempotency(idempotencyKey, async () => {
-      const results: Record<string, { success: boolean; error?: string }> = {};
+      const results: Record<
+        string,
+        {
+          success: boolean;
+          error?: string;
+          signed?: boolean;
+          delivered?: number;
+          rejected?: number;
+        }
+      > = {};
 
       log.info('Processing alert notification', {
         alertId: notification.alertId,
@@ -252,19 +263,64 @@ serve(async (req) => {
         const webhookUrls = notification.recipients?.webhookUrls || [];
         if (webhookUrls.length > 0) {
           try {
+            // O corpo e montado UMA vez: a assinatura cobre exatamente os bytes
+            // enviados, entao ele nao pode ser remontado por URL.
+            const corpoWebhook = JSON.stringify({
+              event: 'alert.created',
+              alertId: notification.alertId,
+              type: notification.type,
+              severity: notification.severity,
+              message: notification.message,
+              cameraName: notification.cameraName,
+              timestamp: notification.timestamp,
+            });
+
+            // HMAC-SHA256 sobre `${timestamp}.${body}`, no header
+            // X-VISAO-Signature, como docs/api/RELEASE_NOTES_v1.0.0.md:100-106 ja
+            // documentava e nenhum chamador enviava: signWebhook estava escrito em
+            // _shared/webhookHmac.ts com zero importadores.
+            const segredoAssinatura = Deno.env.get('WEBHOOK_SIGNING_SECRET');
+            const assinatura = segredoAssinatura
+              ? await signWebhook(segredoAssinatura, corpoWebhook)
+              : null;
+            if (!assinatura) {
+              // Sem segredo configurado o webhook continua saindo, para nao
+              // derrubar quem depende dele hoje, mas isso fica visivel na
+              // resposta e no log em vez de passar calado.
+              log.warn('WEBHOOK_SIGNING_SECRET ausente: webhook enviado sem assinatura', {
+                alertId: notification.alertId,
+                traceId,
+              });
+            }
+
+            // `fetchWithTimeout` resolve em 4xx/5xx — so lanca em timeout ou erro de
+            // rede. Sem contar status a resposta dizia `success: true` para um 500 da
+            // receptora, e tambem quando TODA a lista era descartada pelo filtro de
+            // URL abaixo (nenhuma entrega aconteceu). O veredito vive em
+            // `_shared/webhookOutcome.ts`, com teste.
+            let entregues = 0;
+            const recusadas: string[] = [];
+            const naoAceitas: string[] = [];
+
             for (const url of webhookUrls) {
               // Validate webhook URL — must be external http/https, not internal/metadata
               let parsedWebhookUrl: URL;
               try {
                 parsedWebhookUrl = new URL(url);
               } catch {
+                recusadas.push('url_invalida');
                 continue;
               }
-              if (parsedWebhookUrl.protocol !== 'http:' && parsedWebhookUrl.protocol !== 'https:')
+              if (parsedWebhookUrl.protocol !== 'http:' && parsedWebhookUrl.protocol !== 'https:') {
+                recusadas.push('protocolo_nao_http');
                 continue;
+              }
               const wh = parsedWebhookUrl.hostname.toLowerCase();
               // Block loopback, link-local (cloud metadata), private RFC1918 ranges
-              if (wh === 'localhost' || wh === '::1') continue;
+              if (wh === 'localhost' || wh === '::1') {
+                recusadas.push('host_local');
+                continue;
+              }
               const whParts = wh.split('.');
               if (whParts.length === 4) {
                 const [a, b] = [parseInt(whParts[0]), parseInt(whParts[1])];
@@ -274,28 +330,40 @@ serve(async (req) => {
                   (a === 169 && b === 254) ||
                   (a === 172 && b >= 16 && b <= 31) ||
                   (a === 192 && b === 168)
-                )
+                ) {
+                  recusadas.push('host_privado');
                   continue;
+                }
               }
-              await fetchWithTimeout(
+              const resposta = await fetchWithTimeout(
                 url,
                 {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    event: 'alert.created',
-                    alertId: notification.alertId,
-                    type: notification.type,
-                    severity: notification.severity,
-                    message: notification.message,
-                    cameraName: notification.cameraName,
-                    timestamp: notification.timestamp,
-                  }),
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(assinatura ? { 'X-VISAO-Signature': assinatura } : {}),
+                  },
+                  body: corpoWebhook,
                 },
                 DEFAULT_TIMEOUTS.webhook
               );
+              if (resposta.ok) entregues += 1;
+              else naoAceitas.push(`http_${resposta.status}`);
             }
-            results.webhook = { success: true };
+
+            results.webhook = {
+              ...vereditoDeWebhook({ entregues, naoAceitas, recusadas }),
+              signed: Boolean(assinatura),
+            };
+            if (!results.webhook.success) {
+              log.warn('Webhook nao confirmado pela receptora', {
+                alertId: notification.alertId,
+                traceId,
+                entregues,
+                naoAceitas,
+                recusadas,
+              });
+            }
           } catch (err) {
             results.webhook = {
               success: false,
