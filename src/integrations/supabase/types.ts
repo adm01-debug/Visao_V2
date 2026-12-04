@@ -2039,6 +2039,8 @@ export type Database = {
           nvr_id: string | null
           ptz_capable: boolean
           status: Database["public"]["Enums"]["camera_status"]
+          stream_protocol: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status: Database["public"]["Enums"]["stream_status"] | null
           stream_url: string | null
           substream_enabled: boolean
           substream_protocol: string | null
@@ -2062,6 +2064,8 @@ export type Database = {
           nvr_id?: string | null
           ptz_capable?: boolean
           status?: Database["public"]["Enums"]["camera_status"]
+          stream_protocol?: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status?: Database["public"]["Enums"]["stream_status"] | null
           stream_url?: string | null
           substream_enabled?: boolean
           substream_protocol?: string | null
@@ -2085,6 +2089,8 @@ export type Database = {
           nvr_id?: string | null
           ptz_capable?: boolean
           status?: Database["public"]["Enums"]["camera_status"]
+          stream_protocol?: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status?: Database["public"]["Enums"]["stream_status"] | null
           stream_url?: string | null
           substream_enabled?: boolean
           substream_protocol?: string | null
@@ -10978,6 +10984,8 @@ export type Database = {
         | "analytics"
       rule_severity: "low" | "medium" | "high" | "critical"
       storage_tier: "hot" | "warm" | "cold"
+      stream_protocol: "hls" | "rtsp" | "webrtc" | "mjpeg"
+      stream_status: "active" | "inactive" | "error" | "connecting"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -11210,6 +11218,8 @@ export const Constants = {
       ],
       rule_severity: ["low", "medium", "high", "critical"],
       storage_tier: ["hot", "warm", "cold"],
+      stream_protocol: ["hls", "rtsp", "webrtc", "mjpeg"],
+      stream_status: ["active", "inactive", "error", "connecting"],
     },
   },
 } as const

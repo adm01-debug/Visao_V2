@@ -44,7 +44,7 @@ interface ZoneEditorSheetProps {
     id: string;
     name: string;
     stream_url?: string | null;
-    stream_protocol?: string;
+    stream_protocol?: string | null;
     thumbnail?: string | null;
   } | null;
   zone?: DbZone | null;
