@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "938ed48068c4eebff4c202176073a94192aa5775",
+  "commit": "8f51203ef8ad49ec86a22d1eba604a0a469d7bbc",
   "branch": "main",
-  "data_commit": "2026-12-03T21:18:20-03:00",
+  "data_commit": "2026-12-03T21:56:21-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "8f51203e",
+    "data": "2026-12-03",
+    "assunto": "fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)"
+   },
    {
     "sha": "938ed480",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "185e21f6",
     "data": "2026-12-02",
     "assunto": "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)"
-   },
-   {
-    "sha": "82d044fb",
-    "data": "2026-12-02",
-    "assunto": "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)"
    }
   ],
-  "arquivos_mudados_7d": 201,
+  "arquivos_mudados_7d": 205,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -176,6 +176,10 @@
     "mudancas": 11
    },
    {
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 8
+   },
+   {
     "pasta": "scripts/automation.config.json",
     "mudancas": 8
    },
@@ -186,10 +190,6 @@
    {
     "pasta": "src/lib/__tests__",
     "mudancas": 8
-   },
-   {
-    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 7
    },
    {
     "pasta": "scripts/README.md",
@@ -214,12 +214,12 @@
     "mudancas": 26
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 8
    },
    {
-    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 7
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
    },
    {
     "arquivo": "scripts/README.md",
@@ -238,11 +238,11 @@
     "mudancas": 5
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 4
+    "arquivo": "docs/estado/01-FRONTEND.md",
+    "mudancas": 5
    },
    {
-    "arquivo": "docs/estado/01-FRONTEND.md",
+    "arquivo": "AGENTS.md",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 102
+    "commits": 103
    },
    {
     "autor": "dependabot[bot]",
@@ -322,11 +322,11 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3061,
-  "arquivos_codigo": 1980,
-  "linhas_codigo": 342736,
+  "arquivos_total": 3063,
+  "arquivos_codigo": 1982,
+  "linhas_codigo": 342833,
   "rotas": 90,
-  "rotas_http_backend": 15,
+  "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 376,
   "cron_jobs": 49,
-  "testes": 290,
+  "testes": 291,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1799,8 +1799,8 @@
    "linhas": 264
   },
   "src/pages": {
-   "arquivos": 91,
-   "linhas": 24945
+   "arquivos": 93,
+   "linhas": 25042
   },
   "src/providers": {
    "arquivos": 7,

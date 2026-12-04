@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 290,
+ "total": 291,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 225
+  "unit": 226
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 188
+   "arquivos": 189
   },
   {
    "padrao": "tests/",
@@ -1976,6 +1976,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tipo": "unit",
+   "linhas": 128,
+   "testa": [
+    "src/pages/collaborator-flow/flowMetrics.ts"
+   ],
+   "casos": 12
+  },
+  {
    "arquivo": "src/stores/__tests__/appStore.test.ts",
    "tipo": "unit",
    "linhas": 54,
@@ -2789,6 +2798,7 @@
   "src/lib/zoneGeometry.ts": 1,
   "src/middleware/rateLimit.ts": 1,
   "src/pages/RecordingsPage.tsx": 1,
+  "src/pages/collaborator-flow/flowMetrics.ts": 1,
   "src/providers/FilterPersistenceProvider.tsx": 1,
   "src/stores/appStore.ts": 1,
   "supabase/functions/_shared/contractValidation.ts": 2,

@@ -3,7 +3,7 @@
  "format_version": 2,
  "resumo": {
   "urls": 90,
-  "rotas_http_backend": 15,
+  "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "lazy": 77
@@ -532,7 +532,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -878,7 +878,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -1226,7 +1226,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": false,
@@ -1594,7 +1594,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -1938,7 +1938,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -2282,7 +2282,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -2689,7 +2689,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -3037,7 +3037,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -3381,7 +3381,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -3733,7 +3733,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 524
+   "arquivos_puxados": 525
   },
   {
    "protegida": true,
@@ -4077,7 +4077,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -4448,7 +4448,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -4801,7 +4801,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": false,
@@ -5169,7 +5169,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -5513,7 +5513,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -5858,7 +5858,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": true,
@@ -6234,7 +6234,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -6578,7 +6578,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": true,
@@ -6935,7 +6935,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": false,
@@ -7319,7 +7319,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 531
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -7669,7 +7669,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": true,
@@ -8019,7 +8019,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -8364,7 +8364,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -8709,7 +8709,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -9053,7 +9053,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -9469,7 +9469,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -9813,7 +9813,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -10157,7 +10157,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -10501,7 +10501,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -10845,7 +10845,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -11279,7 +11279,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 545
+   "arquivos_puxados": 546
   },
   {
    "protegida": true,
@@ -11657,7 +11657,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -12004,7 +12004,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -12349,7 +12349,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -12721,7 +12721,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -13069,7 +13069,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -13487,7 +13487,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 575
+   "arquivos_puxados": 576
   },
   {
    "protegida": true,
@@ -13831,7 +13831,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -14176,7 +14176,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -14551,7 +14551,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 535
+   "arquivos_puxados": 536
   },
   {
    "protegida": true,
@@ -14895,7 +14895,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -15244,7 +15244,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -15590,7 +15590,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -15934,7 +15934,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -16324,7 +16324,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -16668,7 +16668,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -17012,7 +17012,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -17356,7 +17356,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -17700,7 +17700,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -18067,7 +18067,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 520
   },
   {
    "protegida": false,
@@ -18440,7 +18440,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": true,
@@ -18788,7 +18788,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -19132,7 +19132,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -19517,7 +19517,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -19862,7 +19862,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -20207,7 +20207,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -20553,7 +20553,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -20900,7 +20900,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -21245,7 +21245,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -21590,7 +21590,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -21939,7 +21939,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -22288,7 +22288,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -22633,7 +22633,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": false,
@@ -23007,7 +23007,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 517
   },
   {
    "protegida": true,
@@ -23351,7 +23351,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   }
  ],
  "rotas_http_backend": [
@@ -23686,6 +23686,76 @@
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ]
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z1",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z2",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
+  },
+  {
+   "metodo": "GET",
+   "caminho": "z2",
+   "arquivo": "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
+   "tabelas": [],
+   "env": []
   }
  ],
  "vistas": [],

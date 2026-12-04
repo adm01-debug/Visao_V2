@@ -9002,7 +9002,7 @@
     "CollaboratorFlowMapPage"
    ],
    "export_default": "CollaboratorFlowMapPage",
-   "linhas": 442,
+   "linhas": 354,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

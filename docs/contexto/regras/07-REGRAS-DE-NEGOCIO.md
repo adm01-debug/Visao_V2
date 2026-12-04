@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `938ed48068` · branch `main` · 2026-12-04 00:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8f51203ef8` · branch `main` · 2026-12-04 01:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1198,7 +1198,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `heartbeat` | compara, escreve | `src/hooks/useDetachedMonitors.ts`<br>`src/lib/views/detachedMonitor.ts`<br>`src/pages/DetachedMonitorPage.tsx` |
 | `type` | `history` | compara, escreve | `src/components/settings/SystemSettingsTab.tsx`<br>`src/components/settings/useSettingsData.ts` |
 | `type` | `hour` | compara | `supabase/functions/process-automation-rules/engine.ts` |
-| `type` | `idle` | compara, escreve | `src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
+| `type` | `idle` | compara | `src/pages/CollaboratorFlowMapPage.tsx` |
 | `type` | `idle_time` | escreve | `src/data/mockRules.ts` |
 | `type` | `image_url` | escreve | `supabase/functions/_shared/visionProvider.ts`<br>`supabase/functions/analyze-image/index.ts`<br>`supabase/functions/analyze-license-plate/index.ts`<br>`supabase/functions/compare-faces/index.ts`<br>`supabase/functions/detect-behavior/index.ts`<br>… +3 |
 | `type` | `info` | compara, escreve | `src/components/sidebar/components/nav/CollapsedCategory.tsx`<br>`src/components/ui/NotificationCenter.tsx` |
@@ -1227,7 +1227,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `plate_allowed` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `plate_denied` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `plate_read` | escreve | `src/lib/alarms/alarmScheme.ts` |
-| `type` | `productive` | compara, escreve | `src/components/journey/ZoneBreakdown.tsx`<br>`src/components/journey/useJourneyData.ts`<br>`src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/collaborator-flow/flowTypes.ts` |
+| `type` | `productive` | compara | `src/components/journey/ZoneBreakdown.tsx`<br>`src/components/journey/useJourneyData.ts`<br>`src/pages/CollaboratorFlowMapPage.tsx` |
 | `type` | `productivity` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/data/mockData.ts` |
 | `type` | `quick-actions` | compara, escreve | `src/components/widgets/WidgetRenderer.tsx`<br>`src/types/widgets.ts` |
 | `type` | `range` | compara | `src/components/ui/bottom-sheet/FilterBottomSheet.tsx` |
@@ -1235,7 +1235,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `recovery` | compara | `src/components/AuthCallback.tsx` |
 | `type` | `recurrent_vehicle` | escreve | `src/data/ruleTemplates.ts` |
 | `type` | `resource` | escreve | `src/lib/perfMetrics.ts` |
-| `type` | `restricted` | compara, escreve, filtra | `src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/hooks/zone-detection/useZoneEventCreator.ts`<br>`src/pages/CollaboratorFlowMapPage.tsx`<br>`src/pages/zones/hooks/useZonesState.ts`<br>… +1 |
+| `type` | `restricted` | compara, escreve, filtra | `src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/hooks/zone-detection/useZoneEventCreator.ts`<br>`src/pages/zones/hooks/useZonesState.ts`<br>`supabase/functions/process-frame/index.ts` |
 | `type` | `restricted_area` | escreve | `src/data/mockRules.ts`<br>`src/data/ruleTemplates.ts` |
 | `type` | `safe` | filtra | `supabase/functions/process-frame/index.ts` |
 | `type` | `safety` | compara, escreve | `src/components/AlertTrendsChart.tsx`<br>`src/components/cameras/CameraSetupWizard.tsx`<br>`src/components/dashboard/EventSimulator.tsx`<br>`src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>… +3 |
@@ -1257,7 +1257,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `test` | escreve | `src/hooks/useNotifications.ts` |
 | `type` | `text` | compara, escreve | `src/components/ReportsPanel.tsx`<br>`src/lib/pdfGenerator.ts`<br>`src/lib/streamQualityReport.ts`<br>`supabase/functions/_shared/visionProvider.ts`<br>`supabase/functions/analyze-image/index.ts`<br>… +6 |
 | `type` | `tipo` | escreve | `src/pages/AlertsPage.tsx` |
-| `type` | `transit` | escreve | `src/pages/collaborator-flow/flowTypes.ts` |
 | `type` | `tripwire` | compara, escreve | `src/components/zones/ZoneCard.tsx`<br>`src/components/zones/zonesConfig.ts`<br>`src/lib/alarms/alarmScheme.ts`<br>`src/pages/zones/hooks/useZonesState.ts` |
 | `type` | `tripwire_ai` | escreve | `src/lib/alarms/alarmScheme.ts` |
 | `type` | `truncate` | escreve | `src/types/file-system-access.d.ts` |
@@ -1439,7 +1438,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unhealthy` | compara, escreve | `supabase/functions/health/index.ts` |
 | `status` | `unknown` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/ptz/RelayHealthWatchdog.tsx`<br>`src/hooks/ppe/usePPELocalML.ts`<br>`src/hooks/useFaceRecognitionAlerts.ts`<br>`src/hooks/useRelayAgentHealth.ts`<br>… +3 |
 | `status` | `unreadable` | compara, escreve | `src/lib/alarms/admissionPurgeHistory.ts` |
-| … +47 linhas — lista completa em `context.json` | | | |
+| `status` | `unverified` | compara, escreve | `src/lib/evidence/exportRegistryView.ts` |
+| … +46 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1745,7 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| … +75 linhas — lista completa em `context.json` | | |
+| … +77 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2482,6 +2482,10 @@ _nenhum item encontrado_
   ```
   return [];
   ```
+- **totalDePessoas(metricas: readonly MetricaDeZona[])** — `src/pages/collaborator-flow/flowMetrics.ts`
+  ```
+  const conhecidas = metricas.filter( (m): m is MetricaDeZona & { currentPeople: number } => m.currentPeople !== null ); if (conhecidas.length === 0) return null; return conhecidas.reduce((s, m) => s + m.currentPeople, 0);
+  ```
 - **generateKPIs(id: string, name: string, dept: string | null, goals: KPIGoal[])** — `src/pages/goals-alerts/goalsTypes.ts`
   ```
   // Sem dados reais de activity_logs: current = 0 para metas "higher" (nada medido = desvio máximo) // e current = 0 para metas "lower" (zero pausas = dentro da meta). Isso evita falso positivo 100%. const kpis = goals .filter((g) => g.enabled) .map((g) => { const current = 0; const deviation = g.direction === 'higher' ? (g.target > 0 ? 100 : 0) : 0; let status: 'on_track' | 'warning' | 'critical' = 'on_track'; if (deviation > g.alertThreshold) status = 'critical'; else if (deviation > g.alertThr …
@@ -2645,7 +2649,6 @@ _nenhum item encontrado_
 | `* e por quê**. Sem isso, uma câmera que descarta 90% dos frames por` | `src/lib/vision/pipelineMetrics.ts` |
 | `// Score 0..100 pondera 70% sucesso + 30% latência (<300ms ideal, >1500ms zero)` | `src/pages/CameraStatusPage.tsx` |
 | `const score = Math.round(successRate * 70 + latScore * 0.3);` | `src/pages/CameraStatusPage.tsx` |
-| `transition={{ delay: i * 0.03 }}` | `src/pages/CollaboratorFlowMapPage.tsx` |
 | `<span>10% (tolerante)</span>` | `src/pages/evaluation/ThresholdCard.tsx` |
 | `<span>10% (↑ falsos positivos)</span>` | `src/pages/evaluation/ThresholdCard.tsx` |
 | `<span>99% (sensível)</span>` | `src/pages/evaluation/ThresholdCard.tsx` |
@@ -2972,7 +2975,7 @@ _nenhum item encontrado_
 | `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
 | `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
-| … +144 linhas — lista completa em `context.json` | | |
+| … +145 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3704,7 +3707,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3034 testes em 268 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3049 testes em 269 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3776,6 +3779,7 @@ _nenhum item encontrado_
 | `src/lib/faces/__tests__/faceTimeline.test.ts` | 15 | faceTimeline — zoom · escolhe o passo mais grosso que cabe e recusa janela impossível · o passo mais fino disponível nunca estoura o teto de divisões · só oferece zooms que cabem, sempre em ordem declarada … |
 | `src/lib/views/__tests__/monitorLayouts.test.ts` | 15 | paridade com docs/LAYOUTS.md e docs/VIDEO_STREAMING.md · os seis layouts de grade existem com a contagem de câmeras do doc · 2x1 e 3x2 eram os que faltavam · os layouts de destaque que o produto já tinha continuam … |
 | `src/lib/vision/processors/__tests__/processors.test.ts` | 15 | adaptador de face · A1 trata backend indisponível como falha declarada, nunca como cena vazia · A2 aborta o backend travado no prazo em vez de segurar o slot · A3 degrada para rastreio e reporta quando não há comparador … |
+| `src/pages/collaborator-flow/__tests__/flowMetrics.test.ts` | 15 | ocupacaoPorZona · sem evento nenhum, ocupação é null — não é  · entradas menos saídas · nunca devolve saldo negativo: a janela pode pegar a saída de quem entrou antes … |
 | `cypress/e2e/full-workflow.cy.ts` | 14 | Full Workflow E2E · Autenticação · deve realizar login com credenciais válidas · deve exibir erro com credenciais inválidas … |
 | `src/__tests__/lib/clockSkew.test.ts` | 14 | classifyClockSkew · exige amostras mínimas antes de qualquer veredito (I1) · classifica relógio dentro da tolerância como ok (I2) · classifica desvio moderado como atenção (I3) … |
 | `src/__tests__/lib/collabGovernanceView.test.ts` | 14 | modelo de visão — convites · mostra convite vencido como vencido antes do cron materializar a coluna · oferece resposta apenas à organização convidada · oferece revogação apenas à dona da rede e nunca autoaceite … |
@@ -4384,4 +4388,4 @@ _nenhum item encontrado_
 | * Regra que produziu a decisão. Os nomes seguem as âncoras R0..R3 documentadas | `src/lib/agents/healingTrail.ts` |
 | * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
 | resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
-| … +780 linhas — lista completa em `context.json` | |
+| … +781 linhas — lista completa em `context.json` | |

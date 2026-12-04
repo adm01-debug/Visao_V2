@@ -5533,6 +5533,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts",
+   "src/pages/collaborator-flow/flowMetrics.ts",
    "src/pages/collaborator-flow/flowTypes.ts"
   ],
   "src/pages/CoveragePage.tsx": [

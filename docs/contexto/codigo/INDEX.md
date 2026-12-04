@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `938ed48068c4eebff4c202176073a94192aa5775` (2026-12-03T21:18:20-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f51203ef8ad49ec86a22d1eba604a0a469d7bbc` (2026-12-03T21:56:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1688), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1690), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,11 +34,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3061 |
-| arquivos_codigo | 1980 |
-| linhas_codigo | 342736 |
+| arquivos_total | 3063 |
+| arquivos_codigo | 1982 |
+| linhas_codigo | 342833 |
 | rotas | 90 |
-| rotas_http_backend | 15 |
+| rotas_http_backend | 25 |
 | vistas_por_id | 0 |
 | itens_menu | 82 |
 | modulos | 146 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 187 |
 | migrations | 376 |
 | cron_jobs | 49 |
-| testes | 290 |
+| testes | 291 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (525), src/pages (84), src/contexts (11)
 - hooks: src/hooks (172), src/components (21), src/stores (17)
 - servicos_logica: src/lib (193), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (188), tests/ (41), outro (31)
+- testes: co-localizado (__tests__) (189), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -112,6 +112,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/vision | 0 | 0 | 9 | 0 | 0 | 0 |
 | middleware | 0 | 0 | 6 | 0 | 0 | 0 |
 | pages | 76 | 75 | 75 | 141 | 39 | 102 |
+| pages/collaborator-flow | 0 | 10 | 2 | 0 | 0 | 0 |
 | pages/dev | 0 | 2 | 2 | 1 | 2 | 6 |
 | providers | 0 | 0 | 7 | 2 | 0 | 1 |
 | stores | 0 | 0 | 18 | 1 | 0 | 0 |
@@ -225,6 +226,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `POST ${FN_PATH}?action=create` → tests/e2e/alertmanager-silence.spec.ts
 - `GET ${FN_PATH}?action=list` → tests/e2e/alertmanager-silence.spec.ts
 - `DELETE ${FN_PATH}?id=abcd1234` → tests/e2e/alertmanager-silence.spec.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z1` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z2` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
+- `GET z2` → src/pages/collaborator-flow/__tests__/flowMetrics.test.ts
 
 ## Vistas por id (menu/ViewRouter → arquivo)
 - (nenhum)
@@ -386,8 +397,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22851 nós · 39699 arestas · 1945 comunidades · grafo do commit `938ed480`
-- comunidades maiores: badge.tsx (486), react (343), scripts (339), App.tsx (303), cn (209), PtzCalibrationPanel.tsx (149), VideoStreamPlayer.tsx (148), rateLimiter.ts (128), useAuth (124), WidgetRenderer.tsx (119), webhookSchemas.ts (91), snapshot.py (89)
+- 22861 nós · 39718 arestas · 1935 comunidades · grafo do commit `8f51203e`
+- comunidades maiores: badge.tsx (479), cn (447), scripts (339), button.tsx (326), react (291), CamerasPage.tsx (185), useAuth (181), EvaluationPage.tsx (149), PtzCalibrationPanel.tsx (138), rateLimiter.ts (116), AlertsPage.tsx (114), webhookSchemas.ts (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -396,14 +407,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (36)
 - CHANGELOG.md (26)
 - bun.lock (26)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (8)
 - scripts/automation.config.json (8)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (7)
 - scripts/README.md (7)
 - docs/agentes/github-ci.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
+- docs/estado/01-FRONTEND.md (5)
 - AGENTS.md (4)
-- docs/estado/01-FRONTEND.md (4)
 - docs/estado/05-INFRA-CI.md (4)
 - src/App.tsx (4)
 - src/components/AlertsByCameraChart.tsx (4)
@@ -987,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `8f51203e` fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)
 - 2026-12-03 `938ed480` feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)
 - 2026-12-03 `c8ceed1a` feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)
 - 2026-12-03 `21552985` fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)
@@ -1001,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `974e8046` feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)
 - 2026-12-03 `21f2a83e` fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)
 - 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
-- 2026-12-03 `d18ab93f` fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
