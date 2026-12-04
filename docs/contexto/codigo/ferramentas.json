@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1691)",
+   "TypeScript (1694)",
    "Markdown (423)",
    "SQL (396)",
    "JavaScript (300)",
@@ -2834,6 +2834,7 @@
    "VAULT_WATCHDOG_DEDUP_MIN",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
+   "WEBHOOK_SIGNING_SECRET",
    "WHATSAPP_API_KEY",
    "WHATSAPP_API_URL",
    "WHATSAPP_INSTANCE"
@@ -3222,6 +3223,7 @@
    "S3_COLD_BUCKET",
    "S3_COLD_STORAGE_CLASS",
    "TELEGRAM_BOT_TOKEN",
+   "WEBHOOK_SIGNING_SECRET",
    "WHATSAPP_API_KEY",
    "WHATSAPP_API_URL",
    "WHATSAPP_INSTANCE"

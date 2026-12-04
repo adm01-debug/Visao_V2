@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 292,
+ "total": 294,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 227
+  "unit": 229
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 190
+   "arquivos": 192
   },
   {
    "padrao": "tests/",
@@ -2227,6 +2227,24 @@
    "casos": 197
   },
   {
+   "arquivo": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+   "tipo": "unit",
+   "linhas": 79,
+   "testa": [
+    "supabase/functions/_shared/webhookHmac.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+   "tipo": "unit",
+   "linhas": 60,
+   "testa": [
+    "supabase/functions/_shared/webhookOutcome.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "supabase/functions/_shared/mediamtxPath.test.ts",
    "tipo": "unit",
    "linhas": 104,
@@ -2823,6 +2841,8 @@
   "supabase/functions/_shared/redactWebhookUrl.ts": 1,
   "supabase/functions/_shared/storagePurge.ts": 1,
   "supabase/functions/_shared/visionProvider.ts": 1,
+  "supabase/functions/_shared/webhookHmac.ts": 1,
+  "supabase/functions/_shared/webhookOutcome.ts": 1,
   "supabase/functions/_shared/webhookSchemas.ts": 1,
   "supabase/functions/_shared/zoneMatcher.ts": 1,
   "supabase/functions/process-automation-rules/engine.ts": 1,

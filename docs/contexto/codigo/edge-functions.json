@@ -24,6 +24,8 @@
   "supabase/functions/_shared/__tests__/storagePurge_test.ts",
   "supabase/functions/_shared/__tests__/visionProvider_test.ts",
   "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
+  "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+  "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
   "supabase/functions/_shared/_r1_function.sql",
   "supabase/functions/_shared/auth.ts",
   "supabase/functions/_shared/circuitBreaker.ts",
@@ -68,6 +70,7 @@
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/visionProvider.ts",
   "supabase/functions/_shared/webhookHmac.ts",
+  "supabase/functions/_shared/webhookOutcome.ts",
   "supabase/functions/_shared/webhookSchemas.ts",
   "supabase/functions/_shared/zoneMatcher.test.ts",
   "supabase/functions/_shared/zoneMatcher.ts"
@@ -2274,7 +2277,7 @@
    "nome": "send-alert-notification",
    "entrada": "supabase/functions/send-alert-notification/index.ts",
    "arquivos": 1,
-   "linhas": 347,
+   "linhas": 415,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -2283,6 +2286,7 @@
    "rpcs": [],
    "env": [
     "RESEND_API_KEY",
+    "WEBHOOK_SIGNING_SECRET",
     "WHATSAPP_API_KEY",
     "WHATSAPP_API_URL",
     "WHATSAPP_INSTANCE"
@@ -2300,7 +2304,9 @@
     "rateLimiter.ts",
     "testMode.ts",
     "timeout.ts",
-    "validation.ts"
+    "validation.ts",
+    "webhookHmac.ts",
+    "webhookOutcome.ts"
    ],
    "chamada_pelo_front": [
     "src/components/notification-settings/useNotificationConfig.ts",

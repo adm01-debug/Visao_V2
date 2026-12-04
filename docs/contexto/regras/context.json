@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b54b89c1f9aa29889632d9d651181d81671c8f61",
+  "sha": "941bacd7326bd9724ee352d7a1c985620a889e6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 03:27 UTC",
-  "files_total": 3140,
-  "code_files": 2399,
-  "code_lines": 387393
+  "generated_at": "2026-12-04 04:56 UTC",
+  "files_total": 3143,
+  "code_files": 2402,
+  "code_lines": 387636
  },
  "version": "1.3.2",
- "facts_hash": "cbf074ef25b4a3f2",
+ "facts_hash": "28a2172a175c0ad6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 988,
+   ".ts": 991,
    ".tsx": 706,
    ".sql": 396,
    ".mjs": 288,
@@ -48674,6 +48674,7 @@
     ],
     "env": [
      "RESEND_API_KEY",
+     "WEBHOOK_SIGNING_SECRET",
      "WHATSAPP_API_KEY",
      "WHATSAPP_API_URL",
      "WHATSAPP_INSTANCE"
@@ -52996,8 +52997,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 145,
-   "lines": 31480,
+   "files": 148,
+   "lines": 31723,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53167,6 +53168,7 @@
     "supabase/functions/_shared/validation.ts",
     "supabase/functions/_shared/visionProvider.ts",
     "supabase/functions/_shared/webhookHmac.ts",
+    "supabase/functions/_shared/webhookOutcome.ts",
     "supabase/functions/_shared/webhookSchemas.ts",
     "supabase/functions/_shared/zoneMatcher.test.ts",
     "supabase/functions/_shared/zoneMatcher.ts",
@@ -53178,6 +53180,8 @@
     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
     "supabase/functions/_shared/__tests__/visionProvider_test.ts",
     "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
+    "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
     "supabase/functions/admin-slow-queries/index.test.ts",
     "supabase/functions/admin-slow-queries/index.ts",
     "supabase/functions/admin-users/index.ts",
@@ -53199,10 +53203,7 @@
     "supabase/functions/cron-watchdog/index.ts",
     "supabase/functions/cron-watchdog-escalate/index.ts",
     "supabase/functions/csp-anomaly-notify/index.ts",
-    "supabase/functions/csp-report/index.ts",
-    "supabase/functions/delete-my-account/index.ts",
-    "supabase/functions/detect-behavior/index.ts",
-    "supabase/functions/detect-faces/index.ts"
+    "supabase/functions/csp-report/index.ts"
    ]
   },
   {
@@ -56560,6 +56561,9 @@
     "tests/e2e/global-setup.ts",
     "tests/e2e/helpers/authSession.ts",
     "tests/e2e/rtsp-live-preview.spec.ts"
+   ],
+   "WEBHOOK_SIGNING_SECRET": [
+    "supabase/functions/send-alert-notification/index.ts"
    ],
    "WHATSAPP_API_KEY": [
     "supabase/functions/send-alert-notification/index.ts"
@@ -67579,6 +67583,10 @@
    {
     "file": "supabase/functions/send-alert-notification/index.ts",
     "text": "notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra"
+   },
+   {
+    "file": "supabase/functions/send-alert-notification/index.ts",
+    "text": "enviados, entao ele nao pode ser remontado por URL."
    },
    {
     "file": "supabase/functions/send-alert-notification/index.ts",
@@ -99923,6 +99931,58 @@
    {
     "file": "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
     "name": "agent relay-complete V1: rejeita error acima de 500 chars"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "assinatura sai no formato que a doc da API promete"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "o verificador aceita a assinatura que o assinador produz"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "corpo alterado em um byte invalida a assinatura"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "segredo errado invalida a assinatura"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "replay fora da tolerancia de 300s e recusado"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "dentro da tolerancia ainda e aceito"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "header malformado nao passa"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    "name": "o timestamp entra na assinatura, nao so no header"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    "name": "entrega aceita por todas as receptoras é sucesso"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    "name": "500 da receptora não é sucesso"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    "name": "uma receptora aceita e outra devolve 503: não é sucesso parcial silencioso"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    "name": "lista inteira descartada pelo filtro de destino não é sucesso"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    "name": "uma URL descartada e outra entregue continua sucesso, com a recusa visível"
    },
    {
     "file": "supabase/functions/admin-slow-queries/index.test.ts",
@@ -172905,6 +172965,15 @@
    ],
    "doc": "Utilitário HMAC para webhooks v2 (Onda 49). Assinatura: HMAC-SHA256(secret, `${timestamp}.${body}`) Header enviado: X-VISAO-Signature: t=<unix>,v1=<hex> Rejeita se |now - t| > 300s (replay attack prevention)."
   },
+  "supabase/functions/_shared/webhookOutcome.ts": {
+   "path": "supabase/functions/_shared/webhookOutcome.ts",
+   "lines": 36,
+   "exports": [
+    "interface VeredictoDeWebhook",
+    "function vereditoDeWebhook"
+   ],
+   "doc": "Veredito de uma rodada de entrega de webhook. `fetchWithTimeout` (`_shared/timeout.ts`) resolve em 4xx/5xx — só lança em timeout ou erro de rede. Por isso `send-alert-notification` respondia `success: true` quando a receptora devolvia 500, e também quando TODAS as URLs eram descartadas pelo filtro a …"
+  },
   "supabase/functions/_shared/webhookSchemas.ts": {
    "path": "supabase/functions/_shared/webhookSchemas.ts",
    "lines": 349,
@@ -173533,6 +173602,41 @@
     "agent relay-complete V1: rejeita task_id vazio",
     "agent relay-complete V1: rejeita task_id acima de 128 chars",
     "agent relay-complete V1: rejeita error acima de 500 chars"
+   ]
+  },
+  "supabase/functions/_shared/__tests__/webhookHmac_test.ts": {
+   "path": "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+   "lines": 79,
+   "is_test": true,
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "'segredo-de-teste-nao-usar-em-producao'"
+    }
+   ],
+   "doc": "`signWebhook` estava escrito em `_shared/webhookHmac.ts`, documentado em `docs/api/RELEASE_NOTES_v1.0.0.md:100-106` como entregue na Onda 49 — e com ZERO importadores e zero testes. Nenhum webhook do sistema saía assinado. Estes testes fixam o contrato que a doc promete: header `X-VISAO-Signature: t …",
+   "tests": [
+    "assinatura sai no formato que a doc da API promete",
+    "o verificador aceita a assinatura que o assinador produz",
+    "corpo alterado em um byte invalida a assinatura",
+    "segredo errado invalida a assinatura",
+    "replay fora da tolerancia de 300s e recusado",
+    "dentro da tolerancia ainda e aceito",
+    "header malformado nao passa",
+    "o timestamp entra na assinatura, nao so no header"
+   ]
+  },
+  "supabase/functions/_shared/__tests__/webhookOutcome_test.ts": {
+   "path": "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+   "lines": 60,
+   "is_test": true,
+   "doc": "O veredito do webhook era `success: true` sempre que nenhuma exceção estourava. Como `fetchWithTimeout` resolve em 4xx/5xx, um 500 da receptora e uma lista inteira de URLs descartadas pelo filtro anti-SSRF contavam como sucesso. Estes testes fixam o contrário.",
+   "tests": [
+    "entrega aceita por todas as receptoras é sucesso",
+    "500 da receptora não é sucesso",
+    "uma receptora aceita e outra devolve 503: não é sucesso parcial silencioso",
+    "lista inteira descartada pelo filtro de destino não é sucesso",
+    "uma URL descartada e outra entregue continua sucesso, com a recusa visível"
    ]
   },
   "supabase/functions/admin-slow-queries/index.test.ts": {
@@ -177277,15 +177381,17 @@
   },
   "supabase/functions/send-alert-notification/index.ts": {
    "path": "supabase/functions/send-alert-notification/index.ts",
-   "lines": 347,
+   "lines": 415,
    "env": [
     "RESEND_API_KEY",
+    "WEBHOOK_SIGNING_SECRET",
     "WHATSAPP_API_KEY",
     "WHATSAPP_API_URL",
     "WHATSAPP_INSTANCE"
    ],
    "rule_comments": [
     "notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra",
+    "enviados, entao ele nao pode ser remontado por URL.",
     "Validate webhook URL — must be external http/https, not internal/metadata"
    ]
   },
@@ -181240,10 +181346,22 @@
   }
  },
  "git": {
-  "sha": "b54b89c1f9aa29889632d9d651181d81671c8f61",
+  "sha": "941bacd7326bd9724ee352d7a1c985620a889e6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "941bacd",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)",
+    "files": [
+     "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+     "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+     "supabase/functions/_shared/webhookOutcome.ts",
+     "supabase/functions/send-alert-notification/index.ts"
+    ]
+   },
    {
     "sha": "b54b89c",
     "date": "2026-12-04",
@@ -181588,17 +181706,6 @@
      "src/components/VideoPlayer.tsx",
      "src/pages/DashboardV2.tsx"
     ]
-   },
-   {
-    "sha": "82d044f",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)",
-    "files": [
-     ".gitignore",
-     "README.md",
-     "audit_report.pdf"
-    ]
    }
   ],
   "hot_files": [
@@ -181629,6 +181736,22 @@
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/webhookOutcome.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-alert-notification/index.ts",
+    1
    ],
    [
     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
@@ -181664,22 +181787,6 @@
    ],
    [
     "src/pages/CollaboratorFlowMapPage.tsx",
-    1
-   ],
-   [
-    "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
-    1
-   ],
-   [
-    "src/pages/collaborator-flow/flowMetrics.ts",
-    1
-   ],
-   [
-    "src/pages/collaborator-flow/flowTypes.ts",
-    1
-   ],
-   [
-    "docs/SECURITY.md",
     1
    ]
   ]

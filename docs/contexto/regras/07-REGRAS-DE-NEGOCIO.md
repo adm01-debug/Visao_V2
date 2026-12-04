@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b54b89c1f9` · branch `main` · 2026-12-04 03:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `941bacd732` · branch `main` · 2026-12-04 04:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3707,7 +3707,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3058 testes em 270 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3071 testes em 272 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3885,6 +3885,7 @@ _nenhum item encontrado_
 | `src/lib/retention/__tests__/episodeReconciliation.test.ts` | 8 | planEpisodeReconciliation · fecha no corte declarado, nunca no instante da execução · não toca em episódio ainda dentro do prazo — é alarme em curso · pula abertura no futuro em vez de  … |
 | `supabase/functions/_shared/mediamtxPath.test.ts` | 8 | sanitize: aceita nomes legítimos · sanitize: rejeita path traversal · sanitize: rejeita encoding, controle, barras de borda · sanitize: INVARIANTE — todo nome aceito é seguro na URL (fuzz) … |
 | `supabase/functions/_shared/__tests__/networkError_test.ts` | 8 | abort é  · códigos de transporte não viram timeout por engano · fallback textual cobre redirect loop, TLS e corpo terminado · o desconhecido continua explícito (vira alerta, não silêncio) … |
+| `supabase/functions/_shared/__tests__/webhookHmac_test.ts` | 8 | assinatura sai no formato que a doc da API promete · o verificador aceita a assinatura que o assinador produz · corpo alterado em um byte invalida a assinatura · segredo errado invalida a assinatura … |
 | `tests/e2e/mobile-drawer.spec.ts` | 8 | Mobile drawer (BottomNavigation) · abre drawer ao tocar categoria ativa (Monitor) e fecha ao re-tocar · navega ao tocar categoria diferente (drawer não abre) · drawer fecha ao tocar no overlay (backdrop) … |
 | `cypress/e2e/auth.cy.ts` | 7 | Authentication · shows login form · shows email input · shows password input … |
 | `cypress/e2e/face-recognition.cy.ts` | 7 | Face Recognition · should display face recognition page · should show registered faces list · should allow uploading a new face … |
@@ -3932,6 +3933,7 @@ _nenhum item encontrado_
 | `src/pages/AnalyticsPage.test.ts` | 5 | sameLocalDay (agrupamento por fuso local) · corresponde à conversão local de date-fns (mesmo dia) · corresponde à conversão local na véspera de meia-noite UTC · rejeita um dia que difere da conversão local … |
 | `src/pages/__tests__/RecordingsPage.clips.test.tsx` | 5 | RecordingsPage · clips · 0004 player atravessa páginas e re-assina o clip fora da página · 0005 exclusão em lote age fora da página/filtro e remove do storage · 0006 exclusão em lote remove clips ausentes da lista carregada … |
 | `src/stores/__tests__/appStore.test.ts` | 5 | appStore · deve ter o estado inicial correto · deve atualizar o estado de loading corretamente · deve gerenciar erros corretamente … |
+| `supabase/functions/_shared/__tests__/webhookOutcome_test.ts` | 5 | entrega aceita por todas as receptoras é sucesso · 500 da receptora não é sucesso · uma receptora aceita e outra devolve 503: não é sucesso parcial silencioso · lista inteira descartada pelo filtro de destino não é sucesso … |
 | `tests/e2e/alertmanager-silence.spec.ts` | 5 | Alertmanager silence — falhas de permissão e validação (E2E) · anônimo (sem Authorization) recebe 401 · DELETE sem justificativa é rejeitado com 400 · POST create com payload inválido não vaza stack traces … |
 | `tests/e2e/filters-lifecycle.spec.ts` | 5 | Filtros — ciclo confirmar/cancelar/desfazer/persistir (Recognition Logs) · cancelar a confirmação preserva filtros aplicados · confirmar limpa filtros e mostra toast detalhado com ação Desfazer · desfazer restaura o filtro anterior dentro da janela de 10s … |
 | `tests/e2e/performance.spec.ts` | 5 | Performance · should load within acceptable time · should not have excessive DOM nodes · should lazy load images below the fold … |
@@ -4389,4 +4391,4 @@ _nenhum item encontrado_
 | * Regra que produziu a decisão. Os nomes seguem as âncoras R0..R3 documentadas | `src/lib/agents/healingTrail.ts` |
 | * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
 | resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
-| … +782 linhas — lista completa em `context.json` | |
+| … +783 linhas — lista completa em `context.json` | |

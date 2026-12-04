@@ -6799,7 +6799,9 @@
    "supabase/functions/_shared/rateLimiter.ts",
    "supabase/functions/_shared/testMode.ts",
    "supabase/functions/_shared/timeout.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/webhookHmac.ts",
+   "supabase/functions/_shared/webhookOutcome.ts"
   ],
   "supabase/functions/send-telegram/index.ts": [
    "supabase/functions/_shared/cors.ts",

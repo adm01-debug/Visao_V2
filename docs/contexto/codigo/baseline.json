@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b54b89c1f9aa29889632d9d651181d81671c8f61",
+  "commit": "941bacd7326bd9724ee352d7a1c985620a889e6c",
   "branch": "main",
-  "data_commit": "2026-12-04T00:24:50-03:00",
+  "data_commit": "2026-12-04T01:52:27-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "941bacd7",
+    "data": "2026-12-04",
+    "assunto": "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)"
+   },
    {
     "sha": "b54b89c1",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "3a1f2f16",
     "data": "2026-12-02",
     "assunto": "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)"
-   },
-   {
-    "sha": "21a63edf",
-    "data": "2026-12-02",
-    "assunto": "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)"
    }
   ],
-  "arquivos_mudados_7d": 208,
+  "arquivos_mudados_7d": 204,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 17
+    "mudancas": 20
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 107
+    "commits": 108
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3065,
-  "arquivos_codigo": 1983,
-  "linhas_codigo": 343146,
+  "arquivos_total": 3068,
+  "arquivos_codigo": 1986,
+  "linhas_codigo": 343389,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 377,
   "cron_jobs": 49,
-  "testes": 292,
+  "testes": 294,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1827,8 +1827,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 144,
-   "linhas": 31214
+   "arquivos": 147,
+   "linhas": 31457
   },
   "tailwind.config.ts": {
    "arquivos": 1,
