@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Regra padrao de camera offline para quem ja tem regras ativas.
 --
 -- Ate aqui a fila do motor de regras era 100% `camera_offline` e nenhuma regra
@@ -33,3 +35,10 @@ WHERE NOT EXISTS (
   WHERE x.user_id = r.user_id
     AND x.conditions::text LIKE '%camera_offline%'
 );
+
+-- ROLLBACK:
+-- DELETE FROM public.rules
+--  WHERE name = 'Camera offline'
+--    AND conditions::text LIKE '%camera_offline%';
+
+COMMIT;
