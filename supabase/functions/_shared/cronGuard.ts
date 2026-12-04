@@ -9,7 +9,10 @@
  * a guarda é desligada (mesmo comportamento de `csp-anomaly-notify`) e nada
  * quebra. Com o secret configurado, só passa quem enviar `x-cron-secret`.
  */
-export function assertCronSecret(req: Request, corsHeaders: Record<string, string>): Response | null {
+export function assertCronSecret(
+  req: Request,
+  corsHeaders: Record<string, string>
+): Response | null {
   if (req.method === 'OPTIONS') return null;
   const secret = Deno.env.get('RETENTION_SECRET') ?? '';
   if (!secret) return null;

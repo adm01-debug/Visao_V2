@@ -59,7 +59,6 @@ Deno.serve(async (req) => {
   const guard = assertCronSecret(req, corsHeaders);
   if (guard) return guard;
 
-
   const url = Deno.env.get('SUPABASE_URL');
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) {

@@ -13,7 +13,6 @@ Deno.serve(async (req) => {
   const guard = assertCronSecret(req, corsHeaders);
   if (guard) return guard;
 
-
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const TELEGRAM_BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN');

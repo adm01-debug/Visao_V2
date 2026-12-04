@@ -24,7 +24,6 @@ Deno.serve(async (req) => {
   const guard = assertCronSecret(req, corsHeaders);
   if (guard) return guard;
 
-
   const rawParams = Object.fromEntries(new URL(req.url).searchParams.entries());
   const qValidation = validatePayload(VaultCoverageWatchdogQuerySchema, rawParams, corsHeaders);
   if (!qValidation.success) return qValidation.response;
