@@ -53,8 +53,13 @@ function scanFile(p, label, patterns) {
   const lines = src.split('\n');
   const hits = [];
   lines.forEach((line, i) => {
-    // Comentario nao movimenta dado: documentar o cofre e permitido.
-    const code = line.replace(/^\s*\/\/.*$/, '').replace(/\/\*.*?\*\//g, '');
+    // Comentario nao movimenta dado: documentar o cofre e permitido. A comparacao
+    // ignora espacos: o CRLF do checkout Windows nao pode esconder o `//` indentado
+    // nem disparar falso positivo por causa do `\r`.
+    const code = line
+      .replace(/\r$/, '')
+      .replace(/^\s*\/\/.*$/, '')
+      .replace(/\/\*.*?\*\//g, '');
     if (!code.trim()) return;
     if (patterns.some((re) => re.test(code))) hits.push(i + 1);
   });
