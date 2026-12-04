@@ -10,10 +10,48 @@
  *   - `camera-snapshots`  -> `{user_id}/{camera_id}/{ts}_{checksum}.jpg`
  *   - `camera-continuous` -> `{user_id}/{camera_id}/{ts}_{checksum}.mp4`
  *   - `site-plans`        -> `{user_id}/{uuid}.{ext}`
+ *   - `person-photos`     -> `{user_id}/{arquivo}` — foto do cadastro de
+ *     pessoas, dado biometrico (LGPD art. 11). Escrito por
+ *     `PersonFormDialog.tsx:183` via `useStorage`, que monta o caminho como
+ *     `options.folder ?? user.id` (`useStorage.ts:163`) e nao recebe `folder`
+ *     de nenhum chamador.
+ *   - `nvr-recordings`    -> `{user_id}/{id}.{ext}` — documentado em
+ *     `nvr-recording-convert/index.ts:6,11`.
+ *   - `camera-thumbnails` -> `{user_id}/{arquivo}` — declarado em
+ *     `useStorage.ts:290`; sem escritor hoje, e o unico caminho de escrita
+ *     declarado e o mesmo `useStorage`, de onde herda o layout.
  *
- * Fica de fora: `faces` -> `faces/{arquivo}`, heap de imagens do
- * reconhecimento facial sem vinculo com o dono no caminho. Nao ha como
- * atribuir esses objetos a um titular por prefixo (ver Proximos passos).
+ * Correcao de um registro anterior deste arquivo: a nota dizia que o bucket
+ * `faces` ficava de fora por nao ter o dono no caminho. Medido em producao em
+ * 2026-12-02, `storage.buckets` tem 10 buckets e **nenhum chamado `faces`**; o
+ * unico codigo que escreveria nele e `src/hooks/useFaceRecognition.ts:108-116`,
+ * hook orfao com zero importadores que usa `.from('faces' as never)` — o cast
+ * existe justamente porque o bucket nao esta nos tipos gerados. Nao havia nada
+ * a purgar ali; o vao real eram os tres buckets acima.
+ *
+ *   - `heatmap-snapshots` -> `{user_id}/{arquivo}`
+ *   - `recordings`        -> `{user_id}/{arquivo}`
+ *
+ * Correcao de uma nota anterior DESTE arquivo, que dizia que `recordings` e
+ * `heatmap-snapshots` ficavam de fora porque "nenhum codigo os referencia" e
+ * porque "o layout nao foi verificado". As duas afirmacoes estao erradas:
+ *   - `supabase/functions/public-api/index.ts:386-388` serve clipe de
+ *     `video_clips` com `storage.from('recordings').createSignedUrl(...)`.
+ *   - o layout `{user_id}/` dos dois nao e so verificavel, e IMPOSTO pelo
+ *     banco: `supabase/migrations/20260404155413_*.sql:67-70,85-88` cria
+ *     `recordings_insert_own` e `heatmap_snapshots_insert_own` com
+ *     `WITH CHECK (bucket_id = '<bucket>' AND (storage.foldername(name))[1] =
+ *     auth.uid()::text)`, mais as equivalentes de SELECT/UPDATE/DELETE, e
+ *     `20260404164601_*.sql:5` deixou os dois privados.
+ * Com o layout imposto, os dois entram na lista. O custo de incluir e uma
+ * chamada `list` por bucket quando nao ha objeto, o mesmo argumento que ja
+ * justificava manter `camera-continuous` aqui.
+ *
+ * Limite honesto: objeto gravado ANTES de 2026-04-04, quando a policy de
+ * INSERT de `heatmap-snapshots` ainda nao exigia prefixo
+ * (`20260315200012_*.sql:11`), pode nao ter `{user_id}/` no caminho e nao
+ * seria varrido. Medido em producao em 2026-12-02, `storage.objects` tem 0
+ * linhas em todos os buckets, logo nao existe objeto nessa condicao.
  */
 
 export interface StorageObjectEntry {
@@ -133,6 +171,17 @@ export const USER_BUCKETS = [
   'camera-snapshots',
   'camera-continuous',
   'site-plans',
+  // Faltavam na lista, com layout `{user_id}/` verificado no codigo que escreve.
+  // `person-photos` e o mais grave: e a foto biometrica do cadastro de pessoas,
+  // e a exclusao de conta a deixava no Storage.
+  'person-photos',
+  'nvr-recordings',
+  'camera-thumbnails',
+  // Layout `{user_id}/` IMPOSTO por RLS (ver o cabecalho). Sem estes dois, o
+  // clipe e o instantaneo do titular sobreviviam a exclusao da conta e, depois
+  // de `auth.admin.deleteUser`, ninguem mais conseguiria enumera-los.
+  'recordings',
+  'heatmap-snapshots',
 ] as const;
 
 /** Mapa bucket -> caminhos dos objetos do titular. */
