@@ -70,11 +70,17 @@ export default function NightSuspiciousEventsPage() {
   const [loading, setLoading] = useState(false);
   const [kindFilter, setKindFilter] = useState<'all' | NightKind>('all');
   const [cameras, setCameras] = useState<Map<string, string>>(new Map());
+  const [erro, setErro] = useState<string | null>(null);
 
   const fetchData = async () => {
     setLoading(true);
+    setErro(null);
     try {
-      const [{ data: alerts }, { data: cams }] = await Promise.all([
+      // O `error` das duas consultas era descartado: qualquer falha — inclusive
+      // bloqueio de RLS depois do escopo por organizacao — virava "Sem
+      // ocorrencias noturnas registradas", que e a frase mais perigosa possivel
+      // numa tela de risco de arrombamento. Agora a falha aparece.
+      const [alertas, cams] = await Promise.all([
         supabase
           .from('event_alerts')
           .select('id,title,description,severity,triggered_at,status,camera_id,metadata')
@@ -87,8 +93,20 @@ export default function NightSuspiciousEventsPage() {
           .limit(200),
         supabase.from('cameras').select('id,name'),
       ]);
-      setRows((alerts ?? []) as AlertRow[]);
-      setCameras(new Map((cams ?? []).map((c: { id: string; name: string }) => [c.id, c.name])));
+      if (alertas.error) {
+        setErro(`Não foi possível carregar os alertas noturnos: ${alertas.error.message}`);
+        setRows([]);
+      } else {
+        setRows((alertas.data ?? []) as AlertRow[]);
+      }
+      setCameras(
+        new Map((cams.data ?? []).map((c: { id: string; name: string }) => [c.id, c.name]))
+      );
+    } catch (e) {
+      setErro(
+        `Não foi possível carregar os alertas noturnos: ${e instanceof Error ? e.message : 'erro desconhecido'}`
+      );
+      setRows([]);
     } finally {
       setLoading(false);
     }
@@ -213,7 +231,20 @@ export default function NightSuspiciousEventsPage() {
           <CardTitle className="text-base">Ocorrências recentes</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          {filtered.length === 0 && (
+          {erro && (
+            <div
+              role="alert"
+              className="flex flex-col items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 py-8 text-center text-destructive"
+            >
+              <ShieldAlert className="h-8 w-8" />
+              <p className="text-sm font-medium">{erro}</p>
+              <p className="text-xs opacity-80">
+                Isto NÃO significa que não houve ocorrência — significa que a lista não pôde ser
+                lida. Tente atualizar.
+              </p>
+            </div>
+          )}
+          {!erro && filtered.length === 0 && (
             <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
               <AlertTriangle className="h-8 w-8" />
               <p className="text-sm">Sem ocorrências noturnas registradas.</p>
