@@ -127,10 +127,14 @@ Formato de resposta:
 
       if (plateMatch) {
         done();
+        // O regex achou uma placa, mas nao houve resposta estruturada da IA com
+        // o nivel de confianca. Devolver um numero inventado (era 0.8 fixo)
+        // fazia uma leitura nao medida parecer tao confiavel quanto uma real.
         return new Response(
           JSON.stringify({
             plate: plateMatch[0].toUpperCase().replace('-', ''),
-            confidence: 0.8,
+            confidence: null,
+            confidenceSource: 'regex-fallback',
             vehicleType: 'unknown',
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
