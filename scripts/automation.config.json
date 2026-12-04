@@ -984,12 +984,11 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "helper-gen-types-from-db",
-      "kind": "helper",
+      "id": "legacy-gen-types-from-db",
+      "kind": "legacy",
       "files": ["scripts/gen-types-from-db.mjs"],
       "manual": ["node", "scripts/gen-types-from-db.mjs"],
-      "triggers": ["manual", "PR"],
-      "callers": [],
+      "triggers": ["manual"],
       "reason": "Gera/atualiza src/integrations/supabase/types.ts a partir do banco de producao via gateway MCP; exige VISAO_MCP_URL e so escreve com --write (dry-run por padrao). Complementa scripts/generate-types.sh, que usa a CLI local."
     },
     {
