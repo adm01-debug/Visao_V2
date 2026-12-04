@@ -6,14 +6,14 @@
 
 ## 1. Supabase (Obrigatórias)
 
-| Variável                 | Descrição               |
-| ------------------------ | ----------------------- |
-| `VITE_SUPABASE_URL`      | URL do projeto Supabase |
-| `VITE_SUPABASE_ANON_KEY` | Chave anônima pública   |
+| Variável                        | Descrição               |
+| ------------------------------- | ----------------------- |
+| `VITE_SUPABASE_URL`             | URL do projeto Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave anônima pública   |
 
 ```env
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ---
@@ -61,7 +61,7 @@ VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```env
 # .env
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbG...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 
 # Streaming
 VITE_MEDIAMTX_URL=http://localhost:8888
@@ -94,7 +94,7 @@ supabase secrets set TELEGRAM_BOT_TOKEN=xxx
 
 ```typescript
 // Verificar variáveis obrigatórias
-const requiredEnvVars = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'];
+const requiredEnvVars = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'];
 
 requiredEnvVars.forEach((key) => {
   if (!import.meta.env[key]) {

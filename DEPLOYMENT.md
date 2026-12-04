@@ -37,7 +37,7 @@ Copie `.env.example` para `.env` e configure:
 
 ```env
 VITE_SUPABASE_URL=sua_url
-VITE_SUPABASE_ANON_KEY=sua_chave
+VITE_SUPABASE_PUBLISHABLE_KEY=sua_chave
 ```
 
 ## Mais Informações
