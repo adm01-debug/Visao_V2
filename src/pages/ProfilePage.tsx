@@ -19,6 +19,7 @@ import { useAvatarUpload } from '@/hooks/useAvatarUpload';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { reassinarUrlDoAvatar } from '@/lib/avatarUrl';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { AccountDeletionCard, DataExportCard } from '@/components/security';
@@ -47,7 +48,7 @@ export default function ProfilePage() {
 
       if (data) {
         setFullName(data.full_name || '');
-        setAvatarUrl(data.avatar_url);
+        setAvatarUrl(await reassinarUrlDoAvatar(data.avatar_url));
       }
     }
 
