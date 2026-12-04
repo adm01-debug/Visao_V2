@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7363bcadcf0c5c9b97d3fdd4da0b626e11117dc1` (2026-12-04T02:01:04-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7ab0276772e23fe86fd6df6898b89519a73317cc` (2026-12-04T02:11:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1696), Markdown (423), SQL (396), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1699), Markdown (423), SQL (396), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3070 |
-| arquivos_codigo | 1988 |
-| linhas_codigo | 343628 |
+| arquivos_total | 3073 |
+| arquivos_codigo | 1991 |
+| linhas_codigo | 344093 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 187 |
 | migrations | 377 |
 | cron_jobs | 49 |
-| testes | 295 |
+| testes | 297 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (77)
 - componentes: src/components (525), src/pages (84), src/contexts (11)
 - hooks: src/hooks (172), src/components (21), src/stores (17)
-- servicos_logica: src/lib (194), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (193), tests/ (41), outro (31)
+- servicos_logica: src/lib (195), src/stores (18), src/config (11)
+- testes: co-localizado (__tests__) (195), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -100,7 +100,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | contexts | 0 | 0 | 12 | 7 | 0 | 1 |
 | hooks | 0 | 0 | 158 | 159 | 13 | 70 |
 | layouts | 0 | 0 | 6 | 97 | 25 | 47 |
-| lib | 0 | 0 | 78 | 97 | 25 | 47 |
+| lib | 0 | 0 | 79 | 97 | 25 | 47 |
 | lib/alarms | 0 | 0 | 23 | 0 | 0 | 0 |
 | lib/collab | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/devices | 0 | 0 | 11 | 0 | 0 | 0 |
@@ -397,8 +397,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22881 nós · 39774 arestas · 1942 comunidades · grafo do commit `7363bcad`
-- comunidades maiores: badge.tsx (481), cn (446), App.tsx (361), scripts (339), react (212), label.tsx (195), input.tsx (146), DashboardV2.tsx (134), EvaluationPage.tsx (128), rateLimiter.ts (126), webhookSchemas.ts (119), PtzCalibrationPanel.tsx (102)
+- 22900 nós · 39806 arestas · 1962 comunidades · grafo do commit `7ab02767`
+- comunidades maiores: badge.tsx (570), cn (386), scripts (339), button.tsx (306), App.tsx (236), EvaluationPage.tsx (172), DashboardV2.tsx (147), AddCameraDialog.tsx (121), react (118), rateLimiter.ts (110), PtzCalibrationPanel.tsx (105), scroll-area.tsx (102)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -998,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-04 `7ab02767` fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)
 - 2026-12-04 `7363bcad` fix(auth): politica unica de senha no reset, sem whitelist de caracteres (#345)
 - 2026-12-04 `4b1723e5` fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)
 - 2026-12-04 `f9c87ef2` fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)
@@ -1012,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `21552985` fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)
 - 2026-12-03 `af38e4e1` feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)
 - 2026-12-03 `b6eb5fd3` feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)
-- 2026-12-03 `541a2209` feat(analytics): KPI "Tempo de Resposta", com a fórmula que o doc não tinha (#315)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7363bcadcf0c5c9b97d3fdd4da0b626e11117dc1",
+  "sha": "7ab0276772e23fe86fd6df6898b89519a73317cc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 05:07 UTC",
-  "files_total": 3145,
-  "code_files": 2404,
-  "code_lines": 387875
+  "generated_at": "2026-12-04 05:16 UTC",
+  "files_total": 3148,
+  "code_files": 2407,
+  "code_lines": 388340
  },
  "version": "1.3.2",
- "facts_hash": "3953f66bd84d6278",
+ "facts_hash": "c22c3cb5c1e8eb43",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,8 +885,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 993,
-   ".tsx": 706,
+   ".ts": 995,
+   ".tsx": 707,
    ".sql": 396,
    ".mjs": 288,
    ".js": 11,
@@ -45488,13 +45488,14 @@
      "zones"
     ],
     "invokes_transitive": [
-     "detect-behavior"
+     "detect-behavior",
+     "upload-media"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 88
    },
    {
     "path": "",
@@ -50047,7 +50048,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 660,
+  "components_count": 661,
   "hooks": [
    {
     "name": "useContacts",
@@ -51631,8 +51632,8 @@
   },
   {
    "module": "src/components",
-   "files": 653,
-   "lines": 89579,
+   "files": 654,
+   "lines": 89875,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52358,8 +52359,8 @@
   },
   {
    "module": "src/lib",
-   "files": 305,
-   "lines": 57147,
+   "files": 307,
+   "lines": 57316,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52394,6 +52395,7 @@
     "dateUtils.ts: parseDateInput, formatDate, formatDateTime, formatTime, formatRelativeTime, formatDuration",
     "dbHealthGuard.ts: HealthSnapshot, HealthAlert, HEALTH_THRESHOLDS, evaluateHealth",
     "dnd-utilities.ts: Transform, CSS",
+    "edgeErrorReason.ts: motivoSincronoDeErro, motivoDeErroDeEdge",
     "edgeFunctionErrors.ts: EdgeFunctionErrorPayload, readFunctionErrorBody, humanizeFunctionError",
     "errorReporter.ts: ErrorReport, errorReporter",
     "errorTracking.ts: captureException, captureMessage",
@@ -52409,8 +52411,7 @@
     "imageOptimization.ts: optimizeImage",
     "ipUtils.ts: isValidIPv4, isValidIPv6, isLocalhost, isPrivateIP, ipToNumber, isIPInCIDR",
     "lazyHls.ts: getHls, getCachedHls",
-    "lazyLoad.tsx: LoadingFallback, PageLoadingFallback, withLazyLoad, LazyPages",
-    "livePreviewErrors.ts: LivePreviewErrorCode, LivePreviewErrorInfo, resolveLivePreviewError, LIVE_PREVIEW_ERROR_CODES"
+    "lazyLoad.tsx: LoadingFallback, PageLoadingFallback, withLazyLoad, LazyPages"
    ],
    "docs": [
     "accessibility.ts: Accessibility Utilities - VISÃO Assistentes para conformidade com WCAG 2.1 AA.",
@@ -52466,6 +52467,7 @@
     "src/lib/dateUtils.ts",
     "src/lib/dbHealthGuard.ts",
     "src/lib/dnd-utilities.ts",
+    "src/lib/edgeErrorReason.ts",
     "src/lib/edgeFunctionErrors.ts",
     "src/lib/errorReporter.ts",
     "src/lib/errorTracking.ts",
@@ -52521,8 +52523,7 @@
     "src/lib/wizardClient.ts",
     "src/lib/wizardTemplateRecommendation.ts",
     "src/lib/zoneGeometry.ts",
-    "src/lib/__tests__/alertSoundAssets.test.ts",
-    "src/lib/__tests__/bottomNavBadge.test.ts"
+    "src/lib/__tests__/alertSoundAssets.test.ts"
    ]
   },
   {
@@ -61185,11 +61186,27 @@
    },
    {
     "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "msg": "${cameraName}: falha ao capturar imagem da câmera${\n              resultado.reason ? "
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "msg": "${cameraName}: sem stream HLS público, então não há como capturar imagem. Publique o stream no MediaMTX e tente de novo."
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "msg": "Análise de comportamento indisponível: ${motivo}"
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
     "msg": "Arquivo vazio"
    },
    {
     "file": "src/components/behavior/useBehaviorAnalysis.ts",
     "msg": "Erro ao analisar imagem"
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "msg": "Não foi possível ler a imagem escolhida: ${motivo}"
    },
    {
     "file": "src/components/cameras/AddCameraDialog.tsx",
@@ -64158,6 +64175,10 @@
    {
     "file": "src/lib/cronSchedule.ts",
     "text": "cobre apenas os casos plausíveis dos jobs internos e retorna:"
+   },
+   {
+    "file": "src/lib/edgeErrorReason.ts",
+    "text": "* Limite do texto cru devolvido quando o corpo não é JSON. */"
    },
    {
     "file": "src/lib/escalationProfiles.ts",
@@ -77131,6 +77152,11 @@
     "value": "'camera-clips'"
    },
    {
+    "file": "src/lib/edgeErrorReason.ts",
+    "name": "LIMITE_DE_TEXTO",
+    "value": "200"
+   },
+   {
     "file": "src/lib/errorReporter.ts",
     "name": "FLUSH_INTERVAL_MS",
     "value": "10"
@@ -79899,6 +79925,18 @@
     "field": "type",
     "value": "motion_detection",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "field": "status",
+    "value": "done",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/behavior/useBehaviorAnalysis.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
    },
    {
     "file": "src/components/cameras/AddCameraDialog.tsx",
@@ -86131,12 +86169,6 @@
     "body": "const next = mode === 'single' ? selectSingle(view.selected, optionId) : toggleSelection(view.selected, optionId); onChange(idsToText(next));"
    },
    {
-    "file": "src/components/behavior/useBehaviorAnalysis.ts",
-    "name": "generateMockBehavior",
-    "params": "cameraName: string",
-    "body": "const seed = cameraName.length + new Date().getMinutes(); const peopleCount = 6 + (seed % 12); const productivityScore = 55 + ((seed * 7) % 40); const patternCount = 1 + (seed % 3); const patterns: BehavioralPattern[] = Array.from({ length: patternCount }, (_, i) => { const typeIdx = (seed + i) % MOCK_PATTERN_TYPES.length; const locIdx = (seed * 3 + i) % MOCK_LOCATIONS.length; return { pattern_type: MOCK_PATTERN_TYPES[typeIdx]!, confidence: 0.6 + ((seed * (i + 1)) % 35) / 100, severity: (['low', …"
-   },
-   {
     "file": "src/components/cameras/AddCameraDialog.tsx",
     "name": "apply",
     "params": "",
@@ -91529,6 +91561,70 @@
     "name": "nova execução (last_run diferente) reemite toast se ainda stale"
    },
    {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "useBehaviorAnalysis — edge indisponível"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "NÃO grava nada em behavior_analyses quando a edge falha"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "não acrescenta resultado fabricado à lista"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "diz a verdade: erro com o motivo, nunca sucesso"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "para de analisar (isAnalyzing volta a false) em vez de travar o botão"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "sem imagem e sem HLS público: nem chama a edge e diz o que fazer"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "useBehaviorAnalysis — edge disponível"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "grava a análise que veio da edge, sem alterar o conteúdo"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "a imagem enviada à edge é a da câmera, não um estoque"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem saída"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "captura o instantâneo na hora e analisa com a imagem capturada"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "falha de captura informa o motivo real, não "
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "useBehaviorAnalysis — hidratação do histórico"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "carrega as análises persistidas (o mock antigo nunca exercia este caminho)"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "useBehaviorAnalysis — causa real da falha da edge"
+   },
+   {
+    "file": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    "name": "mostra a causa que vem no corpo da resposta, não a mensagem genérica"
+   },
+   {
     "file": "src/components/cameras/__tests__/LivePreviewPlayer.resilience.test.tsx",
     "name": "LivePreviewPlayer — resiliência"
    },
@@ -92899,6 +92995,50 @@
    {
     "file": "src/lib/__tests__/dbHealthGuard.test.ts",
     "name": "restarts > 0 gera warning"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "motivoDeErroDeEdge"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "extrai a causa do campo "
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "aceita "
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "corpo não-JSON volta como texto truncado em 200 caracteres"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "não consome o corpo: quem chamou ainda consegue ler a resposta"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "corpo vazio cai para a mensagem do erro"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "objeto "
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "erro sem nada legível devolve motivo desconhecido"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "string crua é aceita como motivo"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "motivoSincronoDeErro"
+   },
+   {
+    "file": "src/lib/__tests__/edgeErrorReason.test.ts",
+    "name": "ignora o corpo e usa a mensagem, para erro que não é de edge"
    },
    {
     "file": "src/lib/__tests__/firmwareDetector.test.ts",
@@ -116375,6 +116515,7 @@
       "escreve:src/lib/alarms/admissionLedger.ts"
      ],
      "done": [
+      "compara:src/components/behavior/useBehaviorAnalysis.ts",
       "compara:src/components/cameras/AddCameraDialog.tsx",
       "compara:src/lib/relayVerdict.ts",
       "compara:supabase/functions/_shared/relayTransport.ts",
@@ -116382,6 +116523,7 @@
       "escreve:src/hooks/useFirstSnapshot.ts"
      ],
      "pending": [
+      "compara:src/components/behavior/useBehaviorAnalysis.ts",
       "compara:src/components/cameras/AddCameraDialog.tsx",
       "compara:src/components/nvr-downloads/NvrDownloadJobRow.tsx",
       "compara:src/lib/relayLease.ts",
@@ -142660,7 +142802,7 @@
   },
   "src/components/behavior/useBehaviorAnalysis.ts": {
    "path": "src/components/behavior/useBehaviorAnalysis.ts",
-   "lines": 385,
+   "lines": 377,
    "exports": [
     "interface BehavioralPattern",
     "interface BehaviorAnalysis",
@@ -142691,6 +142833,7 @@
      "name",
      "status",
      "stream_url",
+     "substream_url",
      "thumbnail"
     ],
     "behavior_analyses": [
@@ -142712,19 +142855,61 @@
     "detect-behavior"
    ],
    "errors": [
+    "${cameraName}: falha ao capturar imagem da câmera${\n              resultado.reason ? ",
+    "${cameraName}: sem stream HLS público, então não há como capturar imagem. Publique o stream no MediaMTX e tente de novo.",
+    "Análise de comportamento indisponível: ${motivo}",
     "Arquivo vazio",
-    "Erro ao analisar imagem"
+    "Erro ao analisar imagem",
+    "Não foi possível ler a imagem escolhida: ${motivo}"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "done",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    }
    ],
    "doc": "eslint-disable visao/no-hardcoded-colors -- Mapeamento de severidade para badges de toast (strings hex).",
    "hooks": [
     "useBehaviorAnalysis"
    ],
-   "calc_fns": [
-    {
-     "name": "generateMockBehavior",
-     "params": "cameraName: string",
-     "body": "const seed = cameraName.length + new Date().getMinutes(); const peopleCount = 6 + (seed % 12); const productivityScore = 55 + ((seed * 7) % 40); const patternCount = 1 + (seed % 3); const patterns: BehavioralPattern[] = Array.from({ length: patternCount }, (_, i) => { const typeIdx = (seed + i) % MOCK_PATTERN_TYPES.length; const locIdx = (seed * 3 + i) % MOCK_LOCATIONS.length; return { pattern_type: MOCK_PATTERN_TYPES[typeIdx]!, confidence: 0.6 + ((seed * (i + 1)) % 35) / 100, severity: (['low', …"
-    }
+   "side_effects": [
+    "invoke("
+   ],
+   "pagination": [
+    "50"
+   ]
+  },
+  "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx": {
+   "path": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+   "lines": 304,
+   "is_test": true,
+   "rule_comments": [
+    "behavior_analyses:  .select(...).order('created_at', {…}).limit(50)"
+   ],
+   "doc": "A análise comportamental fabricava resultado quando a edge falhava e PERSISTIA o resultado inventado em `behavior_analyses`, onde ele ficava indistinguível de análise real no histórico. E a edge falha sempre hoje: `detect-behavior` lê `LOVABLE_API_KEY`, segredo que não existe em produção (medido: 9 …",
+   "tests": [
+    "useBehaviorAnalysis — edge indisponível",
+    "NÃO grava nada em behavior_analyses quando a edge falha",
+    "não acrescenta resultado fabricado à lista",
+    "diz a verdade: erro com o motivo, nunca sucesso",
+    "para de analisar (isAnalyzing volta a false) em vez de travar o botão",
+    "sem imagem e sem HLS público: nem chama a edge e diz o que fazer",
+    "useBehaviorAnalysis — edge disponível",
+    "grava a análise que veio da edge, sem alterar o conteúdo",
+    "a imagem enviada à edge é a da câmera, não um estoque",
+    "useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem saída",
+    "captura o instantâneo na hora e analisa com a imagem capturada",
+    "falha de captura informa o motivo real, não ",
+    "useBehaviorAnalysis — hidratação do histórico",
+    "carrega as análises persistidas (o mock antigo nunca exercia este caminho)",
+    "useBehaviorAnalysis — causa real da falha da edge",
+    "mostra a causa que vem no corpo da resposta, não a mensagem genérica"
    ],
    "side_effects": [
     "invoke("
@@ -157146,6 +157331,24 @@
    ],
    "doc": "VISÃO - Local shim for @dnd-kit/utilities Provides the minimal `CSS.Transform.toString` helper used by widget wrappers, avoiding a hard dependency on the unresolved `@dnd-kit/utilities` package."
   },
+  "src/lib/edgeErrorReason.ts": {
+   "path": "src/lib/edgeErrorReason.ts",
+   "lines": 94,
+   "exports": [
+    "function motivoSincronoDeErro",
+    "function motivoDeErroDeEdge"
+   ],
+   "params": [
+    {
+     "name": "LIMITE_DE_TEXTO",
+     "value": "200"
+    }
+   ],
+   "rule_comments": [
+    "* Limite do texto cru devolvido quando o corpo não é JSON. */"
+   ],
+   "doc": "Motivo legível de uma falha de `supabase.functions.invoke`. Em resposta não-2xx o cliente devolve um `FunctionsHttpError` cuja `message` é SEMPRE a genérica \"Edge Function returned a non-2xx status code\". A causa real — por exemplo `{\"error\":\"LOVABLE_API_KEY is not configured\"}` — está no corpo da r …"
+  },
   "src/lib/edgeFunctionErrors.ts": {
    "path": "src/lib/edgeFunctionErrors.ts",
    "lines": 71,
@@ -158833,6 +159036,25 @@
     "conexões saturadas",
     "database down é critical",
     "restarts > 0 gera warning"
+   ]
+  },
+  "src/lib/__tests__/edgeErrorReason.test.ts": {
+   "path": "src/lib/__tests__/edgeErrorReason.test.ts",
+   "lines": 75,
+   "is_test": true,
+   "doc": "`supabase.functions.invoke` devolve `FunctionsHttpError` com mensagem genérica; a causa real fica no corpo da resposta, em `context`. Estes testes travam a leitura desse corpo — sem ela o usuário vê \"Edge Function returned a non-2xx status code\" no lugar de \"LOVABLE_API_KEY is not configured\".",
+   "tests": [
+    "motivoDeErroDeEdge",
+    "extrai a causa do campo ",
+    "aceita ",
+    "corpo não-JSON volta como texto truncado em 200 caracteres",
+    "não consome o corpo: quem chamou ainda consegue ler a resposta",
+    "corpo vazio cai para a mensagem do erro",
+    "objeto ",
+    "erro sem nada legível devolve motivo desconhecido",
+    "string crua é aceita como motivo",
+    "motivoSincronoDeErro",
+    "ignora o corpo e usa a mensagem, para erro que não é de edge"
    ]
   },
   "src/lib/__tests__/firmwareDetector.test.ts": {
@@ -181557,10 +181779,22 @@
   }
  },
  "git": {
-  "sha": "7363bcadcf0c5c9b97d3fdd4da0b626e11117dc1",
+  "sha": "7ab0276772e23fe86fd6df6898b89519a73317cc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "7ab0276",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)",
+    "files": [
+     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+     "src/components/behavior/useBehaviorAnalysis.ts",
+     "src/lib/__tests__/edgeErrorReason.test.ts",
+     "src/lib/edgeErrorReason.ts"
+    ]
+   },
    {
     "sha": "7363bca",
     "date": "2026-12-04",
@@ -181908,21 +182142,6 @@
      "src/hooks/__tests__/useUserRole.test.tsx",
      "src/hooks/useUserRole.ts"
     ]
-   },
-   {
-    "sha": "25283c2",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)",
-    "files": [
-     "src/__tests__/components/controlesInertes.test.tsx",
-     "src/components/HeatmapVisualization.tsx",
-     "src/components/dashboard/DashboardCameraGrid.tsx",
-     "src/components/heatmap/HeatmapHeader.tsx",
-     "src/lib/heatmapExport.ts",
-     "src/pages/HeatmapPage.tsx",
-     "src/test/lib/heatmapExport.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -181941,6 +182160,22 @@
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    1
+   ],
+   [
+    "src/components/behavior/useBehaviorAnalysis.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/edgeErrorReason.test.ts",
+    1
+   ],
+   [
+    "src/lib/edgeErrorReason.ts",
+    1
    ],
    [
     "SECURITY.md",
@@ -181988,22 +182223,6 @@
    ],
    [
     "supabase/functions/camera-credentials-vault/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/monitoring-center-dispatch/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/webhookOutcome.ts",
     1
    ]
   ]

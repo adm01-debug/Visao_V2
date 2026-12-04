@@ -16,12 +16,12 @@
    "src/stores (17)"
   ],
   "servicos_logica": [
-   "src/lib (194)",
+   "src/lib (195)",
    "src/stores (18)",
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (193)",
+   "co-localizado (__tests__) (195)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)",
    "fix(auth): politica unica de senha no reset, sem whitelist de caracteres (#345)",
    "fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)",
    "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)",
-   "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)",
-   "fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)"
+   "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

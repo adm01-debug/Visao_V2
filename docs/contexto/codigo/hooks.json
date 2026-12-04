@@ -42,7 +42,7 @@
    "hooks_exportados": [
     "useBehaviorAnalysis"
    ],
-   "linhas": 385,
+   "linhas": 377,
    "dominio": "components/behavior",
    "tabelas": [
     "behavior_analyses",
@@ -56,8 +56,10 @@
     "useAuth",
     "useCallback",
     "useEffect",
+    "useFirstSnapshot",
     "useMemo",
     "useQuery",
+    "useQueryClient",
     "useState"
    ],
    "canais_realtime": [],
@@ -66,7 +68,7 @@
     "src/components/behavior/BehaviorResultCard.tsx",
     "src/pages/BehaviorDetectionPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/FaceRecognitionOverlay.tsx",
@@ -2682,8 +2684,9 @@
     "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/behavior/useBehaviorAnalysis.ts",
     "src/components/cameras/AddCameraDialog.tsx"
    ],
    "coberto_por_testes": 0

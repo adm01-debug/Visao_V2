@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7363bcadcf` · branch `main` · 2026-12-04 05:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7ab0276772` · branch `main` · 2026-12-04 05:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1373,7 +1373,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `denied` | compara | `src/components/security/AccessEventsList.tsx`<br>`src/pages/SecurityPage.tsx` |
 | `status` | `detected` | compara | `src/components/ppe/PPERealtimeTab.tsx`<br>`src/hooks/usePPEDetection.ts` |
 | `status` | `disconnected` | compara, escreve | `src/components/VideoStreamPlayer.tsx`<br>`src/hooks/video-stream/useStreamState.ts` |
-| `status` | `done` | compara, escreve | `src/components/cameras/AddCameraDialog.tsx`<br>`src/hooks/useFirstSnapshot.ts`<br>`src/lib/relayVerdict.ts`<br>`supabase/functions/_shared/relayTransport.ts`<br>`supabase/functions/onvif-autodiscover/index.ts` |
+| `status` | `done` | compara, escreve | `src/components/behavior/useBehaviorAnalysis.ts`<br>`src/components/cameras/AddCameraDialog.tsx`<br>`src/hooks/useFirstSnapshot.ts`<br>`src/lib/relayVerdict.ts`<br>`supabase/functions/_shared/relayTransport.ts`<br>… +1 |
 | `status` | `downloading` | compara, escreve | `src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`supabase/functions/nvr-recording-download/index.ts` |
 | `status` | `email-confirmed` | compara | `src/components/AuthCallback.tsx` |
 | `status` | `ended` | compara | `src/components/cameras/LivePreviewPlayer.tsx` |
@@ -1405,7 +1405,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `online` | compara, escreve | `src/components/CameraCard.tsx`<br>`src/components/CameraMap.tsx`<br>`src/components/CameraModal.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>… +23 |
 | `status` | `open` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`src/lib/maintenance/maintenanceConsoleView.ts`<br>`src/lib/maintenance/ownerAging.ts`<br>`src/lib/maintenance/ownerFilter.ts`<br>`supabase/functions/process-frame/index.ts` |
 | `status` | `paused` | escreve | `src/hooks/useContinuousAnalysis.ts`<br>`src/hooks/useVideoStream.ts`<br>`src/hooks/video-stream/useStreamControls.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/cameras/AddCameraDialog.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`src/hooks/useCameraIngest.ts`<br>`src/hooks/useDeviceSilence.ts`<br>`src/hooks/useFirstSnapshot.ts`<br>… +13 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/behavior/useBehaviorAnalysis.ts`<br>`src/components/cameras/AddCameraDialog.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`src/hooks/useCameraIngest.ts`<br>`src/hooks/useDeviceSilence.ts`<br>… +14 |
 | `status` | `playing` | compara, escreve | `src/components/VideoStreamPlayer.tsx`<br>`src/components/cameras/LivePreviewPlayer.tsx`<br>`src/hooks/useVideoStream.ts`<br>`src/hooks/video-stream/useStreamControls.ts` |
 | `status` | `processing` | compara | `supabase/functions/_shared/replicate.ts` |
 | `status` | `queued` | compara | `src/components/devices/RemoteCommandPanel.tsx` |
@@ -2147,10 +2147,6 @@ _nenhum item encontrado_
   ```
   const next = mode === 'single' ? selectSingle(view.selected, optionId) : toggleSelection(view.selected, optionId); onChange(idsToText(next));
   ```
-- **generateMockBehavior(cameraName: string)** — `src/components/behavior/useBehaviorAnalysis.ts`
-  ```
-  const seed = cameraName.length + new Date().getMinutes(); const peopleCount = 6 + (seed % 12); const productivityScore = 55 + ((seed * 7) % 40); const patternCount = 1 + (seed % 3); const patterns: BehavioralPattern[] = Array.from({ length: patternCount }, (_, i) => { const typeIdx = (seed + i) % MOCK_PATTERN_TYPES.length; const locIdx = (seed * 3 + i) % MOCK_LOCATIONS.length; return { pattern_type: MOCK_PATTERN_TYPES[typeIdx]!, confidence: 0.6 + ((seed * (i + 1)) % 35) / 100, severity: (['low', …
-  ```
 - **apply()** — `src/components/cameras/AddCameraDialog.tsx`
   ```
   const { primary, substream } = renderTemplate(selectedTemplate, { host, port, channel }); form.setValue('rtspUrl', primary, { shouldValidate: true, shouldDirty: true }); form.setValue('substreamUrl', substream ?? '', { shouldValidate: true, shouldDirty: true }); rtspValidation.reset(); substreamValidation.reset(); toast.success('URLs preenchidas pelo template.', { description: 'Ajuste manualmente se sua câmera usa caminho diferente.', });
@@ -2782,6 +2778,7 @@ _nenhum item encontrado_
 | `POLL_INTERVAL_MS` | `5` | `src/lib/buildVersion.ts` |
 | `RELOAD_FLAG` | `'visao-build-reload-once'` | `src/lib/buildVersion.ts` |
 | `BUCKET` | `'camera-clips'` | `src/lib/clipStorageUrls.ts` |
+| `LIMITE_DE_TEXTO` | `200` | `src/lib/edgeErrorReason.ts` |
 | `FLUSH_INTERVAL_MS` | `10` | `src/lib/errorReporter.ts` |
 | `MAX_QUEUE_SIZE` | `20` | `src/lib/errorReporter.ts` |
 | `DEDUP_WINDOW_MS` | `30` | `src/lib/errorReporter.ts` |
@@ -2979,8 +2976,7 @@ _nenhum item encontrado_
 | `GRACE_MINUTES` | `15` | `src/lib/retention/retentionRegistry.ts` |
 | `WARN_CADENCE_FACTOR` | `2` | `src/lib/retention/retentionRegistry.ts` |
 | `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
-| `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
-| … +146 linhas — lista completa em `context.json` | | |
+| … +147 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3567,8 +3563,12 @@ _nenhum item encontrado_
 | ; export type SeverityFilter =  | `src/components/analysis-history/AnalysisHistoryFilters.tsx` |
 | ,     label:  | `src/components/automation/constants.ts` |
 | ],   cameras: [],   zone_id: null,   schedule: {     enabled: false,     days: [1, 2, 3, 4, 5],     start_time:  | `src/components/automation/constants.ts` |
+| ${cameraName}: falha ao capturar imagem da câmera${               resultado.reason ?  | `src/components/behavior/useBehaviorAnalysis.ts` |
+| ${cameraName}: sem stream HLS público, então não há como capturar imagem. Publique o stream no MediaMTX e tente de novo. | `src/components/behavior/useBehaviorAnalysis.ts` |
+| Análise de comportamento indisponível: ${motivo} | `src/components/behavior/useBehaviorAnalysis.ts` |
 | Arquivo vazio | `src/components/behavior/useBehaviorAnalysis.ts` |
 | Erro ao analisar imagem | `src/components/behavior/useBehaviorAnalysis.ts` |
+| Não foi possível ler a imagem escolhida: ${motivo} | `src/components/behavior/useBehaviorAnalysis.ts` |
 | Canal deve estar entre 1 e 64. | `src/components/cameras/AddCameraDialog.tsx` |
 | Descoberta falhou: ${safeErrorMessage(err)} | `src/components/cameras/AddCameraDialog.tsx` |
 | Falha ao cadastrar câmera: ${safeErrorMessage(err)} | `src/components/cameras/AddCameraDialog.tsx` |
@@ -3674,11 +3674,7 @@ _nenhum item encontrado_
 | Nenhum eixo válido no arquivo importado. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Nenhuma calibração para exportar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Recaptura guiada indisponível (driver não expõe GetStatus). | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Revalidação indisponível (driver não expõe GetStatus) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +396 linhas — lista completa em `context.json` | |
+| … +400 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3712,7 +3708,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3087 testes em 273 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3114 testes em 275 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3770,6 +3766,7 @@ _nenhum item encontrado_
 | `src/lib/permissions/__tests__/capabilities.test.ts` | 17 | capabilities — piso dos papéis · C2: o piso é monotônico na hierarquia · C7: todo papel resolve mesmo sem concessão · admin cobre o catálogo inteiro … |
 | `src/test/lib/alertSoundPresets.test.ts` | 17 | PRESETS_DE_SOM · são exatamente os três nomes que a documentação promete · cada preset cobre as 4 severidades com os 6 campos · volume sempre dentro de 0 e 1 — fora disso o Web Audio satura … |
 | `src/__tests__/lib/agentHealing.test.ts` | 16 | computeDeafRatio · retorna null com amostra insuficiente · ignora tarefas ainda pendentes no denominador · decideAgentHealing … |
+| `src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx` | 16 | useBehaviorAnalysis — edge indisponível · NÃO grava nada em behavior_analyses quando a edge falha · não acrescenta resultado fabricado à lista · diz a verdade: erro com o motivo, nunca sucesso … |
 | `src/lib/__tests__/passwordPolicy.test.ts` | 16 | SENHA_MINIMA · é 8, o valor que a doc de autenticação promete · getPasswordStrength · senha vazia não opina nem bloqueia (campo ainda não preenchido) … |
 | `src/lib/collab/__tests__/collabNavBadge.test.ts` | 16 | ageInHours (C8) · entradas inválidas viram null em vez de NaN · timestamp no futuro nunca vira idade negativa · idade é medida em horas … |
 | `src/lib/devices/__tests__/onvifPullPointParse.test.ts` | 16 | parseSubscribeResponse · extrai endereço e carimbos independentemente do prefixo · é total diante de lixo · leaseFromDeviceClocks … |
@@ -3824,6 +3821,7 @@ _nenhum item encontrado_
 | `supabase/functions/validate-rtsp-stream/__tests__/suggestions.test.ts` | 12 | computeScore: perfeito · computeScore: warn em latência 400ms · computeScore: critical em falha · suggestions: timeout gera crítica … |
 | `src/__tests__/lib/deviceEnrollment.test.ts` | 11 | deviceEnrollment — conexão por registro · aceita o segredo vigente e registra prova de vida · aceita o segredo anterior só dentro da graça · revogação vence segredo correto e apaga a graça … |
 | `src/components/journey/__tests__/useJourneyData.test.tsx` | 11 | useJourneyData — sem dado real no período · devolve lista VAZIA em vez de fabricar jornada · nenhuma pessoa real recebe veredito de pontualidade inventado · as estatísticas não somam minutos inventados … |
+| `src/lib/__tests__/edgeErrorReason.test.ts` | 11 | motivoDeErroDeEdge · extrai a causa do campo  · aceita  · corpo não-JSON volta como texto truncado em 200 caracteres … |
 | `src/lib/__tests__/motionMaskRedaction.test.ts` | 11 | buildFrameMaskPlan · ignora máscaras desabilitadas · ignora polígonos com menos de 3 pontos · separa include de exclude … |
 | `src/lib/__tests__/relayHealingArbiter.test.ts` | 11 | arbitrate — Onda 123 · mantém a escalada: caso esgotado é humano, não algorítmico (R0) · veta reinício quando o ambiente já é o culpado (R1, G2) · preserva ações não invasivas sob causa externa … |
 | `src/lib/alarms/__tests__/admissionBacklogAlert.test.ts` | 11 | Onda 232 — fan-in do passivo do expurgo · I2: sem execução legível não acusa passivo · I1: linha contestada não vira prova nem alívio · I3: passivo zerado na execução mais recente encerra … |
@@ -4306,6 +4304,7 @@ _nenhum item encontrado_
 | * Relatórios apenas das rotas explicitamente monitoradas. */ | `src/lib/clsMonitor.ts` |
 | * Wave 33 — Parser mínimo de expressões cron para os padrões usados por | `src/lib/cronSchedule.ts` |
 | cobre apenas os casos plausíveis dos jobs internos e retorna: | `src/lib/cronSchedule.ts` |
+| * Limite do texto cru devolvido quando o corpo não é JSON. */ | `src/lib/edgeErrorReason.ts` |
 | Onda 117. Esta onda não pode alterar o comportamento de nenhuma fonte | `src/lib/escalationProfiles.ts` |
 | no máximo +1 por avaliação, respeitado o intervalo mínimo do perfil. | `src/lib/escalationProfiles.ts` |
 | - `streak` — a linha é apenas a *última evidência* de uma condição que se | `src/lib/escalationProfiles.ts` |
@@ -4396,5 +4395,4 @@ _nenhum item encontrado_
 | * Este módulo não inventa informação — ele apenas separa as duas metades e | `src/lib/agents/healingTrail.ts` |
 | reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
 | * Regra de robustez: motivo desconhecido NUNCA é descartado. Cai em | `src/lib/agents/healingTrail.ts` |
-| T5 cada regra do árbitro é reconhecida pelo seu texto canônico | `src/lib/agents/healingTrail.ts` |
-| … +787 linhas — lista completa em `context.json` | |
+| … +788 linhas — lista completa em `context.json` | |

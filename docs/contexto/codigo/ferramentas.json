@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1696)",
+   "TypeScript (1699)",
    "Markdown (423)",
    "SQL (396)",
    "JavaScript (300)",
@@ -3120,10 +3120,6 @@
    },
    {
     "host": "id-preview--76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovable.app",
-    "arquivos": 1
-   },
-   {
-    "host": "images.unsplash.com",
     "arquivos": 1
    },
    {

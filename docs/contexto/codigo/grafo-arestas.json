@@ -1787,8 +1787,10 @@
   ],
   "src/components/behavior/useBehaviorAnalysis.ts": [
    "src/contexts/AuthContext.tsx",
+   "src/hooks/useFirstSnapshot.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/edgeErrorReason.ts",
    "src/lib/logger.ts"
   ],
   "src/components/cameraMapPopup.ts": [

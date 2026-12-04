@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7363bcadcf0c5c9b97d3fdd4da0b626e11117dc1",
+  "commit": "7ab0276772e23fe86fd6df6898b89519a73317cc",
   "branch": "main",
-  "data_commit": "2026-12-04T02:01:04-03:00",
+  "data_commit": "2026-12-04T02:11:50-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "7ab02767",
+    "data": "2026-12-04",
+    "assunto": "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)"
+   },
    {
     "sha": "7363bcad",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "d18ab93f",
     "data": "2026-12-03",
     "assunto": "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)"
-   },
-   {
-    "sha": "c1eb1aad",
-    "data": "2026-12-02",
-    "assunto": "fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)"
    }
   ],
-  "arquivos_mudados_7d": 216,
+  "arquivos_mudados_7d": 220,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -176,15 +176,15 @@
     "mudancas": 11
    },
    {
+    "pasta": "src/lib/__tests__",
+    "mudancas": 10
+   },
+   {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 9
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 9
-   },
-   {
-    "pasta": "src/lib/__tests__",
     "mudancas": 9
    },
    {
@@ -258,6 +258,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/behavior/useBehaviorAnalysis.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/hooks/useMotionMasks.ts",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "tests/e2e/mobile-nav-content-overlap.spec.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 111
+    "commits": 112
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3070,
-  "arquivos_codigo": 1988,
-  "linhas_codigo": 343628,
+  "arquivos_total": 3073,
+  "arquivos_codigo": 1991,
+  "linhas_codigo": 344093,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 377,
   "cron_jobs": 49,
-  "testes": 295,
+  "testes": 297,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1751,8 +1751,8 @@
    "linhas": 4565
   },
   "src/components": {
-   "arquivos": 653,
-   "linhas": 89579
+   "arquivos": 654,
+   "linhas": 89875
   },
   "src/config": {
    "arquivos": 12,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 305,
-   "linhas": 57147
+   "arquivos": 307,
+   "linhas": 57316
   },
   "src/main.tsx": {
    "arquivos": 1,
