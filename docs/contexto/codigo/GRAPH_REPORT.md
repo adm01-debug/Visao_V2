@@ -1,16 +1,16 @@
 # Graph Report - Visao_V2  (2026-12-04)
 
 ## Corpus Check
-- 3003 files · ~2,347,498 words
+- 3003 files · ~2,347,629 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 22875 nodes · 39741 edges · 1960 communities (1532 shown, 428 thin omitted)
+- 22875 nodes · 39743 edges · 1960 communities (1532 shown, 428 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 277 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `941bacd7`
+- Built from commit: `f9c87ef2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,13 +27,13 @@
 - rateLimiter.ts
 - AddCameraDialog.tsx
 - admissionLedger.ts
-- webhookSchemas.ts
 - snapshot.py
 - gerar.mjs
 - DashboardV2.tsx
 - attestationBatch.ts
 - visionPipeline.ts
 - AlertsPage.tsx
+- webhookSchemas.ts
 - .collect
 - AlarmSchemesPage.tsx
 - generate.py
@@ -316,6 +316,7 @@
 - env.ts
 - collabNavBadge.ts
 - dwellTracker.ts
+- monitoring-center-dispatch/index.ts
 - onvif-autodiscover/index.ts
 - 1. Achados de arquitetura (o que vale copiar)
 - 📡 API - Edge Functions
@@ -945,7 +946,6 @@
 - eye-dropper.d.ts
 - camera-health-monitor/index.ts
 - rtsp-preview/index.ts
-- webhookHmac.ts
 - public.recognition_logs
 - 20260723173347_2bbef37a-6711-406a-ba32-a9febe02b39f.sql
 - public.drain_default_partitions
@@ -1772,33 +1772,33 @@ Nodes (81): AddCameraDialog(), AddCameraDialogProps, AutoDiscoverErrorDetail, Au
 Cohesion: 0.04
 Nodes (76): acl, CLOSED_FNS, failures, passed, pick(), policies, rls, rnd() (+68 more)
 
-### Community 12 - "webhookSchemas.ts"
-Cohesion: 0.04
-Nodes (69): RFC-4122, corsHeaders, corsHeaders, corsHeaders, AccountRow, corsHeaders, DispatchRow, AlertRow (+61 more)
-
-### Community 13 - "snapshot.py"
+### Community 12 - "snapshot.py"
 Cohesion: 0.07
 Nodes (87): Any, Connection, Exception, api(), api_section(), approx(), banner(), build_function_callers() (+79 more)
 
-### Community 14 - "gerar.mjs"
+### Community 13 - "gerar.mjs"
 Cohesion: 0.02
 Nodes (74): AGG_KEYS, aliasesByBase, ALL, allDocs, ambiguos, apiHttp, appFiles, args (+66 more)
 
-### Community 15 - "DashboardV2.tsx"
+### Community 14 - "DashboardV2.tsx"
 Cohesion: 0.04
 Nodes (64): DashboardV2, AlertFiltersComponent(), AlertFiltersProps, AlertFilters, AlertSeverity, AlertType, CameraOption, DATE_RANGE_LABELS (+56 more)
 
-### Community 16 - "attestationBatch.ts"
+### Community 15 - "attestationBatch.ts"
 Cohesion: 0.05
 Nodes (66): ALL, failures, pick(), REGISTRIES, RegistryCase, rnd(), seen, VERDICTS (+58 more)
 
-### Community 17 - "visionPipeline.ts"
+### Community 16 - "visionPipeline.ts"
 Cohesion: 0.07
 Nodes (68): AGES, check(), CONFIGS, Executed, failures, mulberry32(), runTrajectory(), SINCE_IDENTIFY (+60 more)
 
-### Community 18 - "AlertsPage.tsx"
+### Community 17 - "AlertsPage.tsx"
 Cohesion: 0.04
 Nodes (60): AnalyticsPage, AlertDetailsDialog(), AlertDetailsDialogProps, AlertItem(), AlertItemProps, severityBadgeBg, severityBorderMap, AlertStats (+52 more)
+
+### Community 18 - "webhookSchemas.ts"
+Cohesion: 0.05
+Nodes (60): RFC-4122, corsHeaders, corsHeaders, corsHeaders, AlertRow, corsHeaders, CONTRACT_VERSIONS, ContractVersion (+52 more)
 
 ### Community 19 - ".collect"
 Cohesion: 0.06
@@ -2928,623 +2928,627 @@ Nodes (15): COLLAB_UNREAD_KEY, useCollabUnreadBadge(), ZERO, ageInHours(), build
 Cohesion: 0.17
 Nodes (18): applyDwellObservation(), countPlatePasses(), DWELL_POLICY, DwellAction, DwellDecision, DwellObservation, DwellRejection, dwellSeconds() (+10 more)
 
-### Community 301 - "onvif-autodiscover/index.ts"
+### Community 301 - "monitoring-center-dispatch/index.ts"
+Cohesion: 0.15
+Nodes (14): AccountRow, corsHeaders, DispatchRow, ContactIdFrameInput, ContactIdQualifier, crc16Arc(), formatContactIdFrame(), pad() (+6 more)
+
+### Community 302 - "onvif-autodiscover/index.ts"
 Cohesion: 0.13
 Nodes (12): buildEnvelope(), corsHeaders, DirectTransport, escapeXml(), ONVIF_PORTS_DEFAULT, Payload, probePort(), RelayTransport (+4 more)
 
-### Community 302 - "1. Achados de arquitetura (o que vale copiar)"
+### Community 303 - "1. Achados de arquitetura (o que vale copiar)"
 Cohesion: 0.11
 Nodes (18): 0. Veredito de portabilidade, 1.1 `VideoForwarder` — um decode, N consumidores, FPS por consumidor, 1.2 `Warmable` / `on_warmup` — custo de carregamento sai do primeiro frame, 1.3 Inferência assíncrona com _hold_ do último resultado, 1.4 Hierarquia de processors — o contrato que nos falta, 1.5 Métricas nomeadas por estágio, não por função, 1.6 `EventManager` tipado por dataclass, 1. Achados de arquitetura (o que vale copiar) (+10 more)
 
-### Community 303 - "📡 API - Edge Functions"
+### Community 304 - "📡 API - Edge Functions"
 Cohesion: 0.11
 Nodes (18): 🖼️ analyze-image, 🚗 analyze-license-plate, 📡 API - Edge Functions, 🔒 Autenticação, Base URL, 🔐 compare-faces, cURL, 👤 detect-faces (+10 more)
 
-### Community 304 - "Backup & Recovery Guide"
+### Community 305 - "Backup & Recovery Guide"
 Cohesion: 0.11
 Nodes (18): Backup & Recovery Guide, Configuration Backup, Contact, Database Backup, Database Recovery, Environment Variables, Full Recovery, Local Backup (+10 more)
 
-### Community 305 - "Available Hooks"
+### Community 306 - "Available Hooks"
 Cohesion: 0.11
 Nodes (18): Available Hooks, Best Practices, Browser APIs, Custom Hooks Guide, Data Fetching, Forms, Overview, Performance (+10 more)
 
-### Community 306 - "Terms"
+### Community 307 - "Terms"
 Cohesion: 0.11
 Nodes (18): A, B, C, D, E, F, Glossary, H (+10 more)
 
-### Community 307 - "MediaMTX - Servidor de Streaming RTSP→HLS"
+### Community 308 - "MediaMTX - Servidor de Streaming RTSP→HLS"
 Cohesion: 0.11
 Nodes (19): 1. Configurar URL do MediaMTX no Supabase, 2. Variáveis de Ambiente, 3. Uso no Frontend, Alta latência, Arquitetura, Comandos Úteis, Configuração (mediamtx.yml), CORS errors (+11 more)
 
-### Community 308 - "🔌 Plugins Guide - Projeto VISÃO"
+### Community 309 - "🔌 Plugins Guide - Projeto VISÃO"
 Cohesion: 0.11
 Nodes (18): 1. Arquitetura, 2. Plugin Interface, 3.1 Telegram Notifications, 3.2 Email Alerts, 3.3 Webhook Integration, 3.4 AWS S3 Storage, 3. Plugins Oficiais, 4. Criando um Plugin (+10 more)
 
-### Community 309 - "🏆 RELATÓRIO FINAL COMPLETO - VIS-O v2.0.1"
+### Community 310 - "🏆 RELATÓRIO FINAL COMPLETO - VIS-O v2.0.1"
 Cohesion: 0.11
 Nodes (18): 1. Console Statements Protegidos, 2. PRs Merged (10 total), 🔍 AUDITORIA EXAUSTIVA (17 FASES), 🎯 CONCLUSÃO, ✅ CORREÇÕES DESTA SESSÃO, Diretórios Verificados, Diversos (3), 📈 ESTATÍSTICAS FINAIS (+10 more)
 
-### Community 310 - "20260726204821_b4180d0a-9586-4123-9321-8a19ab12edb9.sql"
+### Community 311 - "20260726204821_b4180d0a-9586-4123-9321-8a19ab12edb9.sql"
 Cohesion: 0.15
 Nodes (14): public.collab_governance_audit_immutable, public.collab_governance_audit, public.collab_invitations, public.collab_invite_org(), public.collab_remove_membership(), public.collab_respond_invite(), public.collab_revoke_invite(), public.collab_set_membership_status() (+6 more)
 
-### Community 311 - "Onda 9 — Integração InsightFace (ArcFace 512D + RetinaFace + Análise + Liveness)"
+### Community 312 - "Onda 9 — Integração InsightFace (ArcFace 512D + RetinaFace + Análise + Liveness)"
 Cohesion: 0.11
 Nodes (18): Arquivos criados/modificados, Custo estimado (60 câmeras, 8h/dia, 1fps de detecção), Detalhes técnicos operacionais, Etapa 1 — Simulação preventiva (301 cenários), Etapa 2 — Schema (migration executada), Etapa 3 — Edge Functions (5 novas), Etapa 4 — Client library (`src/lib/insightface/`), Etapa 5 — UI (+10 more)
 
-### Community 312 - "check-dwell-analytics.mjs"
+### Community 313 - "check-dwell-analytics.mjs"
 Cohesion: 0.11
 Nodes (16): anonPriv, authPriv, checks, dwellBlock, dwellPol, failures, functional, lib (+8 more)
 
-### Community 313 - "check-ingest-endpoints.mjs"
+### Community 314 - "check-ingest-endpoints.mjs"
 Cohesion: 0.11
 Nodes (15): anonPriv, authPriv, badRows, cooldownSrc, failures, functional, lib, notes (+7 more)
 
-### Community 314 - "check-path-evidence.mjs"
+### Community 315 - "check-path-evidence.mjs"
 Cohesion: 0.16
 Nodes (15): failures, { scenarios, failures: simFailures }, sqlBlocks, sqlFile, ts, TS_CONST, aggregate(), ALL_CODES (+7 more)
 
-### Community 315 - "check-reconcile-retention.ts"
+### Community 316 - "check-reconcile-retention.ts"
 Cohesion: 0.11
 Nodes (15): acl, definer, failures, leftovers, NOW, policyQual, preexisting, registered (+7 more)
 
-### Community 316 - "check-relay-task-window.mjs"
+### Community 317 - "check-relay-task-window.mjs"
 Cohesion: 0.11
 Nodes (15): bad, chk, expDef, failures, fairWindow, healDef, idx, [invalid, unfair] (+7 more)
 
-### Community 317 - "check-timeline-attestation.mjs"
+### Community 318 - "check-timeline-attestation.mjs"
 Cohesion: 0.11
 Nodes (12): anonPrivs, authPrivs, badPolicies, denoBody, EXPECTED, failures, rlsOn, seen (+4 more)
 
-### Community 318 - "simulate-wave-storage-25-scenarios.mjs"
+### Community 319 - "simulate-wave-storage-25-scenarios.mjs"
 Cohesion: 0.11
 Nodes (13): burnLevels, ciScript, files, freeze, promStates, results, routing, samples (+5 more)
 
-### Community 319 - "vitest-flaky-retry.mjs"
+### Community 320 - "vitest-flaky-retry.mjs"
 Cohesion: 0.12
 Nodes (18): EXTRA_ARGS, first, flaky, flakyList, hardFailures, initialFailures, keyOf(), lines (+10 more)
 
-### Community 320 - "AlertTrendsChart.tsx"
+### Community 321 - "AlertTrendsChart.tsx"
 Cohesion: 0.12
 Nodes (15): Alert, AlertsByCameraChart(), AlertsByCameraChartProps, ChartType, COLORS, Alert, AlertTrendsChart(), AlertTrendsChartProps (+7 more)
 
-### Community 321 - "VideoStreamPlayer.tsx"
+### Community 322 - "VideoStreamPlayer.tsx"
 Cohesion: 0.18
 Nodes (14): RuleCardProps, DigitalZoomOverlay, Detection, VideoStreamPlayerProps, severityColors, typeColors, VideoDetectionOverlay(), VideoQualitySelector() (+6 more)
 
-### Community 322 - "CamerasSkeleton.tsx"
+### Community 323 - "CamerasSkeleton.tsx"
 Cohesion: 0.18
 Nodes (10): AlertsSkeleton(), CamerasSkeleton(), FiltersBarSkeleton(), FiltersBarSkeletonProps, RecordingsSkeleton(), TabsSkeleton(), TabsSkeletonProps, DimensionFingerprint (+2 more)
 
-### Community 323 - "lib/logger.ts"
+### Community 324 - "lib/logger.ts"
 Cohesion: 0.15
 Nodes (14): TraceIdManager(), safeFetch(), tracedFetch(), buffer, config, CONSOLE_STYLES, generateRequestId(), log() (+6 more)
 
-### Community 324 - "relayTransport.ts"
+### Community 325 - "relayTransport.ts"
 Cohesion: 0.16
 Nodes (13): DirectTransport, RELAY_POLL_INTERVAL_MS, RELAY_TASK_TIMEOUT_MS, RELAY_TASK_TTL_SEC, RelayResolution, RelayTransport, resolveRelayTransport(), Transport (+5 more)
 
-### Community 325 - "20251219_clips.sql"
+### Community 326 - "20251219_clips.sql"
 Cohesion: 0.16
 Nodes (13): public.clips_dashboard, public.finish_clip_recording(), public.recording_configs, public.recording_sessions, public.video_clips, auth, auth.users, public (+5 more)
 
-### Community 326 - "20251219_facial_recognition.sql"
+### Community 327 - "20251219_facial_recognition.sql"
 Cohesion: 0.15
 Nodes (14): auto_alert_on_blacklist(), public.face_recognition_configs, public.face_recognition_dashboard, public.get_recognition_stats(), public.most_seen_persons, public.recognition_logs, public.registered_persons, auth.users (+6 more)
 
-### Community 327 - "authSession.ts"
+### Community 328 - "authSession.ts"
 Cohesion: 0.15
 Nodes (16): AuthStrategy, BACKEND_FORA_PATH, ensureAuthenticatedContext(), extractProjectRef(), injectSessionIntoContext(), isAuthRedirect(), loginViaRest(), sessionFresh() (+8 more)
 
-### Community 328 - "🔄 CI/CD Guide - Projeto VISÃO"
+### Community 329 - "🔄 CI/CD Guide - Projeto VISÃO"
 Cohesion: 0.11
 Nodes (17): 10. Comandos Úteis, 11. Build Gates Estritos, 1. Workflows, 2. CI Workflow, 3. Deploy Workflow, 4. Secrets Necessários, 5. Branch Protection, 6. Ambientes (+9 more)
 
-### Community 329 - "🤖 IA e Detecção"
+### Community 330 - "🤖 IA e Detecção"
 Cohesion: 0.11
 Nodes (17): analyze-image, analyze-license-plate, check-ip, compare-faces, detect-faces, ⚡ Edge Functions - Guia Completo, Funções Disponíveis, generate-face-encoding (+9 more)
 
-### Community 330 - "Tabela principal"
+### Community 331 - "Tabela principal"
 Cohesion: 0.11
 Nodes (17): 02 — LÓGICA DE APLICAÇÃO, A. Infraestrutura declarada que não existe, B. Refactor abandonado — o novo existe, o velho é quem roda (ou ninguém roda), C. Feature flags, D. Dado fictício / métrica falsa em caminho de produção, E. Lógica dormente — hooks contra tabelas vazias em produção, F. `src/lib/vision/` — ilha fechada de 3.791 linhas, G. Módulos `lib/` sem consumidor na aplicação (+9 more)
 
-### Community 331 - "Tabela de itens não-✅"
+### Community 332 - "Tabela de itens não-✅"
 Cohesion: 0.11
 Nodes (17): Analytics/Relatórios, API/SDK/Webhooks, Auth/RBAC/Multi-tenant/Segurança, Dados/Banco, Docs lidos (todos, por inteiro), Edge/Backend, IA/ML, Integrações externas (+9 more)
 
-### Community 332 - "🔧 CORREÇÕES POR FASE"
+### Community 333 - "🔧 CORREÇÕES POR FASE"
 Cohesion: 0.11
 Nodes (17): 100% Limpo, Checklist de Qualidade, ✅ CONQUISTAS, 🔧 CORREÇÕES POR FASE, 📁 ESTRUTURA FINAL, Fase 1: Index Files (18 correções), Fase 2: Código Core (6 correções), Fase 3: Análise Microscópica (1 correção) (+9 more)
 
-### Community 333 - "entry"
+### Community 334 - "entry"
 Cohesion: 0.11
 Nodes (18): entry, vite.config.ts, cypress/**/*.{ts,tsx}, e2e/**/*.{ts,tsx}, eslint.config.js, index.html, playwright/**/*.{ts,tsx}, postcss.config.js (+10 more)
 
-### Community 334 - "ci"
+### Community 335 - "ci"
 Cohesion: 0.15
 Nodes (17): lint, typecheck, vitest, description, lint, typecheck, vitest, maxErrors (+9 more)
 
-### Community 335 - "modulos"
+### Community 336 - "modulos"
 Cohesion: 0.18
 Nodes (18): aggregate(), anyFile(), camadaDe(), cap(), closure(), componentes, dominioDe(), enrich() (+10 more)
 
-### Community 336 - "audit-deadcode.mjs"
+### Community 337 - "audit-deadcode.mjs"
 Cohesion: 0.11
 Nodes (15): args, buckets, counts, __dirname, md, QUIET, REPORT_DIR, res (+7 more)
 
-### Community 337 - "bundle-report.mjs"
+### Community 338 - "bundle-report.mjs"
 Cohesion: 0.12
 Nodes (15): bytesFor(), chunkRows, chunks, collectLeaves(), depRows, depTotals, __dirname, extractChunks() (+7 more)
 
-### Community 338 - "check-retention-registry.mjs"
+### Community 339 - "check-retention-registry.mjs"
 Cohesion: 0.12
 Nodes (16): debut, definerGuard, exposure, failures, functional, LIB, overviewSrc, purgeTables (+8 more)
 
-### Community 339 - "run-camera-load-test.mjs"
+### Community 340 - "run-camera-load-test.mjs"
 Cohesion: 0.15
 Nodes (16): argv, buildReport(), callFn(), CAMERAS, CONCURRENCY, counters, DRY, OUT_DIR (+8 more)
 
-### Community 340 - "simulate-wave188-favorite-views.mjs"
+### Community 341 - "simulate-wave188-favorite-views.mjs"
 Cohesion: 0.16
 Nodes (14): CAMS, failures, MODES, NAME_CASES, VISIBILITY, useFavoriteViews(), cellsToSavedSlots(), describeRestore() (+6 more)
 
-### Community 341 - "MapMarkerStatus"
+### Community 342 - "MapMarkerStatus"
 Cohesion: 0.16
 Nodes (17): InheritedAckCard(), InheritedAckCardProps, AckHandoffSummary, compareInherited(), EMPTY_RESULT_INHERITED, handoffAcks(), InheritedAck, isClock() (+9 more)
 
-### Community 342 - "useClipStorage.test.ts"
+### Community 343 - "useClipStorage.test.ts"
 Cohesion: 0.13
 Nodes (14): clipRow, removedPaths, signedUrls, UploadCall, uploads, userMock, ClipMetadata, DEFAULT_RECORDING_CONFIG (+6 more)
 
-### Community 343 - "agentHealing.ts"
+### Community 344 - "agentHealing.ts"
 Cohesion: 0.17
 Nodes (15): AgentHealingDecision, AgentHealingInput, AgentHealingThresholds, AgentHealingVerdict, AgentRelayStats, AgentSnapshot, computeDeafRatio(), decideAgentHealing() (+7 more)
 
-### Community 344 - "favoriteViewRestore.ts"
+### Community 345 - "favoriteViewRestore.ts"
 Cohesion: 0.18
 Nodes (15): isMonitorLayout(), OVERFLOW_LABEL, OverflowReason, OverflowSlot, RestoreFavoriteViewInput, VACANCY_LABEL, VacancyReason, ehMonitorLayout() (+7 more)
 
-### Community 345 - "flowMetrics.ts"
+### Community 346 - "flowMetrics.ts"
 Cohesion: 0.18
 Nodes (15): ehEntrada(), ehSaida(), EventoDeZona, MetricaDeZona, metricasDeZona(), ocupacaoPorZona(), TIPOS_DE_ENTRADA, TIPOS_DE_SAIDA (+7 more)
 
-### Community 346 - "VisaoClient"
+### Community 347 - "VisaoClient"
 Cohesion: 0.18
 Nodes (4): MethodOf, Paths, VisaoClient, VisaoClientOptions
 
-### Community 347 - "replay-rule-execution/index.ts"
+### Community 348 - "replay-rule-execution/index.ts"
 Cohesion: 0.17
 Nodes (12): log, buildIdempotencyKey(), evaluateSessionGuard(), ReplayPayload, SessionGuardResult, SessionRow, UUID_RE, ValidatedReplay (+4 more)
 
-### Community 348 - "_shared/deviceEnrollment.ts"
+### Community 349 - "_shared/deviceEnrollment.ts"
 Cohesion: 0.13
 Nodes (14): AuthAttempt, authenticateDevice(), AuthOutcome, AuthReason, AuthVerdict, constantShapeEquals(), deny(), DEVICE_CODE_LENGTH (+6 more)
 
-### Community 349 - "rtspClient.ts"
+### Community 350 - "rtspClient.ts"
 Cohesion: 0.20
 Nodes (17): concat(), describeOnce(), DescribeResult, digestAuthHeader(), DigestChallenge, md5Hex(), optionsOnce(), optionsSample() (+9 more)
 
-### Community 350 - "VISÃO API — Release Notes v1.0.0"
+### Community 351 - "VISÃO API — Release Notes v1.0.0"
 Cohesion: 0.12
 Nodes (16): Cenários validados, Câmeras, Diagnóstico, Endpoints, Eventos e alertas, Filtros declarativos, Import/Export de configuração (Onda 46/46.1), Observabilidade (+8 more)
 
-### Community 351 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA - VIS-O"
+### Community 352 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA - VIS-O"
 Cohesion: 0.12
 Nodes (16): Arquivos Críticos ✅, Configuração TypeScript ✅, 🔧 CORREÇÕES APLICADAS, 📊 ESTATÍSTICAS FINAIS, 📋 ESTRUTURA VERIFICADA, Fase 10-18: Análise por Diretório, Fase 19-27: GitHub Actions, Fase 1-2: Mapeamento e Busca de Problemas (+8 more)
 
-### Community 352 - "01 — FRONTEND (auditoria por medição)"
+### Community 353 - "01 — FRONTEND (auditoria por medição)"
 Cohesion: 0.12
 Nodes (16): 01 — FRONTEND (auditoria por medição), 1. O que eu medi (com denominador), 2.1 `src/layouts/` e `src/providers/` estão **inteiramente mortos**, 2.2 O frontend grava **dado fabricado no banco de produção** em dois caminhos ativos, 2.3 Três dashboards inteiros exibem números inventados sobre um esqueleto de dado real, 2. Achados estruturais que mudam a leitura de tudo o resto, 3. Onde estão os 30 `Math.random()` de produção, 4.1 Telas com dado real de ponta a ponta (+8 more)
 
-### Community 353 - "03 — BACKEND / EDGE FUNCTIONS"
+### Community 354 - "03 — BACKEND / EDGE FUNCTIONS"
 Cohesion: 0.12
 Nodes (16): 03 — BACKEND / EDGE FUNCTIONS, 0. Correção de denominador, 10. Lacunas desta auditoria, 1. Contagens, 2. 🔴 ACHADO PRINCIPAL — os 15 cron→Edge Function **nunca chegam à função**, 3. 🔴 ACHADO — 6 funções com `verify_jwt = false` e **nenhuma** verificação de identidade, 4. 🔴 ACHADO — 90.462 erros, todos de uma única função, e o fluxo parou, 5. Tabela por função (74/74) (+8 more)
 
-### Community 354 - "1. Itens não-✅"
+### Community 355 - "1. Itens não-✅"
 Cohesion: 0.12
 Nodes (16): 1. Itens não-✅, 2. Itens ✅ (nome — evidência curta), Alertas / Notificações, Analytics / Observabilidade, Auth / RBAC / Multi-tenant / Segurança, CI/CD / Infra / Testes (recomendações das auditorias), Câmeras / Vault de credenciais, Dados / Banco (+8 more)
 
-### Community 355 - "🔌 Integrations Guide - Projeto VISÃO"
+### Community 356 - "🔌 Integrations Guide - Projeto VISÃO"
 Cohesion: 0.12
 Nodes (16): 10. APIs Externas, 1. Telegram, 2. Email (Resend), 3. Push Notifications, 4. Webhooks, 5. Supabase, 6. MediaMTX, 7. Mapbox (+8 more)
 
-### Community 356 - "Mobile Development Guide"
+### Community 357 - "Mobile Development Guide"
 Cohesion: 0.12
 Nodes (16): Breakpoints, Gestures, Image Loading, Install Prompt, Mobile Development Guide, Offline Support, Optimizations, Overview (+8 more)
 
-### Community 357 - "📁 Arquivos Prioritários"
+### Community 358 - "📁 Arquivos Prioritários"
 Cohesion: 0.12
 Nodes (16): 10. ✅ CameraWithContinuousAnalysis.tsx (22.1KB → removido/substituído), 1. ✅ SearchDropdown.tsx (37KB → removido/substituído), 2. ✅ Sidebar.tsx (33KB → 1.1KB), 3. ✅ AutomationRulesManager.tsx (28.4KB → 6.5KB), 4. ✅ Dashboard.tsx (25.7KB → 6.3KB), 5. ✅ useContinuousAnalysis.ts (25KB → 8.7KB), 6. ✅ ClipGallery.tsx (23.6KB → 5.9KB), 7. ✅ AnalysisHistoryTable.tsx (23.3KB → substituído) (+8 more)
 
-### Community 358 - "✅ IMPLEMENTADO"
+### Community 359 - "✅ IMPLEMENTADO"
 Cohesion: 0.12
 Nodes (16): 🟠 Alta Prioridade (4/4), Arquivos Criados/Modificados, Commits Realizados, 🧩 Componentes (12/12), 🔴 Crítico (2/2), 📝 Documentação (12/12), ✅ IMPLEMENTADO, 🟢 Infraestrutura (8/8) (+8 more)
 
-### Community 359 - "20260712223409_937d686b-e62c-4060-b38b-35350cfaf935.sql"
+### Community 360 - "20260712223409_937d686b-e62c-4060-b38b-35350cfaf935.sql"
 Cohesion: 0.22
 Nodes (15): public.add_owner_on_org_create, public.camera_events, public.event_alerts, public.event_detections, public.event_reviews, public.has_org_role(), public.is_org_member(), public.organization_members (+7 more)
 
-### Community 360 - "renovate.json"
+### Community 361 - "renovate.json"
 Cohesion: 0.12
 Nodes (16): after 10pm and before 5am every weekday, config:recommended, :disableDependencyDashboard, extends, dependencies, every weekend, security, labels (+8 more)
 
-### Community 361 - "check-camera-schedules-executor.test.mjs"
+### Community 362 - "check-camera-schedules-executor.test.mjs"
 Cohesion: 0.13
 Nodes (10): baseArgs, __dirname, mascararUrl(), precheck(), SUITE, suiteAusente, hook, SCRIPT (+2 more)
 
-### Community 362 - "check-chronic-series.mjs"
+### Community 363 - "check-chronic-series.mjs"
 Cohesion: 0.12
 Nodes (12): args, boardSrc, close(), execAnon, failures, functional, meta, parts (+4 more)
 
-### Community 363 - "check-collab-governance.mjs"
+### Community 364 - "check-collab-governance.mjs"
 Cohesion: 0.12
 Nodes (15): cronAcl, execAcl(), expireSignature, failures, functional, functionalFailures, immutableTrigger, LIB (+7 more)
 
-### Community 364 - "check-collab-network.mjs"
+### Community 365 - "check-collab-network.mjs"
 Cohesion: 0.12
 Nodes (12): corpus, dbPolicy, definers, entriesPolicy, failures, hashExec, LIB, matchExec (+4 more)
 
-### Community 365 - "simulate-wave116-scenarios.mjs"
+### Community 366 - "simulate-wave116-scenarios.mjs"
 Cohesion: 0.12
 Nodes (13): AGES_H, BUCKETS, CONF_RANK, DIRECTIONS, EMPTY, failures, NOW, ROWS_ADDED (+5 more)
 
-### Community 366 - "simulate-wave235-orphan-trend.ts"
+### Community 367 - "simulate-wave235-orphan-trend.ts"
 Cohesion: 0.12
 Nodes (11): BASE, BROKEN, failures, full, long, mixed, onlyBroken, sameInstant (+3 more)
 
-### Community 367 - "useFrameBuffer.ts"
+### Community 368 - "useFrameBuffer.ts"
 Cohesion: 0.20
 Nodes (14): AlertReplayPlayerProps, BufferedFrame, buffers, clearFrameBuffer(), FRAME_BUFFER_CONFIG, getBufferStats(), getReplayFrames(), listeners (+6 more)
 
-### Community 368 - "chartColors.ts"
+### Community 369 - "chartColors.ts"
 Cohesion: 0.13
 Nodes (14): defaultColors, DetectionBox, DetectionOverlay, DetectionOverlayComponent(), DetectionOverlayProps, DEFAULT_SEGMENTS, Gauge(), GaugeProps (+6 more)
 
-### Community 369 - "EnhancedWidgets.tsx"
+### Community 370 - "EnhancedWidgets.tsx"
 Cohesion: 0.15
 Nodes (12): Default, meta, Story, EnhancedWidgetWrapper(), MiniChart(), MiniChartProps, colorClasses, StatCard() (+4 more)
 
-### Community 370 - "ZoneEditor.tsx"
+### Community 371 - "ZoneEditor.tsx"
 Cohesion: 0.27
 Nodes (12): DrawingInstructions, DrawingInstructionsProps, ZoneDrawingPreview, ZoneDrawingPreviewProps, calculateArrowPoints(), DrawingMode, Point, Zone (+4 more)
 
-### Community 371 - "useSettings.ts"
+### Community 372 - "useSettings.ts"
 Cohesion: 0.21
 Nodes (15): AllSettings, AnalysisSettings, defaultAnalysisSettings, defaultFaceRecognitionSettings, defaultGeneralSettings, defaultNotificationSettings, defaultRecordingSettings, defaultSecuritySettings (+7 more)
 
-### Community 372 - "analytics.ts"
+### Community 373 - "analytics.ts"
 Cohesion: 0.24
 Nodes (12): useAnalytics(), EventName, EventProperties, initAnalytics(), setUser(), trackError(), trackEvent(), trackPageView() (+4 more)
 
-### Community 373 - "collabRetention.ts"
+### Community 374 - "collabRetention.ts"
 Cohesion: 0.25
 Nodes (14): CollabNotificationItem, CollabNotificationRow, CollabNotificationKind, CollabNotificationSeverity, isActionableKind(), severityForKind(), COLLAB_RETENTION_POLICY, CollabPurgeOutcome (+6 more)
 
-### Community 374 - "collabNotifications.ts"
+### Community 375 - "collabNotifications.ts"
 Cohesion: 0.19
 Nodes (14): GovernanceAction, audiencesForAction(), buildDedupKey(), COLLAB_NOTIFICATION_POLICY, CollabAudience, EmittedNotification, formatUnreadBadge(), GovernanceEvent (+6 more)
 
-### Community 375 - "rules.ts"
+### Community 376 - "rules.ts"
 Cohesion: 0.12
 Nodes (14): DbRuleInsert, DbRuleUpdate, Rule, RuleActionConfig, RuleConditionOperator, RuleLegacyAction, RuleLegacyActionType, RuleLegacyCondition (+6 more)
 
-### Community 376 - "k6-camera-previews.js"
+### Community 377 - "k6-camera-previews.js"
 Cohesion: 0.13
 Nodes (16): extendLatency, handleSummary(), headers(), okRate, options, post(), previewFailed, previewStarted (+8 more)
 
-### Community 377 - "2. Matriz de features (paridade real)"
+### Community 378 - "2. Matriz de features (paridade real)"
 Cohesion: 0.12
 Nodes (15): 1. Aviso metodológico, 2.1 Ingestão e streaming, 2.2 Detecção e IA, 2.3 Zonas e regras, 2.4 Alertas e notificações, 2.5 Gravação e evidências, 2.6 API e integrações, 2.7 Multi-tenant, auth, RBAC (+7 more)
 
-### Community 378 - "🐳 Docker Guide - Projeto VISÃO"
+### Community 379 - "🐳 Docker Guide - Projeto VISÃO"
 Cohesion: 0.12
 Nodes (16): 1. Dockerfile, 2. Docker Compose, 3. Comandos, 4. Multi-stage Build, 5. Health Check, 6. Variáveis de Ambiente, 7. Volumes, 8. Registry (+8 more)
 
-### Community 379 - "2. Itens não-✅"
+### Community 380 - "2. Itens não-✅"
 Cohesion: 0.12
 Nodes (15): 1. Cabeçalho, 2. Itens não-✅, 3. Itens ✅ (nome — evidência curta), A3 — Guias de frontend/UX: planejado × implementado, Acessibilidade, Arquitetura / pastas / tipos / exemplos, Divergências de nome/caminho (o código funciona, o doc aponta o lugar errado), Hooks e estado (+7 more)
 
-### Community 380 - "📐 Layouts Guide - Projeto VISÃO"
+### Community 381 - "📐 Layouts Guide - Projeto VISÃO"
 Cohesion: 0.12
 Nodes (16): 10. Mobile Layout, 12. Smoke tests de páginas principais, 13.1 Página protegida (autenticada) — padrão obrigatório, 13.2 Página standalone (fora do MainLayout) — exceção controlada, 13. Páginas: standalone vs protegidas (exemplos canônicos), 1. Layout Principal, 2. Sidebar, 3. Grid de Câmeras (+8 more)
 
-### Community 381 - "Processo de Release"
+### Community 382 - "Processo de Release"
 Cohesion: 0.12
 Nodes (15): 1. Preparação, 2. Criar Release Branch, 3. Atualizar Versão, 4. Atualizar CHANGELOG, 5. Commit e Tag, 6. Push, 7. Criar Pull Request, 8. Deploy (+7 more)
 
-### Community 382 - "public.detect_camera_clock_skew"
+### Community 383 - "public.detect_camera_clock_skew"
 Cohesion: 0.14
 Nodes (15): run_id, public.camera_clock_skew_findings, public.camera_clock_skew_runs, public.detect_camera_clock_skew(), critical_seconds, future_edge, lookback_hours, min_samples (+7 more)
 
-### Community 383 - "check-collab-notification-silence.mjs"
+### Community 384 - "check-collab-notification-silence.mjs"
 Cohesion: 0.12
 Nodes (13): execAnon, failures, grants, LIB, NEVER_SILENCEABLE, normalized, policies, rls (+5 more)
 
-### Community 384 - "check-collab-notifications.mjs"
+### Community 385 - "check-collab-notifications.mjs"
 Cohesion: 0.12
 Nodes (12): ACTIONS, dedupIdx, definerFns, failures, KEY_CASES, KINDS, LIB, policySql (+4 more)
 
-### Community 385 - "check-healing-arbiter.mjs"
+### Community 386 - "check-healing-arbiter.mjs"
 Cohesion: 0.13
 Nodes (14): ACTIONS, allowsObserve, blocksTask, cases, DELIVERIES, diffs, exposed, EXTERNAL (+6 more)
 
-### Community 386 - "simulate-wave109-scenarios.mjs"
+### Community 387 - "simulate-wave109-scenarios.mjs"
 Cohesion: 0.12
 Nodes (14): ACTIONS, ANOMALIES, CAUSES, CONTEXTS, gapList, gaps, md, outJson (+6 more)
 
-### Community 387 - "simulate-wave123-scenarios.mjs"
+### Community 388 - "simulate-wave123-scenarios.mjs"
 Cohesion: 0.12
 Nodes (13): actions, deliveryCounts, dir, entry, externals, failures, g1, g2 (+5 more)
 
-### Community 388 - "simulate-wave149-owner-aging.mjs"
+### Community 389 - "simulate-wave149-owner-aging.mjs"
 Cohesion: 0.19
 Nodes (14): alertState(), bucketKeyOf(), buildOwnerAgingMap(), computeOwnerAging(), failures, makeRows(), OWNER_SLA_MINUTES, OWNERS (+6 more)
 
-### Community 389 - "simulate-wave193-remote-command.mjs"
+### Community 390 - "simulate-wave193-remote-command.mjs"
 Cohesion: 0.13
 Nodes (14): ALL_CAPS, CAP_SETS, failures, here, IN_FLIGHTS, NOW, pick(), PRESENCES (+6 more)
 
-### Community 390 - "useArbiterInvariants.ts"
+### Community 391 - "useArbiterInvariants.ts"
 Cohesion: 0.23
 Nodes (13): ArbiterInvariantsCardContent(), isKnownKey(), RpcRow, useArbiterInvariants(), ARBITER_INVARIANT_KEYS, ARBITER_INVARIANT_META, ArbiterInvariantKey, ArbiterInvariantMeta (+5 more)
 
-### Community 391 - "Dashboard.tsx"
+### Community 392 - "Dashboard.tsx"
 Cohesion: 0.18
 Nodes (11): Dashboard, DashboardComponent(), DashboardControlsBar, mapDbCameraToUI(), AnimatedTransition(), AnimatedTransitionProps, transition, variants (+3 more)
 
-### Community 392 - "Notifications.tsx"
+### Community 393 - "Notifications.tsx"
 Cohesion: 0.16
 Nodes (11): InlineNotification(), NotificationBadge(), formatRelativeTime(), Notification, NotificationCenter(), NotificationCenterProps, Toast, ToastContext (+3 more)
 
-### Community 393 - "widgets.ts"
+### Community 394 - "widgets.ts"
 Cohesion: 0.17
 Nodes (13): EnhancedWidgetCatalogProps, EnhancedWidgetWrapperProps, WidgetCatalogCardProps, WidgetRendererProps, WidgetWrapperProps, CSS, Transform, DashboardLayout (+5 more)
 
-### Community 394 - "perfMetrics.ts"
+### Community 395 - "perfMetrics.ts"
 Cohesion: 0.23
 Nodes (14): useFeatureReadyMark(), beacon(), buffer, CHUNK_PATTERNS, dumpPerfMetrics(), getPerfBuffer(), markFeatureReady(), MetricKind (+6 more)
 
-### Community 395 - "zones/helpers.ts"
+### Community 396 - "zones/helpers.ts"
 Cohesion: 0.20
 Nodes (10): extractPoints(), matchesRuleZone(), RuleLike, RuleZoneDetection, GeometryValidation, didCrossLine(), direction(), isBoxInZone() (+2 more)
 
-### Community 396 - "Serviços por Categoria"
+### Community 397 - "Serviços por Categoria"
 Cohesion: 0.12
 Nodes (15): 🔔 Alertas, 📊 Analytics, 🌐 APIs Externas, 🔐 Autenticação, Cobertura de Testes, 🔄 Comunicação, 📹 Câmeras, 📄 Documentos (+7 more)
 
-### Community 397 - "firmware-fingerprint/index.ts"
+### Community 398 - "firmware-fingerprint/index.ts"
 Cohesion: 0.15
 Nodes (11): BrandId, corsHeaders, detectFromBuffer(), detectFromOnvif(), Evidence, extractAscii(), extractUtf16(), Match (+3 more)
 
-### Community 398 - "mobile-nav-scroll-positions.spec.ts"
+### Community 399 - "mobile-nav-scroll-positions.spec.ts"
 Cohesion: 0.17
 Nodes (12): assertNoOverlapWithMeasuredNav(), BottomNavMeasurement, measureBottomNav(), NAV_SELECTORS, LayoutStableOptions, waitForLayoutStable(), ROUTES, OverlapItem (+4 more)
 
-### Community 399 - "devDependencies"
+### Community 400 - "devDependencies"
 Cohesion: 0.13
 Nodes (15): autoprefixer, espree, devDependencies, autoprefixer, espree, prettier, @storybook/addon-essentials, stylelint (+7 more)
 
-### Community 400 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA v3.0 - VIS-O"
+### Community 401 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA v3.0 - VIS-O"
 Cohesion: 0.13
 Nodes (14): Alta Prioridade:, Análises Realizadas (32 Fases), Baixa Prioridade:, Conquistas:, 🔧 CORREÇÕES APLICADAS NESTA SESSÃO, 📊 ESTATÍSTICAS DO REPOSITÓRIO, Limpeza de Código ✅, Limpeza de Trailing Whitespace (119 commits) (+6 more)
 
-### Community 401 - "✨ Novos Recursos"
+### Community 402 - "✨ Novos Recursos"
 Cohesion: 0.13
 Nodes (14): ♿ Acessibilidade, 🚀 Como Executar, 📊 Estatísticas do Projeto, 📁 Estrutura do Projeto, 🎯 Fases Implementadas, 🔌 Integrações Cloud, 🌍 Internacionalização (17 idiomas), 📄 Licença (+6 more)
 
-### Community 402 - "🚀 Guia de Deploy Avançado"
+### Community 403 - "🚀 Guia de Deploy Avançado"
 Cohesion: 0.13
 Nodes (14): Ambientes, CI/CD, Configuração, Deployment, Docker, Dockerfile, GitHub Actions, 🚀 Guia de Deploy Avançado (+6 more)
 
-### Community 403 - "12 — Sessão de 2026-12-02: o que foi corrigido e o que ficou"
+### Community 404 - "12 — Sessão de 2026-12-02: o que foi corrigido e o que ficou"
 Cohesion: 0.13
 Nodes (14): 12 — Sessão de 2026-12-02: o que foi corrigido e o que ficou, 1. A causa-raiz que explica a maior parte dos 🟨, 2. O seed de mock plantava dado falso sem parar, 3. Defeitos de contrato RPC — classe inteira, não caso isolado, 4. Correções aos achados do doc 10, 5.1 O site de produção não bootava, 5.2 Credenciais de terceiro, 5.3 Reconhecimento facial é maior que um bug de contrato (+6 more)
 
-### Community 404 - "📁 ARQUIVOS CRIADOS"
+### Community 405 - "📁 ARQUIVOS CRIADOS"
 Cohesion: 0.13
 Nodes (14): 1. Testes de Páginas (22 arquivos), 2. Testes de Libs (19 arquivos), 3. Services (9 arquivos), 4. Contextos (7 arquivos), 5. CI/CD Workflows (8 arquivos), 6. Storybook (7 stories), 7. i18n (2 arquivos), 8. Outros Arquivos (+6 more)
 
-### Community 405 - "🔴 MELHORIAS PENDENTES - ANÁLISE EXAUSTIVA PÓS-IMPLEMENTAÇÃO"
+### Community 406 - "🔴 MELHORIAS PENDENTES - ANÁLISE EXAUSTIVA PÓS-IMPLEMENTAÇÃO"
 Cohesion: 0.13
 Nodes (11): Adicionar dependências ML, Adicionar Vitest, BACKLOG (Próximos dias), 📝 COMANDOS PARA CORRIGIR, Deletar .env do repositório, IMEDIATO (Fazer AGORA), 🔴 MELHORIAS PENDENTES - ANÁLISE EXAUSTIVA PÓS-IMPLEMENTAÇÃO, ✅ O QUE FOI CORRIGIDO (15 itens) (+3 more)
 
-### Community 406 - "📁 `src/hooks/` (113 arquivos)"
+### Community 407 - "📁 `src/hooks/` (113 arquivos)"
 Cohesion: 0.13
 Nodes (15): Hooks de Alertas e Notificações, Hooks de Analytics, Hooks de Câmera e Streaming, Hooks de Device, Hooks de Estado e Storage, Hooks de Mídia, Hooks de Permissões e Segurança, Hooks de PWA (+7 more)
 
-### Community 407 - "🎯 MELHORIAS IMPLEMENTADAS"
+### Community 408 - "🎯 MELHORIAS IMPLEMENTADAS"
 Cohesion: 0.13
 Nodes (14): 1. CONSOLE.LOG REMOVIDOS ✅, 2. TIPOS ANY CORRIGIDOS ✅, 3. ACESSIBILIDADE ✅, 4. REACT.MEMO ✅, 5. TESTES CRIADOS ✅, 6. EDGE FUNCTIONS ✅, 7. DOCUMENTAÇÃO ✅, 8. DEVOPS ✅ (+6 more)
 
-### Community 408 - "New Files (40+)"
+### Community 409 - "New Files (40+)"
 Cohesion: 0.13
 Nodes (14): Charts (3), Components, Documentation (2), HOCs (3), Hooks (3), Inputs (3), New Files (40+), Overlays (3) (+6 more)
 
-### Community 409 - "20261203190000_liga_motor_de_regras.sql"
+### Community 410 - "20261203190000_liga_motor_de_regras.sql"
 Cohesion: 0.16
 Nodes (10): public.enqueue_alert_for_rules, public.claim_pending_rule_alerts(), public.rule_action_log, public.rule_alert_event(), public.rule_alert_queue, public.alerts, public.rules, public.zone_events (+2 more)
 
-### Community 410 - "20260726201237_ed634e34-3c1b-48fd-a900-cdb5b14e4e22.sql"
+### Community 411 - "20260726201237_ed634e34-3c1b-48fd-a900-cdb5b14e4e22.sql"
 Cohesion: 0.16
 Nodes (9): public.touch_dwell_sessions, public.dwell_sessions, public.evaluate_dwell_alerts(), public.evaluate_vehicle_recurrence(), public.cameras, public.plate_detections, public.registered_plates, public.zones (+1 more)
 
-### Community 411 - "QA Full Audit — VISÃO"
+### Community 412 - "QA Full Audit — VISÃO"
 Cohesion: 0.13
 Nodes (14): 🗄️ Banco (Supabase), 🧪 Cobertura de Testes, ✅ Conclusão, 🔴 Críticos, 🔍 Findings por Prioridade, 🟡 Importantes (dívida técnica não-bloqueante), 🔵 Info (polimento), 📊 Matriz de Gates (+6 more)
 
-### Community 412 - "QA Final Consolidado — VISÃO 10/10 (Ondas 1-8)"
+### Community 413 - "QA Final Consolidado — VISÃO 10/10 (Ondas 1-8)"
 Cohesion: 0.13
 Nodes (14): 📉 Backlog Zerado, 🎯 Certificação: **10/10** — Backlog documentado zerado, 🛡️ Defesa em Profundidade Validada, 🗄️ Estado do Banco, 📊 Matriz Consolidada de Gates, Onda 1 — Hardening P0, Onda 2-4 — Estabilização, Onda 5 — Certificação 10/10 (+6 more)
 
-### Community 413 - "build-coverage-report.mjs"
+### Community 414 - "build-coverage-report.mjs"
 Cohesion: 0.14
 Nodes (13): alert, DROP_THRESHOLD, files, lines, OUT_JSON, OUT_TXT, pickMetric(), PUBLIC_DIR (+5 more)
 
-### Community 414 - "check-alarm-recurrence.mjs"
+### Community 415 - "check-alarm-recurrence.mjs"
 Cohesion: 0.14
 Nodes (11): anonPriv, authPriv, failures, FUNCS, functional, parts, query(), source (+3 more)
 
-### Community 415 - "check-blame-routing.mjs"
+### Community 416 - "check-blame-routing.mjs"
 Cohesion: 0.16
 Nodes (10): failures, literal(), RULE, runScenario(), SCENARIOS, BLAME_OWNER, FLEET_ONLY_BLAMES, routeBlameAlerts() (+2 more)
 
-### Community 416 - "check-coverage-baseline.mjs"
+### Community 417 - "check-coverage-baseline.mjs"
 Cohesion: 0.14
 Nodes (12): args, BASELINE_PATH, belowFloor, current, improvements, readCurrentFiles(), regressions, ROOT (+4 more)
 
-### Community 417 - "check-device-silence.mjs"
+### Community 418 - "check-device-silence.mjs"
 Cohesion: 0.14
 Nodes (13): acl, byCode, failures, fanin, got, NOW, psql(), rows() (+5 more)
 
-### Community 418 - "exercise-healing-loop.mjs"
+### Community 419 - "exercise-healing-loop.mjs"
 Cohesion: 0.14
 Nodes (14): commitLine, errors, expect(), get(), here, notes, results, runs (+6 more)
 
-### Community 419 - "simulate-insightface-scenarios.mjs"
+### Community 420 - "simulate-insightface-scenarios.mjs"
 Cohesion: 0.13
 Nodes (13): byCat, detectionCases, __dirname, integrationCases, md, migrationCases, OUT_DIR, recognitionCases (+5 more)
 
-### Community 420 - "simulate-mediamtxpath-scenarios.mjs"
+### Community 421 - "simulate-mediamtxpath-scenarios.mjs"
 Cohesion: 0.25
 Nodes (12): acc(), ALLOWED, bad(), bfl(), body(), bok(), chars, DANGER (+4 more)
 
-### Community 421 - "simulate-wave159-evidence-registry.mjs"
+### Community 422 - "simulate-wave159-evidence-registry.mjs"
 Cohesion: 0.13
 Nodes (11): allViews, COVERAGES, ERROR_CODES, failures, jiti, PRIORITY, RANKED, require (+3 more)
 
-### Community 422 - "simulate-wave174-triage-sla.mjs"
+### Community 423 - "simulate-wave174-triage-sla.mjs"
 Cohesion: 0.14
 Nodes (12): entryFile, fail(), OFFSETS, ok(), original, out, s, snapshot (+4 more)
 
-### Community 423 - "clipRetention.ts"
+### Community 424 - "clipRetention.ts"
 Cohesion: 0.24
 Nodes (12): CLASSES, out, pick(), rand(), ClipMetadata, computeExpiryDate(), DEFAULT_POLICY, isClipExpired() (+4 more)
 
-### Community 424 - "simulate-wave8-scenarios.mjs"
+### Community 425 - "simulate-wave8-scenarios.mjs"
 Cohesion: 0.16
 Nodes (13): BUCKETS, byCategory, CATEGORIES, chance(), OUT, pick(), policyDecision(), rand (+5 more)
 
-### Community 425 - "simulate-wave-storage-24-scenarios.mjs"
+### Community 426 - "simulate-wave-storage-24-scenarios.mjs"
 Cohesion: 0.13
 Nodes (11): alerts, BURN_LEVELS, dash, rec, recNames, requiredAlerts, requiredRec, rows (+3 more)
 
-### Community 426 - "simulate-wave-storage-26-scenarios.mjs"
+### Community 427 - "simulate-wave-storage-26-scenarios.mjs"
 Cohesion: 0.13
 Nodes (11): BAD_VALUES, __dirname, helpersJs, NAMES, OUT_JSON, OUT_MD, results, ROOT (+3 more)
 
-### Community 427 - "relayHealingArbiter.ts"
+### Community 428 - "relayHealingArbiter.ts"
 Cohesion: 0.19
 Nodes (11): HealingActionRow, AgentHealingAction, AgentHealingSeverity, ArbiterFacts, ArbiterVerdict, arbitrate(), ArbitratedAction, INVASIVENESS (+3 more)
 
-### Community 428 - "PreviewTelemetryCard.tsx"
+### Community 429 - "PreviewTelemetryCard.tsx"
 Cohesion: 0.19
 Nodes (12): BreakdownRow, BreakdownTable(), fmtMs(), KpiGrid(), pct(), PreviewTelemetryCard(), PreviewTelemetryCardProps, WINDOWS (+4 more)
 
-### Community 429 - "calibrationRules.ts"
+### Community 430 - "calibrationRules.ts"
 Cohesion: 0.22
 Nodes (12): computeRecaptureRequired(), hasAnyRecaptureRequired(), ObservedRangeError, ObservedRangeResult, PtzAxis, RECAPTURE_THRESHOLD_PCT, validateObservedRange(), ValidationEntry (+4 more)
 
-### Community 430 - "providers/index.tsx"
+### Community 431 - "providers/index.tsx"
 Cohesion: 0.23
 Nodes (9): Toaster, AppProviders(), ModalContext, ModalContextType, ModalProvider(), isClientError(), QueryProvider(), toError() (+1 more)
 
-### Community 431 - "usePictureInPicture.ts"
+### Community 432 - "usePictureInPicture.ts"
 Cohesion: 0.29
 Nodes (10): usePictureInPicture(), UsePictureInPictureReturn, AcaoDePip, alternarPip(), DocumentoPip, pipSuportado(), proximaAcaoDePip(), READY_STATE_MINIMO (+2 more)
 
-### Community 432 - "navigationCLSLog.ts"
+### Community 433 - "navigationCLSLog.ts"
 Cohesion: 0.28
 Nodes (14): RouteCLSReport, appendNavigationCLS(), clearNavigationCLSLog(), downloadNavigationCLSLog(), exportNavigationCLSLogJSON(), exportNavigationCLSLogNDJSON(), genSessionId(), getNavigationCLSLog() (+6 more)
 
-### Community 433 - "errorTracking.ts"
+### Community 434 - "errorTracking.ts"
 Cohesion: 0.18
 Nodes (5): captureException(), captureMessage(), errorHandlerMiddleware(), rateLimitMiddleware(), requestCounts
 
-### Community 434 - "mobileNavGuard.ts"
+### Community 435 - "mobileNavGuard.ts"
 Cohesion: 0.25
 Nodes (14): checkRequiredClass(), getEffectiveBottomPadding(), getSelector(), hasOptOut(), installEarlyMountObserver(), installMobileNavGuard(), isScrollContainer(), isStandaloneRoute() (+6 more)
 
-### Community 435 - "Utilitários por Categoria"
+### Community 436 - "Utilitários por Categoria"
 Cohesion: 0.13
 Nodes (14): 📁 Arquivos, 📦 Arrays e Objetos, Cobertura de Testes, 🎨 Cores, 📅 Data, Estrutura, 🔢 Números, 🎲 Outros (+6 more)
 
-### Community 436 - "alertmanager-silence/index.ts"
+### Community 437 - "alertmanager-silence/index.ts"
 Cohesion: 0.13
 Nodes (6): AM_URL, AuditContext, corsHeaders, MATCH_EVERYTHING_VALUES, Matcher, rlStore
 
-### Community 437 - "criticalAlert.test.ts"
+### Community 438 - "criticalAlert.test.ts"
 Cohesion: 0.17
 Nodes (11): CriticalAlertInput, maybeAlertCriticalScore(), resolveThresholds(), BASE_INPUT, FetchImpl, FULL_CFG, HealthStateRow, MockOptions (+3 more)
 
-### Community 438 - "validate-rtsp-stream/index.ts"
+### Community 439 - "validate-rtsp-stream/index.ts"
 Cohesion: 0.18
 Nodes (12): bodySchema, cors, json(), resolveVaultUrl(), assertSafeHostname(), isPrivateIp(), parseRtspUrl(), stats() (+4 more)
 
-### Community 439 - "🤝 Guia de Contribuição - VISÃO"
+### Community 440 - "🤝 Guia de Contribuição - VISÃO"
 Cohesion: 0.14
 Nodes (14): 📝 Commits, 🛠️ Configuração do Ambiente, 📜 Código de Conduta, ❓ Dúvidas?, Exemplos, 🔄 Fluxo de Trabalho, 🤝 Guia de Contribuição - VISÃO, 🗄️ Migrations do Banco de Dados (+6 more)
 
-### Community 440 - "GitHub e CI — VISÃO V2"
+### Community 441 - "GitHub e CI — VISÃO V2"
 Cohesion: 0.14
 Nodes (13): 1. Repo, 2. Branch protection da `main` (medido via API), 3.1. Perímetro de segredos do Playwright E2E, 3.2. Usuário E2E é compartilhado — não reescreva a senha, 3. Workflows (43 arquivos em `.github/workflows/`), 4. Hooks locais (husky v9), 5. Convenção de commit (`commitlint.config.js`), 6. Fluxo de branch (+5 more)
 
-### Community 441 - "💻 Exemplos de Código - VISÃO"
+### Community 442 - "💻 Exemplos de Código - VISÃO"
 Cohesion: 0.14
 Nodes (13): 1. Autenticação e Supabase, 2. IA e Análise de Imagens, 3. Alertas e Notificações, 4. Utilitários, 5. Streaming (HLS), Circuit Breaker (Resiliência), Consultando Dados, Criando um Alerta Manual (+5 more)
 
-### Community 442 - "Dimensão RUNTIME — produção observada"
+### Community 443 - "Dimensão RUNTIME — produção observada"
 Cohesion: 0.14
 Nodes (13): Contradição registrada — RESOLVIDA, Correção registrada — achado do FRONTEND redimensionado, Dimensão RUNTIME — produção observada, Lacunas desta dimensão, R1 — `evaluate_maintenance_alerts()` falha em 100% das execuções há 14 dias, R2 — Fallback de resolução de URL de câmera permanentemente quebrado, R3 — Migrations: o ambiente não é reconstruível a partir do repositório, R4 — 108 de 169 tabelas nunca receberam um registro (64%) (+5 more)
 
-### Community 443 - "2. Itens não-✅"
+### Community 444 - "2. Itens não-✅"
 Cohesion: 0.14
 Nodes (13): 1. Cabeçalho, 2. Itens não-✅, 3. Itens ✅ (uma linha cada), Afirmações "já implementado" do V12 (§ V11), Alertas / Câmeras / IA (componentes de domínio, V12 §1), Auth/RBAC/Multi-tenant/Segurança, CI/CD, Dados/Banco e Edge/Backend (MIGRATION_PLAN + MIGRATION) (+5 more)
 
-### Community 444 - "🚀 Getting Started - Projeto VISÃO"
+### Community 445 - "🚀 Getting Started - Projeto VISÃO"
 Cohesion: 0.14
 Nodes (13): 10. Próximos Passos, 1. Pré-requisitos, 2. Instalação, 3. Configurar Supabase, 4. Executar Migrations, 5. Iniciar Desenvolvimento, 6. Primeiro Acesso, 7. Adicionar Câmera (+5 more)
 
-### Community 445 - "🇧🇷 POLÍTICA DE IDIOMA - PROJETO VISÃO"
+### Community 446 - "🇧🇷 POLÍTICA DE IDIOMA - PROJETO VISÃO"
 Cohesion: 0.14
 Nodes (13): Arquivos Proibidos, 🎯 BENEFÍCIOS, 📋 CHECKLIST DE REVISÃO, Constantes, Hooks/Funções Proibidos, Idioma Oficial, Mensagens de Erro, ✅ PADRÃO OBRIGATÓRIO (+5 more)
 
-### Community 446 - "🧪 QA Manual — Rotas Autenticadas e Menu Mobile"
+### Community 447 - "🧪 QA Manual — Rotas Autenticadas e Menu Mobile"
 Cohesion: 0.14
 Nodes (14): 1. Resumo executivo, 2. Matriz de rotas autenticadas, 3. Comportamento do menu mobile (viewport iPhone 12 — 390×844), 4. Páginas standalone (sem MainLayout), 5.1 Preview Bun com `react-dom@19.2.3` (bloqueador de QA visual ao vivo) — AMBIENTE, 5.2 Build error pré-existente (`@dnd-kit/utilities`) — CORRIGIDO, 5. Issues encontradas, 6. Cobertura automatizada equivalente (+6 more)
 
-### Community 447 - "🏆 RELATÓRIO FINAL V17 - IMPLEMENTAÇÃO COMPLETA"
+### Community 448 - "🏆 RELATÓRIO FINAL V17 - IMPLEMENTAÇÃO COMPLETA"
 Cohesion: 0.14
 Nodes (13): "as any" Refatorados, 🎯 CONCLUSÃO, Declarações de Tipos Criadas, 📊 ESTATÍSTICAS FINAIS DO REPOSITÓRIO, ⚠️ ITENS PENDENTES (Fora do Escopo de Código), 📈 MÉTRICAS ANTES vs DEPOIS, 🏆 RELATÓRIO FINAL V17 - IMPLEMENTAÇÃO COMPLETA, 📊 RESUMO EXECUTIVO (+5 more)
 
-### Community 448 - "🔧 Troubleshooting Guide - Projeto VISÃO"
+### Community 449 - "🔧 Troubleshooting Guide - Projeto VISÃO"
 Cohesion: 0.14
 Nodes (13): 10. Logs e Debug, 1. Stream não carrega, 2. Reconhecimento não funciona, 3. Login falha, 4. Build falha, 5. Alta latência, 6. Notificações não chegam, 7. Erro 401/403 (+5 more)
 
-### Community 449 - "✅ TODAS AS MELHORIAS IMPLEMENTADAS"
+### Community 450 - "✅ TODAS AS MELHORIAS IMPLEMENTADAS"
 Cohesion: 0.14
 Nodes (13): Alta Prioridade (4/4) ✅, Bibliotecas (15+) ✅, Componentes (25+) ✅, Crítico (2/2) ✅, Documentação (15+) ✅, 📊 Estatísticas Finais, Hooks (10+) ✅, Infraestrutura (8/8) ✅ (+5 more)
 
-### Community 450 - "Workflows CI/CD (34)"
+### Community 451 - "Workflows CI/CD (34)"
 Cohesion: 0.14
 Nodes (13): Automações, 🔧 Avançado, 🔄 Core CI, 🚀 Deploy, Estrutura, 🔧 GitHub Configuration, Issues, ⚡ Performance (+5 more)
 
-### Community 451 - "include"
+### Community 452 - "include"
 Cohesion: 0.14
 Nodes (13): src/**/*.spec.ts, src/**/*.spec.tsx, compilerOptions, isolatedModules, types, extends, include, node (+5 more)
 
-### Community 452 - "audit-unused-ts.mjs"
+### Community 453 - "audit-unused-ts.mjs"
 Cohesion: 0.14
 Nodes (13): byFile, __dirname, filtered, IGNORE_EXPORTS, IGNORE_FILES, lines, md, OUT (+5 more)
 
-### Community 453 - "check-collab-entry-lifecycle.mjs"
+### Community 454 - "check-collab-entry-lifecycle.mjs"
 Cohesion: 0.14
 Nodes (11): execExposure, failures, fkAction, grants, LIB, matchPolicy, policies, snapshotCols (+3 more)
 
-### Community 455 - "simulate-wave106-scenarios.mjs"
+### Community 456 - "simulate-wave106-scenarios.mjs"
 Cohesion: 0.14
 Nodes (12): byState, __dirname, gaps, MOMENTS, OPS, ORIGINS, OUT_DIR, ROLES (+4 more)
 
-### Community 456 - "simulate-wave160-dossier.mjs"
+### Community 457 - "simulate-wave160-dossier.mjs"
 Cohesion: 0.23
 Nodes (13): assert(), BASE, {
   buildDossier,
@@ -3555,1111 +3559,1111 @@ Nodes (13): assert(), BASE, {
   DOSSIER_FORMAT,
 }, { buildManifest, computeRootHash, CUSTODY_GENESIS }, clone(), fail(), iso(), ISSUANCE (+5 more)
 
-### Community 457 - "simulate-wave182-episode-queue.mjs"
+### Community 458 - "simulate-wave182-episode-queue.mjs"
 Cohesion: 0.15
 Nodes (9): entry, SEVERITY, STATUSES, dir, entry, fail(), ok(), SERIES (+1 more)
 
-### Community 458 - "simulate-wave177-alarm-treatment.mjs"
+### Community 459 - "simulate-wave177-alarm-treatment.mjs"
 Cohesion: 0.14
 Nodes (11): ACTIONS, ACTORS, CLOCKS, CODES, dir, entry, failures, HOSTILE (+3 more)
 
-### Community 459 - "simulate-wave-shinobi-5-scenarios.mjs"
+### Community 460 - "simulate-wave-shinobi-5-scenarios.mjs"
 Cohesion: 0.14
 Nodes (5): configs, now, t, userA, videos
 
-### Community 460 - "dashboard/index.ts"
+### Community 461 - "dashboard/index.ts"
 Cohesion: 0.23
 Nodes (11): DashboardAlerts(), AlertsSidebarSkeleton(), CameraGridSkeleton(), DashboardSkeleton(), StatsSkeleton(), AlertSortOption, CameraStatus, severityOrder (+3 more)
 
-### Community 461 - "StatsCard.tsx"
+### Community 462 - "StatsCard.tsx"
 Cohesion: 0.18
 Nodes (10): DashboardStats(), DashboardStatsProps, accentLine, glowVariantStyles, iconVariantStyles, sparklineColors, StatsCard(), StatsCardProps (+2 more)
 
-### Community 462 - "SkeletonFailureToggleButton.tsx"
+### Community 463 - "SkeletonFailureToggleButton.tsx"
 Cohesion: 0.29
 Nodes (12): LABELS, ORDER, SkeletonFailureToggleButton(), getSkeletonFailureMode(), isBrowser(), isSkeletonDebugEnabled(), listeners, setSkeletonFailureMode() (+4 more)
 
-### Community 463 - "VideoStreamPlayer"
+### Community 464 - "VideoStreamPlayer"
 Cohesion: 0.20
 Nodes (13): DigitalZoomOverlayProps, VideoStreamPlayer(), clampScale(), clampState(), IDENTITY, loadPersisted(), persist(), useDigitalZoom() (+5 more)
 
-### Community 464 - "recaptureAuditInsert.test.tsx"
+### Community 465 - "recaptureAuditInsert.test.tsx"
 Cohesion: 0.14
 Nodes (7): defaultLimits, InsertPayload, insertSpy, makeHeldPositionPtz(), renderPanel(), RO, row
 
-### Community 465 - "dateUtils.ts"
+### Community 466 - "dateUtils.ts"
 Cohesion: 0.30
 Nodes (11): TimeAgoProps, TimeAgo(), formatDate(), formatDateTime(), formatDuration(), formatRelativeTime(), formatTime(), getRelativeTime (+3 more)
 
-### Community 466 - "carousel.tsx"
+### Community 467 - "carousel.tsx"
 Cohesion: 0.19
 Nodes (13): Carousel, CarouselApi, CarouselContent, CarouselContext, CarouselContextProps, CarouselItem, CarouselNext, CarouselOptions (+5 more)
 
-### Community 467 - "responseTime.ts"
+### Community 468 - "responseTime.ts"
 Cohesion: 0.23
 Nodes (8): LinhaDeAlerta, mediana(), minutosEntre(), rotuloDeTempo(), tempoDeResposta, umaCasa(), sameLocalDay(), AnalyticsPage()
 
-### Community 468 - "Páginas Principais"
+### Community 469 - "Páginas Principais"
 Cohesion: 0.14
 Nodes (13): 🔔 Alertas, 📊 Analytics, 🔐 Auth, 🤖 Automação, Cobertura de Testes, ⚙️ Configurações, 📹 Câmeras, 🏠 Dashboard (+5 more)
 
-### Community 469 - "stores/index.ts"
+### Community 470 - "stores/index.ts"
 Cohesion: 0.14
 Nodes (9): AuthStore, useAuthStore, MediaItem, MediaState, useMediaStore, PlaybackState, usePlaybackStore, SyncState (+1 more)
 
-### Community 470 - "20260726161031_f6cd3ef5-c6e9-449d-a26e-275592a89a9a.sql"
+### Community 471 - "20260726161031_f6cd3ef5-c6e9-449d-a26e-275592a89a9a.sql"
 Cohesion: 0.20
 Nodes (12): public.drain_default_partitions(), public.ensure_future_partitions(), public.get_partition_default_backlog(), public.partition_drain_runs, pg_attribute, pg_class, pg_extension, pg_namespace (+4 more)
 
-### Community 471 - "20260726212442_5f3237a5-ac30-4a61-a5e6-c71cbaeb3a1b.sql"
+### Community 472 - "20260726212442_5f3237a5-ac30-4a61-a5e6-c71cbaeb3a1b.sql"
 Cohesion: 0.15
 Nodes (7): public.collab_notification_silences, public.collab_unread_counts(), public.collab_notification_reads, public.collab_notifications, public.organizations, public.update_updated_at_column, trg_collab_silences_updated
 
-### Community 472 - "compilerOptions"
+### Community 473 - "compilerOptions"
 Cohesion: 0.15
 Nodes (12): compilerOptions, declaration, esModuleInterop, module, moduleResolution, outDir, resolveJsonModule, skipLibCheck (+4 more)
 
-### Community 473 - "AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0)"
+### Community 474 - "AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0)"
 Cohesion: 0.15
 Nodes (12): 1. RESUMO EXECUTIVO, 2.1 Módulo de Monitoramento e Câmeras, 2.2 Inteligência Artificial e Reconhecimento, 2.3 Gestão de Alertas e Automação, 2.4 Relatórios e Auditoria, 2. INVENTÁRIO DE FUNCIONALIDADES E MÓDULOS, 3. CHECKLIST AUDITÁVEL (IMPLEMENTADO VS. A IMPLEMENTAR), 4. MATRIZ DE RISCOS (PROBABILIDADE X IMPACTO) (+4 more)
 
-### Community 474 - "Código de Conduta do Contribuidor"
+### Community 475 - "Código de Conduta do Contribuidor"
 Cohesion: 0.15
 Nodes (12): 1. Correção, 2. Aviso, 3. Banimento Temporário, 4. Banimento Permanente, Aplicação, Atribuição, Código de Conduta do Contribuidor, Diretrizes de Aplicação (+4 more)
 
-### Community 475 - "♿ Accessibility Guide - Projeto VISÃO"
+### Community 476 - "♿ Accessibility Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Testing, 1. Níveis de Conformidade, 2. ARIA Labels, 3. Navegação por Teclado, 4. Focus Management, 5. Contraste de Cores, 6. Screen Readers, 7. Reduced Motion (+4 more)
 
-### Community 476 - "🤖 Guia de IA/ML"
+### Community 477 - "🤖 Guia de IA/ML"
 Cohesion: 0.15
 Nodes (12): Análise de Imagem (Google Vision), Configuração de Modelos, Detecção de EPIs (TensorFlow.js), Detecção Facial (face-api.js), face-api.js, Fluxo de Análise, 🤖 Guia de IA/ML, Modelos Disponíveis (+4 more)
 
-### Community 477 - "✅ VERIFICAÇÃO DE INTEGRIDADE"
+### Community 478 - "✅ VERIFICAÇÃO DE INTEGRIDADE"
 Cohesion: 0.15
 Nodes (12): Arquitetura Nova (12/12) ✅, Arquivos de Configuração (4/4) ✅, Barrel Exports ✅, 🏆 CONCLUSÃO, Correções de Código ✅, Documentação Nova (14/14) ✅, 📊 ESTATÍSTICAS DO REPOSITÓRIO, 📁 ESTRUTURA DE PASTAS (+4 more)
 
-### Community 478 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA v4.0 - VIS-O"
+### Community 479 - "🔬 RELATÓRIO DE AUDITORIA PERFECCIONISTA v4.0 - VIS-O"
 Cohesion: 0.15
 Nodes (12): Análises Realizadas (28 Fases), Conquistas desta sessão:, Correção de Imports Duplicados do React, 🔧 CORREÇÕES APLICADAS NESTA SESSÃO, 🎯 ESTATÍSTICAS ACUMULADAS (5 DIAS), 📊 ESTATÍSTICAS DO REPOSITÓRIO, Estrutura do Projeto ✅, Limpeza de Trailing Whitespace (+4 more)
 
-### Community 479 - "AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0)"
+### Community 480 - "AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0)"
 Cohesion: 0.15
 Nodes (12): 1. RESUMO EXECUTIVO, 2.1 Módulo de Monitoramento e Câmeras, 2.2 Inteligência Artificial e Reconhecimento, 2.3 Gestão de Alertas e Automação, 2.4 Relatórios e Auditoria, 2. INVENTÁRIO DE FUNCIONALIDADES E MÓDULOS, 3. CHECKLIST AUDITÁVEL (IMPLEMENTADO VS. A IMPLEMENTAR), 4. MATRIZ DE RISCOS (PROBABILIDADE X IMPACTO) (+4 more)
 
-### Community 480 - "Coding Style Guide — VISÃO"
+### Community 481 - "Coding Style Guide — VISÃO"
 Cohesion: 0.15
 Nodes (13): 10. Testes, 11. Commits e PRs, 12. O que **nunca** fazer, 1. TypeScript, 2. React, 3. Componentes, 4. Estilo visual (design system), 5. Hooks customizados (+5 more)
 
-### Community 481 - "🧩 Components Guide - Projeto VISÃO"
+### Community 482 - "🧩 Components Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Criando Componentes, 1. Estrutura, 2. Componentes UI Base, 3. Componentes de Câmera, 4. Componentes de Alerta, 5. Componentes de Estado, 6. Props Comuns, 7. Composição (+4 more)
 
-### Community 482 - "🤝 Contributing Guide - Projeto VISÃO"
+### Community 483 - "🤝 Contributing Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Dúvidas?, 1. Fork e Clone, 2. Criar Branch, 3. Convenções de Commit, 4. Antes do PR, 5. Pull Request, 6. Code Review, 7. Estrutura do Projeto (+4 more)
 
-### Community 483 - "⚙️ Configuração de Ambiente"
+### Community 484 - "⚙️ Configuração de Ambiente"
 Cohesion: 0.15
 Nodes (12): ⚙️ Configuração de Ambiente, Desenvolvimento (.env.development), Docker Compose, Iniciar Supabase Local, MediaMTX (Streaming), mediamtx.yml, Produção (.env.production), Secrets (GitHub Actions) (+4 more)
 
-### Community 484 - "⚠️ GitHub Actions Billing Issue"
+### Community 485 - "⚠️ GitHub Actions Billing Issue"
 Cohesion: 0.15
 Nodes (12): ⚠️ GitHub Actions Billing Issue, Links Úteis, Opção A: Adicionar Billing (Recomendado para produção), Opção B: Tornar Repositório Público, Opção C: Self-Hosted Runners, Opção D: Reduzir Workflows (Temporário), Problema, Próximos Passos (+4 more)
 
-### Community 485 - "Componentes de Domínio (218+ arquivos)"
+### Community 486 - "Componentes de Domínio (218+ arquivos)"
 Cohesion: 0.15
 Nodes (13): Acessibilidade, Alertas e Notificações, Analytics e Relatórios, Componentes de Domínio (218+ arquivos), Componentes UI Base (`src/components/ui/` - 52 arquivos), Câmeras e Vigilância, Layout e Navegação, Pessoas e Veículos (+5 more)
 
-### Community 486 - "✅ IMPLEMENTAÇÕES DETALHADAS"
+### Community 487 - "✅ IMPLEMENTAÇÕES DETALHADAS"
 Cohesion: 0.15
 Nodes (12): 1. TESTES (48), 2. DOCUMENTAÇÃO (9), 3. CONFIGS (4), 4. ARQUITETURA (8), 5. SEGURANÇA, 6. BARREL EXPORTS, 7. CORREÇÕES, 8. PERFORMANCE (+4 more)
 
-### Community 487 - "📊 RELATÓRIO FINAL DE MELHORIAS - Sessão 2026-01-10"
+### Community 488 - "📊 RELATÓRIO FINAL DE MELHORIAS - Sessão 2026-01-10"
 Cohesion: 0.15
 Nodes (12): console.log Removidos (16 arquivos), 🔧 Correções Aplicadas, 📚 Documentação Criada, 📈 Estatísticas do Repositório, Outros Pendentes, ⚠️ Pendências Identificadas, Problema Principal: GitHub Actions, 📊 RELATÓRIO FINAL DE MELHORIAS - Sessão 2026-01-10 (+4 more)
 
-### Community 488 - "⚡ Performance Guide - Projeto VISÃO"
+### Community 489 - "⚡ Performance Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Monitoring, 1. Métricas Alvo, 2. Code Splitting, 3. Memoization, 4. Virtual Scrolling, 5. Image Optimization, 6. Bundle Size, 7. Streaming Otimizado (+4 more)
 
-### Community 489 - "✅ Checklist Guiado de QA — Responsividade & Mobile Nav"
+### Community 490 - "✅ Checklist Guiado de QA — Responsividade & Mobile Nav"
 Cohesion: 0.15
 Nodes (13): 0. Pré-requisitos, 10. Aprovação Final, 1. Rotas Autenticadas — Desktop (1280×720), 2. Rotas Autenticadas — Mobile (iPhone 12, 390×844), 3. Drawer / BottomNavigation — Comportamento (mobile 390×844), 4. Padding `mb-mobile-nav` (heurística visual), 5. Páginas Standalone (sem MainLayout), 6. Console & Network Hygiene (+5 more)
 
-### Community 490 - "🔒 Security Guide - Projeto VISÃO"
+### Community 491 - "🔒 Security Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Reportar Vulnerabilidades, 1. Autenticação, 2. Row Level Security (RLS), 3. HTTPS, 4. Criptografia, 5. Headers de Segurança, 6. Rate Limiting, 7. Validação de Input (+4 more)
 
-### Community 491 - "🔐 Guia de Segurança"
+### Community 492 - "🔐 Guia de Segurança"
 Cohesion: 0.15
 Nodes (12): 2FA (Two-Factor Authentication), Auditoria, Autenticação, Criptografia, CSRF, 🔐 Guia de Segurança, IP Whitelist, JWT Tokens (+4 more)
 
-### Community 492 - "Skeleton Validation Pipeline"
+### Community 493 - "Skeleton Validation Pipeline"
 Cohesion: 0.15
 Nodes (12): Acessibilidade dos skeletons, Checklist para novos skeletons, Como rodar, Etapas, Fallback e Error Boundary, Mapa erro → arquivo provável, Observações, Quando rodar (+4 more)
 
-### Community 493 - "📚 Storybook Guide - Projeto VISÃO"
+### Community 494 - "📚 Storybook Guide - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Acessibilidade, 1. Executar, 2. Build, 3. Estrutura de Story, 4. Cobertura, 5. Addons Instalados, 6. Decorators, 7. Controls (+4 more)
 
-### Community 494 - "🗄️ Guia do Supabase"
+### Community 495 - "🗄️ Guia do Supabase"
 Cohesion: 0.15
 Nodes (12): analyze-image, check-ip, compare-faces, detect-faces, Edge Functions, 🗄️ Guia do Supabase, Migrations, Realtime (+4 more)
 
-### Community 495 - "🧪 Guia de Testes"
+### Community 496 - "🧪 Guia de Testes"
 Cohesion: 0.15
 Nodes (12): API Calls, Cobertura Mínima, Component Tests, E2E Tests (Cypress), Estrutura de Testes, Executar Testes, 🧪 Guia de Testes, Hook Tests (+4 more)
 
-### Community 496 - "📝 Types Reference - Projeto VISÃO"
+### Community 497 - "📝 Types Reference - Projeto VISÃO"
 Cohesion: 0.15
 Nodes (12): 10. Utility Types, 1. Camera Types, 2. Alert Types, 3. Recognition Types, 4. Zone Types, 5. Recording Types, 6. User Types, 7. Notification Types (+4 more)
 
-### Community 497 - "✅ Completed"
+### Community 498 - "✅ Completed"
 Cohesion: 0.15
 Nodes (12): Charts (3), ✅ Completed, Components, HOCs (3), Hooks (3), Inputs (3), Overview, Services (1) (+4 more)
 
-### Community 498 - "WebSocket Guide"
+### Community 499 - "WebSocket Guide"
 Cohesion: 0.15
 Nodes (12): Alert, Authentication, Best Practices, Camera Status, Connection, Message Types, Overview, Reconnection (+4 more)
 
-### Community 499 - ".github/renovate.json"
+### Community 500 - ".github/renovate.json"
 Cohesion: 0.15
 Nodes (12): automerge, automergeType, extends, dependencies, every weekend, labels, packageRules, platformAutomerge (+4 more)
 
-### Community 500 - "Detalhamento por etapa"
+### Community 501 - "Detalhamento por etapa"
 Cohesion: 0.15
 Nodes (12): 1. Auditoria estática, 2. Schema, RLS e GRANT, 3. Funções DB críticas, 4. Fortress — Vault (400 cenários), 5. Fortress — Edge functions, 6. Shinobi — cron + polígonos, 7. Sanitização de credenciais em produção, Detalhamento por etapa (+4 more)
 
-### Community 501 - "check-admission-reconcile.ts"
+### Community 502 - "check-admission-reconcile.ts"
 Cohesion: 0.15
 Nodes (10): batched, DEFERRED, DRIFT, errors, EXPIRED, FLAGS, FUNCS, Probe (+2 more)
 
-### Community 502 - "check-command-sweep.mjs"
+### Community 503 - "check-command-sweep.mjs"
 Cohesion: 0.15
 Nodes (10): acl, dbMap, dbVerdicts, failures, guard, rows, selftest, settledBy (+2 more)
 
-### Community 503 - "check-device-connect.mjs"
+### Community 504 - "check-device-connect.mjs"
 Cohesion: 0.15
 Nodes (10): acl, appRule, dynamic, edgeRule, eventDef, failures, fn, got (+2 more)
 
-### Community 504 - "check-favorite-views.mjs"
+### Community 505 - "check-favorite-views.mjs"
 Cohesion: 0.15
 Nodes (10): chk, col, failures, idx, ownTrg, quotaSrc, quotaTrg, slotTrg (+2 more)
 
-### Community 505 - "check-relay-redelivery.mjs"
+### Community 506 - "check-relay-redelivery.mjs"
 Cohesion: 0.15
 Nodes (8): anonExec, def, failures, points, policy, sqlValues, src, warnings
 
-### Community 506 - "check-relay-verdict.mjs"
+### Community 507 - "check-relay-verdict.mjs"
 Cohesion: 0.15
 Nodes (9): abandono, contradicoes, failures, fairDeno, heal, janelaCurta, notes, verdictSrc (+1 more)
 
-### Community 507 - "chunk-size-report.mjs"
+### Community 508 - "chunk-size-report.mjs"
 Cohesion: 0.18
 Nodes (12): alerts, blocking, chunks, files, isLazyChunk(), kb(), LAZY_PATTERNS, md (+4 more)
 
-### Community 508 - "simulate-adversarial-scenarios.mjs"
+### Community 509 - "simulate-adversarial-scenarios.mjs"
 Cohesion: 0.18
 Nodes (11): byCategory, CATEGORIES, chance(), OUT, policyDecision(), rand, report, results (+3 more)
 
-### Community 509 - "simulate-wave118-scenarios.mjs"
+### Community 510 - "simulate-wave118-scenarios.mjs"
 Cohesion: 0.17
 Nodes (11): escalateCounts, failures, fleetSizes, here, makeCandidates(), nudgeCounts, policies, restartCounts (+3 more)
 
-### Community 510 - "simulate-wave242-suppression-ledger.ts"
+### Community 511 - "simulate-wave242-suppression-ledger.ts"
 Cohesion: 0.18
 Nodes (11): CHANNELS, check(), Corruption, CORRUPTIONS, failures, invariants(), KEYS, NOW (+3 more)
 
-### Community 511 - "simulate-wizard-scenarios.mjs"
+### Community 512 - "simulate-wizard-scenarios.mjs"
 Cohesion: 0.18
 Nodes (11): byCategory, CATEGORIES, chance(), OUT, policy(), rand, report, results (+3 more)
 
-### Community 512 - "validate-skeletons.mjs"
+### Community 513 - "validate-skeletons.mjs"
 Cohesion: 0.21
 Nodes (11): checkOrphanImports(), collectFilesImportingSkeletons(), extractImportedSymbols(), lintRes, lintTargets, listSkeletonFiles(), SKIP_BUILD, startedAt (+3 more)
 
-### Community 513 - "components/AuthCallback.tsx"
+### Community 514 - "components/AuthCallback.tsx"
 Cohesion: 0.18
 Nodes (9): AuthCallback, AuthCallbackProps, AuthCallbackStatus, LoadingOverlay, LoadingOverlayProps, iconSizes, LoadingSpinner(), LoadingSpinnerProps (+1 more)
 
-### Community 514 - "BottomNavigation.tsx"
+### Community 515 - "BottomNavigation.tsx"
 Cohesion: 0.24
 Nodes (9): BottomNavigation(), allCategories, NavCategory, NavItem, RouteInfo, ProtectedRouteProps, AppRole, triggerHaptic() (+1 more)
 
-### Community 515 - "useFavoriteViews.ts"
+### Community 516 - "useFavoriteViews.ts"
 Cohesion: 0.24
 Nodes (12): FavoriteViewsBarProps, MonitorGroupEditorProps, MonitorGroupSelectorProps, FavoriteView, GroupRow, SlotRow, UseFavoriteViewsReturn, MonitorGroup (+4 more)
 
-### Community 516 - "ptzPreflightPdf.ts"
+### Community 517 - "ptzPreflightPdf.ts"
 Cohesion: 0.18
 Nodes (12): PtzMultiAxisPreflightDialog(), AXIS_LABEL, downloadPtzPreflightPdf(), generatePtzPreflightPdf(), OUTCOME_LABEL, OUTCOME_RGB, phaseTargetLabel(), PreflightAxisLike (+4 more)
 
-### Community 517 - "Arquivos de Configuração (13)"
+### Community 518 - "Arquivos de Configuração (13)"
 Cohesion: 0.15
 Nodes (12): 🔌 api.ts, Arquivos de Configuração (13), ⚙️ Configurações do VISÃO, 🌍 env.ts, 🚀 features.ts, 🌐 ipWhitelist.ts, 🌍 locale.ts, 🤖 models_config.ts (+4 more)
 
-### Community 518 - "ThemeProvider.tsx"
+### Community 519 - "ThemeProvider.tsx"
 Cohesion: 0.26
 Nodes (10): defaultState, getStoredTheme(), getSystemDarkPreference(), ThemeContext, ThemeContextType, ThemeMode, ThemeProvider, ThemeProviderProps (+2 more)
 
-### Community 519 - "useStorage.ts"
+### Community 520 - "useStorage.ts"
 Cohesion: 0.18
 Nodes (11): ALLOWED_FILE_TYPES, DEFAULT_ALLOWED_TYPES, MAX_FILE_SIZES, STORAGE_BUCKETS, UploadOptions, UploadResult, useStorage(), UseStorageReturn (+3 more)
 
-### Community 520 - "resilience.ts"
+### Community 521 - "resilience.ts"
 Cohesion: 0.26
 Nodes (6): breakers, CircuitBreaker, CircuitBreakerConfig, CircuitState, getCircuitBreaker(), withCircuitBreaker()
 
-### Community 521 - "snapshotAnnotator.ts"
+### Community 522 - "snapshotAnnotator.ts"
 Cohesion: 0.24
 Nodes (10): annotateFrame(), AnnotateOptions, clampBox(), COLOR_MAP, DEFAULT_OPTS, DetectionBox, formatLabel(), FrameDims (+2 more)
 
-### Community 522 - "export-my-data/index.ts"
+### Community 523 - "export-my-data/index.ts"
 Cohesion: 0.27
 Nodes (9): MIGRATION, BlocoDeTabela, log, filtroDeDono(), LIMITE_POR_TABELA, NOMES_DAS_TABELAS, PAGINA, TabelaDoTitular (+1 more)
 
-### Community 523 - "RecordingsPage.clips.test.tsx"
+### Community 524 - "RecordingsPage.clips.test.tsx"
 Cohesion: 0.18
 Nodes (8): chainState, dbClips, makeClip(), removedCalls, renderFifteen(), renderPage(), RO, signedCalls
 
-### Community 524 - "20251219_zones.sql"
+### Community 525 - "20251219_zones.sql"
 Cohesion: 0.24
 Nodes (9): public.record_zone_event(), public.zone_events, public.zones, public.zones_dashboard, auth.users, public.alerts, public.cameras, update_zones_timestamp (+1 more)
 
-### Community 525 - "20251220_ppe_heatmap_tables.sql"
+### Community 526 - "20251220_ppe_heatmap_tables.sql"
 Cohesion: 0.27
 Nodes (11): public.heatmap_data, public.heatmap_snapshots, public.ppe_configs, public.ppe_violations, public.ppe_zones, auth.users, public.cameras, public.registered_persons (+3 more)
 
-### Community 526 - "20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql"
+### Community 527 - "20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql"
 Cohesion: 0.24
 Nodes (10): public.camera_patrol_stops, public.camera_patrols, public.camera_presets, public.camera_ptz_config, public.camera_ptz_locks, public.cameras, public.update_updated_at_column, trg_camera_patrols_updated_at (+2 more)
 
-### Community 527 - "20260726202326_6d2f3443-ce5b-4649-ad96-59c45aefb69f.sql"
+### Community 528 - "20260726202326_6d2f3443-ce5b-4649-ad96-59c45aefb69f.sql"
 Cohesion: 0.18
 Nodes (5): public.monitoring_center_accounts, public.monitoring_center_dispatches, public.update_updated_at_column, update_monitoring_center_accounts_updated_at, update_monitoring_center_dispatches_updated_at
 
-### Community 528 - "compilerOptions"
+### Community 529 - "compilerOptions"
 Cohesion: 0.17
 Nodes (10): compilerOptions, lib, target, types, include, DOM, ES2020, node (+2 more)
 
-### Community 529 - "Opções de Deploy"
+### Community 530 - "Opções de Deploy"
 Cohesion: 0.17
 Nodes (8): 1. Vercel (Recomendado), 2. Netlify, 3. Docker, 4. Kubernetes, 🚀 Deployment Guide, Mais Informações, Opções de Deploy, Variáveis de Ambiente
 
-### Community 530 - "🔍 AUDITORIA EXAUSTIVA FINAL - VIS-O"
+### Community 531 - "🔍 AUDITORIA EXAUSTIVA FINAL - VIS-O"
 Cohesion: 0.17
 Nodes (11): 1. src/main.tsx, 2. src/lib/logger.ts, 3. Arquivos *.stories.tsx, 🔍 AUDITORIA EXAUSTIVA FINAL - VIS-O, 📝 COMMITS DESTA SESSÃO, 🎯 CONCLUSÃO, Correções de Console Statements:, ✅ DIRETÓRIOS VERIFICADOS (+3 more)
 
-### Community 531 - "Tabelas Principais"
+### Community 532 - "Tabelas Principais"
 Cohesion: 0.17
 Nodes (11): alerts, cameras, 📊 Database Schema - VISÃO, notification_configs, people, plate_detections, Row Level Security (RLS), rules (+3 more)
 
-### Community 532 - "4. Integrar Câmeras"
+### Community 533 - "4. Integrar Câmeras"
 Cohesion: 0.17
 Nodes (12): 4. Integrar Câmeras, Cadastrar Câmera via SQL, Converter RTSP para HLS, Câmeras Demo para Teste, Dahua, DVR/NVR Genérico, Formatos Suportados, Hikvision (+4 more)
 
-### Community 533 - "Guia de Desenvolvimento - VISÃO"
+### Community 534 - "Guia de Desenvolvimento - VISÃO"
 Cohesion: 0.17
 Nodes (11): 🤝 Contribuindo, 🐳 Docker, 📁 Estrutura do Projeto, Guia de Desenvolvimento - VISÃO, Instalação, 🚀 Início Rápido, 📝 Padrões de Código, Pré-requisitos (+3 more)
 
-### Community 534 - "2. Itens não-✅ (🟨 / ❌ / ⚪)"
+### Community 535 - "2. Itens não-✅ (🟨 / ❌ / ⚪)"
 Cohesion: 0.17
 Nodes (11): 2. Itens não-✅ (🟨 / ❌ / ⚪), 3. Itens ✅ (para contagem/dedup), B2a — Planos de implementação V16–V19 × código atual, CI/CD, Edge/Backend, i18n, Infra/Deploy, Outros (documentação, versão, SEO) (+3 more)
 
-### Community 535 - "📋 INVENTÁRIO EXAUSTIVO DO PROJETO VISÃO"
+### Community 536 - "📋 INVENTÁRIO EXAUSTIVO DO PROJETO VISÃO"
 Cohesion: 0.17
 Nodes (11): 📊 ANÁLISE DE QUALIDADE, 🔴 CRÍTICAS (Corrigidas Agora), 📈 ESTATÍSTICAS FINAIS, 🏗️ ESTRUTURA COMPLETA DO PROJETO, 📋 INVENTÁRIO EXAUSTIVO DO PROJETO VISÃO, 🔧 MELHORIAS PENDENTES, 🟡 PENDENTES, ⚠️ Pontos de Atenção (+3 more)
 
-### Community 536 - "🎯 MELHORIAS REALIZADAS"
+### Community 537 - "🎯 MELHORIAS REALIZADAS"
 Cohesion: 0.17
 Nodes (11): ♿ Acessibilidade, 🧩 Componentes Criados/Melhorados, 🛠 DevOps, 📄 Documentação, 🪝 Hooks Criados, 🧹 Limpeza de Código, ✅ MELHORIAS IMPLEMENTADAS - PROJETO VISÃO, 🎯 MELHORIAS REALIZADAS (+3 more)
 
-### Community 537 - "📊 Guia de Monitoramento"
+### Community 538 - "📊 Guia de Monitoramento"
 Cohesion: 0.17
 Nodes (11): Alertas Configurados, Aplicação, Core Web Vitals, Ferramentas, Grafana, 📊 Guia de Monitoramento, Health Checks, Logs (+3 more)
 
-### Community 538 - "🎯 Estratégias de Refatoração"
+### Community 539 - "🎯 Estratégias de Refatoração"
 Cohesion: 0.17
 Nodes (11): 1. SearchDropdown.tsx (37KB), 2. Sidebar.tsx (33KB), 3. AutomationRulesManager.tsx (28.4KB), 4. Dashboard.tsx (25.7KB), 5. useContinuousAnalysis.ts (25KB), 📊 Arquivos para Refatorar, 📋 Checklist de Refatoração, 🎯 Estratégias de Refatoração (+3 more)
 
-### Community 539 - "🏆 RELATÓRIO FINAL - 176 MELHORIAS IMPLEMENTADAS"
+### Community 540 - "🏆 RELATÓRIO FINAL - 176 MELHORIAS IMPLEMENTADAS"
 Cohesion: 0.17
 Nodes (11): 📁 ARQUIVOS CRIADOS (174 novos), 📊 ESTATÍSTICAS, Features, Infraestrutura, 🔴 PRIORIDADE ALTA (54 itens) ✅, 🟡 PRIORIDADE BAIXA (94 itens) ✅, 🟠 PRIORIDADE MÉDIA (28 itens) ✅, 🎯 QUALIDADE ATINGIDA (+3 more)
 
-### Community 540 - "VISÃO — Checklist de regressão pré-release"
+### Community 541 - "VISÃO — Checklist de regressão pré-release"
 Cohesion: 0.17
 Nodes (11): 1. Rotas autenticadas — smoke navigation, 2. Rotas standalone — sem chrome esperado, 3. BottomNav mobile — itens e categorias, 4. Drawer / Sidebar mobile (hamburger), 5. Layout / responsividade — armadilhas conhecidas, 6. Auth & sessão, 7. Atalhos automatizados (recomendado antes do manual), 8. Critério de aprovação (+3 more)
 
-### Community 541 - "Runbook — Operações de Silence do Alertmanager (VISÃO)"
+### Community 542 - "Runbook — Operações de Silence do Alertmanager (VISÃO)"
 Cohesion: 0.17
 Nodes (11): 1. Criar silence a partir de um alerta ativo, 2. Criar silence com matchers customizados, 3. Listar silences ativos, 4. Expirar silence (encerrar antes do prazo), Diagnóstico, Endpoints (Edge Function `alertmanager-silence`), Falhas comuns, Guard-rails aplicados (+3 more)
 
-### Community 542 - "Runbook — Teste de Carga de Prévias de Câmera"
+### Community 543 - "Runbook — Teste de Carga de Prévias de Câmera"
 Cohesion: 0.17
 Nodes (11): Análise dos resultados, Cenários, Como rodar (k6), Como rodar (Node runner), Duas ferramentas, mesma cobertura, Endpoints exercitados, Integração em CI (opcional), Próximas iterações (+3 more)
 
-### Community 543 - "no-hardcoded-colors.js"
+### Community 544 - "no-hardcoded-colors.js"
 Cohesion: 0.20
 Nodes (9): plugin, ALLOW_COMMENTS, COLOR_PREFIXES, hardcodedClassRe, PALETTE_NAMES, palettePattern, prefixPattern, rule (+1 more)
 
-### Community 544 - "public.ensure_future_partitions"
+### Community 545 - "public.ensure_future_partitions"
 Cohesion: 0.21
 Nodes (11): pg_inherits, public.ensure_future_partitions(), public.get_partition_coverage(), public.partition_maintenance_runs, pg_attribute, pg_class, pg_namespace, pg_partitioned_table (+3 more)
 
-### Community 545 - "20260727212728_6ef1f88c-6b8c-43cb-aefe-2d8c78fe21d8.sql"
+### Community 546 - "20260727212728_6ef1f88c-6b8c-43cb-aefe-2d8c78fe21d8.sql"
 Cohesion: 0.17
 Nodes (8): public.block_io_actuation_log_mutation, public.camera_io_ports, public.io_actuation_log, public, public.cameras, public.update_updated_at_column, trg_camera_io_ports_updated_at, trg_io_actuation_log_immutable
 
-### Community 546 - "Wave 11 — Dedicated `edge_cache` + Telemetria de Hit Ratio"
+### Community 547 - "Wave 11 — Dedicated `edge_cache` + Telemetria de Hit Ratio"
 Cohesion: 0.17
 Nodes (11): Backlog restante, Banco (2 migrations), Edge shared helper, Gates finais, Impacto operacional, `insightface-encode` atualizado, Mudanças arquiteturais, Simulação preventiva (+3 more)
 
-### Community 547 - "Wave 12 — Retenção Automática via `pg_cron`"
+### Community 548 - "Wave 12 — Retenção Automática via `pg_cron`"
 Cohesion: 0.17
 Nodes (11): Backlog restante, Contexto, Gates finais, Implementação, Job agendado (via `insert`, não migration — contém dados project-specific), Migration (extensão), O que a função limpa (recap), Simulação preventiva (+3 more)
 
-### Community 548 - "readText"
+### Community 549 - "readText"
 Cohesion: 0.20
 Nodes (12): changelogTopo, composes, countLines(), docsRaiz, docTitle(), envExample, pyImportados, pyReqs (+4 more)
 
-### Community 549 - "check-collab-retention.mjs"
+### Community 550 - "check-collab-retention.mjs"
 Cohesion: 0.17
 Nodes (8): execExposure, failures, grants, KINDS, LIB, policies, source, sqlPolicy
 
-### Community 550 - "check-env-contract.mjs"
+### Community 551 - "check-env-contract.mjs"
 Cohesion: 0.17
 Nodes (9): allFiles, CONTRACT, contractVars, declared, envFiles, errors, GOVERNED, notes (+1 more)
 
-### Community 551 - "check-episode-bridge-watch.mjs"
+### Community 552 - "check-episode-bridge-watch.mjs"
 Cohesion: 0.18
 Nodes (10): exposure, failures, NOW_MS, query(), queryTx(), scenarios, shape, source (+2 more)
 
-### Community 552 - "check-evidence-seal.mjs"
+### Community 553 - "check-evidence-seal.mjs"
 Cohesion: 0.17
 Nodes (11): { admitSealRequest, SERVER_OWNED_FIELDS }, appRule, ctx, edgeRule, fn, jiti, ok, problems (+3 more)
 
-### Community 553 - "simulate-wave107-scenarios.mjs"
+### Community 554 - "simulate-wave107-scenarios.mjs"
 Cohesion: 0.18
 Nodes (10): __dirname, effectiveCoverage(), evaluate(), gaps, md, OUT_DIR, scenarios, summary (+2 more)
 
-### Community 554 - "simulate-wave113-scenarios.mjs"
+### Community 555 - "simulate-wave113-scenarios.mjs"
 Cohesion: 0.17
 Nodes (9): ageGrid, counts, degenerate, failures, intervalGrid, NOW, RANK, slopeGrid (+1 more)
 
-### Community 555 - "simulate-wave148-owner-filter.mjs"
+### Community 556 - "simulate-wave148-owner-filter.mjs"
 Cohesion: 0.21
 Nodes (8): applyFilter(), buildBuckets(), failures, keyOf(), LABELS, OWNERS, rand, scenario()
 
-### Community 556 - "simulate-wave170-shift-durability.mjs"
+### Community 557 - "simulate-wave170-shift-durability.mjs"
 Cohesion: 0.17
 Nodes (4): badEnvelopes, bundle, dir, entry
 
-### Community 557 - "simulate-wave173-ack-handoff.mjs"
+### Community 558 - "simulate-wave173-ack-handoff.mjs"
 Cohesion: 0.21
 Nodes (10): entry, fail(), int(), ok(), out, pick(), RANK, rnd() (+2 more)
 
-### Community 558 - "simulate-wave194-command-delivery.mjs"
+### Community 559 - "simulate-wave194-command-delivery.mjs"
 Cohesion: 0.17
 Nodes (8): bag, baseline, DELTAS, failures, here, KINDS, root, STATUSES
 
-### Community 559 - "simulate-wave233-reconcile.ts"
+### Community 560 - "simulate-wave233-reconcile.ts"
 Cohesion: 0.17
 Nodes (10): CORRUPT, DEFERRED, DRIFT, EXPIRED, failures, makeRun(), OBS_OFFSET, RUN_KINDS (+2 more)
 
-### Community 560 - "simulate-wave246-dispatch-deliverability.ts"
+### Community 561 - "simulate-wave246-dispatch-deliverability.ts"
 Cohesion: 0.17
 Nodes (10): AGES, BOOKS, CHANNEL_SETS, DIRTY_CLOCKS, failures, NOW, OPEN_CRITICALS, production (+2 more)
 
-### Community 561 - "simulate-wave-storage-23-scenarios.mjs"
+### Community 562 - "simulate-wave-storage-23-scenarios.mjs"
 Cohesion: 0.17
 Nodes (10): alerts, baseGroup, INSTANCES, probeFailed, regGroup, regions, rows, rules (+2 more)
 
-### Community 562 - "supabase-snapshot"
+### Community 563 - "supabase-snapshot"
 Cohesion: 0.17
 Nodes (11): Como interpretar referências a funções, Comportamento, Estatísticas de consultas, O que é coletado, Onde está o resultado (neste repo), Rodar localmente, Role somente leitura (opcional — não enxerga pg_cron), Secret necessário (+3 more)
 
-### Community 563 - "IdleRoutePrefetcher.tsx"
+### Community 564 - "IdleRoutePrefetcher.tsx"
 Cohesion: 0.29
 Nodes (10): IdleRoutePrefetcher(), getLikelyNext(), isSlowConnection(), prefetchModule(), extractPath(), handleIntersect(), initViewportPrefetch(), isInternalRoute() (+2 more)
 
-### Community 564 - "DryRunReportCard.tsx"
+### Community 565 - "DryRunReportCard.tsx"
 Cohesion: 0.20
 Nodes (10): ACTION_LABELS, buildReport(), DryRunExecution, DryRunReportCard(), DryRunReportCardProps, DryRunSessionMeta, NOTIFYING_ACTIONS, RuleAggregate (+2 more)
 
-### Community 565 - "FilterBottomSheet.tsx"
+### Community 566 - "FilterBottomSheet.tsx"
 Cohesion: 0.23
 Nodes (9): ActionSheet(), ActionSheetOption, ActionSheetProps, FilterBottomSheet(), FilterBottomSheetProps, FilterGroup, FilterOption, BottomSheet() (+1 more)
 
-### Community 566 - "ui/EventTimeline.tsx"
+### Community 567 - "ui/EventTimeline.tsx"
 Cohesion: 0.20
 Nodes (11): CompactTimeline(), CompactTimelineProps, EventTimeline(), EventTimelineProps, EventType, getEventConfig(), SeverityBadge(), SeverityBadgeProps (+3 more)
 
-### Community 567 - "form.tsx"
+### Community 568 - "form.tsx"
 Cohesion: 0.23
 Nodes (10): FormControl, FormDescription, FormFieldContext, FormFieldContextValue, FormItem, FormItemContext, FormItemContextValue, FormLabel (+2 more)
 
-### Community 568 - "ZoneOverlay.tsx"
+### Community 569 - "ZoneOverlay.tsx"
 Cohesion: 0.27
 Nodes (9): Point, Zone, ZoneGeometry, ZoneOverlayProps, ZoneStats, ZoneType, zoneTypeIcons, OccupancyIndicator() (+1 more)
 
-### Community 569 - "Contextos Disponíveis"
+### Community 570 - "Contextos Disponíveis"
 Cohesion: 0.17
 Nodes (11): ♿ Acessibilidade, 🔔 Alertas e Notificações, 📊 Analytics, 🔐 Autenticação, Cobertura de Testes, Contextos Disponíveis, 🌐 Contextos React do VISÃO, 📹 Câmeras (+3 more)
 
-### Community 570 - "useFirstSnapshot.ts"
+### Community 571 - "useFirstSnapshot.ts"
 Cohesion: 0.24
 Nodes (9): CaptureArgs, CaptureResult, grabFrame(), isHls(), SnapshotStatus, uploadSnapshot(), useFirstSnapshot(), getHls() (+1 more)
 
-### Community 571 - "Integrações Disponíveis (24)"
+### Community 572 - "Integrações Disponíveis (24)"
 Cohesion: 0.17
 Nodes (11): 📁 Armazenamento, ☁️ Cloud Providers, Como Usar, 💬 Comunicação, 🔧 Ferramentas, 🤖 IA, Integrações Disponíveis (24), 🔗 Integrações do VISÃO (+3 more)
 
-### Community 572 - "sdp.ts"
+### Community 573 - "sdp.ts"
 Cohesion: 0.24
 Nodes (9): EMPTY, normalizeCodec(), parseFmtpParams(), parseSdp(), pickVideoSection(), SpsInfo, stripEmulationPrevention(), tryParseSpropParameterSets() (+1 more)
 
-### Community 573 - "20260721223250_826b4eec-9373-499c-a8dd-ca1ec3bc9c2e.sql"
+### Community 574 - "20260721223250_826b4eec-9373-499c-a8dd-ca1ec3bc9c2e.sql"
 Cohesion: 0.23
 Nodes (10): public.camera_schedule_runs, public.camera_schedules, public.execute_camera_schedules(), public.resolve_schedule_cameras(), auth.users, public.cameras, public.monitor_group_cameras, public.monitor_groups (+2 more)
 
-### Community 574 - "Edge Functions (10)"
+### Community 575 - "Edge Functions (10)"
 Cohesion: 0.17
 Nodes (11): 📁 Compartilhado, Deploy, Edge Functions (10), Estrutura, Estrutura Base, Features, 🤖 IA e Detecção, Migrações (19) (+3 more)
 
-### Community 575 - "AGENTS.md — VISÃO V2"
+### Community 576 - "AGENTS.md — VISÃO V2"
 Cohesion: 0.18
 Nodes (10): AGENTS.md — VISÃO V2, Banco — ler `docs/agentes/banco.md` antes de SQL, migration ou deploy, Bugs e funcionalidades, Comunicação, Fluxo Git — detalhe em `docs/agentes/github-ci.md`, Grafo de código (graphify), Onde fica o código nesta máquina (regra do dono), Postura (+2 more)
 
-### Community 576 - "🏗️ Arquitetura - VISÃO"
+### Community 577 - "🏗️ Arquitetura - VISÃO"
 Cohesion: 0.18
 Nodes (9): 🏗️ Architecture Overview, Estrutura do Projeto, Mais Informações, Stack Tecnológica, 🏗️ Arquitetura - VISÃO, Estrutura de Diretórios, Fluxo de Dados, Stack Tecnológico (+1 more)
 
-### Community 577 - "Accessibility Guide (WCAG 2.1 AA)"
+### Community 578 - "Accessibility Guide (WCAG 2.1 AA)"
 Cohesion: 0.18
 Nodes (10): A11y Announcer, Accessibility Guide (WCAG 2.1 AA), Color Contrast, Components, Focus Management, Focus Trap, Keyboard Navigation, Screen Readers (+2 more)
 
-### Community 578 - "✅ VERIFICAÇÕES CONCLUÍDAS"
+### Community 579 - "✅ VERIFICAÇÕES CONCLUÍDAS"
 Cohesion: 0.18
 Nodes (10): 1. Console Statements em Produção, 2. Any Types, 3. Markers de Código, 4. Documentação, 5. Workflows, 📊 Auditoria de Código - 2026-01-16, 📈 ESTATÍSTICAS DO REPOSITÓRIO, 📝 PENDÊNCIAS CONHECIDAS (+2 more)
 
-### Community 579 - "✅ VERIFICAÇÕES REALIZADAS"
+### Community 580 - "✅ VERIFICAÇÕES REALIZADAS"
 Cohesion: 0.18
 Nodes (10): 1. Console Statements em Produção, 2. Any Types, 3. Documentação, 4. Workflows, 5. Testes, 🔍 AUDITORIA EXAUSTIVA - VIS-O, 📝 COMMITS DESTA SESSÃO, 🎯 CONCLUSÃO (+2 more)
 
-### Community 580 - "Monitoramento de CLS (Cumulative Layout Shift)"
+### Community 581 - "Monitoramento de CLS (Cumulative Layout Shift)"
 Cohesion: 0.18
 Nodes (10): Como desligar, Como funciona, Em DEV, Em PROD, Limitações conhecidas, Log de navegação (antes vs depois), Monitoramento de CLS (Cumulative Layout Shift), Overlay de shifts (+2 more)
 
-### Community 581 - "Regras de negócio — preencha o que o código não diz"
+### Community 582 - "Regras de negócio — preencha o que o código não diz"
 Cohesion: 0.18
 Nodes (10): 1. O que o sistema faz e para quem (1 parágrafo), 2. Atores / perfis e o que cada um pode fazer, 3. Entidades principais e o que significam (glossário do negócio), 4. Ciclo de vida / estados e transições permitidas, 5. Regras de cálculo (fórmulas, arredondamento, moeda, impostos, comissões, descontos máximos), 6. Prazos, limites e quotas (ex.: expira em 7 dias, máximo 3 tentativas, limite por plano), 7. Integrações: o que entra, o que sai, o que acontece se falhar, 8. Exceções comerciais e decisões já tomadas (o que NÃO mudar e por quê) (+2 more)
 
-### Community 582 - "Como Contribuir"
+### Community 583 - "Como Contribuir"
 Cohesion: 0.18
 Nodes (10): 1. Fork e Clone, 2. Criar Branch, 3. Fazer Alterações, 4. Commit, 5. Push e PR, Checklist PR, Code Style, Como Contribuir (+2 more)
 
-### Community 583 - "Dashboard de Cobertura de Código"
+### Community 584 - "Dashboard de Cobertura de Código"
 Cohesion: 0.18
 Nodes (10): 🚨 Alerta de queda de cobertura, Botão "Baixar HTML completo (CI)" no dashboard, CI, Como interpretar, Como rodar local, Dashboard de Cobertura de Código, Estrutura do JSON, Filtros disponíveis (+2 more)
 
-### Community 584 - "⚙️ Environment Variables - Projeto VISÃO"
+### Community 585 - "⚙️ Environment Variables - Projeto VISÃO"
 Cohesion: 0.18
 Nodes (10): 1. Supabase (Obrigatórias), 2. Streaming, 3. Integrações, 4. Feature Flags, 5. Desenvolvimento, 6. Exemplo Completo, 7. Secrets (Supabase Edge Functions), 8. Validação (+2 more)
 
-### Community 585 - "Lote D — Inventários de módulos/funcionalidades × código atual"
+### Community 586 - "Lote D — Inventários de módulos/funcionalidades × código atual"
 Cohesion: 0.18
 Nodes (11): 5 gaps mais graves (negócio), Afirmações funcionais (20), Arquivos/identificadores (194), Docs lidos (por inteiro), Grep atual (2026-11-28): marcadores e funcionalidade incompleta em `src/` + `supabase/functions/` (sem testes/stories), ✅ Implementados (compacto) — 233, inventario/estado (gerado 2026-11-08), Lote D — Inventários de módulos/funcionalidades × código atual (+3 more)
 
-### Community 586 - "Perguntas Frequentes"
+### Community 587 - "Perguntas Frequentes"
 Cohesion: 0.18
 Nodes (10): 🚨 Alertas e Notificações, ❓ FAQ - Projeto VISÃO, 🔧 Instalação e Configuração, 💰 Licenciamento, 📊 Performance, Perguntas Frequentes, 🧑 Reconhecimento Facial, 🔒 Segurança (+2 more)
 
-### Community 587 - "Internationalization (i18n) Guide"
+### Community 588 - "Internationalization (i18n) Guide"
 Cohesion: 0.18
 Nodes (10): Adding New Language, Best Practices, In Components, Internationalization (i18n) Guide, Overview, Pluralization, Setup, Supported Languages (+2 more)
 
-### Community 588 - "📦 `src/` (Código Principal)"
+### Community 589 - "📦 `src/` (Código Principal)"
 Cohesion: 0.18
 Nodes (11): 📁 `src/config/` (10 arquivos), 📁 `src/contexts/` (11 arquivos), 📦 `src/` (Código Principal), 📁 `src/lib/` (78 arquivos), 📁 `src/middleware/` (7 arquivos), 📁 `src/pages/` (24 arquivos), 📁 `src/providers/` (7 arquivos), 📁 `src/services/` (35 arquivos) (+3 more)
 
-### Community 589 - "✅ TODAS AS MELHORIAS IMPLEMENTADAS - 100% CONCLUÍDO"
+### Community 590 - "✅ TODAS AS MELHORIAS IMPLEMENTADAS - 100% CONCLUÍDO"
 Cohesion: 0.18
 Nodes (10): ✅ COMPONENTES INTEGRADOS (2/2), ✅ CRÍTICAS (3/3), ✅ DOCUMENTAÇÃO (2/2), ✅ HOOKS INTEGRADOS (6/6), ✅ NOVOS HOOKS PARA TABELAS (10/10), ✅ PÁGINAS COM i18n (7/7), 📊 RESUMO FINAL, 📈 STATUS FINAL DO PROJETO (+2 more)
 
-### Community 590 - "🚀 RELATÓRIO FINAL - SESSÃO 09/01/2026"
+### Community 591 - "🚀 RELATÓRIO FINAL - SESSÃO 09/01/2026"
 Cohesion: 0.18
 Nodes (10): 1. CI/CD (35 commits), 2. Tipagem TypeScript (13 commits), 3. Storybook (17 commits), 4. Refatorações (25+ commits), ✅ MELHORIAS IMPLEMENTADAS, 📈 MÉTRICAS DE QUALIDADE, 📝 PRÓXIMOS PASSOS, 🚀 RELATÓRIO FINAL - SESSÃO 09/01/2026 (+2 more)
 
-### Community 591 - "Mobile Nav Visual Testing"
+### Community 592 - "Mobile Nav Visual Testing"
 Cohesion: 0.18
 Nodes (10): Arquitetura (defesa em 3 camadas), Comandos, Credenciais para rotas autenticadas (futuro), Interpretação de falha no CI, Mascarar elementos dinâmicos, Mobile Nav Visual Testing, Performance, Política de baseline (+2 more)
 
-### Community 592 - "Visao_V2 - Prod Readiness Report"
+### Community 593 - "Visao_V2 - Prod Readiness Report"
 Cohesion: 0.18
 Nodes (10): 1. Inventario funcional (linha de base "sem perda de funcionalidade"), 2. Integracoes desta sessao (PRs abertas de agentes/dependabot -> main), 3. Cobertura do objetivo (OK / PARCIAL / BLOQUEADO, com prova), 4. Trabalho BLOQUEADO (causa exata), 5. Proximos passos (executiveis via MCP), Edge functions, Migrations, Telas / rotas (+2 more)
 
-### Community 593 - "Runbook — Vault Coverage (Onda Fortress 6)"
+### Community 594 - "Runbook — Vault Coverage (Onda Fortress 6)"
 Cohesion: 0.18
 Nodes (10): Alarme, Diagnóstico rápido, Escalada, Health-check manual, Referências, Remediação, Rotação de KEK (rewrap_kek), Runbook — Vault Coverage (Onda Fortress 6) (+2 more)
 
-### Community 594 - "Kubernetes Deployment Guide"
+### Community 595 - "Kubernetes Deployment Guide"
 Cohesion: 0.18
 Nodes (10): Configuration, Files, Kubernetes Deployment Guide, Monitoring, Prerequisites, Quick Start, Scaling, Troubleshooting (+2 more)
 
-### Community 595 - "20260727221631_af491bad-8bef-4e74-809f-0d5858cf529f.sql"
+### Community 596 - "20260727221631_af491bad-8bef-4e74-809f-0d5858cf529f.sql"
 Cohesion: 0.18
 Nodes (7): public.block_evidence_export_mutation, public.evidence_exports_seal, evidence_exports_no_update, evidence_exports_seal_before_insert, public.evidence_exports, public.evidence_exports_seal(), RAISE
 
-### Community 596 - "20260727214637_2f1be4d1-1fe0-41f2-95a0-a4d2ef9f6d4c.sql"
+### Community 597 - "20260727214637_2f1be4d1-1fe0-41f2-95a0-a4d2ef9f6d4c.sql"
 Cohesion: 0.24
 Nodes (8): public.block_onvif_event_mutation, public.onvif_event_deliveries, public.onvif_event_subscriptions, public, public.cameras, public.update_updated_at_column, trg_onvif_events_immutable, trg_onvif_subs_updated_at
 
-### Community 597 - "20260728125024_0c5c72f7-58ba-4a01-bee7-adaf00b2b206.sql"
+### Community 598 - "20260728125024_0c5c72f7-58ba-4a01-bee7-adaf00b2b206.sql"
 Cohesion: 0.20
 Nodes (9): public.enforce_monitor_group_ownership, public.enforce_monitor_group_quota, public.enforce_monitor_group_ownership(), public.enforce_monitor_group_quota(), public.enforce_monitor_group_slot_limit, public.monitor_groups, trg_mg_quota, trg_mgc_ownership (+1 more)
 
-### Community 598 - "public.get_retention_overview"
+### Community 599 - "public.get_retention_overview"
 Cohesion: 0.18
 Nodes (9): public.maintenance_suppression_purge_runs, public.get_retention_overview(), public.admission_ledger_purge_runs, public.admission_reconcile_purge_runs, public.agent_discoveries_purge_runs, public.agent_relay_purge_runs, public.alarm_recurrence_purge_runs, public.collab_entry_purge_runs (+1 more)
 
-### Community 599 - "20260726200504_20a67fc8-ccd6-456d-82ba-7bd5050b7178.sql"
+### Community 600 - "20260726200504_20a67fc8-ccd6-456d-82ba-7bd5050b7178.sql"
 Cohesion: 0.20
 Nodes (6): public.touch_camera_ingest_endpoints, public.camera_ingest_endpoints, public.detect_stale_ingest_publishers(), public.cameras, public.maintenance_alert_events, trg_touch_camera_ingest_endpoints
 
-### Community 600 - "Dead Code Audit (knip)"
+### Community 601 - "Dead Code Audit (knip)"
 Cohesion: 0.18
 Nodes (10): Binários não utilizados (77), Dead Code Audit (knip), Dependências não utilizadas (30), DevDependencies não utilizadas (5), Exports duplicados (112), Exports não utilizados (434), Imports não declarados em package.json (35), Imports não resolvidos (2) (+2 more)
 
-### Community 601 - "QA Wave 2-5 — VISÃO — 10/10 ✅"
+### Community 602 - "QA Wave 2-5 — VISÃO — 10/10 ✅"
 Cohesion: 0.18
 Nodes (10): Arquivos modificados, Fora de escopo (mantido), Onda 2 — Migração PageContent (14 páginas), Onda 3 — Testes de componentes, Onda 4 — Simulação IA, Onda 5 — Validação final (todos gates em paralelo), Ondas executadas, QA Wave 2-5 — VISÃO — 10/10 ✅ (+2 more)
 
-### Community 602 - "Wave 14 — Dashboard Operacional Admin (`/operations`)"
+### Community 603 - "Wave 14 — Dashboard Operacional Admin (`/operations`)"
 Cohesion: 0.18
 Nodes (10): Aviso de linter conhecido, Backlog restante, Bugs corrigidos durante a onda, Gates finais, O que foi construído, Página `src/pages/OperationsPage.tsx`, RPC `public.get_operational_metrics()`, Simulação preventiva (+2 more)
 
-### Community 603 - "QA Run — Onda Fortress 2: Edge function do cofre + migração em batch"
+### Community 604 - "QA Run — Onda Fortress 2: Edge function do cofre + migração em batch"
 Cohesion: 0.18
 Nodes (10): Backend, Critérios de aceite, Edge function `camera-credentials-vault`, Frontend, Migration, Não-regressão, QA Run — Onda Fortress 2: Edge function do cofre + migração em batch, Secret (+2 more)
 
-### Community 604 - "exists"
+### Community 605 - "exists"
 Cohesion: 0.18
 Nodes (11): aliasesFor(), componentFile(), dirOf(), edges, exists(), isAliasSpec(), isCurrentSql(), migDir (+3 more)
 
-### Community 605 - "gerar.unit.mjs"
+### Community 606 - "gerar.unit.mjs"
 Cohesion: 0.22
 Nodes (9): fixture(), GERADOR, isolatedFixture(), out, root, w(), @/components/achievements/Achievements, @/components/home/Home (+1 more)
 
-### Community 606 - "check-collab-nav-badge.mjs"
+### Community 607 - "check-collab-nav-badge.mjs"
 Cohesion: 0.18
 Nodes (8): execAnon, failures, functional, LIB, proInfo, REQUIRED_COLUMNS, source, tsStale
 
-### Community 607 - "check-csp-allowlist.mjs"
+### Community 608 - "check-csp-allowlist.mjs"
 Cohesion: 0.18
 Nodes (7): allowlist, files, IGNORE_DIRS, IGNORE_HOSTS, report, ROOT, violations
 
-### Community 608 - "check-deadcode-baseline.mjs"
+### Community 609 - "check-deadcode-baseline.mjs"
 Cohesion: 0.18
 Nodes (9): args, BASELINE, categories, current, ROOT, rows, STRICT, SUMMARY (+1 more)
 
-### Community 609 - "check-maintenance-console.mjs"
+### Community 610 - "check-maintenance-console.mjs"
 Cohesion: 0.18
 Nodes (8): app, failures, fn, freeze, functional, hook, idem, TABLES
 
-### Community 610 - "check-agents-md-integrity.mjs"
+### Community 611 - "check-agents-md-integrity.mjs"
 Cohesion: 0.18
 Nodes (8): atual, base, CONJUNTO_RAIZ, emptySections, headingLine, lines, missing, REQUIRED_SECTIONS
 
-### Community 611 - "simulate-agent-healing.mjs"
+### Community 612 - "simulate-agent-healing.mjs"
 Cohesion: 0.18
 Nodes (9): attemptsList, createdAgoMinutes, failures, lastAttemptAgo, NOW, rank, relayMixes, silentMinutes (+1 more)
 
-### Community 612 - "simulate-wave110-scenarios.mjs"
+### Community 613 - "simulate-wave110-scenarios.mjs"
 Cohesion: 0.18
 Nodes (9): BACKLOGS, bySeverity, COOLDOWNS, FRESHNESS, GAPS, LOCKED, RESULTS, ROUTINES (+1 more)
 
-### Community 613 - "simulate-wave163-emap-notices.mjs"
+### Community 614 - "simulate-wave163-emap-notices.mjs"
 Cohesion: 0.20
 Nodes (7): failures, here, jiti, rank(), root, SEVERITY, transition()
 
-### Community 614 - "simulate-wave164-emap-pulse.mjs"
+### Community 615 - "simulate-wave164-emap-pulse.mjs"
 Cohesion: 0.22
 Nodes (9): CAMERAS, fail(), here, jiti, ok(), rank(), root, SEVERITY (+1 more)
 
-### Community 615 - "simulate-wave169-shift-handoff.mjs"
+### Community 616 - "simulate-wave169-shift-handoff.mjs"
 Cohesion: 0.22
 Nodes (8): ATTENTION, entry, fail(), ok(), pick(), RANK, REASONS, rnd()
 
-### Community 616 - "simulate-wave243-suppression-retention.ts"
+### Community 617 - "simulate-wave243-suppression-retention.ts"
 Cohesion: 0.18
 Nodes (8): AGES, ANCHORS, CAPS, CONDITIONS, CORRUPTIONS, failures, NOW, RETENTIONS
 
-### Community 617 - "simulate-wave39-scenarios.mjs"
+### Community 618 - "simulate-wave39-scenarios.mjs"
 Cohesion: 0.25
 Nodes (8): failures, realAlerts, realSnapshot, evaluateHealth(), HEALTH_THRESHOLDS, HealthAlert, HealthSnapshot, base
 
-### Community 618 - "simulate-wave89-scenarios.mjs"
+### Community 619 - "simulate-wave89-scenarios.mjs"
 Cohesion: 0.18
 Nodes (8): bySeverity, CATEGORIES, OUT, rand, report, ROOT, scenarios, totals
 
-### Community 619 - "simulate-wave-fortress-4-scenarios.mjs"
+### Community 620 - "simulate-wave-fortress-4-scenarios.mjs"
 Cohesion: 0.29
 Nodes (10): assert(), failures, maskSecrets(), maskString(), results, runGrants(), runMask(), runScripts() (+2 more)
 
-### Community 620 - "simulate-wave-shinobi-1-scenarios.mjs"
+### Community 621 - "simulate-wave-shinobi-1-scenarios.mjs"
 Cohesion: 0.20
 Nodes (7): assert(), BITRATE_MAIN_KBPS, BITRATE_SUB_KBPS, fail(), NETWORK_STATES, PROTOCOLS, urlCases
 
-### Community 621 - "simulate-wave-shinobi-6-scenarios.mjs"
+### Community 622 - "simulate-wave-shinobi-6-scenarios.mjs"
 Cohesion: 0.20
 Nodes (7): masks1, masks2, pointInPoly(), rows, shouldTrigger(), square, triangle
 
-### Community 622 - "Componentes Principais (198 total)"
+### Community 623 - "Componentes Principais (198 total)"
 Cohesion: 0.18
 Nodes (10): 🔔 Alertas e Notificações, 🧩 Componentes do VISÃO, Componentes Principais (198 total), 📹 Câmeras e Vídeo, 📊 Dashboards e Gráficos, Estrutura, 🤖 IA e Detecção, Stories Storybook (+2 more)
 
-### Community 623 - "SettingsBackupCard.test.tsx"
+### Community 624 - "SettingsBackupCard.test.tsx"
 Cohesion: 0.18
 Nodes (8): countOf(), describe(), listOf(), SettingsBackupCard(), BACKUP, invoke, toastError, toastSuccess
 
-### Community 624 - "chart.tsx"
+### Community 625 - "chart.tsx"
 Cohesion: 0.25
 Nodes (9): ChartConfig, ChartContainer, ChartContext, ChartContextProps, ChartLegendContent, ChartTooltipContent, getPayloadConfigFromPayload(), THEMES (+1 more)
 
-### Community 625 - "toast.tsx"
+### Community 626 - "toast.tsx"
 Cohesion: 0.29
 Nodes (9): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+1 more)
 
-### Community 626 - "Widgets Disponíveis (14)"
+### Community 627 - "Widgets Disponíveis (14)"
 Cohesion: 0.18
 Nodes (10): 🔔 Alertas, 📊 Analytics, Cobertura, 📹 Câmeras, 🤖 IA, 🌡️ Sistema, ⏰ Tempo, Uso (+2 more)
 
-### Community 627 - "locale.ts"
+### Community 628 - "locale.ts"
 Cohesion: 0.22
 Nodes (7): dateConfig, formatDate(), formatDateTime(), LOCALE, numberConfig, parseDateOnlyUTCSafe(), TIMEZONE
 
-### Community 628 - "app.ts"
+### Community 629 - "app.ts"
 Cohesion: 0.18
 Nodes (10): API_TIMEOUT, APP_NAME, APP_VERSION, DEFAULT_LANGUAGE, MAX_CAMERAS, MAX_RULES, MAX_ZONES, REFRESH_INTERVAL (+2 more)
 
-### Community 629 - "Categorias de Hooks"
+### Community 630 - "Categorias de Hooks"
 Cohesion: 0.18
 Nodes (10): 🔔 Alertas e Notificações, 💾 Armazenamento, Categorias de Hooks, Cobertura de Testes, 📹 Câmeras e Streaming, Estrutura, 🪝 Hooks do VISÃO, 🤖 IA e Detecção (+2 more)
 
-### Community 630 - "useFullscreen.ts"
+### Community 631 - "useFullscreen.ts"
 Cohesion: 0.22
 Nodes (4): Document, HTMLElement, useFullscreen(), UseFullscreenReturn
 
-### Community 631 - "connectivityFailureKind.ts"
+### Community 632 - "connectivityFailureKind.ts"
 Cohesion: 0.25
 Nodes (9): AUTH_ERROR_CODES, classifyPathFailure(), classifyTelemetryRow(), CONFIG_ERROR_CODES, DEVICE_ERROR_CODES, LOOKUP, NEUTRAL_ERROR_CODES, TRANSPORT_ERROR_CODES (+1 more)
 
-### Community 632 - "errorReporter.ts"
+### Community 633 - "errorReporter.ts"
 Cohesion: 0.25
 Nodes (9): enqueue(), ensureTimer(), errorHash(), ErrorReport, errorReporter, flush(), isDuplicate(), queue (+1 more)
 
-### Community 633 - "Utilitários por Categoria"
+### Community 634 - "Utilitários por Categoria"
 Cohesion: 0.18
 Nodes (10): 📚 Bibliotecas do VISÃO (lib/), Cobertura de Testes, Estrutura, 📄 Exportação, 📊 Monitoramento, ⚡ Performance, 🔐 Segurança, 🔧 Sistema (+2 more)
 
-### Community 634 - "relayRedeliveryHealth.ts"
+### Community 635 - "relayRedeliveryHealth.ts"
 Cohesion: 0.29
 Nodes (9): DEFAULT_REDELIVERY_POLICY, effectiveThreshold(), evaluateRedelivery(), RANK, RedeliveryFacts, RedeliveryPolicy, RedeliveryVerdict, wilsonLowerBound() (+1 more)
 
-### Community 635 - "aiStore.ts"
+### Community 636 - "aiStore.ts"
 Cohesion: 0.18
 Nodes (10): AIAnalysis, AIAnalysisResult, AIAnalysisType, AIState, FaceDetectionResult, FaceRecognitionResult, ObjectDetectionResult, PlateRecognitionResult (+2 more)
 
-### Community 636 - "Stores Disponíveis"
+### Community 637 - "Stores Disponíveis"
 Cohesion: 0.18
 Nodes (10): 🔔 Alertas, 🎯 Core, 📹 Câmeras e Mídia, 📊 Dados, Estrutura, 🤖 IA, 🔧 Sistema, Stores Disponíveis (+2 more)
 
-### Community 637 - "ImageCapture"
+### Community 638 - "ImageCapture"
 Cohesion: 0.18
 Nodes (5): ImageCapture, MediaSettingsRange, PhotoCapabilities, PhotoSettings, _Window
 
-### Community 638 - "optional-deps.d.ts"
+### Community 639 - "optional-deps.d.ts"
 Cohesion: 0.18
 Nodes (9): @aws-sdk/client-kinesis-video, @aws-sdk/client-rekognition, @aws-sdk/client-s3, @aws-sdk/s3-request-presigner, @azure/storage-blob, @ffmpeg/ffmpeg, @ffmpeg/util, firebase/app (+1 more)
 
-### Community 639 - "Tipos Principais"
+### Community 640 - "Tipos Principais"
 Cohesion: 0.18
 Nodes (10): 🔔 Alertas e Eventos, 📹 Câmeras e Vídeo, Estrutura, Exportação, 🤖 IA e Detecção, 🔧 Infraestrutura, Tipos Principais, 📝 Tipos TypeScript do VISÃO (+2 more)
 
-### Community 640 - "camera-port-probe/index.ts"
+### Community 641 - "camera-port-probe/index.ts"
 Cohesion: 0.20
 Nodes (7): classifyError(), corsHeaders, DEFAULT_PORTS, Payload, probePort(), ProbeResult, RFC-1918
 
-### Community 641 - "20260721224434_d87b33aa-87de-4a92-8cb0-5859f4dfaee3.sql"
+### Community 642 - "20260721224434_d87b33aa-87de-4a92-8cb0-5859f4dfaee3.sql"
 Cohesion: 0.33
 Nodes (9): public.tick_timelapse_capture(), public.timelapse_configs, public.timelapse_snapshots, public.timelapse_videos, auth.users, public.cameras, public.update_updated_at_column, trg_timelapse_configs_updated (+1 more)
 
-### Community 642 - "20260722115002_545e3eb7-8dd6-4c31-b62a-32eb3c9cb443.sql"
+### Community 643 - "20260722115002_545e3eb7-8dd6-4c31-b62a-32eb3c9cb443.sql"
 Cohesion: 0.25
 Nodes (7): public.backfill_envelope_encryption(), public.envelope_encryption_stats(), public.rewrap_camera_vault_kek(), public.rotate_camera_dek(), public.set_camera_credentials_v2(), public.camera_credentials, public.cameras
 
-### Community 643 - "public.triage_default_quarantine"
+### Community 644 - "public.triage_default_quarantine"
 Cohesion: 0.18
 Nodes (10): public.get_partition_quarantine_summary(), public.partition_quarantine_runs, public.triage_default_quarantine(), pg_attribute, pg_class, pg_extension, pg_namespace, pg_partitioned_table (+2 more)
 
-### Community 644 - "discoverAuthRoutes.ts"
+### Community 645 - "discoverAuthRoutes.ts"
 Cohesion: 0.29
 Nodes (9): APP_TSX, getAuthenticatedRoutes(), getAuthenticatedRoutesForSweep(), getLayoutAuthenticatedRoutes(), loadValidatedEntries(), parseRoutes(), RouteEntry, stripComments() (+1 more)
 
-### Community 645 - "index.mjs"
+### Community 646 - "index.mjs"
 Cohesion: 0.25
 Nodes (10): bootstrap(), circuitOpen(), CONCURRENCY, debounceTimers, enqueue(), inFlight, processOne(), pump() (+2 more)
 
-### Community 646 - "VISÃO — Agente Local ONVIF"
+### Community 647 - "VISÃO — Agente Local ONVIF"
 Cohesion: 0.20
 Nodes (9): Docker (recomendado), Node standalone, Por que este agente existe, Requisitos, Segurança, systemd (Linux), Troubleshooting, Variáveis de ambiente (+1 more)
 
-### Community 647 - "public.get_preview_telemetry_summary"
+### Community 648 - "public.get_preview_telemetry_summary"
 Cohesion: 0.20
 Nodes (9): base, by_browser, by_codec, by_resolution, pg_publication_tables, public.get_preview_telemetry_summary(), public.preview_telemetry_events, auth.users (+1 more)
 
-### Community 648 - "🔍 AUDITORIA COMPLETA V10 - PROJETO VISÃO"
+### Community 649 - "🔍 AUDITORIA COMPLETA V10 - PROJETO VISÃO"
 Cohesion: 0.20
 Nodes (9): 🔍 AUDITORIA COMPLETA V10 - PROJETO VISÃO, 🎯 CONCLUSÃO, eslint.config.js, 📂 ESTRUTURA VERIFICADA, package.json, ✅ RESULTADO DA AUDITORIA, tsconfig.json, 📋 VALIDAÇÃO DE CONTEÚDO (+1 more)
 
-### Community 649 - "✨ Adicionado"
+### Community 650 - "✨ Adicionado"
 Cohesion: 0.20
 Nodes (9): [15.0.0] - 2025-12-28, ✨ Adicionado, 📋 CHANGELOG V15, 🎯 Cobertura, 📊 Métricas, Testes de Admin (1), Testes de Componentes UI (51), Testes de Config (10) (+1 more)
 
-### Community 650 - "📝 Guia de Documentação JSDoc"
+### Community 651 - "📝 Guia de Documentação JSDoc"
 Cohesion: 0.20
 Nodes (9): ✅ Checklist de Documentação, Componentes, Funções Utilitárias, 📝 Guia de Documentação JSDoc, Hooks, 🎯 Objetivo, 📋 Padrões Obrigatórios, 🏷️ Tags JSDoc Obrigatórias (+1 more)
 
-### Community 651 - "🎯 CATEGORIAS COMPLETADAS"
+### Community 652 - "🎯 CATEGORIAS COMPLETADAS"
 Cohesion: 0.20
 Nodes (9): 🟠 ALTA (28/28) ✅, 🟢 BAIXA (32/32) ✅, 🎯 CATEGORIAS COMPLETADAS, 🔴 CRÍTICAS (15/15) ✅, ✅ MELHORIAS 100% CONCLUÍDAS, 🟡 MÉDIA (52/52) ✅, 📈 MÉTRICAS FINAIS, 🏆 PROJETO PRONTO PARA PRODUÇÃO! (+1 more)
 
-### Community 652 - "PLANO_IMPLEMENTACAO_V12.md"
+### Community 653 - "PLANO_IMPLEMENTACAO_V12.md"
 Cohesion: 0.20
 Nodes (9): Componentes Sem Teste Identificados, FASE 2: SEGURANÇA, FASE 5: MIDDLEWARE, FASE 6: UTILS, FASE 7: TESTES UNITÁRIOS, Prioridade: 🟠 ALTA | Itens: 3 | Estimativa: 1 dia, Prioridade: 🔴 CRÍTICA | Itens: 2 | Estimativa: 1 dia, Prioridade: 🟡 MÉDIA | Itens: 1 | Estimativa: 0.5 dia (+1 more)
 
-### Community 653 - "🚨 PENDÊNCIAS REAIS (auditadas — Julho/2026)"
+### Community 654 - "🚨 PENDÊNCIAS REAIS (auditadas — Julho/2026)"
 Cohesion: 0.20
 Nodes (9): 1. Componentes existentes ainda sem teste (5 arquivos), 2. Já cobertos (novo — Julho/2026), 3. Upgrades de dependências (opcional, breaking), 4. Regras experimentais do React Compiler (advisory), ✅ CONCLUÍDO NESTE CICLO (Julho/2026), 🚨 PENDÊNCIAS REAIS (auditadas — Julho/2026), 🎯 PLANO DE IMPLEMENTAÇÃO V17 — MELHORIAS PENDENTES, 🎯 PRÓXIMO SPRINT SUGERIDO (+1 more)
 
-### Community 654 - "🔄 PROMPT DE CONTINUIDADE - PROJETO VIS-O"
+### Community 655 - "🔄 PROMPT DE CONTINUIDADE - PROJETO VIS-O"
 Cohesion: 0.20
 Nodes (9): 🔑 CREDENCIAIS, 📁 DOCUMENTAÇÃO EXISTENTE, 📊 ESTATÍSTICAS, ⚠️ PENDÊNCIAS, 🔄 PROMPT DE CONTINUIDADE - PROJETO VIS-O, 🚨 REGRA: NÃO CONFIAR NO TRABALHO ANTERIOR, ✅ STATUS ATUAL: 100% LIMPO, Verificações Passando: (+1 more)
 
-### Community 655 - "Estrutura (96+ documentos)"
+### Community 656 - "Estrutura (96+ documentos)"
 Cohesion: 0.20
 Nodes (9): 🔌 API e SDK, 🏗️ Arquitetura, 📊 Auditorias, 🚀 Deploy, 📚 Documentação do VISÃO, Estrutura (96+ documentos), 🤖 Features, 📖 Guias (+1 more)
 
-### Community 656 - "SIM Play — Catálogo de referência (Fase 1)"
+### Community 657 - "SIM Play — Catálogo de referência (Fase 1)"
 Cohesion: 0.20
 Nodes (9): 1. Identificação do binário (verificado), 2. Stack presumida (não confirmada por fonte primária Intelbras), 3. Protocolos e portas usados, 4. Cloud Intelbras (Remotizze), 5. Matriz de paridade com VISÃO, 6. Modelos suportados (linha comercial Intelbras), 7. Documentação oficial útil (integração third-party), 8. Próximos passos (+1 more)
 
-### Community 657 - "nvr-recording-convert/index.ts"
+### Community 658 - "nvr-recording-convert/index.ts"
 Cohesion: 0.22
 Nodes (3): loadFfmpeg(), PROPRIETARY_EXTS, runConversion()
 
-### Community 658 - "20260728105916_ae4f4767-825e-463d-973b-6ac36a7aed24.sql"
+### Community 659 - "20260728105916_ae4f4767-825e-463d-973b-6ac36a7aed24.sql"
 Cohesion: 0.24
 Nodes (7): public.block_alarm_recurrence_mutation, public.alarm_recurrence_episodes, public.assess_alarm_recurrence(), public.record_alarm_episode_open(), public.event_alerts, public.organizations, trg_alarm_recurrence_guard
 
-### Community 659 - "20260728130721_101d2f32-8576-4a97-9e04-822f32a0a7d3.sql"
+### Community 660 - "20260728130721_101d2f32-8576-4a97-9e04-822f32a0a7d3.sql"
 Cohesion: 0.22
 Nodes (7): public.block_device_audit_mutation, public.enforce_device_registration_rules, public.device_registration_audit, public.device_registrations, public.nvrs, trg_device_audit_immutable, trg_device_registration_rules
 
-### Community 660 - "📱 Ícones PWA"
+### Community 661 - "📱 Ícones PWA"
 Cohesion: 0.20
 Nodes (9): 📁 Arquivos Necessários, 🎨 Design do Ícone VISÃO, 🔧 Gerando Ícones, 📝 Manifest.json, ⚠️ Requisitos, Usando Ferramentas Online, Usando Figma/Sketch, Usando ImageMagick (+1 more)
 
-### Community 661 - "20260729160626_a67d96e8-a2c2-42bd-9d5a-dd7e1edb9bf6.sql"
+### Community 662 - "20260729160626_a67d96e8-a2c2-42bd-9d5a-dd7e1edb9bf6.sql"
 Cohesion: 0.27
 Nodes (6): public.maintenance_alert_dispatches, public.assess_dispatch_deliverability(), public.laundered_critical_count(), public.undelivered_critical_count(), public.maintenance_alert_events, public.maintenance_dispatch_runs
 
-### Community 662 - "00003_notification_config.sql"
+### Community 663 - "00003_notification_config.sql"
 Cohesion: 0.29
 Nodes (9): public.process_alert_notification, public.notification_configs, public.notification_history, public.notification_templates, public.notifications_dashboard, public.process_alert_notification(), auth.users, public.alerts (+1 more)
 
-### Community 663 - "20260726144906_12059980-8278-4c96-9a0a-eff6f93f3b5e.sql"
+### Community 664 - "20260726144906_12059980-8278-4c96-9a0a-eff6f93f3b5e.sql"
 Cohesion: 0.20
 Nodes (7): public.test_mode_sessions, public.cron_watchdog_consecutive_problems(), public.envelope_encryption_stats(), public.resolve_schedule_cameras(), public.camera_credentials, public.cameras, public.monitor_group_cameras
 
-### Community 664 - "Wave 13 — Hardening `.single()` → `.maybeSingle()` + Lint automatizado"
+### Community 665 - "Wave 13 — Hardening `.single()` → `.maybeSingle()` + Lint automatizado"
 Cohesion: 0.20
 Nodes (9): Auditoria completa, Backlog restante, Contexto, Correções aplicadas, Gates finais, Guardrail permanente, Simulação, Status (+1 more)
 
-### Community 665 - "check-agent-healing.mjs"
+### Community 666 - "check-agent-healing.mjs"
 Cohesion: 0.20
 Nodes (8): agents, errors, fn, kinds, lastRun, orphan, verdict, warnings
 
-### Community 666 - "check-critical-path.mjs"
+### Community 667 - "check-critical-path.mjs"
 Cohesion: 0.22
 Nodes (9): eagerFiles, entryKey, HEAVY, MANIFEST, queue, stripPreloadManifests(), stripRolldownFactoryBodies(), violations (+1 more)
 
-### Community 667 - "simulate-wave178-alarm-aggregation.mjs"
+### Community 668 - "simulate-wave178-alarm-aggregation.mjs"
 Cohesion: 0.22
 Nodes (7): h(), dir, entry, failures, pick(), rnd(), SOURCES
 
-### Community 668 - "check-path-failover.mjs"
+### Community 669 - "check-path-failover.mjs"
 Cohesion: 0.20
 Nodes (7): failures, here, js, jsPolicy, root, ts, tsPolicy
 
-### Community 669 - "gerar-repo.mjs"
+### Community 670 - "gerar-repo.mjs"
 Cohesion: 0.24
 Nodes (8): edges, executarRg(), FDIR, inventario, OUT, rgCount(), rgFiles(), semChamador
 
-### Community 670 - "simulate-wave108-scenarios.mjs"
+### Community 671 - "simulate-wave108-scenarios.mjs"
 Cohesion: 0.20
 Nodes (7): __dirname, gaps, md, OUT_DIR, scenarios, summary, unsafe
 
-### Community 671 - "simulate-wave183-chronic-series.mjs"
+### Community 672 - "simulate-wave183-chronic-series.mjs"
 Cohesion: 0.22
 Nodes (7): dir, edge, entry, fail(), nullBoard, ok(), SEVERITIES
 
-### Community 672 - "simulate-wave27-scenarios.mjs"
+### Community 673 - "simulate-wave27-scenarios.mjs"
 Cohesion: 0.20
 Nodes (8): authMatrix, filtered, ok5, rawRows, requiredKeys, row, scenarios, summary
 
-### Community 673 - "simulate-wave-61-a11y-ci.mjs"
+### Community 674 - "simulate-wave-61-a11y-ci.mjs"
 Cohesion: 0.20
 Nodes (9): css, deps, issues, layout, pkg, pw, ROOT, routes (+1 more)
 
-### Community 674 - "simulate-wave-shinobi-7-scenarios.mjs"
+### Community 675 - "simulate-wave-shinobi-7-scenarios.mjs"
 Cohesion: 0.22
 Nodes (5): backoffMinutes(), canRestart(), inflight, NOW, rows
 
-### Community 675 - "simulate-wave-storage-22-scenarios.mjs"
+### Community 676 - "simulate-wave-storage-22-scenarios.mjs"
 Cohesion: 0.20
 Nodes (8): allExprs, dash, gauge, ids, rows, summary, types, uptime
 
-### Community 676 - "CLSBadge.tsx"
+### Community 677 - "CLSBadge.tsx"
 Cohesion: 0.49
 Nodes (8): CLSBadge(), thresholdClass(), isSilenced(), useCLSAlert(), getCurrentCLS(), getCurrentPath(), getShiftLog(), subscribeCLS()
 
-### Community 677 - "CLSShiftOverlay.tsx"
+### Community 678 - "CLSShiftOverlay.tsx"
 Cohesion: 0.31
 Nodes (8): CLSShiftOverlay(), colorFor(), computeBoxes(), OverlayBox, readEnabled(), writeEnabled(), getTopLiveSources(), WeakRefLike
 
-### Community 678 - "recaptureFlow.test.tsx"
+### Community 679 - "recaptureFlow.test.tsx"
 Cohesion: 0.20
 Nodes (6): defaultLimits, insertSpy, makePtzStub(), renderPanel(), RO, Row
 
-### Community 679 - "useUserRole.test.tsx"
+### Community 680 - "useUserRole.test.tsx"
 Cohesion: 0.24
 Nodes (6): eq, from, responderCom(), select, TresChamadores(), usuarioAtual
 
-### Community 680 - "useMediaMTX.ts"
+### Community 681 - "useMediaMTX.ts"
 Cohesion: 0.20
 Nodes (8): DEFAULT_CONFIG, MediaMTXConfig, MediaMTXPath, MediaMTXStats, ProxyPayload, StreamInfo, UseMediaMTXOptions, UseMediaMTXReturn
 
-### Community 681 - "useSpeechRecognition.ts"
+### Community 682 - "useSpeechRecognition.ts"
 Cohesion: 0.24
 Nodes (7): SpeechRecognitionConstructor, SpeechRecognitionErrorEvent, SpeechRecognitionEvent, SpeechRecognitionInstance, useSpeechRecognition(), UseSpeechRecognitionOptions, Window
 
-### Community 682 - "Middleware Disponíveis (7)"
+### Community 683 - "Middleware Disponíveis (7)"
 Cohesion: 0.20
 Nodes (9): 🔐 auth.ts, ❌ errorHandler.ts, 🌐 ipWhitelist.ts, 📝 logging.ts, Middleware Disponíveis (7), 🔀 Middleware do VISÃO, ⏱️ rateLimit.ts, Uso (+1 more)
 
-### Community 683 - "Providers Disponíveis (7)"
+### Community 684 - "Providers Disponíveis (7)"
 Cohesion: 0.20
 Nodes (9): 📊 AnalyticsProvider, 🎯 AppProviders, 📱 ModalProvider, Providers Disponíveis (7), 🎁 Providers do VISÃO, 🔄 QueryProvider, 🔐 SecurityProvider, 🔔 ToastProvider (+1 more)
 
-### Community 684 - "appStore.ts"
+### Community 685 - "appStore.ts"
 Cohesion: 0.33
 Nodes (8): AppState, initialState, useAppError(), useAppStore, useCurrentPage(), useIsInitialized(), useIsLoading(), useSidebarOpen()
 
-### Community 685 - "themeStore.ts"
+### Community 686 - "themeStore.ts"
 Cohesion: 0.33
 Nodes (8): defaultState, ThemeStore, useThemeStore, THEME_VARIANTS, ThemeConfig, ThemeMode, ThemeState, ThemeVariant
 
-### Community 686 - "notificationsPanel.test.tsx"
+### Community 687 - "notificationsPanel.test.tsx"
 Cohesion: 0.20
 Nodes (4): deleteNotification, markAllAsRead, markAsRead, ResizeObserverFake
 
-### Community 687 - "ptz-onvif-discover/index.ts"
+### Community 688 - "ptz-onvif-discover/index.ts"
 Cohesion: 0.22
 Nodes (4): corsHeaders, DiscoverPayload, escapeXml(), wsseHeader()
 
-### Community 688 - "error-handling.ts"
+### Community 689 - "error-handling.ts"
 Cohesion: 0.27
 Nodes (4): AppError, NotFoundError, UnauthorizedError, ValidationError
 
-### Community 690 - "20251219_streaming_support.sql"
+### Community 691 - "20251219_streaming_support.sql"
 Cohesion: 0.24
 Nodes (6): public.camera_snapshots, public.stream_recordings, public.stream_stats, public.cameras, public.update_rules_updated_at, update_stream_recordings_updated_at
 
-### Community 691 - "20260721222153_762b5cac-1fdb-431b-bc86-246438377a2c.sql"
+### Community 692 - "20260721222153_762b5cac-1fdb-431b-bc86-246438377a2c.sql"
 Cohesion: 0.27
 Nodes (9): public.enforce_monitor_group_slot_limit(), public.monitor_group_cameras, public.monitor_groups, auth.users, public.cameras, public.enforce_monitor_group_slot_limit, public.update_updated_at_column, trg_mg_updated_at (+1 more)
 
-### Community 692 - "20260722101516_03fe85ad-52d5-4daa-bf25-83d6ec8f4b26.sql"
+### Community 693 - "20260722101516_03fe85ad-52d5-4daa-bf25-83d6ec8f4b26.sql"
 Cohesion: 0.29
 Nodes (8): public.audit_cameras_embedded_credentials(), public.camera_credentials, public.get_camera_stream_url(), public.set_camera_credentials(), public, public.cameras, public.update_updated_at_column, trg_camera_credentials_updated_at
 
-### Community 693 - "public.detect_camera_clock_skew"
+### Community 694 - "public.detect_camera_clock_skew"
 Cohesion: 0.20
 Nodes (9): public.detect_camera_clock_skew(), critical_seconds, future_edge, lookback_hours, min_samples, past_edge, public.%1$I, warn_seconds (+1 more)
 
-### Community 694 - "20260728113255_55a06d58-5b6e-46d8-9b28-3a9cb31930c2.sql"
+### Community 695 - "20260728113255_55a06d58-5b6e-46d8-9b28-3a9cb31930c2.sql"
 Cohesion: 0.20
 Nodes (5): public.alarm_recurrence_purge_runs, public.purge_alarm_recurrence_episodes(), public.alarm_recurrence_episodes, public.block_retention_run_mutation, trg_alarm_recurrence_purge_runs_immutable
 
-### Community 695 - "20260728222828_5ff679f5-2d95-4e7c-815b-5ee4ffbc2826.sql"
+### Community 696 - "20260728222828_5ff679f5-2d95-4e7c-815b-5ee4ffbc2826.sql"
 Cohesion: 0.28
 Nodes (7): _anchor_ids, public.admission_reconcile_purge_runs, public.purge_admission_reconcile_snapshots(), public.reconcile_retention_selftest(), reconcile_purge_runs_immutable, public.admission_reconcile_snapshots, public.block_retention_run_mutation
 
-### Community 696 - "graphify reference: extra exports and benchmark"
+### Community 697 - "graphify reference: extra exports and benchmark"
 Cohesion: 0.22
 Nodes (8): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7a - FalkorDB export (only if --falkordb or --falkordb-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
-### Community 697 - "MediaMTX — Deploy (VISÃO)"
+### Community 698 - "MediaMTX — Deploy (VISÃO)"
 Cohesion: 0.22
 Nodes (8): Arquivos, Control API para a edge function (sem porta pública), Deploy, Gravação → object storage (buffer transitório), MediaMTX — Deploy (VISÃO), Por que um compose separado para o Swarm, Pré-requisitos (Swarm), Segredos do Supabase (edge function)
 
-### Community 698 - "Banco — VISÃO V2"
+### Community 699 - "Banco — VISÃO V2"
 Cohesion: 0.22
 Nodes (8): 1. Qual banco é o oficial, 2. MCP de banco nesta sessão, 3. Fluxo de DDL (obrigatório), 4. Checagens de banco já prontas, 5. Ambientes, Banco — VISÃO V2, O bug que isso causa hoje (não conserte de passagem — é tarefa própria), Regras que o lint cobra (`scripts/lint-migrations.mjs:5-17`)
 
-### Community 699 - "Regras de domínio — VISÃO V2"
+### Community 700 - "Regras de domínio — VISÃO V2"
 Cohesion: 0.22
 Nodes (8): 1. Multi-tenant: `organization_id` em tudo, 2. Credencial de câmera: só pela vault, 3. Evidência e cadeia de custódia, 4. Biometria e dados sensíveis (LGPD), 5. Alarmes, zonas e admissão de evento, 6. Padrão de tela (cobrado por gate), 7. Centrais de monitoramento e colaboração, Regras de domínio — VISÃO V2
 
-### Community 700 - "🏆 AUDITORIA FINAL - REPOSITÓRIO GITHUB VISÃO"
+### Community 701 - "🏆 AUDITORIA FINAL - REPOSITÓRIO GITHUB VISÃO"
 Cohesion: 0.22
 Nodes (8): 🏆 AUDITORIA FINAL - REPOSITÓRIO GITHUB VISÃO, 🎯 CONCLUSÃO, 📊 ESTATÍSTICAS FINAIS, PRIORIDADE ALTA ✅, PRIORIDADE BAIXA ✅, PRIORIDADE MÉDIA ✅, ✅ VERIFICAÇÃO DAS 176 MELHORIAS, 🔍 VERIFICAÇÃO DE CONTEÚDO
 
-### Community 701 - "📝 Changelog da Documentação"
+### Community 702 - "📝 Changelog da Documentação"
 Cohesion: 0.22
 Nodes (8): [2025-12-28] - Estrutura Inicial, [2026-01-06] - Documentação Completa, 📝 Changelog da Documentação, Criados, Documentos Criados, Documentos Expandidos, Histórico de Atualizações, Próximas Atualizações
 
-### Community 702 - "🔖 Code Markers Tracking"
+### Community 703 - "🔖 Code Markers Tracking"
 Cohesion: 0.22
 Nodes (8): 🔴 BUG Markers (13), 🔖 Code Markers Tracking, ⚫ DEPRECATED Markers (2), 🔴 HACK Markers (1), 🟢 OPTIMIZE Markers (4), 📋 Processo de Resolução, 📊 Resumo, 🟡 XXX Markers (5)
 
-### Community 703 - "11. Mobile Layout Checklist (Defesa em Profundidade — 6 camadas)"
+### Community 704 - "11. Mobile Layout Checklist (Defesa em Profundidade — 6 camadas)"
 Cohesion: 0.22
 Nodes (9): 11. Mobile Layout Checklist (Defesa em Profundidade — 6 camadas), Camada 0 — Páginas standalone (isentas), Camada 1 — Classe explícita no MainLayout, Camada 2 — Fallback CSS global, Camada 3 — Allowlist de wrappers customizados, Camada 4 — Auditoria estática (`scripts/check-mobile-nav.mjs`), Camada 5 — Verificação runtime (Playwright), Camada 6 — Snapshot visual de sobreposição (BottomNav vs conteúdo) (+1 more)
 
-### Community 704 - "15.4 Exemplos canônicos"
+### Community 705 - "15.4 Exemplos canônicos"
 Cohesion: 0.22
 Nodes (9): 15.1 Árvore de decisão, 15.2 Quando usar cada estratégia, 15.3 Checklist para containers de scroll próprio, 15.4 Exemplos canônicos, 15. Páginas com scroll container próprio, ✅ Bom — painel com scroll interno usando fallback CSS, ✅ Bom — wrapper customizado com classe explícita, ❌ Ruim — scroll duplo (anti-padrão) (+1 more)
 
-### Community 705 - "⚡ Guia de Performance"
+### Community 706 - "⚡ Guia de Performance"
 Cohesion: 0.22
 Nodes (8): Bundle Size, Cache, Dicas, Frontend, ⚡ Guia de Performance, Métricas Alvo, Otimizações Implementadas, Renderização
 
-### Community 706 - "✅ CHECKLIST DE CONCLUSÃO V12"
+### Community 707 - "✅ CHECKLIST DE CONCLUSÃO V12"
 Cohesion: 0.22
 Nodes (9): ✅ CHECKLIST DE CONCLUSÃO V12, Fase 1: Componentes de Domínio, Fase 2: Segurança, Fase 3: Performance, Fase 4: SEO/PWA, Fase 5: Middleware, Fase 6: Utils, Fase 7: Testes (+1 more)
 
-### Community 707 - "Routing Guide"
+### Community 708 - "Routing Guide"
 Cohesion: 0.22
 Nodes (8): Lazy Loading, Navigation, Overview, Protected Routes, Query Parameters, Route Parameters, Route Structure, Routing Guide
 
-### Community 708 - "Runbook — VisaoBlackboxRegionalDivergence / VisaoBlackboxGlobalOutage"
+### Community 709 - "Runbook — VisaoBlackboxRegionalDivergence / VisaoBlackboxGlobalOutage"
 Cohesion: 0.22
 Nodes (8): Diagnóstico, Divergência regional (partial outage), Escalonamento, Global outage, Mitigação, Pós-incidente, Runbook — VisaoBlackboxRegionalDivergence / VisaoBlackboxGlobalOutage, Sintomas
 
-### Community 709 - "State Management Guide"
+### Community 710 - "State Management Guide"
 Cohesion: 0.22
 Nodes (8): Available Stores, Best Practices, Location, Overview, State Management Guide, Stores, Structure, Usage in Components
 
-### Community 710 - "VisionAI — Levantamento Exaustivo de Funcionalidades"
+### Community 711 - "VisionAI — Levantamento Exaustivo de Funcionalidades"
 Cohesion: 0.22
 Nodes (8): 10. GRAVAÇÕES DE VÍDEO, 12. MAPA DE CALOR (HEATMAP), 13. SEGURANÇA DO SISTEMA, 17. PÁGINAS DO SISTEMA, 18. LIMITAÇÕES CONHECIDAS, 19. TABELAS DO BANCO DE DADOS, 9. DETECÇÃO DE EPI (PPE), VisionAI — Levantamento Exaustivo de Funcionalidades
 
-### Community 711 - "ignore"
+### Community 712 - "ignore"
 Cohesion: 0.22
 Nodes (9): ignore, coverage/**, dist/**, .lovable/**, reports/**, src/components/ui/**, src/integrations/supabase/client.ts, src/integrations/supabase/types.ts (+1 more)
 
-### Community 712 - "Auth Routes & Mobile Nav E2E"
+### Community 713 - "Auth Routes & Mobile Nav E2E"
 Cohesion: 0.22
 Nodes (8): 1. Desktop (1280×720) — 12 testes, 2. Mobile iPhone 12 (390×844) — 12 testes, 3. Drawer state — 1 teste integrado, Auth Routes & Mobile Nav E2E, Cobertura (3 sub-suítes, 25 testes), Por que existe, Rotas cobertas (sincronizadas com `docs/qa-checklist-template.md` §1), Skip controlado
 
-### Community 713 - "POSTING_RULES.md — Regras de contribuição"
+### Community 714 - "POSTING_RULES.md — Regras de contribuição"
 Cohesion: 0.22
 Nodes (8): Branches, Commits, Deprecação de API, Issues, Migrations, POSTING_RULES.md — Regras de contribuição, Pull Requests, Reporte de segurança
 
-### Community 714 - "20260728205845_80d192ee-d05d-4b49-a672-07fcf3993d29.sql"
+### Community 715 - "20260728205845_80d192ee-d05d-4b49-a672-07fcf3993d29.sql"
 Cohesion: 0.25
 Nodes (4): public.block_admission_ledger_mutation, admission_ledger_immutable, public.admission_coverage(), public.admission_ledger_windows
 
-### Community 715 - "20260728161423_30d9e149-3627-49e4-85bf-a254dda65d41.sql"
+### Community 716 - "20260728161423_30d9e149-3627-49e4-85bf-a254dda65d41.sql"
 Cohesion: 0.22
 Nodes (5): public.block_timeline_attestation_mutation, public.enforce_timeline_attestation, public.timeline_attestations, trg_timeline_attestations_enforce, trg_timeline_attestations_immutable
 
-### Community 716 - "20260726213824_8e8ceb67-bec1-4f50-8621-0a7977747cad.sql"
+### Community 717 - "20260726213824_8e8ceb67-bec1-4f50-8621-0a7977747cad.sql"
 Cohesion: 0.28
 Nodes (7): public.collab_entries, public.collab_matches, public.collab_matches_snapshot, public.collab_entry_purge_runs, public.collab_matches_snapshot(), public.collab_purge_entries(), trg_collab_matches_snapshot
 
-### Community 717 - "20260403194027_72ae1ab3-6cfc-40f1-990b-444276dcfe16.sql"
+### Community 718 - "20260403194027_72ae1ab3-6cfc-40f1-990b-444276dcfe16.sql"
 Cohesion: 0.28
 Nodes (7): public.handle_new_user_role, on_auth_user_created_assign_role, public.get_user_role(), public.has_role(), public.user_roles, public.update_rules_updated_at, update_user_roles_updated_at
 
-### Community 718 - "20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql"
+### Community 719 - "20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql"
 Cohesion: 0.33
 Nodes (8): public.maintenance_dispatch_suppressions, _sup_anchor_ids, public.maintenance_suppression_purge_runs, public.purge_dispatch_suppressions(), public.retention_routine_registry(), public.suppression_retention_selftest(), public.block_retention_run_mutation, trg_block_suppression_purge_run_mutation
 
-### Community 719 - "20260723143810_b19191f1-353f-43ba-bdb7-33835af06897.sql"
+### Community 720 - "20260723143810_b19191f1-353f-43ba-bdb7-33835af06897.sql"
 Cohesion: 0.33
 Nodes (7): public.tg_local_agents_updated_at, agent_discoveries_updated_at, local_agents_updated_at, public.agent_discoveries, public.local_agents, public.verify_agent_token(), auth.users
 
-### Community 720 - "20260722154205_5339226b-52b4-486b-bd8b-fc81f24dae65.sql"
+### Community 721 - "20260722154205_5339226b-52b4-486b-bd8b-fc81f24dae65.sql"
 Cohesion: 0.25
 Nodes (5): public.tm_touch_updated_at, public.is_test_mode_active(), public.test_mode_sessions, auth.users, trg_test_sessions_updated_at
 
-### Community 721 - "QA Wave 7 — Hardening pós-scan adversarial"
+### Community 722 - "QA Wave 7 — Hardening pós-scan adversarial"
 Cohesion: 0.22
 Nodes (8): Contexto, Correções, Impacto, Migration 1 — panic_events emergency access, Migration 2 — camera_detection_rules cross-model validation, Migration 3 — Least privilege na função, QA Wave 7 — Hardening pós-scan adversarial, Resultado do re-scan
 
-### Community 722 - "QA Run — Onda Shinobi 2: Digital Zoom no Player"
+### Community 723 - "QA Run — Onda Shinobi 2: Digital Zoom no Player"
 Cohesion: 0.22
 Nodes (8): Critérios de aceite, Impacto e não-regressão, Integração, Novo componente, Novo hook, Próximo passo, QA Run — Onda Shinobi 2: Digital Zoom no Player, Simulação
 
-### Community 723 - "QA Run — Onda Storage 25 (Alertmanager Routing + Deploy Freeze)"
+### Community 724 - "QA Run — Onda Storage 25 (Alertmanager Routing + Deploy Freeze)"
 Cohesion: 0.22
 Nodes (8): CI resiliência, Comandos de reprodução, Critério de aceite, Entregas, Freeze logic, Inhibitions validadas, Matriz de decisão de routing, QA Run — Onda Storage 25 (Alertmanager Routing + Deploy Freeze)
 
-### Community 724 - "QA Run — Onda Fortress 1: Cofre de Credenciais RTSP"
+### Community 725 - "QA Run — Onda Fortress 1: Cofre de Credenciais RTSP"
 Cohesion: 0.22
 Nodes (8): Backend, Funções, Não-regressão, Próximo passo, QA Run — Onda Fortress 1: Cofre de Credenciais RTSP, Simulação, Tabela `camera_credentials`, Warnings do linter
 
-### Community 725 - "Onda Fortress 4 — Fechamento de Gaps da Auditoria"
+### Community 726 - "Onda Fortress 4 — Fechamento de Gaps da Auditoria"
 Cohesion: 0.22
 Nodes (8): Comandos de validação, Critérios de aceite, Gap 1 — Máscara robusta a `@` na senha ✅, Gap 2 — Revoke de `anon` em tabelas sensíveis ✅ (já resolvido), Gap 3 — Scripts npm faltantes ✅, Onda Fortress 4 — Fechamento de Gaps da Auditoria, Resumo, Simulação (`scripts/simulate-wave-fortress-4-scenarios.mjs`)
 
-### Community 726 - "autofix-lint/run.mjs"
+### Community 727 - "autofix-lint/run.mjs"
 Cohesion: 0.33
 Nodes (5): assertBranch(), fixAndCheck(), git(), selectFiles(), fixture()
 
-### Community 727 - "build-qa-screenshots-report.mjs"
+### Community 728 - "build-qa-screenshots-report.mjs"
 Cohesion: 0.25
 Nodes (8): authRoutes, captured, imgToBase64(), OUT_PATH, renderRow(), ROUTES, SCREENSHOTS_DIR, standaloneRoutes
 
-### Community 728 - "check-camera-clock-skew.mjs"
+### Community 729 - "check-camera-clock-skew.mjs"
 Cohesion: 0.22
 Nodes (6): errors, lastRun, proc, SLA_HOURS, STALE_HOURS, warnings
 
-### Community 729 - "check-error-blame.mjs"
+### Community 730 - "check-error-blame.mjs"
 Cohesion: 0.22
 Nodes (6): anonPriv, audit, CASES, cols, failures, idx
 
-### Community 730 - "check-lockfile-parity.mjs"
+### Community 731 - "check-lockfile-parity.mjs"
 Cohesion: 0.22
 Nodes (8): bunLock, bunLockRaw, bunWanted, mismatches, npmLock, npmWanted, pkg, wanted
 
-### Community 731 - "check-partition-coverage.mjs"
+### Community 732 - "check-partition-coverage.mjs"
 Cohesion: 0.22
 Nodes (6): coverage, defaults, errors, MIN_MONTHS, unprotected, warnings
 
-### Community 732 - "check-remote-commands.mjs"
+### Community 733 - "check-remote-commands.mjs"
 Cohesion: 0.22
 Nodes (6): acl, failures, granted, indexes, policies, selftest
 
-### Community 733 - "simulate-wave15-scenarios.mjs"
+### Community 734 - "simulate-wave15-scenarios.mjs"
 Cohesion: 0.22
 Nodes (6): boundary, existing, horizons, now, scenarios, tables
 
-### Community 734 - "simulate-wave161-emap.mjs"
+### Community 735 - "simulate-wave161-emap.mjs"
 Cohesion: 0.25
 Nodes (7): {
   clampToPlan,
@@ -4674,757 +4678,753 @@ Nodes (7): {
   summarizePlan,
 }, jiti, pick(), require, rnd(), SEVERITY, STATUSES
 
-### Community 735 - "simulate-wave167-attention-router.mjs"
+### Community 736 - "simulate-wave167-attention-router.mjs"
 Cohesion: 0.22
 Nodes (5): entry, random, RANK, ROUTABLE, STATUSES
 
-### Community 736 - "simulate-wave168-attention-clock.mjs"
+### Community 737 - "simulate-wave168-attention-clock.mjs"
 Cohesion: 0.28
 Nodes (8): ATTENTION, entry, fail(), ok(), pick(), RANK, rnd(), STATUSES
 
-### Community 737 - "simulate-wave171-triage-queue.mjs"
+### Community 738 - "simulate-wave171-triage-queue.mjs"
 Cohesion: 0.22
 Nodes (5): AGES, entry, failures, SEV, tmp
 
-### Community 738 - "simulate-wave172-triage-ack.mjs"
+### Community 739 - "simulate-wave172-triage-ack.mjs"
 Cohesion: 0.22
 Nodes (5): entry, failures, out, STATUSES, tmp
 
-### Community 739 - "simulate-wave175-shift-performance.mjs"
+### Community 740 - "simulate-wave175-shift-performance.mjs"
 Cohesion: 0.25
 Nodes (6): entryFile, fail(), ok(), out, STATUSES, tmp
 
-### Community 740 - "simulate-wave181-episode-bridge.mjs"
+### Community 741 - "simulate-wave181-episode-bridge.mjs"
 Cohesion: 0.22
 Nodes (5): degenerate, dir, entry, failures, SEVERITIES
 
-### Community 741 - "simulate-wave-56-fuzz.mjs"
+### Community 742 - "simulate-wave-56-fuzz.mjs"
 Cohesion: 0.22
 Nodes (8): armDisarm, failures, injections, invalidCases, isoDate, panic, uuid, validCases
 
-### Community 742 - "simulate-wave-storage-09-scenarios.mjs"
+### Community 743 - "simulate-wave-storage-09-scenarios.mjs"
 Cohesion: 0.25
 Nodes (8): estimateCost(), monthlyCost, RESTORE_PRICES, retentions, scenarios, TIER_PRICES_USD_GB_MONTH, tiers, totals
 
-### Community 743 - "simulate-wave-storage-11-scenarios.mjs"
+### Community 744 - "simulate-wave-storage-11-scenarios.mjs"
 Cohesion: 0.22
 Nodes (5): batches, dryRuns, failures, responses, users
 
-### Community 744 - "simulate-wave-storage-12-scenarios.mjs"
+### Community 745 - "simulate-wave-storage-12-scenarios.mjs"
 Cohesion: 0.25
 Nodes (7): assets, authorize(), errs, holds, reasons, roles, toggle()
 
-### Community 745 - "simulate-wave-storage-28-scenarios.mjs"
+### Community 746 - "simulate-wave-storage-28-scenarios.mjs"
 Cohesion: 0.22
 Nodes (4): checks, failed, scenarios, src
 
-### Community 746 - "useJourneyData.test.tsx"
+### Community 747 - "useJourneyData.test.tsx"
 Cohesion: 0.28
 Nodes (6): cadeia(), alvo, comLogs(), from, horaDeHoje(), PESSOAS_REAIS
 
-### Community 747 - "LazyLoad.tsx"
+### Community 748 - "LazyLoad.tsx"
 Cohesion: 0.33
 Nodes (5): LazyImage(), LazyImageProps, LazyLoad(), LazyLoadProps, useInView()
 
-### Community 748 - "PtzAxisRangeVisualizer.tsx"
+### Community 749 - "PtzAxisRangeVisualizer.tsx"
 Cohesion: 0.28
 Nodes (7): AXIS_LABEL, clamp(), PtzAxis, PtzAxisRangeVisualizer(), PtzAxisRangeVisualizerProps, Range, PtzCalibrationPanel()
 
-### Community 749 - "limitsHistory.test.tsx"
+### Community 750 - "limitsHistory.test.tsx"
 Cohesion: 0.22
 Nodes (5): defaultLimits, ptzStub, renderPanel(), RO, Row
 
-### Community 750 - "components/SectionErrorBoundary.tsx"
+### Community 751 - "components/SectionErrorBoundary.tsx"
 Cohesion: 0.22
 Nodes (3): Props, SectionErrorBoundary, State
 
-### Community 752 - "Arquivos"
+### Community 753 - "Arquivos"
 Cohesion: 0.22
 Nodes (8): Arquivos, 📦 Dados de Exemplo do VISÃO, mockData.ts, mockRules.ts, ruleTemplates.ts, sampleData.ts, testData.ts, Uso
 
-### Community 753 - "usePlateDetections.ts"
+### Community 754 - "usePlateDetections.ts"
 Cohesion: 0.42
 Nodes (7): ALERT_COOLDOWN_MS, PlateDetection, PlateDetectionInsert, RegisteredPlate, RegisteredPlateInsert, TELEGRAM_CONFIG_KEY, TelegramConfig
 
-### Community 754 - "useMediaQuery.ts"
+### Community 755 - "useMediaQuery.ts"
 Cohesion: 0.39
 Nodes (7): useAccessibilityPreferences(), useBreakpoint(), useIsDesktop(), useIsMobile(), useIsTablet(), useMediaQuery(), useOrientation()
 
-### Community 755 - "Layouts Disponíveis (5)"
+### Community 756 - "Layouts Disponíveis (5)"
 Cohesion: 0.22
 Nodes (8): 🔐 AuthLayout, 📊 DashboardLayout, ⚠️ ErrorLayout, Layouts Disponíveis (5), 🖼️ Layouts do VISÃO, 🏠 MainLayout, 📝 MinimalLayout, Uso
 
-### Community 756 - "main.tsx"
+### Community 757 - "main.tsx"
 Cohesion: 0.36
 Nodes (5): checkVersion(), forceBundleRefresh(), isSkippableEnv(), purgeCaches(), startBuildVersionWatcher()
 
-### Community 757 - "collabEntryLifecycle.ts"
+### Community 758 - "collabEntryLifecycle.ts"
 Cohesion: 0.42
 Nodes (7): COLLAB_ENTRY_LIFECYCLE_POLICY, CollabEntryPurgeOutcome, CollabEntrySubject, isEntryPurgeable(), isMatchPurgeable(), planEntryPurge(), AGES
 
-### Community 758 - "schemas.ts"
+### Community 759 - "schemas.ts"
 Cohesion: 0.22
 Nodes (8): CameraFormData, cameraFormSchema, PersonFormData, personFormSchema, PlateRegistrationData, plateRegistrationSchema, RuleFormData, ruleFormSchema
 
-### Community 759 - "alertSoundsVolume.test.ts"
+### Community 760 - "alertSoundsVolume.test.ts"
 Cohesion: 0.28
 Nodes (5): carregar(), FakeAudioContext, FakeGain, FakeOscillator, ganhosPedidos
 
-### Community 760 - "check-ip/index.ts"
+### Community 761 - "check-ip/index.ts"
 Cohesion: 0.28
 Nodes (7): ADMIN_IPS, BLOCKED_IPS, checkIPAccess(), isLocalhost(), isPrivateIP(), log, TRUSTED_IPS
 
-### Community 761 - "ptz-presets-import/index.ts"
+### Community 762 - "ptz-presets-import/index.ts"
 Cohesion: 0.25
 Nodes (5): corsHeaders, escapeXml(), OnvifPreset, Selection, wsseHeader()
 
-### Community 762 - "20260723161917_4505e8bc-1c27-4209-9193-62f3ec9033c6.sql"
+### Community 763 - "20260723161917_4505e8bc-1c27-4209-9193-62f3ec9033c6.sql"
 Cohesion: 0.31
 Nodes (7): public.camera_connectivity_preferences, public.connectivity_resolution_telemetry, auth.users, public.cameras, public.local_agents, public.update_updated_at_column, trg_camera_connectivity_preferences_updated
 
-### Community 763 - "20260725161713_c6fa4b96-4325-4992-857f-082bdff28225.sql"
+### Community 764 - "20260725161713_c6fa4b96-4325-4992-857f-082bdff28225.sql"
 Cohesion: 0.25
 Nodes (7): public.notification_dispatches, public.notification_recipients, auth, auth.users, public.event_alerts, public.update_updated_at_column, trg_notification_recipients_updated
 
-### Community 764 - "public.evaluate_maintenance_alerts"
+### Community 765 - "public.evaluate_maintenance_alerts"
 Cohesion: 0.25
 Nodes (7): public.evaluate_maintenance_alerts(), public.maintenance_alert_events, set_maintenance_alert_events_updated_at, public.partition_drain_runs, public.partition_maintenance_runs, public.partition_quarantine_runs, public.update_updated_at_column
 
-### Community 765 - "20260726181324_3fd8d72f-6f5f-41a7-87f9-df7b83a7d54d.sql"
+### Community 766 - "20260726181324_3fd8d72f-6f5f-41a7-87f9-df7b83a7d54d.sql"
 Cohesion: 0.28
 Nodes (6): public.check_relay_reliability_and_alert(), public.claim_agent_relay_tasks(), public.reap_agent_relay_leases(), public.agent_relay_tasks, public.alerts, public.local_agents
 
-### Community 766 - "public.get_retention_overview"
+### Community 767 - "public.get_retention_overview"
 Cohesion: 0.22
 Nodes (5): public.get_retention_overview(), public.agent_discoveries_purge_runs, public.agent_relay_purge_runs, public.collab_entry_purge_runs, public.collab_notification_purge_runs
 
-### Community 767 - "20260727201301_0fc76c9b-27fd-42f6-875b-d9a79e03019f.sql"
+### Community 768 - "20260727201301_0fc76c9b-27fd-42f6-875b-d9a79e03019f.sql"
 Cohesion: 0.22
 Nodes (3): public.effective_app_role(), public.user_capability_grants, public.user_roles
 
-### Community 768 - "20260727225328_beccd5e7-9c2f-427e-9153-5146125ee610.sql"
+### Community 769 - "20260727225328_beccd5e7-9c2f-427e-9153-5146125ee610.sql"
 Cohesion: 0.33
 Nodes (8): public.owns_plan_and_camera(), public.site_plan_placements, public.site_plans, site_plan_placements_set_updated_at, site_plans_set_updated_at, public, public.cameras, public.update_updated_at_column
 
-### Community 769 - "20260728211428_cd9d5bf0-be45-40d9-bcae-57b996d27d60.sql"
+### Community 770 - "20260728211428_cd9d5bf0-be45-40d9-bcae-57b996d27d60.sql"
 Cohesion: 0.28
 Nodes (6): admission_purge_runs_immutable, public.admission_ledger_purge_runs, public.admission_retention_selftest(), public.purge_admission_ledger(), public.admission_ledger_windows, public.block_retention_run_mutation
 
-### Community 770 - "cls-regression.spec.ts"
+### Community 771 - "cls-regression.spec.ts"
 Cohesion: 0.22
 Nodes (7): CLSMeasurement, DEFAULT_ROUTES, GLOBAL_THRESHOLD, ROUTE_THRESHOLDS, ROUTES, SETTLE_MS, Window
 
-### Community 771 - "snapshotName.ts"
+### Community 772 - "snapshotName.ts"
 Cohesion: 0.28
 Nodes (6): assertSlug(), snapshotName(), SnapshotNameInput, ROUTES, THEMES, VIEWPORTS
 
-### Community 772 - "Deploy e infraestrutura — VISÃO V2"
+### Community 773 - "Deploy e infraestrutura — VISÃO V2"
 Cohesion: 0.25
 Nodes (7): 1. O que publica o front hoje, 2. Oito alvos declarados, zero automatizados, 3. Variáveis de ambiente, 4. Container e Kubernetes, 5. Observabilidade e processos auxiliares, 6. Checklist de "deploy confirmado", Deploy e infraestrutura — VISÃO V2
 
-### Community 773 - "Mapa do repo e comandos — VISÃO V2"
+### Community 774 - "Mapa do repo e comandos — VISÃO V2"
 Cohesion: 0.25
 Nodes (7): 1. Onde olhar primeiro (nesta ordem), 2. Estrutura, 3. Comandos, 4. Automação nova, 5. Grafo de código (graphify), 6. Convenções de código, Mapa do repo e comandos — VISÃO V2
 
-### Community 774 - "🚀 API Quick Start"
+### Community 775 - "🚀 API Quick Start"
 Cohesion: 0.25
 Nodes (7): Alertas, 🚀 API Quick Start, Autenticação, Câmeras, Pessoas, Real-time, Zonas
 
-### Community 775 - "🏆 RELATÓRIO AUDITORIA EXAUSTIVA V17"
+### Community 776 - "🏆 RELATÓRIO AUDITORIA EXAUSTIVA V17"
 Cohesion: 0.25
 Nodes (7): 🎯 CENÁRIOS SIMULADOS, ✅ CONCLUSÃO, 🔧 CORREÇÕES FEITAS NA AUDITORIA, 📊 FASES DA AUDITORIA, Mocks Corrigidos (11 arquivos), 📈 MÉTRICAS FINAIS, 🏆 RELATÓRIO AUDITORIA EXAUSTIVA V17
 
-### Community 776 - "Error Handling Guide"
+### Community 777 - "Error Handling Guide"
 Cohesion: 0.25
 Nodes (7): Best Practices, Crash Detection, Error Boundary, Error Handling Guide, Error Reporting, Error Types, Overview
 
-### Community 777 - "11 — Credenciais de produção: o que falta para as edges funcionarem"
+### Community 778 - "11 — Credenciais de produção: o que falta para as edges funcionarem"
 Cohesion: 0.25
 Nodes (7): 11 — Credenciais de produção: o que falta para as edges funcionarem, 1. O fato, 2. O que eu já resolvi, 3. O que depende de conta de terceiro do dono, 4. O que é configuração, não credencial, 5. Tabela completa, gerada do código, 6. Como foi medido
 
-### Community 778 - "🛠️ Guia de Instalação"
+### Community 779 - "🛠️ Guia de Instalação"
 Cohesion: 0.25
 Nodes (7): Docker, 🛠️ Guia de Instalação, Instalação Rápida, Pré-requisitos, Scripts Disponíveis, Supabase Local, Variáveis de Ambiente
 
-### Community 779 - "📂 DETALHAMENTO POR PASTA"
+### Community 780 - "📂 DETALHAMENTO POR PASTA"
 Cohesion: 0.25
 Nodes (8): Auditorias e Inventários (20+ arquivos), Configurações GitHub (14 arquivos), 📂 DETALHAMENTO POR PASTA, 📄 `docs/` (80+ arquivos), Documentação Principal, 🔧 `.github/` (47 arquivos), 🔌 `supabase/functions/` (10 Edge Functions), Workflows CI/CD (33 arquivos)
 
-### Community 780 - "Padrão de Conteúdo de Páginas (`PageContent`)"
+### Community 781 - "Padrão de Conteúdo de Páginas (`PageContent`)"
 Cohesion: 0.25
 Nodes (8): API, Contrato (única fonte de verdade), Exemplos, Migração de páginas existentes, Padrão de Conteúdo de Páginas (`PageContent`), Props, Páginas standalone (exceção), Verificação automatizada
 
-### Community 781 - "Runbook — VisaoDeployFreezeActive"
+### Community 782 - "Runbook — VisaoDeployFreezeActive"
 Cohesion: 0.25
 Nodes (8): Bypass emergencial (uso auditado), Causa, Diagnóstico (copy-paste), Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoDeployFreezeActive, Sintomas
 
-### Community 782 - "State Management Guide"
+### Community 783 - "State Management Guide"
 Cohesion: 0.25
 Nodes (7): Creating a Store, DevTools, Overview, Persistence, State Management Guide, Store Structure, Usage
 
-### Community 783 - "🧪 Guia de Testes - VISÃO"
+### Community 784 - "🧪 Guia de Testes - VISÃO"
 Cohesion: 0.25
 Nodes (7): Componentes, Coverage Mínimo, Estrutura de Testes, Executando Testes, 🧪 Guia de Testes - VISÃO, Hooks, Padrões
 
-### Community 784 - "🚀 V21 Implementation Complete"
+### Community 785 - "🚀 V21 Implementation Complete"
 Cohesion: 0.25
 Nodes (7): New Components (20+), New Hooks (5), New Utilities (6), Stats, Summary, Tests, 🚀 V21 Implementation Complete
 
-### Community 785 - "Convenção de Baselines Visuais"
+### Community 786 - "Convenção de Baselines Visuais"
 Cohesion: 0.25
 Nodes (7): Atualização, Auditoria em PR, Convenção de Baselines Visuais, Estrutura no disco, Migração da estrutura legada, Naming via helper, Vantagens
 
-### Community 786 - "15. INTERFACE E UX"
+### Community 787 - "15. INTERFACE E UX"
 Cohesion: 0.25
 Nodes (8): 15.1 Layout, 15.2 Busca Global, 15.3 Notificações na UI, 15.4 Responsividade, 15.5 Acessibilidade, 15.6 Performance, 15.7 Tratamento de Erros, 15. INTERFACE E UX
 
-### Community 787 - "Aplicado em 11/07/2026 (Onda 1 da auditoria)"
+### Community 788 - "Aplicado em 11/07/2026 (Onda 1 da auditoria)"
 Cohesion: 0.25
 Nodes (7): Aplicado em 11/07/2026 (Onda 1 da auditoria), Auth, Cofre de credenciais RTSP (Ondas Fortress 1 & 2 — 22/07/2026), Funções SECURITY DEFINER, idempotency_keys, Lint / Quality Gate, Partições
 
-### Community 788 - "QA Console Report Generator"
+### Community 789 - "QA Console Report Generator"
 Cohesion: 0.25
 Nodes (7): Comandos, Estrutura do report.md, Exit code, Filtros de ruído (em `NOISE_PATTERNS`), QA Console Report Generator, Saídas (`qa-console-report/`), Severidade
 
-### Community 789 - "20260728103928_b84bed79-1b05-48cb-bde5-1161fec57bbe.sql"
+### Community 790 - "20260728103928_b84bed79-1b05-48cb-bde5-1161fec57bbe.sql"
 Cohesion: 0.29
 Nodes (5): public.block_alert_treatment_mutation, public.enforce_alert_transition(), public.event_alert_treatments, public.event_alerts, trg_alert_treatments_immutable
 
-### Community 790 - "20260727205212_75513959-861a-4f27-b5d3-2ce28ade6c76.sql"
+### Community 791 - "20260727205212_75513959-861a-4f27-b5d3-2ce28ade6c76.sql"
 Cohesion: 0.25
 Nodes (5): public.block_capability_audit_mutation, public.user_capability_grants, public.grant_capability(), public.user_capability_grant_audit, user_capability_grant_audit_immutable
 
-### Community 791 - "20260728221148_d1e46a1a-e9cd-4bb8-a86d-875804100f02.sql"
+### Community 792 - "20260728221148_d1e46a1a-e9cd-4bb8-a86d-875804100f02.sql"
 Cohesion: 0.25
 Nodes (3): public.block_reconcile_snapshot_mutation, public.admission_reconcile_snapshots, trg_block_reconcile_snapshot_mutation
 
-### Community 792 - "🧠 Face-API.js Models"
+### Community 793 - "🧠 Face-API.js Models"
 Cohesion: 0.25
 Nodes (7): Arquivos necessários:, ✅ Configuração Atual: CDN (Recomendado), 🧠 Face-API.js Models, 📦 Modelos Carregados, 📊 Performance, 🔧 Uso Offline (Opcional), Vantagens do CDN:
 
-### Community 793 - "20260717193527_950d98a8-9001-42b8-818e-dbee362a238d.sql"
+### Community 794 - "20260717193527_950d98a8-9001-42b8-818e-dbee362a238d.sql"
 Cohesion: 0.25
 Nodes (5): public.set_media_assets_updated_at, public.media_assets, auth.users, public.cameras, trg_media_assets_updated_at
 
-### Community 794 - "vite.config.ts"
+### Community 795 - "vite.config.ts"
 Cohesion: 0.25
 Nodes (5): lovable-tagger, @vitejs/plugin-react-swc, BUILD_ID, BUILD_ID_TIMESTAMP, VITE_ENV_VAZIAS_IGNORADAS
 
-### Community 795 - "Wave 10 — InsightFace Encoding Cache + Cost Optimization"
+### Community 796 - "Wave 10 — InsightFace Encoding Cache + Cost Optimization"
 Cohesion: 0.25
 Nodes (7): Backlog residual (para Onda 11+, não bloqueante), Gates finais, Impacto projetado, Motivação, O que foi implementado, Status, Wave 10 — InsightFace Encoding Cache + Cost Optimization
 
-### Community 796 - "Wave 25 — Partial Index em `query_telemetry` para `/health`"
+### Community 797 - "Wave 25 — Partial Index em `query_telemetry` para `/health`"
 Cohesion: 0.25
 Nodes (7): Impacto, Linter, Migração, Objetivo, Simulação, Status, Wave 25 — Partial Index em `query_telemetry` para `/health`
 
-### Community 797 - "Wave 28 — SlowQueriesCard no OperationsPage"
+### Community 798 - "Wave 28 — SlowQueriesCard no OperationsPage"
 Cohesion: 0.25
 Nodes (7): Frontend, Objetivo, Segurança, Simulação, Status, Typecheck, Wave 28 — SlowQueriesCard no OperationsPage
 
-### Community 798 - "Onda Storage 06 — Cold Tier (AWS S3 Glacier Deep Archive)"
+### Community 799 - "Onda Storage 06 — Cold Tier (AWS S3 Glacier Deep Archive)"
 Cohesion: 0.25
 Nodes (7): Componentes, LGPD / Governança, Migração DB, Objetivo, Onda Storage 06 — Cold Tier (AWS S3 Glacier Deep Archive), Próximas ondas, Simulação
 
-### Community 799 - "QA Run — Onda Shinobi 1: Substream para Análise IA"
+### Community 800 - "QA Run — Onda Shinobi 1: Substream para Análise IA"
 Cohesion: 0.25
 Nodes (7): Frontend, Impacto esperado, Migration, Próximo passo, QA Run — Onda Shinobi 1: Substream para Análise IA, Simulação, Warnings de linter
 
-### Community 800 - "QA Run — Onda Shinobi 3: Monitor Groups / Saved Layouts"
+### Community 801 - "QA Run — Onda Shinobi 3: Monitor Groups / Saved Layouts"
 Cohesion: 0.25
 Nodes (7): Backend, Critérios de aceite, Frontend, Não-regressão, Próximo passo, QA Run — Onda Shinobi 3: Monitor Groups / Saved Layouts, Simulação
 
-### Community 801 - "QA Run — Onda Shinobi 4: Agendamentos Arm/Disarm via `pg_cron`"
+### Community 802 - "QA Run — Onda Shinobi 4: Agendamentos Arm/Disarm via `pg_cron`"
 Cohesion: 0.25
 Nodes (7): Backend, Critérios de aceite, Frontend, Não-regressão, Próximo passo, QA Run — Onda Shinobi 4: Agendamentos Arm/Disarm via `pg_cron`, Simulação
 
-### Community 802 - "QA Run — Onda Shinobi 5: Timelapse Diário Automático"
+### Community 803 - "QA Run — Onda Shinobi 5: Timelapse Diário Automático"
 Cohesion: 0.25
 Nodes (7): Backend, Critérios de aceite, Frontend, Não-regressão, Próximo passo, QA Run — Onda Shinobi 5: Timelapse Diário Automático, Simulação
 
-### Community 803 - "automation.unit.mjs"
+### Community 804 - "automation.unit.mjs"
 Cohesion: 0.36
 Nodes (7): appendExclude(), excludeFlags(), excludeIdentity(), removeExclude(), fixture(), kit, text()
 
-### Community 804 - "check-cron-jobs-commands.mjs"
+### Community 805 - "check-cron-jobs-commands.mjs"
 Cohesion: 0.25
 Nodes (5): baseArgs, __dirname, SUITE, suiteAusente, tolerarBancoAtrasado
 
-### Community 805 - "check-maintenance-alerts.mjs"
+### Community 806 - "check-maintenance-alerts.mjs"
 Cohesion: 0.25
 Nodes (5): errors, proc, table, warnings, WINDOW_HOURS
 
-### Community 806 - "check-onvif-events.mjs"
+### Community 807 - "check-onvif-events.mjs"
 Cohesion: 0.29
 Nodes (5): edgeFn, failures, hasPsql, MIRRORS, psql()
 
-### Community 807 - "check-partition-drain.mjs"
+### Community 808 - "check-partition-drain.mjs"
 Cohesion: 0.25
 Nodes (5): defaults, errors, MAX_BACKLOG, proc, warnings
 
-### Community 808 - "check-tailwind-animations.mjs"
+### Community 809 - "check-tailwind-animations.mjs"
 Cohesion: 0.25
 Nodes (5): combinedCss, cssFiles, DIST_ASSETS, missing, REQUIRED
 
-### Community 809 - "generate-icons.js"
+### Community 810 - "generate-icons.js"
 Cohesion: 0.29
 Nodes (7): fs, generateIcons(), inputIcon, outputDir, path, sharp, sizes
 
-### Community 810 - "Scripts"
+### Community 811 - "Scripts"
 Cohesion: 0.25
 Nodes (7): Adding New Scripts, Available Scripts, Gates de banco (`npm run db:check:*`), Guardrails de banco (`npm run db:check:*`), Guardrails de banco (`npm run db:check:*`), Scripts, Usage
 
-### Community 811 - "publish.sh"
+### Community 812 - "publish.sh"
 Cohesion: 0.46
 Nodes (7): assert_no_foreign_staged_changes(), discard_generated_output_commit(), generated_commit_is_head(), generated_output_conflict_is_recoverable(), remember_generated_head(), publish.sh script, stage()
 
-### Community 812 - "simulate-wave179-alarm-recurrence.mjs"
+### Community 813 - "simulate-wave179-alarm-recurrence.mjs"
 Cohesion: 0.29
 Nodes (6): dir, entry, failures, pick(), rnd(), SEVS
 
-### Community 813 - "simulate-wave41-scenarios.mjs"
+### Community 814 - "simulate-wave41-scenarios.mjs"
 Cohesion: 0.29
 Nodes (6): CLASSES, failures, out, pick(), rand(), e()
 
-### Community 815 - "simulate-wave-shinobi-2-scenarios.mjs"
+### Community 816 - "simulate-wave-shinobi-2-scenarios.mjs"
 Cohesion: 0.43
 Nodes (6): assert(), clampOffsets(), clampScale(), deserialize(), fail(), zoomAtPoint()
 
-### Community 816 - "simulate-wave-storage-05-scenarios.mjs"
+### Community 817 - "simulate-wave-storage-05-scenarios.mjs"
 Cohesion: 0.29
 Nodes (5): eligibleForWarm(), NOW, planPromotion(), R2_OK, results
 
-### Community 817 - "simulate-wave-storage-06-scenarios.mjs"
+### Community 818 - "simulate-wave-storage-06-scenarios.mjs"
 Cohesion: 0.29
 Nodes (6): AWS_OK, eligibleForCold(), NOW, planColdMove(), results, VALID_STORAGE_CLASSES
 
-### Community 818 - "🔒 Política de Segurança — VISÃO"
+### Community 819 - "🔒 Política de Segurança — VISÃO"
 Cohesion: 0.25
 Nodes (8): Atualizações de Segurança, Chave PGP, Divulgação responsável, Escopo, 🔒 Política de Segurança — VISÃO, Reportando uma Vulnerabilidade, Resposta a Incidentes, Versões Suportadas
 
-### Community 820 - "limitsHistory.ts"
+### Community 821 - "limitsHistory.ts"
 Cohesion: 0.46
 Nodes (5): formatHistorySummary(), limitsEqual(), LimitsHistoryItem, pushHistory(), PtzLimits
 
-### Community 821 - "KpiMethodologyCard.tsx"
+### Community 822 - "KpiMethodologyCard.tsx"
 Cohesion: 0.39
 Nodes (7): buildSeveritiesLabel(), buildWeekdaysLabel(), buildWindowLabel(), KpiExplanation, KpiMethodologyCard(), KpiMethodologyCardProps, includesEventType()
 
-### Community 822 - "Tabs.tsx"
+### Community 823 - "Tabs.tsx"
 Cohesion: 0.39
 Nodes (6): Tabs(), TabsContent(), TabsContext, TabsContextType, TabsList(), TabsTrigger()
 
-### Community 823 - "Timeline.tsx"
+### Community 824 - "Timeline.tsx"
 Cohesion: 0.25
 Nodes (7): STATUS_COLORS, STATUS_ICONS, Timeline(), TimelineItem, TimelineItemComponent(), TimelineItemStatus, TimelineProps
 
-### Community 824 - "messages.ts"
+### Community 825 - "messages.ts"
 Cohesion: 0.25
 Nodes (7): ERROR_MESSAGES, INFO_MESSAGES, MessageCategory, Messages, SUCCESS_MESSAGES, VALIDATION_MESSAGES, WARNING_MESSAGES
 
-### Community 825 - "streamingTypes.ts"
+### Community 826 - "streamingTypes.ts"
 Cohesion: 0.25
 Nodes (7): CameraStreamConfig, DEFAULT_STREAMING_CONFIG, GlobalStreamingConfig, GlobalStreamingStats, StreamConnection, StreamQuality, StreamStatus
 
-### Community 826 - "cacheUtils.ts"
+### Community 827 - "cacheUtils.ts"
 Cohesion: 0.39
 Nodes (6): CacheItem, clearAllMemoryCache(), clearCache(), getCache(), memoryCache, setCache()
 
-### Community 828 - "PtzCalibrationHarnessPage.tsx"
+### Community 829 - "PtzCalibrationHarnessPage.tsx"
 Cohesion: 0.25
 Nodes (6): DriverCall, HarnessConfig, INITIAL_LIMITS, PtzDriver, StatusReturn, Window
 
-### Community 829 - "goalsTypes.ts"
+### Community 830 - "goalsTypes.ts"
 Cohesion: 0.46
 Nodes (6): CollaboratorKPICard(), CollaboratorKPICardProps, CollaboratorKPI, DEFAULT_GOALS, getScoreBg(), getScoreColor()
 
-### Community 832 - "ptz-backends-test/index.ts"
+### Community 833 - "ptz-backends-test/index.ts"
 Cohesion: 0.32
 Nodes (7): authHeader(), b64(), Backend, corsHeaders, probeBackend(), SUPPORTED, HttpResult
 
-### Community 833 - "settings-backup/index.ts"
+### Community 834 - "settings-backup/index.ts"
 Cohesion: 0.46
 Nodes (4): normalizarHorario(), normalizarNotificacoes(), redactWebhookUrl(), redactWebhookUrls()
 
-### Community 835 - "20251220111343_3d7ae36c-413b-47a8-88b2-a33365397f3a.sql"
+### Community 836 - "20251220111343_3d7ae36c-413b-47a8-88b2-a33365397f3a.sql"
 Cohesion: 0.43
 Nodes (7): public.analysis_history, public.recognition_logs, public.registered_persons, public.video_clips, public.zone_events, public.zones, public.cameras
 
-### Community 836 - "20260717115007_a8191482-15ac-4801-9180-bb179b34e9ba.sql"
+### Community 837 - "20260717115007_a8191482-15ac-4801-9180-bb179b34e9ba.sql"
 Cohesion: 0.25
 Nodes (5): public.api_usage_logs, public.get_api_usage_stats(), auth.users, public.cameras, public.zones
 
-### Community 837 - "20260721224716_872d45f9-4211-4c12-9fae-da486eebdfc2.sql"
+### Community 838 - "20260721224716_872d45f9-4211-4c12-9fae-da486eebdfc2.sql"
 Cohesion: 0.29
 Nodes (6): public.motion_masks, public.point_triggers_motion(), auth.users, public.cameras, public.update_updated_at_column, trg_motion_masks_updated
 
-### Community 838 - "public.evaluate_and_restart_streams"
+### Community 839 - "public.evaluate_and_restart_streams"
 Cohesion: 0.43
 Nodes (7): public.evaluate_and_restart_streams(), public.stream_health_checks, public.stream_restart_events, auth.users, cron.job, pg_extension, public.cameras
 
-### Community 839 - "public.correlate_backlog_root_cause"
+### Community 840 - "public.correlate_backlog_root_cause"
 Cohesion: 0.25
 Nodes (7): public.correlate_backlog_root_cause(), public.root_cause_correlation_runs, public.cameras, public.partition_backlog_samples, public.partition_quarantine_runs, public.update_updated_at_column, update_rcc_runs_updated_at
 
-### Community 840 - "public.heal_local_agents"
+### Community 841 - "public.heal_local_agents"
 Cohesion: 0.29
 Nodes (6): public.claim_agent_relay_tasks(), public.heal_local_agents(), public.agent_healing_actions, public.agent_relay_tasks, public.local_agents, public.maintenance_alert_events
 
-### Community 841 - "20260726213106_2c3f4717-a3f7-485b-b657-23fd8161b8be.sql"
+### Community 842 - "20260726213106_2c3f4717-a3f7-485b-b657-23fd8161b8be.sql"
 Cohesion: 0.29
 Nodes (5): _collab_purge_batch, public.collab_notification_purge_runs, public.collab_purge_notifications(), public.collab_notification_reads, public.collab_notifications
 
-### Community 842 - "20260727191150_d75437e5-2b45-4389-aede-2fc23c9936df.sql"
+### Community 843 - "20260727191150_d75437e5-2b45-4389-aede-2fc23c9936df.sql"
 Cohesion: 0.36
 Nodes (5): _blame_absorbed, _blame_common, _blame_sample, public.evaluate_blame_alerts(), public.edge_function_error_audit
 
-### Community 843 - "20260729155838_a9f41c5a-17d3-4ecd-9208-d1776d6ed4fe.sql"
+### Community 844 - "20260729155838_a9f41c5a-17d3-4ecd-9208-d1776d6ed4fe.sql"
 Cohesion: 0.29
 Nodes (4): public.assess_dispatch_deliverability(), public.evaluate_deliverability_alerts(), public.maintenance_alert_events, public.maintenance_dispatch_runs
 
-### Community 844 - "simulate-wave-54-client-hardening.mjs"
+### Community 845 - "simulate-wave-54-client-hardening.mjs"
 Cohesion: 0.29
 Nodes (6): RFC-9116, checks, failures, html, neutralized, sec
 
-### Community 845 - "MediaMTX e streaming de câmera — VISÃO V2"
+### Community 846 - "MediaMTX e streaming de câmera — VISÃO V2"
 Cohesion: 0.29
 Nodes (6): 1. Caminho obrigatório do front até o MediaMTX, 2. Gates que você não pode remover, 3. Deploy do servidor de mídia, 4. Edges do domínio de câmera (não reimplemente), 5. Carga, MediaMTX e streaming de câmera — VISÃO V2
 
-### Community 846 - "Automação local — Visao_V2"
+### Community 847 - "Automação local — Visao_V2"
 Cohesion: 0.29
 Nodes (6): Automação local — Visao_V2, Comandos, Gatilhos e ativação, Hooks e workflows anteriores, Registro exato dos demais scripts, Suites efetivamente executadas
 
-### Community 847 - "Lote B3 — Planos de melhorias V11–V15 + PROMPT_CONTINUIDADE × código atual"
+### Community 848 - "Lote B3 — Planos de melhorias V11–V15 + PROMPT_CONTINUIDADE × código atual"
 Cohesion: 0.29
 Nodes (6): Docs lidos (inteiros), Itens ✅ (lista compacta), Leitura do lote (o que muda decisão), Lote B3 — Planos de melhorias V11–V15 + PROMPT_CONTINUIDADE × código atual, Observações de método, Totais
 
-### Community 848 - "2. Itens não-✅"
+### Community 849 - "2. Itens não-✅"
 Cohesion: 0.29
 Nodes (7): 2. Itens não-✅, CI/CD, Dados/Banco (backup e DR), Infra/Deploy, Observabilidade, Outros (qualidade de código / processo / automação), Testes
 
-### Community 849 - "🪝 Hooks - VISÃO"
+### Community 850 - "🪝 Hooks - VISÃO"
 Cohesion: 0.29
 Nodes (6): Exemplo de Uso, Hooks de Dados, Hooks de Detecção, Hooks de Mídia, Hooks de UI, 🪝 Hooks - VISÃO
 
-### Community 850 - "Loading States Checklist (DEV/QA)"
+### Community 851 - "Loading States Checklist (DEV/QA)"
 Cohesion: 0.29
 Nodes (6): Acesso, Como usar, Critérios de sucesso (UX), Loading States Checklist (DEV/QA), O que cobre, Relacionado
 
-### Community 851 - "FASE 8: ATUALIZAÇÃO DE DEPENDÊNCIAS"
+### Community 852 - "FASE 8: ATUALIZAÇÃO DE DEPENDÊNCIAS"
 Cohesion: 0.29
 Nodes (7): 📊 CRONOGRAMA SUGERIDO, FASE 8: ATUALIZAÇÃO DE DEPENDÊNCIAS, 📈 MÉTRICAS DE SUCESSO, 📋 NOTAS IMPORTANTES, 🚀 ORDEM DE EXECUÇÃO RECOMENDADA, Prioridade: 🟢 BAIXA | Itens: 10 | Estimativa: 1 dia, Pull Requests Pendentes (Renovate/Dependabot)
 
-### Community 852 - "FASE 17: TESTES"
+### Community 853 - "FASE 17: TESTES"
 Cohesion: 0.29
 Nodes (7): 17.1 Aumentar Cobertura de Componentes, 17.2 Testes Playwright (novo), 17.3 Supabase Seed e Config, ✅ CHECKLIST DE CONCLUSÃO, 📊 CRONOGRAMA SUGERIDO, FASE 17: TESTES, Prioridade: 🟠 ALTA | Itens: ~128
 
-### Community 853 - "Guard-rails legais — Interoperabilidade com clientes Intelbras/Dahua"
+### Community 854 - "Guard-rails legais — Interoperabilidade com clientes Intelbras/Dahua"
 Cohesion: 0.29
 Nodes (6): 1. O que É permitido, 2. O que NÃO é permitido, 3. Metodologia clean-room, 4. Credenciais e segurança, 5. Aviso final, Guard-rails legais — Interoperabilidade com clientes Intelbras/Dahua
 
-### Community 854 - "runbooks/README.md"
+### Community 855 - "runbooks/README.md"
 Cohesion: 0.33
 Nodes (3): Alertas cobertos, Convenções, Runbooks — VISÃO Storage Tiering
 
-### Community 855 - "Runbook — VisaoBlackboxProbeFailed / SslExpiring* / HighLatency"
+### Community 856 - "Runbook — VisaoBlackboxProbeFailed / SslExpiring* / HighLatency"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoBlackboxProbeFailed / SslExpiring* / HighLatency, Sintomas
 
-### Community 856 - "Runbook — VisaoGlacierRestoreStuck"
+### Community 857 - "Runbook — VisaoGlacierRestoreStuck"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoGlacierRestoreStuck, Sintomas
 
-### Community 857 - "Runbook — VisaoGlacierStuckAlertsSpike"
+### Community 858 - "Runbook — VisaoGlacierStuckAlertsSpike"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoGlacierStuckAlertsSpike, Sintomas
 
-### Community 858 - "Runbook — VisaoMetricsExporterDown / Absent / HeartbeatStale"
+### Community 859 - "Runbook — VisaoMetricsExporterDown / Absent / HeartbeatStale"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoMetricsExporterDown / Absent / HeartbeatStale, Sintomas
 
-### Community 859 - "Runbook — VisaoSlo*FastBurn / MediumBurn (Multi-Burn-Rate)"
+### Community 860 - "Runbook — VisaoSlo*FastBurn / MediumBurn (Multi-Burn-Rate)"
 Cohesion: 0.29
 Nodes (7): Contexto, Diagnóstico (copy-paste), Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoSlo*FastBurn / MediumBurn (Multi-Burn-Rate), Sintomas
 
-### Community 860 - "Runbook — VisaoSlo*SlowBurn / BudgetLow (Ticket-level)"
+### Community 861 - "Runbook — VisaoSlo*SlowBurn / BudgetLow (Ticket-level)"
 Cohesion: 0.29
 Nodes (7): Contexto, Diagnóstico (copy-paste), Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoSlo*SlowBurn / BudgetLow (Ticket-level), Sintomas
 
-### Community 861 - "Runbook — VisaoTieringMetricsAbsent"
+### Community 862 - "Runbook — VisaoTieringMetricsAbsent"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoTieringMetricsAbsent, Sintomas
 
-### Community 862 - "Runbook — VisaoTieringSloAtRisk"
+### Community 863 - "Runbook — VisaoTieringSloAtRisk"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoTieringSloAtRisk, Sintomas
 
-### Community 863 - "Runbook — VisaoTieringSloViolated"
+### Community 864 - "Runbook — VisaoTieringSloViolated"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoTieringSloViolated, Sintomas
 
-### Community 864 - "Runbook — VisaoTieringSuccessRatioLow"
+### Community 865 - "Runbook — VisaoTieringSuccessRatioLow"
 Cohesion: 0.29
 Nodes (6): Diagnóstico, Escalonamento, Mitigação, Pós-incidente, Runbook — VisaoTieringSuccessRatioLow, Sintomas
 
-### Community 865 - "🔄 Ciclos de Revisão"
+### Community 866 - "🔄 Ciclos de Revisão"
 Cohesion: 0.29
 Nodes (6): 🗓️ Calendário de Revisão de Segurança — VISÃO, 🔄 Ciclos de Revisão, 🛡️ Mensal: Auditoria de Dependências e Secrets, 📅 Próximas Datas Planejadas (Exemplo), 📜 Semestral: Conformidade LGPD e Auditoria de Acessos, 🔍 Trimestral: Pen Test Interno e RLS Deep Dive
 
-### Community 866 - "🚀 V24 Implementation Complete"
+### Community 867 - "🚀 V24 Implementation Complete"
 Cohesion: 0.29
 Nodes (6): New Components (15+), New Utilities (6+), Stats, Summary, Tests, 🚀 V24 Implementation Complete
 
-### Community 867 - "Contributing to VISÃO"
+### Community 868 - "Contributing to VISÃO"
 Cohesion: 0.29
 Nodes (6): Code Style, Contributing to VISÃO, Development, Getting Started, Pull Request Process, Questions?
 
-### Community 868 - "Visao_V2 — Regras da Casa (Hermes) — suplemento"
+### Community 869 - "Visao_V2 — Regras da Casa (Hermes) — suplemento"
 Cohesion: 0.29
 Nodes (6): Barreiras (cadeado físico), Comandos usuais, Identidade, Padrão de Chat (Hermes) — subpasta por sessão, Regra de Ouro (casa do Joaquim), Visao_V2 — Regras da Casa (Hermes) — suplemento
 
-### Community 869 - "Onda 127 — Rede colaborativa entre organizações"
+### Community 870 - "Onda 127 — Rede colaborativa entre organizações"
 Cohesion: 0.29
 Nodes (6): Armadilha recorrente, Componentes, Decisões que custaram caro, Gates, Onda 127 — Rede colaborativa entre organizações, Política (espelhada SQL ↔ TS)
 
-### Community 870 - "dwell-and-vehicle-recurrence.md"
+### Community 871 - "dwell-and-vehicle-recurrence.md"
 Cohesion: 0.29
 Nodes (6): Cicatriz, Gate, Paridade, Permanência (dwell), Por que existe, Veículo recorrente
 
-### Community 871 - "rtmp-push-ingest.md"
+### Community 872 - "rtmp-push-ingest.md"
 Cohesion: 0.29
 Nodes (6): Decisão, Detecção de silêncio, Gate, Modelo, Por que existe, Superfícies
 
-### Community 872 - "20260728214725_dd10a129-4393-4fdd-bcf1-9ee1e9aebea0.sql"
+### Community 873 - "20260728214725_dd10a129-4393-4fdd-bcf1-9ee1e9aebea0.sql"
 Cohesion: 0.29
 Nodes (5): ord, public.admission_backlog_assess(), public.evaluate_admission_backlog_alerts(), public.admission_ledger_purge_runs, public.maintenance_alert_events
 
-### Community 873 - "public.get_sequence_exhaustion"
+### Community 874 - "public.get_sequence_exhaustion"
 Cohesion: 0.29
 Nodes (6): pg_depend, pg_sequence, public.get_sequence_exhaustion(), pg_attribute, pg_class, pg_namespace
 
-### Community 874 - "public.get_missing_updated_at_triggers"
+### Community 875 - "public.get_missing_updated_at_triggers"
 Cohesion: 0.29
 Nodes (6): pg_trigger, public.get_missing_updated_at_triggers(), pg_attribute, pg_class, pg_namespace, pg_proc
 
-### Community 875 - "20260729145038_6e687a03-21d4-4f28-8f18-f6fcf754b503.sql"
+### Community 876 - "20260729145038_6e687a03-21d4-4f28-8f18-f6fcf754b503.sql"
 Cohesion: 0.29
 Nodes (3): public.block_dispatch_suppression_mutation, public.maintenance_dispatch_suppressions, trg_block_dispatch_suppression_mutation
 
-### Community 876 - "20260728132715_25d51dfc-b806-4239-9ca3-1f19a925e460.sql"
+### Community 877 - "20260728132715_25d51dfc-b806-4239-9ca3-1f19a925e460.sql"
 Cohesion: 0.29
 Nodes (5): public.device_registration_audit, public.classify_device_silence(), public.evaluate_device_silence_alerts(), public.device_registrations, public.maintenance_alert_events
 
-### Community 877 - "20260728133707_8928683b-42ce-4e11-993d-a13b95d3ae33.sql"
+### Community 878 - "20260728133707_8928683b-42ce-4e11-993d-a13b95d3ae33.sql"
 Cohesion: 0.33
 Nodes (5): public.guard_device_remote_command, public.device_remote_commands, public.guard_device_remote_command(), public.device_registrations, trg_guard_device_remote_command
 
-### Community 878 - "20260722115754_fe922115-724f-4f62-b8a4-65d59f2020fb.sql"
+### Community 879 - "20260722115754_fe922115-724f-4f62-b8a4-65d59f2020fb.sql"
 Cohesion: 0.29
 Nodes (5): public.prevent_vault_audit_mutation, public.camera_vault_audit, public.camera_vault_coverage_alerts, public.camera_credentials, trg_vault_audit_no_update
 
-### Community 879 - "🔊 Sons de Alerta"
+### Community 880 - "🔊 Sons de Alerta"
 Cohesion: 0.29
 Nodes (6): 📁 Arquivos Necessários, ⚙️ Configuração no Sistema, 💡 Dica, 🔧 Especificações Técnicas, 🎵 Fontes Gratuitas de Sons, 🔊 Sons de Alerta
 
-### Community 880 - "20260722161441_6c8be835-6470-4d0f-8c3e-ab8af63b4a0d.sql"
+### Community 881 - "20260722161441_6c8be835-6470-4d0f-8c3e-ab8af63b4a0d.sql"
 Cohesion: 0.29
 Nodes (5): public.tg_rtsp_reval_touch, public.rtsp_revalidation_schedules, public, public.cameras, trg_rtsp_reval_touch
 
-### Community 881 - "railway.json"
+### Community 882 - "railway.json"
 Cohesion: 0.29
 Nodes (6): build, builder, deploy, restartPolicyType, startCommand, $schema
 
-### Community 882 - "QA Wave 6 — Simulação Adversarial — VISÃO"
+### Community 883 - "QA Wave 6 — Simulação Adversarial — VISÃO"
 Cohesion: 0.29
 Nodes (6): Correlação com o backend real, Escopo, Fora de escopo (mantido), QA Wave 6 — Simulação Adversarial — VISÃO, Resultado, Status consolidado
 
-### Community 883 - "Wave 19 — Endurecimento de SECURITY DEFINER"
+### Community 884 - "Wave 19 — Endurecimento de SECURITY DEFINER"
 Cohesion: 0.29
 Nodes (6): Aceito como intencional (não corrigível sem quebrar UX admin), Corrigido, Gates, Resumo, Simulação (cenários mentais), Wave 19 — Endurecimento de SECURITY DEFINER
 
-### Community 884 - "Wave 23 — Circuit Breaker in outbound Replicate calls"
+### Community 885 - "Wave 23 — Circuit Breaker in outbound Replicate calls"
 Cohesion: 0.29
 Nodes (6): Implementação, Objetivo, Segurança e compatibilidade, Simulação, Status, Wave 23 — Circuit Breaker in outbound Replicate calls
 
-### Community 885 - "Wave 24 — Circuit Breaker Observability no /health"
+### Community 886 - "Wave 24 — Circuit Breaker Observability no /health"
 Cohesion: 0.29
 Nodes (6): Implementação, Objetivo, Segurança e compatibilidade, Simulação, Status, Wave 24 — Circuit Breaker Observability no /health
 
-### Community 886 - "Wave 26 — Manutenção mensal de índices e estatísticas"
+### Community 887 - "Wave 26 — Manutenção mensal de índices e estatísticas"
 Cohesion: 0.29
 Nodes (6): Backend, Linter, Objetivo, Simulação, Status, Wave 26 — Manutenção mensal de índices e estatísticas
 
-### Community 887 - "Wave 27 — Endpoint admin de queries lentas"
+### Community 888 - "Wave 27 — Endpoint admin de queries lentas"
 Cohesion: 0.29
 Nodes (6): Backend, Linter, Objetivo, Simulação, Status, Wave 27 — Endpoint admin de queries lentas
 
-### Community 888 - "Wave 31 — Migration Lint Gate"
+### Community 889 - "Wave 31 — Migration Lint Gate"
 Cohesion: 0.29
 Nodes (6): Baseline, Integração, Regras aplicadas, Supressão, Validação, Wave 31 — Migration Lint Gate
 
-### Community 889 - "Onda 42 — Governança: SECURITY, CONTRIBUTING, CODING_STYLE"
+### Community 890 - "Onda 42 — Governança: SECURITY, CONTRIBUTING, CODING_STYLE"
 Cohesion: 0.29
 Nodes (6): Entregas, Escopo, Onda 42 — Governança: SECURITY, CONTRIBUTING, CODING_STYLE, Pontuação, Riscos residuais, Verificações
 
-### Community 890 - "Onda Storage 05 — Warm Tier (Cloudflare R2)"
+### Community 891 - "Onda Storage 05 — Warm Tier (Cloudflare R2)"
 Cohesion: 0.29
 Nodes (6): Componentes, Objetivo, Onda Storage 05 — Warm Tier (Cloudflare R2), Próximas ondas, Segurança, Simulação
 
-### Community 891 - "QA Run — Onda Shinobi 6: Máscaras de Movimento (motion regions)"
+### Community 892 - "QA Run — Onda Shinobi 6: Máscaras de Movimento (motion regions)"
 Cohesion: 0.29
 Nodes (6): Backend, Critérios de aceite, Frontend, Próximo passo, QA Run — Onda Shinobi 6: Máscaras de Movimento (motion regions), Simulação
 
-### Community 892 - "QA Run — Wave Storage 26 (Alertmanager Silence API)"
+### Community 893 - "QA Run — Wave Storage 26 (Alertmanager Silence API)"
 Cohesion: 0.29
 Nodes (6): Como reproduzir, Entregas, Guard-rails validados, Próximo passo sugerido, QA Run — Wave Storage 26 (Alertmanager Silence API), Segurança
 
-### Community 893 - "Ondas Wizard 1-10 — Zonas & Regras + Onboarding Guiado"
+### Community 894 - "Ondas Wizard 1-10 — Zonas & Regras + Onboarding Guiado"
 Cohesion: 0.29
 Nodes (6): Artefatos, Fase 0 — Simulação adversarial, Ondas entregues, Ondas Wizard 1-10 — Zonas & Regras + Onboarding Guiado, Segurança, Testes
 
-### Community 894 - "Relatório de Qualidade — Detecção VISÃO"
+### Community 895 - "Relatório de Qualidade — Detecção VISÃO"
 Cohesion: 0.29
 Nodes (6): Amostra de falhas (0), Análise de gaps por dimensão, Métricas globais, Métricas por domínio, Recomendações automáticas, Relatório de Qualidade — Detecção VISÃO
 
-### Community 895 - "check-admission-trend.ts"
+### Community 896 - "check-admission-trend.ts"
 Cohesion: 0.29
 Nodes (3): batch, errors, FUNCS
 
-### Community 896 - "check-camera-io.mjs"
+### Community 897 - "check-camera-io.mjs"
 Cohesion: 0.33
 Nodes (4): capsTs, failures, hasPsql, psql()
 
-### Community 897 - "check-mediamtx-path-contract.mjs"
+### Community 898 - "check-mediamtx-path-contract.mjs"
 Cohesion: 0.29
 Nodes (5): errors, PROXY, REPO, san, SANITIZER
 
-### Community 898 - "check-page-content.mjs"
+### Community 899 - "check-page-content.mjs"
 Cohesion: 0.29
 Nodes (6): files, newOffenders, offenders, PENDING_MIGRATION, STANDALONE_ALLOWLIST, STRICT
 
-### Community 899 - "check-partition-quarantine.mjs"
+### Community 900 - "check-partition-quarantine.mjs"
 Cohesion: 0.29
 Nodes (4): errors, MAX_ROWS, proc, warnings
 
-### Community 900 - "check-rls-exposure.mjs"
+### Community 901 - "check-rls-exposure.mjs"
 Cohesion: 0.29
 Nodes (5): DBA_FUNCTIONS, dbaUnguarded, publicRole, unprotectedPartitions, unrestricted
 
-### Community 901 - "build-playwright-summary.mjs"
+### Community 902 - "build-playwright-summary.mjs"
 Cohesion: 0.29
 Nodes (5): args, durationSec, failures, lines, stats
 
-### Community 902 - "generate-api-sdk.mjs"
+### Community 903 - "generate-api-sdk.mjs"
 Cohesion: 0.29
 Nodes (6): __dirname, INPUT, OUT_CLIENT, OUT_DIR, OUT_TYPES, ROOT
 
-### Community 903 - "regras_negocio — regras de negócio para agentes de IA"
+### Community 904 - "regras_negocio — regras de negócio para agentes de IA"
 Cohesion: 0.29
 Nodes (6): Arquivos, Fontes SQL, Regras humanas, regras_negocio — regras de negócio para agentes de IA, Rodar local, Testes de regressão
 
-### Community 904 - "simulate-env-contract-scenarios.mjs"
+### Community 905 - "simulate-env-contract-scenarios.mjs"
 Cohesion: 0.29
 Nodes (4): BASE, dirs, GATE, scenarios
 
-### Community 905 - "simulate-wave100-scenarios.mjs"
+### Community 906 - "simulate-wave100-scenarios.mjs"
 Cohesion: 0.29
 Nodes (6): cardinality, concurrency, gaps, ops, sizes, tables
 
-### Community 906 - "simulate-wave176-triage-escalation.mjs"
+### Community 907 - "simulate-wave176-triage-escalation.mjs"
 Cohesion: 0.29
 Nodes (3): dir, entry, out
 
-### Community 907 - "simulate-wave24-scenarios.mjs"
+### Community 908 - "simulate-wave24-scenarios.mjs"
 Cohesion: 0.33
 Nodes (5): DEFAULTS, run(), scenarios, summary, transition()
 
-### Community 908 - "FakeChannel"
+### Community 909 - "FakeChannel"
 Cohesion: 0.43
 Nodes (3): failures, FakeChannel, makeTab()
 
-### Community 909 - "simulate-wave90-scenarios.mjs"
+### Community 910 - "simulate-wave90-scenarios.mjs"
 Cohesion: 0.29
 Nodes (6): pkStates, scenarios, schemas, sizes, tableTypes, usages
 
-### Community 910 - "simulate-wave-60-axe.mjs"
+### Community 911 - "simulate-wave-60-axe.mjs"
 Cohesion: 0.29
 Nodes (6): css, issues, layoutPath, ROOT, routes, scenarios
 
-### Community 911 - "simulate-wave-63-csp-report.mjs"
+### Community 912 - "simulate-wave-63-csp-report.mjs"
 Cohesion: 0.29
 Nodes (5): cases, empty, invalid, legacy, reportingApi
 
-### Community 913 - "simulate-wave-fortress-7-scenarios.mjs"
+### Community 914 - "simulate-wave-fortress-7-scenarios.mjs"
 Cohesion: 0.33
 Nodes (5): classify(), mix, seen, state, watchdogTick()
 
-### Community 914 - "simulate-wave-storage-18-scenarios.mjs"
+### Community 915 - "simulate-wave-storage-18-scenarios.mjs"
 Cohesion: 0.29
 Nodes (4): cases, expectedAlerts, fails, scenarios
 
-### Community 915 - "simulate-wave-storage-19-scenarios.mjs"
+### Community 916 - "simulate-wave-storage-19-scenarios.mjs"
 Cohesion: 0.29
 Nodes (6): ALERTS, idxOk, REQUIRED, rows, rules, summary
 
-### Community 916 - "simulate-wave-storage-20-scenarios.mjs"
+### Community 917 - "simulate-wave-storage-20-scenarios.mjs"
 Cohesion: 0.29
 Nodes (5): fn, idx, rows, rules, summary
 
-### Community 917 - "analyticsConstants.ts"
+### Community 918 - "analyticsConstants.ts"
 Cohesion: 0.29
 Nodes (6): ANALYTICS_COLORS, SEVERITY_COLORS, SEVERITY_LABELS, TOOLTIP_STYLE, TYPE_COLORS, TYPE_LABELS
 
-### Community 918 - "PageTransition.tsx"
+### Community 919 - "PageTransition.tsx"
 Cohesion: 0.29
 Nodes (6): crossfadeTransition, crossfadeVariants, PageTransition, PageTransitionProps, reducedTransition, reducedVariants
 
-### Community 919 - "config/routes.ts"
+### Community 920 - "config/routes.ts"
 Cohesion: 0.33
 Nodes (4): ROUTE_CONFIG, Route, RouteKey, ROUTES
 
-### Community 920 - "status.ts"
+### Community 921 - "status.ts"
 Cohesion: 0.29
 Nodes (6): ALERT_STATUS, CAMERA_STATUS, RECORDING_STATUS, STATUS_COLORS, STATUS_LABELS, USER_STATUS
 
-### Community 921 - "SettingsContext.tsx"
+### Community 922 - "SettingsContext.tsx"
 Cohesion: 0.29
 Nodes (4): defaultSettings, Settings, SettingsContext, SettingsContextType
 
-### Community 922 - "useMotionMasks.test.ts"
+### Community 923 - "useMotionMasks.test.ts"
 Cohesion: 0.29
 Nodes (4): h, QueryResult, QueuedResult, toastError
 
-### Community 923 - "useAnalysisStream.ts"
+### Community 924 - "useAnalysisStream.ts"
 Cohesion: 0.38
 Nodes (6): AnalysisStreamCamera, AnalysisStreamResult, normalizeProtocol(), resolveAnalysisStream(), StreamProtocol, useAnalysisStream()
 
-### Community 924 - "useFleetHealthEndpoint.ts"
+### Community 925 - "useFleetHealthEndpoint.ts"
 Cohesion: 0.29
 Nodes (5): FleetHealthResponse, FleetHealthRow, FleetHealthState, FleetHealthSummary, UseFleetHealthEndpointOptions
 
-### Community 925 - "accessibility.ts"
+### Community 926 - "accessibility.ts"
 Cohesion: 0.38
 Nodes (4): getContrastRatio(), getFocusableElements(), meetsContrastAA(), trapFocus()
 
-### Community 926 - "suppressionRetention.test.ts"
+### Community 927 - "suppressionRetention.test.ts"
 Cohesion: 0.29
 Nodes (5): SUPPRESSION_RETENTION_DAYS_DEFAULT, SuppressionCandidate, suppressionPlanIsBalanced(), NOW, plan()
 
-### Community 927 - "zoneGeometry.ts"
+### Community 928 - "zoneGeometry.ts"
 Cohesion: 0.67
 Nodes (5): dedupVertices(), hasSelfIntersection(), polygonArea(), segmentsIntersect(), validatePolygon()
 
-### Community 928 - "eye-dropper.d.ts"
+### Community 929 - "eye-dropper.d.ts"
 Cohesion: 0.29
 Nodes (4): ColorSelectionOptions, ColorSelectionResult, EyeDropper, _Window
 
-### Community 929 - "camera-health-monitor/index.ts"
+### Community 930 - "camera-health-monitor/index.ts"
 Cohesion: 0.33
 Nodes (6): CameraRow, CheckRow, corsHeaders, log(), sendNotification(), StateRow
-
-### Community 931 - "webhookHmac.ts"
-Cohesion: 0.48
-Nodes (5): CORPO, encoder, hmacSha256Hex(), signWebhook(), verifyWebhook()
 
 ### Community 932 - "public.recognition_logs"
 Cohesion: 0.38
@@ -6754,11 +6754,11 @@ Nodes (3): 8.1 Regras Personalizáveis, 8.2 Execuções de Regras, 8. MOTOR DE R
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `badge.tsx`, `cn`, `components/AuthCallback.tsx`, `App.tsx`, `BottomNavigation.tsx`, `CameraSetupWizard.tsx`, `input.tsx`, `button.tsx`, `FaceRecognitionPage.tsx`, `ThemeProvider.tsx`, `AddCameraDialog.tsx`, `admissionLedger.ts`, `useFavoriteViews.ts`, `useStorage.ts`, `DashboardV2.tsx`, `visionPipeline.ts`, `AlertsPage.tsx`, `AlarmSchemesPage.tsx`, `alarmRecurrence.ts`, `TriageQueuePanel.tsx`, `pipelineMetrics.ts`, `referenceMatch.ts`, `exportUtils.ts`, `hooks/use-toast.ts`, `custodyDossier.ts`, `alarmScheme.ts`, `AnalysisResultsOverlay.tsx`, `useSitePlans.ts`, `common/index.ts`, `SitePlanPage.tsx`, `simulate-wave192-device-silence.mjs`, `IdleRoutePrefetcher.tsx`, `DryRunReportCard.tsx`, `useStreamFaceDetection.ts`, `FilterBottomSheet.tsx`, `ui/EventTimeline.tsx`, `form.tsx`, `ZoneOverlay.tsx`, `faceSearch.ts`, `useFirstSnapshot.ts`, `maintenanceConsoleView.ts`, `LivePreviewPlayer.tsx`, `commandReliability.ts`, `useDebounce.ts`, `useInterval.ts`, `useMount.ts`, `useTimeout.ts`, `useToggle.ts`, `streaming.ts`, `attentionClock.ts`, `AlertSoundSettings.tsx`, `episodeCommandQueue.ts`, `simulate-wave220-221.ts`, `PreviewTelemetryTimeline.tsx`, `remoteCommandAdmission.ts`, `devices/ioSafety.ts`, `Switch.tsx`, `Thumbnail.tsx`, `simulate-wave185-episode-bridge.mjs`, `admissionPurgeHistory.ts`, `SecurityPage.tsx`, `useMLModels.ts`, `chart.tsx`, `sidebar/components/index.ts`, `MotionComponents.tsx`, `toast.tsx`, `ProductivityConfigPanel.tsx`, `useFullscreen.ts`, `maintenance/suppressionLedger.ts`, `dispatchDeliverability.ts`, `capabilities.ts`, `src/hooks/index.ts`, `CLSBadge.tsx`, `CLSShiftOverlay.tsx`, `admissionOrphanTrend.ts`, `useUserRole.test.tsx`, `admissionReconciliation.ts`, `useMediaMTX.ts`, `clsMonitor.ts`, `useSpeechRecognition.ts`, `layouts/MainLayout.tsx`, `detachedMonitor.ts`, `useCronFreshness.ts`, `useZoneDetection.ts`, `KeyboardShortcuts.tsx`, `RuleEditor.tsx`, `NotificationContext.tsx`, `PageSkeletons.tsx`, `floorPlanGeometry.ts`, `hooks.tsx`, `useCamera.ts`, `useClipboard.ts`, `useFaceRecognitionAlerts.ts`, `useKeyboardShortcuts.ts`, `useLongPress.ts`, `bottomNavBadge.ts`, `useNetworkState.ts`, `useOfflineSync.ts`, `useJourneyData.test.tsx`, `LazyLoad.tsx`, `PtzAxisRangeVisualizer.tsx`, `ClipRecorderControls.tsx`, `GlobalSearch.tsx`, `components/SectionErrorBoundary.tsx`, `accessibility.tsx`, `useMediaQuery.ts`, `usePlateDetections.ts`, `main.tsx`, `package.json`, `useRealtimeAlertNotifications.ts`, `useManagedFilters.ts`, `CameraMap.tsx`, `navRoutes.test.ts`, `NavItemCollapsed.tsx`, `lazyLoad.tsx`, `LoadingState.tsx`, `collabNavBadge.ts`, `Tabs.tsx`, `Timeline.tsx`, `PtzCalibrationHarnessPage.tsx`, `AlertTrendsChart.tsx`, `FocusTrap.tsx`, `Head.tsx`, `LiveRegion.tsx`, `lib/logger.ts`, `components/PageHeader.tsx`, `VideoStreamPlayer.tsx`, `VisuallyHidden.tsx`, `useAsync.ts`, `useDisclosure.ts`, `useEventListener.ts`, `useFilter.ts`, `useForm.ts`, `useInfiniteScroll.ts`, `useOnScreen.ts`, `usePagination.ts`, `useRecording.ts`, `useWindowSize.ts`, `useClipStorage.test.ts`, `useFrameBuffer.ts`, `chartColors.ts`, `EnhancedWidgets.tsx`, `ZoneEditor.tsx`, `useSettings.ts`, `analytics.ts`, `Dashboard.tsx`, `Notifications.tsx`, `widgets.ts`, `perfMetrics.ts`, `PageTransition.tsx`, `SettingsContext.tsx`, `useAnalysisStream.ts`, `PreviewTelemetryCard.tsx`, `providers/index.tsx`, `usePictureInPicture.ts`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `VideoStreamPlayer`, `dateUtils.ts`, `carousel.tsx`, `Avatar.tsx`, `Tour.tsx`, `contexts/index.tsx`, `CameraContext.tsx`, `UserContext.tsx`, `useKeyboardShortcut.ts`?**
+- **Why does `react` connect `react` to `badge.tsx`, `cn`, `components/AuthCallback.tsx`, `App.tsx`, `BottomNavigation.tsx`, `CameraSetupWizard.tsx`, `input.tsx`, `button.tsx`, `FaceRecognitionPage.tsx`, `ThemeProvider.tsx`, `AddCameraDialog.tsx`, `admissionLedger.ts`, `useFavoriteViews.ts`, `useStorage.ts`, `DashboardV2.tsx`, `visionPipeline.ts`, `AlertsPage.tsx`, `AlarmSchemesPage.tsx`, `alarmRecurrence.ts`, `TriageQueuePanel.tsx`, `pipelineMetrics.ts`, `referenceMatch.ts`, `exportUtils.ts`, `hooks/use-toast.ts`, `custodyDossier.ts`, `alarmScheme.ts`, `AnalysisResultsOverlay.tsx`, `useSitePlans.ts`, `common/index.ts`, `SitePlanPage.tsx`, `simulate-wave192-device-silence.mjs`, `IdleRoutePrefetcher.tsx`, `useStreamFaceDetection.ts`, `DryRunReportCard.tsx`, `FilterBottomSheet.tsx`, `ui/EventTimeline.tsx`, `form.tsx`, `ZoneOverlay.tsx`, `faceSearch.ts`, `useFirstSnapshot.ts`, `maintenanceConsoleView.ts`, `LivePreviewPlayer.tsx`, `commandReliability.ts`, `useDebounce.ts`, `useInterval.ts`, `useMount.ts`, `useTimeout.ts`, `useToggle.ts`, `streaming.ts`, `attentionClock.ts`, `AlertSoundSettings.tsx`, `episodeCommandQueue.ts`, `simulate-wave220-221.ts`, `PreviewTelemetryTimeline.tsx`, `remoteCommandAdmission.ts`, `devices/ioSafety.ts`, `Switch.tsx`, `Thumbnail.tsx`, `simulate-wave185-episode-bridge.mjs`, `admissionPurgeHistory.ts`, `SecurityPage.tsx`, `useMLModels.ts`, `ProductivityConfigPanel.tsx`, `sidebar/components/index.ts`, `MotionComponents.tsx`, `chart.tsx`, `toast.tsx`, `useFullscreen.ts`, `maintenance/suppressionLedger.ts`, `dispatchDeliverability.ts`, `capabilities.ts`, `src/hooks/index.ts`, `admissionReconciliation.ts`, `CLSBadge.tsx`, `CLSShiftOverlay.tsx`, `admissionOrphanTrend.ts`, `useUserRole.test.tsx`, `useMediaMTX.ts`, `clsMonitor.ts`, `useSpeechRecognition.ts`, `layouts/MainLayout.tsx`, `detachedMonitor.ts`, `useCronFreshness.ts`, `useZoneDetection.ts`, `KeyboardShortcuts.tsx`, `RuleEditor.tsx`, `NotificationContext.tsx`, `PageSkeletons.tsx`, `floorPlanGeometry.ts`, `hooks.tsx`, `useCamera.ts`, `useClipboard.ts`, `useFaceRecognitionAlerts.ts`, `useKeyboardShortcuts.ts`, `useLongPress.ts`, `bottomNavBadge.ts`, `useNetworkState.ts`, `useOfflineSync.ts`, `useJourneyData.test.tsx`, `LazyLoad.tsx`, `PtzAxisRangeVisualizer.tsx`, `ClipRecorderControls.tsx`, `GlobalSearch.tsx`, `components/SectionErrorBoundary.tsx`, `accessibility.tsx`, `usePlateDetections.ts`, `useMediaQuery.ts`, `main.tsx`, `package.json`, `useRealtimeAlertNotifications.ts`, `useManagedFilters.ts`, `CameraMap.tsx`, `navRoutes.test.ts`, `NavItemCollapsed.tsx`, `lazyLoad.tsx`, `LoadingState.tsx`, `collabNavBadge.ts`, `Tabs.tsx`, `Timeline.tsx`, `PtzCalibrationHarnessPage.tsx`, `AlertTrendsChart.tsx`, `FocusTrap.tsx`, `Head.tsx`, `LiveRegion.tsx`, `components/PageHeader.tsx`, `lib/logger.ts`, `VideoStreamPlayer.tsx`, `VisuallyHidden.tsx`, `useAsync.ts`, `useDisclosure.ts`, `useEventListener.ts`, `useFilter.ts`, `useForm.ts`, `useInfiniteScroll.ts`, `useOnScreen.ts`, `usePagination.ts`, `useRecording.ts`, `useWindowSize.ts`, `useClipStorage.test.ts`, `useFrameBuffer.ts`, `chartColors.ts`, `EnhancedWidgets.tsx`, `ZoneEditor.tsx`, `useSettings.ts`, `analytics.ts`, `Dashboard.tsx`, `Notifications.tsx`, `widgets.ts`, `perfMetrics.ts`, `PageTransition.tsx`, `SettingsContext.tsx`, `useAnalysisStream.ts`, `PreviewTelemetryCard.tsx`, `providers/index.tsx`, `usePictureInPicture.ts`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `VideoStreamPlayer`, `dateUtils.ts`, `carousel.tsx`, `Avatar.tsx`, `Tour.tsx`, `contexts/index.tsx`, `CameraContext.tsx`, `UserContext.tsx`, `useKeyboardShortcut.ts`?**
   _High betweenness centrality (0.105) - this node is a cross-community bridge._
-- **Why does `keywords` connect `package.json` to `react`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Why does `status()` connect `graphify-local.mjs` to `check-device-silence.mjs`, `simulate-agent-healing.mjs`, `simulate-wave175-shift-performance.mjs`, `simulate-wave193-remote-command.mjs`, `simulate-wave174-triage-sla.mjs`, `devices/deviceEnrollment.ts`, `simulate-wave120-scenarios.mjs`, `simulate-wave192-device-silence.mjs`, `simulate-wave194-command-delivery.mjs`, `check-command-sweep.mjs`, `conditionSilence.ts`, `simulate-wave191-device-connect.mjs`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `keywords` connect `package.json` to `react`?**
   _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **What connects `$schema`, `config:base`, `group:recommended` to the rest of the system?**
   _10269 weakly-connected nodes found - possible documentation gaps or missing edges._

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `941bacd7326bd9724ee352d7a1c985620a889e6c` (2026-12-04T01:52:27-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f9c87ef21372a48e11726632a8598be939b803ec` (2026-12-04T02:00:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3068 |
 | arquivos_codigo | 1986 |
-| linhas_codigo | 343389 |
+| linhas_codigo | 343405 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -397,7 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22875 nós · 39741 arestas · 1960 comunidades · grafo do commit `941bacd7`
+- 22875 nós · 39743 arestas · 1960 comunidades · grafo do commit `f9c87ef2`
 - comunidades maiores: badge.tsx (483), cn (413), scripts (339), App.tsx (306), react (226), CameraSetupWizard.tsx (215), input.tsx (203), button.tsx (159), FaceRecognitionPage.tsx (123), rateLimiter.ts (110), AddCameraDialog.tsx (103), admissionLedger.ts (92)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -998,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-04 `f9c87ef2` fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)
 - 2026-12-04 `941bacd7` fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)
 - 2026-12-04 `b54b89c1` fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)
 - 2026-12-03 `d99dbc4f` fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)
@@ -1012,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `541a2209` feat(analytics): KPI "Tempo de Resposta", com a fórmula que o doc não tinha (#315)
 - 2026-12-03 `af5dbb35` fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)
 - 2026-12-03 `6cfd27a4` feat(alertas): presets de som "Discreto", "Padrão" e "Urgente" (#324)
-- 2026-12-03 `60720c2a` fix(facial): reconhecimento passa a comparar descritores reais (#329)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

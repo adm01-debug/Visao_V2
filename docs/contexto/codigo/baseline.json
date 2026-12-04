@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "941bacd7326bd9724ee352d7a1c985620a889e6c",
+  "commit": "f9c87ef21372a48e11726632a8598be939b803ec",
   "branch": "main",
-  "data_commit": "2026-12-04T01:52:27-03:00",
+  "data_commit": "2026-12-04T02:00:52-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "f9c87ef2",
+    "data": "2026-12-04",
+    "assunto": "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)"
+   },
    {
     "sha": "941bacd7",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "ce318b94",
     "data": "2026-12-02",
     "assunto": "fix(segurança): fecha XSS e injeção de fórmula no export de relatórios (#292)"
-   },
-   {
-    "sha": "3a1f2f16",
-    "data": "2026-12-02",
-    "assunto": "fix(alertas): som de alarme sai do CDN de terceiro e passa a usar os arquivos locais (#291)"
    }
   ],
-  "arquivos_mudados_7d": 204,
+  "arquivos_mudados_7d": 205,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 108
+    "commits": 109
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3068,
   "arquivos_codigo": 1986,
-  "linhas_codigo": 343389,
+  "linhas_codigo": 343405,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1828,7 +1828,7 @@
   },
   "supabase/functions": {
    "arquivos": 147,
-   "linhas": 31457
+   "linhas": 31473
   },
   "tailwind.config.ts": {
    "arquivos": 1,

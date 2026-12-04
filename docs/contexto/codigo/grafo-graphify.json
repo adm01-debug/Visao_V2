@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "941bacd7326bd9724ee352d7a1c985620a889e6c",
+ "commit_do_grafo": "f9c87ef21372a48e11726632a8598be939b803ec",
  "grafo_atual": true,
  "nos": 22875,
- "arestas": 39741,
+ "arestas": 39743,
  "comunidades_total": 1960,
  "relacoes": {
   "calls": 4176,
@@ -17,8 +17,8 @@
   "dynamic_import": 164,
   "extends": 153,
   "implements": 4,
-  "imports": 8837,
-  "imports_from": 5217,
+  "imports": 8838,
+  "imports_from": 5218,
   "indirect_call": 273,
   "inherits": 42,
   "method": 310,
@@ -29,7 +29,7 @@
   "triggers": 120
  },
  "origem": {
-  "EXTRACTED": 39464,
+  "EXTRACTED": 39466,
   "INFERRED": 277
  },
  "comunidades": [
@@ -232,23 +232,6 @@
   },
   {
    "id": 12,
-   "nome": "webhookSchemas.ts",
-   "nos": 91,
-   "callables": 42,
-   "arquivos": 12,
-   "exemplos_arquivos": [
-    "supabase/functions/_shared/__tests__/contractValidation_test.ts",
-    "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
-    "supabase/functions/_shared/contactId.ts",
-    "supabase/functions/_shared/contractValidation.ts",
-    "supabase/functions/_shared/webhookSchemas.ts",
-    "supabase/functions/agent-ingest/index.ts",
-    "supabase/functions/connectivity-resolution-alert/index.ts",
-    "supabase/functions/ingest-auth/index.ts"
-   ]
-  },
-  {
-   "id": 13,
    "nome": "snapshot.py",
    "nos": 89,
    "callables": 75,
@@ -258,7 +241,7 @@
    ]
   },
   {
-   "id": 14,
+   "id": 13,
    "nome": "gerar.mjs",
    "nos": 86,
    "callables": 17,
@@ -268,7 +251,7 @@
    ]
   },
   {
-   "id": 15,
+   "id": 14,
    "nome": "DashboardV2.tsx",
    "nos": 83,
    "callables": 47,
@@ -285,7 +268,7 @@
    ]
   },
   {
-   "id": 16,
+   "id": 15,
    "nome": "attestationBatch.ts",
    "nos": 82,
    "callables": 52,
@@ -302,7 +285,7 @@
    ]
   },
   {
-   "id": 17,
+   "id": 16,
    "nome": "visionPipeline.ts",
    "nos": 79,
    "callables": 56,
@@ -319,7 +302,7 @@
    ]
   },
   {
-   "id": 18,
+   "id": 17,
    "nome": "AlertsPage.tsx",
    "nos": 79,
    "callables": 46,
@@ -333,6 +316,23 @@
     "src/components/alerts/AlertTypes.ts",
     "src/components/analytics/DonutChart.tsx",
     "src/components/analytics/HourlyHeatmap.tsx"
+   ]
+  },
+  {
+   "id": 18,
+   "nome": "webhookSchemas.ts",
+   "nos": 78,
+   "callables": 33,
+   "arquivos": 10,
+   "exemplos_arquivos": [
+    "supabase/functions/_shared/__tests__/contractValidation_test.ts",
+    "supabase/functions/_shared/__tests__/webhookContractTests_test.ts",
+    "supabase/functions/_shared/contractValidation.ts",
+    "supabase/functions/_shared/webhookSchemas.ts",
+    "supabase/functions/agent-ingest/index.ts",
+    "supabase/functions/connectivity-resolution-alert/index.ts",
+    "supabase/functions/ingest-auth/index.ts",
+    "supabase/functions/preview-telemetry-alert/index.ts"
    ]
   },
   {
@@ -4409,12 +4409,12 @@
   "supabase/functions/_shared/__tests__/storagePurge_test.ts": "storagePurge.ts",
   "supabase/functions/_shared/__tests__/visionProvider_test.ts": "rateLimiter.ts",
   "supabase/functions/_shared/__tests__/webhookContractTests_test.ts": "webhookSchemas.ts",
-  "supabase/functions/_shared/__tests__/webhookHmac_test.ts": "webhookHmac.ts",
+  "supabase/functions/_shared/__tests__/webhookHmac_test.ts": "monitoring-center-dispatch/index.ts",
   "supabase/functions/_shared/__tests__/webhookOutcome_test.ts": "webhookOutcome.ts",
   "supabase/functions/_shared/_r1_function.sql": "public.evaluate_maintenance_alerts",
   "supabase/functions/_shared/auth.ts": "mediamtx-proxy/index.ts",
   "supabase/functions/_shared/circuitBreaker.ts": "replicate.ts",
-  "supabase/functions/_shared/contactId.ts": "webhookSchemas.ts",
+  "supabase/functions/_shared/contactId.ts": "monitoring-center-dispatch/index.ts",
   "supabase/functions/_shared/contractValidation.ts": "webhookSchemas.ts",
   "supabase/functions/_shared/cors.ts": "cors.ts",
   "supabase/functions/_shared/custodyManifest.ts": "_shared/custodyManifest.ts",
@@ -4454,7 +4454,7 @@
   "supabase/functions/_shared/timeout.ts": "rateLimiter.ts",
   "supabase/functions/_shared/validation.ts": "rateLimiter.ts",
   "supabase/functions/_shared/visionProvider.ts": "rateLimiter.ts",
-  "supabase/functions/_shared/webhookHmac.ts": "webhookHmac.ts",
+  "supabase/functions/_shared/webhookHmac.ts": "monitoring-center-dispatch/index.ts",
   "supabase/functions/_shared/webhookOutcome.ts": "webhookOutcome.ts",
   "supabase/functions/_shared/webhookSchemas.ts": "webhookSchemas.ts",
   "supabase/functions/_shared/zoneMatcher.test.ts": "process-automation-rules/index.ts",
@@ -4505,7 +4505,7 @@
   "supabase/functions/maintenance-alerts-dispatch/index.ts": "maintenanceDispatchPolicy.ts",
   "supabase/functions/mediamtx-proxy/index.ts": "mediamtx-proxy/index.ts",
   "supabase/functions/metrics-prometheus/index.ts": "rateLimiter.ts",
-  "supabase/functions/monitoring-center-dispatch/index.ts": "webhookSchemas.ts",
+  "supabase/functions/monitoring-center-dispatch/index.ts": "monitoring-center-dispatch/index.ts",
   "supabase/functions/nvr-recording-convert/index.ts": "nvr-recording-convert/index.ts",
   "supabase/functions/nvr-recording-download/index.ts": "nvr-recording-download/index.ts",
   "supabase/functions/onvif-autodiscover/index.ts": "onvif-autodiscover/index.ts",

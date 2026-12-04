@@ -6714,6 +6714,7 @@
   "supabase/functions/monitoring-center-dispatch/index.ts": [
    "supabase/functions/_shared/contactId.ts",
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/webhookHmac.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],
   "supabase/functions/onvif-autodiscover/index.ts": [

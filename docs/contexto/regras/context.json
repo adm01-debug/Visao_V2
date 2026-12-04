@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "941bacd7326bd9724ee352d7a1c985620a889e6c",
+  "sha": "f9c87ef21372a48e11726632a8598be939b803ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 04:56 UTC",
+  "generated_at": "2026-12-04 05:02 UTC",
   "files_total": 3143,
   "code_files": 2402,
-  "code_lines": 387636
+  "code_lines": 387652
  },
  "version": "1.3.2",
- "facts_hash": "28a2172a175c0ad6",
+ "facts_hash": "960224d695f7a082",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -48117,7 +48117,8 @@
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
+     "SUPABASE_URL",
+     "WEBHOOK_SIGNING_SECRET"
     ],
     "external": [],
     "invokes": [],
@@ -52998,7 +52999,7 @@
   {
    "module": "supabase/functions",
    "files": 148,
-   "lines": 31723,
+   "lines": 31739,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -56563,6 +56564,7 @@
     "tests/e2e/rtsp-live-preview.spec.ts"
    ],
    "WEBHOOK_SIGNING_SECRET": [
+    "supabase/functions/monitoring-center-dispatch/index.ts",
     "supabase/functions/send-alert-notification/index.ts"
    ],
    "WHATSAPP_API_KEY": [
@@ -175559,7 +175561,7 @@
   },
   "supabase/functions/monitoring-center-dispatch/index.ts": {
    "path": "supabase/functions/monitoring-center-dispatch/index.ts",
-   "lines": 181,
+   "lines": 197,
    "tables": [
     {
      "table": "monitoring_center_accounts",
@@ -175584,7 +175586,8 @@
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "SUPABASE_URL",
+    "WEBHOOK_SIGNING_SECRET"
    ],
    "params": [
     {
@@ -181346,10 +181349,19 @@
   }
  },
  "git": {
-  "sha": "941bacd7326bd9724ee352d7a1c985620a889e6c",
+  "sha": "f9c87ef21372a48e11726632a8598be939b803ec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "f9c87ef",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)",
+    "files": [
+     "supabase/functions/monitoring-center-dispatch/index.ts"
+    ]
+   },
    {
     "sha": "941bacd",
     "date": "2026-12-04",
@@ -181694,18 +181706,6 @@
      "src/components/CameraMap.tsx",
      "src/components/cameraMapPopup.ts"
     ]
-   },
-   {
-    "sha": "185e21f",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)",
-    "files": [
-     "src/components/CameraModal.tsx",
-     "src/components/EventTimeline.tsx",
-     "src/components/VideoPlayer.tsx",
-     "src/pages/DashboardV2.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -181736,6 +181736,10 @@
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "supabase/functions/monitoring-center-dispatch/index.ts",
+    1
    ],
    [
     "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
@@ -181783,10 +181787,6 @@
    ],
    [
     "supabase/config.toml",
-    1
-   ],
-   [
-    "src/pages/CollaboratorFlowMapPage.tsx",
     1
    ]
   ]

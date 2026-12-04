@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)",
    "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)",
    "fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)",
    "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)",
-   "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)",
-   "chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)"
+   "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

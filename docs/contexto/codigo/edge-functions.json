@@ -1531,7 +1531,7 @@
    "nome": "monitoring-center-dispatch",
    "entrada": "supabase/functions/monitoring-center-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 181,
+   "linhas": 197,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1547,7 +1547,8 @@
    ],
    "env": [
     "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
+    "SUPABASE_URL",
+    "WEBHOOK_SIGNING_SECRET"
    ],
    "buckets": [],
    "chama_edges": [],
@@ -1555,6 +1556,7 @@
    "usa_shared": [
     "contactId.ts",
     "contractValidation.ts",
+    "webhookHmac.ts",
     "webhookSchemas.ts"
    ],
    "chamada_pelo_front": [],
