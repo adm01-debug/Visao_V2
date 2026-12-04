@@ -50,6 +50,15 @@ describe('check-no-plain-rtsp', () => {
     ).toBe(0);
   });
 
+  it('libera comentario indentado e com CRLF do checkout Windows', () => {
+    expect(
+      rodarGate({
+        'src/tela.tsx':
+          'export const a = 1;\r\nfunction f() {\r\n      // grava em `cameras.stream_url` apenas a URL sanitizada\r\n      return 1;\r\n}\r\n',
+      })
+    ).toBe(0);
+  });
+
   it('passa no repositorio atual, sem stream_url cru em tela nem em worker', () => {
     const rodar = () => {
       try {
