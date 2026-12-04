@@ -219,3 +219,38 @@ Deno.test('normalizeConditions: descarta lixo e mantém tipo', () => {
   assertEquals(out.length, 1);
   assertEquals(out[0]!.type, 'motion_detection');
 });
+
+// ─── Condicoes de alerta sem evento de video ────────────────────────────────
+Deno.test('evaluateCondition: camera_offline casa com alerta sem evento', () => {
+  const offline = alert({ type: 'camera_offline', message: 'Camera Almoxarifado offline' });
+  assertEquals(
+    evaluateCondition({ type: 'camera_offline', operator: 'equals', value: 1 }, offline, {}),
+    true
+  );
+});
+
+Deno.test('evaluateCondition: camera_offline nao casa com alerta de outro tipo', () => {
+  assertEquals(
+    evaluateCondition({ type: 'camera_offline', operator: 'equals', value: 1 }, alert(), {}),
+    false
+  );
+});
+
+Deno.test('evaluateCondition: camera_online casa com o tipo online', () => {
+  const online = alert({ type: 'camera_online' });
+  assertEquals(
+    evaluateCondition({ type: 'camera_online', operator: 'equals', value: 1 }, online, {}),
+    true
+  );
+});
+
+Deno.test('evaluateCondition: operations casa com alerta operations', () => {
+  assertEquals(
+    evaluateCondition(
+      { type: 'operations', operator: 'equals', value: 1 },
+      alert({ type: 'operations' }),
+      {}
+    ),
+    true
+  );
+});

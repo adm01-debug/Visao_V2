@@ -112,6 +112,16 @@ export const CONDITION_EVENT_MAP: Record<string, ConditionMap> = {
   anomaly_speed: { eventTypes: ['behavior_anomaly'], alertType: 'anomaly' },
   anomaly_displacement: { eventTypes: ['behavior_anomaly'], alertType: 'anomaly' },
   scene_change: { eventTypes: ['scene_change'], alertType: 'scene_change' },
+  // Tipos de alerta que o proprio sistema gera sem evento de video: sem
+  // entrada aqui a fila de camera cai em `conditions_empty`/sem mapeamento e
+  // nenhuma regra consegue cobri-los.
+  camera_offline: { eventTypes: ['offline', 'camera_offline'], alertType: 'camera_offline' },
+  camera_online: { eventTypes: ['online', 'camera_online'], alertType: 'camera_online' },
+  device_connectivity: {
+    eventTypes: ['connectivity', 'offline', 'online'],
+    alertType: 'connectivity',
+  },
+  operations: { eventTypes: ['operations'], alertType: 'operations' },
 };
 
 /** Minutos em que o mesmo alerta já avaliado não gera efeito externo de novo. */
