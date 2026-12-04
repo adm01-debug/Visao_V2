@@ -38,7 +38,9 @@ function cronIntervalMinutes(schedule: string): number {
   if (!minF || !hourF || domF === undefined || dowF === undefined) return 180;
 
   const passo = (f: string): number => {
-    const m = f.match(/^\d+-?\d*\/(\d+)$/);
+    // Aceita `*/5`, `5-59/5` e `7/5` — o formato `*` inicial estava de fora e
+    // fazia todo job `*/N` cair no limite de uma execucao por hora.
+    const m = f.match(/^(?:\*|\d+)(?:-\d+)?\/(\d+)$/);
     return m ? Number(m[1]) : 1;
   };
   const minP = passo(minF);
@@ -52,7 +54,7 @@ function cronIntervalMinutes(schedule: string): number {
   if (hourF !== '*') return 24 * 60;
   // Minuto aberto, em lista ou em faixa dispara varias vezes por hora.
   if (minF === '*' || minF.includes(',') || /^\d+-\d+$/.test(minF)) return 1;
-  // Hora aberta com minuto fixo: uma vez por hora.
+  // Minuto fixo com hora aberta: uma vez por hora.
   return 60;
 }
 Deno.serve(async (req) => {
@@ -85,22 +87,39 @@ Deno.serve(async (req) => {
       if (!j.active) continue;
       // Acumular falhas em 24h nao significa que o job esta quebrado agora: um
       // incidente ja corrigido deixa o contador alto por um dia inteiro e o
-      // alerta fica repetindo um problema que nao existe mais. O sinal real de
-      // problema atual e a ULTIMA execucao ter falhado; o acumulado so conta
-      // quando e grande o bastante para nao ser ruido de uma execucao isolada.
+      // alerta fica repetindo um problema que nao existe mais.
+      //
+      // Um job so e problema quando:
+      //  (a) a ULTIMA execucao falhou e isso e recente — o job esta quebrado
+      //      neste momento; ou
+      //  (b) a taxa de falha em 24h e sustentada — nao e um tropeco isolado,
+      //      e o job falha em boa parte das execucoes.
+      //
+      // O item (a) tem limite de tempo de proposito: se a ultima execucao
+      // falhou ha horas, o job ja rodou de novo com sucesso e o incidente
+      // passou — continuar alertando seria ruido.
       const ultimaFalhou = (j.last_status ?? '').toLowerCase() === 'failed';
-      const acumuloRelevante = j.failure_count_24h >= Math.max(minFailures, 5);
-      if (ultimaFalhou || acumuloRelevante) {
+      const minutosDesdeUltima = j.last_run
+        ? (now - new Date(j.last_run).getTime()) / 60_000
+        : Number.POSITIVE_INFINITY;
+      const falhaAtual =
+        ultimaFalhou && minutosDesdeUltima <= Math.max(cronIntervalMinutes(j.schedule) * 2, 30);
+
+      const execucoes24h = j.failure_count_24h + j.success_count_24h;
+      const taxaFalha = execucoes24h > 0 ? j.failure_count_24h / execucoes24h : 0;
+      const falhaSustentada = j.failure_count_24h >= Math.max(minFailures, 5) && taxaFalha >= 0.25;
+
+      if (falhaAtual || falhaSustentada) {
         problems.push({
           job: j,
-          reason: ultimaFalhou
-            ? `ultima execucao falhou (${j.failure_count_24h} em 24h)`
-            : `${j.failure_count_24h} falha(s) em 24h`,
+          reason: falhaAtual
+            ? `ultima execucao falhou ha ${Math.round(minutosDesdeUltima)}min`
+            : `${j.failure_count_24h} de ${execucoes24h} execucoes falharam em 24h`,
         });
         continue;
       }
       if (j.last_run) {
-        const ageMin = (now - new Date(j.last_run).getTime()) / 60_000;
+        const ageMin = minutosDesdeUltima;
         // Um job diario, semanal ou mensal nao fica "sumido" so porque passou
         // 180min: o limite nunca pode ser menor que o proprio intervalo do job.
         const limiteMin = Math.max(staleMinutes, cronIntervalMinutes(j.schedule) * 1.5);
