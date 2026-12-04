@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6125e791b9` · branch `main` · 2026-12-04 21:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `929049b35c` · branch `main` · 2026-12-04 22:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3282,7 +3282,7 @@ _nenhum item encontrado_
 | `WHERE cutoff_at = v_now - interval '30 days') >= 2,` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `v_now timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '400 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| … +58 linhas — lista completa em `context.json` | |
+| … +59 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

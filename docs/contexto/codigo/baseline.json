@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6125e791b94b12c95a8ef8571be653fd03c264cd",
+  "commit": "929049b35cfd186e29ee9941f967d05f85430e03",
   "branch": "main",
-  "data_commit": "2026-12-04T18:50:50-03:00",
+  "data_commit": "2026-12-04T19:45:05-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "929049b3",
+    "data": "2026-12-04",
+    "assunto": "fix: corrige colunas do vigia de purga do relay (#356)"
+   },
    {
     "sha": "6125e791",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "8f51203e",
     "data": "2026-12-03",
     "assunto": "fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)"
-   },
-   {
-    "sha": "938ed480",
-    "data": "2026-12-03",
-    "assunto": "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)"
    }
   ],
-  "arquivos_mudados_7d": 229,
+  "arquivos_mudados_7d": 230,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 126
+    "commits": 127
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3081,
+  "arquivos_total": 3082,
   "arquivos_codigo": 1996,
   "linhas_codigo": 344872,
   "rotas": 90,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 380,
+  "migrations": 381,
   "cron_jobs": 49,
   "testes": 299,
   "workflows": 46,

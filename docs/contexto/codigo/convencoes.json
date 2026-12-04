@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: corrige colunas do vigia de purga do relay (#356)",
    "fix: placa por regex nao reporta confianca inventada (#363)",
    "fix: watchdog cobra jobs diarios com janela correta (#362)",
    "fix: hook de reconhecimento facial usa tabelas reais (#361)",
-   "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)",
-   "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)"
+   "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
