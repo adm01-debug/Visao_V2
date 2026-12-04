@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8f51203ef8ad49ec86a22d1eba604a0a469d7bbc` (2026-12-03T21:56:21-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4c9e96321a564c864c7c298e80d6d602bc91cec9` (2026-12-03T23:06:06-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -267,7 +267,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `device-commands` — tabelas: device_registration_audit, device_registrations, device_remote_commands; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `device-connect` — tabelas: device_registration_audit, device_registrations; chamada por 1 arquivo(s) do front
 - `evidence-seal` — tabelas: cameras, evidence_exports; chamada por 1 arquivo(s) do front
-- `export-my-data` — tabelas: -; chamada por 1 arquivo(s) do front
+- `export-my-data` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `firmware-fingerprint` — tabelas: firmware_fingerprint_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `fleet-health` — tabelas: camera_health_state, cameras, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `forget-user-media` — tabelas: media_assets, media_forget_audit; chamada por 1 arquivo(s) do front
@@ -370,7 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Integrações externas
 - SDKs: Supabase, i18next, react-query, zod
 - hosts mais citados: api.telegram.org, www.onvif.org, docs.oasis-open.org, pmzxbffnbenkmzpnbehb.supabase.co, x.supabase.co, api.resend.com, evil.example, qnjozykmaeifjqpicaue.supabase.co, www.google.com, 76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com, 837595d9-3a7f-4e37-9433-f7e4909f201a.lovableproject.com, a.com, ai.gateway.lovable.dev, alertas.minhaempresa.com.br, api.exemplo.com
-- webhooks recebidos: csp-anomaly-notify, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
+- webhooks recebidos: csp-anomaly-notify, export-my-data, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
 - env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
@@ -397,7 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22861 nós · 39718 arestas · 1935 comunidades · grafo do commit `8f51203e`
+- 22861 nós · 39718 arestas · 1935 comunidades · grafo do commit `4c9e9632`
 - comunidades maiores: badge.tsx (479), cn (447), scripts (339), button.tsx (326), react (291), CamerasPage.tsx (185), useAuth (181), EvaluationPage.tsx (149), PtzCalibrationPanel.tsx (138), rateLimiter.ts (116), AlertsPage.tsx (114), webhookSchemas.ts (91)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -998,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `4c9e9632` chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)
 - 2026-12-03 `8f51203e` fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)
 - 2026-12-03 `938ed480` feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)
 - 2026-12-03 `c8ceed1a` feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)
@@ -1012,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `311cf5c9` fix(automacao): lote do cron volta a ser aceito pela edge (#327)
 - 2026-12-03 `974e8046` feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)
 - 2026-12-03 `21f2a83e` fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)
-- 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

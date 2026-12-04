@@ -5,6 +5,7 @@
  "total": 74,
  "verify_jwt_false": [
   "csp-anomaly-notify",
+  "export-my-data",
   "glacier-stuck-monitor",
   "health",
   "maintenance-alerts-dispatch",
@@ -984,7 +985,7 @@
    "entrada": "supabase/functions/export-my-data/index.ts",
    "arquivos": 1,
    "linhas": 168,
-   "verify_jwt": true,
+   "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],

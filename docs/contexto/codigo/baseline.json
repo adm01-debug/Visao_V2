@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8f51203ef8ad49ec86a22d1eba604a0a469d7bbc",
+  "commit": "4c9e96321a564c864c7c298e80d6d602bc91cec9",
   "branch": "main",
-  "data_commit": "2026-12-03T21:56:21-03:00",
+  "data_commit": "2026-12-03T23:06:06-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "4c9e9632",
+    "data": "2026-12-03",
+    "assunto": "chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)"
+   },
    {
     "sha": "8f51203e",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "f4ae2714",
     "data": "2026-12-02",
     "assunto": "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)"
-   },
-   {
-    "sha": "185e21f6",
-    "data": "2026-12-02",
-    "assunto": "fix(dashboard): modal de câmera para de mostrar vídeo e eventos falsos (#286)"
    }
   ],
-  "arquivos_mudados_7d": 205,
+  "arquivos_mudados_7d": 203,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 103
+    "commits": 104
    },
    {
     "autor": "dependabot[bot]",

@@ -3228,6 +3228,7 @@
   ],
   "webhooks_recebidos": [
    "csp-anomaly-notify",
+   "export-my-data",
    "glacier-stuck-monitor",
    "health",
    "maintenance-alerts-dispatch",
