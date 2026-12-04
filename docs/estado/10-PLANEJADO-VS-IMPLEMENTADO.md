@@ -40,6 +40,10 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
+> **Estado atual (04/12/2026), recalculado da tabela da seção 4:** 26 ✅ · 257 🟨 · 154 ❌.
+> A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
+> os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
+
 | Lote | Docs cobertos | Itens | ✅ | 🟨 | ❌ | ⚪ |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | A1 — Produto + READMEs de módulo | 36 (3.283 l.) — `FUNCIONALIDADES_COMPLETAS.md`, `README.md`, FAQ, GETTING_STARTED, RELEASE_NOTES_v1.0.0, READMEs de `src/*`, `supabase`, `agent`, `k8s`, `observability`, `public/*`, `.github` | 243 | 139 | 64 | 25 | 15 |
@@ -170,7 +174,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-043 | Presets de som "Discreto, Padrão, Urgente" | ✅ | [A1] FC:109 | **Implementado em 2026-12-02**: `src/lib/alertSoundPresets.ts` com os três presets completos (6 campos × 4 severidades cada), `presetDaConfiguracao` para detectar "personalizado" quando os valores salvos não batem com nenhum, e seletor em `components/settings/AlertSoundSettings.tsx`. 12 testes em `src/test/lib/alertSoundPresets.test.ts` | — |
 | N-044 | Painel de notificações com histórico e filtros (`NotificationsPanel`) | ✅ | [A1] FC:349-350, src/components/README.md:27 | **Já estava fechado.** Conferido em 2026-12-02: `src/components/NotificationsPanel.tsx` existe e `src/components/NotificationBell.tsx` reexporta esse painel, então o sino do cabeçalho (`Header.tsx:112`) abre o popover de verdade — o `<Button>` sem `onClick` descrito aqui não existe mais | — |
 | N-045 | Volume global dos alertas sonoros | ✅ | [F] SYSTEM_ANALYSIS (texto:366-374) | **Já estava fechado.** Conferido em 2026-12-02: `alertSounds.ts:112` calcula `volumeEfetivo = volume * globalVolume` e `:131` aplica no ganho, com 5 testes em `src/test/lib/alertSoundsVolume.test.ts` (rodados: passam). A UI é `components/settings/AlertSoundSettings.tsx`, com mudo, slider de volume geral e teste por severidade | — |
-| N-046 | Som `critical.mp3` | 🟨 | [A1] public/sounds/README.md | Referenciado em `notificationTypes.ts:68`; arquivo ausente em `public/sounds/` | Arquivo (hoje sem consumidor) |
+| N-046 | Som `critical.mp3` | ✅ | [A1] public/sounds/README.md | Resolvido: `src/lib/alertSoundAssets.ts` mapeia cada severidade para um arquivo que **existe** em `public/sounds/` (`critico` → `alert.mp3`). O `critical.mp3` nunca existiu, e o alerta crítico caía em 404 e ficava mudo. `src/lib/__tests__/alertSoundAssets.test.ts` (14 testes) trava a regressão. | Nada |
 | N-047 | `useRealtimeAlerts({severity})` devolvendo `{alerts, isConnected}` | 🟨 | [A2] REAL-TIME.md:129-139 | O hook existe e é alcançável, mas a assinatura é `{onNewAlert, enabled}` (`useRealtimeAlerts.ts:29-36`), sem filtro de severidade | Filtro e estado de conexão |
 | N-048 | Alertas lidos/tratados (99,97% nunca lidos) | 🟨 | [G] 09:110-134 | — (runtime) | Canal com leitor (runtime NÃO VERIFICADO) |
 | N-049 | Alertas de evento — tratamento | 🟨 | [G] 01:93 | Rota no menu | `event_alert_treatments` com uso (runtime NÃO VERIFICADO) |
@@ -199,7 +203,7 @@ Seed de alertas falsos: ver N-007.
 | N-060 | Face encodings criptografados | ❌ | [A1] FAQ:190; [A2] docs/SECURITY.md:41 | `registered_persons.face_encoding` em claro (`REAL[]`/`jsonb`); `pgp_sym_encrypt` só nas migrations do cofre de câmeras | Cifrar o dado biométrico (LGPD art. 11) |
 | N-061 | `generate-face-encoding` 128D | 🟨 | [A1] FC:142, RM:281, supabase/README.md:19; [A2] API.md:126-150, EDGE-FUNCTIONS.md:32-37, EDGE_FUNCTIONS.md:14; [G] 03:174 | O vetor é pedido por prompt ao Gemini (`index.ts:40-48,71,78`); o fallback **fabrica** `Math.sin` (`:110-115`) | Embedding real e remoção do fallback sintético |
 | N-062 | Configuração de reconhecimento (threshold, desconhecidos, cooldown…) | 🟨 | [A1] FC:151-160; [D] IC:322, IEP:374; [G] 01:100 | Persiste (`useSettings.ts:83,176`; `useSettingsData.ts:109,191`), mas `face_recognition_configs` = 0 linhas e o motor está quebrado | Efeito ponta a ponta |
-| N-063 | Hook `useFaceRecognition` (realtime + blacklist) | 🟨 | [A1] src/hooks/README.md:24; [A3] HOOKS.md:19; [C] MI15:70,96, AE:37; [D] IC:234, IC23:130; [G] 01:161 | Em `unreachable.txt`; usa tabelas inexistentes `known_faces`/`face_detections` (`:65,88`) | Apagar ou integrar |
+| N-063 | Hook `useFaceRecognition` (realtime + blacklist) | ✅ | [A1] src/hooks/README.md:24; [A3] HOOKS.md:19; [C] MI15:70,96, AE:37; [D] IC:234, IC23:130; [G] 01:161 | Resolvido (#361): o hook apontava para `known_faces`/`face_detections`, tabelas que nunca existiram, e para o bucket `faces`. Agora usa `registered_persons`, `recognition_logs` (com join em `cameras`) e o bucket `person-photos`. O cast `as never` que escondia o erro do TypeScript foi eliminado. Realtime escuta `registered_persons`; `recognition_logs` saiu da publicação de propósito (`20260404183534`), então as detecções são recarregadas sob demanda. | Ligar o hook numa tela (hoje sem consumidor) |
 | N-064 | Cadastro de pessoas com foto e encoding (bucket `person-photos`) | 🟨 | [A1] FC:146; [D] IC:435 | Bucket privado existe; `registered_persons` = 12; **0 objetos nos 10 buckets** | Upload real em `person-photos` |
 | N-065 | `/face-recognition`, `/busca-de-faces` (face-api + Supabase) | 🟨 | [D] IC:434, IC:232, IC:269, IC23:182; [G] 01:103-104, 02:129 | Rotas e `useFaceAPI` alcançáveis; `face_embeddings` = 0 | Primeiro rosto cadastrado e reconhecido |
 | N-066 | InsightFace (detect/encode/analyze/liveness/migrate) via Replicate | 🟨 | [A2] (foco do lote); [G] 03:179-183, 06:84 | `lib/insightface/client.ts:41-66` alcançável → `_shared/replicate.ts:14,108`; `face_embeddings` vazia; `REPLICATE_API_TOKEN` NÃO VERIFICADO | Migrar a base e confirmar a chave |
@@ -211,7 +215,7 @@ Seed de alertas falsos: ver N-007.
 | N-067 | Timeline visual de detecções/gravações (zoom, playback, marcadores) | ❌ | [C] R100:31-37,107,137,175 | `RecordingsTimeline*` → 0; `grep -il timeline RecordingsPage.tsx SyncPlaybackPage.tsx` → 0 | Timeline |
 | N-068 | ALPR com Tesseract.js + perspectiva/binarização | ❌ | [A2] AI_MODELS.md:162-180 | `tesseract` ausente; ALPR via Gemini (`analyze-license-plate/index.ts:41-48`) | — |
 | N-069 | OCR de placas (`analyze-license-plate`) | 🟨 | [A1] FC:181-200, RM:284, supabase/README.md:20; [D] IC:444, IC:347, IE27:910 | 1 chamador alcançável; depende de `LOVABLE_API_KEY` (ausente dos `.env*`); `plate_detections` = 100 linhas de uma só câmera (padrão de seed); sem auth de usuário | Credencial + 1 leitura real |
-| N-070 | Confiança da leitura | 🟨 | [G] 03:151,265 | `analyze-license-plate/index.ts:131` devolve `confidence: 0.8` fixo no fallback | Marcar ou remover a confiança inventada |
+| N-070 | Confiança da leitura | ✅ | [G] 03:151,265 | Resolvido (#363): a edge devolvia `confidence: 0.8` fixo quando extraía a placa por regex, e `LicensePlateRecognition.tsx` trocava o valor vazio por `0.95` — dois números inventados. Agora a edge devolve `confidence: null` + `confidenceSource: regex-fallback` e o front grava `0`, que a UI exibe como `0%` e badge secundário (valor não medido). | Nada |
 
 ### 4.7 EPI
 
