@@ -1,9 +1,11 @@
 /* eslint-disable visao/no-hardcoded-colors -- Mapeamento de severidade para badges de toast (strings hex). */
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
+import { motivoDeErroDeEdge, motivoSincronoDeErro } from '@/lib/edgeErrorReason';
+import { useFirstSnapshot } from '@/hooks/useFirstSnapshot';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 
@@ -49,13 +51,15 @@ export function useBehaviorAnalysis() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResults, setAnalysisResults] = useState<AnalysisRecord[]>([]);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const { capture: capturarSnapshot } = useFirstSnapshot();
+  const queryClient = useQueryClient();
 
   const { data: cameras = [], isLoading: camerasLoading } = useQuery({
     queryKey: ['cameras-behavior'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cameras')
-        .select('id, name, status, thumbnail, stream_url')
+        .select('id, name, status, thumbnail, stream_url, substream_url')
         .order('name');
       if (error) throw error;
       return data || [];
@@ -111,24 +115,63 @@ export function useBehaviorAnalysis() {
   const analyzeCamera = useCallback(
     async (cameraId: string, cameraName: string, imageUrl?: string) => {
       setIsAnalyzing(true);
-      const finalImageUrl =
-        imageUrl || 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800';
 
-      let analysisData: BehaviorAnalysis | null;
-      let source: 'edge' | 'local' = 'local';
+      // A URL da imagem vinha de uma foto de banco de imagens da Unsplash quando
+      // o chamador nao passava nenhuma: "analisar a camera" analisava um estoque
+      // da internet. Sem imagem nao ha o que analisar — mas mandar o usuario
+      // "gerar um instantaneo primeiro" era um beco sem saida: nenhuma camera
+      // tem thumbnail e a captura (`useFirstSnapshot`) estava ligada so no
+      // cadastro. Aqui ela e disparada na hora, a partir do HLS publico da
+      // camera, e o motivo real aparece quando nao da.
+      let finalImageUrl = imageUrl;
+      if (!finalImageUrl) {
+        const cam = cameras.find((c) => c.id === cameraId);
+        const resultado = await capturarSnapshot({
+          cameraId,
+          hlsUrl: cam?.substream_url ?? null,
+          fallbackHlsUrl: cam?.stream_url ?? null,
+        });
+        if (resultado.status === 'done' && resultado.publicUrl) {
+          finalImageUrl = resultado.publicUrl;
+          void queryClient.invalidateQueries({ queryKey: ['cameras-behavior'] });
+        } else if (resultado.status === 'pending') {
+          toast.error(
+            `${cameraName}: sem stream HLS público, então não há como capturar imagem. Publique o stream no MediaMTX e tente de novo.`
+          );
+          setIsAnalyzing(false);
+          return;
+        } else {
+          toast.error(
+            `${cameraName}: falha ao capturar imagem da câmera${
+              resultado.reason ? ` (${resultado.reason})` : ''
+            }.`
+          );
+          setIsAnalyzing(false);
+          return;
+        }
+      }
 
-      // Tenta a edge function primeiro; se falhar (deploy ausente / sem créditos),
-      // gera análise mock determinística para a tela ficar útil.
+      let analysisData: BehaviorAnalysis;
+
+      // A analise vem da edge `detect-behavior`. Quando ela falha, NAO se
+      // fabrica resultado: o bloco catch chamava generateMockBehavior e o
+      // registro simulado seguia para o insert em `behavior_analyses`, onde
+      // ficava indistinguivel de analise real no historico. Hoje a edge falha
+      // sempre, porque le LOVABLE_API_KEY e esse segredo nao existe em
+      // producao — ou seja, toda analise gravada a partir daqui seria inventada.
       try {
-        const body: Record<string, string> = { cameraId, cameraName };
-        body.imageUrl = finalImageUrl;
-        const { data, error } = await supabase.functions.invoke('detect-behavior', { body });
+        const { data, error } = await supabase.functions.invoke('detect-behavior', {
+          body: { cameraId, cameraName, imageUrl: finalImageUrl },
+        });
         if (error) throw error;
         if (!data?.success) throw new Error(data?.error || 'Analysis failed');
         analysisData = data.analysis as BehaviorAnalysis;
-        source = 'edge';
-      } catch {
-        analysisData = generateMockBehavior(cameraName);
+      } catch (err) {
+        const motivo = await motivoDeErroDeEdge(err);
+        logger.warn('detect-behavior indisponivel', { cameraName, motivo });
+        toast.error(`Análise de comportamento indisponível: ${motivo}`);
+        setIsAnalyzing(false);
+        return;
       }
 
       const timestamp = new Date().toISOString();
@@ -169,13 +212,11 @@ export function useBehaviorAnalysis() {
       }
 
       toast.success(
-        source === 'edge'
-          ? `Análise concluída: ${analysisData.behavioral_patterns.length} padrão(ões) detectado(s)`
-          : `Análise simulada (IA offline): ${analysisData.behavioral_patterns.length} padrão(ões)`
+        `Análise concluída: ${analysisData.behavioral_patterns.length} padrão(ões) detectado(s)`
       );
       setIsAnalyzing(false);
     },
-    [userId]
+    [userId, cameras, capturarSnapshot, queryClient]
   );
 
   const analyzeFromFile = useCallback(async () => {
@@ -190,22 +231,42 @@ export function useBehaviorAnalysis() {
       const cameraId = 'upload';
       try {
         let analysisData: BehaviorAnalysis | null = null;
+
+        // Leitura do arquivo e chamada da edge em try/catch SEPARADOS: antes,
+        // um arquivo de 0 byte ou ilegivel era anunciado como "Analise de
+        // comportamento indisponivel", culpando o backend por um problema que
+        // estava no arquivo escolhido pelo usuario.
+        let base64: string;
         try {
           const reader = new FileReader();
-          const base64 = await new Promise<string>((resolve, reject) => {
+          base64 = await new Promise<string>((resolve, reject) => {
             reader.onload = (ev) => resolve((ev.target?.result as string)?.split(',')[1] ?? '');
             reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
             reader.readAsDataURL(file);
           });
           if (!base64) throw new Error('Arquivo vazio');
+        } catch (err) {
+          const motivo = motivoSincronoDeErro(err);
+          logger.warn('leitura de arquivo falhou (upload)', { motivo });
+          toast.error(`Não foi possível ler a imagem escolhida: ${motivo}`);
+          setIsAnalyzing(false);
+          return;
+        }
+
+        try {
           const { data, error } = await supabase.functions.invoke('detect-behavior', {
             body: { imageBase64: base64, cameraId, cameraName },
           });
           if (error) throw error;
           if (!data.success) throw new Error(data.error);
           analysisData = data.analysis as BehaviorAnalysis;
-        } catch {
-          analysisData = generateMockBehavior(cameraName);
+        } catch (err) {
+          // Mesmo motivo do analyzeCamera: nao fabricar e nao persistir.
+          const motivo = await motivoDeErroDeEdge(err);
+          logger.warn('detect-behavior indisponivel (upload)', { motivo });
+          toast.error(`Análise de comportamento indisponível: ${motivo}`);
+          setIsAnalyzing(false);
+          return;
         }
 
         const timestamp = new Date().toISOString();
@@ -311,74 +372,5 @@ export function useBehaviorAnalysis() {
     stats,
     patternDistribution,
     severityDistribution,
-  };
-}
-
-const MOCK_PATTERN_TYPES: BehavioralPattern['pattern_type'][] = [
-  'excessive_conversation',
-  'cell_phone_usage',
-  'prolonged_absence',
-  'distraction',
-  'unauthorized_break',
-];
-
-const MOCK_LOCATIONS = [
-  'Centro da sala',
-  'Estação 4',
-  'Estação 7',
-  'Corredor B',
-  'Portaria',
-  'Sala de reunião',
-  'Galpão principal',
-  'Refeitório',
-];
-
-const MOCK_RECOMMENDATIONS = [
-  'Reforçar política de uso de celular',
-  'Estimular pausas curtas programadas',
-  'Verificar ausência com supervisor',
-  'Reforçar briefing de segurança',
-  'Comunicação via canal oficial',
-  'Manter monitoramento padrão',
-];
-
-function generateMockBehavior(cameraName: string): BehaviorAnalysis {
-  const seed = cameraName.length + new Date().getMinutes();
-  const peopleCount = 6 + (seed % 12);
-  const productivityScore = 55 + ((seed * 7) % 40);
-  const patternCount = 1 + (seed % 3);
-
-  const patterns: BehavioralPattern[] = Array.from({ length: patternCount }, (_, i) => {
-    const typeIdx = (seed + i) % MOCK_PATTERN_TYPES.length;
-    const locIdx = (seed * 3 + i) % MOCK_LOCATIONS.length;
-    return {
-      pattern_type: MOCK_PATTERN_TYPES[typeIdx]!,
-      confidence: 0.6 + ((seed * (i + 1)) % 35) / 100,
-      severity: (['low', 'medium', 'high'] as const)[(seed + i) % 3]!,
-      people_involved: 1 + ((seed + i) % 4),
-      estimated_duration_minutes: 3 + ((seed * (i + 2)) % 12),
-      location: MOCK_LOCATIONS[locIdx]!,
-      description: `Padrão detectado em ${MOCK_LOCATIONS[locIdx]} durante o turno.`,
-      recommendation: MOCK_RECOMMENDATIONS[(seed + i) % MOCK_RECOMMENDATIONS.length]!,
-    };
-  });
-
-  return {
-    people_count: peopleCount,
-    behavioral_patterns: patterns,
-    productivity_score: productivityScore,
-    zone_analysis: {
-      productive_zones_occupied: 4 + (seed % 5),
-      idle_zones_occupied: 1 + (seed % 3),
-      empty_workstations: seed % 2,
-    },
-    alerts: patterns.map((p) => ({
-      type: p.pattern_type === 'cell_phone_usage' ? 'phone' : 'behavior',
-      severity: p.severity,
-      message: p.description,
-      action_required: p.severity === 'high' || p.severity === 'critical',
-    })),
-    summary: `Análise simulada de ${cameraName}. ${patterns.length} padrão(ões) detectado(s). Score de produtividade ${productivityScore}%.`,
-    recommendations: patterns.map((p) => p.recommendation),
   };
 }
