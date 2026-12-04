@@ -2306,11 +2306,11 @@
   {
    "arquivo": "supabase/functions/process-automation-rules/engine.test.ts",
    "tipo": "unit",
-   "linhas": 222,
+   "linhas": 257,
    "testa": [
     "supabase/functions/process-automation-rules/engine.ts"
    ],
-   "casos": 23
+   "casos": 27
   },
   {
    "arquivo": "supabase/functions/process-automation-rules/parseBatch.test.ts",

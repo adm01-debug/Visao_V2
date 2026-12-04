@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c625031741e1d433ed8ad0b0f83655651992e4b1",
+  "sha": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 09:30 UTC",
-  "files_total": 3149,
-  "code_files": 2408,
-  "code_lines": 388680
+  "generated_at": "2026-12-04 09:40 UTC",
+  "files_total": 3150,
+  "code_files": 2409,
+  "code_lines": 388770
  },
  "version": "1.3.2",
- "facts_hash": "8272b7160f48cf1c",
+ "facts_hash": "b6e0eb40420cfc06",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 995,
    ".tsx": 707,
-   ".sql": 396,
+   ".sql": 397,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -34479,6 +34479,7 @@
    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+   "supabase/migrations/20261204130000_regra_camera_offline.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -53017,7 +53018,7 @@
   {
    "module": "supabase/functions",
    "files": 148,
-   "lines": 31771,
+   "lines": 31816,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53227,8 +53228,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 377,
-   "lines": 39517,
+   "files": 378,
+   "lines": 39562,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -67482,6 +67483,10 @@
    {
     "file": "supabase/functions/process-automation-rules/engine.ts",
     "text": "* `zone_events.zone_id` — usado para casar o perímetro da regra. */"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.ts",
+    "text": "nenhuma regra consegue cobri-los."
    },
    {
     "file": "supabase/functions/process-automation-rules/engine.ts",
@@ -100412,6 +100417,22 @@
     "name": "normalizeConditions: descarta lixo e mantém tipo"
    },
    {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: camera_offline casa com alerta sem evento"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: camera_offline nao casa com alerta de outro tipo"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: camera_online casa com o tipo online"
+   },
+   {
+    "file": "supabase/functions/process-automation-rules/engine.test.ts",
+    "name": "evaluateCondition: operations casa com alerta operations"
+   },
+   {
     "file": "supabase/functions/process-automation-rules/parseBatch.test.ts",
     "name": "parseBatch reconhece o formato da fila (alert_id/alert_ts)"
    },
@@ -101481,6 +101502,10 @@
    },
    {
     "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261204130000_regra_camera_offline.sql",
     "call": "notify"
    },
    {
@@ -176616,7 +176641,7 @@
   },
   "supabase/functions/process-automation-rules/engine.test.ts": {
    "path": "supabase/functions/process-automation-rules/engine.test.ts",
-   "lines": 222,
+   "lines": 257,
    "is_test": true,
    "errors": [
     "],\n  cameras: [],\n  schedule: null,\n  is_active: true,\n  user_id: "
@@ -176644,12 +176669,16 @@
     "isWithinSchedule: sem agenda sempre dentro",
     "isWithinSchedule: janela de horário dentro e fora",
     "isWithinSchedule: janela que cruza a meia-noite",
-    "normalizeConditions: descarta lixo e mantém tipo"
+    "normalizeConditions: descarta lixo e mantém tipo",
+    "evaluateCondition: camera_offline casa com alerta sem evento",
+    "evaluateCondition: camera_offline nao casa com alerta de outro tipo",
+    "evaluateCondition: camera_online casa com o tipo online",
+    "evaluateCondition: operations casa com alerta operations"
    ]
   },
   "supabase/functions/process-automation-rules/engine.ts": {
    "path": "supabase/functions/process-automation-rules/engine.ts",
-   "lines": 310,
+   "lines": 320,
    "exports": [
     "interface AlertLike",
     "interface RuleCondition",
@@ -176701,6 +176730,7 @@
     "- regra sem condição NÃO casa (antes casava tudo e notificava todo alerta);",
     "- severidade da regra é piso opcional: filtra só quando a regra declara",
     "* `zone_events.zone_id` — usado para casar o perímetro da regra. */",
+    "nenhuma regra consegue cobri-los.",
     "Código de evento exigido pela condição vale antes da família: uma regra",
     "que pede `cross_line` não pode casar com `enter` do mesmo perímetro.",
     "* Janela de horário da regra (dias 0=dom … 6=sáb, horários HH:MM locais). */",
@@ -180694,6 +180724,13 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20261204130000_regra_camera_offline.sql": {
+   "path": "supabase/migrations/20261204130000_regra_camera_offline.sql",
+   "lines": 45,
+   "side_effects": [
+    "notify"
+   ]
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -181812,10 +181849,22 @@
   }
  },
  "git": {
-  "sha": "c625031741e1d433ed8ad0b0f83655651992e4b1",
+  "sha": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "49c2115",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)",
+    "files": [
+     "scripts/automation.config.json",
+     "supabase/functions/process-automation-rules/engine.test.ts",
+     "supabase/functions/process-automation-rules/engine.ts",
+     "supabase/migrations/20261204130000_regra_camera_offline.sql"
+    ]
+   },
    {
     "sha": "c625031",
     "date": "2026-12-04",
@@ -182183,21 +182232,24 @@
      "src/components/journey/useJourneyData.ts",
      "src/pages/JourneyReportsPage.tsx"
     ]
-   },
-   {
-    "sha": "ec7c767",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "test(e2e): limpeza remota de filtros ganha prazo real e para de derrubar o cenário (#298)",
-    "files": [
-     "tests/e2e/filters-lifecycle.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     9
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.test.ts",
+    2
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.ts",
+    2
    ],
    [
     "docs/DEPLOY_GUIDE.md",
@@ -182218,6 +182270,10 @@
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "supabase/migrations/20261204130000_regra_camera_offline.sql",
+    1
    ],
    [
     "src/hooks/zone-detection/useZoneEventCreator.ts",
@@ -182257,22 +182313,6 @@
    ],
    [
     "docs/ENV_VARIABLES.md",
-    1
-   ],
-   [
-    "docs/GETTING_STARTED.md",
-    1
-   ],
-   [
-    "docs/INSTALLATION.md",
-    1
-   ],
-   [
-    "docs/MIGRATION.md",
-    1
-   ],
-   [
-    "docs/REAL-TIME.md",
     1
    ]
   ]

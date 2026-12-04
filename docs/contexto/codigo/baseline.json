@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c625031741e1d433ed8ad0b0f83655651992e4b1",
+  "commit": "49c21152e3f6d0daebcc18ee46b87518d4805fc3",
   "branch": "main",
-  "data_commit": "2026-12-04T06:24:44-03:00",
+  "data_commit": "2026-12-04T06:24:52-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "49c21152",
+    "data": "2026-12-04",
+    "assunto": "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)"
+   },
    {
     "sha": "c6250317",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "311cf5c9",
     "data": "2026-12-03",
     "assunto": "fix(automacao): lote do cron volta a ser aceito pela edge (#327)"
-   },
-   {
-    "sha": "974e8046",
-    "data": "2026-12-03",
-    "assunto": "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)"
    }
   ],
-  "arquivos_mudados_7d": 228,
+  "arquivos_mudados_7d": 229,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -180,12 +180,12 @@
     "mudancas": 10
    },
    {
-    "pasta": "src/lib/__tests__",
+    "pasta": "scripts/automation.config.json",
     "mudancas": 10
    },
    {
-    "pasta": "scripts/automation.config.json",
-    "mudancas": 9
+    "pasta": "src/lib/__tests__",
+    "mudancas": 10
    },
    {
     "pasta": "src/components/ui",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/README.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 115
+    "commits": 116
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3074,
+  "arquivos_total": 3075,
   "arquivos_codigo": 1992,
-  "linhas_codigo": 344433,
+  "linhas_codigo": 344478,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 377,
+  "migrations": 378,
   "cron_jobs": 49,
   "testes": 297,
   "workflows": 46,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 147,
-   "linhas": 31505
+   "linhas": 31550
   },
   "tailwind.config.ts": {
    "arquivos": 1,

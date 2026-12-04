@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c625031741` · branch `main` · 2026-12-04 09:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `49c21152e3` · branch `main` · 2026-12-04 09:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3708,7 +3708,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3114 testes em 275 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3118 testes em 275 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3721,6 +3721,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/zoneMatcher.test.ts` | 35 | isPointInPolygon: ponto claramente interno · isPointInPolygon: ponto claramente externo · isPointInPolygon: polígono côncavo (formato L) · isPointInPolygon: polígono vazio devolve false … |
 | `src/lib/evidence/__tests__/custodyManifest.test.ts` | 34 | canonicalize (C7) · é indiferente à ordem das chaves · colapsa -0 em 0 — é o mesmo fato · recusa selar valores ambíguos … |
 | `tests/e2e/critical-paths.spec.ts` | 28 | Auth Flow — Complete Happy Paths · should toggle between Login and Signup tabs · should show password strength indicator on signup · should show validation error for empty email … |
+| `supabase/functions/process-automation-rules/engine.test.ts` | 27 | compareValues: greater_than respeita o valor medido · compareValues: less_than, not_equals e equals · compareValues: operador desconhecido cai em equals · evaluateCondition: condição desconhecida não casa … |
 | `src/lib/__tests__/productivityDescribe.test.ts` | 25 | describeConfig — tipos de evento · lista todos os rótulos quando todos os tipos estão ativos · lista apenas os tipos selecionados · preserva a ordem em que os tipos foram selecionados … |
 | `src/lib/__tests__/productivityWindow.test.ts` | 25 | isWithinWindow — janela diurna simples · inclui o instante exato de início (limite inferior inclusivo) · inclui o instante exato de fim (limite superior inclusivo) · exclui um minuto antes do início … |
 | `cypress/e2e/accessibility-full.cy.ts` | 24 | Accessibility Full E2E · WCAG 2.1 AA Compliance · deve passar verificação a11y em ${page.name} · Navegação por Teclado … |
@@ -3733,7 +3734,6 @@ _nenhum item encontrado_
 | `cypress/e2e/security.cy.ts` | 23 | Security E2E · Autenticação · deve redirecionar para login se não autenticado · deve expirar sessão após inatividade … |
 | `src/__tests__/lib/monitoringCenter.test.ts` | 23 | Onda 126 — mapa Contact ID · todo evento mapeia para código Ademco de 3 dígitos e qualificador válido · eventos de vida (pânico/coação/incêndio) têm prioridade máxima · pares evento/restauro compartilham código e divergem no qualificador … |
 | `src/lib/faces/__tests__/attestationConference.test.ts` | 23 | conferAttestation — caminho feliz · confirma autenticidade quando conteúdo e registro concordam · aceita o mesmo instante escrito em formatos diferentes · I1 — falha de transporte nunca acusa … |
-| `supabase/functions/process-automation-rules/engine.test.ts` | 23 | compareValues: greater_than respeita o valor medido · compareValues: less_than, not_equals e equals · compareValues: operador desconhecido cai em equals · evaluateCondition: condição desconhecida não casa … |
 | `src/__tests__/lib/agentRestartBudget.test.ts` | 22 | perRunBudget · é proporcional à frota, com piso e teto · windowRemaining · desconta os reinícios já feitos e nunca fica negativo … |
 | `src/components/ptz/lib/__tests__/calibrationRules.test.ts` | 22 | computeRecaptureRequired · retorna todos false quando validation está vazia · não marca eixo quando error_pct é exatamente o limiar (comparação estrita) · marca eixo quando error_pct excede o limiar … |
 | `src/lib/__tests__/pictureInPicture.test.ts` | 22 | pipSuportado · suportado com navegador habilitado e elemento permitindo · não suportado quando o navegador não habilita · não suportado quando o elemento tem disablePictureInPicture … |
@@ -4087,6 +4087,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql` |
 | `notify` | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `notify` | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
+| `notify` | `supabase/migrations/20261204130000_regra_camera_offline.sql` |
 | `notify` | `tests/rls/cron-jobs-commands.sql` |
 | `notify` | `tests/rls/settings-backup-import.sql` |
 | `enqueue(` | `workers/media-uploader/index.mjs` |
@@ -4395,4 +4396,4 @@ _nenhum item encontrado_
 | * Este módulo não inventa informação — ele apenas separa as duas metades e | `src/lib/agents/healingTrail.ts` |
 | reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
 | * Regra de robustez: motivo desconhecido NUNCA é descartado. Cai em | `src/lib/agents/healingTrail.ts` |
-| … +788 linhas — lista completa em `context.json` | |
+| … +789 linhas — lista completa em `context.json` | |

@@ -1743,7 +1743,7 @@
    "nome": "process-automation-rules",
    "entrada": "supabase/functions/process-automation-rules/index.ts",
    "arquivos": 2,
-   "linhas": 1032,
+   "linhas": 1042,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
