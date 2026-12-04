@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c264049ca45281ab68b6a8837c6d95225cca59d6",
+  "sha": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 10:55 UTC",
-  "files_total": 3151,
-  "code_files": 2410,
-  "code_lines": 388846
+  "generated_at": "2026-12-04 12:06 UTC",
+  "files_total": 3153,
+  "code_files": 2412,
+  "code_lines": 388981
  },
  "version": "1.3.2",
- "facts_hash": "d32c627e6ae6c266",
+ "facts_hash": "f7220ae29b98a150",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,9 +885,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 995,
+   ".ts": 996,
    ".tsx": 707,
-   ".sql": 398,
+   ".sql": 399,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29772,10 +29772,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
-    "security_definer": false,
+    "src": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "security_definer": true,
     "search_path": true,
-    "body": "SELECT case when _function = 'storage-tiering-orchestrator' then '{\"x-orchestrator\":\"1\"}'::jsonb when _function = 'csp-anomaly-notify' then coalesce( (select jsonb_build_object('x-cron-secret', secret) from public.internal_cron_secrets where name = 'retention_secret'), '{}'::jsonb ) else '{}'::jsonb end",
+    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -34481,6 +34481,7 @@
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
    "supabase/migrations/20261204130000_regra_camera_offline.sql",
+   "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -53018,8 +53019,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 148,
-   "lines": 31816,
+   "files": 149,
+   "lines": 31856,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53095,6 +53096,7 @@
     "contactId.ts: ContactIdQualifier, ContactIdFrameInput, crc16Arc, formatContactIdFrame",
     "contractValidation.ts: CONTRACT_VERSIONS, ContractVersion, FieldError, ValidationErrorBody, getContractVersion, validationError422",
     "cors.ts: getCorsHeaders, corsHeaders, handleCors, addCorsHeaders",
+    "cronGuard.ts: assertCronSecret",
     "custodyManifest.ts: HashFn, EvidenceSegment, TransformationKind, EvidenceTransformation, ExportRequest, CustodyVerdictLevel",
     "deviceConnect.ts: CONNECT_SESSION_TTL_S, SECRET_MIN_LENGTH, SECRET_MAX_LENGTH, ParsedConnect, ParseResult, parseConnectRequest",
     "deviceEnrollment.ts: ROTATION_GRACE_MS, ENROLLMENT_TTL_MS, DEVICE_CODE_LENGTH, DeviceStatus, DeviceRegistration, AuthOutcome",
@@ -53128,16 +53130,15 @@
     "storagePurge.ts: StorageObjectEntry, StorageBucketClientLike, StorageClientLike, collectUserStorage, purgeUserStorage, USER_BUCKETS",
     "testMode.ts: TestModeContext, isTestModeActive, TestModeShortCircuitResult, buildTestModeResponse, RecordTestModeSuppressionInput, recordTestModeSuppression",
     "timelineAttestation.ts: StayConfidence, TransitFlag, PersonStay, PersonTransit, PersonTimeline, ATTESTATION_FORMAT",
-    "timeout.ts: TimeoutError, withTimeout, fetchWithTimeout, DEFAULT_TIMEOUTS",
-    "validation.ts: uuidSchema, imageBase64Schema, analyzeImageSchema, analyzeLicensePlateSchema, detectFacesSchema, compareFacesSchema"
+    "timeout.ts: TimeoutError, withTimeout, fetchWithTimeout, DEFAULT_TIMEOUTS"
    ],
    "docs": [
     "auth.ts: Shared Auth - Supabase Edge Functions Autenticação compartilhada com tipagem forte",
     "contactId.ts: VISÃO — Onda 126: codificação SIA DC-09 / Ademco Contact ID para o edge runtime. Cópia deliberada de `src/lib/integrations/monitoringCenter.ts` (o edge runtime não compartilha o bundler do front). A identidade literal das funções `crc16Arc` e `formatContactIdFrame` é verificada por `scripts/check-mo …",
     "contractValidation.ts: VISÃO — Unified Contract Validation (Onda webhook-edge-functions-schema). Provides: - Standard 422 response format: { code, message, fields[], contract_version } - Version-aware parsing with v1/v2 backward compatibility - JSON body parsing with size guards (byte-accurate via TextEncoder) ## 422 Resp …",
+    "cronGuard.ts: Guarda de invocação para as edges disparadas por cron/watchdog. Essas functions ficam com `verify_jwt = false` para permitir o disparo via `pg_cron`/`net.http_post`. Sem essa checagem, qualquer cliente na internet pode acioná-las, queimando crédito/cota e gerando alerta falso. Retrocompatível: se `R …",
     "errorAudit.ts: errorAudit.ts — Registro centralizado de erros de Edge Functions. Grava em `public.edge_function_error_audit` via service_role para permitir troubleshooting no painel administrativo. Nunca lança — falha silenciosamente para não mascarar o erro original que estamos reportando. Onda 146: além do códig …",
-    "insightface-cache.ts: VISÃO — Wave 11: dedicated edge_cache table with per-namespace TTL and hit/miss telemetry into query_telemetry. Storage: public.edge_cache (service_role only, RLS locked). Falls back gracefully — cache errors NEVER block the caller.",
-    "insightface-schemas.ts: VISÃO — Wave 22: shared Zod schemas for InsightFace edge functions. Defense-in-depth: reject malformed input before any Replicate call."
+    "insightface-cache.ts: VISÃO — Wave 11: dedicated edge_cache table with per-namespace TTL and hit/miss telemetry into query_telemetry. Storage: public.edge_cache (service_role only, RLS locked). Falls back gracefully — cache errors NEVER block the caller."
    ],
    "deps": [
     "https:",
@@ -53151,6 +53152,7 @@
     "supabase/functions/_shared/contactId.ts",
     "supabase/functions/_shared/contractValidation.ts",
     "supabase/functions/_shared/cors.ts",
+    "supabase/functions/_shared/cronGuard.ts",
     "supabase/functions/_shared/custodyManifest.ts",
     "supabase/functions/_shared/deviceConnect.ts",
     "supabase/functions/_shared/deviceEnrollment.ts",
@@ -53223,14 +53225,13 @@
     "supabase/functions/connectivity-resolution-alert/index.ts",
     "supabase/functions/cron-watchdog/index.ts",
     "supabase/functions/cron-watchdog-escalate/index.ts",
-    "supabase/functions/csp-anomaly-notify/index.ts",
-    "supabase/functions/csp-report/index.ts"
+    "supabase/functions/csp-anomaly-notify/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 379,
-   "lines": 39638,
+   "files": 380,
+   "lines": 39733,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -56179,6 +56180,7 @@
     "supabase/functions/send-alert-notification/index.ts"
    ],
    "RETENTION_SECRET": [
+    "supabase/functions/_shared/cronGuard.ts",
     "supabase/functions/csp-anomaly-notify/index.ts",
     "supabase/functions/run-retention/index.ts"
    ],
@@ -63168,6 +63170,14 @@
    {
     "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     "msg": ", apagando o diagnóstico que a saúde de stream já\n--      havia gravado. Agora só a câmera do evento é marcada, sem sobrescrever\n--      "
+   },
+   {
+    "file": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "msg": "\n    ) THEN coalesce(\n      (SELECT jsonb_build_object("
+   },
+   {
+    "file": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "msg": ",\n      "
    },
    {
     "file": "tests/load/k6-camera-previews.js",
@@ -101422,6 +101432,10 @@
     "call": "notify"
    },
    {
+    "file": "supabase/functions/_shared/cronGuard.ts",
+    "call": "notify"
+   },
+   {
     "file": "supabase/functions/_shared/webhookSchemas.ts",
     "call": "notify"
    },
@@ -101507,6 +101521,10 @@
    },
    {
     "file": "supabase/migrations/20261204130000_regra_camera_offline.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
     "call": "notify"
    },
    {
@@ -112734,10 +112752,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
-    "security_definer": false,
+    "src": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    "security_definer": true,
     "search_path": true,
-    "body": "SELECT case when _function = 'storage-tiering-orchestrator' then '{\"x-orchestrator\":\"1\"}'::jsonb when _function = 'csp-anomaly-notify' then coalesce( (select jsonb_build_object('x-cron-secret', secret) from public.internal_cron_secrets where name = 'retention_secret'), '{}'::jsonb ) else '{}'::jsonb end",
+    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -119920,6 +119938,7 @@
    "device_remote_command_sweep_selftest",
    "dispatch_pending_rule_alerts",
    "dispatch_runs_selftest",
+   "edge_function_cron_extra_headers",
    "effective_app_role",
    "effective_capabilities",
    "enforce_device_registration_rules",
@@ -171777,6 +171796,20 @@
     "* @deprecated Use getCorsHeaders(req) for dynamic origin validation */"
    ]
   },
+  "supabase/functions/_shared/cronGuard.ts": {
+   "path": "supabase/functions/_shared/cronGuard.ts",
+   "lines": 25,
+   "exports": [
+    "function assertCronSecret"
+   ],
+   "env": [
+    "RETENTION_SECRET"
+   ],
+   "doc": "Guarda de invocação para as edges disparadas por cron/watchdog. Essas functions ficam com `verify_jwt = false` para permitir o disparo via `pg_cron`/`net.http_post`. Sem essa checagem, qualquer cliente na internet pode acioná-las, queimando crédito/cota e gerando alerta falso. Retrocompatível: se `R …",
+   "side_effects": [
+    "notify"
+   ]
+  },
   "supabase/functions/_shared/custodyManifest.ts": {
    "path": "supabase/functions/_shared/custodyManifest.ts",
    "lines": 627,
@@ -175710,7 +175743,7 @@
   },
   "supabase/functions/glacier-stuck-monitor/index.ts": {
    "path": "supabase/functions/glacier-stuck-monitor/index.ts",
-   "lines": 87,
+   "lines": 90,
    "tables": [
     {
      "table": "glacier_stuck_alerts",
@@ -176050,7 +176083,7 @@
   },
   "supabase/functions/monitoring-center-dispatch/index.ts": {
    "path": "supabase/functions/monitoring-center-dispatch/index.ts",
-   "lines": 197,
+   "lines": 200,
    "tables": [
     {
      "table": "monitoring_center_accounts",
@@ -176610,7 +176643,7 @@
   },
   "supabase/functions/preview-telemetry-alert/index.ts": {
    "path": "supabase/functions/preview-telemetry-alert/index.ts",
-   "lines": 147,
+   "lines": 150,
    "rpc": [
     "preview_success_alert"
    ],
@@ -178504,7 +178537,7 @@
   },
   "supabase/functions/vault-coverage-watchdog/index.ts": {
    "path": "supabase/functions/vault-coverage-watchdog/index.ts",
-   "lines": 148,
+   "lines": 151,
    "tables": [
     {
      "table": "camera_vault_audit",
@@ -178552,7 +178585,7 @@
   },
   "supabase/functions/watchdog-ack-sla-alert/index.ts": {
    "path": "supabase/functions/watchdog-ack-sla-alert/index.ts",
-   "lines": 175,
+   "lines": 178,
    "tables": [
     {
      "table": "cron_watchdog_escalations",
@@ -180736,6 +180769,17 @@
     "notify"
    ]
   },
+  "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql": {
+   "path": "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+   "lines": 95,
+   "errors": [
+    "\n    ) THEN coalesce(\n      (SELECT jsonb_build_object(",
+    ",\n      "
+   ],
+   "side_effects": [
+    "notify"
+   ]
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -181854,10 +181898,25 @@
   }
  },
  "git": {
-  "sha": "c264049ca45281ab68b6a8837c6d95225cca59d6",
+  "sha": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "f86fa1e",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)",
+    "files": [
+     "supabase/functions/_shared/cronGuard.ts",
+     "supabase/functions/glacier-stuck-monitor/index.ts",
+     "supabase/functions/monitoring-center-dispatch/index.ts",
+     "supabase/functions/preview-telemetry-alert/index.ts",
+     "supabase/functions/vault-coverage-watchdog/index.ts",
+     "supabase/functions/watchdog-ack-sla-alert/index.ts",
+     "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql"
+    ]
+   },
    {
     "sha": "c264049",
     "date": "2026-12-04",
@@ -182224,21 +182283,16 @@
     "files": [
      "src/components/navigation/__tests__/navRoutes.test.ts"
     ]
-   },
-   {
-    "sha": "d18ab93",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)",
-    "files": [
-     "src/components/sidebar/config/categories.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     9
+   ],
+   [
+    "supabase/functions/monitoring-center-dispatch/index.ts",
+    2
    ],
    [
     "scripts/automation.config.json",
@@ -182269,6 +182323,30 @@
     2
    ],
    [
+    "supabase/functions/_shared/cronGuard.ts",
+    1
+   ],
+   [
+    "supabase/functions/glacier-stuck-monitor/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/preview-telemetry-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/vault-coverage-watchdog/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/watchdog-ack-sla-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    1
+   ],
+   [
     "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
     1
    ],
@@ -182286,34 +182364,6 @@
    ],
    [
     "docker-compose.dev.yml",
-    1
-   ],
-   [
-    "docs/ACCESSIBILITY_GUIDE.md",
-    1
-   ],
-   [
-    "docs/AUTHENTICATION.md",
-    1
-   ],
-   [
-    "docs/CI-CD.md",
-    1
-   ],
-   [
-    "docs/DEPLOYMENT.md",
-    1
-   ],
-   [
-    "docs/DOCKER.md",
-    1
-   ],
-   [
-    "docs/ENVIRONMENT_SETUP.md",
-    1
-   ],
-   [
-    "docs/ENV_VARIABLES.md",
     1
    ]
   ]

@@ -32,6 +32,7 @@
   "supabase/functions/_shared/contactId.ts",
   "supabase/functions/_shared/contractValidation.ts",
   "supabase/functions/_shared/cors.ts",
+  "supabase/functions/_shared/cronGuard.ts",
   "supabase/functions/_shared/custodyManifest.ts",
   "supabase/functions/_shared/deviceConnect.ts",
   "supabase/functions/_shared/deviceEnrollment.ts",
@@ -1189,7 +1190,7 @@
    "nome": "glacier-stuck-monitor",
    "entrada": "supabase/functions/glacier-stuck-monitor/index.ts",
    "arquivos": 1,
-   "linhas": 87,
+   "linhas": 90,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1211,7 +1212,9 @@
    "hosts_externos": [
     "api.telegram.org"
    ],
-   "usa_shared": [],
+   "usa_shared": [
+    "cronGuard.ts"
+   ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1531,7 +1534,7 @@
    "nome": "monitoring-center-dispatch",
    "entrada": "supabase/functions/monitoring-center-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 197,
+   "linhas": 200,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1556,6 +1559,7 @@
    "usa_shared": [
     "contactId.ts",
     "contractValidation.ts",
+    "cronGuard.ts",
     "webhookHmac.ts",
     "webhookSchemas.ts"
    ],
@@ -1709,7 +1713,7 @@
    "nome": "preview-telemetry-alert",
    "entrada": "supabase/functions/preview-telemetry-alert/index.ts",
    "arquivos": 1,
-   "linhas": 147,
+   "linhas": 150,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1731,6 +1735,7 @@
    ],
    "usa_shared": [
     "contractValidation.ts",
+    "cronGuard.ts",
     "webhookSchemas.ts"
    ],
    "chamada_pelo_front": [],
@@ -2589,7 +2594,7 @@
    "nome": "vault-coverage-watchdog",
    "entrada": "supabase/functions/vault-coverage-watchdog/index.ts",
    "arquivos": 1,
-   "linhas": 148,
+   "linhas": 151,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2613,6 +2618,7 @@
    ],
    "usa_shared": [
     "contractValidation.ts",
+    "cronGuard.ts",
     "webhookSchemas.ts"
    ],
    "chamada_pelo_front": [],
@@ -2625,7 +2631,7 @@
    "nome": "watchdog-ack-sla-alert",
    "entrada": "supabase/functions/watchdog-ack-sla-alert/index.ts",
    "arquivos": 1,
-   "linhas": 175,
+   "linhas": 178,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2648,6 +2654,7 @@
    ],
    "usa_shared": [
     "contractValidation.ts",
+    "cronGuard.ts",
     "webhookSchemas.ts"
    ],
    "chamada_pelo_front": [],

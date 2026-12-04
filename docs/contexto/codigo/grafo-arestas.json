@@ -6678,6 +6678,9 @@
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimiter.ts"
   ],
+  "supabase/functions/glacier-stuck-monitor/index.ts": [
+   "supabase/functions/_shared/cronGuard.ts"
+  ],
   "supabase/functions/ingest-auth/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
@@ -6724,6 +6727,7 @@
   "supabase/functions/monitoring-center-dispatch/index.ts": [
    "supabase/functions/_shared/contactId.ts",
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/webhookHmac.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],
@@ -6739,6 +6743,7 @@
   ],
   "supabase/functions/preview-telemetry-alert/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],
   "supabase/functions/process-automation-rules/index.ts": [
@@ -6860,10 +6865,12 @@
   ],
   "supabase/functions/vault-coverage-watchdog/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],
   "supabase/functions/watchdog-ack-sla-alert/index.ts": [
    "supabase/functions/_shared/contractValidation.ts",
+   "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
   ],
   "supabase/functions/wizard-apply-camera-setup/index.ts": [

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c264049ca4` · branch `main` · 2026-12-04 10:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f86fa1e97d` · branch `main` · 2026-12-04 12:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -450,6 +450,7 @@
 - `device_remote_command_sweep_selftest`
 - `dispatch_pending_rule_alerts`
 - `dispatch_runs_selftest`
+- `edge_function_cron_extra_headers`
 - `effective_app_role`
 - `effective_capabilities`
 - `enforce_device_registration_rules`

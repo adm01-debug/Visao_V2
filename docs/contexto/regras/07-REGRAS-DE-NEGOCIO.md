@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c264049ca4` · branch `main` · 2026-12-04 10:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f86fa1e97d` · branch `main` · 2026-12-04 12:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3674,7 +3674,7 @@ _nenhum item encontrado_
 | Meça o sweep real de ${AXIS_LABEL[axis]} antes de revalidar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Máximo (${cur.toFixed(2)}) precisa ser maior que o mínimo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Mínimo (${cur.toFixed(2)}) precisa ser menor que o máximo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +404 linhas — lista completa em `context.json` | |
+| … +406 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4066,6 +4066,7 @@ _nenhum item encontrado_
 | `notify` | `src/types/faceRecognition/types.ts` |
 | `notify` | `src/types/zones/types.ts` |
 | `notify` | `supabase/seed-automation-rules.sql` |
+| `notify` | `supabase/functions/_shared/cronGuard.ts` |
 | `notify` | `supabase/functions/_shared/webhookSchemas.ts` |
 | `notify_error` | `supabase/functions/camera-health-monitor/index.ts` |
 | `notify_non_ok` | `supabase/functions/camera-health-monitor/index.ts` |
@@ -4088,6 +4089,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `notify` | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
 | `notify` | `supabase/migrations/20261204130000_regra_camera_offline.sql` |
+| `notify` | `supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql` |
 | `notify` | `tests/rls/cron-jobs-commands.sql` |
 | `notify` | `tests/rls/settings-backup-import.sql` |
 | `enqueue(` | `workers/media-uploader/index.mjs` |

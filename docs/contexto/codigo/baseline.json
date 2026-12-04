@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c264049ca45281ab68b6a8837c6d95225cca59d6",
+  "commit": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
   "branch": "main",
-  "data_commit": "2026-12-04T07:51:28-03:00",
+  "data_commit": "2026-12-04T08:52:55-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "f86fa1e9",
+    "data": "2026-12-04",
+    "assunto": "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)"
+   },
    {
     "sha": "c264049c",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "60720c2a",
     "data": "2026-12-03",
     "assunto": "fix(facial): reconhecimento passa a comparar descritores reais (#329)"
-   },
-   {
-    "sha": "53f851bd",
-    "data": "2026-12-03",
-    "assunto": "fix(automacao): cron do motor passa a rodar a cada minuto (#328)"
    }
   ],
-  "arquivos_mudados_7d": 230,
+  "arquivos_mudados_7d": 236,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 117
+    "commits": 118
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3076,
-  "arquivos_codigo": 1992,
-  "linhas_codigo": 344478,
+  "arquivos_total": 3078,
+  "arquivos_codigo": 1993,
+  "linhas_codigo": 344518,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 379,
+  "migrations": 380,
   "cron_jobs": 49,
   "testes": 297,
   "workflows": 46,
@@ -1831,8 +1831,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 147,
-   "linhas": 31550
+   "arquivos": 148,
+   "linhas": 31590
   },
   "tailwind.config.ts": {
    "arquivos": 1,

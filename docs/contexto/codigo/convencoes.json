@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)",
    "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)",
    "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)",
    "fix(zonas): alerta de zona passa a carregar dono e camera (#348)",
-   "docs: instalacao com a chave real e guias com o que foi medido (#346)",
-   "feat(scripts): gerador de tipos lendo o banco de producao via gateway MCP (#347)"
+   "docs: instalacao com a chave real e guias com o que foi medido (#346)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
