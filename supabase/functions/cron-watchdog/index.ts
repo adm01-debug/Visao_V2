@@ -83,10 +83,19 @@ Deno.serve(async (req) => {
 
     for (const j of jobs) {
       if (!j.active) continue;
-      if (j.failure_count_24h >= minFailures) {
+      // Acumular falhas em 24h nao significa que o job esta quebrado agora: um
+      // incidente ja corrigido deixa o contador alto por um dia inteiro e o
+      // alerta fica repetindo um problema que nao existe mais. O sinal real de
+      // problema atual e a ULTIMA execucao ter falhado; o acumulado so conta
+      // quando e grande o bastante para nao ser ruido de uma execucao isolada.
+      const ultimaFalhou = (j.last_status ?? '').toLowerCase() === 'failed';
+      const acumuloRelevante = j.failure_count_24h >= Math.max(minFailures, 5);
+      if (ultimaFalhou || acumuloRelevante) {
         problems.push({
           job: j,
-          reason: `${j.failure_count_24h} falha(s) em 24h`,
+          reason: ultimaFalhou
+            ? `ultima execucao falhou (${j.failure_count_24h} em 24h)`
+            : `${j.failure_count_24h} falha(s) em 24h`,
         });
         continue;
       }
