@@ -86,13 +86,23 @@ export function useZoneEventCreator(options: UseZoneEventCreatorOptions) {
       if (generateAlert && createAlerts) {
         const severity = zone.type === 'restricted' ? 'high' : 'medium';
         try {
-          await supabase.from('alerts').insert({
-            camera_name: cameraName,
-            type: 'security' as const,
-            severity,
-            message: `${zone.name}: ${getEventMessage(eventType, value)}`,
-            is_read: false,
-          });
+          // Sem `user_id` e `camera_id` a RLS recusa a linha e o alerta nunca
+          // chega ao motor de regras (que filtra regras por câmera).
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          if (user) {
+            await supabase.from('alerts').insert({
+              user_id: user.id,
+              camera_id: cameraId,
+              camera_name: cameraName,
+              type: 'security' as const,
+              severity,
+              message: `${zone.name}: ${getEventMessage(eventType, value)}`,
+              is_read: false,
+              timestamp: event.timestamp.toISOString(),
+            });
+          }
         } catch {
           /* criação de alerta best-effort; ainda notifica via callback onAlert */
         }
