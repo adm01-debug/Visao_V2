@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 298,
+ "total": 299,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 233
+  "unit": 234
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 196
+   "arquivos": 197
   },
   {
    "padrao": "tests/",
@@ -885,6 +885,13 @@
    "testa": [
     "src/config/models_config.ts"
    ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useFaceRecognition.test.ts",
+   "tipo": "unit",
+   "linhas": 29,
+   "testa": [],
    "casos": 3
   },
   {

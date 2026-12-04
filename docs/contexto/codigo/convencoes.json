@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (196)",
+   "co-localizado (__tests__) (197)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: hook de reconhecimento facial usa tabelas reais (#361)",
    "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)",
    "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)",
    "fix: watchdog nao cobra job semanal com janela de 3h (#357)",
-   "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)",
-   "fix: assina o avatar carregado de bucket privado (#351)"
+   "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

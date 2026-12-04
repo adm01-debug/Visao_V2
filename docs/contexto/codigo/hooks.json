@@ -2510,12 +2510,11 @@
    "hooks_exportados": [
     "useFaceRecognition"
    ],
-   "linhas": 285,
+   "linhas": 327,
    "dominio": "hooks",
    "tabelas": [
-    "face_detections",
-    "faces",
-    "known_faces"
+    "recognition_logs",
+    "registered_persons"
    ],
    "rpcs": [],
    "edges": [],
@@ -2526,7 +2525,7 @@
     "useToast"
    ],
    "canais_realtime": [
-    "faces-changes"
+    "registered-persons-changes"
    ],
    "usado_por": 0,
    "usado_por_arquivos": [],

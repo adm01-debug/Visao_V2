@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "04f27ced86d6a405f68698cf24c38580af20a887",
+  "sha": "4277330f3d6360fd6bdb8d2fe4c2b4b1254425c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 21:18 UTC",
-  "files_total": 3155,
-  "code_files": 2414,
-  "code_lines": 389238
+  "generated_at": "2026-12-04 21:39 UTC",
+  "files_total": 3156,
+  "code_files": 2415,
+  "code_lines": 389309
  },
  "version": "1.3.2",
- "facts_hash": "9d123b84842d296d",
+ "facts_hash": "696ada6440722428",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 997,
+   ".ts": 998,
    ".tsx": 708,
    ".sql": 399,
    ".mjs": 289,
@@ -52051,8 +52051,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 188,
-   "lines": 23379,
+   "files": 189,
+   "lines": 23450,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52176,6 +52176,8 @@
     "@testing-library/react",
     "face-api.js",
     "hls.js",
+    "node:fs",
+    "node:path",
     "react",
     "react-router-dom",
     "sonner",
@@ -54431,6 +54433,7 @@
      "src/components/people/PersonDetailsDialog.tsx",
      "src/components/recognition-logs/useRecognitionData.ts",
      "src/hooks/useAccessEvents.ts",
+     "src/hooks/useFaceRecognition.ts",
      "src/hooks/useFaceSearch.ts",
      "src/pages/WeeklyReportPage.tsx"
     ],
@@ -54456,6 +54459,7 @@
      "src/components/recognition-logs/useRecognitionData.ts",
      "src/components/security/SecurityListsPanel.tsx",
      "src/components/settings/useSettingsData.ts",
+     "src/hooks/useFaceRecognition.ts",
      "src/hooks/useFaceRecognitionAlerts.ts",
      "src/hooks/useMultiCameraRecognition.ts",
      "src/hooks/useOfflineSync.ts",
@@ -54472,16 +54476,19 @@
     ],
     "update": [
      "src/components/people/usePeopleData.ts",
+     "src/hooks/useFaceRecognition.ts",
      "src/hooks/useFaceRecognitionAlerts.ts",
      "supabase/functions/insightface-migrate-batch/index.ts"
     ],
     "insert": [
      "src/components/people/usePeopleData.ts",
-     "src/components/security/SecurityListsPanel.tsx"
+     "src/components/security/SecurityListsPanel.tsx",
+     "src/hooks/useFaceRecognition.ts"
     ],
     "delete": [
      "src/components/people/usePeopleData.ts",
-     "src/components/security/SecurityListsPanel.tsx"
+     "src/components/security/SecurityListsPanel.tsx",
+     "src/hooks/useFaceRecognition.ts"
     ]
    },
    "registered_plates": {
@@ -57176,7 +57183,7 @@
     "src/hooks/useAvatarUpload.ts",
     "supabase/functions/admin-users/index.ts"
    ],
-   "faces": [
+   "person-photos": [
     "src/hooks/useFaceRecognition.ts"
    ],
    "recordings": [
@@ -57196,9 +57203,6 @@
    ],
    "emap-cameras-${Date.now()}": [
     "src/hooks/useSitePlans.ts"
-   ],
-   "faces-changes": [
-    "src/hooks/useFaceRecognition.ts"
    ],
    "fleet-health-${uidRef.current}": [
     "src/pages/CameraFleetHealthPage.tsx"
@@ -57232,6 +57236,9 @@
    ],
    "realtime-alert-notifications": [
     "src/contexts/NotificationContext.tsx"
+   ],
+   "registered-persons-changes": [
+    "src/hooks/useFaceRecognition.ts"
    ],
    "resolve-camera-url:vault": [
     "supabase/functions/resolve-camera-url/index.ts"
@@ -62076,6 +62083,10 @@
     "msg": "Não foi possível excluir pessoa"
    },
    {
+    "file": "src/hooks/useFaceRecognition.ts",
+    "msg": "Sessão expirada"
+   },
+   {
     "file": "src/hooks/useFaceRecognitionAlerts.ts",
     "msg": "Erro ao adicionar à blacklist"
    },
@@ -63300,6 +63311,10 @@
    {
     "file": "src/contexts/a11y/components.tsx",
     "value": "region"
+   },
+   {
+    "file": "src/hooks/useFaceRecognition.ts",
+    "value": "undefined"
    },
    {
     "file": "src/hooks/useRealtimeAlertNotifications.ts",
@@ -92477,6 +92492,22 @@
    {
     "file": "src/config/models_config.test.ts",
     "name": "URL da CDN aponta para o diretório de pesos do repositório (não do pacote npm)"
+   },
+   {
+    "file": "src/hooks/__tests__/useFaceRecognition.test.ts",
+    "name": "useFaceRecognition usa as tabelas reais"
+   },
+   {
+    "file": "src/hooks/__tests__/useFaceRecognition.test.ts",
+    "name": "não referencia mais as tabelas inexistentes"
+   },
+   {
+    "file": "src/hooks/__tests__/useFaceRecognition.test.ts",
+    "name": "consulta registered_persons e recognition_logs"
+   },
+   {
+    "file": "src/hooks/__tests__/useFaceRecognition.test.ts",
+    "name": "usa o bucket person-photos no upload da foto"
    },
    {
     "file": "src/hooks/__tests__/useFrameBuffer.test.ts",
@@ -152950,24 +152981,64 @@
   },
   "src/hooks/useFaceRecognition.ts": {
    "path": "src/hooks/useFaceRecognition.ts",
-   "lines": 285,
+   "lines": 327,
    "exports": [
     "interface KnownFace",
     "interface FaceDetection",
     "interface UseFaceRecognitionReturn",
     "function useFaceRecognition"
    ],
+   "tables": [
+    {
+     "table": "registered_persons",
+     "op": "select"
+    },
+    {
+     "table": "recognition_logs",
+     "op": "select"
+    },
+    {
+     "table": "registered_persons",
+     "op": "insert"
+    },
+    {
+     "table": "registered_persons",
+     "op": "update"
+    },
+    {
+     "table": "registered_persons",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "recognition_logs": [
+     "camera_id",
+     "confidence",
+     "id",
+     "image_url",
+     "person_id",
+     "recognized",
+     "timestamp"
+    ],
+    "registered_persons": [
+     "id"
+    ]
+   },
    "storage": [
-    "faces"
+    "person-photos"
    ],
    "channels": [
-    "faces-changes"
+    "registered-persons-changes"
    ],
    "errors": [
     "Erro no upload",
     "Não foi possível atualizar pessoa",
     "Não foi possível cadastrar pessoa",
-    "Não foi possível excluir pessoa"
+    "Não foi possível excluir pessoa",
+    "Sessão expirada"
+   ],
+   "role_checks": [
+    "undefined"
    ],
    "doc": "VISÃO - Sistema de Vigilância Inteligente Hook: useFaceRecognition - Gerenciamento de reconhecimento facial",
    "hooks": [
@@ -156023,6 +156094,18 @@
    "doc": "VISÃO - useZoneDetection (Refactored) Composing from zone-detection/useZoneCRUD and zone-detection/useZoneEventCreator",
    "hooks": [
     "useZoneDetection"
+   ]
+  },
+  "src/hooks/__tests__/useFaceRecognition.test.ts": {
+   "path": "src/hooks/__tests__/useFaceRecognition.test.ts",
+   "lines": 29,
+   "is_test": true,
+   "doc": "Guarda de regressão: o hook já apontou para `known_faces` / `face_detections`, tabelas que nunca existiram em produção — todas as consultas davam erro e o `as never` escondia o problema do TypeScript. As tabelas reais são `registered_persons`, `recognition_logs` e o bucket `person-photos`.",
+   "tests": [
+    "useFaceRecognition usa as tabelas reais",
+    "não referencia mais as tabelas inexistentes",
+    "consulta registered_persons e recognition_logs",
+    "usa o bucket person-photos no upload da foto"
    ]
   },
   "src/hooks/__tests__/useFrameBuffer.test.ts": {
@@ -182023,10 +182106,20 @@
   }
  },
  "git": {
-  "sha": "04f27ced86d6a405f68698cf24c38580af20a887",
+  "sha": "4277330f3d6360fd6bdb8d2fe4c2b4b1254425c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "4277330",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: hook de reconhecimento facial usa tabelas reais (#361)",
+    "files": [
+     "src/hooks/__tests__/useFaceRecognition.test.ts",
+     "src/hooks/useFaceRecognition.ts"
+    ]
+   },
    {
     "sha": "04f27ce",
     "date": "2026-12-04",
@@ -182393,19 +182486,6 @@
      "src/lib/alertSoundPresets.ts",
      "src/test/lib/alertSoundPresets.test.ts"
     ]
-   },
-   {
-    "sha": "60720c2",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(facial): reconhecimento passa a comparar descritores reais (#329)",
-    "files": [
-     "src/hooks/useFaceDetection.ts",
-     "src/hooks/useRealtimeRecognition.ts",
-     "src/hooks/useStreamFaceDetection.ts",
-     "src/lib/faces/__tests__/localFaceMatch.test.ts",
-     "src/lib/faces/localFaceMatch.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -182436,6 +182516,14 @@
    [
     "docs/SECURITY_BEST_PRACTICES.md",
     2
+   ],
+   [
+    "src/hooks/__tests__/useFaceRecognition.test.ts",
+    1
+   ],
+   [
+    "src/hooks/useFaceRecognition.ts",
+    1
    ],
    [
     "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
@@ -182479,14 +182567,6 @@
    ],
    [
     "supabase/functions/watchdog-ack-sla-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
     1
    ]
   ]

@@ -5118,7 +5118,7 @@
    "modulo": "hooks",
    "arquivos": 158,
    "testes": 0,
-   "linhas": 19939,
+   "linhas": 19981,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5512,12 +5512,9 @@
     "device_remote_commands",
     "event_alert_treatments",
     "evidence_exports",
-    "face_detections",
     "face_embeddings",
     "face_recognition_configs",
-    "faces",
     "heatmap_snapshots",
-    "known_faces",
     "local_agents",
     "maintenance_alert_dispatches",
     "maintenance_alert_events",
@@ -5590,17 +5587,17 @@
     "undelivered_critical_count"
    ],
    "buckets": [
-    "faces"
+    "person-photos"
    ],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
     "camera-schedules-${user.id}-${Date.now()}",
     "emap-cameras-${Date.now()}",
-    "faces-changes",
     "monitor-groups-${user.id}-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
+    "registered-persons-changes",
     "sidebar-${name}-${Date.now()}",
     "timelapse-${user.id}-${Date.now()}"
    ],
@@ -5663,12 +5660,9 @@
      "device_remote_commands",
      "event_alert_treatments",
      "evidence_exports",
-     "face_detections",
      "face_embeddings",
      "face_recognition_configs",
-     "faces",
      "heatmap_snapshots",
-     "known_faces",
      "local_agents",
      "maintenance_alert_dispatches",
      "maintenance_alert_events",
@@ -5835,7 +5829,7 @@
   {
    "modulo": "hooks/__tests__",
    "arquivos": 0,
-   "testes": 5,
+   "testes": 6,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

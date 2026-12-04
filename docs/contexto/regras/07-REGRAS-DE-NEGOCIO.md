@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `04f27ced86` · branch `main` · 2026-12-04 21:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4277330f3d` · branch `main` · 2026-12-04 21:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3674,7 +3674,7 @@ _nenhum item encontrado_
 | Meça o sweep real de ${AXIS_LABEL[axis]} antes de revalidar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Máximo (${cur.toFixed(2)}) precisa ser maior que o mínimo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Mínimo (${cur.toFixed(2)}) precisa ser menor que o máximo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +406 linhas — lista completa em `context.json` | |
+| … +407 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3688,6 +3688,7 @@ _nenhum item encontrado_
 | `main` | `src/contexts/a11y/components.tsx` |
 | `navigation` | `src/contexts/a11y/components.tsx` |
 | `region` | `src/contexts/a11y/components.tsx` |
+| `undefined` | `src/hooks/useFaceRecognition.ts` |
 | `granted` | `src/hooks/useRealtimeAlertNotifications.ts` |
 | `admin` | `src/hooks/useUserRole.ts` |
 | `granted` | `src/lib/browserNotifications.ts` |
@@ -3708,7 +3709,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3123 testes em 276 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3127 testes em 277 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3951,6 +3952,7 @@ _nenhum item encontrado_
 | `src/components/dashboard/__tests__/EventSimulator.test.tsx` | 4 | EventSimulator · fora do modo de teste o botão está desabilitado e nada é gravado · com o modo de teste ligado, grava e TODA linha vai com is_test · sem câmera cadastrada, avisa e não grava |
 | `src/components/ptz/__tests__/recaptureAuditInsert.test.tsx` | 4 | PtzCalibrationPanel · auditoria de recaptura em ptz_connection_attempts · recaptura bem-sucedida insere ok=true com payload completo · recaptura inválida (min ≥ max) insere ok=false com outcome= · cancelar o diálogo de confirmação NÃO gera INSERT de auditoria |
 | `src/config/models_config.test.ts` | 4 | models_config · usa CDN por padrão (fonte  · getModelUrl retorna a URL da fonte ativa · URL da CDN aponta para o diretório de pesos do repositório (não do pacote npm) |
+| `src/hooks/__tests__/useFaceRecognition.test.ts` | 4 | useFaceRecognition usa as tabelas reais · não referencia mais as tabelas inexistentes · consulta registered_persons e recognition_logs · usa o bucket person-photos no upload da foto |
 | `src/hooks/clip-recorder/__tests__/useClipStorage.test.ts` | 4 | useClipStorage · salva no bucket privado camera-clips com path user/camera e status completed · não usa getPublicUrl (bucket privado) e assina com validade de 7 dias · deleteClip remove os objetos do storage antes do registro |
 | `supabase/functions/admin-slow-queries/index.test.ts` | 4 | admin-slow-queries: rejects non-POST · admin-slow-queries: OPTIONS returns CORS ok · admin-slow-queries: rejects missing auth · admin-slow-queries: rejects non-admin user |
 | `tests/e2e/mobile-nav-measured-overlap.spec.ts` | 4 | Mobile nav — overlap com altura medida dinamicamente · BottomNav é mensurável e tem altura coerente em /dashboard · /cameras — o gatilho do menu não cobre o botão Voltar · ${route} — último elemento acima da BottomNav (altura medida) |
