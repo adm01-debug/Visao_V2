@@ -90,16 +90,40 @@ Deno.serve(async (req) => {
         .select('user_id, full_name, avatar_url');
       const profileMap = new Map(((profiles as UserProfile[]) || []).map((p) => [p.user_id, p]));
 
-      const userList = (users || []).map((u) => ({
-        id: u.id,
-        email: u.email,
-        role: roleMap.get(u.id) || 'viewer',
-        full_name: profileMap.get(u.id)?.full_name || u.user_metadata?.full_name || null,
-        avatar_url: profileMap.get(u.id)?.avatar_url || null,
-        created_at: u.created_at,
-        last_sign_in_at: u.last_sign_in_at,
-        email_confirmed_at: u.email_confirmed_at,
-      }));
+      // Bucket `avatars` e privado; a URL publica gravada no profile nao abre.
+      // Reassina a partir do caminho salvo (o ultimo segmento da URL antiga).
+      const avatarPaths = ((profiles as UserProfile[]) || [])
+        .map((p) => {
+          const raw = p.avatar_url;
+          if (!raw) return null;
+          const match = /\/avatars\/([^?]+)/.exec(raw);
+          return match ? match[1] : null;
+        })
+        .filter((p): p is string => !!p);
+      const signedAvatarMap = new Map<string, string>();
+      if (avatarPaths.length > 0) {
+        const { data: signedList } = await adminClient.storage
+          .from('avatars')
+          .createSignedUrls(avatarPaths, 3600);
+        for (const item of signedList || []) {
+          if (item.signedUrl && item.path) signedAvatarMap.set(item.path, item.signedUrl);
+        }
+      }
+
+      const userList = (users || []).map((u) => {
+        const rawAvatar = profileMap.get(u.id)?.avatar_url || null;
+        const path = rawAvatar ? /\/avatars\/([^?]+)/.exec(rawAvatar)?.[1] : undefined;
+        return {
+          id: u.id,
+          email: u.email,
+          role: roleMap.get(u.id) || 'viewer',
+          full_name: profileMap.get(u.id)?.full_name || u.user_metadata?.full_name || null,
+          avatar_url: (path ? signedAvatarMap.get(path) : null) || rawAvatar,
+          created_at: u.created_at,
+          last_sign_in_at: u.last_sign_in_at,
+          email_confirmed_at: u.email_confirmed_at,
+        };
+      });
 
       log.info('Users listed', { count: userList.length });
 
