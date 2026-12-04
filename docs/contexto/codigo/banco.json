@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 376,
+ "migrations": 377,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -12092,6 +12092,12 @@
     },
     {
      "nome": "ealert_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "ealert_select_org_member",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"

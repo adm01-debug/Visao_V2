@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6720cacd45` · branch `main` · 2026-12-04 02:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d99dbc4f85` · branch `main` · 2026-12-04 02:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `agent_discoveries_purge_runs` | Admins can view discoveries purge runs | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `edge_function_error_audit` | admins_read_edge_errors | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `connectivity_resolution_telemetry` | Users insert own connectivity telemetry | INSERT | authenticated | permissive |  | `auth.uid() = user_id` |
-| … +142 linhas — lista completa em `context.json` | | | | | | |
+| … +143 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -3673,7 +3673,7 @@ _nenhum item encontrado_
 | Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +394 linhas — lista completa em `context.json` | |
+| … +395 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

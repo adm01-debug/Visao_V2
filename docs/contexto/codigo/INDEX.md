@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48` (2026-12-03T23:32:22-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d99dbc4f85a90989a849d010961d02b40e36d252` (2026-12-03T23:32:28-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1691), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1691), Markdown (423), SQL (396), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3064 |
+| arquivos_total | 3065 |
 | arquivos_codigo | 1983 |
-| linhas_codigo | 342960 |
+| linhas_codigo | 342991 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 232 |
 | edge_functions | 74 |
 | tabelas | 187 |
-| migrations | 376 |
+| migrations | 377 |
 | cron_jobs | 49 |
 | testes | 292 |
 | workflows | 46 |
@@ -374,7 +374,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
-- papéis no código: status (33), admin (15), alert (11), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
+- papéis no código: status (33), admin (15), alert (12), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
 - enums de papel: app_role: admin|manager|operator|viewer; org_role: owner|admin|member|viewer
 - guards: src/components/ProtectedRoute.tsx · rotas protegidas: 69 · públicas: /, /__test/live-preview, /__test/ptz-calibration, /*, /acesso-negado, /docs/api, /precos, /reset-password
 - feature flags: ENABLE_ANALYTICS, ENABLE_DEVTOOLS, FEATURE_CONFIG, FEATURE_X, adminOnly, disabledFeature, enabledFeature, newFlag, nonexistent, nova-tela, novo-inbox, percentFeature
@@ -397,7 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22867 nós · 39729 arestas · 1969 comunidades · grafo do commit `6720cacd`
+- 22869 nós · 39729 arestas · 1971 comunidades · grafo do commit `d99dbc4f`
 - comunidades maiores: Button (519), cn (419), scripts (339), input.tsx (281), App.tsx (247), CameraSetupWizard.tsx (213), button.tsx (165), useAuth (141), rateLimiter.ts (117), react (109), LocalAgentsPage.tsx (108), webhookSchemas.ts (106)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -998,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `d99dbc4f` fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)
 - 2026-12-03 `6720cacd` fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)
 - 2026-12-03 `4c9e9632` chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)
 - 2026-12-03 `8f51203e` fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)
@@ -1012,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `60720c2a` fix(facial): reconhecimento passa a comparar descritores reais (#329)
 - 2026-12-03 `53f851bd` fix(automacao): cron do motor passa a rodar a cada minuto (#328)
 - 2026-12-03 `311cf5c9` fix(automacao): lote do cron volta a ser aceito pela edge (#327)
-- 2026-12-03 `974e8046` feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

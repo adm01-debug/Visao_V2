@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
+  "sha": "d99dbc4f85a90989a849d010961d02b40e36d252",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 02:33 UTC",
-  "files_total": 3139,
-  "code_files": 2398,
-  "code_lines": 387121
+  "generated_at": "2026-12-04 02:57 UTC",
+  "files_total": 3140,
+  "code_files": 2399,
+  "code_lines": 387238
  },
  "version": "1.3.2",
- "facts_hash": "75f05fb7d393d775",
+ "facts_hash": "a31136be6d56a6b5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 988,
    ".tsx": 706,
-   ".sql": 395,
+   ".sql": 396,
    ".mjs": 288,
    ".js": 11,
    ".py": 8,
@@ -22958,6 +22958,16 @@
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    },
    {
+    "name": "ealert_select_org_member",
+    "table": "event_alerts",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_org_member(organization_id, (select auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
+   },
+   {
     "name": "Dono lê o histórico das próprias regras",
     "table": "rule_action_log",
     "cmd": "SELECT",
@@ -34452,6 +34462,7 @@
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
    "supabase/migrations/20261128133000_fix_evaluate_maintenance_alerts_severity.sql",
    "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
+   "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/seed-automation-rules.sql",
@@ -43545,6 +43556,14 @@
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "event_alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "rule_alert_queue",
@@ -52521,7 +52540,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25057,
+   "lines": 25088,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -53188,8 +53207,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 376,
-   "lines": 39431,
+   "files": 377,
+   "lines": 39517,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -62568,6 +62587,10 @@
    {
     "file": "src/pages/MaintenanceConsolePage.tsx",
     "msg": ";\nimport { Wrench } from "
+   },
+   {
+    "file": "src/pages/NightSuspiciousEventsPage.tsx",
+    "msg": "\n              className="
    },
    {
     "file": "src/pages/NvrDetailPage.tsx",
@@ -105526,6 +105549,16 @@
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
    },
    {
+    "name": "ealert_select_org_member",
+    "table": "event_alerts",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.is_org_member(organization_id, (select auth.uid()))",
+    "check": "",
+    "src": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
+   },
+   {
     "name": "Dono lê o histórico das próprias regras",
     "table": "rule_action_log",
     "cmd": "SELECT",
@@ -117552,7 +117585,8 @@
    "event_alerts": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: public.is_org_member(organization_id, auth.uid())"
+     "authenticated: public.is_org_member(organization_id, auth.uid())",
+     "authenticated: public.is_org_member(organization_id, (select auth.uid()))"
     ],
     "INSERT": [
      "authenticated: public.is_org_member(organization_id, auth.uid())"
@@ -119379,6 +119413,7 @@
    "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql",
    "supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql",
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
+   "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "tests/e2e/global-setup.ts",
@@ -128590,6 +128625,14 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "event_alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
    },
    {
     "kind": "revoke",
@@ -168208,7 +168251,7 @@
   },
   "src/pages/NightSuspiciousEventsPage.tsx": {
    "path": "src/pages/NightSuspiciousEventsPage.tsx",
-   "lines": 268,
+   "lines": 299,
    "exports": [
     "function NightSuspiciousEventsPage"
    ],
@@ -168240,6 +168283,9 @@
    },
    "channels": [
     "night-alerts-realtime"
+   ],
+   "errors": [
+    "\n              className="
    ],
    "doc": "VISÃO — Alertas Noturnos: Atividade Suspeita e Risco de Arrombamento Consolida alertas gerados pelo pipeline `process-frame` durante o período noturno (19h–06h America/Sao_Paulo): - suspicious_night_activity (medium) - break_in_risk (critical) - loitering_at_night (high)",
    "pagination": [
@@ -180028,6 +180074,11 @@
     "1"
    ]
   },
+  "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql": {
+   "path": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
+   "lines": 86,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql": {
    "path": "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "lines": 41,
@@ -181166,10 +181217,20 @@
   }
  },
  "git": {
-  "sha": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
+  "sha": "d99dbc4f85a90989a849d010961d02b40e36d252",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "d99dbc4",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)",
+    "files": [
+     "src/pages/NightSuspiciousEventsPage.tsx",
+     "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
+    ]
+   },
    {
     "sha": "6720cac",
     "date": "2026-12-03",
@@ -181516,18 +181577,6 @@
      "src/components/NotificationBell.tsx",
      "src/components/NotificationsPanel.tsx"
     ]
-   },
-   {
-    "sha": "f72f648",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(alertas): volume geral do som passa a funcionar e ganha UI (#283)",
-    "files": [
-     "src/components/settings/AlertSoundSettings.tsx",
-     "src/components/settings/NotificationSettingsTab.tsx",
-     "src/lib/alertSounds.ts",
-     "src/test/lib/alertSoundsVolume.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -181552,16 +181601,20 @@
     2
    ],
    [
-    "src/components/settings/AlertSoundSettings.tsx",
-    2
-   ],
-   [
     "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     2
    ],
    [
     "supabase/functions/process-automation-rules/index.ts",
     2
+   ],
+   [
+    "src/pages/NightSuspiciousEventsPage.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
+    1
    ],
    [
     "src/components/dashboard/EventSimulator.tsx",
@@ -181605,10 +181658,6 @@
    ],
    [
     "src/components/security/DataExportCard.tsx",
-    1
-   ],
-   [
-    "src/components/security/index.ts",
     1
    ]
   ]

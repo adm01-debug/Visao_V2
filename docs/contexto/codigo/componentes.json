@@ -9482,7 +9482,7 @@
     "NightSuspiciousEventsPage"
    ],
    "export_default": "NightSuspiciousEventsPage",
-   "linhas": 268,
+   "linhas": 299,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

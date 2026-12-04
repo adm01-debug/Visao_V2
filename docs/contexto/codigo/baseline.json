@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
+  "commit": "d99dbc4f85a90989a849d010961d02b40e36d252",
   "branch": "main",
-  "data_commit": "2026-12-03T23:32:22-03:00",
+  "data_commit": "2026-12-03T23:32:28-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "d99dbc4f",
+    "data": "2026-12-03",
+    "assunto": "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)"
+   },
    {
     "sha": "6720cacd",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "25283c28",
     "data": "2026-12-02",
     "assunto": "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)"
-   },
-   {
-    "sha": "1efb288e",
-    "data": "2026-12-02",
-    "assunto": "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)"
    }
   ],
-  "arquivos_mudados_7d": 206,
+  "arquivos_mudados_7d": 208,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 105
+    "commits": 106
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3064,
+  "arquivos_total": 3065,
   "arquivos_codigo": 1983,
-  "linhas_codigo": 342960,
+  "linhas_codigo": 342991,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 376,
+  "migrations": 377,
   "cron_jobs": 49,
   "testes": 292,
   "workflows": 46,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25057
+   "linhas": 25088
   },
   "src/providers": {
    "arquivos": 7,

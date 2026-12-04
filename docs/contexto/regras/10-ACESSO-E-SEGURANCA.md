@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6720cacd45` · branch `main` · 2026-12-04 02:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d99dbc4f85` · branch `main` · 2026-12-04 02:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -86,7 +86,7 @@
 | `edge_cache` | enabled | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false | anon, authenticated: false |
 | `edge_function_error_audit` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | — | — | — |
 | `event_alert_treatments` | enabled | authenticated: public.is_org_member(organization_id, auth.uid()) | — | — | — |
-| `event_alerts` | enabled | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin','member']::public.org_role[]) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) |
+| `event_alerts` | enabled | authenticated: public.is_org_member(organization_id, auth.uid())<br>authenticated: public.is_org_member(organization_id, (select auth.uid())) | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin','member']::public.org_role[]) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) |
 | `event_detections` | enabled | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin','member']::public.org_role[]) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) |
 | `event_reviews` | enabled | authenticated: public.is_org_member(organization_id, auth.uid()) | authenticated: public.is_org_member(organization_id, auth.uid()) AND reviewer_id = auth.uid() | authenticated: reviewer_id = auth.uid() AND public.is_org_member(organization_id, auth.uid()) | authenticated: public.has_org_role(organization_id, auth.uid(), ARRAY['owner','admin']::public.org_role[]) |
 | `evidence_exports` | enabled | authenticated: user_id = auth.uid() OR public.has_role(auth.uid(), 'admin') | authenticated: user_id = auth.uid() | — | — |
@@ -205,7 +205,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 300 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 301 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -357,7 +357,7 @@
 - `supabase/migrations/20260717195647_fd7923b2-b028-4e12-811b-c6c3eb10baa4.sql`
 - `supabase/migrations/20260717202732_09450288-1d61-4974-bc09-0cbab9b7d1bf.sql`
 - `supabase/migrations/20260721181802_30486a8b-3816-4ce1-b40a-2acb3ea49a32.sql`
-- … +150 (lista completa em `context.json`)
+- … +151 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -693,7 +693,7 @@ Middleware matcher (Next.js): nenhum
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
 | grant | authenticated | execute | `has_role`, `get_user_role`, `delete_user_data`, `get_operational_metrics`, `get_api_usage_stats`, `get_csp_report_stats`, `get_table_bloat_stats`, `get_long_running_sessions`, `get_blocking_locks`, `get_temp_file_offenders`, `get_temp_files_summary`, `get_table_bloat_estimate`, `get_txid_wraparound_status`, `acquire_ptz_lock`, `release_ptz_lock` … +82 |
-| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +64 |
+| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +65 |
 | grant | authenticated | select, insert | `media_forget_audit`, `stream_health_checks`, `stream_restart_events`, `wizard_telemetry`, `preview_telemetry_events`, `connectivity_resolution_telemetry`, `firmware_fingerprint_events`, `ptz_connection_attempts`, `ptz_preflight_runs`, `evidence_exports`, `evidence_exports`, `device_remote_commands`, `timeline_attestations`, `admission_ledger_windows` |
 | grant | authenticated | select, insert, delete | `timelapse_snapshots` |
 | grant | authenticated | select, insert, update, delete | `plate_detections_m2026_08`, `plate_detections_m2026_09`, `plate_detections_m2026_10`, `recognition_logs_m2026_08`, `recognition_logs_m2026_09`, `recognition_logs_m2026_10`, `plate_detections_m2026_11`, `plate_detections_m2026_12`, `plate_detections_m2027_01`, `recognition_logs_m2026_11`, `recognition_logs_m2026_12`, `recognition_logs_m2027_01`, `organizations`, `organization_members`, `camera_events` … +42 |

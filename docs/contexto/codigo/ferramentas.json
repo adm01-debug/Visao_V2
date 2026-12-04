@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (1691)",
    "Markdown (423)",
-   "SQL (395)",
+   "SQL (396)",
    "JavaScript (300)",
    "JSON (99)",
    "YAML (80)",
@@ -3273,7 +3273,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 11
+    "ocorrencias": 12
    },
    {
     "papel": "button",
