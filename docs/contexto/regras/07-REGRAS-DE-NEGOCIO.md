@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6e38398ffd` · branch `main` · 2026-12-04 19:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19cdc7307b` · branch `main` · 2026-12-04 20:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4398,4 +4398,4 @@ _nenhum item encontrado_
 | * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
 | * Este módulo não inventa informação — ele apenas separa as duas metades e | `src/lib/agents/healingTrail.ts` |
 | reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
-| … +790 linhas — lista completa em `context.json` | |
+| … +793 linhas — lista completa em `context.json` | |

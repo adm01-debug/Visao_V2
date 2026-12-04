@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: watchdog nao cobra job semanal com janela de 3h (#357)",
+   "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)",
    "fix: assina o avatar carregado de bucket privado (#351)",
    "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)",
-   "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)",
-   "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)",
-   "fix(zonas): alerta de zona passa a carregar dono e camera (#348)"
+   "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
+  "sha": "19cdc7307ba3dd79b165549ac9155186ce8c60fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 19:02 UTC",
+  "generated_at": "2026-12-04 20:18 UTC",
   "files_total": 3154,
   "code_files": 2413,
-  "code_lines": 389036
+  "code_lines": 389066
  },
  "version": "1.3.2",
- "facts_hash": "65f8a5eaaf287291",
+ "facts_hash": "3672e28f5dcb6abb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53021,7 +53021,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31880,
+   "lines": 31910,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -67382,6 +67382,18 @@
    {
     "file": "supabase/functions/camera-ptz-control/index.ts",
     "text": "Comando read-only `get_status`: bypass lock/clamp, apenas amostra"
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "Usado para dimensionar o limite de \"sem execucao\": um job semanal nao pode"
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes."
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "180min: o limite nunca pode ser menor que o proprio intervalo do job."
    },
    {
     "file": "supabase/functions/delete-my-account/index.ts",
@@ -175112,7 +175124,7 @@
   },
   "supabase/functions/cron-watchdog/index.ts": {
    "path": "supabase/functions/cron-watchdog/index.ts",
-   "lines": 181,
+   "lines": 211,
    "tables": [
     {
      "table": "cron_watchdog_runs",
@@ -175136,6 +175148,11 @@
      "name": "DEDUP_MS",
      "value": "60"
     }
+   ],
+   "rule_comments": [
+    "Usado para dimensionar o limite de \"sem execucao\": um job semanal nao pode",
+    "Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes.",
+    "180min: o limite nunca pode ser menor que o proprio intervalo do job."
    ],
    "doc": "VISÃO — Watchdog de agendamentos pg_cron. Verifica falhas recentes por job e dispara alerta no Telegram, com dedup em memória.",
    "temporal": [
@@ -181948,10 +181965,28 @@
   }
  },
  "git": {
-  "sha": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
+  "sha": "19cdc7307ba3dd79b165549ac9155186ce8c60fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "19cdc73",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: watchdog nao cobra job semanal com janela de 3h (#357)",
+    "files": [
+     "supabase/functions/cron-watchdog/index.ts"
+    ]
+   },
+   {
+    "sha": "469b9b8",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
+    ]
+   },
    {
     "sha": "6e38398",
     "date": "2026-12-04",
@@ -182313,36 +182348,12 @@
      "supabase/functions/process-automation-rules/index.ts",
      "supabase/functions/process-automation-rules/parseBatch.test.ts"
     ]
-   },
-   {
-    "sha": "974e804",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(automacao): liga o motor de regras com fila, lease e acoes reais (#326)",
-    "files": [
-     "src/components/automation/constants.ts",
-     "supabase/functions/_shared/zoneMatcher.ts",
-     "supabase/functions/process-automation-rules/engine.test.ts",
-     "supabase/functions/process-automation-rules/engine.ts",
-     "supabase/functions/process-automation-rules/index.ts",
-     "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
-    ]
-   },
-   {
-    "sha": "21f2a83",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)",
-    "files": [
-     "tests/e2e/global-setup.ts",
-     "tests/e2e/helpers/authSession.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    9
+    10
    ],
    [
     "src/pages/ProfilePage.tsx",
@@ -182357,14 +182368,6 @@
     2
    ],
    [
-    "supabase/functions/process-automation-rules/engine.test.ts",
-    2
-   ],
-   [
-    "supabase/functions/process-automation-rules/engine.ts",
-    2
-   ],
-   [
     "docs/DEPLOY_GUIDE.md",
     2
    ],
@@ -182373,12 +182376,8 @@
     2
    ],
    [
-    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
-    2
-   ],
-   [
-    "supabase/functions/process-automation-rules/index.ts",
-    2
+    "supabase/functions/cron-watchdog/index.ts",
+    1
    ],
    [
     "src/hooks/useAvatarUpload.ts",
@@ -182418,6 +182417,18 @@
    ],
    [
     "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
+    1
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/process-automation-rules/engine.ts",
     1
    ]
   ]

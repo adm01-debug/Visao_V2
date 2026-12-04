@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
+  "commit": "19cdc7307ba3dd79b165549ac9155186ce8c60fb",
   "branch": "main",
-  "data_commit": "2026-12-04T16:00:53-03:00",
+  "data_commit": "2026-12-04T17:15:52-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "19cdc730",
+    "data": "2026-12-04",
+    "assunto": "fix: watchdog nao cobra job semanal com janela de 3h (#357)"
+   },
+   {
+    "sha": "469b9b83",
+    "data": "2026-12-04",
+    "assunto": "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)"
+   },
    {
     "sha": "6e38398f",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "541a2209",
     "data": "2026-12-03",
     "assunto": "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)"
-   },
-   {
-    "sha": "af5dbb35",
-    "data": "2026-12-03",
-    "assunto": "fix(mapa): câmera sem latitude/longitude deixa de aparecer em posição inventada (#322)"
-   },
-   {
-    "sha": "6cfd27a4",
-    "data": "2026-12-03",
-    "assunto": "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)"
    }
   ],
-  "arquivos_mudados_7d": 223,
+  "arquivos_mudados_7d": 224,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -164,6 +164,10 @@
     "mudancas": 12
    },
    {
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 11
+   },
+   {
     "pasta": "src/components/admin",
     "mudancas": 11
    },
@@ -174,10 +178,6 @@
    {
     "pasta": "tests/e2e/helpers",
     "mudancas": 11
-   },
-   {
-    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 10
    },
    {
     "pasta": "scripts/automation.config.json",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 41
+    "mudancas": 39
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -230,16 +230,16 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": ".github/workflows/e2e-playwright.yml",
     "mudancas": 5
    },
    {
     "arquivo": "docs/estado/01-FRONTEND.md",
     "mudancas": 5
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 4
    },
    {
     "arquivo": "AGENTS.md",
@@ -254,15 +254,7 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/behavior/useBehaviorAnalysis.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/hooks/useMotionMasks.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/hooks/usePPEDetection.ts",
     "mudancas": 4
    },
    {
@@ -296,12 +288,20 @@
    {
     "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
     "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/estado/06-INTEGRACOES.md",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 119
+    "commits": 121
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3079,
   "arquivos_codigo": 1994,
-  "linhas_codigo": 344573,
+  "linhas_codigo": 344603,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31614
+   "linhas": 31644
   },
   "tailwind.config.ts": {
    "arquivos": 1,

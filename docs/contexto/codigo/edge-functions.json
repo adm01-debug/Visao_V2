@@ -657,7 +657,7 @@
    "nome": "cron-watchdog",
    "entrada": "supabase/functions/cron-watchdog/index.ts",
    "arquivos": 1,
-   "linhas": 181,
+   "linhas": 211,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
