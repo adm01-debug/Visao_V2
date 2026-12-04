@@ -8,11 +8,27 @@ This document outlines security best practices for the VIS-O application.
 
 ### Password Requirements
 
-- Minimum 8 characters
-- At least one uppercase letter
-- At least one lowercase letter
-- At least one number
-- At least one special character
+Regra em vigor, implementada em `src/lib/passwordPolicy.ts` e aplicada no
+cadastro (`src/pages/Auth.tsx`) e na troca de senha
+(`src/pages/ResetPasswordPage.tsx`):
+
+- Mínimo de **8 caracteres**.
+- Pelo menos **3 dos 5** requisitos: 8+ caracteres, uma maiúscula, uma
+  minúscula, um número, um caractere não alfanumérico. Exigir todos os cinco
+  era o que este documento prometia, mas não é o que o código faz — e a
+  recomendação atual do NIST 800-63B é não impor regra de composição rígida.
+- Senha presente na lista de vazadas embutida é **recusada**.
+- Senha só de caractere repetido ou começando por sequência simples (`123`,
+  `abc`...) com menos de 8 caracteres é **recusada**.
+- Máximo de 72 caracteres (limite do bcrypt usado pelo Supabase Auth).
+
+O **login não aplica** essa regra, de propósito: aplicar travaria usuário
+existente cuja senha antiga é mais curta. A regra vale para senha nova.
+
+> A política equivalente **no servidor** (Supabase Auth: `password_min_length`,
+> `password_required_characters`, HIBP) **não foi verificada** nesta sessão — a
+> Management API devolveu 403 para `/config/auth`. Sem essa confirmação, a
+> barreira é só a do front.
 
 ### Session Management
 
