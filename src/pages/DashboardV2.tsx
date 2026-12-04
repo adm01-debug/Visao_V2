@@ -74,7 +74,6 @@ function mapDbCameraToUI(dbCamera: DbCamera): UICameraData {
     alerts: dbCamera.alerts_count || 0,
     latitude: dbCamera.latitude,
     longitude: dbCamera.longitude,
-    streamUrl: (dbCamera as Record<string, unknown>).stream_url as string | undefined,
     streamProtocol: ((dbCamera as Record<string, unknown>).stream_protocol as string) || 'hls',
   };
 }

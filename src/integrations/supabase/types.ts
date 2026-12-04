@@ -9787,6 +9787,10 @@ export type Database = {
           blocking_user: string
         }[]
       }
+      camera_host: {
+        Args: { _camera_id: string }
+        Returns: string
+      }
       get_camera_stream_url: {
         Args: { _camera_id: string; _key: string }
         Returns: string
