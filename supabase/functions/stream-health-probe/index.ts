@@ -5,6 +5,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { validatePayload } from '../_shared/contractValidation.ts';
 import { StreamHealthProbeQuerySchema } from '../_shared/webhookSchemas.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
+import { assertCronSecret } from '../_shared/cronGuard.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -75,6 +76,8 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string,
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const guard = assertCronSecret(req, corsHeaders);
+  if (guard) return guard;
 
   const url = new URL(req.url);
   const rawParams = Object.fromEntries(url.searchParams.entries());
