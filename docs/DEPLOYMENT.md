@@ -59,7 +59,7 @@ Criar arquivo `.env` na raiz:
 
 ```env
 VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_ANON_KEY=sua-chave-anon
+VITE_SUPABASE_PUBLISHABLE_KEY=sua-chave-anon
 VITE_APP_ENV=production
 ```
 

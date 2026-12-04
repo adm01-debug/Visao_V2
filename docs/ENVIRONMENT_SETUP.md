@@ -6,7 +6,7 @@
 
 ```env
 VITE_SUPABASE_URL=http://localhost:54321
-VITE_SUPABASE_ANON_KEY=eyJhbGc...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
 VITE_MAPBOX_TOKEN=pk.xxx
 VITE_API_URL=http://localhost:3000
 ```
@@ -15,7 +15,7 @@ VITE_API_URL=http://localhost:3000
 
 ```env
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGc...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
 VITE_MAPBOX_TOKEN=pk.xxx
 VITE_API_URL=https://api.visao.app
 ```

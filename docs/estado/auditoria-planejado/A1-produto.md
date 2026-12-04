@@ -220,7 +220,7 @@ Fontes abreviadas: **FC** = FUNCIONALIDADES_COMPLETAS.md · **RM** = README.md �
 
 | Item planejado | Fonte | Status | Evidência | O que falta |
 | --- | --- | --- | --- | --- |
-| Variável `VITE_SUPABASE_ANON_KEY` | GS:39-42 | ❌ | Cliente lê `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/integrations/supabase/client.ts:7`; `.env.example`). Seguir o guia deixa o app sem chave. | Corrigir doc. |
+| Variável `VITE_SUPABASE_ANON_KEY` | GS:39-42 | ✅ | Cliente lê `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/integrations/supabase/client.ts:7`; `.env.example`). **Corrigido em 2026-12-02**: o guia e os outros 9 arquivos passaram ao nome real. | — |
 | URL do repositório `adm01-debug/vis-o` | RM:176-177; GS:21-22; FAQ:243 | 🟨 | `git remote -v` → `github.com/adm01-debug/Visao_V2`. | Doc errado. |
 | `npm run storybook` | GS:114 | 🟨 | Script existe (`package.json:77`), mas o pacote CLI `storybook` não está nas dependências (só `@storybook/addon-a11y`, `addon-essentials@^8` + `react-vite@^10` — majors misturados, `package.json:444-446`). NÃO executado. | — |
 | Kubernetes (deployment/service/ingress/hpa/configmap/secrets) | k8s/README.md:3-84 | 🟨 | 6 arquivos existem; imagem `vis-o:latest` local, sem registry (`k8s/deployment.yaml:30`); `k8s-deploy.yml:36-40` só escreve no step summary; nenhum `kubectl apply` automatizado. | Alvo de deploy inativo. |

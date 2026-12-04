@@ -292,7 +292,7 @@ supabase secrets set WHATSAPP_INSTANCE=visao_producao
 
 ```env
 VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...
 ```
 
 ---

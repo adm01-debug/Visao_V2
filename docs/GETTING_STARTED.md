@@ -38,7 +38,7 @@ cp .env.example .env
 
 ```env
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbG...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 ```
 
 ---

@@ -49,8 +49,8 @@ services:
       - .:/app
       - /app/node_modules
     environment:
-      - VITE_SUPABASE_URL=${SUPABASE_URL}
-      - VITE_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+      - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
     command: npm run dev -- --host
 
   mediamtx:
@@ -163,7 +163,7 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
 ```env
 # .env.docker
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbG...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 VITE_MEDIAMTX_URL=http://mediamtx:8888
 ```
 
