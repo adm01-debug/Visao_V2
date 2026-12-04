@@ -1327,8 +1327,8 @@
   {
    "modulo": "components/dashboard",
    "arquivos": 13,
-   "testes": 0,
-   "linhas": 1496,
+   "testes": 1,
+   "linhas": 1516,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1363,6 +1363,7 @@
     "useStreamFaceDetection",
     "useStreamState",
     "useStreamStats",
+    "useTestMode",
     "useThresholdChecker",
     "useToast",
     "useVideoStream",
@@ -1382,6 +1383,7 @@
     "cameras",
     "motion_masks",
     "registered_persons",
+    "test_mode_sessions",
     "video_clips",
     "zone_events",
     "zones"
@@ -7844,7 +7846,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22768,
+   "linhas": 22783,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

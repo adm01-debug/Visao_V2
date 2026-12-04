@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4c9e96321a564c864c7c298e80d6d602bc91cec9",
+  "sha": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 02:07 UTC",
-  "files_total": 3138,
-  "code_files": 2397,
-  "code_lines": 386994
+  "generated_at": "2026-12-04 02:33 UTC",
+  "files_total": 3139,
+  "code_files": 2398,
+  "code_lines": 387121
  },
  "version": "1.3.2",
- "facts_hash": "c42cabe6412d9a58",
+ "facts_hash": "75f05fb7d393d775",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 988,
-   ".tsx": 705,
+   ".tsx": 706,
    ".sql": 395,
    ".mjs": 288,
    ".js": 11,
@@ -50011,7 +50011,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 659,
+  "components_count": 660,
   "hooks": [
    {
     "name": "useContacts",
@@ -51595,8 +51595,8 @@
   },
   {
    "module": "src/components",
-   "files": 652,
-   "lines": 89643,
+   "files": 653,
+   "lines": 89755,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52521,7 +52521,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25042,
+   "lines": 25057,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -61312,6 +61312,10 @@
    {
     "file": "src/components/dashboard/EventSimulator.tsx",
     "msg": "Cadastre ao menos uma câmera para simular eventos"
+   },
+   {
+    "file": "src/components/dashboard/EventSimulator.tsx",
+    "msg": "Ligue o modo de teste antes de simular: fora dele, o evento entraria no histórico real."
    },
    {
     "file": "src/components/devices/RemoteCommandPanel.tsx",
@@ -91492,6 +91496,22 @@
    {
     "file": "src/components/cameras/__tests__/LivePreviewPlayer.test.tsx",
     "name": "mostra estado de erro quando "
+   },
+   {
+    "file": "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+    "name": "EventSimulator"
+   },
+   {
+    "file": "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+    "name": "fora do modo de teste o botão está desabilitado e nada é gravado"
+   },
+   {
+    "file": "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+    "name": "com o modo de teste ligado, grava e TODA linha vai com is_test"
+   },
+   {
+    "file": "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+    "name": "sem câmera cadastrada, avisa e não grava"
    },
    {
     "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
@@ -143732,7 +143752,7 @@
   },
   "src/components/dashboard/EventSimulator.tsx": {
    "path": "src/components/dashboard/EventSimulator.tsx",
-   "lines": 137,
+   "lines": 157,
    "exports": [
     "const EventSimulator"
    ],
@@ -143743,7 +143763,8 @@
     }
    ],
    "errors": [
-    "Cadastre ao menos uma câmera para simular eventos"
+    "Cadastre ao menos uma câmera para simular eventos",
+    "Ligue o modo de teste antes de simular: fora dele, o evento entraria no histórico real."
    ],
    "status_values": [
     {
@@ -143831,6 +143852,18 @@
      "name": "ViewMode",
      "values": "cards | streams | hybrid"
     }
+   ]
+  },
+  "src/components/dashboard/__tests__/EventSimulator.test.tsx": {
+   "path": "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+   "lines": 92,
+   "is_test": true,
+   "doc": "O botão de simular eventos ficava na barra do dashboard SEM NENHUM gate e gravava em `public.alerts` sem `is_test`: qualquer usuário podia, com um clique, inserir alerta inventado no histórico de produção, indistinguível de alerta real (a tabela tem 57.462 linhas). Estes testes travam as duas regres …",
+   "tests": [
+    "EventSimulator",
+    "fora do modo de teste o botão está desabilitado e nada é gravado",
+    "com o modo de teste ligado, grava e TODA linha vai com is_test",
+    "sem câmera cadastrada, avisa e não grava"
    ]
   },
   "src/components/debug/CLSBadge.tsx": {
@@ -168618,7 +168651,7 @@
   },
   "src/pages/ProductivityDashboardPage.tsx": {
    "path": "src/pages/ProductivityDashboardPage.tsx",
-   "lines": 516,
+   "lines": 531,
    "exports": [
     "function ProductivityDashboardPage"
    ],
@@ -181133,10 +181166,21 @@
   }
  },
  "git": {
-  "sha": "4c9e96321a564c864c7c298e80d6d602bc91cec9",
+  "sha": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "6720cac",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)",
+    "files": [
+     "src/components/dashboard/EventSimulator.tsx",
+     "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+     "src/pages/ProductivityDashboardPage.tsx"
+    ]
+   },
    {
     "sha": "4c9e963",
     "date": "2026-12-03",
@@ -181484,19 +181528,6 @@
      "src/lib/alertSounds.ts",
      "src/test/lib/alertSoundsVolume.test.ts"
     ]
-   },
-   {
-    "sha": "5810913",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(build): producao volta a bootar e um gate impede bundle sem Supabase (#279)",
-    "files": [
-     "package.json",
-     "scripts/README.md",
-     "scripts/automation.config.json",
-     "scripts/check-supabase-build-env.mjs",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -181533,6 +181564,18 @@
     2
    ],
    [
+    "src/components/dashboard/EventSimulator.tsx",
+    1
+   ],
+   [
+    "src/components/dashboard/__tests__/EventSimulator.test.tsx",
+    1
+   ],
+   [
+    "src/pages/ProductivityDashboardPage.tsx",
+    1
+   ],
+   [
     "supabase/config.toml",
     1
    ],
@@ -181566,18 +181609,6 @@
    ],
    [
     "src/components/security/index.ts",
-    1
-   ],
-   [
-    "src/lib/__tests__/portabilidadeParidade.test.ts",
-    1
-   ],
-   [
-    "src/pages/ProfilePage.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/portability.ts",
     1
    ]
   ]

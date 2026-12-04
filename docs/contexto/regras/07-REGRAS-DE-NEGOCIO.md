@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4c9e96321a` · branch `main` · 2026-12-04 02:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6720cacd45` · branch `main` · 2026-12-04 02:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3604,6 +3604,7 @@ _nenhum item encontrado_
 | ; import { Send, ShieldX, Check, X, Clock } from  | `src/components/collab/CollabInvitesCard.tsx` |
 | ;    const { zones } = useZoneDetection({ cameraId: camera.id, cameraName: camera.name });    return (     <div       className={cn(          | `src/components/dashboard/CameraStreamCard.tsx` |
 | Cadastre ao menos uma câmera para simular eventos | `src/components/dashboard/EventSimulator.tsx` |
+| Ligue o modo de teste antes de simular: fora dele, o evento entraria no histórico real. | `src/components/dashboard/EventSimulator.tsx` |
 | ; import { Tooltip, TooltipContent, TooltipTrigger } from  | `src/components/devices/RemoteCommandPanel.tsx` |
 | Não foi possível cancelar o comando. | `src/components/devices/RemoteCommandPanel.tsx` |
 | Não foi possível falar com o servidor. Confira a fila antes de repetir. | `src/components/devices/RemoteCommandPanel.tsx` |
@@ -3672,8 +3673,7 @@ _nenhum item encontrado_
 | Sem folga suficiente para revalidar em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Pré-voo abortado. Dome parado. | `src/components/ptz/PtzLimitPreflightDialog.tsx` |
-| … +393 linhas — lista completa em `context.json` | |
+| … +394 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3707,7 +3707,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3049 testes em 269 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3053 testes em 270 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3941,6 +3941,7 @@ _nenhum item encontrado_
 | `cypress/e2e/cameras.cy.ts` | 4 | Cameras Page · should display cameras grid · should open camera modal on click · should filter cameras by status |
 | `src/components/__tests__/AccountDeletionCard.test.tsx` | 4 | AccountDeletionCard · exclui a conta, encerra a sessão e sai da área autenticada · exige exatamente a palavra de confirmação · mostra o erro do servidor e não encerra a sessão quando a exclusão falha |
 | `src/components/__tests__/PWAMigrationBanner.test.tsx` | 4 | PWAMigrationBanner · preserva o service worker de push e remove apenas resíduos · não mostra o banner quando só existe o worker do app · mostra o banner e apaga cache stale quando não há worker alheio |
+| `src/components/dashboard/__tests__/EventSimulator.test.tsx` | 4 | EventSimulator · fora do modo de teste o botão está desabilitado e nada é gravado · com o modo de teste ligado, grava e TODA linha vai com is_test · sem câmera cadastrada, avisa e não grava |
 | `src/components/ptz/__tests__/recaptureAuditInsert.test.tsx` | 4 | PtzCalibrationPanel · auditoria de recaptura em ptz_connection_attempts · recaptura bem-sucedida insere ok=true com payload completo · recaptura inválida (min ≥ max) insere ok=false com outcome= · cancelar o diálogo de confirmação NÃO gera INSERT de auditoria |
 | `src/config/models_config.test.ts` | 4 | models_config · usa CDN por padrão (fonte  · getModelUrl retorna a URL da fonte ativa · URL da CDN aponta para o diretório de pesos do repositório (não do pacote npm) |
 | `src/hooks/clip-recorder/__tests__/useClipStorage.test.ts` | 4 | useClipStorage · salva no bucket privado camera-clips com path user/camera e status completed · não usa getPublicUrl (bucket privado) e assina com validade de 7 dias · deleteClip remove os objetos do storage antes do registro |

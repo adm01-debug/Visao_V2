@@ -2715,10 +2715,11 @@
     "EventSimulator"
    ],
    "export_default": null,
-   "linhas": 137,
+   "linhas": 157,
    "dominio": "components/dashboard",
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useTestMode"
    ],
    "tabelas": [
     "alerts"
@@ -9700,7 +9701,7 @@
     "ProductivityDashboardPage"
    ],
    "export_default": "ProductivityDashboardPage",
-   "linhas": 516,
+   "linhas": 531,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

@@ -4538,8 +4538,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/dashboard/EventSimulator.tsx",
     "src/components/testMode/TestModeBanner.tsx",
     "src/components/testMode/TestModeDialog.tsx",
     "src/pages/TestModePage.tsx"

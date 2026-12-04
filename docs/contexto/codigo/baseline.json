@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4c9e96321a564c864c7c298e80d6d602bc91cec9",
+  "commit": "6720cacd45a26a00fcc9de1a78a4a1e6ed18bd48",
   "branch": "main",
-  "data_commit": "2026-12-03T23:06:06-03:00",
+  "data_commit": "2026-12-03T23:32:22-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6720cacd",
+    "data": "2026-12-03",
+    "assunto": "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)"
+   },
    {
     "sha": "4c9e9632",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "1efb288e",
     "data": "2026-12-02",
     "assunto": "fix(ajuda): os 6 botões inertes da página de ajuda param de prometer (#288)"
-   },
-   {
-    "sha": "f4ae2714",
-    "data": "2026-12-02",
-    "assunto": "fix(segurança): fecha XSS armazenado no popup do mapa de câmeras (#285)"
    }
   ],
-  "arquivos_mudados_7d": 203,
+  "arquivos_mudados_7d": 206,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -270,6 +270,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/pages/ProductivityDashboardPage.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "tests/e2e/auth-routes-mobile-nav.spec.ts",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 104
+    "commits": 105
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3063,
-  "arquivos_codigo": 1982,
-  "linhas_codigo": 342833,
+  "arquivos_total": 3064,
+  "arquivos_codigo": 1983,
+  "linhas_codigo": 342960,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 376,
   "cron_jobs": 49,
-  "testes": 291,
+  "testes": 292,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1751,8 +1751,8 @@
    "linhas": 4565
   },
   "src/components": {
-   "arquivos": 652,
-   "linhas": 89643
+   "arquivos": 653,
+   "linhas": 89755
   },
   "src/config": {
    "arquivos": 12,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25042
+   "linhas": 25057
   },
   "src/providers": {
    "arquivos": 7,
