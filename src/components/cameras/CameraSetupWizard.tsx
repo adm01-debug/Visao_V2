@@ -456,7 +456,6 @@ export function CameraSetupWizard({
             ? {
                 id: camera.id,
                 name: camera.name,
-                stream_url: camera.stream_url ?? null,
                 stream_protocol: (camera as unknown as { stream_protocol?: string })
                   .stream_protocol,
                 thumbnail: camera.thumbnail ?? null,
