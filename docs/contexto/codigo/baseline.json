@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d99dbc4f85a90989a849d010961d02b40e36d252",
+  "commit": "b54b89c1f9aa29889632d9d651181d81671c8f61",
   "branch": "main",
-  "data_commit": "2026-12-03T23:32:28-03:00",
+  "data_commit": "2026-12-04T00:24:50-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "b54b89c1",
+    "data": "2026-12-04",
+    "assunto": "fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)"
+   },
    {
     "sha": "d99dbc4f",
     "data": "2026-12-03",
@@ -126,11 +131,6 @@
     "sha": "21a63edf",
     "data": "2026-12-02",
     "assunto": "perf(papel): papel do usuário passa a ser uma consulta em cache, não uma por montagem (#290)"
-   },
-   {
-    "sha": "25283c28",
-    "data": "2026-12-02",
-    "assunto": "fix(ui): controles inertes do dashboard e do mapa de calor passam a funcionar (#289)"
    }
   ],
   "arquivos_mudados_7d": 208,
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 15
+    "mudancas": 17
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 106
+    "commits": 107
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3065,
   "arquivos_codigo": 1983,
-  "linhas_codigo": 342991,
+  "linhas_codigo": 343146,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1828,7 +1828,7 @@
   },
   "supabase/functions": {
    "arquivos": 144,
-   "linhas": 31059
+   "linhas": 31214
   },
   "tailwind.config.ts": {
    "arquivos": 1,

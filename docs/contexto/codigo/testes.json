@@ -2201,11 +2201,11 @@
   {
    "arquivo": "supabase/functions/_shared/__tests__/storagePurge_test.ts",
    "tipo": "unit",
-   "linhas": 241,
+   "linhas": 347,
    "testa": [
     "supabase/functions/_shared/storagePurge.ts"
    ],
-   "casos": 14
+   "casos": 19
   },
   {
    "arquivo": "supabase/functions/_shared/__tests__/visionProvider_test.ts",

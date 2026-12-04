@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d99dbc4f85` · branch `main` · 2026-12-04 02:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b54b89c1f9` · branch `main` · 2026-12-04 03:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1745,7 +1745,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| … +77 linhas — lista completa em `context.json` | | |
+| … +76 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3707,7 +3707,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3053 testes em 270 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3058 testes em 270 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3749,6 +3749,7 @@ _nenhum item encontrado_
 | `src/__tests__/lib/streamIngest.test.ts` | 19 | streamIngest — forma da chave · aceita apenas hex entre 32 e 64 caracteres · mascara sem revelar o miolo · streamIngest — URLs de publicação … |
 | `src/lib/alarms/__tests__/alarmScheme.test.ts` | 19 | alarmScheme — cadastro · aprova um esquema completo · S1/S2 recusa nome vazio e tipo fora do catálogo · S3 degrada com origem parcial e inoperante sem nenhuma origem viva … |
 | `src/lib/maintenance/__tests__/deliverabilityAlert.test.ts` | 19 | deliverabilityAlertSeverity (W1–W7) · W2 — mudo com crítico aberto é crítico; sem crítico é aviso · W3 — canal configurado que não entrega é sempre crítico · W4 — entrega parcial é aviso, nunca crítico … |
+| `supabase/functions/_shared/__tests__/storagePurge_test.ts` | 19 | purgeUserStorage remove arquivo direto do avatar · purgeUserStorage desce nas pastas de clipes por câmera · purgeUserStorage ignora pasta vazia · purgeUserStorage trata bucket inexistente como vazio … |
 | `cypress/e2e/mobile.cy.ts` | 18 | Mobile E2E · ${viewport.name} (${viewport.width}x${viewport.height}) · Layout Responsivo · deve exibir menu hamburguer … |
 | `cypress/e2e/multi-camera.cy.ts` | 18 | Multi-Camera E2E · Grid de Câmeras · deve exibir grid 2x2 · deve exibir grid 3x3 … |
 | `src/__tests__/lib/maintenanceSourceAlerts.test.ts` | 18 | evaluateMaintenanceSources — detector de relógio · não emite nada quando a frota está saudável · trata detector inexistente como crítico · marca execução obsoleta como crítica … |
@@ -3788,7 +3789,6 @@ _nenhum item encontrado_
 | `src/lib/__tests__/portabilidadeParidade.test.ts` | 14 | paridade exclusão ↔ exportação · o SQL da migration foi lido de verdade · TODA tabela que a exclusão apaga está na exportação · a exportação não inventa tabela que a exclusão não toca … |
 | `src/lib/alarms/__tests__/eventAdmission.test.ts` | 14 | admitEvent · admite dentro da janela declarada · recusa fora da janela informando o motivo exato · E1 — evento que ninguém vigia é recusa neutra … |
 | `src/lib/vision/__tests__/processorContract.test.ts` | 14 | processorContract — entrada · C1 deriva prazo do modo autorizado, nunca do processador · processorContract — saída · C2 trata laudo malformado como falha, nunca como sucesso silencioso … |
-| `supabase/functions/_shared/__tests__/storagePurge_test.ts` | 14 | purgeUserStorage remove arquivo direto do avatar · purgeUserStorage desce nas pastas de clipes por câmera · purgeUserStorage ignora pasta vazia · purgeUserStorage trata bucket inexistente como vazio … |
 | `src/__tests__/components/cameraMapPopup.test.tsx` | 13 | popup do mapa de câmeras · mostra nome e local como texto legível · nao interpreta marcacao vinda do NOME: %s · nao interpreta marcacao vinda do LOCAL: %s … |
 | `src/lib/__tests__/cronSchedule.test.ts` | 13 | parseCronSchedule · every minute · hourly at :15 · hourly rollover … |
 | `src/lib/__tests__/maintenanceOwner.test.ts` | 13 | readOwnerRouting · traduz todo o vocabulário do banco com rótulo e ação · não inventa responsável quando o alerta não é roteado por culpa · rebaixa rótulo desconhecido para triagem em vez de lançar … |
@@ -4389,4 +4389,4 @@ _nenhum item encontrado_
 | * Regra que produziu a decisão. Os nomes seguem as âncoras R0..R3 documentadas | `src/lib/agents/healingTrail.ts` |
 | * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
 | resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
-| … +781 linhas — lista completa em `context.json` | |
+| … +782 linhas — lista completa em `context.json` | |
