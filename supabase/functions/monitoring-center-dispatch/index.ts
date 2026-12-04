@@ -7,6 +7,7 @@
 // tentativas e prazo final — a política vive no banco, não aqui.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { formatContactIdFrame, type ContactIdQualifier } from '../_shared/contactId.ts';
+import { signWebhook } from '../_shared/webhookHmac.ts';
 import {
   getContractVersion,
   parseJsonBody,
@@ -110,6 +111,17 @@ Deno.serve(async (req) => {
   let delivered = 0;
   let failed = 0;
 
+  // O quadro DC-09 saía da edge sem nenhuma prova de origem: qualquer um que
+  // conhecesse a URL da receptora podia injetar alarme ou cancelamento falso.
+  // `signWebhook` (`_shared/webhookHmac.ts`) já existia com zero importadores.
+  // Sem segredo configurado o despacho continua saindo — alarme é vida, não se
+  // bloqueia entrega por falta de config —, mas isso fica no log e na resposta.
+  const segredoAssinatura = Deno.env.get('WEBHOOK_SIGNING_SECRET');
+  if (!segredoAssinatura) {
+    log('warn', 'WEBHOOK_SIGNING_SECRET ausente: quadros saem sem assinatura', { worker });
+  }
+  let signed = 0;
+
   for (const row of rows) {
     const account = accounts.get(row.account_id);
     if (!account) {
@@ -137,6 +149,9 @@ Deno.serve(async (req) => {
     });
 
     let error: string | null = null;
+    // A assinatura cobre exatamente os bytes do quadro que vão no corpo.
+    const assinatura = segredoAssinatura ? await signWebhook(segredoAssinatura, frame) : null;
+    if (assinatura) signed += 1;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS);
     try {
@@ -146,6 +161,7 @@ Deno.serve(async (req) => {
           'Content-Type': 'text/plain; charset=utf-8',
           'X-Visao-Provider': account.provider,
           'X-Visao-Event': row.event_kind,
+          ...(assinatura ? { 'X-VISAO-Signature': assinatura } : {}),
         },
         body: frame,
         signal: controller.signal,
@@ -175,6 +191,6 @@ Deno.serve(async (req) => {
     else failed += 1;
   }
 
-  log('info', 'ciclo concluído', { worker, claimed: rows.length, delivered, failed });
-  return json({ worker, claimed: rows.length, delivered, failed, reaped: reaped ?? null });
+  log('info', 'ciclo concluído', { worker, claimed: rows.length, delivered, failed, signed });
+  return json({ worker, claimed: rows.length, delivered, failed, signed, reaped: reaped ?? null });
 });
