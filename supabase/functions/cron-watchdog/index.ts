@@ -102,19 +102,25 @@ Deno.serve(async (req) => {
       const minutosDesdeUltima = j.last_run
         ? (now - new Date(j.last_run).getTime()) / 60_000
         : Number.POSITIVE_INFINITY;
-      const falhaAtual =
-        ultimaFalhou && minutosDesdeUltima <= Math.max(cronIntervalMinutes(j.schedule) * 2, 30);
+      const intervaloMin = cronIntervalMinutes(j.schedule);
+      const falhaAtual = ultimaFalhou && minutosDesdeUltima <= Math.max(intervaloMin * 2, 30);
+      // Job diario que falha as 3h so roda de novo no dia seguinte: entre a falha
+      // e a proxima janela ele esta quebrado e precisa continuar alertando. Sem
+      // isso, o limite de tempo de `falhaAtual` silenciava o problema por ~22h.
+      const falhaPendente = ultimaFalhou && minutosDesdeUltima < intervaloMin;
 
       const execucoes24h = j.failure_count_24h + j.success_count_24h;
       const taxaFalha = execucoes24h > 0 ? j.failure_count_24h / execucoes24h : 0;
       const falhaSustentada = j.failure_count_24h >= Math.max(minFailures, 5) && taxaFalha >= 0.25;
 
-      if (falhaAtual || falhaSustentada) {
+      if (falhaAtual || falhaSustentada || falhaPendente) {
         problems.push({
           job: j,
           reason: falhaAtual
             ? `ultima execucao falhou ha ${Math.round(minutosDesdeUltima)}min`
-            : `${j.failure_count_24h} de ${execucoes24h} execucoes falharam em 24h`,
+            : falhaPendente
+              ? `falhou e nao roda de novo ha ${Math.round(minutosDesdeUltima)}min`
+              : `${j.failure_count_24h} de ${execucoes24h} execucoes falharam em 24h`,
         });
         continue;
       }
