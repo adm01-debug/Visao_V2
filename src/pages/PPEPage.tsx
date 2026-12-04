@@ -14,10 +14,13 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCameras } from '@/hooks/useCameras';
 import { usePPEDetection } from '@/hooks/usePPEDetection';
+import { useAuth } from '@/contexts/AuthContext';
+import { Card, CardContent } from '@/components/ui/card';
 import { ComplianceCard } from '@/components/ppe/ComplianceCard';
 import { PPEZonesTab } from '@/components/ppe/PPEZonesTab';
 import { PPEViolationsTab } from '@/components/ppe/PPEViolationsTab';
 import { PPERealtimeTab } from '@/components/ppe/PPERealtimeTab';
+import { PPEConfigTab } from '@/components/ppe/PPEConfigTab';
 import {
   HardHat,
   AlertTriangle,
@@ -27,6 +30,7 @@ import {
   Shield,
   Camera,
   Settings,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageMeta } from '@/components/PageMeta';
@@ -34,6 +38,7 @@ import { PageContent } from '@/components/layout/MainLayout';
 
 export default function PPEPage() {
   const { cameras } = useCameras();
+  const { user } = useAuth();
   const [selectedCamera, setSelectedCamera] = useState('');
   const ppeDetection = usePPEDetection({
     onViolation: (v) => toast.error(`Violação PPE: ${v.zoneName}`),
@@ -155,6 +160,10 @@ export default function PPEPage() {
               <Activity className="w-4 h-4" />
               <span className="hidden sm:inline">Monitoramento</span>
             </TabsTrigger>
+            <TabsTrigger value="config" className="gap-2">
+              <SlidersHorizontal className="w-4 h-4" />
+              <span className="hidden sm:inline">Configura??o</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="zones">
@@ -170,6 +179,17 @@ export default function PPEPage() {
               violations={ppeDetection.violations}
               acknowledgeViolation={ppeDetection.acknowledgeViolation}
             />
+          </TabsContent>
+          <TabsContent value="config">
+            {selectedCamera ? (
+              <PPEConfigTab cameraId={selectedCamera} userId={user?.id} />
+            ) : (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Selecione uma c?mera para configurar a detec??o.
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
           <TabsContent value="realtime">
             <PPERealtimeTab
