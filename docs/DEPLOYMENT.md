@@ -65,6 +65,14 @@ VITE_APP_ENV=production
 
 ## ☁️ Deploy em Cloud Providers
 
+> **Aviso de veracidade (2026-12-02).** O deploy real deste projeto é a
+> **Vercel**, pelo projeto `visao-v2` conectado ao repositório: todo merge na
+> `main` publica. Nenhum workflow do repositório publica em AWS, Google Cloud ou
+> Azure, e não existe arquivo de configuração para nenhum dos três
+> (`aws`/`gcloud`/`az` não aparecem em `.github/workflows/`). As receitas abaixo
+> ficam como **alternativas não testadas** — seguir uma delas não substitui nem
+> desliga a Vercel. Ver `docs/agentes/deploy-infra.md`.
+
 ### AWS (S3 + CloudFront)
 
 1. Build do projeto:
@@ -136,10 +144,27 @@ Criar buckets:
 
 ### 4. Configurar Edge Functions
 
+As edges `analyze-frame` e `process-alert` **não existem** — este trecho citava
+nomes que nunca foram criados. Os nomes reais estão em `supabase/functions/`
+(74 diretórios). Para publicar uma, use o slug do diretório:
+
 ```bash
-supabase functions deploy analyze-frame
-supabase functions deploy process-alert
+supabase functions deploy process-frame      # pipeline de frame
+supabase functions deploy send-alert-notification
+supabase functions deploy mediamtx-proxy
 ```
+
+Para publicar todas, percorra os diretórios em vez de manter uma lista no doc:
+
+```bash
+for fn in supabase/functions/*/; do
+  [ -f "$fn/index.ts" ] && supabase functions deploy "$(basename "$fn")"
+done
+```
+
+> `supabase/config.toml` declara `verify_jwt` para 25 funções. As demais usam o
+> padrão da plataforma (`true`) — conferir antes de publicar, porque o deploy
+> aplica o valor do config.
 
 ## 🔐 Segurança em Produção
 
