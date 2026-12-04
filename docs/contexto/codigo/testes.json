@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 297,
+ "total": 298,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 232
+  "unit": 233
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 195
+   "arquivos": 196
   },
   {
    "padrao": "tests/",
@@ -913,6 +913,16 @@
     "src/hooks/useMotionMasks.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+   "tipo": "unit",
+   "linhas": 119,
+   "testa": [
+    "src/hooks/useAlerts.ts",
+    "src/hooks/useRealtimeAlerts.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/__tests__/useUserRole.test.tsx",
@@ -2704,6 +2714,7 @@
   "src/hooks/clip-recorder/types.ts": 1,
   "src/hooks/clip-recorder/useClipStorage.ts": 1,
   "src/hooks/notifications/notificationTypes.ts": 1,
+  "src/hooks/useAlerts.ts": 1,
   "src/hooks/useCameras.ts": 1,
   "src/hooks/useCollabGovernance.ts": 1,
   "src/hooks/useFrameBuffer.ts": 1,
@@ -2712,6 +2723,7 @@
   "src/hooks/useMonitorGroups.ts": 1,
   "src/hooks/useMotionMasks.ts": 1,
   "src/hooks/useNotifications.ts": 1,
+  "src/hooks/useRealtimeAlerts.ts": 1,
   "src/hooks/useSidebarStatus.ts": 1,
   "src/hooks/useUserRole.ts": 2,
   "src/hooks/video-stream/useStreamStats.ts": 1,
@@ -3011,7 +3023,6 @@
    "src/hooks/useAlarmRecurrenceQueue.ts",
    "src/hooks/useAlarmSchemes.ts",
    "src/hooks/useAlarmTreatment.ts",
-   "src/hooks/useAlerts.ts",
    "src/hooks/useAnalysisStream.ts",
    "src/hooks/useAnalytics.ts",
    "src/hooks/useArbiterInvariants.ts",
@@ -3110,7 +3121,6 @@
    "src/hooks/usePtzControl.ts",
    "src/hooks/useQueue.ts",
    "src/hooks/useRealtimeAlertNotifications.ts",
-   "src/hooks/useRealtimeAlerts.ts",
    "src/hooks/useRealtimeAnalysisHistory.ts",
    "src/hooks/useRealtimeRecognition.ts",
    "src/hooks/useRecording.ts",

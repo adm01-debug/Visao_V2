@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19cdc7307b` · branch `main` · 2026-12-04 20:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f59a20aada` · branch `main` · 2026-12-04 21:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1345,7 +1345,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `state` | `void_unattributed` | compara, escreve | `src/lib/maintenance/acknowledgementDecay.ts`<br>`src/lib/maintenance/escalationAckGate.ts` |
 | `status` | `CHANNEL_ERROR` | compara | `src/pages/NvrDetailPage.tsx` |
 | `status` | `CLOSED` | compara | `src/pages/NvrDetailPage.tsx` |
-| `status` | `SUBSCRIBED` | compara | `src/pages/NvrDetailPage.tsx` |
+| `status` | `SUBSCRIBED` | compara | `src/hooks/useRealtimeAlerts.ts`<br>`src/pages/NvrDetailPage.tsx` |
 | `status` | `TIMED_OUT` | compara | `src/pages/NvrDetailPage.tsx` |
 | `status` | `absent` | escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `acknowledged` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`supabase/functions/public-api/index.ts` |
@@ -3708,7 +3708,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3118 testes em 275 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3123 testes em 276 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3928,6 +3928,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/recaptureFlow.test.tsx` | 5 | PtzCalibrationPanel · fluxo de recaptura (integração) · dispara recaptureRequired e exibe mensagem de erro quando revalidação acusa desvio > 10% · não exibe recaptureRequired quando o desvio está dentro do threshold · abre o diálogo de confirmação de recaptura mostrando o desvio detectado … |
 | `src/components/vision/__tests__/VisionPipelineFleetCard.test.tsx` | 5 | VisionPipelineFleetCard · declara ausência em vez de fingir saúde · mostra o pior primeiro e nomeia o processador suspenso · separa pressão de barramento da saúde do processador … |
 | `src/hooks/__tests__/useFrameBuffer.test.ts` | 5 | useFrameBuffer — invariante de snapshot estável · getBufferStats retorna o MESMO objeto entre chamadas sem mutação (snapshot estável) · o hook expõe stats estáveis entre renders até o buffer mudar · pushFrame invalida apenas o cache da câmera mutada … |
+| `src/hooks/__tests__/useRealtimeAlerts.test.tsx` | 5 | useRealtimeAlerts · acumula os alertas recebidos e marca conexao ao receber SUBSCRIBED · filtra o acumulo pela severidade pedida mas entrega tudo ao callback · remove do acumulo quando o alerta e excluido … |
 | `src/lib/__tests__/motionMaskEditSchema.test.ts` | 5 | editMaskSchema · aceita nome, regra e sensibilidade validos e apara o nome · recusa nome vazio ou so com espacos · recusa nome acima de 80 caracteres com a mensagem do campo … |
 | `src/lib/__tests__/wizardTemplateRecommendation.test.ts` | 5 | recommendTemplates · sugere intrusão para zona restrita · sugere ALPR para estacionamento · sugere EPI para segurança … |
 | `src/lib/agents/__tests__/arbiterInvariants.test.ts` | 5 | arbiterInvariants · mantém as quatro invariantes na ordem canônica · trata invariante ausente como falha explícita · ignora chave desconhecida vinda do banco … |
@@ -4260,6 +4261,8 @@ _nenhum item encontrado_
 | valores padrão (somente leitura em memória). | `src/hooks/useProductivityConfig.ts` |
 | Check push permission on mount | `src/hooks/useRealtimeAlertNotifications.ts` |
 | Autoplay blocked - user interaction required | `src/hooks/useRealtimeAlertNotifications.ts` |
+| * Quando informado, o hook acumula em `alerts` apenas os alertas recebidos ao | `src/hooks/useRealtimeAlerts.ts` |
+| * Teto do acumulo em memoria, para nao crescer sem limite numa tela aberta. */ | `src/hooks/useRealtimeAlerts.ts` |
 | Show browser push notification if enabled and permission granted | `src/hooks/useRealtimeAlerts.ts` |
 | * Máximo de faces por frame */ | `src/hooks/useRealtimeRecognition.ts` |
 | a regra única; aqui ela serve para *explicar* antes de tentar e para não | `src/hooks/useRemoteCommand.ts` |
@@ -4396,6 +4399,4 @@ _nenhum item encontrado_
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
 | * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
 | * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
-| * Este módulo não inventa informação — ele apenas separa as duas metades e | `src/lib/agents/healingTrail.ts` |
-| reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
-| … +793 linhas — lista completa em `context.json` | |
+| … +795 linhas — lista completa em `context.json` | |

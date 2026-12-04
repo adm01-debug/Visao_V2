@@ -1363,7 +1363,7 @@
     "src/pages/DashboardV2.tsx",
     "src/pages/EvaluationPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useAnalysisStream.ts",
@@ -3922,13 +3922,14 @@
    "hooks_exportados": [
     "useRealtimeAlerts"
    ],
-   "linhas": 136,
+   "linhas": 180,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
-    "useEffect"
+    "useEffect",
+    "useState"
    ],
    "canais_realtime": [
     "alerts-realtime"
@@ -3937,7 +3938,7 @@
    "usado_por_arquivos": [
     "src/hooks/useAlerts.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useRealtimeAnalysisHistory.ts",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19cdc7307b` · branch `main` · 2026-12-04 20:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f59a20aada` · branch `main` · 2026-12-04 21:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -360,12 +360,12 @@
 | status | valor `starting` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cameras/LivePreviewPlayer.tsx`<br>`compara:supabase/functions/_shared/replicate.ts`<br>`escreve:supabase/functions/_shared/replicate.ts` |
 | status | valor `ended` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cameras/LivePreviewPlayer.tsx` |
 | status | valor `moving` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/ptz/PtzCalibratedPresetsPanel.tsx`<br>`escreve:src/components/ptz/PtzCalibratedPresetsPanel.tsx` |
+| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useRealtimeAlerts.ts`<br>`compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `on_time` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/cronSchedule.ts` |
 | status | valor `transport_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/evidence/exportRegistryView.ts`<br>`escreve:src/lib/evidence/exportRegistryView.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/faces/attestationConference.ts`<br>`compara:src/pages/AttestationConferencePage.tsx`<br>`escreve:src/lib/faces/attestationConference.ts`<br>`escreve:src/pages/AttestationConferencePage.tsx` |
 | status | valor `absent` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/faces/attestationConference.ts`<br>`escreve:src/pages/AttestationConferencePage.tsx` |
 | status | valor `unavailable` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/faces/attestationConference.ts`<br>`compara:src/pages/AttestationConferencePage.tsx`<br>`escreve:src/lib/faces/attestationConference.ts`<br>`escreve:src/pages/AttestationConferencePage.tsx` |
-| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `CHANNEL_ERROR` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `TIMED_OUT` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `CLOSED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |

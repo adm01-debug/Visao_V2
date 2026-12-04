@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "19cdc7307ba3dd79b165549ac9155186ce8c60fb",
+  "sha": "f59a20aada685b93ff71974ac054208a2f550b1c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 20:18 UTC",
-  "files_total": 3154,
-  "code_files": 2413,
-  "code_lines": 389066
+  "generated_at": "2026-12-04 21:14 UTC",
+  "files_total": 3155,
+  "code_files": 2414,
+  "code_lines": 389229
  },
  "version": "1.3.2",
- "facts_hash": "3672e28f5dcb6abb",
+ "facts_hash": "8bf24ae03b0bc9f3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 997,
-   ".tsx": 707,
+   ".tsx": 708,
    ".sql": 399,
    ".mjs": 289,
    ".js": 11,
@@ -52051,8 +52051,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 187,
-   "lines": 23216,
+   "files": 188,
+   "lines": 23379,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -64026,6 +64026,14 @@
    {
     "file": "src/hooks/useRealtimeAlertNotifications.ts",
     "text": "Autoplay blocked - user interaction required"
+   },
+   {
+    "file": "src/hooks/useRealtimeAlerts.ts",
+    "text": "* Quando informado, o hook acumula em `alerts` apenas os alertas recebidos ao"
+   },
+   {
+    "file": "src/hooks/useRealtimeAlerts.ts",
+    "text": "* Teto do acumulo em memoria, para nao crescer sem limite numa tela aberta. */"
    },
    {
     "file": "src/hooks/useRealtimeAlerts.ts",
@@ -82547,6 +82555,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useRealtimeAlerts.ts",
+    "field": "status",
+    "value": "SUBSCRIBED",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useRealtimeAnalysisHistory.ts",
     "field": "type",
     "value": "analysis",
@@ -92547,6 +92561,26 @@
    {
     "file": "src/hooks/__tests__/useMotionMasks.test.ts",
     "name": "usa um canal realtime novo a cada montagem, mesmo no mesmo milissegundo"
+   },
+   {
+    "file": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    "name": "useRealtimeAlerts"
+   },
+   {
+    "file": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    "name": "acumula os alertas recebidos e marca conexao ao receber SUBSCRIBED"
+   },
+   {
+    "file": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    "name": "filtra o acumulo pela severidade pedida mas entrega tudo ao callback"
+   },
+   {
+    "file": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    "name": "remove do acumulo quando o alerta e excluido"
+   },
+   {
+    "file": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    "name": "nao inscreve no realtime quando desabilitado"
    },
    {
     "file": "src/hooks/__tests__/useUserRole.test.tsx",
@@ -116827,6 +116861,10 @@
       "compara:src/hooks/useNotifications.ts",
       "escreve:src/hooks/useNotifications.ts"
      ],
+     "SUBSCRIBED": [
+      "compara:src/hooks/useRealtimeAlerts.ts",
+      "compara:src/pages/NvrDetailPage.tsx"
+     ],
      "recording": [
       "compara:src/hooks/useRecording.ts",
       "escreve:src/hooks/useRecording.ts",
@@ -116922,9 +116960,6 @@
       "compara:src/pages/goals-alerts/CollaboratorKPICard.tsx",
       "compara:src/pages/goals-alerts/goalsTypes.ts",
       "escreve:src/pages/goals-alerts/goalsTypes.ts"
-     ],
-     "SUBSCRIBED": [
-      "compara:src/pages/NvrDetailPage.tsx"
      ],
      "CHANNEL_ERROR": [
       "compara:src/pages/NvrDetailPage.tsx"
@@ -130529,6 +130564,14 @@
    },
    {
     "kind": "status",
+    "msg": "valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useRealtimeAlerts.ts",
+     "compara:src/pages/NvrDetailPage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `on_time` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/lib/cronSchedule.ts"
@@ -130568,13 +130611,6 @@
      "compara:src/pages/AttestationConferencePage.tsx",
      "escreve:src/lib/faces/attestationConference.ts",
      "escreve:src/pages/AttestationConferencePage.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/pages/NvrDetailPage.tsx"
     ]
    },
    {
@@ -154737,7 +154773,7 @@
   },
   "src/hooks/useRealtimeAlerts.ts": {
    "path": "src/hooks/useRealtimeAlerts.ts",
-   "lines": 136,
+   "lines": 180,
    "exports": [
     "function useRealtimeAlerts"
    ],
@@ -154748,7 +154784,16 @@
     "⚠️ ${newAlert.message}",
     "🚨 ALERTA CRÍTICO: ${newAlert.message}"
    ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "SUBSCRIBED",
+     "kind": "compara"
+    }
+   ],
    "rule_comments": [
+    "* Quando informado, o hook acumula em `alerts` apenas os alertas recebidos ao",
+    "* Teto do acumulo em memoria, para nao crescer sem limite numa tela aberta. */",
     "Show browser push notification if enabled and permission granted"
    ],
    "hooks": [
@@ -156032,6 +156077,19 @@
     "reflete no item o interruptor ligado/desligado",
     "não consulta o banco quando a análise contínua está desligada",
     "usa um canal realtime novo a cada montagem, mesmo no mesmo milissegundo"
+   ]
+  },
+  "src/hooks/__tests__/useRealtimeAlerts.test.tsx": {
+   "path": "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+   "lines": 119,
+   "is_test": true,
+   "doc": "`useRealtimeAlerts` — acumulo e estado de conexao. O documento REAL-TIME.md especifica `{ alerts, isConnected }` alem do callback `onNewAlert`. Estes casos fixam que o acumulo respeita o filtro de severidade, que `isConnected` reflete o status do canal e que o callback continua recebendo todos os al …",
+   "tests": [
+    "useRealtimeAlerts",
+    "acumula os alertas recebidos e marca conexao ao receber SUBSCRIBED",
+    "filtra o acumulo pela severidade pedida mas entrega tudo ao callback",
+    "remove do acumulo quando o alerta e excluido",
+    "nao inscreve no realtime quando desabilitado"
    ]
   },
   "src/hooks/__tests__/useUserRole.test.tsx": {
@@ -181965,10 +182023,20 @@
   }
  },
  "git": {
-  "sha": "19cdc7307ba3dd79b165549ac9155186ce8c60fb",
+  "sha": "f59a20aada685b93ff71974ac054208a2f550b1c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "f59a20a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)",
+    "files": [
+     "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+     "src/hooks/useRealtimeAlerts.ts"
+    ]
+   },
    {
     "sha": "19cdc73",
     "date": "2026-12-04",
@@ -182338,16 +182406,6 @@
     "files": [
      "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
     ]
-   },
-   {
-    "sha": "311cf5c",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(automacao): lote do cron volta a ser aceito pela edge (#327)",
-    "files": [
-     "supabase/functions/process-automation-rules/index.ts",
-     "supabase/functions/process-automation-rules/parseBatch.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -182374,6 +182432,14 @@
    [
     "docs/SECURITY_BEST_PRACTICES.md",
     2
+   ],
+   [
+    "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useRealtimeAlerts.ts",
+    1
    ],
    [
     "supabase/functions/cron-watchdog/index.ts",
@@ -182421,14 +182487,6 @@
    ],
    [
     "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
-    1
-   ],
-   [
-    "supabase/functions/process-automation-rules/engine.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/process-automation-rules/engine.ts",
     1
    ]
   ]
