@@ -4385,6 +4385,7 @@
   "src/hooks/useAvatarUpload.ts": [
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/avatarUrl.ts",
    "src/lib/file-validation.ts"
   ],
   "src/hooks/useBandwidthMonitor.ts": [
@@ -4909,6 +4910,9 @@
   ],
   "src/lib/alertSounds.ts": [
    "src/lib/logger.ts"
+  ],
+  "src/lib/avatarUrl.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/lib/browserNotifications.ts": [
    "src/lib/logger.ts"
@@ -6085,6 +6089,7 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/useAvatarUpload.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/avatarUrl.ts",
    "src/lib/logger.ts"
   ],
   "src/pages/RecognitionAnalyticsPage.tsx": [

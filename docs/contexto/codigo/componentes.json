@@ -9717,7 +9717,7 @@
     "ProfilePage"
    ],
    "export_default": "ProfilePage",
-   "linhas": 324,
+   "linhas": 325,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

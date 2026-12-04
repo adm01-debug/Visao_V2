@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
+  "commit": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
   "branch": "main",
-  "data_commit": "2026-12-04T08:52:55-03:00",
+  "data_commit": "2026-12-04T16:00:53-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6e38398f",
+    "data": "2026-12-04",
+    "assunto": "fix: assina o avatar carregado de bucket privado (#351)"
+   },
    {
     "sha": "f86fa1e9",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "6cfd27a4",
     "data": "2026-12-03",
     "assunto": "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)"
-   },
-   {
-    "sha": "60720c2a",
-    "data": "2026-12-03",
-    "assunto": "fix(facial): reconhecimento passa a comparar descritores reais (#329)"
    }
   ],
-  "arquivos_mudados_7d": 236,
+  "arquivos_mudados_7d": 223,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 46
+    "mudancas": 41
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 36
+    "mudancas": 31
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "bun.lock",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
@@ -254,10 +254,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/AlertsByCameraChart.tsx",
-    "mudancas": 4
-   },
-   {
     "arquivo": "src/components/behavior/useBehaviorAnalysis.ts",
     "mudancas": 4
    },
@@ -271,10 +267,6 @@
    },
    {
     "arquivo": "src/index.css",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/ProductivityDashboardPage.tsx",
     "mudancas": 4
    },
    {
@@ -296,12 +288,20 @@
    {
     "arquivo": "tests/e2e/mobile-nav-content-overlap.spec.ts",
     "mudancas": 4
+   },
+   {
+    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 118
+    "commits": 119
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3078,
-  "arquivos_codigo": 1993,
-  "linhas_codigo": 344518,
+  "arquivos_total": 3079,
+  "arquivos_codigo": 1994,
+  "linhas_codigo": 344573,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1776,7 +1776,7 @@
   },
   "src/hooks": {
    "arquivos": 187,
-   "linhas": 23218
+   "linhas": 23216
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1791,8 +1791,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 307,
-   "linhas": 57316
+   "arquivos": 308,
+   "linhas": 57347
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1804,7 +1804,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25146
+   "linhas": 25147
   },
   "src/providers": {
    "arquivos": 7,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31590
+   "linhas": 31614
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1848,7 +1848,7 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 220
+   "linhas": 221
   },
   "vitest.config.ts": {
    "arquivos": 1,

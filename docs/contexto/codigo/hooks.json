@@ -1496,7 +1496,7 @@
    "hooks_exportados": [
     "useAvatarUpload"
    ],
-   "linhas": 75,
+   "linhas": 73,
    "dominio": "hooks",
    "tabelas": [
     "avatars",

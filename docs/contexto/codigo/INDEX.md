@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f86fa1e97ddd9292905cb0f3a6eacc1691b221ee` (2026-12-04T08:52:55-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6e38398ffdcd173a378ff13ee0717c796ab30e29` (2026-12-04T16:00:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1700), Markdown (423), SQL (399), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1701), Markdown (423), SQL (399), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3078 |
-| arquivos_codigo | 1993 |
-| linhas_codigo | 344518 |
+| arquivos_total | 3079 |
+| arquivos_codigo | 1994 |
+| linhas_codigo | 344573 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -57,7 +57,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (77)
 - componentes: src/components (525), src/pages (84), src/contexts (11)
 - hooks: src/hooks (172), src/components (21), src/stores (17)
-- servicos_logica: src/lib (195), src/stores (18), src/config (11)
+- servicos_logica: src/lib (196), src/stores (18), src/config (11)
 - testes: co-localizado (__tests__) (195), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
@@ -100,7 +100,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | contexts | 0 | 0 | 12 | 7 | 0 | 1 |
 | hooks | 0 | 0 | 158 | 159 | 13 | 70 |
 | layouts | 0 | 0 | 6 | 97 | 25 | 47 |
-| lib | 0 | 0 | 79 | 97 | 25 | 47 |
+| lib | 0 | 0 | 80 | 97 | 25 | 47 |
 | lib/alarms | 0 | 0 | 23 | 0 | 0 | 0 |
 | lib/collab | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/devices | 0 | 0 | 11 | 0 | 0 | 0 |
@@ -242,7 +242,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Edge functions
 - `admin-slow-queries` — tabelas: -; chamada por 1 arquivo(s) do front
-- `admin-users` — tabelas: profiles, user_roles; chamada por 1 arquivo(s) do front
+- `admin-users` — tabelas: avatars, profiles, user_roles; chamada por 1 arquivo(s) do front
 - `agent-ingest` — tabelas: agent_discoveries, agent_relay_tasks, local_agents; chamada por 2 arquivo(s) do front
 - `agent-pair` — tabelas: local_agents; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `alertmanager-silence` — tabelas: alertmanager_silences_audit; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -397,16 +397,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22949 nós · 39874 arestas · 1963 comunidades · grafo do commit `f86fa1e9`
-- comunidades maiores: button.tsx (524), cn (425), scripts (339), input.tsx (311), App.tsx (261), react (227), PtzCalibrationPanel.tsx (144), LocalAgentsPage.tsx (128), AddCameraDialog.tsx (126), rateLimiter.ts (118), webhookSchemas.ts (97), DashboardV2.tsx (90)
+- 22952 nós · 39885 arestas · 1926 comunidades · grafo do commit `6e38398f`
+- comunidades maiores: badge.tsx (442), scripts (339), cn (307), App.tsx (277), react (205), useAuth (176), tooltip.tsx (174), DashboardV2.tsx (161), button.tsx (158), rateLimiter.ts (130), useCameras (120), webhookSchemas.ts (110)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package.json (46)
-- package-lock.json (36)
+- package.json (41)
+- package-lock.json (31)
 - CHANGELOG.md (26)
-- bun.lock (26)
+- bun.lock (25)
 - docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (10)
 - scripts/automation.config.json (10)
 - scripts/README.md (8)
@@ -417,7 +417,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (4)
 - docs/estado/05-INFRA-CI.md (4)
 - src/App.tsx (4)
-- src/components/AlertsByCameraChart.tsx (4)
+- src/components/behavior/useBehaviorAnalysis.ts (4)
 
 ## Workflows
 - `a11y-axe.yml` — Accessibility (axe-core) (pull_request, push, workflow_dispatch)
@@ -998,6 +998,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-04 `6e38398f` fix: assina o avatar carregado de bucket privado (#351)
 - 2026-12-04 `f86fa1e9` feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)
 - 2026-12-04 `c264049c` infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)
 - 2026-12-04 `49c21152` fix(automacao): conserta o doctor e liga as regras de camera offline (#349)
@@ -1012,7 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `b54b89c1` fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)
 - 2026-12-03 `d99dbc4f` fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)
 - 2026-12-03 `6720cacd` fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)
-- 2026-12-03 `4c9e9632` chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

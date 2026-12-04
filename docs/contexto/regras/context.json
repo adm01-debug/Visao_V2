@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
+  "sha": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 12:06 UTC",
-  "files_total": 3153,
-  "code_files": 2412,
-  "code_lines": 388981
+  "generated_at": "2026-12-04 19:02 UTC",
+  "files_total": 3154,
+  "code_files": 2413,
+  "code_lines": 389036
  },
  "version": "1.3.2",
- "facts_hash": "f7220ae29b98a150",
+ "facts_hash": "65f8a5eaaf287291",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 996,
+   ".ts": 997,
    ".tsx": 707,
    ".sql": 399,
    ".mjs": 289,
@@ -46610,7 +46610,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 99
+    "deps_count": 100
    },
    {
     "path": "",
@@ -47117,6 +47117,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "avatars",
      "profiles",
      "user_roles"
     ],
@@ -51162,7 +51163,7 @@
   {
    "module": "(raiz)",
    "files": 12,
-   "lines": 1019,
+   "lines": 1020,
    "tables": [],
    "exports": [
     "cypress.config.ts: defineConfig",
@@ -52051,7 +52052,7 @@
   {
    "module": "src/hooks",
    "files": 187,
-   "lines": 23218,
+   "lines": 23216,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52362,8 +52363,8 @@
   },
   {
    "module": "src/lib",
-   "files": 307,
-   "lines": 57316,
+   "files": 308,
+   "lines": 57347,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52382,6 +52383,7 @@
     "alertSoundPresets.ts: NOMES_DE_PRESET, NomeDePreset, PresetSelecionado, ROTULOS_DE_PRESET, DESCRICOES_DE_PRESET, PRESETS_DE_SOM",
     "alertSounds.ts: AlertSeverity, ToneType, TONE_TYPES, SoundConfig, SoundSettings, getSoundSettings",
     "analytics.ts: initAnalytics, trackEvent, trackPageView, trackError, setUser, trackTiming",
+    "avatarUrl.ts: extrairCaminhoDoAvatar, reassinarUrlDoAvatar",
     "browserInfo.ts: BrowserInfo, detectBrowser, resolutionBucket",
     "browserNotifications.ts: NotificationPermissionStatus, getNotificationPermission, requestNotificationPermission, isNotificationSupported, showBrowserNotification, setBrowserNotificationsEnabled",
     "buildVersion.ts: forceBundleRefresh, startBuildVersionWatcher, getCurrentBuildId",
@@ -52413,8 +52415,7 @@
     "heatmapExport.ts: ZonaExportavel, LinhaDeExportacaoDeZona, faixaDaHora, cabecalhosDeZona, linhasDeExportacaoDeZonas, nomeDoArquivoDeExportacao",
     "imageOptimization.ts: optimizeImage",
     "ipUtils.ts: isValidIPv4, isValidIPv6, isLocalhost, isPrivateIP, ipToNumber, isIPInCIDR",
-    "lazyHls.ts: getHls, getCachedHls",
-    "lazyLoad.tsx: LoadingFallback, PageLoadingFallback, withLazyLoad, LazyPages"
+    "lazyHls.ts: getHls, getCachedHls"
    ],
    "docs": [
     "accessibility.ts: Accessibility Utilities - VISÃO Assistentes para conformidade com WCAG 2.1 AA.",
@@ -52454,6 +52455,7 @@
     "src/lib/alertSoundPresets.ts",
     "src/lib/alertSounds.ts",
     "src/lib/analytics.ts",
+    "src/lib/avatarUrl.ts",
     "src/lib/browserInfo.ts",
     "src/lib/browserNotifications.ts",
     "src/lib/buildVersion.ts",
@@ -52525,8 +52527,7 @@
     "src/lib/viewportPrefetch.ts",
     "src/lib/wizardClient.ts",
     "src/lib/wizardTemplateRecommendation.ts",
-    "src/lib/zoneGeometry.ts",
-    "src/lib/__tests__/alertSoundAssets.test.ts"
+    "src/lib/zoneGeometry.ts"
    ]
   },
   {
@@ -52563,7 +52564,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25146,
+   "lines": 25147,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -53020,7 +53021,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31856,
+   "lines": 31880,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53029,6 +53030,7 @@
     "api_usage_logs",
     "arm_disarm_states",
     "audit_logs",
+    "avatars",
     "camera_detection_rules",
     "camera_events",
     "camera_health_state",
@@ -53607,7 +53609,8 @@
    },
    "avatars": {
     "ref": [
-     "src/hooks/useAvatarUpload.ts"
+     "src/hooks/useAvatarUpload.ts",
+     "supabase/functions/admin-users/index.ts"
     ]
    },
    "behavior_analyses": {
@@ -57170,7 +57173,8 @@
   },
   "storage": {
    "avatars": [
-    "src/hooks/useAvatarUpload.ts"
+    "src/hooks/useAvatarUpload.ts",
+    "supabase/functions/admin-users/index.ts"
    ],
    "faces": [
     "src/hooks/useFaceRecognition.ts"
@@ -57304,6 +57308,10 @@
    {
     "file": "src/hooks/clip-recorder/useClipStorage.ts",
     "count": 5
+   },
+   {
+    "file": "src/lib/avatarUrl.ts",
+    "count": 1
    },
    {
     "file": "src/lib/clipStorageUrls.ts",
@@ -64158,6 +64166,10 @@
    {
     "file": "src/lib/agentRestartBudget.ts",
     "text": "100)}% da frota afetada (limite ${Math.round(policy.breakerFraction * 100)}%)`,"
+   },
+   {
+    "file": "src/lib/avatarUrl.ts",
+    "text": "expira; esta funcao reassina a partir do caminho guardado nela."
    },
    {
     "file": "src/lib/clipRetention.ts",
@@ -77170,6 +77182,11 @@
     "file": "src/lib/agentHealing.ts",
     "name": "MINUTE_MS",
     "value": "60"
+   },
+   {
+    "file": "src/lib/avatarUrl.ts",
+    "name": "AVATAR_BUCKET",
+    "value": "'avatars'"
    },
    {
     "file": "src/lib/buildVersion.ts",
@@ -130740,7 +130757,8 @@
     "kind": "tabela",
     "msg": "tabela `avatars` usada no código não existe nas migrations/types do repo",
     "where": [
-     "src/hooks/useAvatarUpload.ts"
+     "src/hooks/useAvatarUpload.ts",
+     "supabase/functions/admin-users/index.ts"
     ]
    },
    {
@@ -131118,6 +131136,13 @@
     "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
+     "src/lib/avatarUrl.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
      "src/lib/clipStorageUrls.ts"
     ]
    },
@@ -131462,7 +131487,7 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 220,
+   "lines": 221,
    "exports": [
     "default defineConfig"
    ],
@@ -151613,7 +151638,7 @@
   },
   "src/hooks/useAvatarUpload.ts": {
    "path": "src/hooks/useAvatarUpload.ts",
-   "lines": 75,
+   "lines": 73,
    "exports": [
     "function useAvatarUpload"
    ],
@@ -157011,6 +157036,24 @@
     "const trackError",
     "const setUser",
     "const trackTiming"
+   ]
+  },
+  "src/lib/avatarUrl.ts": {
+   "path": "src/lib/avatarUrl.ts",
+   "lines": 31,
+   "exports": [
+    "function extrairCaminhoDoAvatar",
+    "function reassinarUrlDoAvatar"
+   ],
+   "dyn_from": 1,
+   "params": [
+    {
+     "name": "AVATAR_BUCKET",
+     "value": "'avatars'"
+    }
+   ],
+   "rule_comments": [
+    "expira; esta funcao reassina a partir do caminho guardado nela."
    ]
   },
   "src/lib/browserInfo.ts": {
@@ -169300,7 +169343,7 @@
   },
   "src/pages/ProfilePage.tsx": {
    "path": "src/pages/ProfilePage.tsx",
-   "lines": 324,
+   "lines": 325,
    "exports": [
     "function ProfilePage"
    ],
@@ -174198,7 +174241,7 @@
   },
   "supabase/functions/admin-users/index.ts": {
    "path": "supabase/functions/admin-users/index.ts",
-   "lines": 160,
+   "lines": 184,
    "tables": [
     {
      "table": "user_roles",
@@ -174207,6 +174250,10 @@
     {
      "table": "profiles",
      "op": "select"
+    },
+    {
+     "table": "avatars",
+     "op": "ref"
     }
    ],
    "table_cols": {
@@ -174223,6 +174270,9 @@
    "rpc": [
     "has_role",
     "replace_user_role"
+   ],
+   "storage": [
+    "avatars"
    ],
    "env": [
     "SUPABASE_ANON_KEY",
@@ -181898,10 +181948,23 @@
   }
  },
  "git": {
-  "sha": "f86fa1e97ddd9292905cb0f3a6eacc1691b221ee",
+  "sha": "6e38398ffdcd173a378ff13ee0717c796ab30e29",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "6e38398",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: assina o avatar carregado de bucket privado (#351)",
+    "files": [
+     "src/hooks/useAvatarUpload.ts",
+     "src/lib/avatarUrl.ts",
+     "src/pages/ProfilePage.tsx",
+     "supabase/functions/admin-users/index.ts",
+     "vite.config.ts"
+    ]
+   },
    {
     "sha": "f86fa1e",
     "date": "2026-12-04",
@@ -182274,21 +182337,16 @@
      "tests/e2e/global-setup.ts",
      "tests/e2e/helpers/authSession.ts"
     ]
-   },
-   {
-    "sha": "5340610",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)",
-    "files": [
-     "src/components/navigation/__tests__/navRoutes.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     9
+   ],
+   [
+    "src/pages/ProfilePage.tsx",
+    2
    ],
    [
     "supabase/functions/monitoring-center-dispatch/index.ts",
@@ -182323,6 +182381,22 @@
     2
    ],
    [
+    "src/hooks/useAvatarUpload.ts",
+    1
+   ],
+   [
+    "src/lib/avatarUrl.ts",
+    1
+   ],
+   [
+    "supabase/functions/admin-users/index.ts",
+    1
+   ],
+   [
+    "vite.config.ts",
+    1
+   ],
+   [
     "supabase/functions/_shared/cronGuard.ts",
     1
    ],
@@ -182344,26 +182418,6 @@
    ],
    [
     "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261204130000_regra_camera_offline.sql",
-    1
-   ],
-   [
-    "src/hooks/zone-detection/useZoneEventCreator.ts",
-    1
-   ],
-   [
-    "DEPLOYMENT.md",
-    1
-   ],
-   [
-    "docker-compose.dev.yml",
     1
    ]
   ]

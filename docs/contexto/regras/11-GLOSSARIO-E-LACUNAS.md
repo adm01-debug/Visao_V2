@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f86fa1e97d` · branch `main` · 2026-12-04 12:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6e38398ffd` · branch `main` · 2026-12-04 19:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -394,7 +394,7 @@
 | coluna | coluna `storage_bucket` usada no código não existe no schema de `media_assets` |  |
 | coluna | coluna `storage_key` usada no código não existe no schema de `media_assets` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `src/hooks/useAvatarUpload.ts` |
+| tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `src/hooks/useAvatarUpload.ts`<br>`supabase/functions/admin-users/index.ts` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `emails` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
@@ -448,6 +448,7 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useSitePlans.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useStorage.ts` |
 | dinâmico | 5 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/clip-recorder/useClipStorage.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/avatarUrl.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/clipStorageUrls.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/_shared/storagePurge.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-my-data/index.ts` |

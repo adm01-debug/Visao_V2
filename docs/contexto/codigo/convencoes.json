@@ -16,7 +16,7 @@
    "src/stores (17)"
   ],
   "servicos_logica": [
-   "src/lib (195)",
+   "src/lib (196)",
    "src/stores (18)",
    "src/config (11)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: assina o avatar carregado de bucket privado (#351)",
    "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)",
    "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)",
    "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)",
-   "fix(zonas): alerta de zona passa a carregar dono e camera (#348)",
-   "docs: instalacao com a chave real e guias com o que foi medido (#346)"
+   "fix(zonas): alerta de zona passa a carregar dono e camera (#348)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

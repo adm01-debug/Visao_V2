@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f86fa1e97d` · branch `main` · 2026-12-04 12:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6e38398ffd` · branch `main` · 2026-12-04 19:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2775,6 +2775,7 @@ _nenhum item encontrado_
 | `TIMEOUT` | `2000` | `src/integrations/supabase/previewAuthStorage.ts` |
 | `RETRY_DELAY` | `250` | `src/integrations/supabase/previewAuthStorage.ts` |
 | `MINUTE_MS` | `60` | `src/lib/agentHealing.ts` |
+| `AVATAR_BUCKET` | `'avatars'` | `src/lib/avatarUrl.ts` |
 | `POLL_INTERVAL_MS` | `5` | `src/lib/buildVersion.ts` |
 | `RELOAD_FLAG` | `'visao-build-reload-once'` | `src/lib/buildVersion.ts` |
 | `BUCKET` | `'camera-clips'` | `src/lib/clipStorageUrls.ts` |
@@ -2975,8 +2976,7 @@ _nenhum item encontrado_
 | `MS_PER_MINUTE` | `60` | `src/lib/retention/retentionDebut.ts` |
 | `GRACE_MINUTES` | `15` | `src/lib/retention/retentionRegistry.ts` |
 | `WARN_CADENCE_FACTOR` | `2` | `src/lib/retention/retentionRegistry.ts` |
-| `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
-| … +147 linhas — lista completa em `context.json` | | |
+| … +148 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4295,6 +4295,7 @@ _nenhum item encontrado_
 | 15% por varredura: numa frota de 60, no máximo 9 reinícios a cada 10 min. | `src/lib/agentRestartBudget.ts` |
 | não apenas os candidatos a reinício: se 40 dos 60 agentes já esgotaram as | `src/lib/agentRestartBudget.ts` |
 | 100)}% da frota afetada (limite ${Math.round(policy.breakerFraction * 100)}%)`, | `src/lib/agentRestartBudget.ts` |
+| expira; esta funcao reassina a partir do caminho guardado nela. | `src/lib/avatarUrl.ts` |
 | * Retenção padrão em dias (aplica quando nenhuma regra específica bate). */ | `src/lib/clipRetention.ts` |
 | nunca expira | `src/lib/clipRetention.ts` |
 | * Esta lógica é pura e determinística de propósito: é a mesma regra executada | `src/lib/clockSkew.ts` |
@@ -4397,5 +4398,4 @@ _nenhum item encontrado_
 | * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
 | * Este módulo não inventa informação — ele apenas separa as duas metades e | `src/lib/agents/healingTrail.ts` |
 | reconhece a regra que produziu o veto, para que a UI consiga responder à | `src/lib/agents/healingTrail.ts` |
-| * Regra de robustez: motivo desconhecido NUNCA é descartado. Cai em | `src/lib/agents/healingTrail.ts` |
-| … +789 linhas — lista completa em `context.json` | |
+| … +790 linhas — lista completa em `context.json` | |

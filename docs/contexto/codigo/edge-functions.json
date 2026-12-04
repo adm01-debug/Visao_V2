@@ -113,7 +113,7 @@
    "nome": "admin-users",
    "entrada": "supabase/functions/admin-users/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 184,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -121,6 +121,7 @@
     "POST"
    ],
    "tabelas": [
+    "avatars",
     "profiles",
     "user_roles"
    ],

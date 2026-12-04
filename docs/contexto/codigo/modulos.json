@@ -232,9 +232,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -2065,9 +2063,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -3716,9 +3712,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -4852,9 +4846,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -5126,7 +5118,7 @@
    "modulo": "hooks",
    "arquivos": 158,
    "testes": 0,
-   "linhas": 19897,
+   "linhas": 19895,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5598,7 +5590,6 @@
     "undelivered_critical_count"
    ],
    "buckets": [
-    "avatars",
     "faces"
    ],
    "canais_realtime": [
@@ -6709,9 +6700,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -6788,9 +6777,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 79,
+   "arquivos": 80,
    "testes": 0,
-   "linhas": 11670,
+   "linhas": 11701,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6981,9 +6970,7 @@
     "release_ptz_lock",
     "revoke_capability_grant"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
@@ -7853,7 +7840,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22872,
+   "linhas": 22873,
    "itens_menu": [
     "Agenda",
     "Agendamentos",
@@ -8378,9 +8365,7 @@
     "treat_event_alert",
     "undelivered_critical_count"
    ],
-   "buckets": [
-    "avatars"
-   ],
+   "buckets": [],
    "canais_realtime": [
     "alerts-realtime",
     "analysis-timeline",
