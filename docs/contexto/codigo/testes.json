@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 289,
+ "total": 290,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 224
+  "unit": 225
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 187
+   "arquivos": 188
   },
   {
    "padrao": "tests/",
@@ -1140,6 +1140,15 @@
     "src/lib/pictureInPicture.ts"
    ],
    "casos": 19
+  },
+  {
+   "arquivo": "src/lib/__tests__/portabilidadeParidade.test.ts",
+   "tipo": "unit",
+   "linhas": 118,
+   "testa": [
+    "supabase/functions/_shared/portability.ts"
+   ],
+   "casos": 11
   },
   {
    "arquivo": "src/lib/__tests__/productivityDescribe.test.ts",
@@ -2789,6 +2798,7 @@
   "supabase/functions/_shared/maskSecrets.ts": 1,
   "supabase/functions/_shared/mediamtxPath.ts": 1,
   "supabase/functions/_shared/networkError.ts": 2,
+  "supabase/functions/_shared/portability.ts": 1,
   "supabase/functions/_shared/redactWebhookUrl.ts": 1,
   "supabase/functions/_shared/storagePurge.ts": 1,
   "supabase/functions/_shared/visionProvider.ts": 1,
@@ -3122,6 +3132,7 @@
    "device-commands",
    "device-connect",
    "evidence-seal",
+   "export-my-data",
    "firmware-fingerprint",
    "fleet-health",
    "forget-user-media",

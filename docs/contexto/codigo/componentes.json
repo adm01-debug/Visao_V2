@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 632,
+ "total": 633,
  "orfaos": 66,
  "nomes_duplicados": {
   "ActionSheet": [
@@ -5425,7 +5425,7 @@
     "AccountDeletionCard"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 129,
    "dominio": "components/security",
    "hooks_locais": [
     "useAuth"
@@ -5465,6 +5465,24 @@
    ],
    "tabelas": [],
    "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/security/DataExportCard.tsx",
+   "exports": [
+    "DataExportCard"
+   ],
+   "export_default": "DataExportCard",
+   "linhas": 166,
+   "dominio": "components/security",
+   "hooks_locais": [
+    "useAuth"
+   ],
+   "tabelas": [],
+   "edges": [
+    "export-my-data"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -6784,7 +6802,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 312,
+   "usado_por": 313,
    "orfao": false
   },
   {
@@ -6848,7 +6866,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 248,
+   "usado_por": 249,
    "orfao": false
   },
   {
@@ -8464,7 +8482,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -9698,7 +9716,7 @@
     "ProfilePage"
    ],
    "export_default": "ProfilePage",
-   "linhas": 323,
+   "linhas": 324,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

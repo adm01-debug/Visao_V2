@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c8ceed1aa7f7f761535c2dd565565b1e74bf89c8` (2026-12-03T20:26:13-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `938ed48068c4eebff4c202176073a94192aa5775` (2026-12-03T21:18:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1684), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1688), Markdown (423), SQL (395), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3057 |
-| arquivos_codigo | 1976 |
-| linhas_codigo | 342180 |
+| arquivos_total | 3061 |
+| arquivos_codigo | 1980 |
+| linhas_codigo | 342736 |
 | rotas | 90 |
 | rotas_http_backend | 15 |
 | vistas_por_id | 0 |
 | itens_menu | 82 |
 | modulos | 146 |
-| componentes | 632 |
+| componentes | 633 |
 | hooks | 232 |
-| edge_functions | 73 |
+| edge_functions | 74 |
 | tabelas | 187 |
 | migrations | 376 |
 | cron_jobs | 49 |
-| testes | 289 |
+| testes | 290 |
 | workflows | 46 |
 | scripts | 357 |
 | docs_md | 423 |
 
 ## Onde ficam as coisas
 - telas: src/pages (77)
-- componentes: src/components (524), src/pages (84), src/contexts (11)
+- componentes: src/components (525), src/pages (84), src/contexts (11)
 - hooks: src/hooks (172), src/components (21), src/stores (17)
 - servicos_logica: src/lib (193), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (187), tests/ (41), outro (31)
+- testes: co-localizado (__tests__) (188), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -69,7 +69,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components | 0 | 0 | 120 | 100 | 24 | 47 |
+| components | 0 | 0 | 120 | 100 | 25 | 47 |
 | components/admin | 0 | 0 | 62 | 8 | 7 | 21 |
 | components/alarms | 0 | 0 | 8 | 9 | 0 | 5 |
 | components/alerts | 0 | 0 | 7 | 0 | 0 | 0 |
@@ -87,20 +87,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/ptz | 0 | 0 | 19 | 3 | 4 | 6 |
 | components/reports | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/scanner | 0 | 0 | 5 | 0 | 0 | 0 |
-| components/security | 0 | 0 | 11 | 3 | 2 | 4 |
+| components/security | 0 | 0 | 12 | 3 | 3 | 4 |
 | components/settings | 0 | 0 | 14 | 5 | 1 | 10 |
-| components/sidebar | 0 | 0 | 21 | 97 | 24 | 47 |
+| components/sidebar | 0 | 0 | 21 | 97 | 25 | 47 |
 | components/skeletons | 0 | 0 | 13 | 0 | 0 | 0 |
 | components/ui | 0 | 0 | 80 | 8 | 0 | 0 |
 | components/video-player | 0 | 0 | 6 | 2 | 1 | 0 |
 | components/widgets | 0 | 0 | 33 | 4 | 0 | 2 |
 | components/zones | 0 | 0 | 5 | 25 | 2 | 5 |
-| config | 0 | 0 | 11 | 97 | 24 | 47 |
+| config | 0 | 0 | 11 | 97 | 25 | 47 |
 | constants | 0 | 0 | 22 | 0 | 0 | 0 |
 | contexts | 0 | 0 | 12 | 7 | 0 | 1 |
 | hooks | 0 | 0 | 158 | 159 | 13 | 70 |
-| layouts | 0 | 0 | 6 | 97 | 24 | 47 |
-| lib | 0 | 0 | 77 | 97 | 24 | 47 |
+| layouts | 0 | 0 | 6 | 97 | 25 | 47 |
+| lib | 0 | 0 | 77 | 97 | 25 | 47 |
 | lib/alarms | 0 | 0 | 23 | 0 | 0 | 0 |
 | lib/collab | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/devices | 0 | 0 | 11 | 0 | 0 | 0 |
@@ -111,7 +111,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/retention | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/vision | 0 | 0 | 9 | 0 | 0 | 0 |
 | middleware | 0 | 0 | 6 | 0 | 0 | 0 |
-| pages | 76 | 75 | 75 | 141 | 38 | 102 |
+| pages | 76 | 75 | 75 | 141 | 39 | 102 |
 | pages/dev | 0 | 2 | 2 | 1 | 2 | 6 |
 | providers | 0 | 0 | 7 | 2 | 0 | 1 |
 | stores | 0 | 0 | 18 | 1 | 0 | 0 |
@@ -256,6 +256,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `device-commands` — tabelas: device_registration_audit, device_registrations, device_remote_commands; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `device-connect` — tabelas: device_registration_audit, device_registrations; chamada por 1 arquivo(s) do front
 - `evidence-seal` — tabelas: cameras, evidence_exports; chamada por 1 arquivo(s) do front
+- `export-my-data` — tabelas: -; chamada por 1 arquivo(s) do front
 - `firmware-fingerprint` — tabelas: firmware_fingerprint_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `fleet-health` — tabelas: camera_health_state, cameras, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `forget-user-media` — tabelas: media_assets, media_forget_audit; chamada por 1 arquivo(s) do front
@@ -362,7 +363,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
-- papéis no código: status (32), admin (15), alert (11), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
+- papéis no código: status (33), admin (15), alert (11), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
 - enums de papel: app_role: admin|manager|operator|viewer; org_role: owner|admin|member|viewer
 - guards: src/components/ProtectedRoute.tsx · rotas protegidas: 69 · públicas: /, /__test/live-preview, /__test/ptz-calibration, /*, /acesso-negado, /docs/api, /precos, /reset-password
 - feature flags: ENABLE_ANALYTICS, ENABLE_DEVTOOLS, FEATURE_CONFIG, FEATURE_X, adminOnly, disabledFeature, enabledFeature, newFlag, nonexistent, nova-tela, novo-inbox, percentFeature
@@ -385,8 +386,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22832 nós · 39644 arestas · 1948 comunidades · grafo do commit `c8ceed1a`
-- comunidades maiores: badge.tsx (498), cn (391), scripts (339), layout/MainLayout.tsx (271), react (234), button.tsx (223), App.tsx (211), LoadingStatesChecklistPage.tsx (151), PtzCalibrationPanel.tsx (124), AddCameraDialog.tsx (116), FaceRecognitionPage.tsx (112), rateLimiter.ts (96)
+- 22851 nós · 39699 arestas · 1945 comunidades · grafo do commit `938ed480`
+- comunidades maiores: badge.tsx (486), react (343), scripts (339), App.tsx (303), cn (209), PtzCalibrationPanel.tsx (149), VideoStreamPlayer.tsx (148), rateLimiter.ts (128), useAuth (124), WidgetRenderer.tsx (119), webhookSchemas.ts (91), snapshot.py (89)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -396,9 +397,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (26)
 - bun.lock (26)
 - scripts/automation.config.json (8)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (7)
 - scripts/README.md (7)
 - docs/agentes/github-ci.md (6)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
 - AGENTS.md (4)
@@ -953,7 +954,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/SCALING.md` — 📈 Scaling Guide - Projeto VISÃO (176 linhas)
 - `docs/SDK.md` — 🔌 SDK Reference - Projeto VISÃO (282 linhas)
 - `docs/SECURITY-IP-WHITELIST.md` — 🔒 Sistema de Whitelist de IPs - VISÃO (200 linhas)
-- `docs/SECURITY.md` — 🔒 Security Guide - Projeto VISÃO (114 linhas)
+- `docs/SECURITY.md` — 🔒 Security Guide - Projeto VISÃO (123 linhas)
 - `docs/SECURITY_BEST_PRACTICES.md` — Security Best Practices (152 linhas)
 - `docs/SECURITY_GUIDE.md` — 🔐 Guia de Segurança (64 linhas)
 - `docs/SECURITY_REVIEW_CALENDAR.md` — 🗓️ Calendário de Revisão de Segurança — VISÃO (43 linhas)
@@ -986,6 +987,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-03 `938ed480` feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)
 - 2026-12-03 `c8ceed1a` feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)
 - 2026-12-03 `21552985` fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)
 - 2026-12-03 `af38e4e1` feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)
@@ -1000,7 +1002,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `21f2a83e` fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)
 - 2026-12-03 `53406107` test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)
 - 2026-12-03 `d18ab93f` fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)
-- 2026-12-02 `c1eb1aad` fix(jornada): para de fabricar atraso e produtividade de pessoas reais (#297)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

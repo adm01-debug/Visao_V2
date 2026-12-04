@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 73,
+ "total": 74,
  "verify_jwt_false": [
   "csp-anomaly-notify",
   "glacier-stuck-monitor",
@@ -49,6 +49,7 @@
   "supabase/functions/_shared/onvifIo.ts",
   "supabase/functions/_shared/onvifPullPointParse.ts",
   "supabase/functions/_shared/onvifSoap.ts",
+  "supabase/functions/_shared/portability.ts",
   "supabase/functions/_shared/publicApiSchemas.ts",
   "supabase/functions/_shared/pullPointLease.ts",
   "supabase/functions/_shared/rateLimiter.ts",
@@ -972,6 +973,40 @@
    ],
    "chamada_pelo_front": [
     "src/hooks/useEvidenceExports.ts"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "export-my-data",
+   "entrada": "supabase/functions/export-my-data/index.ts",
+   "arquivos": 1,
+   "linhas": 168,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "logger.ts",
+    "portability.ts",
+    "rateLimiter.ts",
+    "storagePurge.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/components/security/DataExportCard.tsx"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,

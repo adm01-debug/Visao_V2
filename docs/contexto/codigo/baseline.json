@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
+  "commit": "938ed48068c4eebff4c202176073a94192aa5775",
   "branch": "main",
-  "data_commit": "2026-12-03T20:26:13-03:00",
+  "data_commit": "2026-12-03T21:18:20-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "938ed480",
+    "data": "2026-12-03",
+    "assunto": "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)"
+   },
    {
     "sha": "c8ceed1a",
     "data": "2026-12-03",
@@ -126,14 +131,9 @@
     "sha": "82d044fb",
     "data": "2026-12-02",
     "assunto": "chore(repo): para de rastrear o audit_report.pdf que a build regenera (#287)"
-   },
-   {
-    "sha": "dcc4c62e",
-    "data": "2026-12-02",
-    "assunto": "feat(notificações): o sino do cabeçalho passa a abrir a lista de notificações (#284)"
    }
   ],
-  "arquivos_mudados_7d": 200,
+  "arquivos_mudados_7d": 201,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -184,16 +184,16 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/lib/__tests__",
+    "mudancas": 8
+   },
+   {
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 7
+   },
+   {
     "pasta": "scripts/README.md",
     "mudancas": 7
-   },
-   {
-    "pasta": "src/lib/__tests__",
-    "mudancas": 7
-   },
-   {
-    "pasta": "docs/agentes/github-ci.md",
-    "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -218,15 +218,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "scripts/README.md",
     "mudancas": 7
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 6
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 101
+    "commits": 102
    },
    {
     "autor": "dependabot[bot]",
@@ -322,21 +322,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3057,
-  "arquivos_codigo": 1976,
-  "linhas_codigo": 342180,
+  "arquivos_total": 3061,
+  "arquivos_codigo": 1980,
+  "linhas_codigo": 342736,
   "rotas": 90,
   "rotas_http_backend": 15,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
-  "componentes": 632,
+  "componentes": 633,
   "hooks": 232,
-  "edge_functions": 73,
+  "edge_functions": 74,
   "tabelas": 187,
   "migrations": 376,
   "cron_jobs": 49,
-  "testes": 289,
+  "testes": 290,
   "workflows": 46,
   "scripts": 357,
   "docs_md": 423
@@ -1751,8 +1751,8 @@
    "linhas": 4565
   },
   "src/components": {
-   "arquivos": 651,
-   "linhas": 89475
+   "arquivos": 652,
+   "linhas": 89643
   },
   "src/config": {
    "arquivos": 12,
@@ -1787,8 +1787,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 302,
-   "linhas": 56736
+   "arquivos": 303,
+   "linhas": 56854
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1800,7 +1800,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 24944
+   "linhas": 24945
   },
   "src/providers": {
    "arquivos": 7,
@@ -1827,8 +1827,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 142,
-   "linhas": 30790
+   "arquivos": 144,
+   "linhas": 31059
   },
   "tailwind.config.ts": {
    "arquivos": 1,

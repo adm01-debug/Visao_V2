@@ -3168,6 +3168,13 @@
    "src/hooks/useCameraVault.ts",
    "src/hooks/useUserRole.ts"
   ],
+  "src/components/security/DataExportCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
   "src/components/security/EnvelopeEncryptionCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -3209,6 +3216,7 @@
    "src/components/security/AccessEventsList.tsx",
    "src/components/security/AccountDeletionCard.tsx",
    "src/components/security/AuditLogTable.tsx",
+   "src/components/security/DataExportCard.tsx",
    "src/components/security/SecurityListsPanel.tsx",
    "src/components/security/SecurityMFAPanel.tsx",
    "src/components/security/SecurityStatsCards.tsx",
@@ -6627,6 +6635,13 @@
   "supabase/functions/evidence-seal/index.ts": [
    "supabase/functions/_shared/custodyManifest.ts",
    "supabase/functions/_shared/evidenceSealRequest.ts"
+  ],
+  "supabase/functions/export-my-data/index.ts": [
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/portability.ts",
+   "supabase/functions/_shared/rateLimiter.ts",
+   "supabase/functions/_shared/storagePurge.ts"
   ],
   "supabase/functions/firmware-fingerprint/index.ts": [
    "supabase/functions/_shared/errorAudit.ts"

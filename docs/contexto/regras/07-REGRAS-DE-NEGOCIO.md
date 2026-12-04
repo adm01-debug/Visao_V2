@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c8ceed1aa7` · branch `main` · 2026-12-03 23:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `938ed48068` · branch `main` · 2026-12-04 00:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2972,7 +2972,7 @@ _nenhum item encontrado_
 | `STALLED_CADENCE_FACTOR` | `4` | `src/lib/retention/retentionRegistry.ts` |
 | `DEBUT_CADENCE_FACTOR` | `1` | `src/lib/retention/retentionRegistry.ts` |
 | `MAX_DETACHED_WINDOWS` | `6` | `src/lib/views/detachedMonitor.ts` |
-| … +142 linhas — lista completa em `context.json` | | |
+| … +144 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3108,6 +3108,7 @@ _nenhum item encontrado_
 | `const DEDUP_MS = 2 * 60 * 60 * 1000; // 2h` | `supabase/functions/cron-watchdog-escalate/index.ts` |
 | `.gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString())` | `supabase/functions/csp-anomaly-notify/index.ts` |
 | `{ maxRequests: 5, windowMs: 60 * 60 * 1000 },` | `supabase/functions/delete-my-account/index.ts` |
+| `{ maxRequests: 3, windowMs: 60 * 60 * 1000 },` | `supabase/functions/export-my-data/index.ts` |
 | `await new Promise((r) => setTimeout(r, 1000 * 2 ** (attempt - 1)));` | `supabase/functions/nvr-recording-download/index.ts` |
 | `const DEDUP_MS = 60 * 60 * 1000; // 1h` | `supabase/functions/preview-telemetry-alert/index.ts` |
 | `const since = new Date(at.getTime() - 10 * 60 * 1000).toISOString();` | `supabase/functions/process-frame/index.ts` |
@@ -3277,8 +3278,7 @@ _nenhum item encontrado_
 | `WHERE cutoff_at = v_now - interval '30 days') >= 2,` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `v_now timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '400 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| `(v_row->>'registered_at')::timestamptz + interval '1 minute'` | `supabase/migrations/20260729152247_c834c24a-4e4c-4c8f-a542-9a201d4b8793.sql` |
-| … +57 linhas — lista completa em `context.json` | |
+| … +58 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -3670,7 +3670,7 @@ _nenhum item encontrado_
 | Sweep de ${AXIS_LABEL[axis]}: ${sweep_ms} ms medidos, mas não persistidos (${error.message}). | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Valores inválidos: use números decimais. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Pré-voo abortado. Dome parado. | `src/components/ptz/PtzLimitPreflightDialog.tsx` |
-| … +392 linhas — lista completa em `context.json` | |
+| … +393 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3704,7 +3704,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3020 testes em 267 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3034 testes em 268 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3781,6 +3781,7 @@ _nenhum item encontrado_
 | `src/__tests__/lib/collabGovernanceView.test.ts` | 14 | modelo de visão — convites · mostra convite vencido como vencido antes do cron materializar a coluna · oferece resposta apenas à organização convidada · oferece revogação apenas à dona da rede e nunca autoaceite … |
 | `src/hooks/__tests__/useMotionMasks.test.ts` | 14 | useMotionMasks — escopo da lista · mantém as máscaras quando a releitura de fundo falha na mesma câmera · não expõe as máscaras da câmera anterior quando a consulta da nova câmera falha · volta a mostrar as máscaras quando a consulta do novo escopo funciona … |
 | `src/lib/__tests__/navBadge.test.ts` | 14 | navBadge — regressão do rótulo textual · exibe o contador de câmeras  · navBadge — N1..N5 · N1 número: só finito e positivo renderiza … |
+| `src/lib/__tests__/portabilidadeParidade.test.ts` | 14 | paridade exclusão ↔ exportação · o SQL da migration foi lido de verdade · TODA tabela que a exclusão apaga está na exportação · a exportação não inventa tabela que a exclusão não toca … |
 | `src/lib/alarms/__tests__/eventAdmission.test.ts` | 14 | admitEvent · admite dentro da janela declarada · recusa fora da janela informando o motivo exato · E1 — evento que ninguém vigia é recusa neutra … |
 | `src/lib/vision/__tests__/processorContract.test.ts` | 14 | processorContract — entrada · C1 deriva prazo do modo autorizado, nunca do processador · processorContract — saída · C2 trata laudo malformado como falha, nunca como sucesso silencioso … |
 | `supabase/functions/_shared/__tests__/storagePurge_test.ts` | 14 | purgeUserStorage remove arquivo direto do avatar · purgeUserStorage desce nas pastas de clipes por câmera · purgeUserStorage ignora pasta vazia · purgeUserStorage trata bucket inexistente como vazio … |
@@ -4010,6 +4011,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/ptz/PtzSetupWizard.tsx` |
 | `notify` | `src/components/rule-editor/RuleEditorConstants.ts` |
 | `invoke(` | `src/components/security/AccountDeletionCard.tsx` |
+| `invoke(` | `src/components/security/DataExportCard.tsx` |
 | `invoke(` | `src/components/security/EnvelopeEncryptionCard.tsx` |
 | `invoke(` | `src/components/settings/SettingsBackupCard.tsx` |
 | `invoke(` | `src/components/telegram/useTelegramConfig.ts` |
@@ -4175,6 +4177,7 @@ _nenhum item encontrado_
 | * VISÃO - Rule Conditions Section | `src/components/rule-editor/ConditionsSection.tsx` |
 | * VISÃO - Rule Schedule Section | `src/components/rule-editor/ScheduleSection.tsx` |
 | * A edge function `delete-my-account` (com rate limit e cascata via | `src/components/security/AccountDeletionCard.tsx` |
+| qualquer limite de resposta. | `src/components/security/DataExportCard.tsx` |
 | useMultiCameraRecognition) usavam apenas as funcoes de reproducao. Resultado: | `src/components/settings/AlertSoundSettings.tsx` |
 | Onda 139: convite recebido tem prazo — o contador é o que impede que | `src/components/sidebar/config/categories.ts` |
 | * SkeletonFallback - Skeleton genérico mínimo, sem dependências externas | `src/components/skeletons/SkeletonFallback.tsx` |
@@ -4381,5 +4384,4 @@ _nenhum item encontrado_
 | * Regra que produziu a decisão. Os nomes seguem as âncoras R0..R3 documentadas | `src/lib/agents/healingTrail.ts` |
 | * Rótulo curto da regra, para badge. */ | `src/lib/agents/healingTrail.ts` |
 | resolvido, apenas registrado. Pintar de verde ensinaria o operador a tratar | `src/lib/agents/healingTrail.ts` |
-| * Trecho canônico que identifica a regra dentro do motivo gravado. */ | `src/lib/agents/healingTrail.ts` |
-| … +778 linhas — lista completa em `context.json` | |
+| … +780 linhas — lista completa em `context.json` | |

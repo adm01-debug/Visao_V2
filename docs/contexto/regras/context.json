@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
+  "sha": "938ed48068c4eebff4c202176073a94192aa5775",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-03 23:28 UTC",
-  "files_total": 3132,
-  "code_files": 2391,
-  "code_lines": 386341
+  "generated_at": "2026-12-04 00:19 UTC",
+  "files_total": 3136,
+  "code_files": 2395,
+  "code_lines": 386897
  },
  "version": "1.3.2",
- "facts_hash": "37daa7eab34aed42",
+ "facts_hash": "da248527e432270f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,8 +885,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 983,
-   ".tsx": 704,
+   ".ts": 986,
+   ".tsx": 705,
    ".sql": 395,
    ".mjs": 288,
    ".js": 11,
@@ -46565,13 +46565,14 @@
      "zones"
     ],
     "invokes_transitive": [
-     "delete-my-account"
+     "delete-my-account",
+     "export-my-data"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -46721,13 +46722,14 @@
      "zones"
     ],
     "invokes_transitive": [
-     "delete-my-account"
+     "delete-my-account",
+     "export-my-data"
     ],
     "rpc_transitive": [
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "",
@@ -47678,6 +47680,27 @@
     "external": [],
     "invokes": [],
     "doc": "Onda 158 — evidence-seal: o servidor é quem sela a prova. Verbos: { action: \"seal\", camera_id, requested_from_utc, requested_to_utc, segments[], transformations[], pixels_altered } { action: \"verify\", export_id } { action: \"dossier\", export_id } (Onda 160 — cópia portátil para terceiros)",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "export-my-data",
+    "file": "supabase/functions/export-my-data/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -49987,7 +50010,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 658,
+  "components_count": 659,
   "hooks": [
    {
     "name": "useContacts",
@@ -51571,8 +51594,8 @@
   },
   {
    "module": "src/components",
-   "files": 651,
-   "lines": 89475,
+   "files": 652,
+   "lines": 89643,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52296,8 +52319,8 @@
   },
   {
    "module": "src/lib",
-   "files": 302,
-   "lines": 56736,
+   "files": 303,
+   "lines": 56854,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -52377,7 +52400,8 @@
     "src/components",
     "src/hooks",
     "src/integrations",
-    "src/types"
+    "src/types",
+    "supabase/functions"
    ],
    "file_list": [
     "src/lib/accessibility.ts",
@@ -52496,7 +52520,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 24944,
+   "lines": 24945,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -52952,8 +52976,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 143,
-   "lines": 31056,
+   "files": 145,
+   "lines": 31325,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53048,6 +53072,7 @@
     "onvifIo.ts: DiscoveredDirection, DiscoveredIoPort, parseIsoDurationMs, extractRelayOutputs, extractDigitalInputs, extractRelayState",
     "onvifPullPointParse.ts: ParsedOnvifEvent, ParsedSubscribeResponse, parseSubscribeResponse, leaseFromDeviceClocks, parsePullMessages, classifySoapFailure",
     "onvifSoap.ts: escapeXml, wsseHeader, SoapResult, soapCall",
+    "portability.ts: TabelaDoTitular, LIMITE_POR_TABELA, PAGINA, TABELAS_DO_TITULAR, NOMES_DAS_TABELAS, filtroDeDono",
     "publicApiSchemas.ts: armDisarmSchema, acknowledgeAlertSchema, panicSchema, clipUrlQuerySchema, eventsSummaryQuerySchema, ArmDisarmInput",
     "pullPointLease.ts: PullPointStatus, PullPointFailureKind, PullPointAction, PullPointReason, PullPointSubscription, PullPointDecision",
     "rateLimiter.ts: RateLimitConfig, RATE_LIMITS, checkRateLimit",
@@ -53062,8 +53087,7 @@
     "testMode.ts: TestModeContext, isTestModeActive, TestModeShortCircuitResult, buildTestModeResponse, RecordTestModeSuppressionInput, recordTestModeSuppression",
     "timelineAttestation.ts: StayConfidence, TransitFlag, PersonStay, PersonTransit, PersonTimeline, ATTESTATION_FORMAT",
     "timeout.ts: TimeoutError, withTimeout, fetchWithTimeout, DEFAULT_TIMEOUTS",
-    "validation.ts: uuidSchema, imageBase64Schema, analyzeImageSchema, analyzeLicensePlateSchema, detectFacesSchema, compareFacesSchema",
-    "visionProvider.ts: NomeDeProvedor, ProvedorDeVisao, ProvedorAusente, BASE_SILICONFLOW_PADRAO, MODELO_SILICONFLOW_PADRAO, BASE_LOVABLE"
+    "validation.ts: uuidSchema, imageBase64Schema, analyzeImageSchema, analyzeLicensePlateSchema, detectFacesSchema, compareFacesSchema"
    ],
    "docs": [
     "auth.ts: Shared Auth - Supabase Edge Functions Autenticação compartilhada com tipagem forte",
@@ -53105,6 +53129,7 @@
     "supabase/functions/_shared/onvifIo.ts",
     "supabase/functions/_shared/onvifPullPointParse.ts",
     "supabase/functions/_shared/onvifSoap.ts",
+    "supabase/functions/_shared/portability.ts",
     "supabase/functions/_shared/publicApiSchemas.ts",
     "supabase/functions/_shared/pullPointLease.ts",
     "supabase/functions/_shared/rateLimiter.ts",
@@ -53157,8 +53182,7 @@
     "supabase/functions/csp-report/index.ts",
     "supabase/functions/delete-my-account/index.ts",
     "supabase/functions/detect-behavior/index.ts",
-    "supabase/functions/detect-faces/index.ts",
-    "supabase/functions/device-commands/index.ts"
+    "supabase/functions/detect-faces/index.ts"
    ]
   },
   {
@@ -56171,6 +56195,7 @@
     "supabase/functions/camera-ptz-control/index.ts",
     "supabase/functions/delete-my-account/index.ts",
     "supabase/functions/evidence-seal/index.ts",
+    "supabase/functions/export-my-data/index.ts",
     "supabase/functions/fleet-health/index.ts",
     "supabase/functions/forget-user-media/index.ts",
     "supabase/functions/health/index.test.ts",
@@ -56267,6 +56292,7 @@
     "supabase/functions/device-commands/index.ts",
     "supabase/functions/device-connect/index.ts",
     "supabase/functions/evidence-seal/index.ts",
+    "supabase/functions/export-my-data/index.ts",
     "supabase/functions/firmware-fingerprint/index.ts",
     "supabase/functions/forget-user-media/index.ts",
     "supabase/functions/glacier-stuck-monitor/index.ts",
@@ -56338,6 +56364,7 @@
     "supabase/functions/device-commands/index.ts",
     "supabase/functions/device-connect/index.ts",
     "supabase/functions/evidence-seal/index.ts",
+    "supabase/functions/export-my-data/index.ts",
     "supabase/functions/firmware-fingerprint/index.ts",
     "supabase/functions/fleet-health/index.ts",
     "supabase/functions/forget-user-media/index.ts",
@@ -56989,6 +57016,9 @@
    "evidence-seal": [
     "src/hooks/useEvidenceExports.ts"
    ],
+   "export-my-data": [
+    "src/components/security/DataExportCard.tsx"
+   ],
    "fixture-edge": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -57229,6 +57259,10 @@
    },
    {
     "file": "supabase/functions/_shared/storagePurge.ts",
+    "count": 2
+   },
+   {
+    "file": "supabase/functions/export-my-data/index.ts",
     "count": 2
    },
    {
@@ -61625,6 +61659,10 @@
     "msg": "Migração falhou"
    },
    {
+    "file": "src/components/security/DataExportCard.tsx",
+    "msg": "Não foi possível exportar: ${motivo}"
+   },
+   {
     "file": "src/components/security/EnvelopeEncryptionCard.tsx",
     "msg": "Falha ao carregar estatísticas do cofre"
    },
@@ -63595,6 +63633,10 @@
    {
     "file": "src/components/security/AccountDeletionCard.tsx",
     "text": "* A edge function `delete-my-account` (com rate limit e cascata via"
+   },
+   {
+    "file": "src/components/security/DataExportCard.tsx",
+    "text": "qualquer limite de resposta."
    },
    {
     "file": "src/components/settings/AlertSoundSettings.tsx",
@@ -67251,6 +67293,10 @@
    {
     "file": "supabase/functions/evidence-seal/index.ts",
     "text": "integridade — nunca deve ser mascarada como erro genérico."
+   },
+   {
+    "file": "supabase/functions/export-my-data/index.ts",
+    "text": "e embutir vídeo em JSON estouraria qualquer limite."
    },
    {
     "file": "supabase/functions/fleet-health/index.ts",
@@ -78141,6 +78187,16 @@
     "value": "8"
    },
    {
+    "file": "supabase/functions/_shared/portability.ts",
+    "name": "LIMITE_POR_TABELA",
+    "value": "5000"
+   },
+   {
+    "file": "supabase/functions/_shared/portability.ts",
+    "name": "PAGINA",
+    "value": "1000"
+   },
+   {
     "file": "supabase/functions/_shared/pullPointLease.ts",
     "name": "RENEW_FLOOR_MS",
     "value": "45"
@@ -87164,6 +87220,10 @@
     "line": "{ maxRequests: 5, windowMs: 60 * 60 * 1000 },"
    },
    {
+    "file": "supabase/functions/export-my-data/index.ts",
+    "line": "{ maxRequests: 3, windowMs: 60 * 60 * 1000 },"
+   },
+   {
     "file": "supabase/functions/nvr-recording-download/index.ts",
     "line": "await new Promise((r) => setTimeout(r, 1000 * 2 ** (attempt - 1)));"
    },
@@ -93426,6 +93486,62 @@
    {
     "file": "src/lib/__tests__/pictureInPicture.test.ts",
     "name": "falha ao sair também é tratada"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "paridade exclusão ↔ exportação"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "o SQL da migration foi lido de verdade"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "TODA tabela que a exclusão apaga está na exportação"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "a exportação não inventa tabela que a exclusão não toca"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "as colunas de dono batem, tabela por tabela"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "nenhuma tabela fica sem coluna de dono — isso exportaria a base inteira"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "não há tabela repetida na lista"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "filtroDeDono"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "uma coluna devolve null — o chamador usa eq, que é mais direto"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "duas colunas viram filtro OR do PostgREST"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "lista vazia devolve null em vez de filtro vazio, que pegaria tudo"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "limites de paginação"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "a página cabe no teto por tabela, senão a última leitura passaria do limite"
+   },
+   {
+    "file": "src/lib/__tests__/portabilidadeParidade.test.ts",
+    "name": "o teto é alto o suficiente para conta real e finito para não estourar a resposta"
    },
    {
     "file": "src/lib/__tests__/productivityDescribe.test.ts",
@@ -100681,6 +100797,10 @@
    },
    {
     "file": "src/components/security/AccountDeletionCard.tsx",
+    "call": "invoke("
+   },
+   {
+    "file": "src/components/security/DataExportCard.tsx",
     "call": "invoke("
    },
    {
@@ -118985,6 +119105,7 @@
    "supabase/functions/device-commands/index.ts",
    "supabase/functions/device-connect/index.ts",
    "supabase/functions/evidence-seal/index.ts",
+   "supabase/functions/export-my-data/index.ts",
    "supabase/functions/firmware-fingerprint/index.ts",
    "supabase/functions/forget-user-media/index.ts",
    "supabase/functions/glacier-stuck-monitor/index.ts",
@@ -130497,6 +130618,13 @@
     "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/_shared/storagePurge.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/export-my-data/index.ts"
     ]
    },
    {
@@ -146656,7 +146784,7 @@
   },
   "src/components/security/AccountDeletionCard.tsx": {
    "path": "src/components/security/AccountDeletionCard.tsx",
-   "lines": 128,
+   "lines": 129,
    "exports": [
     "function AccountDeletionCard"
    ],
@@ -146706,6 +146834,26 @@
    ],
    "role_checks": [
     "admin"
+   ]
+  },
+  "src/components/security/DataExportCard.tsx": {
+   "path": "src/components/security/DataExportCard.tsx",
+   "lines": 166,
+   "exports": [
+    "function DataExportCard"
+   ],
+   "invokes": [
+    "export-my-data"
+   ],
+   "errors": [
+    "Não foi possível exportar: ${motivo}"
+   ],
+   "rule_comments": [
+    "qualquer limite de resposta."
+   ],
+   "doc": "Exportação dos dados do titular — N-171 (LGPD art. 18, V). `AccountDeletionCard.tsx:82` mandava \"Exporte antes o que precisar guardar\" e não havia exportação nenhuma. Este card é o destino dessa frase. O arquivo é gerado pela edge `export-my-data`, que lê as MESMAS tabelas que a exclusão de conta ap …",
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/components/security/EnvelopeEncryptionCard.tsx": {
@@ -146866,7 +147014,7 @@
   },
   "src/components/security/index.ts": {
    "path": "src/components/security/index.ts",
-   "lines": 8
+   "lines": 9
   },
   "src/components/settings/AlertSoundSettings.tsx": {
    "path": "src/components/settings/AlertSoundSettings.tsx",
@@ -158628,6 +158776,27 @@
     "falha ao sair também é tratada"
    ]
   },
+  "src/lib/__tests__/portabilidadeParidade.test.ts": {
+   "path": "src/lib/__tests__/portabilidadeParidade.test.ts",
+   "lines": 118,
+   "is_test": true,
+   "tests": [
+    "paridade exclusão ↔ exportação",
+    "o SQL da migration foi lido de verdade",
+    "TODA tabela que a exclusão apaga está na exportação",
+    "a exportação não inventa tabela que a exclusão não toca",
+    "as colunas de dono batem, tabela por tabela",
+    "nenhuma tabela fica sem coluna de dono — isso exportaria a base inteira",
+    "não há tabela repetida na lista",
+    "filtroDeDono",
+    "uma coluna devolve null — o chamador usa eq, que é mais direto",
+    "duas colunas viram filtro OR do PostgREST",
+    "lista vazia devolve null em vez de filtro vazio, que pegaria tudo",
+    "limites de paginação",
+    "a página cabe no teto por tabela, senão a última leitura passaria do limite",
+    "o teto é alto o suficiente para conta real e finito para não estourar a resposta"
+   ]
+  },
   "src/lib/__tests__/productivityDescribe.test.ts": {
    "path": "src/lib/__tests__/productivityDescribe.test.ts",
    "lines": 151,
@@ -168470,7 +168639,7 @@
   },
   "src/pages/ProfilePage.tsx": {
    "path": "src/pages/ProfilePage.tsx",
-   "lines": 323,
+   "lines": 324,
    "exports": [
     "function ProfilePage"
    ],
@@ -171721,6 +171890,28 @@
    ],
    "doc": "Onda 155 — transporte SOAP/ONVIF compartilhado. Extraído de camera-io-control (Onda 154) para que o puller de eventos e o controle de I/O falem exatamente o mesmo dialeto com o equipamento. Duas implementações de WS-Security divergindo é como se descobre, seis meses depois, que metade da frota auten …"
   },
+  "supabase/functions/_shared/portability.ts": {
+   "path": "supabase/functions/_shared/portability.ts",
+   "lines": 101,
+   "exports": [
+    "interface TabelaDoTitular",
+    "const LIMITE_POR_TABELA",
+    "const PAGINA",
+    "const TABELAS_DO_TITULAR",
+    "const NOMES_DAS_TABELAS",
+    "function filtroDeDono"
+   ],
+   "params": [
+    {
+     "name": "LIMITE_POR_TABELA",
+     "value": "5000"
+    },
+    {
+     "name": "PAGINA",
+     "value": "1000"
+    }
+   ]
+  },
   "supabase/functions/_shared/publicApiSchemas.ts": {
    "path": "supabase/functions/_shared/publicApiSchemas.ts",
    "lines": 77,
@@ -174577,6 +174768,23 @@
     "integridade — nunca deve ser mascarada como erro genérico."
    ],
    "doc": "Onda 158 — evidence-seal: o servidor é quem sela a prova. Verbos: { action: \"seal\", camera_id, requested_from_utc, requested_to_utc, segments[], transformations[], pixels_altered } { action: \"verify\", export_id } { action: \"dossier\", export_id } (Onda 160 — cópia portátil para terceiros)",
+   "uses_service_role": true
+  },
+  "supabase/functions/export-my-data/index.ts": {
+   "path": "supabase/functions/export-my-data/index.ts",
+   "lines": 168,
+   "dyn_from": 2,
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "e embutir vídeo em JSON estouraria qualquer limite."
+   ],
+   "temporal": [
+    "{ maxRequests: 3, windowMs: 60 * 60 * 1000 },"
+   ],
    "uses_service_role": true
   },
   "supabase/functions/firmware-fingerprint/index.ts": {
@@ -180900,10 +181108,27 @@
   }
  },
  "git": {
-  "sha": "c8ceed1aa7f7f761535c2dd565565b1e74bf89c8",
+  "sha": "938ed48068c4eebff4c202176073a94192aa5775",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "938ed48",
+    "date": "2026-12-03",
+    "author": "adm01-debug",
+    "subject": "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)",
+    "files": [
+     "docs/SECURITY.md",
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/security/AccountDeletionCard.tsx",
+     "src/components/security/DataExportCard.tsx",
+     "src/components/security/index.ts",
+     "src/lib/__tests__/portabilidadeParidade.test.ts",
+     "src/pages/ProfilePage.tsx",
+     "supabase/functions/_shared/portability.ts",
+     "supabase/functions/export-my-data/index.ts"
+    ]
+   },
    {
     "sha": "c8ceed1",
     "date": "2026-12-03",
@@ -181242,25 +181467,12 @@
     "files": [
      "supabase/functions/camera-credentials-vault/index.ts"
     ]
-   },
-   {
-    "sha": "4a82f9a",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "fix(biometria): para de fabricar template facial quando a IA falha (#280)",
-    "files": [
-     "supabase/functions/generate-face-encoding/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    5
-   ],
-   [
-    "supabase/functions/generate-face-encoding/index.ts",
-    2
+    6
    ],
    [
     "src/__tests__/components/cameraMapPopup.test.tsx",
@@ -181287,6 +181499,38 @@
     2
    ],
    [
+    "docs/SECURITY.md",
+    1
+   ],
+   [
+    "src/components/security/AccountDeletionCard.tsx",
+    1
+   ],
+   [
+    "src/components/security/DataExportCard.tsx",
+    1
+   ],
+   [
+    "src/components/security/index.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/portabilidadeParidade.test.ts",
+    1
+   ],
+   [
+    "src/pages/ProfilePage.tsx",
+    1
+   ],
+   [
+    "supabase/functions/_shared/portability.ts",
+    1
+   ],
+   [
+    "supabase/functions/export-my-data/index.ts",
+    1
+   ],
+   [
     "docs/VIDEO_STREAMING.md",
     1
    ],
@@ -181304,34 +181548,6 @@
    ],
    [
     "src/lib/__tests__/pictureInPicture.test.ts",
-    1
-   ],
-   [
-    "src/lib/pictureInPicture.ts",
-    1
-   ],
-   [
-    "public/_headers",
-    1
-   ],
-   [
-    "vercel.json",
-    1
-   ],
-   [
-    "docs/DEPLOY_GUIDE.md",
-    1
-   ],
-   [
-    "docs/estado/11-CREDENCIAIS-PRODUCAO.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/__tests__/visionProvider_test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/visionProvider.ts",
     1
    ]
   ]

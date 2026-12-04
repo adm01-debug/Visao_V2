@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1684)",
+   "TypeScript (1688)",
    "Markdown (423)",
    "SQL (395)",
    "JavaScript (300)",
@@ -2555,7 +2555,7 @@
   {
    "arquivo": "docs/SECURITY.md",
    "titulo": "🔒 Security Guide - Projeto VISÃO",
-   "linhas": 114
+   "linhas": 123
   },
   {
    "arquivo": "docs/SECURITY_BEST_PRACTICES.md",
@@ -3264,7 +3264,7 @@
   "papeis_no_codigo": [
    {
     "papel": "status",
-    "ocorrencias": 32
+    "ocorrencias": 33
    },
    {
     "papel": "admin",

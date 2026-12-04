@@ -6,7 +6,7 @@
    "src/pages (77)"
   ],
   "componentes": [
-   "src/components (524)",
+   "src/components (525)",
    "src/pages (84)",
    "src/contexts (11)"
   ],
@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (187)",
+   "co-localizado (__tests__) (188)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (632)"
+  ".tsx (633)"
  ],
  "alias_imports": {
   "agent/": {},
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)",
    "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)",
    "fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)",
    "feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)",
-   "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)",
-   "feat(analytics): KPI \"Tempo de Resposta\", com a fórmula que o doc não tinha (#315)"
+   "feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

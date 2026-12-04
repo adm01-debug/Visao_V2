@@ -492,6 +492,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -531,7 +532,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -837,6 +838,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -876,7 +878,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -1184,6 +1186,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -1223,7 +1226,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -1551,6 +1554,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -1590,7 +1594,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -1894,6 +1898,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -1933,7 +1938,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -2237,6 +2242,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -2276,7 +2282,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -2643,6 +2649,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -2682,7 +2689,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -2990,6 +2997,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -3029,7 +3037,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -3333,6 +3341,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -3372,7 +3381,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -3681,6 +3690,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -3723,7 +3733,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 523
+   "arquivos_puxados": 524
   },
   {
    "protegida": true,
@@ -4027,6 +4037,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -4066,7 +4077,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -4397,6 +4408,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -4436,7 +4448,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -4747,6 +4759,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -4788,7 +4801,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": false,
@@ -5116,6 +5129,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -5155,7 +5169,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -5459,6 +5473,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -5498,7 +5513,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -5803,6 +5818,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -5842,7 +5858,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": true,
@@ -6178,6 +6194,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -6217,7 +6234,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -6521,6 +6538,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -6560,7 +6578,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": true,
@@ -6877,6 +6895,7 @@
     "detect-behavior",
     "detect-faces",
     "device-connect",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -6916,7 +6935,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": false,
@@ -7260,6 +7279,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -7299,7 +7319,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 530
+   "arquivos_puxados": 531
   },
   {
    "protegida": true,
@@ -7609,6 +7629,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -7648,7 +7669,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -7958,6 +7979,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -7997,7 +8019,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -8301,6 +8323,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -8341,7 +8364,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -8645,6 +8668,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -8685,7 +8709,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -8989,6 +9013,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -9028,7 +9053,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -9404,6 +9429,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -9443,7 +9469,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -9747,6 +9773,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -9786,7 +9813,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -10090,6 +10117,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -10129,7 +10157,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -10433,6 +10461,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -10472,7 +10501,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -10776,6 +10805,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -10815,7 +10845,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -11209,6 +11239,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -11248,7 +11279,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 544
+   "arquivos_puxados": 545
   },
   {
    "protegida": true,
@@ -11586,6 +11617,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -11625,7 +11657,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -11931,6 +11963,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -11971,7 +12004,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -12276,6 +12309,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -12315,7 +12349,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -12647,6 +12681,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -12686,7 +12721,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -12992,6 +13027,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -13033,7 +13069,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -13407,6 +13443,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "forget-user-media",
     "generate-face-encoding",
     "get-mapbox-token",
@@ -13450,7 +13487,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 574
+   "arquivos_puxados": 575
   },
   {
    "protegida": true,
@@ -13754,6 +13791,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -13793,7 +13831,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -14098,6 +14136,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -14137,7 +14176,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -14470,6 +14509,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -14511,7 +14551,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 534
+   "arquivos_puxados": 535
   },
   {
    "protegida": true,
@@ -14815,6 +14855,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -14854,7 +14895,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -15160,6 +15201,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "nvr-recording-convert",
@@ -15202,7 +15244,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 509
+   "arquivos_puxados": 510
   },
   {
    "protegida": true,
@@ -15508,6 +15550,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -15547,7 +15590,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -15851,6 +15894,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -15890,7 +15934,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -16240,6 +16284,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -16279,7 +16324,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -16583,6 +16628,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -16622,7 +16668,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -16926,6 +16972,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -16965,7 +17012,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -17269,6 +17316,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -17308,7 +17356,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -17612,6 +17660,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -17651,7 +17700,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -17978,6 +18027,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -18017,7 +18067,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 519
   },
   {
    "protegida": false,
@@ -18350,6 +18400,7 @@
     "detect-behavior",
     "detect-faces",
     "evidence-seal",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -18389,7 +18440,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": true,
@@ -18696,6 +18747,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -18736,7 +18788,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -19040,6 +19092,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -19079,7 +19132,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -19422,6 +19475,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -19463,7 +19517,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -19768,6 +19822,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -19807,7 +19862,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -20112,6 +20167,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -20151,7 +20207,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -20457,6 +20513,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -20496,7 +20553,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 507
+   "arquivos_puxados": 508
   },
   {
    "protegida": true,
@@ -20803,6 +20860,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -20842,7 +20900,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -21147,6 +21205,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -21186,7 +21245,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -21491,6 +21550,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -21530,7 +21590,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": true,
@@ -21836,6 +21896,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -21878,7 +21939,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -22186,6 +22247,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -22226,7 +22288,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 508
+   "arquivos_puxados": 509
   },
   {
    "protegida": true,
@@ -22531,6 +22593,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -22570,7 +22633,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   },
   {
    "protegida": false,
@@ -22904,6 +22967,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -22943,7 +23007,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": true,
@@ -23247,6 +23311,7 @@
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
+    "export-my-data",
     "generate-face-encoding",
     "get-mapbox-token",
     "onvif-autodiscover",
@@ -23286,7 +23351,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 506
+   "arquivos_puxados": 507
   }
  ],
  "rotas_http_backend": [
