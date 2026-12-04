@@ -105,7 +105,7 @@ quando a CLI termina com sucesso, para não apagar os tipos ativos em caso de fa
 ### Uso
 
 ```typescript
-import { Database } from '@/types/supabase';
+import type { Database } from '@/integrations/supabase/types';
 
 type Alert = Database['public']['Tables']['alerts']['Row'];
 ```

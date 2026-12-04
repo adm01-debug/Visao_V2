@@ -168,15 +168,39 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 ### Verificar Permissão
 
+`@/hooks/usePermissions` **não existe** — nunca existiu neste repositório. A
+permissão fina é por **capacidade**, não por par verbo/recurso:
+
 ```typescript
-import { usePermissions } from '@/hooks/usePermissions';
+import { useCapabilities } from '@/hooks/useCapabilities';
 
-const { can, role } = usePermissions();
+const { can, canAny, loading } = useCapabilities();
 
-if (can('delete', 'cameras')) {
-  // Pode deletar câmeras
+if (can('cameras.manage')) {
+  // Pode criar, editar e remover câmeras
 }
 ```
+
+As capacidades vêm da RPC `my_capabilities` e a lista fechada está em
+`src/lib/permissions/capabilities.ts` (21 capacidades: `cameras.view`,
+`cameras.manage`, `cameras.ptz.control`, `recordings.export`,
+`recordings.delete`, `alerts.acknowledge`, `users.grant_capability`,
+`audit.view`…).
+
+Para esconder um trecho de UI, prefira o guarda declarativo — enquanto as
+permissões carregam, nada é liberado:
+
+```tsx
+import { RequireCapability } from '@/components/permissions/RequireCapability';
+
+<RequireCapability capability="recordings.delete">
+  <BotaoApagarGravacao />
+</RequireCapability>;
+```
+
+> `RequireCapability` é ergonomia, não segurança: a autorização real está nas
+> policies de RLS e nas rotinas do banco. O gate de rota continua sendo
+> `ProtectedRoute minRole`.
 
 ---
 

@@ -24,7 +24,12 @@
 
 - Sanitização de input
 - Content Security Policy
-- HTTP-only cookies
+- **Sessão em storage do browser, não em cookie HttpOnly.** O cliente Supabase
+  guarda a sessão via `brokeredPreviewStorage()`
+  (`src/integrations/supabase/client.ts:14-15`). Cookie HttpOnly exigiria um
+  servidor de sessão, que esta arquitetura SPA não tem. A mitigação de XSS aqui
+  é não haver HTML de usuário interpolado (ver os testes de
+  `cameraMapPopup` e `exportUtils`)
 
 ### SQL Injection
 
