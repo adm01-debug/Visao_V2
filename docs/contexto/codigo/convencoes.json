@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: instalacao com a chave real e guias com o que foi medido (#346)",
+   "feat(scripts): gerador de tipos lendo o banco de producao via gateway MCP (#347)",
    "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)",
    "fix(auth): politica unica de senha no reset, sem whitelist de caracteres (#345)",
-   "fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)",
-   "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)",
-   "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)"
+   "fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 357,
+ "total": 358,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1452,6 +1452,17 @@
    "npm_scripts": [
     "db:exercise:healing-loop"
    ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/gen-types-from-db.mjs",
+   "descricao": "* gen-types-from-db.mjs — sincroniza src/integrations/supabase/types.ts com o",
+   "linhas": 330,
+   "env": [
+    "VISAO_MCP_URL"
+   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },

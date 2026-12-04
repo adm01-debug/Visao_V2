@@ -6,7 +6,7 @@
    "TypeScript (1699)",
    "Markdown (423)",
    "SQL (396)",
-   "JavaScript (300)",
+   "JavaScript (301)",
    "JSON (99)",
    "YAML (80)",
    "Shell (17)",
@@ -1870,7 +1870,7 @@
   {
    "arquivo": "docs/ACCESSIBILITY_GUIDE.md",
    "titulo": "Accessibility Guide (WCAG 2.1 AA)",
-   "linhas": 66
+   "linhas": 71
   },
   {
    "arquivo": "docs/AI_ML_GUIDE.md",
@@ -1925,7 +1925,7 @@
   {
    "arquivo": "docs/AUTHENTICATION.md",
    "titulo": "🔐 Authentication Guide - Projeto VISÃO",
-   "linhas": 240
+   "linhas": 264
   },
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
@@ -1970,7 +1970,7 @@
   {
    "arquivo": "docs/CI-CD.md",
    "titulo": "🔄 CI/CD Guide - Projeto VISÃO",
-   "linhas": 216
+   "linhas": 226
   },
   {
    "arquivo": "docs/CLS_MONITORING.md",
@@ -2055,7 +2055,7 @@
   {
    "arquivo": "docs/DEPLOYMENT.md",
    "titulo": "🚀 Guia de Deploy - VISÃO",
-   "linhas": 228
+   "linhas": 253
   },
   {
    "arquivo": "docs/DEPLOY_ADVANCED.md",
@@ -2460,7 +2460,7 @@
   {
    "arquivo": "docs/REAL-TIME.md",
    "titulo": "⚡ Real-Time Guide - Projeto VISÃO",
-   "linhas": 203
+   "linhas": 211
   },
   {
    "arquivo": "docs/REFACTORING_LARGE_FILES.md",
@@ -2545,7 +2545,7 @@
   {
    "arquivo": "docs/SDK.md",
    "titulo": "🔌 SDK Reference - Projeto VISÃO",
-   "linhas": 282
+   "linhas": 288
   },
   {
    "arquivo": "docs/SECURITY-IP-WHITELIST.md",
@@ -2560,12 +2560,12 @@
   {
    "arquivo": "docs/SECURITY_BEST_PRACTICES.md",
    "titulo": "Security Best Practices",
-   "linhas": 168
+   "linhas": 170
   },
   {
    "arquivo": "docs/SECURITY_GUIDE.md",
    "titulo": "🔐 Guia de Segurança",
-   "linhas": 64
+   "linhas": 69
   },
   {
    "arquivo": "docs/SECURITY_REVIEW_CALENDAR.md",
@@ -2685,7 +2685,7 @@
   {
    "arquivo": "docs/WEBSOCKET_GUIDE.md",
    "titulo": "WebSocket Guide",
-   "linhas": 75
+   "linhas": 83
   },
   {
    "arquivo": "docs/prod-readiness.md",

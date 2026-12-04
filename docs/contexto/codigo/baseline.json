@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7ab0276772e23fe86fd6df6898b89519a73317cc",
+  "commit": "6ab7fe682f717dcfc2d2ebbbc6ca346e186ee8fd",
   "branch": "main",
-  "data_commit": "2026-12-04T02:11:50-03:00",
+  "data_commit": "2026-12-04T02:48:48-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "6ab7fe68",
+    "data": "2026-12-04",
+    "assunto": "docs: instalacao com a chave real e guias com o que foi medido (#346)"
+   },
+   {
+    "sha": "5453dbb1",
+    "data": "2026-12-04",
+    "assunto": "feat(scripts): gerador de tipos lendo o banco de producao via gateway MCP (#347)"
+   },
    {
     "sha": "7ab02767",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "21f2a83e",
     "data": "2026-12-03",
     "assunto": "fix(e2e): backend fora do ar deixa de reprovar a suíte (#318)"
-   },
-   {
-    "sha": "53406107",
-    "data": "2026-12-03",
-    "assunto": "test(nav): falha quando item de menu leva à tela de outro item via redirect (#321)"
-   },
-   {
-    "sha": "d18ab93f",
-    "data": "2026-12-03",
-    "assunto": "fix(menu): remove entradas duplicadas de Veículos e Pessoas do menu lateral (#317)"
    }
   ],
-  "arquivos_mudados_7d": 220,
+  "arquivos_mudados_7d": 236,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
-    "mudancas": 12
+    "mudancas": 14
    },
    {
     "pasta": "src/components/ptz",
@@ -176,11 +176,15 @@
     "mudancas": 11
    },
    {
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "mudancas": 10
+   },
+   {
     "pasta": "src/lib/__tests__",
     "mudancas": 10
    },
    {
-    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "pasta": "scripts/automation.config.json",
     "mudancas": 9
    },
    {
@@ -188,12 +192,8 @@
     "mudancas": 9
    },
    {
-    "pasta": "scripts/automation.config.json",
-    "mudancas": 8
-   },
-   {
     "pasta": "scripts/README.md",
-    "mudancas": 7
+    "mudancas": 8
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,15 +215,15 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/README.md",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 112
+    "commits": 114
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3073,
-  "arquivos_codigo": 1991,
-  "linhas_codigo": 344093,
+  "arquivos_total": 3074,
+  "arquivos_codigo": 1992,
+  "linhas_codigo": 344423,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -338,7 +338,7 @@
   "cron_jobs": 49,
   "testes": 297,
   "workflows": 46,
-  "scripts": 357,
+  "scripts": 358,
   "docs_md": 423
  },
  "por_pasta": {
@@ -841,6 +841,10 @@
   "scripts/exercise-healing-loop.mjs": {
    "arquivos": 1,
    "linhas": 239
+  },
+  "scripts/gen-types-from-db.mjs": {
+   "arquivos": 1,
+   "linhas": 330
   },
   "scripts/generate-api-sdk.mjs": {
    "arquivos": 1,
@@ -1963,7 +1967,7 @@
  ],
  "qualidade": {
   "any": 44,
-  "console_log": 750,
+  "console_log": 761,
   "ts_ignore": 0,
   "eslint_disable": 2,
   "todos": 8,

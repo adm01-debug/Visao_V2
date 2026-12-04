@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7ab0276772e23fe86fd6df6898b89519a73317cc` (2026-12-04T02:11:50-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6ab7fe682f717dcfc2d2ebbbc6ca346e186ee8fd` (2026-12-04T02:48:48-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1699), Markdown (423), SQL (396), JavaScript (300), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1699), Markdown (423), SQL (396), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3073 |
-| arquivos_codigo | 1991 |
-| linhas_codigo | 344093 |
+| arquivos_total | 3074 |
+| arquivos_codigo | 1992 |
+| linhas_codigo | 344423 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -50,7 +50,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | cron_jobs | 49 |
 | testes | 297 |
 | workflows | 46 |
-| scripts | 357 |
+| scripts | 358 |
 | docs_md | 423 |
 
 ## Onde ficam as coisas
@@ -397,8 +397,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 22900 nós · 39806 arestas · 1962 comunidades · grafo do commit `7ab02767`
-- comunidades maiores: badge.tsx (570), cn (386), scripts (339), button.tsx (306), App.tsx (236), EvaluationPage.tsx (172), DashboardV2.tsx (147), AddCameraDialog.tsx (121), react (118), rateLimiter.ts (110), PtzCalibrationPanel.tsx (105), scroll-area.tsx (102)
+- 22943 nós · 39862 arestas · 1963 comunidades · grafo do commit `6ab7fe68`
+- comunidades maiores: badge.tsx (504), cn (382), button.tsx (362), scripts (339), react (275), App.tsx (239), rateLimiter.ts (126), LocalAgentsPage.tsx (124), PtzCalibrationPanel.tsx (122), webhookSchemas.ts (119), routePrefetch.ts (113), DashboardV2.tsx (96)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -407,9 +407,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (36)
 - CHANGELOG.md (26)
 - bun.lock (26)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (9)
-- scripts/automation.config.json (8)
-- scripts/README.md (7)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (10)
+- scripts/automation.config.json (9)
+- scripts/README.md (8)
 - docs/agentes/github-ci.md (6)
 - .github/workflows/ci.yml (5)
 - .github/workflows/e2e-playwright.yml (5)
@@ -828,7 +828,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `SECURITY.md` — 🔒 Política de Segurança — VISÃO (96 linhas)
 - `audit_report.md` — AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0) (98 linhas)
 - `docs/ACCESSIBILITY.md` — ♿ Accessibility Guide - Projeto VISÃO (135 linhas)
-- `docs/ACCESSIBILITY_GUIDE.md` — Accessibility Guide (WCAG 2.1 AA) (66 linhas)
+- `docs/ACCESSIBILITY_GUIDE.md` — Accessibility Guide (WCAG 2.1 AA) (71 linhas)
 - `docs/AI_ML_GUIDE.md` — 🤖 Guia de IA/ML (89 linhas)
 - `docs/AI_MODELS.md` — 🤖 AI Models - Projeto VISÃO (158 linhas)
 - `docs/ANALYTICS_GUIDE.md` — 📊 Analytics Guide - Projeto VISÃO (190 linhas)
@@ -839,7 +839,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/ARCHITECTURE.md` — 🏗️ Arquitetura - VISÃO (63 linhas)
 - `docs/AUDITORIA_ENTERPRISE_DETALHADA.md` — AUDITORIA ENTERPRISE - SISTEMA VISÃO (V2.2.0) (98 linhas)
 - `docs/AUDITORIA_V9_FINAL.md` — 🔬 AUDITORIA COMPLETA V9 - VERIFICAÇÃO DAS 176 MELHORIAS (199 linhas)
-- `docs/AUTHENTICATION.md` — 🔐 Authentication Guide - Projeto VISÃO (240 linhas)
+- `docs/AUTHENTICATION.md` — 🔐 Authentication Guide - Projeto VISÃO (264 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Visao_V2 (436 linhas)
 - `docs/BACKUP.md` — 💾 Backup Guide - Projeto VISÃO (183 linhas)
 - `docs/BACKUP_RECOVERY.md` — Backup & Recovery Guide (87 linhas)
@@ -848,7 +848,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/CHANGELOG.md` — 📝 Changelog da Documentação (67 linhas)
 - `docs/CHANGELOG_V11.md` — VISÃO V11 - CHANGELOG (171 linhas)
 - `docs/CHANGELOG_V15.md` — 📋 CHANGELOG V15 (61 linhas)
-- `docs/CI-CD.md` — 🔄 CI/CD Guide - Projeto VISÃO (216 linhas)
+- `docs/CI-CD.md` — 🔄 CI/CD Guide - Projeto VISÃO (226 linhas)
 - `docs/CLS_MONITORING.md` — Monitoramento de CLS (Cumulative Layout Shift) (115 linhas)
 - `docs/CODE_EXAMPLES.md` — 💻 Exemplos de Código - VISÃO (119 linhas)
 - `docs/CODE_MARKERS_TRACKING.md` — 🔖 Code Markers Tracking (88 linhas)
@@ -865,7 +865,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DATA_DICTIONARY.md` — 📖 Dicionário de Dados — VISÃO (39 linhas)
 - `docs/DEPENDENCY_AUDIT.md` — Dependency Audit — VISÃO (185 linhas)
 - `docs/DEPLOY.md` — Deploy Guide (12 linhas)
-- `docs/DEPLOYMENT.md` — 🚀 Guia de Deploy - VISÃO (228 linhas)
+- `docs/DEPLOYMENT.md` — 🚀 Guia de Deploy - VISÃO (253 linhas)
 - `docs/DEPLOY_ADVANCED.md` — 🚀 Guia de Deploy Avançado (118 linhas)
 - `docs/DEPLOY_GUIDE.md` — 🎬 VISÃO - Guia de Deploy Completo (367 linhas)
 - `docs/DEVELOPMENT.md` — Guia de Desenvolvimento - VISÃO (100 linhas)
@@ -946,7 +946,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/PROMPT_CONTINUIDADE.md` — 🔄 PROMPT DE CONTINUIDADE - PROJETO VIS-O (79 linhas)
 - `docs/QA-MANUAL-RESPONSIVIDADE.md` — 🧪 QA Manual — Rotas Autenticadas e Menu Mobile (272 linhas)
 - `docs/README.md` — 📚 Documentação do VISÃO (36 linhas)
-- `docs/REAL-TIME.md` — ⚡ Real-Time Guide - Projeto VISÃO (203 linhas)
+- `docs/REAL-TIME.md` — ⚡ Real-Time Guide - Projeto VISÃO (211 linhas)
 - `docs/REFACTORING_LARGE_FILES.md` — 📝 Guia de Refatoração de Arquivos Grandes (106 linhas)
 - `docs/REFATORACAO_ARQUIVOS_GRANDES.md` — 📊 PLANO DE REFATORAÇÃO - ARQUIVOS GRANDES (120 linhas)
 - `docs/RELATORIO_100_PORCENTO_2026-01-15.md` — 🏆 RELATÓRIO FINAL: SISTEMA VIS-O 100% FUNCIONAL 🏆 (205 linhas)
@@ -963,11 +963,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RELEASE_PROCESS.md` — Release Process (40 linhas)
 - `docs/ROUTING_GUIDE.md` — Routing Guide (72 linhas)
 - `docs/SCALING.md` — 📈 Scaling Guide - Projeto VISÃO (176 linhas)
-- `docs/SDK.md` — 🔌 SDK Reference - Projeto VISÃO (282 linhas)
+- `docs/SDK.md` — 🔌 SDK Reference - Projeto VISÃO (288 linhas)
 - `docs/SECURITY-IP-WHITELIST.md` — 🔒 Sistema de Whitelist de IPs - VISÃO (200 linhas)
 - `docs/SECURITY.md` — 🔒 Security Guide - Projeto VISÃO (123 linhas)
-- `docs/SECURITY_BEST_PRACTICES.md` — Security Best Practices (168 linhas)
-- `docs/SECURITY_GUIDE.md` — 🔐 Guia de Segurança (64 linhas)
+- `docs/SECURITY_BEST_PRACTICES.md` — Security Best Practices (170 linhas)
+- `docs/SECURITY_GUIDE.md` — 🔐 Guia de Segurança (69 linhas)
 - `docs/SECURITY_REVIEW_CALENDAR.md` — 🗓️ Calendário de Revisão de Segurança — VISÃO (43 linhas)
 - `docs/SKELETON_VALIDATION.md` — Skeleton Validation Pipeline (136 linhas)
 - `docs/SLO.md` — 📈 Objetivos de Nível de Serviço (SLOs) — VISÃO (32 linhas)
@@ -991,13 +991,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/VIDEO_STREAMING.md` — 📹 Video Streaming - Projeto VISÃO (217 linhas)
 - `docs/VISUAL_BASELINE_CONVENTION.md` — Convenção de Baselines Visuais (105 linhas)
 - `docs/WEBHOOKS.md` — 🔗 Webhooks Guide - Projeto VISÃO (186 linhas)
-- `docs/WEBSOCKET_GUIDE.md` — WebSocket Guide (75 linhas)
+- `docs/WEBSOCKET_GUIDE.md` — WebSocket Guide (83 linhas)
 - `docs/prod-readiness.md` — Visao_V2 - Prod Readiness Report (67 linhas)
 - `docs/qa-checklist-template.md` — ✅ Checklist Guiado de QA — Responsividade & Mobile Nav (211 linhas)
 - subpastas de docs/: docs/estado (25), docs/archive (20), docs/runbooks (16), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-04 `6ab7fe68` docs: instalacao com a chave real e guias com o que foi medido (#346)
+- 2026-12-04 `5453dbb1` feat(scripts): gerador de tipos lendo o banco de producao via gateway MCP (#347)
 - 2026-12-04 `7ab02767` fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)
 - 2026-12-04 `7363bcad` fix(auth): politica unica de senha no reset, sem whitelist de caracteres (#345)
 - 2026-12-04 `4b1723e5` fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)
@@ -1011,8 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-03 `938ed480` feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)
 - 2026-12-03 `c8ceed1a` feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)
 - 2026-12-03 `21552985` fix(seguranca): reporte de CSP aponta para o projeto oficial (#330)
-- 2026-12-03 `af38e4e1` feat(vision): migra a camada de visão do Lovable para a SiliconFlow em seam único (#323)
-- 2026-12-03 `b6eb5fd3` feat(mosaico): layouts Dual (2x1) e Six (3x2), com fonte única para os layouts (#316)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

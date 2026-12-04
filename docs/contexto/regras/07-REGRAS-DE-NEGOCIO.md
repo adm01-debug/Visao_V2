@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7ab0276772` · branch `main` · 2026-12-04 05:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6ab7fe682f` · branch `main` · 2026-12-04 05:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3382,6 +3382,10 @@ _nenhum item encontrado_
 |  é executável por  | `scripts/check-maintenance-escalation.mjs` |
 |  não usa o status inexistente  | `scripts/check-relay-lease.mjs` |
 | psql falhou: ${stderr.replace(DB_URL,  | `scripts/check-schema-drift.mjs` |
+| MCP HTTP ${res.status} | `scripts/gen-types-from-db.mjs` |
+| MCP error: ${JSON.stringify(outer.error).slice(0, 300)} | `scripts/gen-types-from-db.mjs` |
+| MCP tool error:  | `scripts/gen-types-from-db.mjs` |
+| query falhou:  | `scripts/gen-types-from-db.mjs` |
 | Nenhum user com role encontrada — necessário para user_id | `scripts/seed-rules.mjs` |
 | SUPABASE_SERVICE_ROLE_KEY não configurada — defina a variável de ambiente antes de rodar este script | `scripts/seed-rules.mjs` |
 | camera_vault_audit is append-only | `scripts/simulate-wave-fortress-6-scenarios.mjs` |
@@ -3670,11 +3674,7 @@ _nenhum item encontrado_
 | Meça o sweep real de ${AXIS_LABEL[axis]} antes de revalidar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Máximo (${cur.toFixed(2)}) precisa ser maior que o mínimo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | Mínimo (${cur.toFixed(2)}) precisa ser menor que o máximo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Mínimo precisa ser menor que o máximo. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Nenhum eixo válido no arquivo importado. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Nenhuma calibração para exportar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Recaptura guiada indisponível (driver não expõe GetStatus). | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +400 linhas — lista completa em `context.json` | |
+| … +404 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
