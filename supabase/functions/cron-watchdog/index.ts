@@ -28,6 +28,33 @@ interface CronJob {
   success_count_24h: number;
 }
 
+/**
+ * Menor intervalo entre duas execucoes de uma expressao cron de 5 campos.
+ * Usado para dimensionar o limite de "sem execucao": um job semanal nao pode
+ * ser cobrado com a mesma janela de um job de dois em dois minutos.
+ */
+function cronIntervalMinutes(schedule: string): number {
+  const [minF, hourF, domF, , dowF] = schedule.trim().split(/\s+/);
+  if (!minF || !hourF || domF === undefined || dowF === undefined) return 180;
+
+  const passo = (f: string): number => {
+    const m = f.match(/^\d+-?\d*\/(\d+)$/);
+    return m ? Number(m[1]) : 1;
+  };
+  const minP = passo(minF);
+  const horaP = passo(hourF);
+  if (minP > 1) return minP;
+  if (horaP > 1) return horaP * 60;
+
+  // Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes.
+  if (domF !== '*' || dowF !== '*') return 7 * 24 * 60;
+  // Campo de hora restrito a um valor => uma vez por dia.
+  if (hourF !== '*') return 24 * 60;
+  // Minuto aberto, em lista ou em faixa dispara varias vezes por hora.
+  if (minF === '*' || minF.includes(',') || /^\d+-\d+$/.test(minF)) return 1;
+  // Hora aberta com minuto fixo: uma vez por hora.
+  return 60;
+}
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -65,7 +92,10 @@ Deno.serve(async (req) => {
       }
       if (j.last_run) {
         const ageMin = (now - new Date(j.last_run).getTime()) / 60_000;
-        if (ageMin > staleMinutes) {
+        // Um job diario, semanal ou mensal nao fica "sumido" so porque passou
+        // 180min: o limite nunca pode ser menor que o proprio intervalo do job.
+        const limiteMin = Math.max(staleMinutes, cronIntervalMinutes(j.schedule) * 1.5);
+        if (ageMin > limiteMin) {
           problems.push({
             job: j,
             reason: `sem execução há ${Math.round(ageMin)}min`,
