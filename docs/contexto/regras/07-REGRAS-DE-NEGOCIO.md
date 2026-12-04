@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4277330f3d` · branch `main` · 2026-12-04 21:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d02af97278` · branch `main` · 2026-12-04 21:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4401,4 +4401,4 @@ _nenhum item encontrado_
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
 | * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
 | * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
-| … +795 linhas — lista completa em `context.json` | |
+| … +797 linhas — lista completa em `context.json` | |

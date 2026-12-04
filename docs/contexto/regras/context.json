@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4277330f3d6360fd6bdb8d2fe4c2b4b1254425c5",
+  "sha": "d02af97278f8750990f26b675ac42f1d1161461a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 21:39 UTC",
+  "generated_at": "2026-12-04 21:42 UTC",
   "files_total": 3156,
   "code_files": 2415,
-  "code_lines": 389309
+  "code_lines": 389328
  },
  "version": "1.3.2",
- "facts_hash": "696ada6440722428",
+ "facts_hash": "a8d0b13326cef1bb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53023,7 +53023,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31919,
+   "lines": 31938,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -67412,7 +67412,15 @@
    },
    {
     "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "fazia todo job `*/N` cair no limite de uma execucao por hora."
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
     "text": "Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes."
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "// O item (a) tem limite de tempo de proposito: se a ultima execucao"
    },
    {
     "file": "supabase/functions/cron-watchdog/index.ts",
@@ -175265,7 +175273,7 @@
   },
   "supabase/functions/cron-watchdog/index.ts": {
    "path": "supabase/functions/cron-watchdog/index.ts",
-   "lines": 220,
+   "lines": 239,
    "tables": [
     {
      "table": "cron_watchdog_runs",
@@ -175292,7 +175300,9 @@
    ],
    "rule_comments": [
     "Usado para dimensionar o limite de \"sem execucao\": um job semanal nao pode",
+    "fazia todo job `*/N` cair no limite de uma execucao por hora.",
     "Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes.",
+    "// O item (a) tem limite de tempo de proposito: se a ultima execucao",
     "180min: o limite nunca pode ser menor que o proprio intervalo do job."
    ],
    "doc": "VISÃO — Watchdog de agendamentos pg_cron. Verifica falhas recentes por job e dispara alerta no Telegram, com dedup em memória.",
@@ -182106,10 +182116,19 @@
   }
  },
  "git": {
-  "sha": "4277330f3d6360fd6bdb8d2fe4c2b4b1254425c5",
+  "sha": "d02af97278f8750990f26b675ac42f1d1161461a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "d02af97",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: watchdog cobra jobs diarios com janela correta (#362)",
+    "files": [
+     "supabase/functions/cron-watchdog/index.ts"
+    ]
+   },
    {
     "sha": "4277330",
     "date": "2026-12-04",
@@ -182474,28 +182493,16 @@
      "src/components/CameraMap.tsx",
      "src/components/cameraMapPopup.ts"
     ]
-   },
-   {
-    "sha": "6cfd27a",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(alertas): presets de som \"Discreto\", \"Padrão\" e \"Urgente\" (#324)",
-    "files": [
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "src/components/settings/AlertSoundSettings.tsx",
-     "src/lib/alertSoundPresets.ts",
-     "src/test/lib/alertSoundPresets.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    10
+    9
    ],
    [
     "supabase/functions/cron-watchdog/index.ts",
-    2
+    3
    ],
    [
     "src/pages/ProfilePage.tsx",
