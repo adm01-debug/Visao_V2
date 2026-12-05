@@ -1653,11 +1653,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 28,
+   "usado_por": 29,
    "usado_por_arquivos": [
     "src/components/AutomationRulesManager.tsx",
     "src/components/Dashboard.tsx",
     "src/components/HeatmapVisualization.tsx",
+    "src/components/RuleEditor.tsx",
     "src/components/cameras/AddCameraDialog.tsx",
     "src/components/dashboard/DashboardCameraGrid.tsx",
     "src/components/dashboard/types.ts",

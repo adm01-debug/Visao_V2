@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/hooks/useCameras.ts",
-   "importado_por": 29
+   "importado_por": 30
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",

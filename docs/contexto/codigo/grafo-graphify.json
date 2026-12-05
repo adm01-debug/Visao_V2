@@ -4,13 +4,13 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "2ee0fa256ae1e30134d279911ed75518e95ecd09",
+ "commit_do_grafo": "d56b42798aad2f469cc1e6dff008502cfa6e96ac",
  "grafo_atual": true,
  "nos": 23015,
- "arestas": 39982,
+ "arestas": 39983,
  "comunidades_total": 1980,
  "relacoes": {
-  "calls": 4208,
+  "calls": 4209,
   "cites": 8,
   "contains": 18673,
   "defines": 19,
@@ -29,7 +29,7 @@
   "triggers": 120
  },
  "origem": {
-  "EXTRACTED": 39702,
+  "EXTRACTED": 39703,
   "INFERRED": 280
  },
  "comunidades": [
@@ -1033,22 +1033,6 @@
   },
   {
    "id": 67,
-   "nome": "RuleEditor.tsx",
-   "nos": 43,
-   "callables": 30,
-   "arquivos": 7,
-   "exemplos_arquivos": [
-    "src/components/RuleCard.tsx",
-    "src/components/RuleEditor.tsx",
-    "src/components/rule-editor/ConditionsSection.tsx",
-    "src/components/rule-editor/RuleEditorConstants.ts",
-    "src/components/rule-editor/ScheduleSection.tsx",
-    "src/data/mockData.ts",
-    "src/types/rules.ts"
-   ]
-  },
-  {
-   "id": 68,
    "nome": "EnhancedWidgetCatalog.tsx",
    "nos": 43,
    "callables": 24,
@@ -1065,7 +1049,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 68,
    "nome": "🔍 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO",
    "nos": 42,
    "callables": 0,
@@ -1075,7 +1059,7 @@
    ]
   },
   {
-   "id": 70,
+   "id": 69,
    "nome": "commandReliability.ts",
    "nos": 42,
    "callables": 26,
@@ -1089,7 +1073,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 70,
    "nome": "exportUtils.ts",
    "nos": 42,
    "callables": 30,
@@ -1103,6 +1087,21 @@
     "src/pages/NvrDetailPage.tsx",
     "src/pages/RecognitionLogsPage.tsx",
     "src/test/lib/exportInjecao.test.ts"
+   ]
+  },
+  {
+   "id": 71,
+   "nome": "RuleEditor.tsx",
+   "nos": 42,
+   "callables": 30,
+   "arquivos": 6,
+   "exemplos_arquivos": [
+    "src/components/RuleCard.tsx",
+    "src/components/RuleEditor.tsx",
+    "src/components/rule-editor/ConditionsSection.tsx",
+    "src/components/rule-editor/RuleEditorConstants.ts",
+    "src/components/rule-editor/ScheduleSection.tsx",
+    "src/types/rules.ts"
    ]
   },
   {
@@ -1585,6 +1584,13 @@
    "comunidade": "CamerasPage.tsx"
   },
   {
+   "id": "src_hooks_usecameras_usecameras",
+   "rotulo": "useCameras()",
+   "arquivo": "src/hooks/useCameras.ts",
+   "grau": 55,
+   "comunidade": "react"
+  },
+  {
    "id": "src_lib_faces_timelineattestation",
    "rotulo": "faces/timelineAttestation.ts",
    "arquivo": "src/lib/faces/timelineAttestation.ts",
@@ -1613,13 +1619,6 @@
    "comunidade": "button.tsx"
   },
   {
-   "id": "src_hooks_usecameras_usecameras",
-   "rotulo": "useCameras()",
-   "arquivo": "src/hooks/useCameras.ts",
-   "grau": 53,
-   "comunidade": "react"
-  },
-  {
    "id": "src_components_ui_alert_alertdescription",
    "rotulo": "AlertDescription",
    "arquivo": "src/components/ui/alert.tsx",
@@ -1642,7 +1641,7 @@
   },
   {
    "simbolo": "useCameras() (src/hooks/useCameras.ts)",
-   "chamadas": 25
+   "chamadas": 26
   },
   {
    "simbolo": ".collect() (scripts/supabase_snapshot/test_snapshot.py)",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2ee0fa256ae1e30134d279911ed75518e95ecd09",
+  "sha": "d56b42798aad2f469cc1e6dff008502cfa6e96ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 04:13 UTC",
+  "generated_at": "2026-12-05 04:16 UTC",
   "files_total": 3168,
   "code_files": 2426,
-  "code_lines": 390562
+  "code_lines": 390575
  },
  "version": "1.3.2",
- "facts_hash": "5319632f4da0e622",
+ "facts_hash": "f52d7a5edb0ddb97",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52295,7 +52295,7 @@
   {
    "module": "src/components",
    "files": 655,
-   "lines": 90118,
+   "lines": 90131,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -64218,6 +64218,10 @@
    {
     "file": "src/components/RuleEditor.tsx",
     "text": "* VISÃO - Rule Editor (Refactored)"
+   },
+   {
+    "file": "src/components/RuleEditor.tsx",
+    "text": "Cameras vem do banco: com o mock do src/data a regra salvava um id"
    },
    {
     "file": "src/components/cameraMapPopup.ts",
@@ -141978,7 +141982,7 @@
   },
   "src/components/RuleEditor.tsx": {
    "path": "src/components/RuleEditor.tsx",
-   "lines": 269,
+   "lines": 282,
    "exports": [
     "function RuleEditor"
    ],
@@ -141990,7 +141994,8 @@
     }
    ],
    "rule_comments": [
-    "* VISÃO - Rule Editor (Refactored)"
+    "* VISÃO - Rule Editor (Refactored)",
+    "Cameras vem do banco: com o mock do src/data a regra salvava um id"
    ],
    "doc": "VISÃO - Rule Editor (Refactored)"
   },
@@ -183738,10 +183743,19 @@
   }
  },
  "git": {
-  "sha": "2ee0fa256ae1e30134d279911ed75518e95ecd09",
+  "sha": "d56b42798aad2f469cc1e6dff008502cfa6e96ac",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "d56b427",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(regras): editor seleciona cameras reais, nao mais o mock (#376)",
+    "files": [
+     "src/components/RuleEditor.tsx"
+    ]
+   },
    {
     "sha": "2ee0fa2",
     "date": "2026-12-05",
@@ -184080,18 +184094,6 @@
      "scripts/automation.config.json",
      "scripts/gen-types-from-db.mjs"
     ]
-   },
-   {
-    "sha": "7ab0276",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)",
-    "files": [
-     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
-     "src/components/behavior/useBehaviorAnalysis.ts",
-     "src/lib/__tests__/edgeErrorReason.test.ts",
-     "src/lib/edgeErrorReason.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -184108,16 +184110,12 @@
     2
    ],
    [
-    "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
-    2
-   ],
-   [
-    "src/components/behavior/useBehaviorAnalysis.ts",
-    2
-   ],
-   [
     "scripts/automation.config.json",
     2
+   ],
+   [
+    "src/components/RuleEditor.tsx",
+    1
    ],
    [
     "scripts/ai-context/gerar.mjs",
@@ -184173,6 +184171,10 @@
    ],
    [
     "tests/e2e/helpers/discoverAuthRoutes.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
     1
    ]
   ]

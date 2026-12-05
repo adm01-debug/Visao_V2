@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee0fa256a` · branch `main` · 2026-12-05 04:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d56b42798a` · branch `main` · 2026-12-05 04:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4131,6 +4131,7 @@ _nenhum item encontrado_
 | * Componente LazyLoad - Carrega conteúdo apenas quando visível | `src/components/LazyLoad.tsx` |
 | Mostra apenas uma vez — usuário pode dispensar. | `src/components/PWAMigrationBanner.tsx` |
 | * VISÃO - Rule Editor (Refactored) | `src/components/RuleEditor.tsx` |
+| Cameras vem do banco: com o mock do src/data a regra salvava um id | `src/components/RuleEditor.tsx` |
 | digitado pelo usuário em `AddCameraDialog` e não tem validação, e o CSP do | `src/components/cameraMapPopup.ts` |
 | detectou e qual degrau da escada de cura foi aplicado. Somente leitura — as | `src/components/admin/AgentHealingCard.tsx` |
 | lacuna respondendo a duas perguntas: qual regra vetou, e o que teria | `src/components/admin/AgentHealingTrailCard.tsx` |
@@ -4412,5 +4413,4 @@ _nenhum item encontrado_
 | * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
 | * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
-| * Este módulo é apenas apresentação: nomes, explicações e a consequência real de | `src/lib/agents/arbiterInvariants.ts` |
-| … +799 linhas — lista completa em `context.json` | |
+| … +800 linhas — lista completa em `context.json` | |

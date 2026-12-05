@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2ee0fa256ae1e30134d279911ed75518e95ecd09",
+  "commit": "d56b42798aad2f469cc1e6dff008502cfa6e96ac",
   "branch": "main",
-  "data_commit": "2026-12-05T01:08:35-03:00",
+  "data_commit": "2026-12-05T01:15:25-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "d56b4279",
+    "data": "2026-12-05",
+    "assunto": "fix(regras): editor seleciona cameras reais, nao mais o mock (#376)"
+   },
    {
     "sha": "2ee0fa25",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "f86fa1e9",
     "data": "2026-12-04",
     "assunto": "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)"
-   },
-   {
-    "sha": "c264049c",
-    "data": "2026-12-04",
-    "assunto": "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)"
    }
   ],
-  "arquivos_mudados_7d": 269,
+  "arquivos_mudados_7d": 270,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 141
+    "commits": 142
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3093,
   "arquivos_codigo": 1999,
-  "linhas_codigo": 345472,
+  "linhas_codigo": 345485,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1756,7 +1756,7 @@
   },
   "src/components": {
    "arquivos": 655,
-   "linhas": 90118
+   "linhas": 90131
   },
   "src/config": {
    "arquivos": 12,

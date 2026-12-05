@@ -5285,9 +5285,11 @@
     "RuleEditor"
    ],
    "export_default": null,
-   "linhas": 269,
+   "linhas": 282,
    "dominio": "components",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useCameras"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 0,

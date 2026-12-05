@@ -1,16 +1,16 @@
 # Graph Report - Visao_V2  (2026-12-05)
 
 ## Corpus Check
-- 3028 files · ~2,363,600 words
+- 3028 files · ~2,363,666 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 23015 nodes · 39982 edges · 1980 communities (1556 shown, 424 thin omitted)
+- 23015 nodes · 39983 edges · 1980 communities (1556 shown, 424 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 280 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2ee0fa25`
+- Built from commit: `d56b4279`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -82,11 +82,11 @@
 - graphify-local.mjs
 - gen-types-from-db.mjs
 - admissionPurgeHistory.ts
-- RuleEditor.tsx
 - EnhancedWidgetCatalog.tsx
 - 🔍 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO
 - commandReliability.ts
 - exportUtils.ts
+- RuleEditor.tsx
 - storagePurge.ts
 - 🚀 PLANO DE IMPLEMENTAÇÃO EXAUSTIVO V10 - PROJETO VISÃO
 - check-collab-notifications.mjs
@@ -187,6 +187,7 @@
 - 🟠 PRIORIDADE MÉDIA (27 itens)
 - Plano de Migração — VISÃO-V2: finalização do go-live
 - 📄 PÁGINAS (26 total)
+- surveillance.ts
 - layouts/MainLayout.tsx
 - relayTransport.ts
 - global-setup.ts
@@ -198,7 +199,6 @@
 - conditionSilence.ts
 - simulate-wave-fortress-3-scenarios.mjs
 - useCronFreshness.ts
-- surveillance.ts
 - firmwareDetector.ts
 - faceTimeline.ts
 - ReportsPanel.tsx
@@ -2011,25 +2011,25 @@ Nodes (38): catTableNames, catViewNames, colIns(), colRow(), colUpd(), compBlock
 Cohesion: 0.09
 Nodes (35): HOSTILE_NOW, int(), makeRow(), Mode, NOW, pick(), rnd(), trendSnapshot() (+27 more)
 
-### Community 67 - "RuleEditor.tsx"
-Cohesion: 0.09
-Nodes (35): ConditionsSection(), ConditionsSectionProps, actions, categories, conditionTypes, defaultRule, operators, RuleEditorFormData (+27 more)
-
-### Community 68 - "EnhancedWidgetCatalog.tsx"
+### Community 67 - "EnhancedWidgetCatalog.tsx"
 Cohesion: 0.07
 Nodes (33): CategoryPill(), CategoryPillProps, EnhancedWidgetCatalog(), EnhancedWidgetCatalogProps, getCategoryFromType(), Default, meta, Story (+25 more)
 
-### Community 69 - "🔍 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO"
+### Community 68 - "🔍 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO"
 Cohesion: 0.05
 Nodes (41): 🔍 ANÁLISE DETALHADA DE PROBLEMAS, Arquivos Criados pelo Claude (~15%), Arquivos Criados pelo Lovable (~85%), 🟢 Componentes Grandes (>5KB) - Complexos/Funcionais, 🟡 Componentes Médios (1-5KB), ⚪ Componentes Pequenos (<1KB) - Utilitários, Componentes Principais (89 arquivos), 🎯 CONCLUSÕES (+33 more)
 
-### Community 70 - "commandReliability.ts"
+### Community 69 - "commandReliability.ts"
 Cohesion: 0.09
 Nodes (36): COMMANDS, failures, LIVE, pick(), RANK, rnd(), TERMINAL, CommandReliabilityCardProps (+28 more)
 
-### Community 71 - "exportUtils.ts"
+### Community 70 - "exportUtils.ts"
 Cohesion: 0.08
 Nodes (37): AnalysisHistoryPanel, DashboardCameraGridComponent(), getCameraGridClass(), RecognitionFilters, useFilteredLogs(), useRecognitionData(), useRecognitionExport(), alertToTimeline() (+29 more)
+
+### Community 71 - "RuleEditor.tsx"
+Cohesion: 0.09
+Nodes (35): ConditionsSection(), ConditionsSectionProps, actions, categories, conditionTypes, defaultRule, operators, RuleEditorFormData (+27 more)
 
 ### Community 72 - "storagePurge.ts"
 Cohesion: 0.09
@@ -2431,53 +2431,53 @@ Nodes (26): 1. Regenerar token `sbp_a576…`, 2.1 Triggers ausentes em `user_rol
 Cohesion: 0.07
 Nodes (26): Alertas (AlertsPage.tsx) - 859 linhas ✅, ALPR/Placas (LicensePlatePage.tsx) - 50 linhas ⚠️, ALTA PRIORIDADE, Analytics (AnalyticsPage.tsx) - 821 linhas ✅, Autenticação (Auth.tsx) - 298 linhas ✅, 🎨 COMPONENTES UI (71 total) - 100% ✅, 🎯 CONCLUSÃO, CRÍTICO (+18 more)
 
-### Community 172 - "layouts/MainLayout.tsx"
+### Community 172 - "surveillance.ts"
+Cohesion: 0.11
+Nodes (21): CameraCardProps, CameraGrid(), CameraGridProps, layoutClasses, ExtendedCamera, StatusIndicatorProps, mockAlerts, mockAnalytics (+13 more)
+
+### Community 173 - "layouts/MainLayout.tsx"
 Cohesion: 0.10
 Nodes (15): PWAMigrationBanner(), ROUTES, SwipeableView, SwipeableViewProps, FakeRegistration, AuthLayout(), AuthLayoutProps, DashboardLayout() (+7 more)
 
-### Community 173 - "relayTransport.ts"
+### Community 174 - "relayTransport.ts"
 Cohesion: 0.11
 Nodes (20): authHeader(), b64(), Backend, corsHeaders, probeBackend(), SUPPORTED, DirectTransport, HttpResult (+12 more)
 
-### Community 174 - "global-setup.ts"
+### Community 175 - "global-setup.ts"
 Cohesion: 0.16
 Nodes (26): AdminUserResponse, BACKEND_FORA_PATH, createOrUpdateUser(), DiagnosticoDeBackend, E2E_STORAGE_STATE_PATH, ensureAdminRole(), extractRef(), fetchOnce() (+18 more)
 
-### Community 175 - "compilerOptions"
+### Community 176 - "compilerOptions"
 Cohesion: 0.07
 Nodes (26): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+18 more)
 
-### Community 176 - "🔍 AUDITORIA EXAUSTIVA - MELHORIAS PENDENTES"
+### Community 177 - "🔍 AUDITORIA EXAUSTIVA - MELHORIAS PENDENTES"
 Cohesion: 0.08
 Nodes (25): Acessibilidade (25), 🔍 AUDITORIA EXAUSTIVA - MELHORIAS PENDENTES, Database (3), Dependências (5), DevOps (6), Documentação (2), Documentação (5), Edge Functions (8) (+17 more)
 
-### Community 177 - "📊 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO"
+### Community 178 - "📊 INVENTÁRIO EXAUSTIVO - PROJETO VISÃO"
 Cohesion: 0.08
 Nodes (25): 🗃️ BANCO DE DADOS (18 migrations), 📦 COMPONENTES (93), Componentes de UI (via Lovable/Shadcn) - 49, Componentes Principais, Componentes Utilitários, 🌐 CONTEXTS (4), ⚡ EDGE FUNCTIONS (9), 📊 ESTATÍSTICAS GERAIS (+17 more)
 
-### Community 178 - "📋 INVENTÁRIO COMPLETO DO REPOSITÓRIO VISÃO"
+### Community 179 - "📋 INVENTÁRIO COMPLETO DO REPOSITÓRIO VISÃO"
 Cohesion: 0.08
 Nodes (26): 🗃️ BANCO DE DADOS - SUPABASE, Bitrix24, ✅ Completas, Componentes Principais (59 arquivos - 731.3 KB), 📦 COMPONENTES (src/components/), Componentes UI - shadcn/ui (49 arquivos - 142.8 KB), 🌐 CONTEXTOS (src/contexts/) - 4 arquivos - 56.7 KB, 🔀 CONTRIBUIÇÕES POR ORIGEM (+18 more)
 
-### Community 179 - "detachedMonitor.ts"
+### Community 180 - "detachedMonitor.ts"
 Cohesion: 0.19
 Nodes (21): CAMERAS, failures, pick(), rnd(), useDetachedMonitors(), applyClosed(), applyHeartbeat(), DetachDecision (+13 more)
 
-### Community 180 - "conditionSilence.ts"
+### Community 181 - "conditionSilence.ts"
 Cohesion: 0.12
 Nodes (20): AGES_MIN, CHANNELS, NOW, ROUTINES, SEVERITIES, STATUSES, buildConditionSilence(), ChannelSilenceState (+12 more)
 
-### Community 181 - "simulate-wave-fortress-3-scenarios.mjs"
+### Community 182 - "simulate-wave-fortress-3-scenarios.mjs"
 Cohesion: 0.09
 Nodes (17): cache, cases, dec(), dualRead(), errs, hosts, KEY_NEW, KEY_OLD (+9 more)
 
-### Community 182 - "useCronFreshness.ts"
+### Community 183 - "useCronFreshness.ts"
 Cohesion: 0.12
 Nodes (20): CronStaleWatcher(), loadNotified(), persistNotified(), onTimeRow, roleMock, rpcMock, staleRow, toastError (+12 more)
-
-### Community 183 - "surveillance.ts"
-Cohesion: 0.12
-Nodes (20): CameraCardProps, CameraGrid(), CameraGridProps, layoutClasses, ExtendedCamera, StatusIndicatorProps, mockAlerts, mockAnalytics (+12 more)
 
 ### Community 184 - "firmwareDetector.ts"
 Cohesion: 0.16
@@ -6858,21 +6858,21 @@ Cohesion: 0.67
 Nodes (3): 8.1 Regras Personalizáveis, 8.2 Execuções de Regras, 8. MOTOR DE REGRAS E AUTOMAÇÃO
 
 ## Knowledge Gaps
-- **10324 isolated node(s):** `$schema`, `config:base`, `group:recommended`, `every weekend`, `dependencies` (+10319 more)
+- **10325 isolated node(s):** `$schema`, `config:base`, `group:recommended`, `every weekend`, `dependencies` (+10320 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **424 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `card.tsx`, `cn`, `button.tsx`, `Avatar.tsx`, `App.tsx`, `useAuth`, `RequireCapability.tsx`, `CamerasPage.tsx`, `Tour.tsx`, `PtzCalibrationPanel.tsx`, `ProfilePage.tsx`, `contexts/index.tsx`, `CameraContext.tsx`, `ThemeProvider.tsx`, `UserContext.tsx`, `admissionLedger.ts`, `DashboardV2.tsx`, `clsMonitor.ts`, `useDigitalZoom.ts`, `useKeyboardShortcut.ts`, `visionPipeline.ts`, `pipelineMetrics.ts`, `useSitePlans.ts`, `referenceMatch.ts`, `alarmScheme.ts`, `custodyDossier.ts`, `usePPEDetection.ts`, `TriageQueuePanel.tsx`, `src/hooks/index.ts`, `AlarmSchemeFormDialog.tsx`, `AlertsPage.tsx`, `simulate-wave192-device-silence.mjs`, `maintenanceConsoleView.ts`, `faceSearch.ts`, `SitePlanPage.tsx`, `useContinuousAnalysis.ts`, `IdleRoutePrefetcher.tsx`, `ChannelsTab.tsx`, `DryRunReportCard.tsx`, `ui/EventTimeline.tsx`, `form.tsx`, `ZoneOverlay.tsx`, `ProductivityConfigPanel.tsx`, `useFirstSnapshot.ts`, `useStorage.ts`, `admissionPurgeHistory.ts`, `RuleEditor.tsx`, `EnhancedWidgetCatalog.tsx`, `commandReliability.ts`, `exportUtils.ts`, `AlertSoundSettings.tsx`, `episodeCommandQueue.ts`, `streaming.ts`, `devices/ioSafety.ts`, `RootCauseCorrelationCard.tsx`, `simulate-wave185-episode-bridge.mjs`, `simulate-wave220-221.ts`, `remoteCommandAdmission.ts`, `MotionComponents.tsx`, `useRealtimeAlerts.ts`, `PreviewTelemetryTimeline.tsx`, `Text.tsx`, `SeverityBadge.tsx`, `tooltip/Tooltip.tsx`, `AnimatedTransition.tsx`, `rtspVariantBenchmark.ts`, `chronicSeriesBoard.ts`, `maintenance/suppressionLedger.ts`, `NvrDownloadHistoryPage.tsx`, `Dashboard.tsx`, `AlarmSchemesPage.tsx`, `ShiftHandoffCard.tsx`, `chart.tsx`, `dispatchDeliverability.ts`, `useHeatmap.tsx`, `useFullscreen.ts`, `useRealtimeRecognition.ts`, `SecurityTypes.ts`, `capabilities.ts`, `admissionOrphanTrend.ts`, `layouts/MainLayout.tsx`, `detachedMonitor.ts`, `useUserRole.test.tsx`, `useCronFreshness.ts`, `useMediaMTX.ts`, `useSpeechRecognition.ts`, `ReportsPanel.tsx`, `hooks/use-toast.ts`, `useBehaviorAnalysis.test.tsx`, `CollabSilenceControl.tsx`, `useFaceRecognitionAlerts.ts`, `NotificationContext.tsx`, `Badge.tsx`, `common/LoadingSpinner.tsx`, `common/StatusBadge.tsx`, `KeyboardShortcuts.tsx`, `useOfflineSync.ts`, `floorPlanGeometry.ts`, `GlobalSearch.tsx`, `accessibility.tsx`, `hooks.tsx`, `useCamera.ts`, `useClipboard.ts`, `useLongPress.ts`, `useZoneDetection.ts`, `package.json`, `useJourneyData.test.tsx`, `LazyLoad.tsx`, `PtzAxisRangeVisualizer.tsx`, `components/SectionErrorBoundary.tsx`, `PageSkeletons.tsx`, `admissionReconciliation.ts`, `usePlateDetections.ts`, `useMediaQuery.ts`, `main.tsx`, `useManagedFilters.ts`, `bottomNavBadge.ts`, `CameraMap.tsx`, `CategoryItem.tsx`, `lazyLoad.tsx`, `LoadingState.tsx`, `AlertTrendsChart.tsx`, `common/index.ts`, `favoriteViewRestore.ts`, `NavItemCollapsed.tsx`, `sidebar/components/index.ts`, `Tabs.tsx`, `Timeline.tsx`, `lib/logger.ts`, `collabNavBadge.ts`, `PtzCalibrationHarnessPage.tsx`, `Heading.tsx`, `SkipLink.tsx`, `common/Tooltip.tsx`, `FocusTrap.tsx`, `Head.tsx`, `LiveRegion.tsx`, `components/PageHeader.tsx`, `VisuallyHidden.tsx`, `useAsync.ts`, `useDisclosure.ts`, `useFilter.ts`, `useInfiniteScroll.ts`, `useOnScreen.ts`, `usePagination.ts`, `useRecording.ts`, `useFrameBuffer.ts`, `BackButton.tsx`, `LivePreviewPlayer.tsx`, `chartColors.ts`, `ZoneEditor.tsx`, `useSettings.ts`, `perfMetrics.ts`, `useStreamFaceDetection.ts`, `useSidebarState.ts`, `Notifications.tsx`, `PasswordStrength.tsx`, `PageTransition.tsx`, `SettingsContext.tsx`, `useAnalysisStream.ts`, `PreviewTelemetryCard.tsx`, `AnalysisResultsOverlay.tsx`, `usePictureInPicture.ts`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `dateUtils.ts`, `carousel.tsx`, `providers/index.tsx`?**
+- **Why does `react` connect `react` to `card.tsx`, `cn`, `button.tsx`, `Avatar.tsx`, `App.tsx`, `useAuth`, `RequireCapability.tsx`, `CamerasPage.tsx`, `Tour.tsx`, `PtzCalibrationPanel.tsx`, `ProfilePage.tsx`, `contexts/index.tsx`, `CameraContext.tsx`, `ThemeProvider.tsx`, `UserContext.tsx`, `admissionLedger.ts`, `DashboardV2.tsx`, `clsMonitor.ts`, `useDigitalZoom.ts`, `useKeyboardShortcut.ts`, `visionPipeline.ts`, `pipelineMetrics.ts`, `useSitePlans.ts`, `referenceMatch.ts`, `alarmScheme.ts`, `custodyDossier.ts`, `usePPEDetection.ts`, `TriageQueuePanel.tsx`, `src/hooks/index.ts`, `AlarmSchemeFormDialog.tsx`, `AlertsPage.tsx`, `simulate-wave192-device-silence.mjs`, `maintenanceConsoleView.ts`, `faceSearch.ts`, `SitePlanPage.tsx`, `useContinuousAnalysis.ts`, `IdleRoutePrefetcher.tsx`, `ChannelsTab.tsx`, `DryRunReportCard.tsx`, `ui/EventTimeline.tsx`, `form.tsx`, `ZoneOverlay.tsx`, `ProductivityConfigPanel.tsx`, `useFirstSnapshot.ts`, `useStorage.ts`, `admissionPurgeHistory.ts`, `EnhancedWidgetCatalog.tsx`, `commandReliability.ts`, `exportUtils.ts`, `RuleEditor.tsx`, `AlertSoundSettings.tsx`, `episodeCommandQueue.ts`, `streaming.ts`, `devices/ioSafety.ts`, `RootCauseCorrelationCard.tsx`, `simulate-wave185-episode-bridge.mjs`, `simulate-wave220-221.ts`, `remoteCommandAdmission.ts`, `MotionComponents.tsx`, `useRealtimeAlerts.ts`, `PreviewTelemetryTimeline.tsx`, `Text.tsx`, `SeverityBadge.tsx`, `tooltip/Tooltip.tsx`, `AnimatedTransition.tsx`, `rtspVariantBenchmark.ts`, `chronicSeriesBoard.ts`, `maintenance/suppressionLedger.ts`, `NvrDownloadHistoryPage.tsx`, `Dashboard.tsx`, `AlarmSchemesPage.tsx`, `ShiftHandoffCard.tsx`, `chart.tsx`, `dispatchDeliverability.ts`, `useHeatmap.tsx`, `useFullscreen.ts`, `useRealtimeRecognition.ts`, `SecurityTypes.ts`, `capabilities.ts`, `admissionOrphanTrend.ts`, `layouts/MainLayout.tsx`, `detachedMonitor.ts`, `useUserRole.test.tsx`, `useMediaMTX.ts`, `useCronFreshness.ts`, `useSpeechRecognition.ts`, `ReportsPanel.tsx`, `hooks/use-toast.ts`, `useBehaviorAnalysis.test.tsx`, `CollabSilenceControl.tsx`, `useFaceRecognitionAlerts.ts`, `NotificationContext.tsx`, `Badge.tsx`, `common/LoadingSpinner.tsx`, `common/StatusBadge.tsx`, `KeyboardShortcuts.tsx`, `useOfflineSync.ts`, `floorPlanGeometry.ts`, `GlobalSearch.tsx`, `accessibility.tsx`, `hooks.tsx`, `useCamera.ts`, `useClipboard.ts`, `useLongPress.ts`, `useZoneDetection.ts`, `package.json`, `useJourneyData.test.tsx`, `LazyLoad.tsx`, `PtzAxisRangeVisualizer.tsx`, `components/SectionErrorBoundary.tsx`, `PageSkeletons.tsx`, `admissionReconciliation.ts`, `usePlateDetections.ts`, `useMediaQuery.ts`, `main.tsx`, `useManagedFilters.ts`, `bottomNavBadge.ts`, `CameraMap.tsx`, `CategoryItem.tsx`, `lazyLoad.tsx`, `LoadingState.tsx`, `AlertTrendsChart.tsx`, `common/index.ts`, `favoriteViewRestore.ts`, `NavItemCollapsed.tsx`, `sidebar/components/index.ts`, `Tabs.tsx`, `Timeline.tsx`, `lib/logger.ts`, `collabNavBadge.ts`, `PtzCalibrationHarnessPage.tsx`, `Heading.tsx`, `SkipLink.tsx`, `common/Tooltip.tsx`, `FocusTrap.tsx`, `Head.tsx`, `LiveRegion.tsx`, `components/PageHeader.tsx`, `VisuallyHidden.tsx`, `useAsync.ts`, `useDisclosure.ts`, `useFilter.ts`, `useInfiniteScroll.ts`, `useOnScreen.ts`, `usePagination.ts`, `useRecording.ts`, `useFrameBuffer.ts`, `BackButton.tsx`, `LivePreviewPlayer.tsx`, `chartColors.ts`, `ZoneEditor.tsx`, `useSettings.ts`, `perfMetrics.ts`, `useStreamFaceDetection.ts`, `useSidebarState.ts`, `Notifications.tsx`, `PasswordStrength.tsx`, `PageTransition.tsx`, `SettingsContext.tsx`, `useAnalysisStream.ts`, `PreviewTelemetryCard.tsx`, `AnalysisResultsOverlay.tsx`, `usePictureInPicture.ts`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `dateUtils.ts`, `carousel.tsx`, `providers/index.tsx`?**
   _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Why does `keywords` connect `package.json` to `react`?**
   _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `card.tsx`, `button.tsx`, `Avatar.tsx`, `App.tsx`, `useAuth`, `react`, `CamerasPage.tsx`, `dashboard/index.ts`, `PtzCalibrationPanel.tsx`, `ProfilePage.tsx`, `DbRule`, `DashboardV2.tsx`, `clsMonitor.ts`, `attestationBatch.ts`, `pipelineMetrics.ts`, `referenceMatch.ts`, `AlarmSchemeFormDialog.tsx`, `AlertsPage.tsx`, `evidence/custodyManifest.ts`, `ui/EventTimeline.tsx`, `form.tsx`, `pipelineFleet.ts`, `ZoneOverlay.tsx`, `EnhancedWidgetCatalog.tsx`, `ownerAging.ts`, `simulate-wave220-221.ts`, `remoteCommandAdmission.ts`, `MotionComponents.tsx`, `readingProvenance.ts`, `Text.tsx`, `SeverityBadge.tsx`, `tooltip/Tooltip.tsx`, `NvrDownloadHistoryPage.tsx`, `Dashboard.tsx`, `ChronicSeriesCard.tsx`, `AlarmSchemesPage.tsx`, `chart.tsx`, `planNavigator.ts`, `SecurityTypes.ts`, `layouts/MainLayout.tsx`, `surveillance.ts`, `faceTimeline.ts`, `hooks/use-toast.ts`, `Badge.tsx`, `common/LoadingSpinner.tsx`, `common/StatusBadge.tsx`, `DetectedRisksCard.tsx`, `floorPlanGeometry.ts`, `GlobalSearch.tsx`, `accessibility.tsx`, `LazyLoad.tsx`, `PageSkeletons.tsx`, `clips.ts`, `CategoryItem.tsx`, `LoadingState.tsx`, `AlertTrendsChart.tsx`, `common/index.ts`, `NavItemCollapsed.tsx`, `sidebar/components/index.ts`, `Tabs.tsx`, `Timeline.tsx`, `Heading.tsx`, `SkipLink.tsx`, `common/Tooltip.tsx`, `BackButton.tsx`, `LivePreviewPlayer.tsx`, `chartColors.ts`, `ZoneEditor.tsx`, `perfMetrics.ts`, `useStreamFaceDetection.ts`, `CamerasSkeleton.tsx`, `Notifications.tsx`, `PasswordStrength.tsx`, `AnalysisResultsOverlay.tsx`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `carousel.tsx`, `responseTime.ts`?**
+- **Why does `cn()` connect `cn` to `card.tsx`, `button.tsx`, `Avatar.tsx`, `App.tsx`, `useAuth`, `react`, `CamerasPage.tsx`, `dashboard/index.ts`, `PtzCalibrationPanel.tsx`, `ProfilePage.tsx`, `DbRule`, `DashboardV2.tsx`, `clsMonitor.ts`, `attestationBatch.ts`, `pipelineMetrics.ts`, `referenceMatch.ts`, `AlarmSchemeFormDialog.tsx`, `AlertsPage.tsx`, `evidence/custodyManifest.ts`, `ui/EventTimeline.tsx`, `form.tsx`, `pipelineFleet.ts`, `ZoneOverlay.tsx`, `EnhancedWidgetCatalog.tsx`, `ownerAging.ts`, `simulate-wave220-221.ts`, `remoteCommandAdmission.ts`, `MotionComponents.tsx`, `readingProvenance.ts`, `Text.tsx`, `SeverityBadge.tsx`, `tooltip/Tooltip.tsx`, `NvrDownloadHistoryPage.tsx`, `Dashboard.tsx`, `ChronicSeriesCard.tsx`, `AlarmSchemesPage.tsx`, `chart.tsx`, `planNavigator.ts`, `SecurityTypes.ts`, `surveillance.ts`, `layouts/MainLayout.tsx`, `faceTimeline.ts`, `hooks/use-toast.ts`, `Badge.tsx`, `common/LoadingSpinner.tsx`, `common/StatusBadge.tsx`, `DetectedRisksCard.tsx`, `floorPlanGeometry.ts`, `GlobalSearch.tsx`, `accessibility.tsx`, `LazyLoad.tsx`, `PageSkeletons.tsx`, `clips.ts`, `CategoryItem.tsx`, `LoadingState.tsx`, `AlertTrendsChart.tsx`, `common/index.ts`, `NavItemCollapsed.tsx`, `sidebar/components/index.ts`, `Tabs.tsx`, `Timeline.tsx`, `Heading.tsx`, `SkipLink.tsx`, `common/Tooltip.tsx`, `BackButton.tsx`, `LivePreviewPlayer.tsx`, `chartColors.ts`, `ZoneEditor.tsx`, `perfMetrics.ts`, `useStreamFaceDetection.ts`, `CamerasSkeleton.tsx`, `Notifications.tsx`, `PasswordStrength.tsx`, `AnalysisResultsOverlay.tsx`, `StatsCard.tsx`, `SkeletonFailureToggleButton.tsx`, `carousel.tsx`, `responseTime.ts`?**
   _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **What connects `$schema`, `config:base`, `group:recommended` to the rest of the system?**
-  _10324 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _10325 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `card.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.01367837338262477 - nodes in this community are weakly interconnected._
 - **Should `cn` be split into smaller, more focused modules?**
