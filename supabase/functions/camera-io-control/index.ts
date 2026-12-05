@@ -18,6 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { decideActuation, type IoPortConfig } from '../_shared/ioSafety.ts';
 import { extractDigitalInputs, extractRelayOutputs } from '../_shared/onvifIo.ts';
 
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -173,7 +174,10 @@ Deno.serve(async (req) => {
     const port = Number(cfgRow.port ?? 80) || 80;
     if (!/^[a-zA-Z0-9.\-_]+$/.test(endpoint)) return j({ error: 'invalid_endpoint' }, 400);
 
-    const header = await wsseHeader(cfgRow.username ?? '', cfgRow.password_encrypted ?? '');
+    const header = await wsseHeader(
+      cfgRow.username ?? '',
+      await resolvePtzPassword(admin, camera.id, cfgRow.password_encrypted)
+    );
     const deviceUrl = `http://${endpoint}:${port}/onvif/device_service`;
     const deviceIoUrl = `http://${endpoint}:${port}/onvif/deviceIO_service`;
 
