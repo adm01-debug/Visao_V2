@@ -35,6 +35,8 @@ interface UseHeatmapReturn {
   stop: () => void;
   clear: () => void;
   loadHistory: (timeRange: TimeRange, customRange?: { from: Date; to: Date }) => Promise<void>;
+  /** PNG (data URL) do canvas atual - o nome antigo era `saveSnapshot` e prometia
+   * gravar em `heatmap_snapshots`, mas so devolvia a imagem. */
   saveSnapshot: () => Promise<string | null>;
   renderToCanvas: (canvas: HTMLCanvasElement) => void;
   getImageData: () => string | null;
@@ -263,6 +265,11 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
     return canvasRef.current.toDataURL('image/png');
   }, []);
 
+  // Nome mantido por compatibilidade de assinatura; a semantica e exportar a
+  // imagem renderizada, nao persistir snapshot no banco. `heatmap_snapshots`
+  // nao tem escritor: a visualizacao calcula tudo de `zone_events` +
+  // `recognition_logs` em tempo real, e `loadHistory` le a tabela quando
+  // existirem linhas gravadas por outro componente no futuro.
   const saveSnapshot = useCallback(
     async (): Promise<string | null> => getImageData(),
     [getImageData]

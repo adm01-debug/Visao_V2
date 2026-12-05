@@ -100,6 +100,7 @@ export function AnalyticsPage() {
         { data: detectionsData },
         { data: ackData },
         { data: prevAckData },
+        { data: healthData },
       ] = await Promise.all([
         supabase
           .from('alerts')
@@ -135,6 +136,15 @@ export function AnalyticsPage() {
           .select('triggered_at, acknowledged_at')
           .gte('triggered_at', prevStart.toISOString())
           .lt('triggered_at', start.toISOString()),
+        // Uptime real (N-107): `stream_health_checks` guarda uma linha por
+        // sondagem com status ok|fail. Antes a tela mostrava 100% quando a
+        // camera nao estava offline e 0% quando estava - ou seja, o status de
+        // AGORA apresentado como percentual do periodo.
+        supabase
+          .from('stream_health_checks')
+          .select('camera_id, status')
+          .gte('created_at', start.toISOString())
+          .lte('created_at', end.toISOString()),
       ]);
 
       const resposta = tempoDeResposta(ackData ?? []);
@@ -223,7 +233,9 @@ export function AnalyticsPage() {
             analyses: analysesData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
             detections:
               detectionsData?.filter((d) => sameLocalDay(d.created_at, dayStr)).length || 0,
-            recordings: 0,
+            // `recordings` foi removido: era sempre 0 e nenhum grafico o lia.
+            // A fonte real seria `stream_recordings` (hoje sem dados), e um
+            // zero fixo mentiria se alguem passasse a usa-lo.
           };
         })
       );
@@ -245,13 +257,29 @@ export function AnalyticsPage() {
           : [{ type: 'Sem dados', count: 0, percentage: 100, color: CHART_COLORS.gray }]
       );
 
+      // % de sondagens com status 'ok' no periodo. Sem nenhuma sondagem o dado
+      // nao existe: -1 sinaliza "sem medicao" e a tela mostra "-" em vez de
+      // inventar 100% ou 0%.
+      const sondagensPorCamera = new Map<string, { total: number; ok: number }>();
+      (healthData || []).forEach((h) => {
+        const acc = sondagensPorCamera.get(h.camera_id) ?? { total: 0, ok: 0 };
+        acc.total += 1;
+        if (h.status === 'ok') acc.ok += 1;
+        sondagensPorCamera.set(h.camera_id, acc);
+      });
+      const uptimeDaCamera = (cameraId: string): number => {
+        const acc = sondagensPorCamera.get(cameraId);
+        if (!acc || acc.total === 0) return -1;
+        return (acc.ok / acc.total) * 100;
+      };
+
       setCameraPerformance(
         (camerasData || []).slice(0, 5).map((camera) => ({
           id: camera.id,
           name: camera.name,
           alerts: alertsData?.filter((a) => a.camera_id === camera.id).length || 0,
           analyses: analysesData?.filter((a) => a.camera_id === camera.id).length || 0,
-          uptime: camera.status === 'offline' ? 0 : 100,
+          uptime: uptimeDaCamera(camera.id),
           detections: detectionsData?.filter((d) => d.camera_id === camera.id).length || 0,
         }))
       );
@@ -475,9 +503,12 @@ export function AnalyticsPage() {
                           </Badge>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Progress value={cam.uptime} className="h-1.5 flex-1" />
+                          <Progress
+                            value={cam.uptime > 0 ? cam.uptime : 0}
+                            className="h-1.5 flex-1"
+                          />
                           <span className="text-xs text-muted-foreground w-12 tabular-nums">
-                            {cam.uptime.toFixed(1)}%
+                            {cam.uptime < 0 ? '—' : `${cam.uptime.toFixed(1)}%`}
                           </span>
                         </div>
                       </div>
