@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "46de688fb55a02875aaec945bf88f79e453c352a",
+  "commit": "3241cabab150281c40071c3f6548525c1ab0b7d0",
   "branch": "main",
-  "data_commit": "2026-12-04T22:52:37-03:00",
+  "data_commit": "2026-12-04T23:53:36-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "3241caba",
+    "data": "2026-12-04",
+    "assunto": "fix(rotas): tira as telas de dev do build de producao (n-167) (#371)"
+   },
    {
     "sha": "46de688f",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "c6250317",
     "data": "2026-12-04",
     "assunto": "fix(zonas): alerta de zona passa a carregar dono e camera (#348)"
-   },
-   {
-    "sha": "6ab7fe68",
-    "data": "2026-12-04",
-    "assunto": "docs: instalacao com a chave real e guias com o que foi medido (#346)"
    }
   ],
-  "arquivos_mudados_7d": 256,
+  "arquivos_mudados_7d": 257,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -168,6 +168,10 @@
     "mudancas": 12
    },
    {
+    "pasta": "tests/e2e/helpers",
+    "mudancas": 12
+   },
+   {
     "pasta": "src/components/admin",
     "mudancas": 11
    },
@@ -177,10 +181,6 @@
    },
    {
     "pasta": "src/components/sidebar",
-    "mudancas": 11
-   },
-   {
-    "pasta": "tests/e2e/helpers",
     "mudancas": 11
    },
    {
@@ -238,15 +238,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
    {
     "arquivo": "docs/estado/05-INFRA-CI.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/App.tsx",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 138
+    "commits": 139
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3093,
   "arquivos_codigo": 1999,
-  "linhas_codigo": 345359,
+  "linhas_codigo": 345369,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1748,7 +1748,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 1038
+   "linhas": 1044
   },
   "src/__tests__": {
    "arquivos": 29,
@@ -1840,7 +1840,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7223
+   "linhas": 7227
   },
   "tests/load": {
    "arquivos": 2,
@@ -1902,7 +1902,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linhas": 1038
+   "linhas": 1044
   },
   {
    "arquivo": "scripts/automation.mjs",

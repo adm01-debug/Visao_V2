@@ -2459,9 +2459,9 @@
   {
    "arquivo": "tests/e2e/helpers/discoverAuthRoutes.ts",
    "tipo": "e2e",
-   "linhas": 149,
+   "linhas": 153,
    "testa": [],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "tests/e2e/helpers/lastRealElement.ts",
