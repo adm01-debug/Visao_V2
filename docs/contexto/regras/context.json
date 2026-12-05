@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "77d13da430b9b714b323eceae257dc03c3f53267",
+  "sha": "35d9ec2894babb57e4bce30f2843fde656977ffe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 00:45 UTC",
-  "files_total": 3161,
-  "code_files": 2420,
-  "code_lines": 389919
+  "generated_at": "2026-12-05 01:15 UTC",
+  "files_total": 3162,
+  "code_files": 2421,
+  "code_lines": 390004
  },
  "version": "1.3.2",
- "facts_hash": "24b0fe043fc10d45",
+ "facts_hash": "8dfdbadb66287aee",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 998,
    ".tsx": 709,
-   ".sql": 403,
+   ".sql": 404,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -34486,6 +34486,7 @@
    "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
    "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
    "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
+   "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -43719,6 +43720,510 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "add_owner_on_org_create",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "authorize_ingest_publish",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "backfill_envelope_encryption",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "check_csp_anomaly",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "claim_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "claim_monitoring_center_dispatches",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_api_usage_logs",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_edge_cache",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_old_test_events",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "close_expired_test_sessions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "close_stale_dwell_sessions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_emit_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_expire_invitations",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_network_bootstrap",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_purge_entries",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_purge_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "detect_stale_ingest_publishers",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "enqueue_alert_for_rules",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "enqueue_monitoring_center_event",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_abandoned_episode_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_backlog_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_reconcile_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_trend_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_deliverability_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_dwell_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_vehicle_recurrence",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "execute_camera_schedules",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "expire_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "expire_device_remote_commands",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fanout_alert_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "handle_new_user",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "handle_new_user_role",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "mark_ingest_unpublish",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "match_collab_plate",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_connectivity_resolution_telemetry",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_cron_watchdog_escalations",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_cron_watchdog_runs",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_edge_function_error_audit",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_preview_telemetry_events",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_admission_ledger",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_admission_reconcile_snapshots",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_agent_discoveries",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_alarm_recurrence_episodes",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_bandwidth_samples",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_cron_job_run_details",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_dispatch_suppressions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_timelapse_snapshots",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "reap_agent_relay_leases",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "reap_monitoring_center_leases",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_admission_reconcile_snapshot",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_dwell_observation",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_onvif_event",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "replace_user_role",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "revoke_collab_entry",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rewrap_camera_vault_kek",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rotate_camera_dek",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rotate_camera_vault_key",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_camera_credentials_v2",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "settle_monitoring_center_dispatch",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "share_collab_plate",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sweep_device_remote_commands",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tick_timelapse_capture",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
    }
   ],
   "raises": [
@@ -53248,8 +53753,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 384,
-   "lines": 40042,
+   "files": 385,
+   "lines": 40127,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -120049,6 +120554,7 @@
    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+   "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
    "tests/e2e/global-setup.ts",
    "tests/rls/dba-privileges.sql",
    "tests/rls/delete-account-lgpd.sql",
@@ -129403,6 +129909,510 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "add_owner_on_org_create",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "authorize_ingest_publish",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "backfill_envelope_encryption",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "check_csp_anomaly",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "claim_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "claim_monitoring_center_dispatches",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_api_usage_logs",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_edge_cache",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "cleanup_old_test_events",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "close_expired_test_sessions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "close_stale_dwell_sessions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_emit_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_expire_invitations",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_network_bootstrap",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_purge_entries",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "collab_purge_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "detect_stale_ingest_publishers",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "enqueue_alert_for_rules",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "enqueue_monitoring_center_event",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_abandoned_episode_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_backlog_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_reconcile_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_admission_trend_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_deliverability_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_dwell_alerts",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "evaluate_vehicle_recurrence",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "execute_camera_schedules",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "expire_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "expire_device_remote_commands",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "fanout_alert_notifications",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "handle_new_user",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "handle_new_user_role",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "mark_ingest_unpublish",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "match_collab_plate",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_connectivity_resolution_telemetry",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_cron_watchdog_escalations",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_cron_watchdog_runs",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_edge_function_error_audit",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "prune_preview_telemetry_events",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_admission_ledger",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_admission_reconcile_snapshots",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_agent_discoveries",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_agent_relay_tasks",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_alarm_recurrence_episodes",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_bandwidth_samples",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_cron_job_run_details",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_dispatch_suppressions",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "purge_timelapse_snapshots",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "reap_agent_relay_leases",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "reap_monitoring_center_leases",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_admission_reconcile_snapshot",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_dwell_observation",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "record_onvif_event",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "replace_user_role",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "revoke_collab_entry",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rewrap_camera_vault_kek",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rotate_camera_dek",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "rotate_camera_vault_key",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "set_camera_credentials_v2",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "settle_monitoring_center_dispatch",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "share_collab_plate",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "sweep_device_remote_commands",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "tick_timelapse_capture",
+    "objkind": "function",
+    "roles": "anon, PUBLIC",
+    "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
    }
   ],
   "guards": [
@@ -181198,6 +182208,11 @@
     "AND created_at > now() - interval '12 hours'"
    ]
   },
+  "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql": {
+   "path": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
+   "lines": 85,
+   "uses_service_role": true
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -182316,10 +183331,19 @@
   }
  },
  "git": {
-  "sha": "77d13da430b9b714b323eceae257dc03c3f53267",
+  "sha": "35d9ec2894babb57e4bce30f2843fde656977ffe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "35d9ec2",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)",
+    "files": [
+     "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+    ]
+   },
    {
     "sha": "77d13da",
     "date": "2026-12-04",
@@ -182643,15 +183667,6 @@
      "src/components/dashboard/__tests__/EventSimulator.test.tsx",
      "src/pages/ProductivityDashboardPage.tsx"
     ]
-   },
-   {
-    "sha": "4c9e963",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "chore(edge): export-my-data com verify_jwt=false e validacao interna (corrige preflight 503) (#336)",
-    "files": [
-     "supabase/config.toml"
-    ]
    }
   ],
   "hot_files": [
@@ -182674,6 +183689,10 @@
    [
     "docs/SECURITY_BEST_PRACTICES.md",
     2
+   ],
+   [
+    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
+    1
    ],
    [
     "src/components/ppe/PPEConfigTab.tsx",
@@ -182729,10 +183748,6 @@
    ],
    [
     "src/hooks/useRealtimeAlerts.ts",
-    1
-   ],
-   [
-    "src/hooks/useAvatarUpload.ts",
     1
    ]
   ]

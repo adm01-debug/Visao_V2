@@ -1,16 +1,16 @@
 # Graph Report - Visao_V2  (2026-12-05)
 
 ## Corpus Check
-- 3021 files · ~2,359,740 words
+- 3022 files · ~2,360,611 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 22980 nodes · 39940 edges · 1964 communities (1540 shown, 424 thin omitted)
+- 22981 nodes · 39940 edges · 1965 communities (1541 shown, 424 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 280 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `77d13da4`
+- Built from commit: `35d9ec28`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1721,7 +1721,7 @@
 ## Import Cycles
 - 2-file cycle: `src/components/ui/Notifications.tsx -> src/components/ui/notifications/NotificationCenter.tsx -> src/components/ui/Notifications.tsx`
 
-## Communities (1964 total, 424 thin omitted)
+## Communities (1965 total, 424 thin omitted)
 
 ### Community 0 - "button.tsx"
 Cohesion: 0.02

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "77d13da430b9b714b323eceae257dc03c3f53267",
+  "commit": "35d9ec2894babb57e4bce30f2843fde656977ffe",
   "branch": "main",
-  "data_commit": "2026-12-04T21:41:37-03:00",
+  "data_commit": "2026-12-04T22:08:13-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "35d9ec28",
+    "data": "2026-12-04",
+    "assunto": "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)"
+   },
    {
     "sha": "77d13da4",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "4b1723e5",
     "data": "2026-12-04",
     "assunto": "fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)"
-   },
-   {
-    "sha": "f9c87ef2",
-    "data": "2026-12-04",
-    "assunto": "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)"
    }
   ],
-  "arquivos_mudados_7d": 237,
+  "arquivos_mudados_7d": 238,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 133
+    "commits": 134
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3086,
+  "arquivos_total": 3087,
   "arquivos_codigo": 1997,
   "linhas_codigo": 345147,
   "rotas": 90,
@@ -334,7 +334,7 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 384,
+  "migrations": 385,
   "cron_jobs": 49,
   "testes": 299,
   "workflows": 46,
