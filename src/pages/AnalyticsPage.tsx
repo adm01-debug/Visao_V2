@@ -49,6 +49,7 @@ import { PageContent } from '@/components/layout/MainLayout';
 
 import { KPICard } from '@/components/analytics/KPICard';
 import { tempoDeResposta, rotuloDeTempo } from '@/lib/analytics/responseTime';
+import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
 import type { KPIData } from '@/components/analytics/KPICard';
 import { SimpleBarChart } from '@/components/analytics/SimpleBarChart';
 import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
@@ -307,18 +308,54 @@ export function AnalyticsPage() {
     loadData();
   }, [loadData]);
 
-  const exportReport = (fmt: string) => {
-    toast.success(`Exportando relatório em ${fmt.toUpperCase()}...`);
-    if (fmt === 'csv') {
-      const csv = [
-        'Data,Alertas,Análises (IA),Detecções (Placa)',
-        ...chartData.map((d) => `${d.label},${d.alerts},${d.analyses},${d.detections}`),
-      ].join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = `visao-analytics-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-      a.click();
+  const exportReport = (fmt: 'csv' | 'xlsx' | 'pdf') => {
+    if (chartData.length === 0) {
+      toast.error('Nada para exportar no período selecionado');
+      return;
     }
+    const headers = [
+      { key: 'label', label: 'Data' },
+      { key: 'alerts', label: 'Alertas' },
+      { key: 'analyses', label: 'Análises (IA)' },
+      { key: 'detections', label: 'Detecções (Placa)' },
+    ] as const;
+    const linhas = chartData.map((d) => ({
+      label: d.label,
+      alerts: d.alerts,
+      analyses: d.analyses,
+      detections: d.detections,
+    }));
+    const nome = `visao-analytics-${format(new Date(), 'yyyy-MM-dd')}`;
+
+    if (fmt === 'csv') {
+      exportToCSV(linhas, nome, [...headers]);
+      toast.success('CSV exportado');
+      return;
+    }
+    if (fmt === 'pdf') {
+      exportToPDF(linhas, nome, 'Relatório de Analytics', [...headers]);
+      toast.success('PDF exportado');
+      return;
+    }
+    // Excel (SpreadsheetML): abre no Excel/LibreOffice sem dependência extra.
+    const celula = (v: unknown) =>
+      `<Cell><Data ss:Type="${typeof v === 'number' ? 'Number' : 'String'}">${String(v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')}</Data></Cell>`;
+    const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Worksheet ss:Name="Analytics"><Table>
+<Row>${headers.map((h) => celula(h.label)).join('')}</Row>
+${linhas.map((l) => `<Row>${celula(l.label)}${celula(l.alerts)}${celula(l.analyses)}${celula(l.detections)}</Row>`).join('\n')}
+</Table></Worksheet></Workbook>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel' }));
+    a.download = `${nome}.xls`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast.success('Planilha exportada');
   };
 
   return (
@@ -389,7 +426,13 @@ export function AnalyticsPage() {
                       <FileText className="w-4 h-4 mr-2" />
                       PDF
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => toast.success('Relatório enviado por email')}>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        toast.info('Envio por email não está configurado', {
+                          description: 'Exporte em CSV, Excel ou PDF e envie pelo seu email.',
+                        })
+                      }
+                    >
                       <Mail className="w-4 h-4 mr-2" />
                       Email
                     </DropdownMenuItem>
