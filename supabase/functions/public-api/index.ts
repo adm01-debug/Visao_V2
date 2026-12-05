@@ -11,6 +11,7 @@ import {
   armDisarmSchema,
   panicSchema,
   parseBody,
+  triggerAlertSchema,
 } from '../_shared/publicApiSchemas.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -368,6 +369,47 @@ Deno.serve(async (req: Request) => {
           triggered_at: new Date().toISOString(),
           latitude: parsed.data.latitude ?? null,
           longitude: parsed.data.longitude ?? null,
+        })
+        .select()
+        .maybeSingle();
+      if (error) throw error;
+      return wrap(json({ data }, 201, cors));
+    }
+
+    // ============ POST /v1/trigger-alert (N-189) ============
+    // Alerta manual vindo de integração externa (botão/webhook/SDK).
+    if (path === '/v1/trigger-alert' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(triggerAlertSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { camera_id, camera_name, type, severity, message, thumbnail, occurred_at } =
+        parsed.data;
+
+      let resolvedName = camera_name ?? null;
+      if (camera_id) {
+        const { data: cam, error: camErr } = await supabase
+          .from('cameras')
+          .select('id,name')
+          .eq('id', camera_id)
+          .maybeSingle();
+        if (camErr) throw camErr;
+        if (!cam) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
+        resolvedName = cam.name;
+      }
+
+      const { data, error } = await supabase
+        .from('alerts')
+        .insert({
+          user_id: userId,
+          camera_id: camera_id ?? null,
+          camera_name: resolvedName,
+          type,
+          severity,
+          message,
+          thumbnail: thumbnail ?? null,
+          timestamp: occurred_at ?? new Date().toISOString(),
+          is_read: false,
+          is_test: false,
         })
         .select()
         .maybeSingle();

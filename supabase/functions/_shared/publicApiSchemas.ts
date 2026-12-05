@@ -34,6 +34,46 @@ export const panicSchema = z
   })
   .strict();
 
+/**
+ * POST /v1/trigger-alert
+ * Dispara um alerta manual (integração externa). `camera_id` é opcional quando
+ * o `camera_name` é informado. Enums espelham o banco: `alert_type` e `rule_severity`.
+ */
+export const ALERT_TYPES = [
+  'security',
+  'safety',
+  'operations',
+  'access',
+  'analytics',
+  'absence',
+  'agglomeration',
+  'anomaly',
+  'panic',
+  'arm_disarm',
+  'scene_change',
+  'camera_offline',
+  'recurrent_vehicle',
+  'qr_code_event',
+  'relay_purge_stalled',
+] as const;
+export const ALERT_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
+
+export const triggerAlertSchema = z
+  .object({
+    camera_id: uuid.optional(),
+    camera_name: z.string().trim().min(1).max(200).optional(),
+    type: z.enum(ALERT_TYPES).default('security'),
+    severity: z.enum(ALERT_SEVERITIES).default('medium'),
+    message: z.string().trim().min(1).max(1000),
+    thumbnail: z.string().url().max(2048).optional(),
+    occurred_at: isoDate,
+  })
+  .strict()
+  .refine((v) => Boolean(v.camera_id || v.camera_name), {
+    message: 'Informe camera_id ou camera_name',
+    path: ['camera_id'],
+  });
+
 /** GET /v1/clips/:id/url?ttl=... */
 export const clipUrlQuerySchema = z
   .object({
@@ -53,6 +93,7 @@ export const eventsSummaryQuerySchema = z
 export type ArmDisarmInput = z.infer<typeof armDisarmSchema>;
 export type AcknowledgeAlertInput = z.infer<typeof acknowledgeAlertSchema>;
 export type PanicInput = z.infer<typeof panicSchema>;
+export type TriggerAlertInput = z.infer<typeof triggerAlertSchema>;
 
 /**
  * Wrapper padrão para validar body JSON.
