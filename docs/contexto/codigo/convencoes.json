@@ -1,0 +1,89 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (77)"
+  ],
+  "componentes": [
+   "src/components (526)",
+   "src/pages (84)",
+   "src/contexts (11)"
+  ],
+  "hooks": [
+   "src/hooks (173)",
+   "src/components (21)",
+   "src/stores (17)"
+  ],
+  "servicos_logica": [
+   "src/lib (196)",
+   "src/stores (18)",
+   "src/config (11)"
+  ],
+  "testes": [
+   "co-localizado (__tests__) (198)",
+   "tests/ (41)",
+   "outro (31)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/inventario (5)",
+   "scripts/maintenance (4)",
+   "scripts/ci (3)"
+  ],
+  "docs": [
+   "docs (167)",
+   "(raiz) (13)",
+   ".github (6)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (92%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (97%)",
+  "edge_functions": "kebab-case (99%)",
+  "tabelas": "snake_case (94%)"
+ },
+ "barrels_index": 22,
+ "extensao_componentes": [
+  ".tsx (634)"
+ ],
+ "alias_imports": {
+  "agent/": {},
+  "cypress/": {},
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
+   "fix(analytics): remove campo recordings que era sempre zero (#385)",
+   "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
+   "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)",
+   "infra(docker): imagem roda sem root e o build volta a funcionar (#372)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": ".github/CODEOWNERS",
+ "contributing": "CONTRIBUTING.md",
+ "instrucoes_agentes": [
+  ".claude/CLAUDE.md",
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": true,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.strict.json",
+   "tsconfig.test.json"
+  ]
+ }
+}
