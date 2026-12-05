@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VISÃO — process-frame
  *
  * Pipeline de detecção por câmera:
@@ -645,6 +645,32 @@ serve(async (req) => {
         continue;
       }
       if (alertRow?.id) alertsCreated.push(alertRow.id);
+    }
+    // 6) `cameras.detected_people` e `cameras.alerts_count` nao tinham
+    //      escritor no servidor (so o seed antigo). Sem isto o painel e o
+    //      relatorio continuavam mostrando numero zero fixo mesmo com
+    //      deteccao real acontecendo. Falha aqui nao derruba o frame.
+    try {
+      const pessoas = detections.filter(
+        (d) => d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person'
+      ).length;
+      const { data: camAtual } = await admin
+        .from('cameras')
+        .select('alerts_count')
+        .eq('id', cameraId)
+        .maybeSingle();
+      await admin
+        .from('cameras')
+        .update({
+          detected_people: pessoas,
+          last_activity: at.toISOString(),
+          alerts_count: (camAtual?.alerts_count ?? 0) + alertsCreated.length,
+        })
+        .eq('id', cameraId);
+    } catch (err) {
+      log.warn('camera_counters_update_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
 
     done();

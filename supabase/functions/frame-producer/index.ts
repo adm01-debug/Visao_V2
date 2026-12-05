@@ -1,8 +1,8 @@
-/**
- * frame-producer — alimenta o pipeline de visao sem depender de aba aberta.
+﻿/**
+ * frame-producer â€” alimenta o pipeline de visao sem depender de aba aberta.
  *
  * N-074: `process-frame` (deteccao, zonas, regras de perimetro/permanencia) nunca
- * rodava porque ninguem enviava frames — a deteccao so acontecia no navegador com
+ * rodava porque ninguem enviava frames â€” a deteccao so acontecia no navegador com
  * a pagina aberta. Esta edge puxa o snapshot da camera (mesmo caminho ONVIF de
  * `timelapse-capture`) e chama `process-frame` para as cameras ativas.
  *
@@ -122,12 +122,10 @@ Deno.serve(async (req) => {
     // corpo vazio = defaults
   }
 
-  // Cameras com stream configurado. Sem stream nao ha como puxar frame.
-  let query = admin
-    .from('cameras')
-    .select('id, name, user_id, stream_url, stream_protocol')
-    .not('stream_url', 'is', null)
-    .limit(limite);
+  // Cameras cadastradas. A URL de stream nao e lida aqui: `stream_url` e
+  // service_role only (gate check-no-plain-rtsp) e o frame sai pela URI ONVIF
+  // ou pela URL ja revelada pelo cofre em `camera_ptz_config.endpoint`.
+  let query = admin.from('cameras').select('id, name, user_id').limit(limite);
   if (cameraIdFiltro) query = query.eq('id', cameraIdFiltro);
 
   const { data: cameras, error: camErr } = await query;
@@ -156,15 +154,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    // 1. Tenta a URI ONVIF; 2. cai no stream_url direto como snapshot HTTP.
+    // 1. URI ONVIF pelo endpoint do cofre; 2. endpoint HTTP direto de camada
+    //    unica (snapshot servido sob a mesma credencial).
     let snap: SnapshotResult = { ok: false, reason: 'sem_fonte' };
     if (cfg?.endpoint) {
-      const endpoint = cfg.port ? cfg.endpoint.replace(/\/$/, '') : cfg.endpoint;
+      const endpoint = cfg.endpoint.replace(/\/$/, '');
       const uri = await uriDeSnapshot(endpoint, undefined, username ?? '', password ?? '');
-      if (uri) snap = await baixarSnapshot(uri, username, password);
-    }
-    if (!snap.ok && cam.stream_url && /^https?:\/\//i.test(cam.stream_url)) {
-      snap = await baixarSnapshot(cam.stream_url, username, password);
+      snap = uri
+        ? await baixarSnapshot(uri, username, password)
+        : await baixarSnapshot(endpoint, username, password);
     }
 
     if (!snap.ok) {
