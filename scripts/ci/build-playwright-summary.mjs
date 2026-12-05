@@ -10,6 +10,13 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
+/** Escapa `|` e quebras de linha para o texto nao quebrar a tabela Markdown. */
+function mdCell(value) {
+  return String(value ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
+}
+
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, cur, i, arr) => {
     if (cur.startsWith('--')) acc.push([cur.slice(2), arr[i + 1]]);
@@ -91,9 +98,9 @@ if (failures.length > 0) {
   lines.push(`#### ❌ Failures (${failures.length})`);
   lines.push('');
   for (const f of failures.slice(0, 20)) {
-    lines.push(`- **${f.title}**`);
+    lines.push(`- **${mdCell(f.title)}**`);
     if (f.file) lines.push(`  \`${f.file}\``);
-    if (f.error) lines.push(`  > ${f.error.replace(/\|/g, '\\|')}`);
+    if (f.error) lines.push(`  > ${mdCell(f.error)}`);
   }
   if (failures.length > 20) lines.push(`\n_…and ${failures.length - 20} more._`);
   lines.push('');

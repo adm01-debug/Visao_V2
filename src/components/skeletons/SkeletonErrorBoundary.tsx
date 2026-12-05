@@ -83,7 +83,10 @@ export class SkeletonErrorBoundary extends Component<Props, State> {
     if (import.meta.env?.DEV) {
       // eslint-disable-next-line no-console
       console.error(
-        `[SkeletonErrorBoundary] route=${route} component=${failingComponent} boundary=${boundaryName}`,
+        '[SkeletonErrorBoundary] route=%s component=%s boundary=%s',
+        route,
+        failingComponent,
+        boundaryName,
         error,
         info
       );
