@@ -99,6 +99,7 @@ export function EventTimeline({
         <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
           {virtualizer.getVirtualItems().map((row) => {
             const event = displayEvents[row.index];
+            if (!event) return null;
             return (
               <div
                 key={event.id}
