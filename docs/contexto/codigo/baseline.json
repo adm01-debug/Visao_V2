@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f9539eccaa085fccb257d07088367d932eb8d863",
+  "commit": "2ee0fa256ae1e30134d279911ed75518e95ecd09",
   "branch": "main",
-  "data_commit": "2026-12-05T01:08:30-03:00",
+  "data_commit": "2026-12-05T01:08:35-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "2ee0fa25",
+    "data": "2026-12-05",
+    "assunto": "fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)"
+   },
    {
     "sha": "f9539ecc",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "c264049c",
     "data": "2026-12-04",
     "assunto": "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)"
-   },
-   {
-    "sha": "49c21152",
-    "data": "2026-12-04",
-    "assunto": "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)"
    }
   ],
-  "arquivos_mudados_7d": 260,
+  "arquivos_mudados_7d": 269,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -164,11 +164,11 @@
     "mudancas": 13
    },
    {
-    "pasta": "src/components/ptz",
-    "mudancas": 12
+    "pasta": "tests/e2e/helpers",
+    "mudancas": 13
    },
    {
-    "pasta": "tests/e2e/helpers",
+    "pasta": "src/components/ptz",
     "mudancas": 12
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 140
+    "commits": 141
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3093,
   "arquivos_codigo": 1999,
-  "linhas_codigo": 345427,
+  "linhas_codigo": 345472,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -400,7 +400,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 5681
+   "linhas": 5686
   },
   "scripts/audit-deadcode.mjs": {
    "arquivos": 1,
@@ -836,11 +836,11 @@
   },
   "scripts/ci": {
    "arquivos": 3,
-   "linhas": 393
+   "linhas": 400
   },
   "scripts/exercise-healing-loop.mjs": {
    "arquivos": 1,
-   "linhas": 239
+   "linhas": 244
   },
   "scripts/gen-types-from-db.mjs": {
    "arquivos": 1,
@@ -896,11 +896,11 @@
   },
   "scripts/seed-e2e-user.mjs": {
    "arquivos": 1,
-   "linhas": 143
+   "linhas": 142
   },
   "scripts/seed-healing-ci-user.mjs": {
    "arquivos": 1,
-   "linhas": 159
+   "linhas": 158
   },
   "scripts/seed-rules.mjs": {
    "arquivos": 1,
@@ -1756,7 +1756,7 @@
   },
   "src/components": {
    "arquivos": 655,
-   "linhas": 90115
+   "linhas": 90118
   },
   "src/config": {
    "arquivos": 12,
@@ -1792,7 +1792,7 @@
   },
   "src/lib": {
    "arquivos": 308,
-   "linhas": 57384
+   "linhas": 57396
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 31804
+   "linhas": 31812
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1840,7 +1840,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7227
+   "linhas": 7234
   },
   "tests/load": {
    "arquivos": 2,
@@ -1870,7 +1870,7 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 3444
+   "linhas": 3449
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -1970,19 +1970,25 @@
   "console_log": 761,
   "ts_ignore": 0,
   "eslint_disable": 2,
-  "todos": 9,
+  "todos": 10,
   "arquivos_acima_500_linhas": 51
  },
  "todos": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 601,
+   "linha": 501,
+   "tipo": "TODO",
+   "texto": "metacaractere e escapado — nao apenas `.` e `$`."
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 611,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line);"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 740,
+   "linha": 750,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l);"
   },

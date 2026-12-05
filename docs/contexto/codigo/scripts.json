@@ -45,7 +45,7 @@
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 3444,
+   "linhas": 3449,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -1375,7 +1375,7 @@
   {
    "arquivo": "scripts/ci/build-playwright-summary.mjs",
    "descricao": "* Builds a Markdown summary from Playwright's JSON reporter output.",
-   "linhas": 109,
+   "linhas": 116,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -1443,7 +1443,7 @@
   {
    "arquivo": "scripts/exercise-healing-loop.mjs",
    "descricao": "* Onda 141 — Exercício do laço completo de `heal_local_agents()`.",
-   "linhas": 239,
+   "linhas": 244,
    "env": [
     "DATABASE_URL",
     "HEALING_CI_USER_ID",
@@ -1768,7 +1768,7 @@
   {
    "arquivo": "scripts/seed-e2e-user.mjs",
    "descricao": "* VISÃO - Standalone E2E user seeder",
-   "linhas": 143,
+   "linhas": 142,
    "env": [
     "CI",
     "E2E_SEED_STRICT",
@@ -1790,7 +1790,7 @@
   {
    "arquivo": "scripts/seed-healing-ci-user.mjs",
    "descricao": "* Onda 141 — Usuário de CI dedicado ao exercício de auto-cura.",
-   "linhas": 159,
+   "linhas": 158,
    "env": [
     "CI",
     "DATABASE_URL",

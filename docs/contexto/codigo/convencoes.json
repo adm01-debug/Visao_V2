@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)",
    "fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)",
    "fix(rotas): tira as telas de dev do build de producao (n-167) (#371)",
    "fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)",
-   "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)",
-   "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)"
+   "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

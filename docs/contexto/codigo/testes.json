@@ -2501,7 +2501,7 @@
   {
    "arquivo": "tests/e2e/helpers/visualFailureReport.ts",
    "tipo": "e2e",
-   "linhas": 272,
+   "linhas": 279,
    "testa": [],
    "casos": 0
   },

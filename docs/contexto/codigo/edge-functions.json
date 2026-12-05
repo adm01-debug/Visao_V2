@@ -1504,7 +1504,7 @@
    "nome": "metrics-prometheus",
    "entrada": "supabase/functions/metrics-prometheus/index.ts",
    "arquivos": 1,
-   "linhas": 181,
+   "linhas": 189,
    "verify_jwt": false,
    "metodos": [
     "GET",
