@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "490f85e43a3fde7823fce20ed86b735986d93c15",
+  "commit": "77d13da430b9b714b323eceae257dc03c3f53267",
   "branch": "main",
-  "data_commit": "2026-12-04T21:41:33-03:00",
+  "data_commit": "2026-12-04T21:41:37-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "77d13da4",
+    "data": "2026-12-04",
+    "assunto": "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)"
+   },
    {
     "sha": "490f85e4",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "f9c87ef2",
     "data": "2026-12-04",
     "assunto": "fix(edge): quadro DC-09 da central de monitoramento sai assinado (recupera #299) (#341)"
-   },
-   {
-    "sha": "941bacd7",
-    "data": "2026-12-04",
-    "assunto": "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)"
    }
   ],
   "arquivos_mudados_7d": 237,
@@ -258,6 +258,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "supabase/functions/cron-watchdog/index.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "tests/e2e/auth-routes-mobile-nav.spec.ts",
     "mudancas": 4
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/estado/06-INTEGRACOES.md",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 132
+    "commits": 133
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3086,
   "arquivos_codigo": 1997,
-  "linhas_codigo": 345141,
+  "linhas_codigo": 345147,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 148,
-   "linhas": 31682
+   "linhas": 31688
   },
   "tailwind.config.ts": {
    "arquivos": 1,

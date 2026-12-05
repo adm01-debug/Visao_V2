@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)",
    "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
    "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)",
    "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)",
-   "fix: exige x-cron-secret no stream-health-probe (#353)",
-   "fix: remove as cameras semeadas por mockData.ts (#354)"
+   "fix: exige x-cron-secret no stream-health-probe (#353)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

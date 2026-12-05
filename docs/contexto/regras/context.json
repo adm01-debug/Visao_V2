@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "490f85e43a3fde7823fce20ed86b735986d93c15",
+  "sha": "77d13da430b9b714b323eceae257dc03c3f53267",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 00:44 UTC",
+  "generated_at": "2026-12-05 00:45 UTC",
   "files_total": 3161,
   "code_files": 2420,
-  "code_lines": 389913
+  "code_lines": 389919
  },
  "version": "1.3.2",
- "facts_hash": "b88758905435b2c6",
+ "facts_hash": "24b0fe043fc10d45",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53037,7 +53037,7 @@
   {
    "module": "supabase/functions",
    "files": 149,
-   "lines": 31948,
+   "lines": 31954,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -67504,6 +67504,10 @@
    {
     "file": "supabase/functions/cron-watchdog/index.ts",
     "text": "// O item (a) tem limite de tempo de proposito: se a ultima execucao"
+   },
+   {
+    "file": "supabase/functions/cron-watchdog/index.ts",
+    "text": "isso, o limite de tempo de `falhaAtual` silenciava o problema por ~22h."
    },
    {
     "file": "supabase/functions/cron-watchdog/index.ts",
@@ -175432,7 +175436,7 @@
   },
   "supabase/functions/cron-watchdog/index.ts": {
    "path": "supabase/functions/cron-watchdog/index.ts",
-   "lines": 239,
+   "lines": 245,
    "tables": [
     {
      "table": "cron_watchdog_runs",
@@ -175462,6 +175466,7 @@
     "fazia todo job `*/N` cair no limite de uma execucao por hora.",
     "Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes.",
     "// O item (a) tem limite de tempo de proposito: se a ultima execucao",
+    "isso, o limite de tempo de `falhaAtual` silenciava o problema por ~22h.",
     "180min: o limite nunca pode ser menor que o proprio intervalo do job."
    ],
    "doc": "VISÃO — Watchdog de agendamentos pg_cron. Verifica falhas recentes por job e dispara alerta no Telegram, com dedup em memória.",
@@ -182311,10 +182316,19 @@
   }
  },
  "git": {
-  "sha": "490f85e43a3fde7823fce20ed86b735986d93c15",
+  "sha": "77d13da430b9b714b323eceae257dc03c3f53267",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "77d13da",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)",
+    "files": [
+     "supabase/functions/cron-watchdog/index.ts"
+    ]
+   },
    {
     "sha": "490f85e",
     "date": "2026-12-04",
@@ -182638,30 +182652,16 @@
     "files": [
      "supabase/config.toml"
     ]
-   },
-   {
-    "sha": "8f51203",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(mapa): fluxo de colaboradores sem métrica fabricada (rebase sobre a main) (#334)",
-    "files": [
-     "docs/estado/01-FRONTEND.md",
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "src/pages/CollaboratorFlowMapPage.tsx",
-     "src/pages/collaborator-flow/__tests__/flowMetrics.test.ts",
-     "src/pages/collaborator-flow/flowMetrics.ts",
-     "src/pages/collaborator-flow/flowTypes.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    5
+    "supabase/functions/cron-watchdog/index.ts",
+    4
    ],
    [
-    "supabase/functions/cron-watchdog/index.ts",
-    3
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    4
    ],
    [
     "supabase/functions/monitoring-center-dispatch/index.ts",
