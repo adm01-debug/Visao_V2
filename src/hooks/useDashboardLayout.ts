@@ -16,12 +16,12 @@ export interface WidgetConfig {
 const STORAGE_KEY = 'dashboard-widget-layout';
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
-  { id: 'stats', label: 'Estatísticas', visible: true, order: 0, size: 'full' },
-  { id: 'cameras', label: 'Câmeras', visible: true, order: 1, size: 'full' },
-  { id: 'alerts', label: 'Alertas Recentes', visible: true, order: 2, size: 'lg' },
-  { id: 'trends', label: 'Tendências', visible: true, order: 3, size: 'lg' },
-  { id: 'map', label: 'Mapa', visible: true, order: 4, size: 'lg' },
-  { id: 'by-camera', label: 'Alertas por Câmera', visible: true, order: 5, size: 'md' },
+  { id: 'priority', label: 'Câmeras com Alertas', visible: true, order: 0, size: 'full' },
+  { id: 'cameras', label: 'Todas as Câmeras', visible: true, order: 1, size: 'full' },
+  { id: 'map', label: 'Mapa das Câmeras', visible: true, order: 2, size: 'full' },
+  { id: 'trends', label: 'Tendências de Alertas', visible: true, order: 3, size: 'lg' },
+  { id: 'by-camera', label: 'Alertas por Câmera', visible: true, order: 4, size: 'lg' },
+  { id: 'alerts', label: 'Painel de Alertas', visible: true, order: 5, size: 'md' },
 ];
 
 export function useDashboardLayout() {
@@ -65,5 +65,11 @@ export function useDashboardLayout() {
 
   const visibleWidgets = widgets.filter((w) => w.visible);
 
-  return { widgets, visibleWidgets, toggleWidget, reorderWidgets, resetLayout };
+  /** Um widget está ligado? Ids desconhecidos caem no padrão (visível). */
+  const isWidgetVisible = useCallback(
+    (id: string) => widgets.find((w) => w.id === id)?.visible ?? true,
+    [widgets]
+  );
+
+  return { widgets, visibleWidgets, isWidgetVisible, toggleWidget, reorderWidgets, resetLayout };
 }
