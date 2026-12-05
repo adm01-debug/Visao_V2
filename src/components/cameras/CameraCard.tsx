@@ -98,11 +98,10 @@ export function CameraCard({
           viewMode === 'list' ? 'aspect-video max-w-[200px]' : 'aspect-video'
         )}
       >
-        {isOnline && camera.stream_url ? (
+        {isOnline && camera.thumbnail ? (
           <>
             <VideoStreamPlayer
               cameraId={camera.id}
-              streamUrl={camera.stream_url}
               protocol="hls"
               cameraName={camera.name}
               enableContinuousAnalysis={enableContinuousAnalysis}

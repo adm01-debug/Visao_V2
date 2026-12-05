@@ -15,7 +15,6 @@ import { useMemo } from 'react';
 export type StreamProtocol = 'hls' | 'webrtc' | 'rtsp';
 
 export interface AnalysisStreamCamera {
-  stream_url?: string | null;
   stream_type?: string | null;
   substream_url?: string | null;
   substream_protocol?: string | null;
@@ -49,15 +48,6 @@ export function resolveAnalysisStream(camera: AnalysisStreamCamera): AnalysisStr
     };
   }
 
-  if (camera.stream_url) {
-    return {
-      url: camera.stream_url,
-      protocol: normalizeProtocol(camera.stream_type),
-      source: 'mainstream',
-      usingSubstream: false,
-    };
-  }
-
   return { url: null, protocol: 'hls', source: 'none', usingSubstream: false };
 }
 
@@ -68,7 +58,6 @@ export function useAnalysisStream(
     if (!camera) return { url: null, protocol: 'hls', source: 'none', usingSubstream: false };
     return resolveAnalysisStream(camera);
   }, [
-    camera?.stream_url,
     camera?.stream_type,
     camera?.substream_url,
     camera?.substream_protocol,

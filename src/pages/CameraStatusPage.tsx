@@ -44,7 +44,6 @@ interface CameraRow {
   status: 'online' | 'offline' | 'alert' | 'warning' | null;
   last_activity: string | null;
   updated_at: string | null;
-  stream_url: string | null;
 }
 
 function statusTone(status: CameraRow['status']) {
@@ -122,7 +121,7 @@ export default function CameraStatusPage() {
       setLoadingCamera(true);
       const { data } = await supabase
         .from('cameras')
-        .select('id, name, location, status, last_activity, updated_at, stream_url')
+        .select('id, name, location, status, last_activity, updated_at')
         .eq('id', id)
         .maybeSingle();
       if (active) {

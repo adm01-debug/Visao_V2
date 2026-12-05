@@ -23,7 +23,6 @@ interface DetachedCamera {
   name: string;
   location: string | null;
   status: string;
-  stream_url: string | null;
   substream_url: string | null;
   substream_enabled: boolean | null;
 }
@@ -44,7 +43,7 @@ export default function DetachedMonitorPage() {
     void (async () => {
       const { data } = await supabase
         .from('cameras')
-        .select('id, name, location, status, stream_url, substream_url, substream_enabled')
+        .select('id, name, location, status, substream_url, substream_enabled')
         .eq('id', cameraId)
         .maybeSingle();
       if (!cancelled) {
@@ -98,9 +97,7 @@ export default function DetachedMonitorPage() {
 
   const streamUrl = useMemo(() => {
     if (!camera) return null;
-    return camera.substream_enabled && camera.substream_url
-      ? camera.substream_url
-      : camera.stream_url;
+    return camera.substream_url;
   }, [camera]);
 
   return (

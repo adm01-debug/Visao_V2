@@ -30,7 +30,6 @@ interface CameraRow {
   id: string;
   name: string;
   location: string;
-  stream_url: string | null;
   host: string | null;
 }
 
@@ -42,19 +41,6 @@ interface CameraTestResult {
   onvif?: { endpoints: number; manufacturer?: string | null; error?: string; errorCode?: string };
   startedAt?: number;
   finishedAt?: number;
-}
-
-function extractHost(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    // rtsp://user:pass@host:port/path — new URL exige protocolo web; normaliza
-    const normalized = url.replace(/^rtsp:\/\//i, 'http://').replace(/^rtsps:\/\//i, 'https://');
-    const u = new URL(normalized);
-    return u.hostname || null;
-  } catch {
-    const m = /@([^/:]+)/.exec(url) ?? /:\/\/([^/:]+)/.exec(url);
-    return m?.[1] ?? null;
-  }
 }
 
 const CONCURRENCY = 4;
@@ -71,10 +57,19 @@ export function RelayCameraTestCard() {
     queryFn: async (): Promise<CameraRow[]> => {
       const { data, error } = await supabase
         .from('cameras')
-        .select('id, name, location, stream_url')
+        .select('id, name, location')
         .order('name');
       if (error) throw error;
-      return (data ?? []).map((c) => ({ ...c, host: extractHost(c.stream_url) }));
+      const rows = data ?? [];
+      // O host vem da RPC (so o host): a URL do cofre nunca chega ao browser.
+      const hosts = await Promise.all(
+        rows.map(async (c) => {
+          const { data: host } = await supabase.rpc('camera_host', { _camera_id: c.id });
+          return [c.id, (host as string | null) ?? null] as const;
+        })
+      );
+      const byId = new Map(hosts);
+      return rows.map((c) => ({ ...c, host: byId.get(c.id) ?? null }));
     },
   });
 
