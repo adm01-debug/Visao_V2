@@ -627,7 +627,7 @@
    "nome": "connectivity-resolution-alert",
    "entrada": "supabase/functions/connectivity-resolution-alert/index.ts",
    "arquivos": 1,
-   "linhas": 145,
+   "linhas": 148,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -649,6 +649,7 @@
    ],
    "usa_shared": [
     "contractValidation.ts",
+    "cronGuard.ts",
     "webhookSchemas.ts"
    ],
    "chamada_pelo_front": [],
@@ -661,7 +662,7 @@
    "nome": "cron-watchdog",
    "entrada": "supabase/functions/cron-watchdog/index.ts",
    "arquivos": 1,
-   "linhas": 245,
+   "linhas": 248,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -683,7 +684,9 @@
    "hosts_externos": [
     "api.telegram.org"
    ],
-   "usa_shared": [],
+   "usa_shared": [
+    "cronGuard.ts"
+   ],
    "chamada_pelo_front": [
     "src/components/admin/CronWatchdogRunsCard.tsx"
    ],
@@ -696,7 +699,7 @@
    "nome": "cron-watchdog-escalate",
    "entrada": "supabase/functions/cron-watchdog-escalate/index.ts",
    "arquivos": 1,
-   "linhas": 155,
+   "linhas": 158,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -719,7 +722,9 @@
    "hosts_externos": [
     "api.telegram.org"
    ],
-   "usa_shared": [],
+   "usa_shared": [
+    "cronGuard.ts"
+   ],
    "chamada_pelo_front": [
     "src/components/admin/CronWatchdogEscalationCard.tsx"
    ],

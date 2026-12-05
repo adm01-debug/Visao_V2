@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `395ec53547` · branch `main` · 2026-12-05 04:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db3ac9706c` · branch `main` · 2026-12-05 11:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3683,7 +3683,7 @@ _nenhum item encontrado_
 | GetStatus não reportou posição final em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição inicial em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição para ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +421 linhas — lista completa em `context.json` | |
+| … +423 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4106,6 +4106,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql` |
 | `notify` | `supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql` |
 | `notify` | `supabase/migrations/20261204190000_guarda_stream_health_probe.sql` |
+| `notify` | `supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql` |
 | `notify` | `tests/rls/cron-jobs-commands.sql` |
 | `notify` | `tests/rls/settings-backup-import.sql` |
 | `enqueue(` | `workers/media-uploader/index.mjs` |

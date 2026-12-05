@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
+  "commit": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
   "branch": "main",
-  "data_commit": "2026-12-05T01:55:53-03:00",
+  "data_commit": "2026-12-05T08:21:39-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "db3ac970",
+    "data": "2026-12-05",
+    "assunto": "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)"
+   },
    {
     "sha": "395ec535",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "f59a20aa",
     "data": "2026-12-04",
     "assunto": "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)"
-   },
-   {
-    "sha": "19cdc730",
-    "data": "2026-12-04",
-    "assunto": "fix: watchdog nao cobra job semanal com janela de 3h (#357)"
    }
   ],
-  "arquivos_mudados_7d": 278,
+  "arquivos_mudados_7d": 281,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 39
+    "mudancas": 38
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -242,6 +242,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "supabase/functions/cron-watchdog/index.ts",
+    "mudancas": 5
+   },
+   {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "supabase/functions/camera-credentials-vault/index.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "supabase/functions/cron-watchdog/index.ts",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 145
+    "commits": 146
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3098,
+  "arquivos_total": 3099,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345554,
+  "linhas_codigo": 345563,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 233,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 392,
+  "migrations": 393,
   "cron_jobs": 50,
   "testes": 300,
   "workflows": 46,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 31812
+   "linhas": 31821
   },
   "tailwind.config.ts": {
    "arquivos": 1,

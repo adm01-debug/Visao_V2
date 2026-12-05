@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
+  "sha": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 04:56 UTC",
-  "files_total": 3173,
-  "code_files": 2431,
-  "code_lines": 390853
+  "generated_at": "2026-12-05 11:23 UTC",
+  "files_total": 3174,
+  "code_files": 2432,
+  "code_lines": 390954
  },
  "version": "1.3.2",
- "facts_hash": "8af797e301ae3fd1",
+ "facts_hash": "824e4d76ee75f686",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 1001,
    ".tsx": 709,
-   ".sql": 411,
+   ".sql": 412,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29779,10 +29779,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
-    "security_definer": true,
+    "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert', 'maintenance-alerts-dispatch', 'stream-health-probe' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
+    "body": "SELECT case when _function = 'storage-tiering-orchestrator' then '{\"x-orchestrator\":\"1\"}'::jsonb when _function in ( 'csp-anomaly-notify', 'cron-watchdog', 'cron-watchdog-escalate', 'connectivity-resolution-alert' ) then coalesce( (select jsonb_build_object('x-cron-secret', secret) from public.internal_cron_secrets where name = 'retention_secret'), '{}'::jsonb ) else '{}'::jsonb end",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -34567,6 +34567,7 @@
    "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
    "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
+   "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -44392,6 +44393,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_function_cron_extra_headers",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
    }
   ],
   "raises": [
@@ -53752,7 +53761,7 @@
   {
    "module": "supabase/functions",
    "files": 150,
-   "lines": 32078,
+   "lines": 32087,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53963,8 +53972,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 392,
-   "lines": 40569,
+   "files": 393,
+   "lines": 40661,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -64030,6 +64039,14 @@
    {
     "file": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
     "msg": ",\n--                        "
+   },
+   {
+    "file": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "msg": "\n    ) then coalesce(\n      (select jsonb_build_object("
+   },
+   {
+    "file": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "msg": " eram as unicas functions disparadas pelo\n-- "
    },
    {
     "file": "tests/load/k6-camera-previews.js",
@@ -102532,6 +102549,10 @@
     "call": "notify"
    },
    {
+    "file": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "call": "notify"
+   },
+   {
     "file": "tests/rls/cron-jobs-commands.sql",
     "call": "notify"
    },
@@ -113756,10 +113777,10 @@
     "args": "_function text",
     "returns": "jsonb",
     "lang": "sql",
-    "src": "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
-    "security_definer": true,
+    "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "security_definer": false,
     "search_path": true,
-    "body": "SELECT CASE WHEN _function = 'storage-tiering-orchestrator' THEN '{\"x-orchestrator\":\"1\"}'::jsonb WHEN _function IN ( 'csp-anomaly-notify', 'glacier-stuck-monitor', 'monitoring-center-dispatch', 'preview-telemetry-alert', 'vault-coverage-watchdog', 'watchdog-ack-sla-alert', 'maintenance-alerts-dispatch', 'stream-health-probe' ) THEN coalesce( (SELECT jsonb_build_object('x-cron-secret', secret) FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb ) ELSE '{}'::jsonb END;",
+    "body": "SELECT case when _function = 'storage-tiering-orchestrator' then '{\"x-orchestrator\":\"1\"}'::jsonb when _function in ( 'csp-anomaly-notify', 'cron-watchdog', 'cron-watchdog-escalate', 'connectivity-resolution-alert' ) then coalesce( (select jsonb_build_object('x-cron-secret', secret) from public.internal_cron_secrets where name = 'retention_secret'), '{}'::jsonb ) else '{}'::jsonb end",
     "raises": [],
     "tables": [
      "internal_cron_secrets"
@@ -121032,7 +121053,6 @@
    "device_remote_command_sweep_selftest",
    "dispatch_pending_rule_alerts",
    "dispatch_runs_selftest",
-   "edge_function_cron_extra_headers",
    "effective_app_role",
    "effective_capabilities",
    "enforce_device_registration_rules",
@@ -130885,6 +130905,14 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "edge_function_cron_extra_headers",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
    }
   ],
   "guards": [
@@ -176970,7 +176998,7 @@
   },
   "supabase/functions/connectivity-resolution-alert/index.ts": {
    "path": "supabase/functions/connectivity-resolution-alert/index.ts",
-   "lines": 145,
+   "lines": 148,
    "tables": [
     {
      "table": "connectivity_resolution_telemetry",
@@ -177014,7 +177042,7 @@
   },
   "supabase/functions/cron-watchdog/index.ts": {
    "path": "supabase/functions/cron-watchdog/index.ts",
-   "lines": 245,
+   "lines": 248,
    "tables": [
     {
      "table": "cron_watchdog_runs",
@@ -177055,7 +177083,7 @@
   },
   "supabase/functions/cron-watchdog-escalate/index.ts": {
    "path": "supabase/functions/cron-watchdog-escalate/index.ts",
-   "lines": 155,
+   "lines": 158,
    "tables": [
     {
      "table": "cron_watchdog_escalations",
@@ -182817,6 +182845,17 @@
    "path": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
    "lines": 60
   },
+  "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql": {
+   "path": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+   "lines": 92,
+   "errors": [
+    "\n    ) then coalesce(\n      (select jsonb_build_object(",
+    " eram as unicas functions disparadas pelo\n-- "
+   ],
+   "side_effects": [
+    "notify"
+   ]
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -183935,10 +183974,22 @@
   }
  },
  "git": {
-  "sha": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
+  "sha": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "db3ac97",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)",
+    "files": [
+     "supabase/functions/connectivity-resolution-alert/index.ts",
+     "supabase/functions/cron-watchdog-escalate/index.ts",
+     "supabase/functions/cron-watchdog/index.ts",
+     "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
+    ]
+   },
    {
     "sha": "395ec53",
     "date": "2026-12-05",
@@ -184256,24 +184307,12 @@
     "files": [
      "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql"
     ]
-   },
-   {
-    "sha": "49c2115",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)",
-    "files": [
-     "scripts/automation.config.json",
-     "supabase/functions/process-automation-rules/engine.test.ts",
-     "supabase/functions/process-automation-rules/engine.ts",
-     "supabase/migrations/20261204130000_regra_camera_offline.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/functions/cron-watchdog/index.ts",
-    4
+    5
    ],
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
@@ -184282,6 +184321,18 @@
    [
     "src/components/cameras/AddCameraDialog.tsx",
     2
+   ],
+   [
+    "supabase/functions/connectivity-resolution-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/cron-watchdog-escalate/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    1
    ],
    [
     "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
@@ -184337,18 +184388,6 @@
    ],
    [
     "scripts/seed-healing-ci-user.mjs",
-    1
-   ],
-   [
-    "src/components/skeletons/SkeletonErrorBoundary.tsx",
-    1
-   ],
-   [
-    "src/lib/sanitization.ts",
-    1
-   ],
-   [
-    "supabase/functions/metrics-prometheus/index.ts",
     1
    ]
   ]
