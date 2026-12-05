@@ -223,7 +223,9 @@ export function AnalyticsPage() {
             analyses: analysesData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
             detections:
               detectionsData?.filter((d) => sameLocalDay(d.created_at, dayStr)).length || 0,
-            recordings: 0,
+            // `recordings` foi removido: era sempre 0 e nenhum grafico o lia.
+            // A fonte real seria `stream_recordings` (hoje sem dados), e um
+            // zero fixo mentiria se alguem passasse a usa-lo.
           };
         })
       );
