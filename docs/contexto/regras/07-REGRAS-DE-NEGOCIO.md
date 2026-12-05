@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `178e0a5e93` · branch `main` · 2026-12-05 04:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eed493f3e` · branch `main` · 2026-12-05 04:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2578,7 +2578,6 @@ _nenhum item encontrado_
 | `viewBox={`0 0 ${size} ${size * 0.85}`}` | `src/components/Gauge.tsx` |
 | `else if (recent < prev * 0.8) trend = 'down';` | `src/components/HeatmapVisualization.tsx` |
 | `* nenhuma. Em produção, 99,97% dos alertas nunca foram lidos — sem um leitor,` | `src/components/NotificationsPanel.tsx` |
-| `Math.max(0, num + Math.sin(i * 1.2) * (num * 0.15) + (i - 3) * (num * 0.03))` | `src/components/StatsCard.tsx` |
 | `0%, 100% {` | `src/components/TourHighlight.tsx` |
 | `50% {` | `src/components/TourHighlight.tsx` |
 | `* -23.5505 + index * 0.0005]`: as câmeras eram espalhadas em fila a partir de um` | `src/components/cameraMapPopup.ts` |

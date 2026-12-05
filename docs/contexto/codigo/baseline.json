@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "178e0a5e93f9cfc4b72d041e4abfe19eb769ac46",
+  "commit": "4eed493f3e170e4cdbce040aeb10bdc25183500a",
   "branch": "main",
-  "data_commit": "2026-12-05T01:28:18-03:00",
+  "data_commit": "2026-12-05T01:28:24-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "4eed493f",
+    "data": "2026-12-05",
+    "assunto": "fix(dashboard): sparkline so aparece com serie historica real (#378)"
+   },
    {
     "sha": "178e0a5e",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "469b9b83",
     "data": "2026-12-04",
     "assunto": "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)"
-   },
-   {
-    "sha": "6e38398f",
-    "data": "2026-12-04",
-    "assunto": "fix: assina o avatar carregado de bucket privado (#351)"
    }
   ],
-  "arquivos_mudados_7d": 273,
+  "arquivos_mudados_7d": 274,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 143
+    "commits": 144
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3094,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345556,
+  "linhas_codigo": 345554,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1756,7 +1756,7 @@
   },
   "src/components": {
    "arquivos": 655,
-   "linhas": 90130
+   "linhas": 90128
   },
   "src/config": {
    "arquivos": 12,
