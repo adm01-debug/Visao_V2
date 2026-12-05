@@ -10,15 +10,15 @@ o Supabase diretamente, e para as **edge functions** (`supabase/functions/`).
 
 ## Onde está cada coisa hoje
 
-| Antes (services) | Hoje |
-| --- | --- |
-| `authService` | `src/contexts/AuthContext.tsx` |
-| `camerasService` | `src/hooks/useCameras.ts`, `src/hooks/useCameraSchedules.ts` |
-| `alertsService` | `src/hooks/useAlerts.ts`, `src/hooks/useRealtimeAlerts.ts` |
-| `notificationService` | `src/hooks/useNotifications.ts`, edge `send-alert-notification` |
-| `zonesService` | `src/hooks/useZones*`, `src/components/ppe/PPEZonesTab.tsx` |
-| `reportsService` / `analyticsService` | `src/pages/AnalyticsPage.tsx`, `src/lib/exportUtils.ts` |
-| `streamingService` | `src/hooks/useMediaMTX.ts`, `supabase/functions/rtsp-preview` |
+| Antes (services)                      | Hoje                                                            |
+| ------------------------------------- | --------------------------------------------------------------- |
+| `authService`                         | `src/contexts/AuthContext.tsx`                                  |
+| `camerasService`                      | `src/hooks/useCameras.ts`, `src/hooks/useCameraSchedules.ts`    |
+| `alertsService`                       | `src/hooks/useAlerts.ts`, `src/hooks/useRealtimeAlerts.ts`      |
+| `notificationService`                 | `src/hooks/useNotifications.ts`, edge `send-alert-notification` |
+| `zonesService`                        | `src/hooks/useZones*`, `src/components/ppe/PPEZonesTab.tsx`     |
+| `reportsService` / `analyticsService` | `src/pages/AnalyticsPage.tsx`, `src/lib/exportUtils.ts`         |
+| `streamingService`                    | `src/hooks/useMediaMTX.ts`, `supabase/functions/rtsp-preview`   |
 
 **Regra da casa**: se você está criando um módulo de dados, prefira um hook em
 `src/hooks/` seguindo o padrão dos vizinhos (estado de loading/erro + realtime).
