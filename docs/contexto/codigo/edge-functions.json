@@ -412,7 +412,7 @@
    "nome": "camera-health-monitor",
    "entrada": "supabase/functions/camera-health-monitor/index.ts",
    "arquivos": 1,
-   "linhas": 309,
+   "linhas": 323,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

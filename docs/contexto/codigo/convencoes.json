@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)",
    "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)",
    "chore(migrations): recupera as 4 migrations orfas do historico (#380)",
    "fix(dashboard): sparkline so aparece com serie historica real (#378)",
-   "fix(dashboard): contagem de pessoas passa a vir de analise real (#377)",
-   "fix(regras): editor seleciona cameras reais, nao mais o mock (#376)"
+   "fix(dashboard): contagem de pessoas passa a vir de analise real (#377)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

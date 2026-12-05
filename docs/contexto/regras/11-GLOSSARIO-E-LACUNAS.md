@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db3ac9706c` · branch `main` · 2026-12-05 11:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1470e6c57c` · branch `main` · 2026-12-05 11:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -36,7 +36,7 @@
 | `camera_credentials` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `camera_detection_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `camera_events` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
-| `camera_health_state` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `camera_health_state` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | migration |
 | `camera_ingest_endpoints` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | migration |
 | `camera_io_ports` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `camera_patrol_stops` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |

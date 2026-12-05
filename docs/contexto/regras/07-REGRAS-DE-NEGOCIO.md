@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db3ac9706c` · branch `main` · 2026-12-05 11:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1470e6c57c` · branch `main` · 2026-12-05 11:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `vehicles` | `(tabela)` | constraint vehicles_plate_format CHECK ( plate ~ '^[A-Z]{3}[0-9]{4}$' OR plate ~ '^[A-Z]{3}[0-9][A-Z][0-9]{2}$' ) NOT VALID, ADD CONSTRAINT vehicles_type_valid CHECK (type IN ('whitelist','blacklist','vip','suspect')) NOT VALID |
 | `arm_disarm_states` | `id` | PK; default gen_random_uuid() |
 | `arm_disarm_states` | `user_id` | obrigatório |
-| … +1489 linhas — lista completa em `context.json` | | |
+| … +1490 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -2984,7 +2984,7 @@ _nenhum item encontrado_
 | `COOLDOWN_CEILING_MINUTES` | `360` | `src/lib/retention/retentionAlerts.ts` |
 | `MS_PER_MINUTE` | `60` | `src/lib/retention/retentionDebut.ts` |
 | `GRACE_MINUTES` | `15` | `src/lib/retention/retentionRegistry.ts` |
-| … +149 linhas — lista completa em `context.json` | | |
+| … +150 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4415,4 +4415,4 @@ _nenhum item encontrado_
 | * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
 | * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
-| … +800 linhas — lista completa em `context.json` | |
+| … +801 linhas — lista completa em `context.json` | |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
+  "commit": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
   "branch": "main",
-  "data_commit": "2026-12-05T08:21:39-03:00",
+  "data_commit": "2026-12-05T08:46:31-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "1470e6c5",
+    "data": "2026-12-05",
+    "assunto": "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)"
+   },
    {
     "sha": "db3ac970",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "04f27ced",
     "data": "2026-12-04",
     "assunto": "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)"
-   },
-   {
-    "sha": "f59a20aa",
-    "data": "2026-12-04",
-    "assunto": "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)"
    }
   ],
-  "arquivos_mudados_7d": 281,
+  "arquivos_mudados_7d": 283,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -199,14 +199,14 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 38
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 35
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 26
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 26
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 146
+    "commits": 147
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3099,
+  "arquivos_total": 3100,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345563,
+  "linhas_codigo": 345577,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -334,7 +334,7 @@
   "hooks": 233,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 393,
+  "migrations": 394,
   "cron_jobs": 50,
   "testes": 300,
   "workflows": 46,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 31821
+   "linhas": 31835
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -2088,6 +2088,7 @@
   "tabelas_com_drift_migration_vs_types": [
    "alerts",
    "analysis_history",
+   "camera_health_state",
    "cameras",
    "edge_cache",
    "event_alert_treatments",

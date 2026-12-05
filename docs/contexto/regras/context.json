@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
+  "sha": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 11:23 UTC",
-  "files_total": 3174,
-  "code_files": 2432,
-  "code_lines": 390954
+  "generated_at": "2026-12-05 11:53 UTC",
+  "files_total": 3175,
+  "code_files": 2433,
+  "code_lines": 390989
  },
  "version": "1.3.2",
- "facts_hash": "824e4d76ee75f686",
+ "facts_hash": "d79875c73d3b1f70",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 1001,
    ".tsx": 709,
-   ".sql": 412,
+   ".sql": 413,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -7963,6 +7963,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20260722161135_ed03b645-bb46-43cf-80ed-c00882a17f95.sql"
+     },
+     {
+      "name": "offline_alert_count",
+      "type": "INTEGER NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261205120000_offline_alert_backoff.sql"
      },
      {
       "name": "consecutive_critical_scores",
@@ -34567,6 +34574,7 @@
    "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
    "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
+   "supabase/migrations/20261205120000_offline_alert_backoff.sql",
    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
@@ -45967,7 +45975,8 @@
    "table:rule_alert_queue": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
    "column:rule_alert_queue.claimed_at": "Lease da tentativa em andamento; estourado sem processed_at, o alerta volta para a fila.",
    "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado.",
-   "column:camera_ptz_config.password_encrypted": "Envelope \"<dek_wrapped text>:<pgp_sym_encrypt base64>\"; use set_ptz_password/get_ptz_password. N-017"
+   "column:camera_ptz_config.password_encrypted": "Envelope \"<dek_wrapped text>:<pgp_sym_encrypt base64>\"; use set_ptz_password/get_ptz_password. N-017",
+   "column:camera_health_state.offline_alert_count": "Avisos de offline emitidos desde a ultima recuperacao; usado como expoente do backoff de camera-health-monitor."
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -53761,7 +53770,7 @@
   {
    "module": "supabase/functions",
    "files": 150,
-   "lines": 32087,
+   "lines": 32101,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53972,8 +53981,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 393,
-   "lines": 40661,
+   "files": 394,
+   "lines": 40682,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -68221,6 +68230,10 @@
     "text": "DELETE ?id=<silenceId>      → expira (encerra) silence"
    },
    {
+    "file": "supabase/functions/camera-health-monitor/index.ts",
+    "text": "Renotificacao com backoff: camera que nunca volta nao pode gerar um alerta a"
+   },
+   {
     "file": "supabase/functions/camera-io-control/index.ts",
     "text": "4. ioSafety.decideActuation (regra única, espelhada de src/lib)         → 409"
    },
@@ -72300,6 +72313,11 @@
     "table": "camera_health_state",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "camera_health_state",
+    "column": "offline_alert_count",
+    "rule": "default 0"
    },
    {
     "table": "camera_health_state",
@@ -79490,6 +79508,11 @@
    },
    {
     "file": "supabase/functions/camera-health-monitor/index.ts",
+    "name": "ALERT_COOLDOWN_MAX_MIN",
+    "value": "24"
+   },
+   {
+    "file": "supabase/functions/camera-health-monitor/index.ts",
     "name": "RECENT_WINDOW_MIN",
     "value": "30"
    },
@@ -86394,6 +86417,12 @@
     "file": "supabase/functions/camera-health-monitor/index.ts",
     "field": "state",
     "value": "unknown",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/camera-health-monitor/index.ts",
+    "field": "type",
+    "value": "offline",
     "kind": "compara"
    },
    {
@@ -176608,7 +176637,7 @@
   },
   "supabase/functions/camera-health-monitor/index.ts": {
    "path": "supabase/functions/camera-health-monitor/index.ts",
-   "lines": 309,
+   "lines": 323,
    "tables": [
     {
      "table": "notification_configs",
@@ -176684,6 +176713,10 @@
      "value": "30"
     },
     {
+     "name": "ALERT_COOLDOWN_MAX_MIN",
+     "value": "24"
+    },
+    {
      "name": "RECENT_WINDOW_MIN",
      "value": "30"
     }
@@ -176743,7 +176776,15 @@
      "field": "type",
      "value": "offline",
      "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "offline",
+     "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Renotificacao com backoff: camera que nunca volta nao pode gerar um alerta a"
    ],
    "doc": "Wave Sentinel 1 — Camera health monitor Avalia as últimas sondagens salvas em stream_health_checks, atualiza camera_health_state e dispara alertas de câmera offline / recuperada.",
    "side_effects": [
@@ -182845,6 +182886,10 @@
    "path": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
    "lines": 60
   },
+  "supabase/migrations/20261205120000_offline_alert_backoff.sql": {
+   "path": "supabase/migrations/20261205120000_offline_alert_backoff.sql",
+   "lines": 21
+  },
   "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql": {
    "path": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
    "lines": 92,
@@ -183974,10 +184019,20 @@
   }
  },
  "git": {
-  "sha": "db3ac9706c6b4cdaa365360d129e12bfb772de7a",
+  "sha": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "1470e6c",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)",
+    "files": [
+     "supabase/functions/camera-health-monitor/index.ts",
+     "supabase/migrations/20261205120000_offline_alert_backoff.sql"
+    ]
+   },
    {
     "sha": "db3ac97",
     "date": "2026-12-05",
@@ -184298,15 +184353,6 @@
      "supabase/functions/watchdog-ack-sla-alert/index.ts",
      "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql"
     ]
-   },
-   {
-    "sha": "c264049",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "infra(cron): espalha os agendamentos que falhavam com job startup timeout (#335)",
-    "files": [
-     "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -184321,6 +184367,14 @@
    [
     "src/components/cameras/AddCameraDialog.tsx",
     2
+   ],
+   [
+    "supabase/functions/camera-health-monitor/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261205120000_offline_alert_backoff.sql",
+    1
    ],
    [
     "supabase/functions/connectivity-resolution-alert/index.ts",
@@ -184380,14 +184434,6 @@
    ],
    [
     "scripts/exercise-healing-loop.mjs",
-    1
-   ],
-   [
-    "scripts/seed-e2e-user.mjs",
-    1
-   ],
-   [
-    "scripts/seed-healing-ci-user.mjs",
     1
    ]
   ]

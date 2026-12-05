@@ -1,16 +1,16 @@
 # Graph Report - Visao_V2  (2026-12-05)
 
 ## Corpus Check
-- 3034 files · ~2,365,567 words
+- 3035 files · ~2,365,773 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 23027 nodes · 40002 edges · 1982 communities (1556 shown, 426 thin omitted)
+- 23029 nodes · 40002 edges · 1984 communities (1557 shown, 427 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 280 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `db3ac970`
+- Built from commit: `1470e6c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1706,6 +1706,7 @@
 - public.notification_configs
 - public.event_alerts
 - public.monitor_groups
+- public.camera_health_state
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 766 edges
@@ -1734,7 +1735,7 @@
 ## Import Cycles
 - 2-file cycle: `src/components/ui/Notifications.tsx -> src/components/ui/notifications/NotificationCenter.tsx -> src/components/ui/Notifications.tsx`
 
-## Communities (1982 total, 426 thin omitted)
+## Communities (1984 total, 427 thin omitted)
 
 ### Community 0 - "button.tsx"
 Cohesion: 0.02
@@ -6817,7 +6818,7 @@ Nodes (3): 8.1 Regras Personalizáveis, 8.2 Execuções de Regras, 8. MOTOR DE R
 ## Knowledge Gaps
 - **10326 isolated node(s):** `$schema`, `config:base`, `group:recommended`, `every weekend`, `dependencies` (+10321 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **426 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **427 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

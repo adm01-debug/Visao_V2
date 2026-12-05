@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 393,
+ "migrations": 394,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -6278,6 +6278,13 @@
      "default": "now()",
      "ref": null
     },
+    "offline_alert_count": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
     "state": {
      "tipo": "text",
      "nn": true,
@@ -6338,7 +6345,9 @@
     "user_id": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "offline_alert_count"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
