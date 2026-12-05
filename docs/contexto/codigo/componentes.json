@@ -1971,7 +1971,7 @@
     "AddCameraDialog"
    ],
    "export_default": "AddCameraDialog",
-   "linhas": 1852,
+   "linhas": 1851,
    "dominio": "components/cameras",
    "hooks_locais": [
     "useCameraVault",
@@ -2012,7 +2012,7 @@
     "CameraCard"
    ],
    "export_default": null,
-   "linhas": 297,
+   "linhas": 296,
    "dominio": "components/cameras",
    "hooks_locais": [],
    "tabelas": [],
@@ -2026,7 +2026,7 @@
     "CameraDetailView"
    ],
    "export_default": null,
-   "linhas": 320,
+   "linhas": 319,
    "dominio": "components/cameras",
    "hooks_locais": [],
    "tabelas": [],
@@ -2105,7 +2105,7 @@
     "CameraSetupWizard"
    ],
    "export_default": "CameraSetupWizard",
-   "linhas": 555,
+   "linhas": 554,
    "dominio": "components/cameras",
    "hooks_locais": [
     "useAuth"
@@ -3840,7 +3840,7 @@
     "RelayCameraTestCard"
    ],
    "export_default": null,
-   "linhas": 370,
+   "linhas": 365,
    "dominio": "components/local-agents",
    "hooks_locais": [
     "useActiveRelayAgents"
@@ -8403,7 +8403,7 @@
     "ZoneEditorSheet"
    ],
    "export_default": null,
-   "linhas": 343,
+   "linhas": 342,
    "dominio": "components/zones",
    "hooks_locais": [
     "useAuth"
@@ -8419,7 +8419,7 @@
     "ZoneViewDialog"
    ],
    "export_default": null,
-   "linhas": 234,
+   "linhas": 233,
    "dominio": "components/zones",
    "hooks_locais": [],
    "tabelas": [],
@@ -8970,7 +8970,7 @@
     "CameraStatusPage"
    ],
    "export_default": "CameraStatusPage",
-   "linhas": 375,
+   "linhas": 374,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9064,7 +9064,7 @@
     "DashboardV2"
    ],
    "export_default": "DashboardV2",
-   "linhas": 612,
+   "linhas": 611,
    "dominio": "pages",
    "hooks_locais": [
     "useAlerts",
@@ -9084,7 +9084,7 @@
     "DetachedMonitorPage"
    ],
    "export_default": "DetachedMonitorPage",
-   "linhas": 149,
+   "linhas": 146,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9936,7 +9936,7 @@
     "StreamSettingsPage"
    ],
    "export_default": "StreamSettingsPage",
-   "linhas": 295,
+   "linhas": 294,
    "dominio": "pages",
    "hooks_locais": [
     "useCameraVault",

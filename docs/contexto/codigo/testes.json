@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 299,
+ "total": 300,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 234
+  "unit": 235
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 197
+   "arquivos": 198
   },
   {
    "padrao": "tests/",
@@ -329,6 +329,13 @@
     "src/hooks/useNotifications.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/__tests__/gate-stream-url.test.ts",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [],
+   "casos": 4
   },
   {
    "arquivo": "src/__tests__/lib/agentHealing.test.ts",

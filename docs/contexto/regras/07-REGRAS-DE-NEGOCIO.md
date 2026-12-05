@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `35d9ec2894` · branch `main` · 2026-12-05 01:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e7c6883d32` · branch `main` · 2026-12-05 01:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3712,7 +3712,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3127 testes em 277 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3132 testes em 278 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3927,6 +3927,7 @@ _nenhum item encontrado_
 | `tests/e2e/rtsp-live-preview-ui.spec.ts` | 6 | LivePreviewPlayer — fluxo UI (prévia ao vivo 60s) · iniciar prévia dispara start, mostra vídeo e countdown ativo · estender +60s incrementa o tempo restante e o badge de extensões · limite de 3 extensões desabilita o botão Estender … |
 | `cypress/e2e/analytics.cy.ts` | 5 | Analytics · shows analytics page · shows charts section · shows date filters … |
 | `cypress/e2e/dashboard.cy.ts` | 5 | Dashboard · should display dashboard title · should navigate to cameras page · should navigate to alerts page … |
+| `src/__tests__/gate-stream-url.test.ts` | 5 | check-no-plain-rtsp · barra leitura de cameras.stream_url em tela do browser · libera comentario que apenas documenta o cofre · libera comentario indentado e com CRLF do checkout Windows … |
 | `src/components/maintenance/__tests__/DeviceSilenceCard.test.tsx` | 5 | DeviceSilenceCard · separa quem está recusado de quem sumiu · silêncio intencional aparece como fato, nunca como incidente · nunca rotula ausência de dados como saúde … |
 | `src/components/ptz/__tests__/limitsHistory.test.tsx` | 5 | PtzCalibrationPanel · versionamento de limits · exibe  · exibe versão formatada quando presente · desabilita botão Reverter com history vazio … |
 | `src/components/ptz/__tests__/recaptureFlow.test.tsx` | 5 | PtzCalibrationPanel · fluxo de recaptura (integração) · dispara recaptureRequired e exibe mensagem de erro quando revalidação acusa desvio > 10% · não exibe recaptureRequired quando o desvio está dentro do threshold · abre o diálogo de confirmação de recaptura mostrando o desvio detectado … |

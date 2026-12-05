@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (197)",
+   "co-localizado (__tests__) (198)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)",
    "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)",
    "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)",
    "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
-   "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)",
-   "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)"
+   "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

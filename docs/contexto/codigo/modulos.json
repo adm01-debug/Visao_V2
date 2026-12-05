@@ -6,7 +6,7 @@
   {
    "modulo": "__tests__",
    "arquivos": 0,
-   "testes": 28,
+   "testes": 29,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -923,7 +923,7 @@
    "modulo": "components/behavior",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 568,
+   "linhas": 567,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -984,7 +984,7 @@
    "modulo": "components/cameras",
    "arquivos": 22,
    "testes": 2,
-   "linhas": 6549,
+   "linhas": 6545,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2213,7 +2213,7 @@
    "modulo": "components/local-agents",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 628,
+   "linhas": 623,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2232,6 +2232,7 @@
     "local_agents"
    ],
    "rpcs": [
+    "camera_host",
     "get_relay_agent_reliability"
    ],
    "buckets": [],
@@ -2252,6 +2253,7 @@
      "cameras"
     ],
     "rpcs": [
+     "camera_host",
      "get_relay_agent_reliability"
     ]
    },
@@ -4577,7 +4579,7 @@
    "modulo": "components/zones",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 919,
+   "linhas": 917,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5126,7 +5128,7 @@
    "modulo": "hooks",
    "arquivos": 158,
    "testes": 0,
-   "linhas": 19981,
+   "linhas": 19970,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6442,7 +6444,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 11363,
+   "linhas": 11367,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7845,7 +7847,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22893,
+   "linhas": 22887,
    "itens_menu": [
     "Agenda",
     "Agendamentos",
@@ -8299,6 +8301,7 @@
     "admission_orphan_trend",
     "analyze_table",
     "audit_rls_coverage",
+    "camera_host",
     "collab_clear_notification_silence",
     "collab_invite_org",
     "collab_mark_notifications_read",

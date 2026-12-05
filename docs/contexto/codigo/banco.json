@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 385,
+ "migrations": 386,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -375,6 +375,7 @@
   "block_timeline_attestation_mutation",
   "bump_version",
   "calculate_media_expiration",
+  "camera_host",
   "canonical_plate",
   "cap_ptz_limits_history",
   "capability_catalog",
@@ -27025,6 +27026,11 @@
   },
   {
    "nome": "backfill_envelope_encryption",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "camera_host",
    "definida": true,
    "usada_em": 1
   },

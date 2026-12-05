@@ -1023,8 +1023,8 @@
   },
   {
    "arquivo": "scripts/check-no-plain-rtsp.mjs",
-   "descricao": "* Wave Fortress 3 — Gate CI: nenhum worker pode ler cameras.stream_url direto.",
-   "linhas": 41,
+   "descricao": "* Wave Fortress 3 - Gate CI: stream_url e service_role only.",
+   "linhas": 96,
    "env": [],
    "npm_scripts": [
     "check:no-plain-rtsp",

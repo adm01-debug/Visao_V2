@@ -1167,6 +1167,7 @@
     "zones"
    ],
    "rpcs": [
+    "camera_host",
     "collab_unread_counts",
     "connectivity_path_evidence",
     "create_nvr_with_channels",

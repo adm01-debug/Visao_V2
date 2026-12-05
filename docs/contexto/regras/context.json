@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "35d9ec2894babb57e4bce30f2843fde656977ffe",
+  "sha": "e7c6883d32940bb40f3063c69286f16ee2b1ebea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 01:15 UTC",
-  "files_total": 3162,
-  "code_files": 2421,
-  "code_lines": 390004
+  "generated_at": "2026-12-05 01:19 UTC",
+  "files_total": 3164,
+  "code_files": 2423,
+  "code_lines": 390145
  },
  "version": "1.3.2",
- "facts_hash": "8dfdbadb66287aee",
+ "facts_hash": "6109abaf9edc1736",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,9 +885,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 998,
+   ".ts": 999,
    ".tsx": 709,
-   ".sql": 404,
+   ".sql": 405,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29869,6 +29869,19 @@
      "zones"
     ]
    },
+   "camera_host": {
+    "args": "_camera_id uuid",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT NULLIF( regexp_replace( regexp_replace(c.stream_url, '^[a-zA-Z][a-zA-Z0-9+.-]*://', ''), '^(.*@)?([^/:?#]+).*$', '\\2' ), '' ) FROM public.cameras c WHERE c.id = _camera_id AND c.stream_url IS NOT NULL;",
+    "raises": [],
+    "tables": [
+     "cameras"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -34487,6 +34500,7 @@
    "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
    "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
+   "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -44224,6 +44238,22 @@
     "objkind": "function",
     "roles": "anon, PUBLIC",
     "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "camera_host",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "camera_host",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
    }
   ],
   "raises": [
@@ -46667,6 +46697,7 @@
      "onvif-autodiscover"
     ],
     "rpc_transitive": [
+     "camera_host",
      "collab_unread_counts",
      "get_operational_metrics",
      "get_relay_agent_reliability"
@@ -51883,7 +51914,7 @@
   {
    "module": "scripts",
    "files": 354,
-   "lines": 81033,
+   "lines": 81088,
    "tables": [
     "a",
     "alerts",
@@ -52097,8 +52128,8 @@
   },
   {
    "module": "src/__tests__",
-   "files": 28,
-   "lines": 4565,
+   "files": 29,
+   "lines": 4639,
    "tables": [],
    "exports": [],
    "docs": [
@@ -52112,6 +52143,10 @@
    "deps": [
     "@testing-library/react",
     "@testing-library/user-event",
+    "node:child_process",
+    "node:fs",
+    "node:os",
+    "node:path",
     "react-router-dom",
     "vitest"
    ],
@@ -52122,6 +52157,7 @@
     "supabase/functions"
    ],
    "file_list": [
+    "src/__tests__/gate-stream-url.test.ts",
     "src/__tests__/components/cameraMapPopup.test.tsx",
     "src/__tests__/components/collabGovernanceCards.test.tsx",
     "src/__tests__/components/controlesInertes.test.tsx",
@@ -52155,7 +52191,7 @@
   {
    "module": "src/components",
    "files": 655,
-   "lines": 90121,
+   "lines": 90109,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52571,7 +52607,7 @@
   {
    "module": "src/hooks",
    "files": 189,
-   "lines": 23450,
+   "lines": 23439,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52818,7 +52854,7 @@
   {
    "module": "src/integrations",
    "files": 6,
-   "lines": 11408,
+   "lines": 11412,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -53085,7 +53121,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25167,
+   "lines": 25161,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -53753,8 +53789,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 385,
-   "lines": 40127,
+   "files": 386,
+   "lines": 40164,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -57184,6 +57220,9 @@
    ],
    "backfill_envelope_encryption": [
     "supabase/functions/camera-credentials-vault/index.ts"
+   ],
+   "camera_host": [
+    "src/components/local-agents/RelayCameraTestCard.tsx"
    ],
    "claim_agent_relay_tasks": [
     "supabase/functions/agent-ingest/index.ts"
@@ -90394,6 +90433,26 @@
     "name": "workflow publica somente patch apos verificacoes obrigatorias"
    },
    {
+    "file": "src/__tests__/gate-stream-url.test.ts",
+    "name": "check-no-plain-rtsp"
+   },
+   {
+    "file": "src/__tests__/gate-stream-url.test.ts",
+    "name": "barra leitura de cameras.stream_url em tela do browser"
+   },
+   {
+    "file": "src/__tests__/gate-stream-url.test.ts",
+    "name": "libera comentario que apenas documenta o cofre"
+   },
+   {
+    "file": "src/__tests__/gate-stream-url.test.ts",
+    "name": "libera comentario indentado e com CRLF do checkout Windows"
+   },
+   {
+    "file": "src/__tests__/gate-stream-url.test.ts",
+    "name": "passa no repositorio atual, sem stream_url cru em tela nem em worker"
+   },
+   {
     "file": "src/__tests__/components/cameraMapPopup.test.tsx",
     "name": "popup do mapa de câmeras"
    },
@@ -113559,6 +113618,19 @@
      "zones"
     ]
    },
+   "camera_host": {
+    "args": "_camera_id uuid",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT NULLIF( regexp_replace( regexp_replace(c.stream_url, '^[a-zA-Z][a-zA-Z0-9+.-]*://', ''), '^(.*@)?([^/:?#]+).*$', '\\2' ), '' ) FROM public.cameras c WHERE c.id = _camera_id AND c.stream_url IS NOT NULL;",
+    "raises": [],
+    "tables": [
+     "cameras"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -130413,6 +130485,22 @@
     "objkind": "function",
     "roles": "anon, PUBLIC",
     "src": "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "camera_host",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "camera_host",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
    }
   ],
   "guards": [
@@ -134481,14 +134569,28 @@
   },
   "scripts/check-no-plain-rtsp.mjs": {
    "path": "scripts/check-no-plain-rtsp.mjs",
-   "lines": 41,
+   "lines": 96,
    "params": [
     {
-     "name": "ROOT",
+     "name": "WORKERS_ROOT",
      "value": "'supabase/functions'"
+    },
+    {
+     "name": "FRONTEND_ROOT",
+     "value": "'src'"
     }
    ],
+   "rule_comments": [
+    "ignora espacos: o CRLF do checkout Windows nao pode esconder o `//` indentado"
+   ],
    "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "scanFile",
+     "params": "p, label, patterns",
+     "body": "if (isAllowedFile(p)) return; const src = readFileSync(p, 'utf8'); const lines = src.split('\\n'); const hits = []; lines.forEach((line, i) => { // Comentario nao movimenta dado: documentar o cofre e permitido. A comparacao // ignora espacos: o CRLF do checkout Windows nao pode esconder o `//` indentado // nem disparar falso positivo por causa do `\\r`. const code = line .replace(/\\r$/, '') .replace(/^\\s*\\/\\/.*$/, '') .replace(/\\/\\*.*?\\*\\//g, ''); if (!code.trim()) return; if (patterns.some((re) = …"
+    }
+   ],
    "uses_service_role": true
   },
   "scripts/check-onvif-events.mjs": {
@@ -139320,6 +139422,22 @@
    "lines": 2,
    "doc": "/ <reference types=\"vite/client\" />"
   },
+  "src/__tests__/gate-stream-url.test.ts": {
+   "path": "src/__tests__/gate-stream-url.test.ts",
+   "lines": 74,
+   "is_test": true,
+   "rule_comments": [
+    "* Monta um repo minimo com o gate copiado e devolve o resultado da execucao. */",
+    "grava em `cameras.stream_url` apenas a URL sanitizada\\r\\n      return 1;\\r\\n}\\r\\n',"
+   ],
+   "tests": [
+    "check-no-plain-rtsp",
+    "barra leitura de cameras.stream_url em tela do browser",
+    "libera comentario que apenas documenta o cofre",
+    "libera comentario indentado e com CRLF do checkout Windows",
+    "passa no repositorio atual, sem stream_url cru em tela nem em worker"
+   ]
+  },
   "src/__tests__/components/cameraMapPopup.test.tsx": {
    "path": "src/__tests__/components/cameraMapPopup.test.tsx",
    "lines": 118,
@@ -144113,7 +144231,7 @@
   },
   "src/components/behavior/useBehaviorAnalysis.ts": {
    "path": "src/components/behavior/useBehaviorAnalysis.ts",
-   "lines": 377,
+   "lines": 376,
    "exports": [
     "interface BehavioralPattern",
     "interface BehaviorAnalysis",
@@ -144143,7 +144261,6 @@
      "id",
      "name",
      "status",
-     "stream_url",
      "substream_url",
      "thumbnail"
     ],
@@ -144231,7 +144348,7 @@
   },
   "src/components/cameras/AddCameraDialog.tsx": {
    "path": "src/components/cameras/AddCameraDialog.tsx",
-   "lines": 1852,
+   "lines": 1851,
    "exports": [
     "function AddCameraDialog"
    ],
@@ -144258,7 +144375,6 @@
     ],
     "cameras": [
      "id",
-     "stream_url",
      "substream_url"
     ]
    },
@@ -144396,7 +144512,7 @@
   },
   "src/components/cameras/CameraCard.tsx": {
    "path": "src/components/cameras/CameraCard.tsx",
-   "lines": 297,
+   "lines": 296,
    "exports": [
     "function CameraCard"
    ],
@@ -144431,7 +144547,7 @@
   },
   "src/components/cameras/CameraDetailView.tsx": {
    "path": "src/components/cameras/CameraDetailView.tsx",
-   "lines": 320,
+   "lines": 319,
    "exports": [
     "function CameraDetailView"
    ],
@@ -144525,7 +144641,7 @@
   },
   "src/components/cameras/CameraSetupWizard.tsx": {
    "path": "src/components/cameras/CameraSetupWizard.tsx",
-   "lines": 555,
+   "lines": 554,
    "exports": [
     "function CameraSetupWizard"
    ],
@@ -146460,7 +146576,7 @@
   },
   "src/components/local-agents/RelayCameraTestCard.tsx": {
    "path": "src/components/local-agents/RelayCameraTestCard.tsx",
-   "lines": 370,
+   "lines": 365,
    "exports": [
     "function RelayCameraTestCard"
    ],
@@ -146474,10 +146590,12 @@
     "cameras": [
      "id",
      "location",
-     "name",
-     "stream_url"
+     "name"
     ]
    },
+   "rpc": [
+    "camera_host"
+   ],
    "invokes": [
     "camera-port-probe",
     "onvif-autodiscover"
@@ -151197,7 +151315,7 @@
   },
   "src/components/zones/ZoneEditorSheet.tsx": {
    "path": "src/components/zones/ZoneEditorSheet.tsx",
-   "lines": 343,
+   "lines": 342,
    "exports": [
     "function ZoneEditorSheet"
    ],
@@ -151222,7 +151340,7 @@
   },
   "src/components/zones/ZoneViewDialog.tsx": {
    "path": "src/components/zones/ZoneViewDialog.tsx",
-   "lines": 234,
+   "lines": 233,
    "exports": [
     "function ZoneViewDialog"
    ],
@@ -152774,7 +152892,7 @@
   },
   "src/hooks/useAnalysisStream.ts": {
    "path": "src/hooks/useAnalysisStream.ts",
-   "lines": 78,
+   "lines": 67,
    "exports": [
     "type StreamProtocol",
     "interface AnalysisStreamCamera",
@@ -158055,7 +158173,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 11226,
+   "lines": 11230,
    "exports": [
     "type Json",
     "type Database",
@@ -169503,7 +169621,7 @@
   },
   "src/pages/CameraStatusPage.tsx": {
    "path": "src/pages/CameraStatusPage.tsx",
-   "lines": 375,
+   "lines": 374,
    "exports": [
     "function CameraStatusPage"
    ],
@@ -169520,7 +169638,6 @@
      "location",
      "name",
      "status",
-     "stream_url",
      "updated_at"
     ]
    },
@@ -169677,7 +169794,7 @@
   },
   "src/pages/DashboardV2.tsx": {
    "path": "src/pages/DashboardV2.tsx",
-   "lines": 612,
+   "lines": 611,
    "exports": [
     "function DashboardV2"
    ],
@@ -169716,7 +169833,7 @@
   },
   "src/pages/DetachedMonitorPage.tsx": {
    "path": "src/pages/DetachedMonitorPage.tsx",
-   "lines": 149,
+   "lines": 146,
    "exports": [
     "function DetachedMonitorPage"
    ],
@@ -169732,7 +169849,6 @@
      "location",
      "name",
      "status",
-     "stream_url",
      "substream_enabled",
      "substream_url"
     ]
@@ -170935,7 +171051,7 @@
   },
   "src/pages/StreamSettingsPage.tsx": {
    "path": "src/pages/StreamSettingsPage.tsx",
-   "lines": 295,
+   "lines": 294,
    "exports": [
     "function StreamSettingsPage"
    ],
@@ -182213,6 +182329,10 @@
    "lines": 85,
    "uses_service_role": true
   },
+  "supabase/migrations/20261204230000_camera_host_sem_credencial.sql": {
+   "path": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
+   "lines": 37
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -183331,10 +183451,36 @@
   }
  },
  "git": {
-  "sha": "35d9ec2894babb57e4bce30f2843fde656977ffe",
+  "sha": "e7c6883d32940bb40f3063c69286f16ee2b1ebea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "e7c6883",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)",
+    "files": [
+     "scripts/check-no-plain-rtsp.mjs",
+     "src/__tests__/gate-stream-url.test.ts",
+     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+     "src/components/behavior/useBehaviorAnalysis.ts",
+     "src/components/cameras/AddCameraDialog.tsx",
+     "src/components/cameras/CameraCard.tsx",
+     "src/components/cameras/CameraDetailView.tsx",
+     "src/components/cameras/CameraSetupWizard.tsx",
+     "src/components/local-agents/RelayCameraTestCard.tsx",
+     "src/components/zones/ZoneEditorSheet.tsx",
+     "src/components/zones/ZoneViewDialog.tsx",
+     "src/hooks/useAnalysisStream.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/CameraStatusPage.tsx",
+     "src/pages/DashboardV2.tsx",
+     "src/pages/DetachedMonitorPage.tsx",
+     "src/pages/StreamSettingsPage.tsx",
+     "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
+    ]
+   },
    {
     "sha": "35d9ec2",
     "date": "2026-12-04",
@@ -183656,17 +183802,6 @@
      "src/pages/NightSuspiciousEventsPage.tsx",
      "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
     ]
-   },
-   {
-    "sha": "6720cac",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(dashboard): curva por hora sem invencao e simulador de eventos sob gate de teste (#337)",
-    "files": [
-     "src/components/dashboard/EventSimulator.tsx",
-     "src/components/dashboard/__tests__/EventSimulator.test.tsx",
-     "src/pages/ProductivityDashboardPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -183677,6 +183812,30 @@
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     4
+   ],
+   [
+    "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    2
+   ],
+   [
+    "src/components/behavior/useBehaviorAnalysis.ts",
+    2
+   ],
+   [
+    "src/components/zones/ZoneEditorSheet.tsx",
+    2
+   ],
+   [
+    "src/components/zones/ZoneViewDialog.tsx",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "src/pages/StreamSettingsPage.tsx",
+    2
    ],
    [
     "supabase/functions/monitoring-center-dispatch/index.ts",
@@ -183691,63 +183850,39 @@
     2
    ],
    [
-    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
+    "scripts/check-no-plain-rtsp.mjs",
     1
    ],
    [
-    "src/components/ppe/PPEConfigTab.tsx",
+    "src/__tests__/gate-stream-url.test.ts",
     1
    ],
    [
-    "src/pages/PPEPage.tsx",
+    "src/components/cameras/AddCameraDialog.tsx",
     1
    ],
    [
-    "supabase/functions/maintenance-alerts-dispatch/index.ts",
+    "src/components/cameras/CameraCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql",
+    "src/components/cameras/CameraDetailView.tsx",
     1
    ],
    [
-    "supabase/functions/stream-health-probe/index.ts",
+    "src/components/cameras/CameraSetupWizard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261204190000_guarda_stream_health_probe.sql",
+    "src/components/local-agents/RelayCameraTestCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql",
+    "src/hooks/useAnalysisStream.ts",
     1
    ],
    [
-    "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
-    1
-   ],
-   [
-    "src/components/LicensePlateRecognition.tsx",
-    1
-   ],
-   [
-    "supabase/functions/analyze-license-plate/index.ts",
-    1
-   ],
-   [
-    "src/hooks/__tests__/useFaceRecognition.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useFaceRecognition.ts",
-    1
-   ],
-   [
-    "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useRealtimeAlerts.ts",
+    "src/pages/CameraStatusPage.tsx",
     1
    ]
   ]
