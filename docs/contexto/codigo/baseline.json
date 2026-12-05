@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
+  "commit": "490f85e43a3fde7823fce20ed86b735986d93c15",
   "branch": "main",
-  "data_commit": "2026-12-04T19:47:45-03:00",
+  "data_commit": "2026-12-04T21:41:33-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "490f85e4",
+    "data": "2026-12-04",
+    "assunto": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)"
+   },
+   {
+    "sha": "dbfd0482",
+    "data": "2026-12-04",
+    "assunto": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
+   },
    {
     "sha": "33c049fc",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "941bacd7",
     "data": "2026-12-04",
     "assunto": "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)"
-   },
-   {
-    "sha": "b54b89c1",
-    "data": "2026-12-04",
-    "assunto": "fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)"
-   },
-   {
-    "sha": "d99dbc4f",
-    "data": "2026-12-03",
-    "assunto": "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)"
    }
   ],
-  "arquivos_mudados_7d": 235,
+  "arquivos_mudados_7d": 237,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -160,12 +160,12 @@
     "mudancas": 14
    },
    {
-    "pasta": "src/components/ptz",
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 12
    },
    {
-    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 11
+    "pasta": "src/components/ptz",
+    "mudancas": 12
    },
    {
     "pasta": "src/components/admin",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 130
+    "commits": 132
    },
    {
     "autor": "dependabot[bot]",
@@ -322,15 +322,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3085,
-  "arquivos_codigo": 1996,
-  "linhas_codigo": 344878,
+  "arquivos_total": 3086,
+  "arquivos_codigo": 1997,
+  "linhas_codigo": 345141,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
-  "componentes": 633,
+  "componentes": 634,
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
@@ -1755,8 +1755,8 @@
    "linhas": 4565
   },
   "src/components": {
-   "arquivos": 654,
-   "linhas": 89878
+   "arquivos": 655,
+   "linhas": 90121
   },
   "src/config": {
    "arquivos": 12,
@@ -1804,7 +1804,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25147
+   "linhas": 25167
   },
   "src/providers": {
    "arquivos": 7,

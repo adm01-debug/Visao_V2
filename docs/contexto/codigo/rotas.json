@@ -446,6 +446,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -532,7 +533,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -792,6 +793,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -878,7 +880,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -1140,6 +1142,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -1226,7 +1229,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": false,
@@ -1509,6 +1512,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -1594,7 +1598,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -1853,6 +1857,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -1938,7 +1943,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -2197,6 +2202,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -2282,7 +2288,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -2604,6 +2610,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -2689,7 +2696,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -2951,6 +2958,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -3037,7 +3045,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -3296,6 +3304,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -3381,7 +3390,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -3645,6 +3654,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -3733,7 +3743,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 527
+   "arquivos_puxados": 528
   },
   {
    "protegida": true,
@@ -3992,6 +4002,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -4077,7 +4088,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -4362,6 +4373,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -4448,7 +4460,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -4712,6 +4724,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -4801,7 +4814,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 518
   },
   {
    "protegida": false,
@@ -5084,6 +5097,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -5169,7 +5183,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -5428,6 +5442,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -5513,7 +5528,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -5773,6 +5788,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -5858,7 +5874,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 518
   },
   {
    "protegida": true,
@@ -6149,6 +6165,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -6234,7 +6251,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -6493,6 +6510,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -6578,7 +6596,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 519
   },
   {
    "protegida": true,
@@ -6846,6 +6864,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -6935,7 +6954,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 519
   },
   {
    "protegida": false,
@@ -7234,6 +7253,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -7319,7 +7339,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 534
+   "arquivos_puxados": 535
   },
   {
    "protegida": true,
@@ -7584,6 +7604,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -7669,7 +7690,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 517
   },
   {
    "protegida": true,
@@ -7933,6 +7954,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -8019,7 +8041,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 515
   },
   {
    "protegida": true,
@@ -8278,6 +8300,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -8364,7 +8387,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -8623,6 +8646,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -8709,7 +8733,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -8968,6 +8992,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -9053,7 +9078,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -9384,6 +9409,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -9469,7 +9495,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -9728,6 +9754,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -9813,7 +9840,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -10072,6 +10099,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -10157,7 +10185,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -10416,6 +10444,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -10501,7 +10530,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -10760,6 +10789,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -10845,7 +10875,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -11185,6 +11215,7 @@
     "organization_members",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -11279,7 +11310,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 548
+   "arquivos_puxados": 549
   },
   {
    "protegida": true,
@@ -11572,6 +11603,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -11657,7 +11689,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": true,
@@ -11918,6 +11950,7 @@
     "notification_recipients",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -12004,7 +12037,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -12264,6 +12297,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -12349,7 +12383,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -12636,6 +12670,7 @@
     "nvrs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -12721,7 +12756,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -12982,6 +13017,7 @@
     "nvrs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -13069,7 +13105,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -13349,6 +13385,7 @@
     "partition_drain_runs",
     "partition_quarantine_runs",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -13487,7 +13524,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 578
+   "arquivos_puxados": 579
   },
   {
    "protegida": true,
@@ -13746,6 +13783,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -13831,7 +13869,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -14091,6 +14129,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -14176,7 +14215,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -14462,6 +14501,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -14551,7 +14591,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 538
+   "arquivos_puxados": 539
   },
   {
    "protegida": true,
@@ -14810,6 +14850,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -14895,7 +14936,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -15156,6 +15197,7 @@
     "nvrs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -15244,7 +15286,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 514
   },
   {
    "protegida": true,
@@ -15505,6 +15547,7 @@
     "nvrs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -15590,7 +15633,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -15849,6 +15892,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -15934,7 +15978,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -16239,6 +16283,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -16324,7 +16369,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -16583,6 +16628,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -16668,7 +16714,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -16927,6 +16973,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -17012,7 +17059,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -17271,6 +17318,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -17356,7 +17404,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -17615,6 +17663,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -17700,7 +17749,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -17974,6 +18023,7 @@
     "organizations",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -18067,7 +18117,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 522
+   "arquivos_puxados": 523
   },
   {
    "protegida": false,
@@ -18354,6 +18404,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -18440,7 +18491,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 518
   },
   {
    "protegida": true,
@@ -18701,6 +18752,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -18788,7 +18840,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": true,
@@ -19047,6 +19099,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -19132,7 +19185,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -19432,6 +19485,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -19519,7 +19573,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 516
   },
   {
    "protegida": true,
@@ -19779,6 +19833,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -19864,7 +19919,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -20124,6 +20179,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -20209,7 +20265,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -20469,6 +20525,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -20555,7 +20612,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 512
   },
   {
    "protegida": true,
@@ -20816,6 +20873,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -20902,7 +20960,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -21162,6 +21220,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -21247,7 +21306,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -21507,6 +21566,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -21592,7 +21652,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": true,
@@ -21853,6 +21913,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -21941,7 +22002,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -22202,6 +22263,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -22290,7 +22352,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 513
   },
   {
    "protegida": true,
@@ -22550,6 +22612,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -22635,7 +22698,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   },
   {
    "protegida": false,
@@ -22924,6 +22987,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -23009,7 +23073,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 520
   },
   {
    "protegida": true,
@@ -23268,6 +23332,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -23353,7 +23418,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 510
+   "arquivos_puxados": 511
   }
  ],
  "rotas_http_backend": [

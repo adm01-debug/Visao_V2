@@ -199,6 +199,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -2030,6 +2031,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -2854,13 +2856,13 @@
   },
   {
    "modulo": "components/ppe",
-   "arquivos": 5,
+   "arquivos": 6,
    "testes": 0,
-   "linhas": 473,
+   "linhas": 716,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 5,
+   "componentes": 6,
    "hooks_locais": [
     "useAuth",
     "useContinuousDetection",
@@ -2874,6 +2876,7 @@
     "analyze-image"
    ],
    "tabelas": [
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones"
    ],
@@ -2889,7 +2892,9 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "ppe_configs"
+    ],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -2898,6 +2903,7 @@
    "depende_de_modulos": [
     "components/ui",
     "hooks",
+    "integrations/supabase",
     "lib"
    ],
    "pacotes_externos": [
@@ -3679,6 +3685,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -4813,6 +4820,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -6470,6 +6478,7 @@
     "components/notification-settings",
     "components/nvr-downloads",
     "components/people",
+    "components/ppe",
     "components/ptz",
     "components/recognition-logs",
     "components/recordings",
@@ -6661,6 +6670,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -6931,6 +6941,7 @@
     "notification_configs",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",
@@ -7834,7 +7845,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22873,
+   "linhas": 22893,
    "itens_menu": [
     "Agenda",
     "Agendamentos",
@@ -8250,6 +8261,7 @@
     "partition_drain_runs",
     "partition_quarantine_runs",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "preview_telemetry_events",

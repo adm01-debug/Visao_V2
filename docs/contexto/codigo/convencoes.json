@@ -6,7 +6,7 @@
    "src/pages (77)"
   ],
   "componentes": [
-   "src/components (525)",
+   "src/components (526)",
    "src/pages (84)",
    "src/contexts (11)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (633)"
+  ".tsx (634)"
  ],
  "alias_imports": {
   "agent/": {},
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
+   "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)",
    "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)",
    "fix: exige x-cron-secret no stream-health-probe (#353)",
-   "fix: remove as cameras semeadas por mockData.ts (#354)",
-   "fix: corrige colunas do vigia de purga do relay (#356)",
-   "fix: placa por regex nao reporta confianca inventada (#363)"
+   "fix: remove as cameras semeadas por mockData.ts (#354)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

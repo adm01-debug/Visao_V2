@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `33c049fc25` · branch `main` · 2026-12-04 22:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `490f85e43a` · branch `main` · 2026-12-05 00:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2097,6 +2097,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `nvr-port` | type=number, min=1, max=65535 | `src/components/nvr-downloads/NvrCredentialsDialog.tsx` |
 | `nvr-pass` | type=password | `src/components/nvr-downloads/NvrCredentialsDialog.tsx` |
 | `photo` | accept=image/jpeg,image/png,image/webp | `src/components/people/PersonFormDialog.tsx` |
+| `ppe-confidence` | type=number, min=0.1, max=1, step=0.05, min | `src/components/ppe/PPEConfigTab.tsx` |
+| `ppe-interval` | type=number, min=200, step=100 | `src/components/ppe/PPEConfigTab.tsx` |
+| `ppe-grace` | type=number, min=0, step=1 | `src/components/ppe/PPEConfigTab.tsx` |
 | `preset-number` | type=number, min=1, max=32 | `src/components/ptz/PtzSetupWizard.tsx` |
 | `preset-name` | max | `src/components/ptz/PtzSetupWizard.tsx` |
 | `sch-hour` | type=number, min=0, max=23 | `src/components/schedules/ScheduleForm.tsx` |
@@ -3648,6 +3651,11 @@ _nenhum item encontrado_
 | Uma foto com rosto é obrigatória para novos cadastros | `src/components/people/PersonFormDialog.tsx` |
 | Erro ao carregar dados | `src/components/people/usePeopleData.ts` |
 | Erro ao remover | `src/components/people/usePeopleData.ts` |
+| >Gerar alerta na violação</Label>           </div>           <div className= | `src/components/ppe/PPEConfigTab.tsx` |
+| A confiança mínima deve ficar entre 0 e 1 | `src/components/ppe/PPEConfigTab.tsx` |
+| Falha ao salvar: ${error.message} | `src/components/ppe/PPEConfigTab.tsx` |
+| Não foi possível carregar a configuração de EPI | `src/components/ppe/PPEConfigTab.tsx` |
+| Sessão expirada: entre novamente para salvar | `src/components/ppe/PPEConfigTab.tsx` |
 | Preencha nome e selecione pelo menos um EPI | `src/components/ppe/PPEZonesTab.tsx` |
 |            data-testid= | `src/components/ptz/PtzAxisRangeVisualizer.tsx` |
 | ; import { ScrollArea } from  | `src/components/ptz/PtzCalibratedPresetsPanel.tsx` |
@@ -3669,12 +3677,7 @@ _nenhum item encontrado_
 | GetStatus não reportou posição final em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição inicial em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição para ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Medição inconclusiva em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Medição indisponível (driver não expõe GetStatus) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Meça o sweep real de ${AXIS_LABEL[axis]} antes de revalidar. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Máximo (${cur.toFixed(2)}) precisa ser maior que o mínimo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| Mínimo (${cur.toFixed(2)}) precisa ser menor que o máximo (${other.toFixed(2)}) | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +411 linhas — lista completa em `context.json` | |
+| … +416 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

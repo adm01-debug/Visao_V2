@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 633,
+ "total": 634,
  "orfaos": 66,
  "nomes_duplicados": {
   "ActionSheet": [
@@ -4620,6 +4620,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/ppe/PPEConfigTab.tsx",
+   "exports": [
+    "PPEConfigTab"
+   ],
+   "export_default": null,
+   "linhas": 243,
+   "dominio": "components/ppe",
+   "hooks_locais": [],
+   "tabelas": [
+    "ppe_configs"
+   ],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/ppe/PPEIcon.tsx",
    "exports": [
     "PPEIcon"
@@ -6803,7 +6819,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 313,
+   "usado_por": 314,
    "orfao": false
   },
   {
@@ -6867,7 +6883,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 249,
+   "usado_por": 251,
    "orfao": false
   },
   {
@@ -7188,7 +7204,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 91,
+   "usado_por": 92,
    "orfao": false
   },
   {
@@ -7202,7 +7218,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 88,
+   "usado_por": 89,
    "orfao": false
   },
   {
@@ -7750,7 +7766,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 45,
+   "usado_por": 46,
    "orfao": false
   },
   {
@@ -8483,7 +8499,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 51,
+   "usado_por": 52,
    "orfao": false
   },
   {
@@ -9670,9 +9686,10 @@
     "PPEPage"
    ],
    "export_default": "PPEPage",
-   "linhas": 185,
+   "linhas": 205,
    "dominio": "pages",
    "hooks_locais": [
+    "useAuth",
     "useCameras",
     "usePPEDetection"
    ],

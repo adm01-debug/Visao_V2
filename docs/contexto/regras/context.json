@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
+  "sha": "490f85e43a3fde7823fce20ed86b735986d93c15",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-04 22:54 UTC",
-  "files_total": 3160,
-  "code_files": 2419,
-  "code_lines": 389650
+  "generated_at": "2026-12-05 00:44 UTC",
+  "files_total": 3161,
+  "code_files": 2420,
+  "code_lines": 389913
  },
  "version": "1.3.2",
- "facts_hash": "a02a169b75e3ef6b",
+ "facts_hash": "b88758905435b2c6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -886,7 +886,7 @@
   "package_manager": "bun",
   "languages": {
    ".ts": 998,
-   ".tsx": 708,
+   ".tsx": 709,
    ".sql": 403,
    ".mjs": 289,
    ".js": 11,
@@ -46497,6 +46497,7 @@
      "audit_logs",
      "cameras",
      "maintenance_alert_events",
+     "ppe_configs",
      "ppe_violations",
      "ppe_zones",
      "registered_persons",
@@ -46512,7 +46513,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 99
+    "deps_count": 100
    },
    {
     "path": "",
@@ -50064,7 +50065,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 661,
+  "components_count": 662,
   "hooks": [
    {
     "name": "useContacts",
@@ -51648,8 +51649,8 @@
   },
   {
    "module": "src/components",
-   "files": 654,
-   "lines": 89878,
+   "files": 655,
+   "lines": 90121,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -51682,6 +51683,7 @@
     "partition_drain_runs",
     "partition_quarantine_runs",
     "plate_detections",
+    "ppe_configs",
     "ptz_connection_attempts",
     "ptz_preflight_runs",
     "recognition_logs",
@@ -52578,7 +52580,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25147,
+   "lines": 25167,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -54359,6 +54361,14 @@
      "src/hooks/usePlateDetections.ts"
     ]
    },
+   "ppe_configs": {
+    "select": [
+     "src/components/ppe/PPEConfigTab.tsx"
+    ],
+    "upsert": [
+     "src/components/ppe/PPEConfigTab.tsx"
+    ]
+   },
    "ppe_violations": {
     "select": [
      "src/hooks/usePPEDetection.ts"
@@ -55488,6 +55498,17 @@
     "created_at",
     "id",
     "plate"
+   ],
+   "ppe_configs": [
+    "alert_on_violation",
+    "camera_id",
+    "detection_interval_ms",
+    "enabled",
+    "grace_period_seconds",
+    "id",
+    "min_confidence",
+    "model_endpoint",
+    "save_violations"
    ],
    "ppe_violations": [
     "acknowledged",
@@ -57738,7 +57759,6 @@
    "plate_detections_m2027_02",
    "plate_detections_m2027_03",
    "plate_detections_y2025_y2026_pre",
-   "ppe_configs",
    "recognition_logs_default",
    "recognition_logs_m2026_05",
    "recognition_logs_m2026_06",
@@ -58602,6 +58622,21 @@
     "file": "src/components/people/PersonFormDialog.tsx",
     "field": "photo",
     "rules": "accept=image/jpeg,image/png,image/webp"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "field": "ppe-confidence",
+    "rules": "type=number, min=0.1, max=1, step=0.05, min"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "field": "ppe-interval",
+    "rules": "type=number, min=200, step=100"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "field": "ppe-grace",
+    "rules": "type=number, min=0, step=1"
    },
    {
     "file": "src/components/ptz/PtzSetupWizard.tsx",
@@ -61557,6 +61592,26 @@
    {
     "file": "src/components/people/usePeopleData.ts",
     "msg": "Erro ao remover"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "msg": ">Gerar alerta na violação</Label>\n          </div>\n          <div className="
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "msg": "A confiança mínima deve ficar entre 0 e 1"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "msg": "Falha ao salvar: ${error.message}"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "msg": "Não foi possível carregar a configuração de EPI"
+   },
+   {
+    "file": "src/components/ppe/PPEConfigTab.tsx",
+    "msg": "Sessão expirada: entre novamente para salvar"
    },
    {
     "file": "src/components/ppe/PPEZonesTab.tsx",
@@ -146280,6 +146335,58 @@
     "function ComplianceCard"
    ]
   },
+  "src/components/ppe/PPEConfigTab.tsx": {
+   "path": "src/components/ppe/PPEConfigTab.tsx",
+   "lines": 243,
+   "exports": [
+    "function PPEConfigTab"
+   ],
+   "tables": [
+    {
+     "table": "ppe_configs",
+     "op": "select"
+    },
+    {
+     "table": "ppe_configs",
+     "op": "select,upsert"
+    }
+   ],
+   "table_cols": {
+    "ppe_configs": [
+     "alert_on_violation",
+     "camera_id",
+     "detection_interval_ms",
+     "enabled",
+     "grace_period_seconds",
+     "id",
+     "min_confidence",
+     "model_endpoint",
+     "save_violations"
+    ]
+   },
+   "errors": [
+    ">Gerar alerta na violação</Label>\n          </div>\n          <div className=",
+    "A confiança mínima deve ficar entre 0 e 1",
+    "Falha ao salvar: ${error.message}",
+    "Não foi possível carregar a configuração de EPI",
+    "Sessão expirada: entre novamente para salvar"
+   ],
+   "html_constraints": [
+    {
+     "field": "ppe-confidence",
+     "rules": "type=number, min=0.1, max=1, step=0.05, min"
+    },
+    {
+     "field": "ppe-interval",
+     "rules": "type=number, min=200, step=100"
+    },
+    {
+     "field": "ppe-grace",
+     "rules": "type=number, min=0, step=1"
+    }
+   ],
+   "doc": "VISÃO - Aba de configuração da detecção de EPI por câmera. A tabela `ppe_configs` já existia com linhas em produção, mas nenhuma tela a lia nem gravava: os valores de confiança, intervalo e tolerância nunca chegavam à detecção. Esta aba é a entrada que faltava (N-073)."
+  },
   "src/components/ppe/PPEIcon.tsx": {
    "path": "src/components/ppe/PPEIcon.tsx",
    "lines": 17,
@@ -169491,7 +169598,7 @@
   },
   "src/pages/PPEPage.tsx": {
    "path": "src/pages/PPEPage.tsx",
-   "lines": 185,
+   "lines": 205,
    "exports": [
     "function PPEPage"
    ],
@@ -182204,10 +182311,29 @@
   }
  },
  "git": {
-  "sha": "33c049fc25d82222aff43cdde3eac4508f8cedbb",
+  "sha": "490f85e43a3fde7823fce20ed86b735986d93c15",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "490f85e",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
+    "files": [
+     "src/components/ppe/PPEConfigTab.tsx",
+     "src/pages/PPEPage.tsx"
+    ]
+   },
+   {
+    "sha": "dbfd048",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
+    ]
+   },
    {
     "sha": "33c049f",
     "date": "2026-12-04",
@@ -182526,52 +182652,16 @@
      "src/pages/collaborator-flow/flowMetrics.ts",
      "src/pages/collaborator-flow/flowTypes.ts"
     ]
-   },
-   {
-    "sha": "938ed48",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(lgpd): exportação dos dados do titular, com paridade garantida com a exclusão (#332)",
-    "files": [
-     "docs/SECURITY.md",
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "src/components/security/AccountDeletionCard.tsx",
-     "src/components/security/DataExportCard.tsx",
-     "src/components/security/index.ts",
-     "src/lib/__tests__/portabilidadeParidade.test.ts",
-     "src/pages/ProfilePage.tsx",
-     "supabase/functions/_shared/portability.ts",
-     "supabase/functions/export-my-data/index.ts"
-    ]
-   },
-   {
-    "sha": "c8ceed1",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "feat(video): Picture-in-Picture nos dois players, e três controles mortos voltam a funcionar (#331)",
-    "files": [
-     "docs/VIDEO_STREAMING.md",
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-     "src/components/VideoStreamPlayer.tsx",
-     "src/components/recordings/VideoPlayerDialog.tsx",
-     "src/hooks/usePictureInPicture.ts",
-     "src/lib/__tests__/pictureInPicture.test.ts",
-     "src/lib/pictureInPicture.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    6
+    5
    ],
    [
     "supabase/functions/cron-watchdog/index.ts",
     3
-   ],
-   [
-    "src/pages/ProfilePage.tsx",
-    2
    ],
    [
     "supabase/functions/monitoring-center-dispatch/index.ts",
@@ -182584,6 +182674,14 @@
    [
     "docs/SECURITY_BEST_PRACTICES.md",
     2
+   ],
+   [
+    "src/components/ppe/PPEConfigTab.tsx",
+    1
+   ],
+   [
+    "src/pages/PPEPage.tsx",
+    1
    ],
    [
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
@@ -182635,10 +182733,6 @@
    ],
    [
     "src/hooks/useAvatarUpload.ts",
-    1
-   ],
-   [
-    "src/lib/avatarUrl.ts",
     1
    ]
   ]
