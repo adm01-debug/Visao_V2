@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 388,
+ "migrations": 392,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -1647,6 +1647,11 @@
    "nome": "correlate-backlog-root-cause",
    "agenda": "47 */6 * * *",
    "migration": "20260726171536_0c67e895-1d6a-4abb-ac82-5c5b62aefce7.sql"
+  },
+  {
+   "nome": "dispatch-pending-rule-alerts",
+   "agenda": "* * * * *",
+   "migration": "20261202201000_dispatch_pending_rule_alerts.sql"
   },
   {
    "nome": "drain-default-partitions-daily",
@@ -3917,6 +3922,13 @@
      "default": null,
      "ref": null
     },
+    "rules_processed_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "severity": {
      "tipo": "rule_severity",
      "nn": true,
@@ -3974,6 +3986,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "alerts_pendentes_de_regra_idx",
+     "colunas": "created_at",
+     "unico": false
+    },
     {
      "nome": "idx_alerts_camera_created",
      "colunas": "camera_id, created_at DESC",
@@ -4044,7 +4061,9 @@
     "user_id": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "rules_processed_at"
+    ],
     "so_no_types": [
      "user_id"
     ]

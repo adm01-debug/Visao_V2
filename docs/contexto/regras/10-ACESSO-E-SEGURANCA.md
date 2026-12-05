@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eed493f3e` · branch `main` · 2026-12-05 04:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `395ec53547` · branch `main` · 2026-12-05 04:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -205,7 +205,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 303 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 304 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -357,7 +357,7 @@
 - `supabase/migrations/20260717195647_fd7923b2-b028-4e12-811b-c6c3eb10baa4.sql`
 - `supabase/migrations/20260717202732_09450288-1d61-4974-bc09-0cbab9b7d1bf.sql`
 - `supabase/migrations/20260721181802_30486a8b-3816-4ce1-b40a-2acb3ea49a32.sql`
-- … +153 (lista completa em `context.json`)
+- … +154 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -696,7 +696,7 @@ Middleware matcher (Next.js): nenhum
 | Ação | Para/De | Privilégios | Objetos |
 |---|---|---|---|
 | grant | authenticated | execute | `has_role`, `get_user_role`, `delete_user_data`, `get_operational_metrics`, `get_api_usage_stats`, `get_csp_report_stats`, `get_table_bloat_stats`, `get_long_running_sessions`, `get_blocking_locks`, `get_temp_file_offenders`, `get_temp_files_summary`, `get_table_bloat_estimate`, `get_txid_wraparound_status`, `acquire_ptz_lock`, `release_ptz_lock` … +83 |
-| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +65 |
+| grant | authenticated | select | `api_usage_logs`, `csp_violation_reports`, `db_health_snapshots`, `storage_tiering_runs`, `glacier_stuck_alerts`, `alertmanager_silences_audit`, `camera_schedule_runs`, `camera_bandwidth_hourly`, `camera_vault_audit`, `camera_health_state`, `test_mode_suppressions`, `agent_relay_purge_runs`, `agent_discoveries_purge_runs`, `edge_function_error_audit`, `cron_watchdog_runs` … +66 |
 | grant | authenticated | select, insert | `media_forget_audit`, `stream_health_checks`, `stream_restart_events`, `wizard_telemetry`, `preview_telemetry_events`, `connectivity_resolution_telemetry`, `firmware_fingerprint_events`, `ptz_connection_attempts`, `ptz_preflight_runs`, `evidence_exports`, `evidence_exports`, `device_remote_commands`, `timeline_attestations`, `admission_ledger_windows` |
 | grant | authenticated | select, insert, delete | `timelapse_snapshots` |
 | grant | authenticated | select, insert, update, delete | `plate_detections_m2026_08`, `plate_detections_m2026_09`, `plate_detections_m2026_10`, `recognition_logs_m2026_08`, `recognition_logs_m2026_09`, `recognition_logs_m2026_10`, `plate_detections_m2026_11`, `plate_detections_m2026_12`, `plate_detections_m2027_01`, `recognition_logs_m2026_11`, `recognition_logs_m2026_12`, `recognition_logs_m2027_01`, `organizations`, `organization_members`, `camera_events` … +42 |
@@ -704,7 +704,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated, service_role | execute | `has_role`, `get_user_role`, `delete_user_data`, `replace_user_role`, `get_slow_queries`, `import_settings_backup`, `get_unused_indexes`, `get_missing_fk_indexes`, `get_table_cache_stats`, `get_duplicate_indexes`, `get_table_size_stats`, `get_stats_staleness`, `analyze_table`, `get_seq_scan_hotspots`, `get_bgwriter_stats` … +66 |
 | grant | authenticated, service_role | select | `camera_vault_coverage_alerts` |
 | grant | service_role | all | `idempotency_keys`, `plate_detections_m2026_08`, `plate_detections_m2026_09`, `plate_detections_m2026_10`, `recognition_logs_m2026_08`, `recognition_logs_m2026_09`, `recognition_logs_m2026_10`, `plate_detections_m2026_11`, `plate_detections_m2026_12`, `plate_detections_m2027_01`, `recognition_logs_m2026_11`, `recognition_logs_m2026_12`, `recognition_logs_m2027_01`, `organizations`, `organization_members` … +130 |
-| grant | service_role | execute | `replace_user_role`, `run_retention_cleanup`, `is_org_member`, `has_org_role`, `add_owner_on_org_create`, `validate_cdr_camera_org_consistency`, `cleanup_edge_cache`, `run_retention_cleanup`, `cleanup_edge_cache`, `ensure_future_partitions`, `ensure_future_partitions`, `system_health`, `run_index_maintenance`, `cleanup_api_usage_logs`, `run_selective_vacuum` … +115 |
+| grant | service_role | execute | `replace_user_role`, `run_retention_cleanup`, `is_org_member`, `has_org_role`, `add_owner_on_org_create`, `validate_cdr_camera_org_consistency`, `cleanup_edge_cache`, `run_retention_cleanup`, `cleanup_edge_cache`, `ensure_future_partitions`, `ensure_future_partitions`, `system_health`, `run_index_maintenance`, `cleanup_api_usage_logs`, `run_selective_vacuum` … +116 |
 | grant | service_role | select, insert, update, delete | `rule_alert_queue`, `rule_action_log` |
 | grant | service_role | usage | `rule_action_log_id_seq` |
 | grant | service_role | usage, select | `maintenance_dispatch_runs_id_seq` |
@@ -714,18 +714,18 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC, anon | execute | `has_role`, `get_user_role`, `delete_user_data`, `get_csp_report_stats`, `calculate_media_expiration`, `set_media_assets_updated_at` |
 | revoke | PUBLIC, anon, authenticated | all | `idempotency_keys`, `validate_armed_by_email`, `handle_new_user`, `handle_new_user_role`, `audit_role_changes`, `delete_user_data`, `replace_user_role`, `run_retention_cleanup`, `run_retention_cleanup`, `cleanup_edge_cache`, `ensure_future_partitions`, `system_health`, `run_index_maintenance`, `run_selective_vacuum`, `tick_timelapse_capture` … +138 |
 | revoke | PUBLIC, anon, authenticated | execute | `handle_new_user`, `handle_new_user_role`, `audit_role_changes`, `validate_armed_by_email`, `has_role`, `get_user_role`, `is_org_member`, `has_org_role`, `add_owner_on_org_create`, `validate_cdr_camera_org_consistency`, `check_csp_anomaly`, `capture_db_health_snapshot`, `execute_camera_schedules`, `execute_camera_schedules`, `mcp_exec` … +1 |
-| revoke | anon | all | `triage_default_quarantine`, `get_partition_quarantine_summary`, `maintenance_alert_dispatches`, `root_cause_correlation_runs`, `agent_healing_runs`, `agent_healing_actions`, `maintenance_alert_escalations`, `relay_lease_policy`, `relay_lease_policy`, `camera_ingest_endpoints`, `collab_notifications`, `collab_notification_reads`, `collab_notification_silences`, `maintenance_alert_events`, `maintenance_alert_escalations` … +62 |
+| revoke | anon | all | `triage_default_quarantine`, `get_partition_quarantine_summary`, `maintenance_alert_dispatches`, `root_cause_correlation_runs`, `agent_healing_runs`, `agent_healing_actions`, `maintenance_alert_escalations`, `relay_lease_policy`, `relay_lease_policy`, `camera_ingest_endpoints`, `collab_notifications`, `collab_notification_reads`, `collab_notification_silences`, `maintenance_alert_events`, `maintenance_alert_escalations` … +63 |
 | revoke | anon | execute | `camera_host` |
 | revoke | anon, PUBLIC | all | `camera_clock_skew_runs`, `camera_clock_skew_findings`, `partition_backlog_samples`, `monitoring_center_accounts`, `monitoring_center_dispatches`, `collab_retention_policy`, `collab_effective_retention_days` |
 | revoke | anon, PUBLIC | execute | `add_owner_on_org_create`, `authorize_ingest_publish`, `backfill_envelope_encryption`, `check_csp_anomaly`, `claim_agent_relay_tasks`, `claim_monitoring_center_dispatches`, `cleanup_api_usage_logs`, `cleanup_edge_cache`, `cleanup_old_test_events`, `close_expired_test_sessions`, `close_stale_dwell_sessions`, `collab_emit_notifications`, `collab_expire_invitations`, `collab_network_bootstrap`, `collab_purge_entries` … +48 |
 | revoke | anon, authenticated | all | `list_cron_jobs_service`, `correlate_backlog_root_cause`, `correlate_backlog_root_cause`, `reap_agent_relay_leases`, `reap_agent_relay_leases`, `camera_ingest_endpoints`, `effective_capabilities`, `has_capability`, `effective_app_role`, `enforce_monitor_group_quota`, `enforce_monitor_group_ownership`, `admission_reconcile_severity`, `admission_reconcile_cooldown`, `evaluate_admission_reconcile_alerts`, `maintenance_dispatch_runs` … +4 |
 | revoke | anon, authenticated | execute | `mcp_exec`, `mcp_exec_many` |
 | revoke | anon, authenticated, PUBLIC | all | `monitoring_center_accounts`, `monitoring_center_dispatches`, `collab_notification_purge_runs`, `collab_purge_notifications`, `collab_purge_notifications`, `admission_ledger_windows` |
-| revoke | authenticated | all | `triage_default_quarantine`, `maintenance_alert_events`, `maintenance_alert_escalations`, `maintenance_alert_dispatches`, `evidence_exports`, `event_alert_treatments`, `alarm_recurrence_episodes`, `alarm_recurrence_purge_runs`, `purge_alarm_recurrence_episodes`, `device_registrations`, `device_registration_audit`, `device_remote_commands`, `expire_device_remote_commands`, `device_remote_command_selftest`, `device_remote_command_delivery_selftest` … +21 |
+| revoke | authenticated | all | `triage_default_quarantine`, `maintenance_alert_events`, `maintenance_alert_escalations`, `maintenance_alert_dispatches`, `evidence_exports`, `event_alert_treatments`, `alarm_recurrence_episodes`, `alarm_recurrence_purge_runs`, `purge_alarm_recurrence_episodes`, `device_registrations`, `device_registration_audit`, `device_remote_commands`, `expire_device_remote_commands`, `device_remote_command_selftest`, `device_remote_command_delivery_selftest` … +22 |
 | revoke | authenticated | execute | `replace_user_role`, `get_slow_queries` |
 | revoke | authenticated | insert, update, delete, truncate, references, trigger | `collab_notification_silences` |
 | revoke | authenticated, anon | all | `collab_notifications`, `collab_notification_reads` |
-| revoke | public | all | `evaluate_and_restart_streams`, `get_preview_telemetry_summary`, `claim_agent_relay_tasks`, `expire_agent_relay_tasks`, `expire_device_remote_commands`, `device_remote_command_selftest`, `device_remote_command_delivery_selftest` |
+| revoke | public | all | `evaluate_and_restart_streams`, `get_preview_telemetry_summary`, `claim_agent_relay_tasks`, `expire_agent_relay_tasks`, `expire_device_remote_commands`, `device_remote_command_selftest`, `device_remote_command_delivery_selftest`, `dispatch_pending_rule_alerts` |
 | revoke | public, anon | all | `treat_event_alert`, `record_alarm_episode_open`, `record_alarm_episode_close`, `assess_alarm_recurrence` |
 | revoke | public, authenticated, anon | all | `evaluate_and_restart_streams` |
 

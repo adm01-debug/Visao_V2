@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4eed493f3e170e4cdbce040aeb10bdc25183500a",
+  "commit": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
   "branch": "main",
-  "data_commit": "2026-12-05T01:28:24-03:00",
+  "data_commit": "2026-12-05T01:55:53-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "395ec535",
+    "data": "2026-12-05",
+    "assunto": "chore(migrations): recupera as 4 migrations orfas do historico (#380)"
+   },
    {
     "sha": "4eed493f",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "19cdc730",
     "data": "2026-12-04",
     "assunto": "fix: watchdog nao cobra job semanal com janela de 3h (#357)"
-   },
-   {
-    "sha": "469b9b83",
-    "data": "2026-12-04",
-    "assunto": "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)"
    }
   ],
-  "arquivos_mudados_7d": 274,
+  "arquivos_mudados_7d": 278,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 144
+    "commits": 145
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3094,
+  "arquivos_total": 3098,
   "arquivos_codigo": 2000,
   "linhas_codigo": 345554,
   "rotas": 90,
@@ -334,8 +334,8 @@
   "hooks": 233,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 388,
-  "cron_jobs": 49,
+  "migrations": 392,
+  "cron_jobs": 50,
   "testes": 300,
   "workflows": 46,
   "scripts": 358,

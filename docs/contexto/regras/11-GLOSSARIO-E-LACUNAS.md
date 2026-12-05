@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eed493f3e` · branch `main` · 2026-12-05 04:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `395ec53547` · branch `main` · 2026-12-05 04:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -21,7 +21,7 @@
 | `alarm_recurrence_purge_runs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `alarm_schemes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `alertmanager_silences_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
-| `alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
+| `alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `analysis_history` | Histórico de análises. Usar cleanup_old_analysis_history() para limpar dados antigos. Recomendação: Agendar limpeza de dados > 30 dias via cron job ou pg_cron. | 9 colunas | migration |
 | `analysis_sessions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 20 colunas | migration |
 | `api_usage_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |

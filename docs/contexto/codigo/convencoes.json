@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(migrations): recupera as 4 migrations orfas do historico (#380)",
    "fix(dashboard): sparkline so aparece com serie historica real (#378)",
    "fix(dashboard): contagem de pessoas passa a vir de analise real (#377)",
    "fix(regras): editor seleciona cameras reais, nao mais o mock (#376)",
-   "fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)",
-   "fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)"
+   "fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

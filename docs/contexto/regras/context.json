@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4eed493f3e170e4cdbce040aeb10bdc25183500a",
+  "sha": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 04:33 UTC",
-  "files_total": 3169,
-  "code_files": 2427,
-  "code_lines": 390644
+  "generated_at": "2026-12-05 04:56 UTC",
+  "files_total": 3173,
+  "code_files": 2431,
+  "code_lines": 390853
  },
  "version": "1.3.2",
- "facts_hash": "86c8088bd483ef7a",
+ "facts_hash": "8af797e301ae3fd1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 1001,
    ".tsx": 709,
-   ".sql": 407,
+   ".sql": 411,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -2494,6 +2494,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/migrations/20260722154205_5339226b-52b4-486b-bd8b-fc81f24dae65.sql"
+     },
+     {
+      "name": "rules_processed_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
      },
      {
       "name": "user_id",
@@ -29781,6 +29788,20 @@
      "internal_cron_secrets"
     ]
    },
+   "dispatch_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
+    "raises": [],
+    "tables": [
+     "_lote",
+     "claim_pending_rule_alerts"
+    ]
+   },
    "enqueue_alert_for_rules": {
     "args": "",
     "returns": "trigger",
@@ -29825,20 +29846,6 @@
     "raises": [],
     "tables": [
      "rule_alert_queue"
-    ]
-   },
-   "dispatch_pending_rule_alerts": {
-    "args": "p_limit integer DEFAULT 25",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
-    "raises": [],
-    "tables": [
-     "_lote",
-     "claim_pending_rule_alerts"
     ]
    },
    "rule_lockdown_camera": {
@@ -33958,6 +33965,14 @@
     "src": "supabase/migrations/20260810170000_notification_configs_user_id.sql"
    },
    {
+    "name": "alerts_pendentes_de_regra_idx",
+    "table": "alerts",
+    "columns": "created_at",
+    "unique": false,
+    "where": "WHERE rules_processed_at IS NULL",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
     "name": "rule_alert_queue_pendentes_idx",
     "table": "rule_alert_queue",
     "columns": "enqueued_at",
@@ -34110,6 +34125,12 @@
     "schedule": "*/3 * * * *",
     "body": "-- SELECT net.http_post( -- url := 'https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/camera-health-monitor', -- headers := '{\"Content-Type\":\"application/json\",\"apikey\":\"<anon key do projeto morto>\"}'::jsonb, -- body := '{}'::jsonb, -- timeout_milliseconds := 20000); --",
     "src": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql"
+   },
+   {
+    "job": "dispatch-pending-rule-alerts",
+    "schedule": "* * * * *",
+    "body": "SELECT public.dispatch_pending_rule_alerts(25);",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
    }
   ],
   "views": {
@@ -34509,8 +34530,11 @@
    "supabase/migrations/20260729160626_a67d96e8-a2c2-42bd-9d5a-dd7e1edb9bf6.sql",
    "supabase/migrations/20260729160727_f182a1bd-79c7-4399-81e4-4143c7bb00b2.sql",
    "supabase/migrations/20260729161919_00bc1ea4-b469-4a82-8c5e-ec1a06bcbcad.sql",
+   "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
    "supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql",
    "supabase/migrations/20260731152031_0934b5e2-c822-42b7-bcde-54151e8adc62.sql",
+   "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql",
+   "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql",
    "supabase/migrations/20260805000001_fix-rls-idor-anon-access-audit-forge.sql",
    "supabase/migrations/20260808143000_fix_get_operational_metrics_remove_role_check.sql",
    "supabase/migrations/20260808150000_seed_automation_rules.sql",
@@ -34530,6 +34554,7 @@
    "supabase/migrations/20261202143000_restore_select_policies_core_tables.sql",
    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
+   "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/migrations/20261203210000_espalha_crons_startup_timeout.sql",
    "supabase/migrations/20261204130000_regra_camera_offline.sql",
@@ -43643,6 +43668,46 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "rule_alert_queue",
     "objkind": "table",
     "roles": "anon, authenticated",
@@ -45889,6 +45954,7 @@
    "table:maintenance_dispatch_runs": "Onda 246 — livro append-only das execuções do despachante externo. Ausencia de linha nunca significa saude; significa que nao houve execucao registrada.",
    "column:alertmanager_silences_audit.actor_user_id": "Autor do silenciamento. Vira NULL quando a conta e excluida (LGPD) - a trilha permanece anonimizada.",
    "column:monitor_groups.layout": "Layout do mosaico. Conjunto fechado, espelhado em src/lib/views/monitorLayouts.ts: 1x1, 2x1, 2x2, 3x2, 3x3, 4x4 (grades) e 1+5, 2+8 (destaque).",
+   "column:alerts.rules_processed_at": "Quando o alerta foi despachado para process-automation-rules. NULL = na fila.",
    "table:rule_alert_queue": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
    "column:rule_alert_queue.claimed_at": "Lease da tentativa em andamento; estourado sem processed_at, o alerta volta para a fila.",
    "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado.",
@@ -53897,8 +53963,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 388,
-   "lines": 40360,
+   "files": 392,
+   "lines": 40569,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -63928,6 +63994,10 @@
    {
     "file": "supabase/migrations/20261126221000_cron_edge_function_url_helpers.sql",
     "msg": "),\n      ("
+   },
+   {
+    "file": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
+    "msg": ", jsonb_build_object(\n                     "
    },
    {
     "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
@@ -102438,6 +102508,10 @@
     "call": "notify"
    },
    {
+    "file": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
+    "call": "notify"
+   },
+   {
     "file": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
     "call": "notify"
    },
@@ -113691,6 +113765,20 @@
      "internal_cron_secrets"
     ]
    },
+   "dispatch_pending_rule_alerts": {
+    "args": "p_limit integer DEFAULT 25",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
+    "raises": [],
+    "tables": [
+     "_lote",
+     "claim_pending_rule_alerts"
+    ]
+   },
    "enqueue_alert_for_rules": {
     "args": "",
     "returns": "trigger",
@@ -113735,20 +113823,6 @@
     "raises": [],
     "tables": [
      "rule_alert_queue"
-    ]
-   },
-   "dispatch_pending_rule_alerts": {
-    "args": "p_limit integer DEFAULT 25",
-    "returns": "integer",
-    "lang": "plpgsql",
-    "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE _lote jsonb; _total integer; _request bigint; BEGIN SELECT coalesce(jsonb_agg(to_jsonb(c)), '[]'::jsonb), count(*) INTO _lote, _total FROM public.claim_pending_rule_alerts(p_limit, 120) c; IF _total = 0 THEN RETURN 0; END IF; _request := net.http_post( url := public.edge_function_url('process-automation-rules'), headers := public.edge_function_cron_headers(), body := jsonb_build_object('alerts', _lote), timeout_milliseconds := 15000 ); PERFORM set_config('app.last_rule_dispatch_request', _request::text, true); RETURN _total; END;",
-    "raises": [],
-    "tables": [
-     "_lote",
-     "claim_pending_rule_alerts"
     ]
    },
    "rule_lockdown_camera": {
@@ -120859,6 +120933,7 @@
    "supabase/migrations/20261128113000_fix_stream_restart_backoff_overflow.sql",
    "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql",
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
+   "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
@@ -130082,6 +130157,46 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "public",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_rule_alerts",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "alerts",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
    },
    {
     "kind": "revoke",
@@ -182454,6 +182569,10 @@
    "lines": 464,
    "uses_service_role": true
   },
+  "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql": {
+   "path": "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
+   "lines": 30
+  },
   "supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql": {
    "path": "supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql",
    "lines": 29,
@@ -182462,6 +182581,14 @@
   "supabase/migrations/20260731152031_0934b5e2-c822-42b7-bcde-54151e8adc62.sql": {
    "path": "supabase/migrations/20260731152031_0934b5e2-c822-42b7-bcde-54151e8adc62.sql",
    "lines": 1
+  },
+  "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql": {
+   "path": "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql",
+   "lines": 17
+  },
+  "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql": {
+   "path": "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql",
+   "lines": 20
   },
   "supabase/migrations/20260805000001_fix-rls-idor-anon-access-audit-forge.sql": {
    "path": "supabase/migrations/20260805000001_fix-rls-idor-anon-access-audit-forge.sql",
@@ -182586,6 +182713,17 @@
   "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql": {
    "path": "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "lines": 41,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql": {
+   "path": "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
+   "lines": 142,
+   "errors": [
+    ", jsonb_build_object(\n                     "
+   ],
+   "side_effects": [
+    "notify"
+   ],
    "uses_service_role": true
   },
   "supabase/migrations/20261203190000_liga_motor_de_regras.sql": {
@@ -183797,10 +183935,22 @@
   }
  },
  "git": {
-  "sha": "4eed493f3e170e4cdbce040aeb10bdc25183500a",
+  "sha": "395ec53547b547f0da848aa99b1ac5f31e0f67ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "395ec53",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(migrations): recupera as 4 migrations orfas do historico (#380)",
+    "files": [
+     "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
+     "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql",
+     "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql",
+     "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql"
+    ]
+   },
    {
     "sha": "4eed493",
     "date": "2026-12-05",
@@ -184118,15 +184268,6 @@
      "supabase/functions/process-automation-rules/engine.ts",
      "supabase/migrations/20261204130000_regra_camera_offline.sql"
     ]
-   },
-   {
-    "sha": "c625031",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(zonas): alerta de zona passa a carregar dono e camera (#348)",
-    "files": [
-     "src/hooks/zone-detection/useZoneEventCreator.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -184141,6 +184282,22 @@
    [
     "src/components/cameras/AddCameraDialog.tsx",
     2
+   ],
+   [
+    "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
+    1
    ],
    [
     "src/components/StatsCard.tsx",
@@ -184192,22 +184349,6 @@
    ],
    [
     "supabase/functions/metrics-prometheus/index.ts",
-    1
-   ],
-   [
-    "tests/e2e/helpers/visualFailureReport.ts",
-    1
-   ],
-   [
-    "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
-    1
-   ],
-   [
-    "src/lib/devices/onvifPullPointParse.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/onvifPullPointParse.ts",
     1
    ]
   ]
