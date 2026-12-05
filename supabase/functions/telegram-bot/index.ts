@@ -115,6 +115,7 @@ Deno.serve(async (req) => {
       // `origin` chega como http atras do proxy; o Telegram exige https.
       webhookUrl: `https://${url.host}/functions/v1/telegram-bot/${botId}`,
       comandos: ['/start', '/status', '/cameras', '/alerts'],
+      ativo: Boolean(Deno.env.get('TELEGRAM_BOT_TOKEN')?.startsWith(`${botId}:`)),
     });
   }
 

@@ -89,6 +89,19 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
     }
     setTesting(true);
     try {
+      // A edge só consegue registrar quando o token do projeto é o mesmo bot.
+      const { data: info } = await supabase.functions.invoke(`telegram-bot/${botId}`, {
+        method: 'GET',
+      });
+      const ativoNoServidor = (info as { ativo?: boolean } | null)?.ativo === true;
+      if (!ativoNoServidor) {
+        toast.error(
+          'Falta cadastrar o token deste bot no servidor (TELEGRAM_BOT_TOKEN). ' +
+            'Peça isso ao administrador: os comandos só respondem com o secret.'
+        );
+        setTestResult('error');
+        return;
+      }
       const { data, error } = await supabase.functions.invoke(
         `telegram-bot/${botId}?acao=registrar-webhook`,
         { body: { botToken: config.botToken } }
