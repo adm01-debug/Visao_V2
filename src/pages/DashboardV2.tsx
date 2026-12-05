@@ -61,6 +61,7 @@ import type {
 } from '@/components/dashboard/DashboardTypes';
 import { useDashboardLayout } from '@/hooks/useDashboardLayout';
 import { WidgetLayoutConfig } from '@/components/dashboard/WidgetLayoutConfig';
+import { WidgetBoard } from '@/components/dashboard/WidgetBoard';
 
 function mapDbCameraToUI(dbCamera: DbCamera): UICameraData {
   return {
@@ -442,6 +443,7 @@ export function DashboardV2() {
               />
             </div>
           )}
+          <WidgetBoard />
           {(isWidgetVisible('trends') || isWidgetVisible('by-camera')) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {isWidgetVisible('trends') && <AlertTrendsChart alerts={uiAlerts} />}
