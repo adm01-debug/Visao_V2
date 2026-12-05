@@ -19,6 +19,11 @@ const bodySchema = z.discriminatedUnion('action', [
     stream_url: z.string().min(4).max(2048),
   }),
   z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }),
+  z.object({
+    action: z.literal('store_ptz'),
+    camera_id: z.string().uuid(),
+    password: z.string().max(512),
+  }),
   z.object({ action: z.literal('audit') }),
   z.object({
     action: z.literal('migrate_batch'),
@@ -61,7 +66,9 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string,
 
 // Onda 6 — log imutável em public.camera_vault_audit
 interface VaultAuditInput {
-  admin: ReturnType<typeof createClient>;
+  // `ReturnType<typeof createClient>` colapsa GenericSchema para `never`
+  // quando o SupabaseClient vem de import remoto (Deno sem import map).
+  admin: { from: (table: string) => any };
   actor_id: string | null;
   actor_role: string | null;
   action: string;
@@ -187,7 +194,7 @@ Deno.serve(async (req) => {
         admin,
         actor_id: null,
         actor_role: null,
-        action: body.action,
+        action: String(body.action ?? 'unknown'),
         success: false,
         error_code: 'unauthorized',
         ip,
@@ -382,6 +389,30 @@ Deno.serve(async (req) => {
         return j({ ok: true, stream_url: data }, 200, cors);
       }
 
+      case 'store_ptz': {
+        // Senha PTZ nunca vai para `camera_ptz_config` em claro: o RPC cifra com
+        // envelope (DEK + KEK) igual ao cofre de stream. N-017.
+        if (!KEK_V1 || KEK_V1.length < 16) {
+          return j({ error: 'kek_not_configured' }, 500, cors);
+        }
+        const { error } = await admin.rpc('set_ptz_password', {
+          p_camera_id: body.camera_id,
+          p_password: body.password,
+          p_kek: KEK_V1,
+          p_kek_version: 1,
+        });
+        if (error) {
+          return j({ error: 'store_ptz_failed', detail: error.message }, 400, cors);
+        }
+        await logVaultAudit({
+          ...auditBase,
+          action: 'store_ptz',
+          success: true,
+          camera_id: body.camera_id,
+        });
+        return j({ ok: true }, 200, cors);
+      }
+
       case 'stats': {
         const { data, error } = await admin.rpc('envelope_encryption_stats');
         if (error) throw error;
@@ -464,7 +495,7 @@ Deno.serve(async (req) => {
     const errMsg = (err as Error).message ?? 'unknown';
     await logVaultAudit({
       ...auditBase,
-      action: body.action,
+      action: String(body.action ?? 'unknown'),
       success: false,
       error_code: errMsg.slice(0, 200),
     });

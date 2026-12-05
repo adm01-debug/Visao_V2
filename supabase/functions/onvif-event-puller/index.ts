@@ -30,6 +30,7 @@ import {
   isDeadSubscriptionFault,
 } from '../_shared/onvifPullPointParse.ts';
 
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 const j = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -217,7 +218,7 @@ Deno.serve(async (req) => {
 
     const header = await wsseHeader(
       String(cfg?.username ?? ''),
-      String(cfg?.password_encrypted ?? '')
+      await resolvePtzPassword(admin, raw.camera_id, cfg?.password_encrypted)
     );
     const eventsUrl = `http://${endpoint}:${port}/onvif/event_service`;
 
