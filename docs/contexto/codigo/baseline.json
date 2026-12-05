@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3241cabab150281c40071c3f6548525c1ab0b7d0",
+  "commit": "f9539eccaa085fccb257d07088367d932eb8d863",
   "branch": "main",
-  "data_commit": "2026-12-04T23:53:36-03:00",
+  "data_commit": "2026-12-05T01:08:30-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "f9539ecc",
+    "data": "2026-12-05",
+    "assunto": "fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)"
+   },
    {
     "sha": "3241caba",
     "data": "2026-12-04",
@@ -126,14 +131,9 @@
     "sha": "49c21152",
     "data": "2026-12-04",
     "assunto": "fix(automacao): conserta o doctor e liga as regras de camera offline (#349)"
-   },
-   {
-    "sha": "c6250317",
-    "data": "2026-12-04",
-    "assunto": "fix(zonas): alerta de zona passa a carregar dono e camera (#348)"
    }
   ],
-  "arquivos_mudados_7d": 257,
+  "arquivos_mudados_7d": 260,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -148,11 +148,11 @@
     "mudancas": 24
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 22
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 23
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "package-lock.json",
     "mudancas": 22
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 139
+    "commits": 140
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3093,
   "arquivos_codigo": 1999,
-  "linhas_codigo": 345369,
+  "linhas_codigo": 345427,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1792,7 +1792,7 @@
   },
   "src/lib": {
    "arquivos": 308,
-   "linhas": 57347
+   "linhas": 57384
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 31783
+   "linhas": 31804
   },
   "tailwind.config.ts": {
    "arquivos": 1,

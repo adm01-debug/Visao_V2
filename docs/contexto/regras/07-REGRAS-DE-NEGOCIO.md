@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3241cabab1` · branch `main` · 2026-12-05 02:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9539eccaa` · branch `main` · 2026-12-05 04:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3718,7 +3718,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3132 testes em 278 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3136 testes em 278 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3754,6 +3754,7 @@ _nenhum item encontrado_
 | `src/__tests__/lib/collabGovernance.test.ts` | 20 | governança da rede colaborativa — emissão de convite · aceita o caminho feliz com o TTL padrão · exige autoridade antes de qualquer outra crítica · recusa convidar a própria dona da rede … |
 | `src/__tests__/lib/collabNotifications.test.ts` | 20 | roteamento de notificações — matriz completa · cobre toda ação de governança com um tipo de notificação · entrega o convite recebido só à convidada — a dona não é avisada do que fez · devolve resposta (aceite/recusa) à dona da rede, nunca à própria respondente … |
 | `src/lib/__tests__/bottomNavBadge.test.ts` | 20 | bottomNavBadge — frota (B1, B2, B3) · B2 frota vazia nunca renderiza contador · B1 sempre mostra online/total, inclusive com zero online · B3 tom acompanha a razão da frota … |
+| `src/lib/devices/__tests__/onvifPullPointParse.test.ts` | 20 | parseSubscribeResponse · extrai endereço e carimbos independentemente do prefixo · é total diante de lixo · leaseFromDeviceClocks … |
 | `src/lib/devices/__tests__/pullPointLease.test.ts` | 20 | pullPointLease — empréstimo · empréstimo vivo e folgado manda puxar mensagens · vencido recria, nunca renova (P2) · perto do vencimento renova antes de morrer … |
 | `src/lib/faces/__tests__/personTimeline.test.ts` | 20 | personTimeline — agrupamento em permanências · sem leitura, devolve linha do tempo vazia sem inventar instantes · leituras próximas na mesma câmera formam uma permanência única · intervalo maior que o corte abre nova permanência … |
 | `src/__tests__/lib/collabNotificationSilencing.test.ts` | 19 | collabNotificationSilencing — invariantes de segurança · nunca permite silenciar aviso acionável ou crítico · mantém aviso não silenciável realçado em toda combinação de preferência e relógio · collabNotificationSilencing — normalização … |
@@ -3779,7 +3780,6 @@ _nenhum item encontrado_
 | `src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx` | 16 | useBehaviorAnalysis — edge indisponível · NÃO grava nada em behavior_analyses quando a edge falha · não acrescenta resultado fabricado à lista · diz a verdade: erro com o motivo, nunca sucesso … |
 | `src/lib/__tests__/passwordPolicy.test.ts` | 16 | SENHA_MINIMA · é 8, o valor que a doc de autenticação promete · getPasswordStrength · senha vazia não opina nem bloqueia (campo ainda não preenchido) … |
 | `src/lib/collab/__tests__/collabNavBadge.test.ts` | 16 | ageInHours (C8) · entradas inválidas viram null em vez de NaN · timestamp no futuro nunca vira idade negativa · idade é medida em horas … |
-| `src/lib/devices/__tests__/onvifPullPointParse.test.ts` | 16 | parseSubscribeResponse · extrai endereço e carimbos independentemente do prefixo · é total diante de lixo · leaseFromDeviceClocks … |
 | `src/lib/faces/__tests__/faceSearch.test.ts` | 16 | normalizeFaceSearchCriteria · recusa janela ausente e invertida · recusa janela no futuro e acima do teto · nunca deixa o fim ultrapassar o agora … |
 | `src/lib/faces/__tests__/timelineAttestation.test.ts` | 16 | assessTimeline · corrobora trajetória limpa · trata ausência de permanência como inconclusiva, nunca como ausência da pessoa · conflito de co-presença contesta a trajetória … |
 | `src/lib/maintenance/__tests__/acknowledgementDecay.test.ts` | 16 | undeliveredCriticalCount (X2) — o coração corretivo da onda · reconhecer NUNCA reduz a acusação de mudez · mede a lavagem em vez de escondê-la · assessAcknowledgement … |

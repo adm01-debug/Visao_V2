@@ -3154,10 +3154,11 @@
     "isDeadSubscriptionFault",
     "leaseFromDeviceClocks",
     "parsePullMessages",
-    "parseSubscribeResponse"
+    "parseSubscribeResponse",
+    "stripTags"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 255,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

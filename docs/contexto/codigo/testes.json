@@ -1623,11 +1623,11 @@
   {
    "arquivo": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
    "tipo": "unit",
-   "linhas": 152,
+   "linhas": 171,
    "testa": [
     "src/lib/devices/onvifPullPointParse.ts"
    ],
-   "casos": 11
+   "casos": 14
   },
   {
    "arquivo": "src/lib/devices/__tests__/pathFailover.test.ts",

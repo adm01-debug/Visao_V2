@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3241cabab150281c40071c3f6548525c1ab0b7d0",
+  "sha": "f9539eccaa085fccb257d07088367d932eb8d863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 02:55 UTC",
+  "generated_at": "2026-12-05 04:09 UTC",
   "files_total": 3168,
   "code_files": 2426,
-  "code_lines": 390459
+  "code_lines": 390517
  },
  "version": "1.3.2",
- "facts_hash": "65544594369ce8a4",
+ "facts_hash": "1d936059066484cf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53025,7 +53025,7 @@
   {
    "module": "src/lib",
    "files": 308,
-   "lines": 57347,
+   "lines": 57384,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -53682,7 +53682,7 @@
   {
    "module": "supabase/functions",
    "files": 150,
-   "lines": 32049,
+   "lines": 32070,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53777,7 +53777,7 @@
     "mediamtxPath.ts: MAX_PATH_LEN, MAX_DEPTH, SanitizeResult, sanitizePathName, urlEscapesPrefix, BodyResult",
     "networkError.ts: NetworkErrorKind, NetworkError, ClassifyOptions, classifyNetworkError, toNetworkError, isRetryableKind",
     "onvifIo.ts: DiscoveredDirection, DiscoveredIoPort, parseIsoDurationMs, extractRelayOutputs, extractDigitalInputs, extractRelayState",
-    "onvifPullPointParse.ts: ParsedOnvifEvent, ParsedSubscribeResponse, parseSubscribeResponse, leaseFromDeviceClocks, parsePullMessages, classifySoapFailure",
+    "onvifPullPointParse.ts: ParsedOnvifEvent, ParsedSubscribeResponse, parseSubscribeResponse, leaseFromDeviceClocks, stripTags, parsePullMessages",
     "onvifSoap.ts: escapeXml, wsseHeader, SoapResult, soapCall",
     "portability.ts: TabelaDoTitular, LIMITE_POR_TABELA, PAGINA, TABELAS_DO_TITULAR, NOMES_DAS_TABELAS, filtroDeDono",
     "ptzSecret.ts: PtzSecretClient, isEnvelopedSecret, resolvePtzPassword",
@@ -96913,6 +96913,22 @@
    {
     "file": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
     "name": "reconhece as várias formas de "
+   },
+   {
+    "file": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    "name": "stripTags"
+   },
+   {
+    "file": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    "name": "remove tags aninhadas que sobreviveriam a um replace único"
+   },
+   {
+    "file": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    "name": "rejeita o tópico inteiro quando sobra resíduo de tag"
+   },
+   {
+    "file": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    "name": "preserva tópicos legítimos do dialeto ConcreteSet"
    },
    {
     "file": "src/lib/devices/__tests__/pathFailover.test.ts",
@@ -164535,12 +164551,13 @@
   },
   "src/lib/devices/onvifPullPointParse.ts": {
    "path": "src/lib/devices/onvifPullPointParse.ts",
-   "lines": 237,
+   "lines": 255,
    "exports": [
     "interface ParsedOnvifEvent",
     "interface ParsedSubscribeResponse",
     "function parseSubscribeResponse",
     "function leaseFromDeviceClocks",
+    "function stripTags",
     "function parsePullMessages",
     "function classifySoapFailure",
     "function isDeadSubscriptionFault"
@@ -164952,7 +164969,7 @@
   },
   "src/lib/devices/__tests__/onvifPullPointParse.test.ts": {
    "path": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
-   "lines": 152,
+   "lines": 171,
    "is_test": true,
    "tests": [
     "parseSubscribeResponse",
@@ -164970,7 +164987,11 @@
     "separa transporte, autenticação, incapacidade e defeito",
     "não trata erro genérico como permanente",
     "isDeadSubscriptionFault",
-    "reconhece as várias formas de "
+    "reconhece as várias formas de ",
+    "stripTags",
+    "remove tags aninhadas que sobreviveriam a um replace único",
+    "rejeita o tópico inteiro quando sobra resíduo de tag",
+    "preserva tópicos legítimos do dialeto ConcreteSet"
    ]
   },
   "src/lib/devices/__tests__/pathFailover.test.ts": {
@@ -174288,12 +174309,13 @@
   },
   "supabase/functions/_shared/onvifPullPointParse.ts": {
    "path": "supabase/functions/_shared/onvifPullPointParse.ts",
-   "lines": 237,
+   "lines": 258,
    "exports": [
     "interface ParsedOnvifEvent",
     "interface ParsedSubscribeResponse",
     "function parseSubscribeResponse",
     "function leaseFromDeviceClocks",
+    "function stripTags",
     "function parsePullMessages",
     "function classifySoapFailure",
     "function isDeadSubscriptionFault"
@@ -183713,10 +183735,21 @@
   }
  },
  "git": {
-  "sha": "3241cabab150281c40071c3f6548525c1ab0b7d0",
+  "sha": "f9539eccaa085fccb257d07088367d932eb8d863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "f9539ec",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)",
+    "files": [
+     "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+     "src/lib/devices/onvifPullPointParse.ts",
+     "supabase/functions/_shared/onvifPullPointParse.ts"
+    ]
+   },
    {
     "sha": "3241cab",
     "date": "2026-12-04",
@@ -184055,19 +184088,6 @@
      "src/lib/passwordPolicy.ts",
      "src/pages/ResetPasswordPage.tsx"
     ]
-   },
-   {
-    "sha": "4b1723e",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(cameras): streams salvam a URL pelo cofre e o cofre checa o dono (recupera #301) (#344)",
-    "files": [
-     "src/components/zones/ZoneEditorSheet.tsx",
-     "src/components/zones/ZoneViewDialog.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/StreamSettingsPage.tsx",
-     "supabase/functions/camera-credentials-vault/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -184084,31 +184104,11 @@
     2
    ],
    [
-    "supabase/functions/camera-credentials-vault/index.ts",
-    2
-   ],
-   [
     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
     2
    ],
    [
     "src/components/behavior/useBehaviorAnalysis.ts",
-    2
-   ],
-   [
-    "src/components/zones/ZoneEditorSheet.tsx",
-    2
-   ],
-   [
-    "src/components/zones/ZoneViewDialog.tsx",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "src/pages/StreamSettingsPage.tsx",
     2
    ],
    [
@@ -184118,6 +184118,18 @@
    [
     "docs/SECURITY_BEST_PRACTICES.md",
     2
+   ],
+   [
+    "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    1
+   ],
+   [
+    "src/lib/devices/onvifPullPointParse.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/onvifPullPointParse.ts",
+    1
    ],
    [
     "src/App.tsx",
@@ -184144,11 +184156,19 @@
     1
    ],
    [
+    "supabase/functions/camera-credentials-vault/index.ts",
+    1
+   ],
+   [
     "supabase/functions/camera-io-control/index.ts",
     1
    ],
    [
     "supabase/functions/camera-ptz-control/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/onvif-event-puller/index.ts",
     1
    ]
   ]
