@@ -292,8 +292,7 @@ Deno.serve(async (req) => {
             message,
           });
           (base as StateRow).last_alert_at = now;
-          (base as StateRow).offline_alert_count =
-            type === 'offline' ? avisosAnteriores + 1 : 0;
+          (base as StateRow).offline_alert_count = type === 'offline' ? avisosAnteriores + 1 : 0;
         }
       }
 
