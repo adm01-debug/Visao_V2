@@ -49,7 +49,10 @@ if (!uid) {
 }
 
 if (!/^[0-9a-f-]{36}$/i.test(uid)) {
-  console.error(`[healing-loop] ❌ HEALING_CI_USER_ID não parece um UUID: ${uid}`);
+  // O valor vem de process.env, que analise de taint marca como segredo.
+  // Um UUID de usuario nao e segredo, mas o formato ja diagnostica o erro;
+  // o valor cru nunca vai para o log.
+  console.error('[healing-loop] HEALING_CI_USER_ID nao parece um UUID (formato invalido).');
   process.exit(1);
 }
 
@@ -71,7 +74,9 @@ if (!/^\s*ROLLBACK\s*;/im.test(sql)) {
 }
 
 console.log('[healing-loop] 🔒 SQL sem COMMIT e com ROLLBACK — execução autorizada.');
-console.log(`[healing-loop] ▶️ Exercitando heal_local_agents() sob o usuário ${uid}…`);
+// Id do usuario e identificador publico, mas veio de process.env: imprimimos
+// so os 8 primeiros caracteres, o suficiente para casar com o log do banco.
+console.log(`[healing-loop] Exercitando heal_local_agents() sob o usuario ${uid.slice(0, 8)}...`);
 
 let raw;
 try {

@@ -17,6 +17,13 @@ import type { Page, TestInfo } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+/** Escapa `|` e quebras de linha para o texto nao quebrar a tabela Markdown. */
+function mdCell(value: unknown): string {
+  return String(value ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
+}
+
 export interface CoveredElement {
   tag: string;
   text: string;
@@ -222,9 +229,9 @@ export async function writeVisualFailureReport(
     lines.push('| # | Tag | Overlap | Rect (top/bottom) | Selector | Texto |');
     lines.push('|---|-----|---------|-------------------|----------|-------|');
     data.covered.slice(0, 20).forEach((c, i) => {
-      const text = c.text.replace(/\|/g, '\\|').slice(0, 60);
+      const text = mdCell(c.text).slice(0, 60);
       lines.push(
-        `| ${i + 1} | \`${c.tag}\` | **${c.overlapPx}px** | ${c.rect.top}/${c.rect.bottom} | \`${c.selector}\` | ${text} |`
+        `| ${i + 1} | \`${mdCell(c.tag)}\` | **${c.overlapPx}px** | ${c.rect.top}/${c.rect.bottom} | \`${mdCell(c.selector)}\` | ${text} |`
       );
     });
     if (data.covered.length > 20) {
