@@ -54,6 +54,7 @@
   "supabase/functions/_shared/onvifPullPointParse.ts",
   "supabase/functions/_shared/onvifSoap.ts",
   "supabase/functions/_shared/portability.ts",
+  "supabase/functions/_shared/ptzSecret.ts",
   "supabase/functions/_shared/publicApiSchemas.ts",
   "supabase/functions/_shared/pullPointLease.ts",
   "supabase/functions/_shared/rateLimiter.ts",
@@ -366,7 +367,7 @@
    "nome": "camera-credentials-vault",
    "entrada": "supabase/functions/camera-credentials-vault/index.ts",
    "arquivos": 1,
-   "linhas": 475,
+   "linhas": 506,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -381,7 +382,8 @@
     "rewrap_camera_vault_kek",
     "rotate_camera_dek",
     "rotate_camera_vault_key",
-    "set_camera_credentials"
+    "set_camera_credentials",
+    "set_ptz_password"
    ],
    "env": [
     "CAMERA_VAULT_KEK_V1",
@@ -446,7 +448,7 @@
    "nome": "camera-io-control",
    "entrada": "supabase/functions/camera-io-control/index.ts",
    "arquivos": 1,
-   "linhas": 353,
+   "linhas": 357,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -474,7 +476,8 @@
    ],
    "usa_shared": [
     "ioSafety.ts",
-    "onvifIo.ts"
+    "onvifIo.ts",
+    "ptzSecret.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useCameraIo.ts"
@@ -519,7 +522,7 @@
    "nome": "camera-ptz-control",
    "entrada": "supabase/functions/camera-ptz-control/index.ts",
    "arquivos": 2,
-   "linhas": 738,
+   "linhas": 751,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -546,6 +549,7 @@
    ],
    "usa_shared": [
     "cors.ts",
+    "ptzSecret.ts",
     "relayTransport.ts"
    ],
    "chamada_pelo_front": [
@@ -1677,7 +1681,7 @@
    "nome": "onvif-event-puller",
    "entrada": "supabase/functions/onvif-event-puller/index.ts",
    "arquivos": 1,
-   "linhas": 435,
+   "linhas": 436,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1703,6 +1707,7 @@
     "cors.ts",
     "onvifPullPointParse.ts",
     "onvifSoap.ts",
+    "ptzSecret.ts",
     "pullPointLease.ts"
    ],
    "chamada_pelo_front": [],

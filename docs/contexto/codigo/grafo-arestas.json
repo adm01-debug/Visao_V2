@@ -6599,7 +6599,8 @@
   ],
   "supabase/functions/camera-io-control/index.ts": [
    "supabase/functions/_shared/ioSafety.ts",
-   "supabase/functions/_shared/onvifIo.ts"
+   "supabase/functions/_shared/onvifIo.ts",
+   "supabase/functions/_shared/ptzSecret.ts"
   ],
   "supabase/functions/camera-port-probe/index.ts": [
    "supabase/functions/_shared/errorAudit.ts",
@@ -6607,6 +6608,7 @@
   ],
   "supabase/functions/camera-ptz-control/index.ts": [
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/ptzSecret.ts",
    "supabase/functions/_shared/relayTransport.ts"
   ],
   "supabase/functions/camera-ptz-control/parsePtzStatus_test.ts": [
@@ -6756,6 +6758,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/onvifPullPointParse.ts",
    "supabase/functions/_shared/onvifSoap.ts",
+   "supabase/functions/_shared/ptzSecret.ts",
    "supabase/functions/_shared/pullPointLease.ts"
   ],
   "supabase/functions/preview-telemetry-alert/index.ts": [

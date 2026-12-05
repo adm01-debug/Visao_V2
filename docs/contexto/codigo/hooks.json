@@ -1733,7 +1733,7 @@
    "hooks_exportados": [
     "useCameraVault"
    ],
-   "linhas": 59,
+   "linhas": 66,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

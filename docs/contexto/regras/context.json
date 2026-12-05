@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e7c6883d32940bb40f3063c69286f16ee2b1ebea",
+  "sha": "e9bb89943dd9ea05f031f1dda3ef2f6025647f83",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 01:19 UTC",
-  "files_total": 3164,
-  "code_files": 2423,
-  "code_lines": 390145
+  "generated_at": "2026-12-05 01:54 UTC",
+  "files_total": 3166,
+  "code_files": 2425,
+  "code_lines": 390389
  },
  "version": "1.3.2",
- "facts_hash": "6109abaf9edc1736",
+ "facts_hash": "f03f98e3c2e41c51",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,9 +885,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 999,
+   ".ts": 1000,
    ".tsx": 709,
-   ".sql": 405,
+   ".sql": 406,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29882,6 +29882,45 @@
      "cameras"
     ]
    },
+   "set_ptz_password": {
+    "args": "p_camera_id uuid, p_password text, p_kek text, p_kek_version smallint DEFAULT 1",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid; v_dek bytea; BEGIN IF p_kek IS NULL OR length(p_kek) < 16 THEN RAISE EXCEPTION 'kek_too_short'; END IF; SELECT user_id INTO v_owner FROM public.cameras WHERE id = p_camera_id; IF v_owner IS NULL THEN RAISE EXCEPTION 'camera_not_found'; END IF; IF v_owner <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'forbidden'; END IF; IF p_password IS NULL OR p_password = '' THEN UPDATE public.camera_ptz_config SET password_encrypted = NULL, updated_at = now() WHERE camera_id = p_camera_id; RETURN; END IF; v_dek := gen_random_bytes(32); INSERT INTO public.camera_ptz_config (camera_id, user_id, protocol, endpoint) SELECT p_camera_id, v_owner, 'onvif', …",
+    "raises": [
+     "kek_too_short",
+     "camera_not_found",
+     "forbidden",
+     "ptz_config_not_found"
+    ],
+    "tables": [
+     "camera_ptz_config",
+     "cameras",
+     "v_owner"
+    ]
+   },
+   "get_ptz_password": {
+    "args": "p_camera_id uuid, p_kek text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid; v_dek bytea; v_raw text; v_sep int; BEGIN SELECT user_id INTO v_owner FROM public.cameras WHERE id = p_camera_id; IF v_owner IS NULL THEN RETURN NULL; END IF; IF auth.uid() IS NOT NULL AND v_owner <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'forbidden'; END IF; SELECT password_encrypted INTO v_raw FROM public.camera_ptz_config WHERE camera_id = p_camera_id; IF v_raw IS NULL THEN RETURN NULL; END IF; v_sep := position(':' in v_raw); IF v_sep = 0 THEN RAISE EXCEPTION 'ptz_password_plaintext_legacy'; END IF; v_dek := public.unwrap_dek(decode(substr(v_raw, 1, v_sep - 1), 'base64'), p_kek); RETURN pgp_sym_decrypt(decode(substr(v_raw, v_sep …",
+    "raises": [
+     "forbidden",
+     "ptz_password_plaintext_legacy"
+    ],
+    "tables": [
+     "camera_ptz_config",
+     "cameras",
+     "v_owner",
+     "v_raw"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -34501,6 +34540,7 @@
    "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql",
    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
    "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
+   "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -44254,6 +44294,38 @@
     "objkind": "function",
     "roles": "anon",
     "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "set_ptz_password",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_ptz_password",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_ptz_password",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_ptz_password",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
    }
   ],
   "raises": [
@@ -45661,6 +45733,36 @@
     "function": "claim_pending_rule_alerts",
     "msg": "p_lease_seconds fora de 30..600: %",
     "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "kek_too_short",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "camera_not_found",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "ptz_config_not_found",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "get_ptz_password",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "get_ptz_password",
+    "msg": "ptz_password_plaintext_legacy",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
    }
   ],
   "seed": [
@@ -45788,7 +45890,8 @@
    "column:monitor_groups.layout": "Layout do mosaico. Conjunto fechado, espelhado em src/lib/views/monitorLayouts.ts: 1x1, 2x1, 2x2, 3x2, 3x3, 4x4 (grades) e 1+5, 2+8 (destaque).",
    "table:rule_alert_queue": "Fila de alertas a avaliar contra as regras de automação. Linha nasce por trigger em alerts.",
    "column:rule_alert_queue.claimed_at": "Lease da tentativa em andamento; estourado sem processed_at, o alerta volta para a fila.",
-   "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado."
+   "table:rule_action_log": "Uma linha por (regra, alerta, ação): o que foi feito ou por que foi recusado.",
+   "column:camera_ptz_config.password_encrypted": "Envelope \"<dek_wrapped text>:<pgp_sym_encrypt base64>\"; use set_ptz_password/get_ptz_password. N-017"
   },
   "types_file": "src/integrations/supabase/types.ts"
  },
@@ -52191,7 +52294,7 @@
   {
    "module": "src/components",
    "files": 655,
-   "lines": 90109,
+   "lines": 90115,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52607,7 +52710,7 @@
   {
    "module": "src/hooks",
    "files": 189,
-   "lines": 23439,
+   "lines": 23446,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -53577,8 +53680,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 149,
-   "lines": 31954,
+   "files": 150,
+   "lines": 32049,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53676,6 +53779,7 @@
     "onvifPullPointParse.ts: ParsedOnvifEvent, ParsedSubscribeResponse, parseSubscribeResponse, leaseFromDeviceClocks, parsePullMessages, classifySoapFailure",
     "onvifSoap.ts: escapeXml, wsseHeader, SoapResult, soapCall",
     "portability.ts: TabelaDoTitular, LIMITE_POR_TABELA, PAGINA, TABELAS_DO_TITULAR, NOMES_DAS_TABELAS, filtroDeDono",
+    "ptzSecret.ts: PtzSecretClient, isEnvelopedSecret, resolvePtzPassword",
     "publicApiSchemas.ts: armDisarmSchema, acknowledgeAlertSchema, panicSchema, clipUrlQuerySchema, eventsSummaryQuerySchema, ArmDisarmInput",
     "pullPointLease.ts: PullPointStatus, PullPointFailureKind, PullPointAction, PullPointReason, PullPointSubscription, PullPointDecision",
     "rateLimiter.ts: RateLimitConfig, RATE_LIMITS, checkRateLimit",
@@ -53688,8 +53792,7 @@
     "securityHeaders.ts: SecurityHeaderOptions, securityHeaders, withSecurityHeaders",
     "storagePurge.ts: StorageObjectEntry, StorageBucketClientLike, StorageClientLike, collectUserStorage, purgeUserStorage, USER_BUCKETS",
     "testMode.ts: TestModeContext, isTestModeActive, TestModeShortCircuitResult, buildTestModeResponse, RecordTestModeSuppressionInput, recordTestModeSuppression",
-    "timelineAttestation.ts: StayConfidence, TransitFlag, PersonStay, PersonTransit, PersonTimeline, ATTESTATION_FORMAT",
-    "timeout.ts: TimeoutError, withTimeout, fetchWithTimeout, DEFAULT_TIMEOUTS"
+    "timelineAttestation.ts: StayConfidence, TransitFlag, PersonStay, PersonTransit, PersonTimeline, ATTESTATION_FORMAT"
    ],
    "docs": [
     "auth.ts: Shared Auth - Supabase Edge Functions Autenticação compartilhada com tipagem forte",
@@ -53733,6 +53836,7 @@
     "supabase/functions/_shared/onvifPullPointParse.ts",
     "supabase/functions/_shared/onvifSoap.ts",
     "supabase/functions/_shared/portability.ts",
+    "supabase/functions/_shared/ptzSecret.ts",
     "supabase/functions/_shared/publicApiSchemas.ts",
     "supabase/functions/_shared/pullPointLease.ts",
     "supabase/functions/_shared/rateLimiter.ts",
@@ -53783,14 +53887,13 @@
     "supabase/functions/compare-faces/index.ts",
     "supabase/functions/connectivity-resolution-alert/index.ts",
     "supabase/functions/cron-watchdog/index.ts",
-    "supabase/functions/cron-watchdog-escalate/index.ts",
-    "supabase/functions/csp-anomaly-notify/index.ts"
+    "supabase/functions/cron-watchdog-escalate/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 386,
-   "lines": 40164,
+   "files": 387,
+   "lines": 40300,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -56387,6 +56490,7 @@
     "scripts/ci/check-deploy-freeze.mjs"
    ],
    "CAMERA_VAULT_KEK_V1": [
+    "supabase/functions/_shared/ptzSecret.ts",
     "supabase/functions/camera-credentials-vault/index.ts",
     "supabase/functions/resolve-camera-url/index.ts"
    ],
@@ -57390,6 +57494,9 @@
    "get_preview_telemetry_summary": [
     "src/hooks/usePreviewTelemetrySummary.ts"
    ],
+   "get_ptz_password": [
+    "supabase/functions/_shared/ptzSecret.ts"
+   ],
    "get_relay_agent_reliability": [
     "src/components/local-agents/RelayReliabilityCard.tsx"
    ],
@@ -57564,6 +57671,9 @@
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "set_camera_credentials": [
+    "supabase/functions/camera-credentials-vault/index.ts"
+   ],
+   "set_ptz_password": [
     "supabase/functions/camera-credentials-vault/index.ts"
    ],
    "settle_monitoring_center_dispatch": [
@@ -58946,7 +59056,7 @@
     "file": "supabase/functions/camera-credentials-vault/index.ts",
     "name": "bodySchema",
     "kind": "discriminatedUnion",
-    "body": "'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255), limit: z.number().int().min(1).max(1000).default(200), }), z.object({ action: z.literal('backfill_envelope …",
+    "body": "'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('store_ptz'), camera_id: z.string().uuid(), password: z.string().max(512), }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255) …",
     "refines": [],
     "chain": []
    },
@@ -63520,6 +63630,18 @@
    {
     "file": "supabase/functions/_shared/maintenanceDispatchPolicy.ts",
     "msg": " pelo "
+   },
+   {
+    "file": "supabase/functions/_shared/ptzSecret.ts",
+    "msg": "kek_not_configured"
+   },
+   {
+    "file": "supabase/functions/_shared/ptzSecret.ts",
+    "msg": "ptz_password_plaintext_legacy"
+   },
+   {
+    "file": "supabase/functions/_shared/ptzSecret.ts",
+    "msg": "ptz_password_unwrap_failed: ${msg}"
    },
    {
     "file": "supabase/functions/_shared/replicate.ts",
@@ -113631,6 +113753,45 @@
      "cameras"
     ]
    },
+   "set_ptz_password": {
+    "args": "p_camera_id uuid, p_password text, p_kek text, p_kek_version smallint DEFAULT 1",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid; v_dek bytea; BEGIN IF p_kek IS NULL OR length(p_kek) < 16 THEN RAISE EXCEPTION 'kek_too_short'; END IF; SELECT user_id INTO v_owner FROM public.cameras WHERE id = p_camera_id; IF v_owner IS NULL THEN RAISE EXCEPTION 'camera_not_found'; END IF; IF v_owner <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'forbidden'; END IF; IF p_password IS NULL OR p_password = '' THEN UPDATE public.camera_ptz_config SET password_encrypted = NULL, updated_at = now() WHERE camera_id = p_camera_id; RETURN; END IF; v_dek := gen_random_bytes(32); INSERT INTO public.camera_ptz_config (camera_id, user_id, protocol, endpoint) SELECT p_camera_id, v_owner, 'onvif', …",
+    "raises": [
+     "kek_too_short",
+     "camera_not_found",
+     "forbidden",
+     "ptz_config_not_found"
+    ],
+    "tables": [
+     "camera_ptz_config",
+     "cameras",
+     "v_owner"
+    ]
+   },
+   "get_ptz_password": {
+    "args": "p_camera_id uuid, p_kek text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid; v_dek bytea; v_raw text; v_sep int; BEGIN SELECT user_id INTO v_owner FROM public.cameras WHERE id = p_camera_id; IF v_owner IS NULL THEN RETURN NULL; END IF; IF auth.uid() IS NOT NULL AND v_owner <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN RAISE EXCEPTION 'forbidden'; END IF; SELECT password_encrypted INTO v_raw FROM public.camera_ptz_config WHERE camera_id = p_camera_id; IF v_raw IS NULL THEN RETURN NULL; END IF; v_sep := position(':' in v_raw); IF v_sep = 0 THEN RAISE EXCEPTION 'ptz_password_plaintext_legacy'; END IF; v_dek := public.unwrap_dek(decode(substr(v_raw, 1, v_sep - 1), 'base64'), p_kek); RETURN pgp_sym_decrypt(decode(substr(v_raw, v_sep …",
+    "raises": [
+     "forbidden",
+     "ptz_password_plaintext_legacy"
+    ],
+    "tables": [
+     "camera_ptz_config",
+     "cameras",
+     "v_owner",
+     "v_raw"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -115287,6 +115448,36 @@
     "function": "claim_pending_rule_alerts",
     "msg": "p_lease_seconds fora de 30..600: %",
     "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "kek_too_short",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "camera_not_found",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "set_ptz_password",
+    "msg": "ptz_config_not_found",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "get_ptz_password",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "get_ptz_password",
+    "msg": "ptz_password_plaintext_legacy",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
    }
   ],
   "db_generated": [],
@@ -120627,6 +120818,7 @@
    "supabase/migrations/20261202190000_monitor_groups_layouts_2x1_3x2.sql",
    "supabase/migrations/20261203190000_liga_motor_de_regras.sql",
    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
+   "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
    "tests/e2e/global-setup.ts",
    "tests/rls/dba-privileges.sql",
    "tests/rls/delete-account-lgpd.sql",
@@ -120790,6 +120982,7 @@
    "get_permissive_rls_policies",
    "get_persons_by_list_type",
    "get_preview_telemetry_summary",
+   "get_ptz_password",
    "get_recognition_stats",
    "get_relay_agent_reliability",
    "get_replication_slot_status",
@@ -120887,6 +121080,7 @@
    "set_camera_credentials",
    "set_camera_credentials_v2",
    "set_media_legal_hold",
+   "set_ptz_password",
    "settle_monitoring_center_dispatch",
    "share_collab_plate",
    "start_analysis_session",
@@ -130501,6 +130695,38 @@
     "objkind": "function",
     "roles": "anon",
     "src": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "set_ptz_password",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_ptz_password",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "set_ptz_password",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_ptz_password",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
    }
   ],
   "guards": [
@@ -144348,7 +144574,7 @@
   },
   "src/components/cameras/AddCameraDialog.tsx": {
    "path": "src/components/cameras/AddCameraDialog.tsx",
-   "lines": 1851,
+   "lines": 1857,
    "exports": [
     "function AddCameraDialog"
    ],
@@ -153341,7 +153567,7 @@
   },
   "src/hooks/useCameraVault.ts": {
    "path": "src/hooks/useCameraVault.ts",
-   "lines": 59,
+   "lines": 66,
    "exports": [
     "interface EmbeddedCredentialRow",
     "function useCameraVault"
@@ -174109,6 +174335,27 @@
     }
    ]
   },
+  "supabase/functions/_shared/ptzSecret.ts": {
+   "path": "supabase/functions/_shared/ptzSecret.ts",
+   "lines": 46,
+   "exports": [
+    "interface PtzSecretClient",
+    "function isEnvelopedSecret",
+    "function resolvePtzPassword"
+   ],
+   "rpc": [
+    "get_ptz_password"
+   ],
+   "env": [
+    "CAMERA_VAULT_KEK_V1"
+   ],
+   "errors": [
+    "kek_not_configured",
+    "ptz_password_plaintext_legacy",
+    "ptz_password_unwrap_failed: ${msg}"
+   ],
+   "doc": "Leitura da senha PTZ com envelope (DEK + KEK), igual ao cofre de stream. N-017: ate esta correcao `camera_ptz_config.password_encrypted` guardava a senha em texto puro -- o nome mentia. Quem le a coluna agora passa por aqui: o valor e `<wrap_dek base64>:<pgp_sym_encrypt base64>` e o RPC do banco (`g …"
+  },
   "supabase/functions/_shared/publicApiSchemas.ts": {
    "path": "supabase/functions/_shared/publicApiSchemas.ts",
    "lines": 77,
@@ -176064,7 +176311,7 @@
   },
   "supabase/functions/camera-credentials-vault/index.ts": {
    "path": "supabase/functions/camera-credentials-vault/index.ts",
-   "lines": 475,
+   "lines": 506,
    "tables": [
     {
      "table": "camera_vault_audit",
@@ -176102,7 +176349,8 @@
     "rewrap_camera_vault_kek",
     "rotate_camera_dek",
     "rotate_camera_vault_key",
-    "set_camera_credentials"
+    "set_camera_credentials",
+    "set_ptz_password"
    ],
    "env": [
     "CAMERA_VAULT_KEK_V1",
@@ -176115,7 +176363,7 @@
     {
      "name": "bodySchema",
      "kind": "discriminatedUnion",
-     "body": "'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255), limit: z.number().int().min(1).max(1000).default(200), }), z.object({ action: z.literal('backfill_envelope …",
+     "body": "'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('store_ptz'), camera_id: z.string().uuid(), password: z.string().max(512), }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255) …",
      "refines": [],
      "chain": []
     }
@@ -176278,7 +176526,7 @@
   },
   "supabase/functions/camera-io-control/index.ts": {
    "path": "supabase/functions/camera-io-control/index.ts",
-   "lines": 353,
+   "lines": 357,
    "tables": [
     {
      "table": "cameras",
@@ -176374,7 +176622,7 @@
   },
   "supabase/functions/camera-ptz-control/index.ts": {
    "path": "supabase/functions/camera-ptz-control/index.ts",
-   "lines": 693,
+   "lines": 706,
    "exports": [
     "function parsePtzStatus"
    ],
@@ -177960,7 +178208,7 @@
   },
   "supabase/functions/onvif-event-puller/index.ts": {
    "path": "supabase/functions/onvif-event-puller/index.ts",
-   "lines": 435,
+   "lines": 436,
    "tables": [
     {
      "table": "internal_cron_secrets",
@@ -182333,6 +182581,11 @@
    "path": "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
    "lines": 37
   },
+  "supabase/migrations/20261205010000_ptz_senha_cifrada.sql": {
+   "path": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+   "lines": 136,
+   "uses_service_role": true
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -183451,10 +183704,26 @@
   }
  },
  "git": {
-  "sha": "e7c6883d32940bb40f3063c69286f16ee2b1ebea",
+  "sha": "e9bb89943dd9ea05f031f1dda3ef2f6025647f83",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "e9bb899",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)",
+    "files": [
+     "src/components/cameras/AddCameraDialog.tsx",
+     "src/hooks/useCameraVault.ts",
+     "supabase/functions/_shared/ptzSecret.ts",
+     "supabase/functions/camera-credentials-vault/index.ts",
+     "supabase/functions/camera-io-control/index.ts",
+     "supabase/functions/camera-ptz-control/index.ts",
+     "supabase/functions/onvif-event-puller/index.ts",
+     "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+    ]
+   },
    {
     "sha": "e7c6883",
     "date": "2026-12-04",
@@ -183792,16 +184061,6 @@
      "supabase/functions/_shared/__tests__/storagePurge_test.ts",
      "supabase/functions/_shared/storagePurge.ts"
     ]
-   },
-   {
-    "sha": "d99dbc4",
-    "date": "2026-12-03",
-    "author": "adm01-debug",
-    "subject": "fix(rls): leitura de event_alerts passa a exigir vinculo com a organizacao (#338)",
-    "files": [
-     "src/pages/NightSuspiciousEventsPage.tsx",
-     "supabase/migrations/20261202180000_scope_event_alerts_select_to_org.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -183812,6 +184071,14 @@
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     4
+   ],
+   [
+    "src/components/cameras/AddCameraDialog.tsx",
+    2
+   ],
+   [
+    "supabase/functions/camera-credentials-vault/index.ts",
+    2
    ],
    [
     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
@@ -183850,39 +184117,31 @@
     2
    ],
    [
+    "src/hooks/useCameraVault.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/ptzSecret.ts",
+    1
+   ],
+   [
+    "supabase/functions/camera-io-control/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/camera-ptz-control/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/onvif-event-puller/index.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+    1
+   ],
+   [
     "scripts/check-no-plain-rtsp.mjs",
-    1
-   ],
-   [
-    "src/__tests__/gate-stream-url.test.ts",
-    1
-   ],
-   [
-    "src/components/cameras/AddCameraDialog.tsx",
-    1
-   ],
-   [
-    "src/components/cameras/CameraCard.tsx",
-    1
-   ],
-   [
-    "src/components/cameras/CameraDetailView.tsx",
-    1
-   ],
-   [
-    "src/components/cameras/CameraSetupWizard.tsx",
-    1
-   ],
-   [
-    "src/components/local-agents/RelayCameraTestCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/useAnalysisStream.ts",
-    1
-   ],
-   [
-    "src/pages/CameraStatusPage.tsx",
     1
    ]
   ]

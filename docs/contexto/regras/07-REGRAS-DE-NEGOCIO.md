@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e7c6883d32` · branch `main` · 2026-12-05 01:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9bb89943d` · branch `main` · 2026-12-05 01:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1029,6 +1029,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `delete_user_data` | Acesso negado. Você só pode excluir sua própria conta. | `supabase/migrations/20261127140000_delete_user_data_lgpd_storage_e_trilha.sql` |
 | `claim_pending_rule_alerts` | p_limit fora de 1..200: % | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
 | `claim_pending_rule_alerts` | p_lease_seconds fora de 30..600: % | `supabase/migrations/20261203190000_liga_motor_de_regras.sql` |
+| `set_ptz_password` | kek_too_short | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `set_ptz_password` | camera_not_found | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `set_ptz_password` | forbidden | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `set_ptz_password` | ptz_config_not_found | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `get_ptz_password` | forbidden | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `get_ptz_password` | ptz_password_plaintext_legacy | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -2035,7 +2041,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **bodySchema** (`supabase/functions/camera-credentials-vault/index.ts`, z.discriminatedUnion):
   ```ts
-  'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255), limit: z.number().int().min(1).max(1000).default(200), }), z.object({ action: z.literal('backfill_envelope …
+  'action', [ z.object({ action: z.literal('store'), camera_id: z.string().uuid(), stream_url: z.string().min(4).max(2048), }), z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }), z.object({ action: z.literal('store_ptz'), camera_id: z.string().uuid(), password: z.string().max(512), }), z.object({ action: z.literal('audit') }), z.object({ action: z.literal('migrate_batch'), limit: z.number().int().min(1).max(200).default(50), }), z.object({ action: z.literal('rotate_key'), new_key: z.string().min(16).max(512) }), z.object({ action: z.literal('rotate_dek'), camera_id: z.string().uuid() }), z.object({ action: z.literal('rewrap_kek'), new_kek: z.string().min(16).max(512), from_version: z.number().int().min(0).max(255).default(1), to_version: z.number().int().min(1).max(255) …
   ```
 - **bodySchema** (`supabase/functions/promote-test-executions/index.ts`, z.object, encadeia refine):
   ```ts
@@ -3677,7 +3683,7 @@ _nenhum item encontrado_
 | GetStatus não reportou posição final em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição inicial em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição para ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +416 linhas — lista completa em `context.json` | |
+| … +419 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

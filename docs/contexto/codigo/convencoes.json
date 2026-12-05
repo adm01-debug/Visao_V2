@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)",
    "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)",
    "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)",
    "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)",
-   "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
-   "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
+   "feat: aba de configuracao de epi por camera usa ppe_configs (#367)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

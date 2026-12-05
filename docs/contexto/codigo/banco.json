@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 386,
+ "migrations": 387,
  "seeds": [
   "supabase/seed-automation-rules.sql",
   "supabase/seed.sql",
@@ -543,6 +543,7 @@
   "get_permissive_rls_policies",
   "get_persons_by_list_type",
   "get_preview_telemetry_summary",
+  "get_ptz_password",
   "get_recognition_stats",
   "get_relay_agent_reliability",
   "get_replication_slot_status",
@@ -651,6 +652,7 @@
   "set_camera_credentials_v2",
   "set_media_assets_updated_at",
   "set_media_legal_hold",
+  "set_ptz_password",
   "settle_monitoring_center_dispatch",
   "share_collab_plate",
   "stable_hash32",
@@ -27280,6 +27282,11 @@
    "usada_em": 1
   },
   {
+   "nome": "get_ptz_password",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_relay_agent_reliability",
    "definida": true,
    "usada_em": 1
@@ -27526,6 +27533,11 @@
   },
   {
    "nome": "set_camera_credentials",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "set_ptz_password",
    "definida": true,
    "usada_em": 1
   },

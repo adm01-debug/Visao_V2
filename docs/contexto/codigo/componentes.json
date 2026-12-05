@@ -1971,7 +1971,7 @@
     "AddCameraDialog"
    ],
    "export_default": "AddCameraDialog",
-   "linhas": 1851,
+   "linhas": 1857,
    "dominio": "components/cameras",
    "hooks_locais": [
     "useCameraVault",
