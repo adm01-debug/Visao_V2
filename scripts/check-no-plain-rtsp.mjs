@@ -16,13 +16,11 @@ const WORKERS_ROOT = 'supabase/functions';
 const FRONTEND_ROOT = 'src';
 const ALLOW_FUNCTIONS = new Set(['camera-credentials-vault', 'resolve-camera-url']);
 
-// Preview de video no browser: o <video> precisa da URL do stream e nao existe
-// coluna publica equivalente. Entram aqui ate a coluna publica existir.
-// TODO(N-015b): trocar por camera_streams_publico e remover do allowlist.
-const ALLOW_PENDING = new Set([
-  'src/components/recognition/CameraFeedCard.tsx',
-  'src/components/MultiCameraRecognition.tsx',
-]);
+// Vazio desde o N-015b: o preview do reconhecimento passou a usar
+// `substream_url` (HLS publico), como o resto do app. Mantido para o proximo
+// caso que precise de excecao temporaria, sempre com TODO e o item do
+// inventario no comentario.
+const ALLOW_PENDING = new Set([]);
 
 // Tipos gerados e schemas descrevem a coluna, nao transportam o dado.
 const ALLOW_FILES = new Set([

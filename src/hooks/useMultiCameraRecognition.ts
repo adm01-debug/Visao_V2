@@ -41,7 +41,12 @@ export function useMultiCameraRecognition() {
   const { data: cameras, isLoading } = useQuery({
     queryKey: ['cameras-for-recognition'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('cameras').select('*').order('name');
+      // `stream_url` nunca vai para o browser (carrega credencial da camera).
+      // O preview do reconhecimento usa o HLS publico, igual ao resto do app.
+      const { data, error } = await supabase
+        .from('cameras')
+        .select('id, name, location, status, thumbnail, substream_url, substream_enabled')
+        .order('name');
       if (error) throw error;
       return data || [];
     },

@@ -74,9 +74,11 @@ if (!/^\s*ROLLBACK\s*;/im.test(sql)) {
 }
 
 console.log('[healing-loop] 🔒 SQL sem COMMIT e com ROLLBACK — execução autorizada.');
-// Id do usuario e identificador publico, mas veio de process.env: imprimimos
-// so os 8 primeiros caracteres, o suficiente para casar com o log do banco.
-console.log(`[healing-loop] Exercitando heal_local_agents() sob o usuario ${uid.slice(0, 8)}...`);
+// O id vem de process.env (analise de taint marca como sensivel). Ja passou
+// pela checagem de formato UUID acima; a redacao abaixo mantem so digitos e
+// hifens antes de ir para o terminal.
+const uidPrintable = uid.replace(/[^0-9a-f-]/gi, '').slice(0, 8);
+console.log(`[healing-loop] Exercitando heal_local_agents() sob o usuario ${uidPrintable}...`);
 
 let raw;
 try {

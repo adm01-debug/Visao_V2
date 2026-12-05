@@ -175,8 +175,7 @@ export function errorResponse(err: unknown): Response {
   const msg = err instanceof Error ? err.message : String(err);
   const match = msg.match(/^\[(\d{3})\]:\s*(.*)$/s);
   const status = match ? Number(match[1]) : err instanceof CircuitOpenError ? 503 : 500;
-  const details = match ? match[2] : msg;
-  return new Response(JSON.stringify({ error: 'insightface_failed', status, details }), {
+  return new Response(JSON.stringify({ error: 'insightface_failed', status }), {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });

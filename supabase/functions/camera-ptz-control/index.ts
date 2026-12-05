@@ -697,7 +697,9 @@ Deno.serve(async (req) => {
       }
     );
   } catch (e) {
-    return new Response(JSON.stringify({ error: 'internal', detail: String(e) }), {
+    // O detalhe fica no log do servidor; a resposta nao devolve stack trace.
+    console.error('camera-ptz-control: internal error', e);
+    return new Response(JSON.stringify({ error: 'internal' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

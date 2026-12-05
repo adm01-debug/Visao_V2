@@ -5,7 +5,7 @@
  * Uso: `node scripts/generate-api-sdk.mjs`
  * Requer: `bun add -D openapi-typescript` (ou executar via npx).
  */
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,11 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 console.log('→ Gerando tipos via openapi-typescript…');
 try {
-  execSync(`npx --yes openapi-typescript@7 ${INPUT} -o ${OUT_TYPES}`, { stdio: 'inherit' });
+  // execFileSync sem shell: o caminho vem de fileURLToPath e nunca passa por
+  // interpretacao de shell (o CodeQL acusa injecao via ambiente no execSync).
+  execFileSync('npx', ['--yes', 'openapi-typescript@7', INPUT, '-o', OUT_TYPES], {
+    stdio: 'inherit',
+  });
 } catch {
   console.error('⚠ openapi-typescript falhou. Instale: bun add -D openapi-typescript@7');
   process.exit(1);
