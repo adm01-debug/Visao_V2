@@ -215,6 +215,24 @@ test.describe('mobile-nav-scroll-positions — overlap em topo/meio/fim', () => 
               if (pos !== 'bottom' && (cs.position === 'static' || cs.position === 'relative')) {
                 continue;
               }
+              // Overlay de hit-target: `absolute inset-0` dentro de um card em
+              // fluxo (ex.: bot?o que abre o AlertCard). Ele herda a posi??o do
+              // pai, ent?o quando o card esta sendo cortado pela nav o overlay
+              // apenas repete a geometria do card. Overlays de verdade (FABs,
+              // banners, modais) t?m pai `fixed`/`absolute` ou nenhum pai em
+              // fluxo - esses continuam sendo medidos.
+              if (cs.position === 'absolute') {
+                const pai = el.parentElement;
+                const paiCs = pai ? window.getComputedStyle(pai) : null;
+                if (
+                  !pai ||
+                  !paiCs ||
+                  paiCs.position === 'static' ||
+                  paiCs.position === 'relative'
+                ) {
+                  continue;
+                }
+              }
 
               const eff = effectiveRect(el, vh);
               if (!eff.visible) continue;
