@@ -19,7 +19,7 @@ services:
         - VITE_MEDIAMTX_URL=http://mediamtx:8888
     container_name: visao-app
     ports:
-      - '3000:80'
+      - '3000:8080'
     depends_on:
       - mediamtx
     environment:
