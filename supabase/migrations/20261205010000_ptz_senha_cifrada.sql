@@ -52,6 +52,20 @@ BEGIN
 
   v_dek := gen_random_bytes(32);
 
+  -- Camera criada por caminho que nao insere camera_ptz_config (wizard,
+  -- import, API): cria a linha minima para a senha ter onde morar. Usa o
+  -- host da stream_url como endpoint e onvif como protocolo padrao.
+  INSERT INTO public.camera_ptz_config (camera_id, user_id, protocol, endpoint)
+  SELECT p_camera_id, v_owner, 'onvif',
+         coalesce((
+           SELECT nullif(regexp_replace(
+                    regexp_replace(c.stream_url, '^[a-zA-Z][a-zA-Z0-9+.-]*://', ''),
+                    '^(.*@)?([^/:?#]+).*$', '\\2'), '')
+             FROM public.cameras c
+            WHERE c.id = p_camera_id AND c.stream_url IS NOT NULL
+         ), 'camera')
+  ON CONFLICT (camera_id) DO NOTHING;
+
   UPDATE public.camera_ptz_config
      SET password_encrypted = encode(public.wrap_dek(v_dek, p_kek), 'base64') || ':' ||
                               encode(pgp_sym_encrypt(p_password, encode(v_dek, 'hex')), 'base64'),
