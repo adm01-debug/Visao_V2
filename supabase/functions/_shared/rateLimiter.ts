@@ -43,14 +43,15 @@ export function checkRateLimit(
   config: RateLimitConfig,
   prefix: string,
   corsHeaders: Record<string, string>
-): { allowed: true } | { allowed: false; response: Response } {
+): { allowed: true; remaining: number; resetAt: number } | { allowed: false; response: Response } {
   const key = getClientKey(req, prefix);
   const now = Date.now();
   const entry = store.get(key);
 
   if (!entry || now > entry.resetAt) {
-    store.set(key, { count: 1, resetAt: now + config.windowMs });
-    return { allowed: true };
+    const resetAt = now + config.windowMs;
+    store.set(key, { count: 1, resetAt });
+    return { allowed: true, remaining: config.maxRequests - 1, resetAt };
   }
 
   entry.count++;
@@ -75,5 +76,9 @@ export function checkRateLimit(
     };
   }
 
-  return { allowed: true };
+  return {
+    allowed: true,
+    remaining: Math.max(0, config.maxRequests - entry.count),
+    resetAt: entry.resetAt,
+  };
 }
