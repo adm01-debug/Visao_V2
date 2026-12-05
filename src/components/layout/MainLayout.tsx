@@ -17,6 +17,7 @@
 import { ReactNode } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
+import { GlobalSearch } from '@/components/GlobalSearch';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { SwipeableView } from '@/components/SwipeableView';
 import { SectionErrorBoundary } from '@/components/layout/SectionErrorBoundary';
@@ -54,6 +55,13 @@ export function MainLayout({ children }: MainLayoutProps) {
       <div className="flex flex-1 flex-col overflow-hidden">
         <SectionErrorBoundary section="Header">
           <Header />
+        </SectionErrorBoundary>
+        {/* Busca global (câmeras, alertas, pessoas, zonas e atalhos). O atalho
+            Ctrl/Cmd+K e a tecla "/" disparam `open-search` (useGlobalShortcuts)
+            e esta era a unica peca ausente: o componente existia e ninguem o
+            montava, entao Ctrl+K nao abria nada. */}
+        <SectionErrorBoundary section="Busca global">
+          <GlobalSearch />
         </SectionErrorBoundary>
         <SwipeableView className="flex-1 overflow-auto" data-app-scroll tabIndex={0}>
           <PWAMigrationBanner />

@@ -69,20 +69,13 @@ export function GlobalSearch() {
     enabled: open,
   });
 
+  // O atalho de teclado e o `open-search` vivem em `useGlobalShortcuts`
+  // (montado no MainLayout). Aqui so escutamos o evento — um segundo listener de
+  // Ctrl+K aqui abriria e fecharia o dialogo no mesmo keydown.
   useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((p) => !p);
-      }
-    };
     const handleOpen = () => setOpen(true);
     document.addEventListener('open-search', handleOpen);
-    document.addEventListener('keydown', down);
-    return () => {
-      document.removeEventListener('keydown', down);
-      document.removeEventListener('open-search', handleOpen);
-    };
+    return () => document.removeEventListener('open-search', handleOpen);
   }, []);
 
   const handleSelect = useCallback(

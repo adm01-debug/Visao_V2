@@ -1,52 +1,47 @@
-# 📊 Widgets do Dashboard VISÃO
+# Widgets do Dashboard VISÃO
 
-## Widgets Disponíveis (14)
+Catálogo de widgets reutilizáveis do painel. O que está exportado aqui é o que existe:
+`src/components/widgets/index.ts` é a fonte da verdade.
 
-### 📹 Câmeras
+## Widgets disponíveis
 
-- `CameraPreviewWidget` - Preview de câmera
-- `CameraStatusWidget` - Status das câmeras
+### Câmeras
 
-### 🔔 Alertas
+- `CamerasGridWidget` — grade de câmeras com status
+- `CameraMapWidget` — câmeras no mapa
 
-- `AlertCountWidget` - Contador de alertas
-- `RecentAlertsWidget` - Alertas recentes
-- `AlertTrendWidget` - Tendência de alertas
+### Alertas
 
-### 📊 Analytics
+- `AlertsListWidget` — lista de alertas recentes
+- `AlertsChartWidget` — gráfico de alertas por período
 
-- `AnalyticsWidget` - Métricas gerais
-- `OccupancyWidget` - Ocupação
-- `PeopleCountWidget` - Contagem de pessoas
+### Analytics
 
-### 🤖 IA
+- `StatsWidget` — cartões de métricas
+- `PeopleCountWidget` — contagem de pessoas
+- `ActivityFeedWidget` — feed de atividade
 
-- `AIStatusWidget` - Status da IA
-- `DetectionWidget` - Detecções
+### Sistema
 
-### 🌡️ Sistema
+- `SystemHealthWidget` — saúde do sistema
+- `QuickActionsWidget` — atalhos de ação
 
-- `SystemHealthWidget` - Saúde do sistema
-- `StorageWidget` - Armazenamento
-- `NetworkWidget` - Status de rede
-
-### ⏰ Tempo
-
-- `ClockWidget` - Relógio
-
-## Cobertura
-
-**100% Stories** - Todos os 14 widgets têm stories!
+`EnhancedWidgets` exporta os blocos de layout (`EnhancedWidgetWrapper`, `WidgetGrid`, `StatCard`,
+`MiniChart`) e `EnhancedWidgetCatalog` é a versão alternativa do seletor. Os 9 widgets acima vêm de
+`WIDGET_CATALOG` em `src/types/widgets.ts`.
 
 ## Uso
 
 ```tsx
-import { AlertCountWidget, CameraPreviewWidget } from "@/components/widgets";
+import { StatsWidget, AlertsListWidget } from "@/components/widgets";
 
-<AlertCountWidget count={42} severity="high" />
-<CameraPreviewWidget cameraId="cam-1" />
+<StatsWidget ... />
+<AlertsListWidget ... />
 ```
+
+Para exibir o painel configurável pelo usuário, use `src/components/dashboard/WidgetBoard.tsx`
+(combina `WidgetCatalog` + `WidgetRenderer` + arrastar-soltar, com persistência por usuário).
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 05/12/2026_

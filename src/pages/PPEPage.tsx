@@ -46,9 +46,45 @@ export default function PPEPage() {
     onError: (e) => toast.error(e.message, { id: 'ppe-error' }),
   });
 
+  const [starting, setStarting] = useState(false);
+
   useEffect(() => {
     if (cameras.length > 0 && !selectedCamera) setSelectedCamera(cameras[0]!.id);
   }, [cameras]);
+
+  const cameraAtual = cameras.find((c) => c.id === selectedCamera);
+
+  // O botão "Iniciar" vivia chamando `null`: a detecção nunca começava. Agora
+  // usa o stream da câmera escolhida (o hook decodifica num <video> oculto).
+  const alternarDeteccao = async () => {
+    if (ppeDetection.isDetecting) {
+      ppeDetection.stopContinuousDetection();
+      return;
+    }
+    if (!cameraAtual) {
+      toast.error('Selecione uma câmera');
+      return;
+    }
+    // HLS público (`substream_url`), nunca a URL crua do cofre (N-015b).
+    const hls = (cameraAtual as { substream_url?: string | null }).substream_url ?? null;
+    if (!hls) {
+      toast.error('Esta câmera não tem stream público (HLS) configurado');
+      return;
+    }
+    setStarting(true);
+    try {
+      await ppeDetection.startDetectionOnCamera(cameraAtual.id, hls);
+      toast.success(`Monitorando EPI em ${cameraAtual.name}`);
+    } catch (e) {
+      toast.error(
+        e instanceof Error && e.message === 'stream_timeout'
+          ? 'O stream demorou para responder. Verifique a câmera.'
+          : 'Não foi possível abrir o stream da câmera'
+      );
+    } finally {
+      setStarting(false);
+    }
+  };
 
   return (
     <PageContent className="-m-4 md:-m-6" spacing={4}>
@@ -88,11 +124,15 @@ export default function PPEPage() {
               </Select>
               <Button
                 variant={ppeDetection.isDetecting ? 'destructive' : 'default'}
-                onClick={() =>
-                  ppeDetection.isDetecting ? ppeDetection.stopContinuousDetection() : null
-                }
+                disabled={starting}
+                onClick={() => void alternarDeteccao()}
               >
-                {ppeDetection.isDetecting ? (
+                {starting ? (
+                  <>
+                    <Activity className="w-4 h-4 mr-2 animate-pulse" />
+                    Abrindo…
+                  </>
+                ) : ppeDetection.isDetecting ? (
                   <>
                     <XCircle className="w-4 h-4 mr-2" />
                     Parar

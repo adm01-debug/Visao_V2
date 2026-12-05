@@ -6,6 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { playCriticalAlertSound } from '@/lib/alertSounds';
+import { useFaceAPI } from './useFaceAPI';
+import { loadLocalFaceGallery, distanceFromSimilarity } from './useRealtimeRecognition';
+import { matchLocalFace, LOCAL_FACE_MODEL_VERSION } from '@/lib/faces/localFaceMatch';
 
 export interface RecognitionResult {
   cameraId: string;
@@ -37,6 +40,20 @@ export function useMultiCameraRecognition() {
   const personsCache = useRef<
     Map<string, { name: string; listType: string; photoUrl: string | null }>
   >(new Map());
+
+  // Reconhecimento local: a edge `compare-faces` aceita apenas
+  // { sourceImage, targetImage } e nao consulta a galeria, entao este hook
+  // enviava { image, matchThreshold } e esperava `data.matches` — nada era
+  // reconhecido. A galeria agora e comparada no navegador com a regua do
+  // face-api (mesmo descritor que o cadastro grava).
+  const faceAPI = useFaceAPI({ autoLoadModels: true });
+  const galeriaRef = useRef<{
+    at: number;
+    entries: Awaited<ReturnType<typeof loadLocalFaceGallery>>;
+  }>({
+    at: 0,
+    entries: [],
+  });
 
   const { data: cameras, isLoading } = useQuery({
     queryKey: ['cameras-for-recognition'],
@@ -98,25 +115,54 @@ export function useMultiCameraRecognition() {
     return canvas.toDataURL('image/jpeg', 0.8);
   }, []);
 
+  const detectFacesInImage = useCallback(
+    async (imageBase64: string, api: ReturnType<typeof useFaceAPI>) => {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Falha ao abrir o frame da camera'));
+        el.src = imageBase64;
+      });
+      return api.detectFaces(img);
+    },
+    []
+  );
+
   const analyzeFrame = useCallback(
     async (cameraId: string, cameraName: string) => {
       const imageData = captureFrame(cameraId);
       if (!imageData) return;
       try {
-        const { data, error } = await supabase.functions.invoke('compare-faces', {
-          body: { image: imageData, matchThreshold },
+        if (!faceAPI.modelsLoaded) await faceAPI.loadModels();
+
+        if (Date.now() - galeriaRef.current.at > 60_000) {
+          galeriaRef.current = { at: Date.now(), entries: await loadLocalFaceGallery() };
+        }
+        const galeria = galeriaRef.current.entries;
+        if (!faceAPI.modelsLoaded || galeria.length === 0) return;
+
+        const faces = await detectFacesInImage(imageData, faceAPI);
+        const threshold = distanceFromSimilarity(matchThreshold);
+
+        const encontrados = faces.flatMap((face) => {
+          const descriptor = face.descriptor ? Array.from(face.descriptor) : [];
+          const r = matchLocalFace(descriptor, galeria, threshold, LOCAL_FACE_MODEL_VERSION);
+          const best = r.ok ? r.outcome.best : null;
+          return best && (best.verdict === 'identified' || best.verdict === 'candidate')
+            ? [best]
+            : [];
         });
-        if (error) return;
-        if (data?.matches?.length > 0) {
-          for (const match of data.matches) {
+
+        if (encontrados.length > 0) {
+          for (const match of encontrados) {
             const personInfo = personsCache.current.get(match.personId);
             const isBlacklist = personInfo?.listType === 'blacklist';
             const result: RecognitionResult = {
               cameraId,
               cameraName,
               personId: match.personId,
-              personName: personInfo?.name || 'Desconhecido',
-              confidence: match.similarity,
+              personName: match.personName || personInfo?.name || 'Desconhecido',
+              confidence: match.similarity ?? 0,
               isBlacklist,
               timestamp: new Date(),
               imageUrl: imageData,
@@ -134,14 +180,14 @@ export function useMultiCameraRecognition() {
               await supabase.from('recognition_logs').insert({
                 camera_id: cameraId,
                 person_id: match.personId,
-                confidence: match.similarity,
+                confidence: match.similarity ?? 0,
                 recognized: true,
                 image_url: imageData,
                 user_id: userData.user.id,
               });
             }
           }
-        } else if (data?.facesDetected > 0) {
+        } else if (faces.length > 0) {
           setRecognitionResults((prev) => [
             {
               cameraId,
@@ -159,7 +205,7 @@ export function useMultiCameraRecognition() {
         /* silent */
       }
     },
-    [captureFrame, matchThreshold, soundEnabled]
+    [captureFrame, faceAPI, matchThreshold, soundEnabled]
   );
 
   const startAnalysis = useCallback(

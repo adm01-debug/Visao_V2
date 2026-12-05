@@ -49,6 +49,14 @@ interface UseRealtimeAlertsResult {
 
 const SEVERITY_FILTER_VAZIO: string[] = [];
 
+/**
+ * Contador em escopo de modulo: `Date.now()` sozinho repete o nome do canal
+ * quando o hook remonta no mesmo milissegundo (StrictMode). Nesse caso
+ * `supabase.channel()` devolve o canal ja inscrito e o `.on()` seguinte
+ * estoura com "cannot add postgres_changes callbacks ... after subscribe()".
+ */
+let channelSeq = 0;
+
 export function useRealtimeAlerts({
   onNewAlert,
   onAlertUpdated,
@@ -67,7 +75,7 @@ export function useRealtimeAlerts({
     }
 
     const channel = supabase
-      .channel('alerts-realtime')
+      .channel(`alerts-realtime-${++channelSeq}`)
       .on(
         'postgres_changes',
         {
@@ -168,6 +176,8 @@ export function useRealtimeAlerts({
       setIsConnected(false);
       supabase.removeChannel(channel);
     };
+    // `severity` fica fora de proposito: o callback recebe tudo e o filtro e
+    // aplicado no acumulo exposto (ver comentario no return).
   }, [enabled, onNewAlert, onAlertUpdated, onAlertDeleted, maxAlerts]);
 
   // O filtro de severidade vale para o acumulo exposto; o callback continua
