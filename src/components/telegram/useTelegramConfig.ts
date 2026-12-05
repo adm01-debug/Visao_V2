@@ -74,10 +74,61 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
     }
   };
 
+  /**
+   * Registra o webhook do bot (/start, /status, /cameras, /alerts).
+   *
+   * A URL leva só o identificador numérico do bot (não é segredo); a edge
+   * resolve o token por `TELEGRAM_BOT_TOKEN` e só responde ao chat do dono
+   * (`TELEGRAM_CHAT_ID`) — sem isso o bot entregaria contagem de câmeras e
+   * alertas a qualquer pessoa que o encontrasse no Telegram.
+   */
+  const registerWebhook = async () => {
+    const botId = config.botToken.split(':')[0];
+    if (!/^\d{6,}$/.test(botId ?? '')) {
+      toast.error('Token do Bot inválido (formato esperado: 123456:ABC...)');
+      return;
+    }
+    setTesting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke(`telegram-bot/${botId}`, {
+        method: 'GET',
+      });
+      if (error) throw error;
+      const webhookUrl = (data as { webhookUrl?: string } | null)?.webhookUrl;
+      if (!webhookUrl) throw new Error('URL de webhook não retornada');
+
+      const r = await fetch(`https://api.telegram.org/bot${config.botToken}/setWebhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: webhookUrl }),
+      });
+      const resultado = (await r.json()) as { ok?: boolean; description?: string };
+      if (!resultado.ok) throw new Error(resultado.description ?? 'setWebhook falhou');
+      toast.success('Comandos ativados: /start /status /cameras /alerts');
+      setTestResult('success');
+    } catch (err) {
+      setTestResult('error');
+      toast.error(
+        err instanceof Error ? err.message : 'Não foi possível registrar o webhook do bot'
+      );
+    } finally {
+      setTesting(false);
+    }
+  };
+
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     toast.success('Copiado!');
   };
 
-  return { config, setConfig, testing, testResult, saveConfig, testConnection, copyToClipboard };
+  return {
+    config,
+    setConfig,
+    testing,
+    testResult,
+    saveConfig,
+    testConnection,
+    registerWebhook,
+    copyToClipboard,
+  };
 }

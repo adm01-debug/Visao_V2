@@ -32,7 +32,7 @@ interface TelegramConfigPanelProps {
 }
 
 export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfigPanelProps) {
-  const { config, setConfig, testing, testResult, saveConfig, testConnection } =
+  const { config, setConfig, testing, testResult, saveConfig, testConnection, registerWebhook } =
     useTelegramConfig(onConfigChange);
 
   return (
@@ -154,6 +154,23 @@ export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfi
                   Testar
                 </>
               )}
+            </Button>
+          </div>
+
+          <div className="flex items-start justify-between gap-3 rounded-lg border border-border/50 p-3">
+            <div>
+              <p className="text-sm font-medium">Comandos do bot</p>
+              <p className="text-xs text-muted-foreground">
+                Ativa /start, /status, /cameras e /alerts no seu bot.
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={registerWebhook}
+              disabled={testing || !config.botToken}
+            >
+              Ativar comandos
             </Button>
           </div>
         </CardContent>

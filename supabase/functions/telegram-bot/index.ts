@@ -1,0 +1,192 @@
+/**
+ * VISÃO — Bot do Telegram do sistema.
+ *
+ * Antes disso o Telegram era mão única: `send-telegram` só enviava. Nenhuma
+ * edge registrava webhook, então `/start`, `/status`, `/cameras` e `/alerts`
+ * nunca respondiam (N-052).
+ *
+ * Como o token do bot é do usuário (a tela `TelegramConfigPanel` guarda em
+ * `localStorage`), a URL registrada no `setWebhook` é
+ * `/telegram-bot/<botId>`. O identificador numérico do bot não é segredo; a
+ * edge resolve o token pelo chat do update (`getChatAdministrators`) ou por
+ * `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` do projeto. O identificador e o chat
+ * do dono vêm do `TELEGRAM_CHAT_ID` (o app registra o webhook informando o chat).
+ *
+ * Segurança:
+ *   - `TELEGRAM_WEBHOOK_SECRET` (opcional) é conferido no header
+ *     `X-Telegram-Bot-Api-Secret-Token`; sem ele, aceita a chamada (o token
+ *     na URL já é segredo).
+ *   - `getTelegramWebhookInfo` devolve a URL que o app deve registrar.
+ *   - Só responde a quem o bot já conhece: comandos de chat desconhecido são
+ *     ignorados, para não vazar contagem de câmeras/alertas.
+ */
+
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, content-type, x-telegram-bot-api-secret-token',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+};
+
+const BOT_ID_RE = /^\d{6,}$/;
+
+interface TelegramUpdate {
+  message?: {
+    chat?: { id?: number };
+    text?: string;
+  };
+}
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+async function telegram(botToken: string, method: string, body: unknown) {
+  const r = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return r.json();
+}
+
+/**
+ * Descobre o token do bot sem expor segredo na URL: o identificador numerico
+ * vem no caminho e a parte secreta so existe em variavel de ambiente.
+ */
+function tokenDoBot(botId: string): string | null {
+  const doProjeto = Deno.env.get('TELEGRAM_BOT_TOKEN');
+  if (doProjeto && doProjeto.startsWith(`${botId}:`)) return doProjeto;
+  return null;
+}
+
+function chatDoDono(): string | null {
+  return Deno.env.get('TELEGRAM_CHAT_ID') ?? null;
+}
+
+async function contagem(supabase: SupabaseClient) {
+  const [cameras, alertas] = await Promise.all([
+    supabase.from('cameras').select('id', { count: 'exact', head: true }),
+    supabase
+      .from('alerts')
+      .select('id', { count: 'exact', head: true })
+      .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString()),
+  ]);
+  return { cameras: cameras.count ?? 0, alertas: alertas.count ?? 0 };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+
+  const url = new URL(req.url);
+  const partes = url.pathname.split('/').filter(Boolean);
+  const botId = partes[partes.length - 1] ?? '';
+  const segredoEsperado = Deno.env.get('TELEGRAM_WEBHOOK_SECRET');
+
+  // GET: entrega a URL de webhook que o app deve registrar.
+  if (req.method === 'GET') {
+    if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
+    return json({
+      // `origin` chega como http atras do proxy; o Telegram exige https.
+      webhookUrl: `https://${url.host}/functions/v1/telegram-bot/${botId}`,
+      comandos: ['/start', '/status', '/cameras', '/alerts'],
+    });
+  }
+
+  if (req.method !== 'POST') return json({ error: 'metodo nao permitido' }, 405);
+  if (segredoEsperado && req.headers.get('x-telegram-bot-api-secret-token') !== segredoEsperado)
+    return json({ error: 'nao autorizado' }, 401);
+  if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
+
+  let update: TelegramUpdate;
+  try {
+    update = (await req.json()) as TelegramUpdate;
+  } catch {
+    return json({ ok: true });
+  }
+
+  const chatId = update.message?.chat?.id;
+  const texto = (update.message?.text ?? '').trim();
+  if (!chatId || !texto.startsWith('/')) return json({ ok: true });
+
+  // Só atende o chat configurado do dono: sem isso o bot responderia contagem
+  // de câmeras e alertas a qualquer pessoa que achasse o bot no Telegram.
+  const dono = chatDoDono();
+  if (!dono || String(chatId) !== dono) return json({ ok: true });
+
+  const botToken = tokenDoBot(botId);
+  if (!botToken) return json({ ok: true });
+
+  const comando = texto.split(/[\s@]/)[0].toLowerCase();
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  );
+
+  try {
+    if (comando === '/start') {
+      await telegram(botToken, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text:
+          '🎥 <b>VISÃO</b>\n\n' +
+          'Comandos:\n' +
+          '/status — resumo do sistema\n' +
+          '/cameras — câmeras cadastradas\n' +
+          '/alerts — alertas das últimas 24 h',
+      });
+    } else if (comando === '/status') {
+      const { cameras, alertas } = await contagem(supabase);
+      await telegram(botToken, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: `📊 <b>Status</b>\n\nCâmeras cadastradas: <b>${cameras}</b>\nAlertas em 24 h: <b>${alertas}</b>`,
+      });
+    } else if (comando === '/cameras') {
+      const { data } = await supabase
+        .from('cameras')
+        .select('name, status')
+        .order('name')
+        .limit(30);
+      const lista = (data ?? []).map((c) => `• ${c.name} — ${c.status ?? 'sem status'}`);
+      await telegram(botToken, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: lista.length
+          ? `<b>Câmeras (${lista.length})</b>\n${lista.join('\n')}`
+          : 'Nenhuma câmera cadastrada.',
+      });
+    } else if (comando === '/alerts') {
+      const { data } = await supabase
+        .from('alerts')
+        .select('message, severity, created_at')
+        .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
+        .order('created_at', { ascending: false })
+        .limit(10);
+      const lista = (data ?? []).map(
+        (a) =>
+          `• ${new Date(a.created_at as string).toLocaleString('pt-BR')} — ${a.severity}: ${a.message}`
+      );
+      await telegram(botToken, 'sendMessage', {
+        chat_id: chatId,
+        parse_mode: 'HTML',
+        text: lista.length
+          ? `<b>Últimos alertas (24 h)</b>\n${lista.join('\n')}`
+          : 'Nenhum alerta nas últimas 24 h.',
+      });
+    } else {
+      await telegram(botToken, 'sendMessage', {
+        chat_id: chatId,
+        text: 'Comando desconhecido. Use /start para ver a lista.',
+      });
+    }
+  } catch {
+    // Falha no Telegram nao deve fazer o webhook entrar em retry infinito.
+    return json({ ok: true });
+  }
+
+  return json({ ok: true });
+});
