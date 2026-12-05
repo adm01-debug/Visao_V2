@@ -125,3 +125,11 @@ COMMENT ON COLUMN public.camera_ptz_config.password_encrypted IS
   'Envelope "<dek_wrapped text>:<pgp_sym_encrypt base64>"; use set_ptz_password/get_ptz_password. N-017';
 
 COMMIT;
+
+-- ROLLBACK:
+-- As funcoes saem; o front e as edges voltam ao fluxo antigo no revert do PR.
+-- DROP FUNCTION IF EXISTS public.get_ptz_password(uuid, text);
+-- DROP FUNCTION IF EXISTS public.set_ptz_password(uuid, text, text, smallint);
+-- COMMENT ON COLUMN public.camera_ptz_config.password_encrypted IS NULL;
+-- O conteudo ja gravado em password_encrypted nao pode ser decifrado sem a
+-- funcao: faca o dump da coluna antes de rodar o DROP.
