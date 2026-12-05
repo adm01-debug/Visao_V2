@@ -53,9 +53,41 @@ revoke all on function public.edge_function_cron_extra_headers(text) from PUBLIC
 comment on function public.edge_function_cron_extra_headers(text) is
   'Headers extras por edge function no pg_cron; segredos vem de internal_cron_secrets, nunca do comando do job.';
 
--- O comando dos tres jobs ja chama `edge_function_cron_extra_headers()`, entao o
--- header novo entra sem reagendar. A conferencia abaixo falha alto se algum
--- deles tiver voltado ao formato antigo (headers sem os extras).
+-- Os tres jobs foram agendados pela versao anterior do helper, que mandava so
+-- `edge_function_cron_headers()` (apikey) - sem o `x-cron-secret`. Reagenda
+-- preservando nome e expressao cron, agora somando os headers extras.
+do $jobs$
+declare
+  j record;
+begin
+  for j in
+    select * from (values
+      ('cron-watchdog-30m', '*/30 * * * *', 'cron-watchdog'),
+      ('cron-watchdog-escalate-30m', '*/30 * * * *', 'cron-watchdog-escalate'),
+      ('connectivity-resolution-alert-hourly', '15 * * * *', 'connectivity-resolution-alert')
+    ) as t(jobname, sched, fn)
+  loop
+    if not exists (select 1 from cron.job where jobname = j.jobname) then
+      continue;
+    end if;
+    perform cron.unschedule(j.jobname);
+    perform cron.schedule(
+      j.jobname,
+      j.sched,
+      -- O comando guarda apenas o NOME da funcao: os headers extras (inclusive o
+      -- x-cron-secret) sao resolvidos por `edge_function_cron_extra_headers()` em
+      -- tempo de execucao, para o segredo nao ficar em texto claro em cron.job.
+      format(
+        'SELECT net.http_post(url := public.edge_function_url(%L), headers := public.edge_function_cron_headers() || public.edge_function_cron_extra_headers(%L), body := ''{}''::jsonb, timeout_milliseconds := 20000)',
+        j.fn,
+        j.fn
+      )
+    );
+  end loop;
+end
+$jobs$;
+
+-- A conferencia abaixo falha alto se algum deles tiver voltado ao formato antigo.
 do $confere$
 declare
   v_faltando text;
