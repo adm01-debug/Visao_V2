@@ -495,6 +495,16 @@ const aliasesFor = (f) =>
 const isAliasSpec = (f, spec) =>
   aliasesFor(f).some((m) => Object.keys(m).some((a) => a !== '__baseUrl__' && spec.startsWith(a)));
 const RESOLVE_EXT = [...CODE_EXT, '.d.ts', '.json'];
+/**
+ * Monta o regex que acha a declaracao (`const|let|var X = [...]`) de um
+ * identificador lido do proprio codigo-fonte. O nome entra num construtor de
+ * RegExp, entao TODO metacaractere e escapado — nao apenas `.` e `$`.
+ */
+function padraoDeDeclaracao(nome) {
+  const escapado = String(nome).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return `(?:const|let|var)\\s+${escapado}\\b[^=]*=\\s*(\\[[^\\]]*\\])`;
+}
+
 function resolveImport(fromFile, spec) {
   if (!spec || spec.startsWith('node:') || /^https?:/.test(spec)) return null;
   const cands = [];
@@ -1286,16 +1296,11 @@ secao('menu', () => {
       )) {
         let expr = x[1];
         if (!expr.startsWith('[')) {
+          const padraoDecl = padraoDeDeclaracao(expr);
           const cm =
-            new RegExp(
-              `(?:const|let|var)\\s+${expr.replace(/[.$]/g, '\\$&')}\\b[^=]*=\\s*(\\[[^\\]]*\\])`
-            ).exec(src) ||
+            new RegExp(padraoDecl).exec(src) ||
             [...(FILE.get(f)?.imports || [])]
-              .map((i) =>
-                new RegExp(
-                  `(?:const|let|var)\\s+${expr.replace(/[.$]/g, '\\$&')}\\b[^=]*=\\s*(\\[[^\\]]*\\])`
-                ).exec(FILE.get(i)?.conteudo || '')
-              )
+              .map((i) => new RegExp(padraoDecl).exec(FILE.get(i)?.conteudo || ''))
               .find(Boolean);
           if (cm) expr = cm[1];
           else {

@@ -28,6 +28,7 @@
  * Requer: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
  *         SUPABASE_SERVICE_ROLE_KEY e (para o papel) SUPABASE_DB_URL/psql.
  */
+import { randomInt } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 const argv = new Set(process.argv.slice(2));
@@ -71,9 +72,7 @@ if (!isTestDomain && (role === 'admin' || role === 'manager')) {
 if (!password) {
   if (isCI) fail('modo CI: defina HEALING_CI_PASSWORD explicitamente (sem geração automática).');
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
-  password =
-    'Aa1!' +
-    Array.from({ length: 14 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  password = 'Aa1!' + Array.from({ length: 14 }, () => chars[randomInt(chars.length)]).join('');
   console.log(`[healing-ci] 🔑 Senha gerada (dev local): ${password}`);
   console.log('[healing-ci] (exporte HEALING_CI_PASSWORD para reuso)');
 }

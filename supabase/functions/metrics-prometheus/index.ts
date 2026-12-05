@@ -19,6 +19,14 @@ function timingSafeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/**
+ * Escapa um valor de label no formato de exposicao Prometheus: barra invertida,
+ * aspas duplas quebrariam a linha, e quebra de linha quebraria o parser.
+ */
+function escapePromLabel(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+}
+
 function fmt(
   name: string,
   help: string,
@@ -31,7 +39,7 @@ function fmt(
     const labels = s.labels
       ? '{' +
         Object.entries(s.labels)
-          .map(([k, v]) => `${k}="${String(v).replace(/"/g, '\\"')}"`)
+          .map(([k, v]) => `${k}="${escapePromLabel(String(v))}"`)
           .join(',') +
         '}'
       : '';
