@@ -161,6 +161,10 @@ describe('stripTags', () => {
 
   it('rejeita o tópico inteiro quando sobra resíduo de tag', () => {
     expect(stripTags('<<<b>>>x')).toBe('');
+    // Tag perigosa sai antes das de formato: remover so as de formato deixaria
+    // um `<script>` montado (incomplete sanitization apontada pelo CodeQL).
+    expect(stripTags('<<script>alert(1)</script>')).toBe('');
+    expect(stripTags('a<script>alert(1)</script>b')).toBe('ab');
   });
 
   it('preserva tópicos legítimos do dialeto ConcreteSet', () => {
