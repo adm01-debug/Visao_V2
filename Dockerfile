@@ -9,11 +9,12 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Copiar arquivos de dependências
-COPY package*.json ./
-COPY bun.lockb* ./
+COPY package*.json package-lock.json ./
 
-# Instalar dependências (compat: npm ci, bun lock file presente para referência)
-RUN npm ci --ignore-scripts --only=production=false
+# Instalar dependências (inclui devDependencies: o build roda tsc + vite)
+# --legacy-peer-deps: o @storybook/addon-a11y exige peer storybook ^10.6.9 que o
+# package.json nao declara; sem isso o npm ci aborta com ERESOLVE.
+RUN npm ci --ignore-scripts --legacy-peer-deps
 
 # Copiar código fonte
 COPY . .
@@ -32,23 +33,24 @@ ENV VITE_MEDIAMTX_URL=$VITE_MEDIAMTX_URL
 RUN npm run build
 
 # Stage 2: Production
-FROM nginx:alpine AS production
+# nginx-unprivileged: roda como usuario 'nginx' (uid 101) e escuta em 8080.
+FROM nginxinc/nginx-unprivileged:alpine AS production
 
 # Copiar configuração do nginx
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copiar arquivos buildados
-COPY --from=builder /app/dist /usr/share/nginx/html
+COPY --chown=nginx:nginx --from=builder /app/dist /usr/share/nginx/html
 
 # Copiar modelos de ML (se existirem)
 # COPY --from=builder /app/public/models /usr/share/nginx/html/models
 
 # Expor porta
-EXPOSE 80
+EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost/ || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/ || exit 1
 
-# Iniciar nginx
+# Sem root: a imagem ja define USER nginx.
 CMD ["nginx", "-g", "daemon off;"]
