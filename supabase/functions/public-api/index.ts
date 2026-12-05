@@ -248,7 +248,9 @@ Deno.serve(async (req: Request) => {
       const offset = (parsed.page - 1) * parsed.limit;
       let q = supabase
         .from('cameras')
-        .select('id,name,location,status,type,created_at,updated_at', { count: 'exact' })
+        // Colunas explícitas: `stream_url` é service_role only (Wave Fortress 3),
+        // e `.select('*')` mandava a URL crua do cofre para o integrador.
+        .select('id,name,location,status,type,created_at,updated_at,thumbnail', { count: 'exact' })
         .range(offset, offset + parsed.limit - 1);
       q = applyWhere(q, parsed.where);
       q = parsed.order
@@ -278,7 +280,9 @@ Deno.serve(async (req: Request) => {
     if (camMatch && method === 'GET') {
       const { data, error } = await supabase
         .from('cameras')
-        .select('*')
+        .select(
+          'id,name,location,status,type,created_at,updated_at,thumbnail,is_armed'
+        )
         .eq('id', camMatch[1])
         .maybeSingle();
       if (error) throw error;
