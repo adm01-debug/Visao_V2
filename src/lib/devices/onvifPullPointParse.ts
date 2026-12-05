@@ -145,7 +145,8 @@ export function stripTags(value: string): string {
 }
 
 /** Eventos de uma resposta de `PullMessages`. */
-export function parsePullMessages(xml: string): ParsedOnvifEvent[] {  if (typeof xml !== 'string' || xml.length === 0) return [];
+export function parsePullMessages(xml: string): ParsedOnvifEvent[] {
+  if (typeof xml !== 'string' || xml.length === 0) return [];
   const events: ParsedOnvifEvent[] = [];
   const re = localTagRegex('NotificationMessage');
   let m: RegExpExecArray | null;
