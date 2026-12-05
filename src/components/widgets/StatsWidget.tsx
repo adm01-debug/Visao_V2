@@ -2,17 +2,18 @@ import React from 'react';
 import { Camera, AlertTriangle, Users, Shield } from 'lucide-react';
 import { useCameras } from '@/hooks/useCameras';
 import { useAlerts } from '@/hooks/useAlerts';
+import { usePeopleCountFromAnalyses } from '@/hooks/usePeopleCountFromAnalyses';
 import { cn } from '@/lib/utils';
 
 export function StatsWidget() {
   const { cameras, loading: camerasLoading } = useCameras();
   const { alerts, unreadCount, loading: alertsLoading } = useAlerts();
+  const { totalPeople, loading: peopleLoading } = usePeopleCountFromAnalyses();
 
   const stats = React.useMemo(() => {
     const onlineCameras =
       cameras?.filter((c) => c.status === 'online' || c.status === 'alert').length || 0;
     const totalCameras = cameras?.length || 0;
-    const totalPeople = cameras?.reduce((sum, c) => sum + (c.detected_people || 0), 0) || 0;
     const criticalAlerts =
       alerts?.filter((a) => a.severity === 'critical' || a.severity === 'high').length || 0;
 
@@ -32,8 +33,8 @@ export function StatsWidget() {
         bg: unreadCount > 0 ? 'bg-destructive/10' : 'bg-muted',
       },
       {
-        label: 'Pessoas Detectadas',
-        value: totalPeople,
+        label: 'Pessoas (24h)',
+        value: totalPeople ?? 0,
         icon: Users,
         color: 'text-primary',
         bg: 'bg-primary/10',
@@ -46,9 +47,9 @@ export function StatsWidget() {
         bg: criticalAlerts > 0 ? 'bg-warning/10' : 'bg-muted',
       },
     ];
-  }, [cameras, alerts, unreadCount]);
+  }, [cameras, alerts, unreadCount, totalPeople]);
 
-  if (camerasLoading || alertsLoading) {
+  if (camerasLoading || alertsLoading || peopleLoading) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 h-full">
         {[...Array(4)].map((_, i) => (
