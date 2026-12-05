@@ -81,6 +81,9 @@ export function EventTimeline({
   const scrollRef = useRef<HTMLDivElement>(null);
   const virtualizar = Boolean(maxHeight) && displayEvents.length > virtualizeThreshold;
 
+  // A lista virtual é compilada (Vite/esbuild) e não muda de tamanho em tempo de execução;
+  // a incompatibilidade apontada pelo React Compiler não se aplica aqui.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: displayEvents.length,
     getScrollElement: () => scrollRef.current,

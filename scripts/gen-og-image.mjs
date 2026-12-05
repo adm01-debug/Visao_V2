@@ -13,7 +13,10 @@ const TITULO = 'VISÃO';
 const SUB = 'Sistema de Vigilância Inteligente';
 const DESC = 'Monitoramento de câmeras com IA: tempo real, eventos e alertas.';
 
-const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+const svg = (
+  w,
+  h
+) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0f172a"/>
@@ -47,7 +50,12 @@ async function otimizarPng(png, w, h) {
   await new Promise((resolve, reject) => {
     execFile(
       'python3',
-      ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").quantize(256,method=Image.MEDIANCUT).save(sys.argv[2],optimize=True)', entrada, saida],
+      [
+        '-c',
+        'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").quantize(256,method=Image.MEDIANCUT).save(sys.argv[2],optimize=True)',
+        entrada,
+        saida,
+      ],
       (err) => (err ? reject(err) : resolve())
     );
   });
@@ -65,10 +73,9 @@ try {
   });
   for (const { arquivo, w, h } of alvos) {
     await page.setViewportSize({ width: w, height: h });
-    await page.setContent(
-      `<html><body style="margin:0">${svg(w, h)}</body></html>`,
-      { waitUntil: 'load' }
-    );
+    await page.setContent(`<html><body style="margin:0">${svg(w, h)}</body></html>`, {
+      waitUntil: 'load',
+    });
     const png = await page.screenshot({ type: 'png' });
     // Reamostra para 256 cores (preview social nao precisa de mais): ~250 KB -> ~40 KB.
     const otimizado = await otimizarPng(png, w, h).catch(() => png);
