@@ -1,61 +1,30 @@
-# 📝 Tipos TypeScript do VISÃO
+# Tipos TypeScript do VISÃO (types/)
 
-## Estrutura
+## Estado real
 
-```
-types/
-├── index.ts           # Export central
-├── __tests__/         # Testes de tipos
-└── *.ts               # 48 arquivos de tipos
-```
+Os tipos de dados do Supabase (tabelas, inserts, updates) **não** ficam aqui: vêm
+gerados em `src/integrations/supabase/types.ts` (`Database`, `Tables<'cameras'>`…).
 
-## Tipos Principais
+Nesta pasta ficam só os tipos escritos à mão e as declarações de ambiente:
 
-### 📹 Câmeras e Vídeo
+| Arquivo | Conteúdo |
+| --- | --- |
+| `surveillance.ts` | `Camera`, `Alert`, formatos usados pela UI de monitoramento |
+| `streaming.ts` | Protocolos e configuração de stream |
+| `clips.ts` | Clipes e gravações |
+| `rules.ts` | Motor de regras de automação |
+| `zones.ts` | Zonas de detecção |
+| `widgets.ts` | `WIDGET_CATALOG` e tipos do painel de widgets |
+| `themes.ts` | Temas e tokens de cor |
+| `coverage.ts` | Relatórios de cobertura |
+| `continuousAnalysis.ts` | Análise contínua por câmera |
+| `faceRecognition.ts` | Reconhecimento facial |
+| `*.d.ts` | Extensões de `window`/`navigator` e tipos de bibliotecas sem `@types` |
 
-- `camera.ts` - Tipos de câmeras
-- `streaming.ts` - Configurações de stream
-- `recording.ts` - Gravações
-- `clips.ts` - Clipes de vídeo
-
-### 🔔 Alertas e Eventos
-
-- `alert.ts` - Tipos de alertas
-- `events.ts` - Eventos do sistema
-- `notification.ts` - Notificações
-
-### 👤 Usuários e Auth
-
-- `auth.ts` - Autenticação
-- `user.ts` - Dados de usuário
-- `permissions.ts` - Permissões
-
-### 🤖 IA e Detecção
-
-- `faceRecognition.ts` - Reconhecimento facial
-- `continuousAnalysis.ts` - Análise contínua
-- `zones.ts` - Zonas de detecção
-
-### 🎛️ UI e Estado
-
-- `props.ts` - Props de componentes
-- `state.ts` - Estado da aplicação
-- `store.ts` - Stores Zustand
-- `widgets.ts` - Widgets do dashboard
-
-### 🔧 Infraestrutura
-
-- `api.ts` - Tipos de API
-- `http.ts` - Tipos HTTP
-- `database.ts` - Esquema do banco
-- `supabase.ts` - Tipos Supabase
-
-## Exportação
-
-```typescript
-import type { Camera, Alert, User } from '@/types';
-```
+Os módulos que citam `camera.ts`, `alert.ts`, `user.ts`, `auth.ts`, `permissions.ts`,
+`i18n.ts`, `http.ts` etc. **nunca existiram** neste repositório — não crie arquivo novo
+para dar razão a este README antigo; adicione o tipo ao arquivo de domínio acima.
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 05/12/2026_
