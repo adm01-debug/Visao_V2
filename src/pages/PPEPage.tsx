@@ -65,13 +65,15 @@ export default function PPEPage() {
       toast.error('Selecione uma câmera');
       return;
     }
-    if (!cameraAtual.stream_url) {
-      toast.error('Esta câmera não tem stream configurado');
+    // HLS público (`substream_url`), nunca a URL crua do cofre (N-015b).
+    const hls = (cameraAtual as { substream_url?: string | null }).substream_url ?? null;
+    if (!hls) {
+      toast.error('Esta câmera não tem stream público (HLS) configurado');
       return;
     }
     setStarting(true);
     try {
-      await ppeDetection.startDetectionOnCamera(cameraAtual.id, cameraAtual.stream_url);
+      await ppeDetection.startDetectionOnCamera(cameraAtual.id, hls);
       toast.success(`Monitorando EPI em ${cameraAtual.name}`);
     } catch (e) {
       toast.error(

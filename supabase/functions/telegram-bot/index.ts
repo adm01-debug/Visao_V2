@@ -91,13 +91,9 @@ Deno.serve(async (req) => {
   // host), entao quem registra e a edge, com o token do usuario.
   if (req.method === 'POST' && url.searchParams.get('acao') === 'registrar-webhook') {
     if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
-    let corpo: { botToken?: string } = {};
-    try {
-      corpo = (await req.json()) as { botToken?: string };
-    } catch {
-      return json({ ok: false, error: 'corpo invalido' }, 400);
-    }
-    const token = corpo.botToken?.trim() ?? '';
+    const corpo = (await req.json().catch(() => null)) as { botToken?: string } | null;
+    const token = corpo?.botToken?.trim() ?? '';
+    if (!token) return json({ ok: false, error: 'corpo invalido' }, 400);
     if (!token.startsWith(`${botId}:`)) return json({ ok: false, error: 'token do bot invalido' }, 400);
     const segredo = segredoEsperado ? { secret_token: segredoEsperado } : {};
     const r = (await telegram(token, 'setWebhook', {
