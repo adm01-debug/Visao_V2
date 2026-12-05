@@ -123,6 +123,8 @@ const BandwidthMonitorPage = lazy(() => import('@/pages/BandwidthMonitorPage'));
 // e, só quando o build é feito com VITE_E2E_HARNESS=true, no build que o CI de
 // E2E serve via `vite preview`. O build de deploy não define a variável, então
 // o Vite elimina os imports e as rotas /__test/* não existem em produção.
+// N-167: telas de diagnostico nao sao expostas no build de producao.
+const DEV_ROUTES_ENABLED = import.meta.env.DEV || import.meta.env.VITE_DEV_ROUTES === 'true';
 const E2E_HARNESS_ENABLED = import.meta.env.DEV || import.meta.env.VITE_E2E_HARNESS === 'true';
 const LivePreviewHarnessPage = E2E_HARNESS_ENABLED
   ? lazy(() => import('@/pages/dev/LivePreviewHarnessPage'))
@@ -966,25 +968,29 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                   </ProtectedLayoutRoute>
                                 }
                               />
-                              <Route
-                                path="/cls-report"
-                                element={
-                                  <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<CLSReportPage />, 'Relatório CLS')}
-                                  </ProtectedLayoutRoute>
-                                }
-                              />
-                              <Route
-                                path="/dev/loading-states"
-                                element={
-                                  <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(
-                                      <LoadingStatesChecklistPage />,
-                                      'Loading States Checklist'
-                                    )}
-                                  </ProtectedLayoutRoute>
-                                }
-                              />
+                              {DEV_ROUTES_ENABLED && (
+                                <Route
+                                  path="/cls-report"
+                                  element={
+                                    <ProtectedLayoutRoute>
+                                      {withRouteErrorBoundary(<CLSReportPage />, 'Relatório CLS')}
+                                    </ProtectedLayoutRoute>
+                                  }
+                                />
+                              )}
+                              {DEV_ROUTES_ENABLED && (
+                                <Route
+                                  path="/dev/loading-states"
+                                  element={
+                                    <ProtectedLayoutRoute>
+                                      {withRouteErrorBoundary(
+                                        <LoadingStatesChecklistPage />,
+                                        'Loading States Checklist'
+                                      )}
+                                    </ProtectedLayoutRoute>
+                                  }
+                                />
+                              )}
                               {LivePreviewHarnessPage && (
                                 <Route
                                   path="/__test/live-preview"

@@ -75,6 +75,10 @@ function parseRoutes(src: string): RouteEntry[] {
     if (path === '*') continue;
     // Ignora redirects puros (Navigate to=...) — são públicos por natureza
     if (/<Navigate\s/.test(element) && !/Protected(Layout)?Route/.test(element)) continue;
+    // Rotas condicionadas a modo dev (N-167) nao existem no build de producao:
+    // varrer o preview de build resultaria em 404 garantido.
+    const prefix = cleaned.slice(Math.max(0, m.index - 80), m.index);
+    if (/\{[A-Z_]*DEV[A-Z_]*\s*&&\s*\(?\s*$/.test(prefix)) continue;
     if (/Protected(Layout)?Route/.test(element)) {
       out.push({ path, hasLayout: /ProtectedLayoutRoute/.test(element) });
     }
