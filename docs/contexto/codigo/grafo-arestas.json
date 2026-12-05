@@ -4001,7 +4001,7 @@
    "src/components/widgets/PeopleCountWidget.tsx"
   ],
   "src/components/widgets/PeopleCountWidget.tsx": [
-   "src/hooks/useCameras.ts",
+   "src/hooks/usePeopleCountFromAnalyses.ts",
    "src/lib/utils.ts"
   ],
   "src/components/widgets/QuickActionsWidget.stories.tsx": [
@@ -4020,6 +4020,7 @@
   "src/components/widgets/StatsWidget.tsx": [
    "src/hooks/useAlerts.ts",
    "src/hooks/useCameras.ts",
+   "src/hooks/usePeopleCountFromAnalyses.ts",
    "src/lib/utils.ts"
   ],
   "src/components/widgets/SystemHealthWidget.stories.tsx": [
@@ -4632,6 +4633,9 @@
   "src/hooks/usePanicButton.ts": [
    "src/contexts/AuthContext.tsx",
    "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/usePeopleCountFromAnalyses.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/usePerformance.ts": [

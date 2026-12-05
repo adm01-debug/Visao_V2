@@ -8188,10 +8188,10 @@
     "PeopleCountWidget"
    ],
    "export_default": null,
-   "linhas": 52,
+   "linhas": 50,
    "dominio": "components/widgets",
    "hooks_locais": [
-    "useCameras"
+    "usePeopleCountFromAnalyses"
    ],
    "tabelas": [],
    "edges": [],
@@ -8232,11 +8232,12 @@
     "StatsWidget"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 77,
    "dominio": "components/widgets",
    "hooks_locais": [
     "useAlerts",
-    "useCameras"
+    "useCameras",
+    "usePeopleCountFromAnalyses"
    ],
    "tabelas": [],
    "edges": [],

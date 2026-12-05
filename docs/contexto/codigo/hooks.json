@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 232,
+ "total": 233,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1653,7 +1653,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 29,
+   "usado_por": 28,
    "usado_por_arquivos": [
     "src/components/AutomationRulesManager.tsx",
     "src/components/Dashboard.tsx",
@@ -1664,7 +1664,6 @@
     "src/components/dashboard/types.ts",
     "src/components/widgets/CameraMapWidget.tsx",
     "src/components/widgets/CamerasGridWidget.tsx",
-    "src/components/widgets/PeopleCountWidget.tsx",
     "src/components/widgets/StatsWidget.tsx",
     "src/components/widgets/SystemHealthWidget.tsx",
     "src/pages/AlertsPage.tsx",
@@ -3673,6 +3672,30 @@
     "src/components/panic-events/PanicEventCard.tsx",
     "src/components/panic-events/PanicEventDetailDialog.tsx",
     "src/pages/PanicEventsPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/usePeopleCountFromAnalyses.ts",
+   "hooks_exportados": [
+    "usePeopleCountFromAnalyses"
+   ],
+   "linhas": 72,
+   "dominio": "hooks",
+   "tabelas": [
+    "analysis_history"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/widgets/PeopleCountWidget.tsx",
+    "src/components/widgets/StatsWidget.tsx"
    ],
    "coberto_por_testes": 0
   },

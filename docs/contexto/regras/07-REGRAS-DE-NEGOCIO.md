@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d56b42798a` · branch `main` · 2026-12-05 04:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `178e0a5e93` · branch `main` · 2026-12-05 04:29 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2769,6 +2769,7 @@ _nenhum item encontrado_
 | `PROXY_FN` | `'mediamtx-proxy'` | `src/hooks/useMediaMTX.ts` |
 | `MASK_REFRESH_MS` | `15` | `src/hooks/useMotionMasks.ts` |
 | `MAX_RETRIES` | `3` | `src/hooks/useOfflineSync.ts` |
+| `JANELA_MS` | `24` | `src/hooks/usePeopleCountFromAnalyses.ts` |
 | `MAX_ITEMS` | `50` | `src/hooks/useRealtimeAnalysisHistory.ts` |
 | `MAX_GALLERY` | `2000` | `src/hooks/useReferenceFaceMatch.ts` |
 | `ONLINE_WINDOW_SEC` | `120` | `src/hooks/useRelayAgentHealth.ts` |
@@ -2984,8 +2985,7 @@ _nenhum item encontrado_
 | `COOLDOWN_CEILING_MINUTES` | `360` | `src/lib/retention/retentionAlerts.ts` |
 | `MS_PER_MINUTE` | `60` | `src/lib/retention/retentionDebut.ts` |
 | `GRACE_MINUTES` | `15` | `src/lib/retention/retentionRegistry.ts` |
-| `WARN_CADENCE_FACTOR` | `2` | `src/lib/retention/retentionRegistry.ts` |
-| … +148 linhas — lista completa em `context.json` | | |
+| … +149 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3058,6 +3058,7 @@ _nenhum item encontrado_
 | `5 * 60 * 1000` | `src/hooks/useOfflineSync.ts` |
 | `const timer = setTimeout(() => { setIsActive(true); }, 1500);` | `src/hooks/useOnboardingTour.ts` |
 | `navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })` | `src/hooks/usePanicButton.ts` |
+| `const JANELA_MS = 24 * 60 * 60 * 1000;` | `src/hooks/usePeopleCountFromAnalyses.ts` |
 | `const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();` | `src/hooks/useRealtimeAnalysisHistory.ts` |
 | `const t = setTimeout(run, 1000);` | `src/hooks/useStreamFaceDetection.ts` |
 | `maxAge: 3600000,` | `src/hooks/heatmap/heatmapTypes.ts` |
@@ -3290,8 +3291,7 @@ _nenhum item encontrado_
 | `VALUES ('selftest:c', 'telegram', 'warning', 60, 5, v_now + interval '10 days');` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `WHERE cutoff_at = v_now - interval '30 days') >= 2,` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| `v_now timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '400 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| … +59 linhas — lista completa em `context.json` | |
+| … +60 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -3344,6 +3344,7 @@ _nenhum item encontrado_
 | 100 | `src/hooks/useNotifications.ts` |
 | 100 | `src/hooks/useOfflineSync.ts` |
 | 50 | `src/hooks/usePanicButton.ts` |
+| 500 | `src/hooks/usePeopleCountFromAnalyses.ts` |
 | 500 | `src/hooks/usePlateDetections.ts` |
 | 20 | `src/hooks/useRealtimeAnalysisHistory.ts` |
 | 30 | `src/hooks/useRealtimeAnalysisHistory.ts` |
@@ -3683,7 +3684,7 @@ _nenhum item encontrado_
 | GetStatus não reportou posição final em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição inicial em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição para ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +419 linhas — lista completa em `context.json` | |
+| … +420 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

@@ -3126,6 +3126,7 @@
    "src/hooks/useOnScreen.ts",
    "src/hooks/usePagination.ts",
    "src/hooks/usePanicButton.ts",
+   "src/hooks/usePeopleCountFromAnalyses.ts",
    "src/hooks/usePerformance.ts",
    "src/hooks/usePictureInPicture.ts",
    "src/hooks/usePlateDetections.ts",

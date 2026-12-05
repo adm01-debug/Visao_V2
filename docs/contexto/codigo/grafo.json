@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1699,
- "arestas": 4634,
+ "nos": 1700,
+ "arestas": 4636,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 244
+   "importado_por": 245
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/hooks/useCameras.ts",
-   "importado_por": 30
+   "importado_por": 29
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
