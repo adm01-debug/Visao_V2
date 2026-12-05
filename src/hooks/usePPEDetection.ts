@@ -339,6 +339,46 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     [detectPPE, carregarConfigDaCamera, config.detectionInterval]
   );
 
+  /**
+   * Inicia a detecção contínua na câmera sem exigir um `<video>` de quem chama.
+   *
+   * Quem não tem o elemento (ex.: `PPEPage`, que só tem o stream HLS) passa o
+   * `streamUrl`: a primeira imagem do HLS é decodificada num `<video>` oculto e
+   * entra no mesmo `startContinuousDetection` já usado pelo player.
+   */
+  const startDetectionOnCamera = useCallback(
+    async (cameraId: string, streamUrl: string, zoneConfig?: PPEZone) => {
+      const cameraDeteccao = { ...(zoneConfig ?? {}), cameraId } as PPEZone;
+      const v = document.createElement('video');
+      v.crossOrigin = 'anonymous';
+      v.muted = true;
+      v.playsInline = true;
+      v.src = streamUrl;
+      await new Promise<void>((resolve, reject) => {
+        const prazo = setTimeout(() => reject(new Error('stream_timeout')), 15_000);
+        v.addEventListener(
+          'loadeddata',
+          () => {
+            clearTimeout(prazo);
+            resolve();
+          },
+          { once: true }
+        );
+        v.addEventListener(
+          'error',
+          () => {
+            clearTimeout(prazo);
+            reject(new Error('stream_indisponivel'));
+          },
+          { once: true }
+        );
+      });
+      await v.play().catch(() => undefined);
+      startContinuousDetection(v, cameraDeteccao);
+    },
+    [startContinuousDetection]
+  );
+
   const stopContinuousDetection = useCallback(() => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -535,6 +575,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     ppeTypes: PPE_TYPES,
     detectPPE,
     startContinuousDetection,
+    startDetectionOnCamera,
     stopContinuousDetection,
     loadZones,
     createZone,
