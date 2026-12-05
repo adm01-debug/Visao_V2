@@ -77,10 +77,9 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
   /**
    * Registra o webhook do bot (/start, /status, /cameras, /alerts).
    *
-   * A URL leva só o identificador numérico do bot (não é segredo); a edge
-   * resolve o token por `TELEGRAM_BOT_TOKEN` e só responde ao chat do dono
-   * (`TELEGRAM_CHAT_ID`) — sem isso o bot entregaria contagem de câmeras e
-   * alertas a qualquer pessoa que o encontrasse no Telegram.
+   * O navegador NAO chama api.telegram.org: o CSP de produção não permite esse
+   * host e o token do bot nunca deve sair daqui. A edge `telegram-bot` recebe
+   * `{ botToken }`, registra o webhook por conta própria e devolve o resultado.
    */
   const registerWebhook = async () => {
     const botId = config.botToken.split(':')[0];
@@ -90,20 +89,13 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
     }
     setTesting(true);
     try {
-      const { data, error } = await supabase.functions.invoke(`telegram-bot/${botId}`, {
-        method: 'GET',
-      });
+      const { data, error } = await supabase.functions.invoke(
+        `telegram-bot/${botId}?acao=registrar-webhook`,
+        { body: { botToken: config.botToken } }
+      );
       if (error) throw error;
-      const webhookUrl = (data as { webhookUrl?: string } | null)?.webhookUrl;
-      if (!webhookUrl) throw new Error('URL de webhook não retornada');
-
-      const r = await fetch(`https://api.telegram.org/bot${config.botToken}/setWebhook`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: webhookUrl }),
-      });
-      const resultado = (await r.json()) as { ok?: boolean; description?: string };
-      if (!resultado.ok) throw new Error(resultado.description ?? 'setWebhook falhou');
+      const resposta = data as { ok?: boolean; error?: string } | null;
+      if (!resposta?.ok) throw new Error(resposta?.error ?? 'Falha ao registrar o webhook');
       toast.success('Comandos ativados: /start /status /cameras /alerts');
       setTestResult('success');
     } catch (err) {

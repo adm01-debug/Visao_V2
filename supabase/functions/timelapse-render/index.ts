@@ -76,12 +76,9 @@ Deno.serve(async (req) => {
   }
   if (!authorized) return j({ error: 'forbidden' }, 403);
 
-  let body: { config_id?: string; date?: string; limit?: number } = {};
-  try {
-    body = await req.json();
-  } catch {
-    body = {};
-  }
+  const body: { config_id?: string; date?: string; limit?: number } = await req
+    .json()
+    .catch(() => ({}));
 
   let q = admin
     .from('timelapse_configs')

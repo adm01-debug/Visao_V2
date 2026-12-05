@@ -144,15 +144,10 @@ Deno.serve(async (req) => {
       .eq('camera_id', cam.id)
       .maybeSingle();
 
-    let username = cfg?.username ?? undefined;
-    let password: string | undefined;
-    if (cfg?.password_encrypted) {
-      try {
-        password = await resolvePtzPassword(admin, cam.id, cfg.password_encrypted);
-      } catch {
-        // sem senha resolve: tenta sem auth (cameras abertas na LAN)
-      }
-    }
+    const username = cfg?.username ?? undefined;
+    const password = cfg?.password_encrypted
+      ? await resolvePtzPassword(admin, cam.id, cfg.password_encrypted).catch(() => undefined)
+      : undefined;
 
     // 1. URI ONVIF pelo endpoint do cofre; 2. endpoint HTTP direto de camada
     //    unica (snapshot servido sob a mesma credencial).

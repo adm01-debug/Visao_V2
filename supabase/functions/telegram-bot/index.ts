@@ -86,7 +86,29 @@ Deno.serve(async (req) => {
   const botId = partes[partes.length - 1] ?? '';
   const segredoEsperado = Deno.env.get('TELEGRAM_WEBHOOK_SECRET');
 
-  // GET: entrega a URL de webhook que o app deve registrar.
+  // POST sem update do Telegram = o painel pedindo o registro do webhook. O
+  // navegador nao pode chamar api.telegram.org (CSP de producao nao libera o
+  // host), entao quem registra e a edge, com o token do usuario.
+  if (req.method === 'POST' && url.searchParams.get('acao') === 'registrar-webhook') {
+    if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
+    let corpo: { botToken?: string } = {};
+    try {
+      corpo = (await req.json()) as { botToken?: string };
+    } catch {
+      return json({ ok: false, error: 'corpo invalido' }, 400);
+    }
+    const token = corpo.botToken?.trim() ?? '';
+    if (!token.startsWith(`${botId}:`)) return json({ ok: false, error: 'token do bot invalido' }, 400);
+    const segredo = segredoEsperado ? { secret_token: segredoEsperado } : {};
+    const r = (await telegram(token, 'setWebhook', {
+      url: `https://${url.host}/functions/v1/telegram-bot/${botId}`,
+      allowed_updates: ['message'],
+      ...segredo,
+    })) as { ok?: boolean; description?: string };
+    return json({ ok: r.ok === true, error: r.ok ? undefined : r.description });
+  }
+
+  // GET: entrega a URL de webhook (sem registrar) — diagnostico.
   if (req.method === 'GET') {
     if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
     return json({

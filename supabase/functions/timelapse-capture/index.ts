@@ -80,12 +80,9 @@ Deno.serve(async (req) => {
   }
   if (!authorized) return j({ error: 'forbidden' }, 403);
 
-  let body: { limit?: number; config_id?: string; force?: boolean } = {};
-  try {
-    body = await req.json();
-  } catch {
-    body = {};
-  }
+  const body: { limit?: number; config_id?: string; force?: boolean } = await req
+    .json()
+    .catch(() => ({}));
   const batch = Math.min(100, Math.max(1, Number(body.limit ?? DEFAULT_BATCH) || DEFAULT_BATCH));
 
   /**
@@ -151,14 +148,16 @@ Deno.serve(async (req) => {
     }
     const port = Number(ptz?.port ?? 80) || 80;
 
-    let password = '';
-    try {
-      password = await resolvePtzPassword(admin, cfg.camera_id, ptz?.password_encrypted ?? null);
-    } catch {
+    const password = await resolvePtzPassword(
+      admin,
+      cfg.camera_id,
+      ptz?.password_encrypted ?? null
+    ).catch(() => {
       summary.failed++;
       nota('password_unavailable');
-      continue;
-    }
+      return null;
+    });
+    if (password === null) continue;
     const username = String(ptz?.username ?? '');
 
     /* ------------------- 1. GetSnapshotUri do perfil ONVIF ------------- */
@@ -203,9 +202,7 @@ Deno.serve(async (req) => {
     }
 
     /* ------------------------ 2. baixar o JPEG ------------------------ */
-    let bytes: Uint8Array | null = null;
-    let contentType = 'image/jpeg';
-    try {
+    const imagem = await (async () => {
       const basic = btoa(`${username}:${password}`);
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), 10_000);
@@ -217,29 +214,30 @@ Deno.serve(async (req) => {
       if (!res.ok) {
         summary.failed++;
         nota(`snapshot_http_${res.status}`);
-        continue;
+        return null;
       }
       const buf = new Uint8Array(await res.arrayBuffer());
       if (buf.byteLength === 0 || buf.byteLength > MAX_IMAGE_BYTES) {
         summary.failed++;
         nota(buf.byteLength === 0 ? 'snapshot_empty' : 'snapshot_too_large');
-        continue;
+        return null;
       }
-      // Sniff: garante que veio imagem e n?o uma p?gina de erro do equipamento.
+      // Sniff: garante que veio imagem e nao uma pagina de erro do equipamento.
       const isJpeg = buf[0] === 0xff && buf[1] === 0xd8;
       const isPng = buf[0] === 0x89 && buf[1] === 0x50;
       if (!isJpeg && !isPng) {
         summary.failed++;
         nota('snapshot_not_image');
-        continue;
+        return null;
       }
-      bytes = buf;
-      contentType = isPng ? 'image/png' : 'image/jpeg';
-    } catch {
+      return { bytes: buf, contentType: isPng ? 'image/png' : 'image/jpeg' };
+    })().catch(() => {
       summary.failed++;
       nota('snapshot_fetch_failed');
-      continue;
-    }
+      return null;
+    });
+    if (!imagem) continue;
+    const { bytes, contentType } = imagem;
 
     /* --------------------- 3. storage + registro ---------------------- */
     const stamp = marca.replace(/[:.]/g, '-');
