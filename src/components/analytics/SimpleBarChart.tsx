@@ -6,7 +6,6 @@ export interface ChartDataPoint {
   alerts: number;
   analyses: number;
   detections: number;
-  recordings: number;
 }
 
 interface SimpleBarChartProps {
