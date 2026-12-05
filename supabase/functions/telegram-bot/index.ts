@@ -94,7 +94,8 @@ Deno.serve(async (req) => {
     const corpo = (await req.json().catch(() => null)) as { botToken?: string } | null;
     const token = corpo?.botToken?.trim() ?? '';
     if (!token) return json({ ok: false, error: 'corpo invalido' }, 400);
-    if (!token.startsWith(`${botId}:`)) return json({ ok: false, error: 'token do bot invalido' }, 400);
+    if (!token.startsWith(`${botId}:`))
+      return json({ ok: false, error: 'token do bot invalido' }, 400);
     const segredo = segredoEsperado ? { secret_token: segredoEsperado } : {};
     const r = (await telegram(token, 'setWebhook', {
       url: `https://${url.host}/functions/v1/telegram-bot/${botId}`,
