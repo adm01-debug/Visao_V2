@@ -146,13 +146,10 @@ function useAnimatedNumber(value: string | number): string {
   return formatFn(displayValue);
 }
 
-function useFakeSparkline(value: string | number): number[] {
-  return useMemo(() => {
-    const num = typeof value === 'number' ? value : parseInt(String(value)) || 50;
-    return Array.from({ length: 8 }, (_, i) =>
-      Math.max(0, num + Math.sin(i * 1.2) * (num * 0.15) + (i - 3) * (num * 0.03))
-    );
-  }, [value]);
+/** Sem serie historica real nao se desenha linha: a curva anterior era senoide
+ * calculada em cima do proprio valor do card, ou seja, ficcao com cara de dado. */
+function serieReal(sparklineData?: number[]): number[] {
+  return Array.isArray(sparklineData) && sparklineData.length >= 2 ? sparklineData : [];
 }
 
 export function StatsCard({
@@ -165,8 +162,7 @@ export function StatsCard({
   sparklineData,
   index = 0,
 }: StatsCardProps) {
-  const fakeData = useFakeSparkline(value);
-  const data = sparklineData || fakeData;
+  const data = serieReal(sparklineData);
   const animatedValue = useAnimatedNumber(value);
   const isTextValue = typeof value === 'string' && isNaN(Number(value.replace(/[^0-9]/g, '')));
 
@@ -214,10 +210,12 @@ export function StatsCard({
         }}
       />
 
-      {/* Sparkline background */}
-      <div className="absolute bottom-0 right-0 transition-transform duration-500 group-hover:scale-110 origin-bottom-right">
-        <MiniSparkline data={data} color={sparklineColors[variant]} />
-      </div>
+      {/* Sparkline background — so com serie historica real */}
+      {data.length >= 2 && (
+        <div className="absolute bottom-0 right-0 transition-transform duration-500 group-hover:scale-110 origin-bottom-right">
+          <MiniSparkline data={data} color={sparklineColors[variant]} />
+        </div>
+      )}
 
       <div className="relative z-10">
         <div className="flex items-center justify-between gap-2 mb-3">
