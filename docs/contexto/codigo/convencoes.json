@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
    "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)",
    "infra(docker): imagem roda sem root e o build volta a funcionar (#372)",
    "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)",
-   "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)",
-   "chore(migrations): recupera as 4 migrations orfas do historico (#380)"
+   "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

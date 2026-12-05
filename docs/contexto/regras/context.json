@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
+  "sha": "c57996ff3ee5113175c88f4db08e25ab434af1e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 12:33 UTC",
+  "generated_at": "2026-12-05 13:06 UTC",
   "files_total": 3175,
   "code_files": 2433,
-  "code_lines": 391021
+  "code_lines": 391039
  },
  "version": "1.3.2",
- "facts_hash": "9b0ba0f22d3d63c1",
+ "facts_hash": "6d06f3f32dcc187b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -54076,7 +54076,7 @@
   {
    "module": "tests",
    "files": 49,
-   "lines": 8858,
+   "lines": 8876,
    "tables": [],
    "exports": [
     "global-setup.ts: DiagnosticoDeBackend, sondarBackend, globalSetup, E2E_STORAGE_STATE_PATH, async",
@@ -183383,7 +183383,7 @@
   },
   "tests/e2e/mobile-nav-scroll-positions.spec.ts": {
    "path": "tests/e2e/mobile-nav-scroll-positions.spec.ts",
-   "lines": 259,
+   "lines": 277,
    "is_test": true,
    "errors": [
     "[mobile-nav-scroll-positions] ${route} @ ${pos} "
@@ -183398,7 +183398,8 @@
     "`mobile-nav-measured-overlap` validam apenas o estado final do scroll",
     "apenas em scroll parcial e desaparecem da viewport no fim.",
     "Apenas elementos visíveis na viewport atual.",
-    "sendo fluxo (apenas pinta deslocado), entao entra na exclusao."
+    "sendo fluxo (apenas pinta deslocado), entao entra na exclusao.",
+    "apenas repete a geometria do card. Overlays de verdade (FABs,"
    ],
    "calc_fns": [
     {
@@ -184019,10 +184020,19 @@
   }
  },
  "git": {
-  "sha": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
+  "sha": "c57996ff3ee5113175c88f4db08e25ab434af1e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "c57996f",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
+    "files": [
+     "tests/e2e/mobile-nav-scroll-positions.spec.ts"
+    ]
+   },
    {
     "sha": "1942360",
     "date": "2026-12-05",
@@ -184337,15 +184347,6 @@
     "files": [
      "supabase/functions/cron-watchdog/index.ts"
     ]
-   },
-   {
-    "sha": "469b9b8",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "docs: atualiza o inventario com a auditoria de 2026-12-04 (#355)",
-    "files": [
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -184354,16 +184355,20 @@
     5
    ],
    [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    3
+    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    2
    ],
    [
-    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     2
    ],
    [
     "src/components/cameras/AddCameraDialog.tsx",
     2
+   ],
+   [
+    "tests/e2e/mobile-nav-scroll-positions.spec.ts",
+    1
    ],
    [
     ".dockerignore",
@@ -184423,10 +184428,6 @@
    ],
    [
     "src/components/widgets/StatsWidget.tsx",
-    1
-   ],
-   [
-    "src/hooks/usePeopleCountFromAnalyses.ts",
     1
    ]
   ]

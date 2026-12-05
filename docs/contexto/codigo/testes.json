@@ -2564,7 +2564,7 @@
   {
    "arquivo": "tests/e2e/mobile-nav-scroll-positions.spec.ts",
    "tipo": "e2e",
-   "linhas": 259,
+   "linhas": 277,
    "testa": [],
    "casos": 1
   },

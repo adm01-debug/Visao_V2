@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
+  "commit": "c57996ff3ee5113175c88f4db08e25ab434af1e1",
   "branch": "main",
-  "data_commit": "2026-12-05T09:32:34-03:00",
+  "data_commit": "2026-12-05T09:32:39-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "c57996f",
+    "data": "2026-12-05",
+    "assunto": "fix(e2e): overlay de hit-target nao conta como flutuante (#384)"
+   },
    {
     "sha": "1942360",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "6125e79",
     "data": "2026-12-04",
     "assunto": "fix: placa por regex nao reporta confianca inventada (#363)"
-   },
-   {
-    "sha": "d02af97",
-    "data": "2026-12-04",
-    "assunto": "fix: watchdog cobra jobs diarios com janela correta (#362)"
    }
   ],
-  "arquivos_mudados_7d": 287,
+  "arquivos_mudados_7d": 288,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -286,22 +286,22 @@
     "mudancas": 4
    },
    {
+    "arquivo": "tests/e2e/mobile-nav-scroll-positions.spec.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 3
    },
    {
     "arquivo": ".github/workflows/inventario-estado-semanal.yml",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/AUDITORIA_ENTERPRISE_DETALHADA.md",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 149
+    "commits": 150
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3100,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345577,
+  "linhas_codigo": 345595,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1840,7 +1840,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7234
+   "linhas": 7252
   },
   "tests/load": {
    "arquivos": 2,
