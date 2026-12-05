@@ -1729,7 +1729,7 @@
     "SimpleBarChart"
    ],
    "export_default": null,
-   "linhas": 47,
+   "linhas": 46,
    "dominio": "components/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8778,7 +8778,7 @@
     "AnalyticsPage"
    ],
    "export_default": "AnalyticsPage",
-   "linhas": 579,
+   "linhas": 610,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -8787,7 +8787,8 @@
     "cameras",
     "event_alerts",
     "plate_detections",
-    "registered_persons"
+    "registered_persons",
+    "stream_health_checks"
    ],
    "edges": [],
    "usado_por": 5,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c57996ff3e` · branch `main` · 2026-12-05 13:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d3dfc3868` · branch `main` · 2026-12-05 14:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1405,7 +1405,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `noop` | escreve | `supabase/functions/storage-tiering-orchestrator/index.ts` |
 | `status` | `number` | compara | `src/providers/QueryProvider.tsx` |
 | `status` | `offline` | compara, escreve | `src/components/CameraMap.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>`src/components/ReportsPanel.tsx`<br>`src/components/StatusIndicator.tsx`<br>… +14 |
-| `status` | `ok` | compara, escreve | `src/components/cameras/CameraTestHistoryCard.tsx`<br>`src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/components/ptz/PtzCalibratedPresetsPanel.tsx`<br>`src/hooks/useStreamHealth.ts`<br>`src/lib/evidence/exportRegistryView.ts`<br>… +7 |
+| `status` | `ok` | compara, escreve | `src/components/cameras/CameraTestHistoryCard.tsx`<br>`src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/components/ptz/PtzCalibratedPresetsPanel.tsx`<br>`src/hooks/useStreamHealth.ts`<br>`src/lib/evidence/exportRegistryView.ts`<br>… +8 |
 | `status` | `on_time` | escreve | `src/lib/cronSchedule.ts` |
 | `status` | `on_track` | compara, escreve | `src/pages/GoalsAlertsPage.tsx`<br>`src/pages/goals-alerts/CollaboratorKPICard.tsx`<br>`src/pages/goals-alerts/goalsTypes.ts` |
 | `status` | `online` | compara, escreve | `src/components/CameraCard.tsx`<br>`src/components/CameraMap.tsx`<br>`src/components/CameraModal.tsx`<br>`src/components/Dashboard.tsx`<br>`src/components/GlobalSearch.tsx`<br>… +23 |
@@ -2656,6 +2656,9 @@ _nenhum item encontrado_
 | `/** Quantos abertos estão em risco (≥75% do prazo) sem ter estourado. */` | `src/lib/maintenance/ownerAging.ts` |
 | `* F3 — Confiabilidade sem desfecho é desconhecida (`null`), nunca 100%.` | `src/lib/vision/pipelineFleet.ts` |
 | `* e por quê**. Sem isso, uma câmera que descarta 90% dos frames por` | `src/lib/vision/pipelineMetrics.ts` |
+| `// camera nao estava offline e 0% quando estava - ou seja, o status de` | `src/pages/AnalyticsPage.tsx` |
+| `// inventar 100% ou 0%.` | `src/pages/AnalyticsPage.tsx` |
+| `// sondagem com status ok\|fail. Antes a tela mostrava 100% quando a` | `src/pages/AnalyticsPage.tsx` |
 | `// Score 0..100 pondera 70% sucesso + 30% latência (<300ms ideal, >1500ms zero)` | `src/pages/CameraStatusPage.tsx` |
 | `const score = Math.round(successRate * 70 + latScore * 0.3);` | `src/pages/CameraStatusPage.tsx` |
 | `<span>10% (tolerante)</span>` | `src/pages/evaluation/ThresholdCard.tsx` |

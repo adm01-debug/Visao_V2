@@ -2824,7 +2824,7 @@
    "hooks_exportados": [
     "useHeatmap"
    ],
-   "linhas": 360,
+   "linhas": 367,
    "dominio": "hooks",
    "tabelas": [
     "heatmap_snapshots"

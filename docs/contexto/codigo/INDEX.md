@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c57996ff3ee5113175c88f4db08e25ab434af1e1` (2026-12-05T09:32:39-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1d3dfc3868fe2cb208c33d997e5a0650778a061d` (2026-12-05T11:00:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3100 |
 | arquivos_codigo | 2000 |
-| linhas_codigo | 345595 |
+| linhas_codigo | 345632 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -398,7 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23029 nós · 40002 arestas · 1984 comunidades · grafo do commit `c57996ff`
+- 23029 nós · 40002 arestas · 1984 comunidades · grafo do commit `1d3dfc38`
 - comunidades maiores: button.tsx (489), cn (403), scripts (339), App.tsx (300), input.tsx (231), react (179), supabase/client.ts (173), LocalAgentsPage.tsx (137), RecordingsPage.tsx (131), rateLimiter.ts (127), CameraDetailView.tsx (126), DashboardV2.tsx (116)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -999,6 +999,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-05 `1d3dfc3` fix(analytics): remove campo recordings que era sempre zero (#385)
 - 2026-12-05 `c57996f` fix(e2e): overlay de hit-target nao conta como flutuante (#384)
 - 2026-12-05 `1942360` fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)
 - 2026-12-05 `5818e0d` infra(docker): imagem roda sem root e o build volta a funcionar (#372)
@@ -1013,7 +1014,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `3241cab` fix(rotas): tira as telas de dev do build de producao (n-167) (#371)
 - 2026-12-04 `46de688` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
 - 2026-12-04 `4e3771a` docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)
-- 2026-12-04 `e9bb899` fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

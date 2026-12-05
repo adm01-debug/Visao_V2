@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(analytics): remove campo recordings que era sempre zero (#385)",
    "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
    "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)",
    "infra(docker): imagem roda sem root e o build volta a funcionar (#372)",
-   "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)",
-   "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)"
+   "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

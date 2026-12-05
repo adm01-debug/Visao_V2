@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c57996ff3ee5113175c88f4db08e25ab434af1e1",
+  "commit": "1d3dfc3868fe2cb208c33d997e5a0650778a061d",
   "branch": "main",
-  "data_commit": "2026-12-05T09:32:39-03:00",
+  "data_commit": "2026-12-05T11:00:03-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "1d3dfc3",
+    "data": "2026-12-05",
+    "assunto": "fix(analytics): remove campo recordings que era sempre zero (#385)"
+   },
    {
     "sha": "c57996f",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "929049b",
     "data": "2026-12-04",
     "assunto": "fix: corrige colunas do vigia de purga do relay (#356)"
-   },
-   {
-    "sha": "6125e79",
-    "data": "2026-12-04",
-    "assunto": "fix: placa por regex nao reporta confianca inventada (#363)"
    }
   ],
-  "arquivos_mudados_7d": 288,
+  "arquivos_mudados_7d": 290,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 150
+    "commits": 151
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3100,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345595,
+  "linhas_codigo": 345632,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1756,7 +1756,7 @@
   },
   "src/components": {
    "arquivos": 655,
-   "linhas": 90128
+   "linhas": 90127
   },
   "src/config": {
    "arquivos": 12,
@@ -1776,7 +1776,7 @@
   },
   "src/hooks": {
    "arquivos": 190,
-   "linhas": 23518
+   "linhas": 23525
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1804,7 +1804,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25161
+   "linhas": 25192
   },
   "src/providers": {
    "arquivos": 7,
