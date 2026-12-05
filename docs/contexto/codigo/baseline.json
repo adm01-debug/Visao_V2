@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1d3dfc3868fe2cb208c33d997e5a0650778a061d",
+  "commit": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
   "branch": "main",
-  "data_commit": "2026-12-05T11:00:03-03:00",
+  "data_commit": "2026-12-05T11:48:27-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "03865e8",
+    "data": "2026-12-05",
+    "assunto": "fix: corrige 12 alertas de seguranca do CodeQL (#387)"
+   },
    {
     "sha": "1d3dfc3",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "e4bcfec",
     "data": "2026-12-04",
     "assunto": "fix: remove as cameras semeadas por mockData.ts (#354)"
-   },
-   {
-    "sha": "929049b",
-    "data": "2026-12-04",
-    "assunto": "fix: corrige colunas do vigia de purga do relay (#356)"
    }
   ],
-  "arquivos_mudados_7d": 290,
+  "arquivos_mudados_7d": 298,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -144,24 +144,24 @@
     "mudancas": 26
    },
    {
-    "pasta": "bun.lock",
-    "mudancas": 24
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 25
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 23
+    "pasta": "bun.lock",
+    "mudancas": 24
    },
    {
     "pasta": "package-lock.json",
     "mudancas": 22
    },
    {
-    "pasta": "docs/estado/auditoria-planejado",
+    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     "mudancas": 14
    },
    {
-    "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 13
+    "pasta": "docs/estado/auditoria-planejado",
+    "mudancas": 14
    },
    {
     "pasta": "tests/e2e/helpers",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 151
+    "commits": 152
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3100,
   "arquivos_codigo": 2000,
-  "linhas_codigo": 345632,
+  "linhas_codigo": 345654,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -720,7 +720,7 @@
   },
   "scripts/check-no-plain-rtsp.mjs": {
    "arquivos": 1,
-   "linhas": 96
+   "linhas": 94
   },
   "scripts/check-onvif-events.mjs": {
    "arquivos": 1,
@@ -840,7 +840,7 @@
   },
   "scripts/exercise-healing-loop.mjs": {
    "arquivos": 1,
-   "linhas": 244
+   "linhas": 246
   },
   "scripts/gen-types-from-db.mjs": {
    "arquivos": 1,
@@ -848,7 +848,7 @@
   },
   "scripts/generate-api-sdk.mjs": {
    "arquivos": 1,
-   "linhas": 99
+   "linhas": 103
   },
   "scripts/generate-audit-pdf.mjs": {
    "arquivos": 1,
@@ -1776,7 +1776,7 @@
   },
   "src/hooks": {
    "arquivos": 190,
-   "linhas": 23525
+   "linhas": 23541
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1792,7 +1792,7 @@
   },
   "src/lib": {
    "arquivos": 308,
-   "linhas": 57396
+   "linhas": 57402
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1832,7 +1832,7 @@
   },
   "supabase/functions": {
    "arquivos": 149,
-   "linhas": 31835
+   "linhas": 31831
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1942,7 +1942,7 @@
   },
   {
    "arquivo": "supabase/functions/camera-ptz-control/index.ts",
-   "linhas": 706
+   "linhas": 708
   },
   {
    "arquivo": "src/pages/TestModePage.tsx",
@@ -2002,7 +2002,7 @@
    "arquivo": "scripts/check-no-plain-rtsp.mjs",
    "linha": 21,
    "tipo": "TODO",
-   "texto": "(N-015b): trocar por camera_streams_publico e remover do allowlist."
+   "texto": "e o item do"
   },
   {
    "arquivo": "scripts/simulate-wave195-command-sweep.mjs",

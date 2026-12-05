@@ -1640,7 +1640,7 @@
    "hooks_exportados": [
     "useCameras"
    ],
-   "linhas": 109,
+   "linhas": 120,
    "dominio": "hooks",
    "tabelas": [
     "cameras"
@@ -3420,7 +3420,7 @@
    "hooks_exportados": [
     "useMultiCameraRecognition"
    ],
-   "linhas": 260,
+   "linhas": 265,
    "dominio": "hooks",
    "tabelas": [
     "cameras",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1d3dfc3868fe2cb208c33d997e5a0650778a061d",
+  "sha": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 14:08 UTC",
+  "generated_at": "2026-12-05 14:51 UTC",
   "files_total": 3175,
   "code_files": 2433,
-  "code_lines": 391076
+  "code_lines": 391098
  },
  "version": "1.3.2",
- "facts_hash": "031bb3cc5c96e336",
+ "facts_hash": "8ab777daac08968b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52106,7 +52106,7 @@
   {
    "module": "scripts",
    "files": 354,
-   "lines": 81103,
+   "lines": 81107,
    "tables": [
     "a",
     "alerts",
@@ -52799,7 +52799,7 @@
   {
    "module": "src/hooks",
    "files": 190,
-   "lines": 23525,
+   "lines": 23541,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -53113,7 +53113,7 @@
   {
    "module": "src/lib",
    "files": 308,
-   "lines": 57396,
+   "lines": 57402,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -53771,7 +53771,7 @@
   {
    "module": "supabase/functions",
    "files": 150,
-   "lines": 32101,
+   "lines": 32097,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -65426,6 +65426,10 @@
    {
     "file": "src/lib/rootCauseCorrelation.ts",
     "text": "Teto de atribuição: a soma das linhas-sentinela não pode imputar mais do"
+   },
+   {
+    "file": "src/lib/sanitization.ts",
+    "text": "* Script, style e iframe saem inteiros antes das demais tags: remover apenas"
    },
    {
     "file": "src/lib/schemas.ts",
@@ -135025,7 +135029,7 @@
   },
   "scripts/check-no-plain-rtsp.mjs": {
    "path": "scripts/check-no-plain-rtsp.mjs",
-   "lines": 96,
+   "lines": 94,
    "params": [
     {
      "name": "WORKERS_ROOT",
@@ -135428,7 +135432,7 @@
   },
   "scripts/exercise-healing-loop.mjs": {
    "path": "scripts/exercise-healing-loop.mjs",
-   "lines": 244,
+   "lines": 246,
    "env": [
     "DATABASE_URL",
     "HEALING_CI_USER_ID",
@@ -135456,7 +135460,7 @@
   },
   "scripts/generate-api-sdk.mjs": {
    "path": "scripts/generate-api-sdk.mjs",
-   "lines": 99,
+   "lines": 103,
    "exports": [
     "interface VisaoClientOptions",
     "class VisaoClient",
@@ -153819,7 +153823,7 @@
   },
   "src/hooks/useCameras.ts": {
    "path": "src/hooks/useCameras.ts",
-   "lines": 109,
+   "lines": 120,
    "exports": [
     "type DbCamera",
     "type DbCameraInsert",
@@ -155870,7 +155874,7 @@
   },
   "src/hooks/useMultiCameraRecognition.ts": {
    "path": "src/hooks/useMultiCameraRecognition.ts",
-   "lines": 260,
+   "lines": 265,
    "exports": [
     "interface RecognitionResult",
     "type LayoutType",
@@ -155891,6 +155895,15 @@
     }
    ],
    "table_cols": {
+    "cameras": [
+     "id",
+     "location",
+     "name",
+     "status",
+     "substream_enabled",
+     "substream_url",
+     "thumbnail"
+    ],
     "registered_persons": [
      "id",
      "list_type",
@@ -159951,7 +159964,7 @@
   },
   "src/lib/navigationCLSLog.ts": {
    "path": "src/lib/navigationCLSLog.ts",
-   "lines": 161,
+   "lines": 166,
    "exports": [
     "interface NavigationCLSEntry",
     "function appendNavigationCLS",
@@ -160637,6 +160650,9 @@
     "function sanitizeJson",
     "function stripHtml",
     "function escapeSpecialChars"
+   ],
+   "rule_comments": [
+    "* Script, style e iframe saem inteiros antes das demais tags: remover apenas"
    ],
    "doc": "Input Sanitization Utilities - VISÃO Protege o sistema contra ataques de XSS e injeção."
   },
@@ -164800,7 +164816,7 @@
   },
   "src/lib/devices/onvifPullPointParse.ts": {
    "path": "src/lib/devices/onvifPullPointParse.ts",
-   "lines": 255,
+   "lines": 252,
    "exports": [
     "interface ParsedOnvifEvent",
     "interface ParsedSubscribeResponse",
@@ -165218,7 +165234,7 @@
   },
   "src/lib/devices/__tests__/onvifPullPointParse.test.ts": {
    "path": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
-   "lines": 171,
+   "lines": 175,
    "is_test": true,
    "tests": [
     "parseSubscribeResponse",
@@ -174572,7 +174588,7 @@
   },
   "supabase/functions/_shared/onvifPullPointParse.ts": {
    "path": "supabase/functions/_shared/onvifPullPointParse.ts",
-   "lines": 258,
+   "lines": 253,
    "exports": [
     "interface ParsedOnvifEvent",
     "interface ParsedSubscribeResponse",
@@ -175032,7 +175048,7 @@
   },
   "supabase/functions/_shared/replicate.ts": {
    "path": "supabase/functions/_shared/replicate.ts",
-   "lines": 215,
+   "lines": 214,
    "exports": [
     "interface ReplicatePrediction",
     "interface RunModelOptions",
@@ -176924,7 +176940,7 @@
   },
   "supabase/functions/camera-ptz-control/index.ts": {
    "path": "supabase/functions/camera-ptz-control/index.ts",
-   "lines": 706,
+   "lines": 708,
    "exports": [
     "function parsePtzStatus"
    ],
@@ -184049,10 +184065,36 @@
   }
  },
  "git": {
-  "sha": "1d3dfc3868fe2cb208c33d997e5a0650778a061d",
+  "sha": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "03865e8",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "scripts/check-no-plain-rtsp.mjs",
+     "scripts/exercise-healing-loop.mjs",
+     "scripts/generate-api-sdk.mjs",
+     "scripts/run-camera-load-test.mjs",
+     "src/components/MultiCameraRecognition.tsx",
+     "src/components/recognition/CameraFeedCard.tsx",
+     "src/hooks/useCameras.ts",
+     "src/hooks/useMultiCameraRecognition.ts",
+     "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+     "src/lib/devices/onvifPullPointParse.ts",
+     "src/lib/navigationCLSLog.ts",
+     "src/lib/sanitization.ts",
+     "supabase/functions/_shared/onvifPullPointParse.ts",
+     "supabase/functions/_shared/replicate.ts",
+     "supabase/functions/camera-ptz-control/index.ts",
+     "supabase/functions/glacier-stuck-monitor/index.ts",
+     "supabase/functions/upload-media/index.ts"
+    ]
+   },
    {
     "sha": "1d3dfc3",
     "date": "2026-12-05",
@@ -184368,16 +184410,6 @@
     "files": [
      "supabase/functions/cron-watchdog/index.ts"
     ]
-   },
-   {
-    "sha": "f59a20a",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)",
-    "files": [
-     "src/hooks/__tests__/useRealtimeAlerts.test.tsx",
-     "src/hooks/useRealtimeAlerts.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -184386,11 +184418,39 @@
     4
    ],
    [
-    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    3
+   ],
+   [
+    "scripts/check-no-plain-rtsp.mjs",
     2
    ],
    [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "scripts/exercise-healing-loop.mjs",
+    2
+   ],
+   [
+    "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
+    2
+   ],
+   [
+    "src/lib/devices/onvifPullPointParse.ts",
+    2
+   ],
+   [
+    "src/lib/sanitization.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/onvifPullPointParse.ts",
+    2
+   ],
+   [
+    "supabase/functions/camera-ptz-control/index.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
     2
    ],
    [
@@ -184398,67 +184458,39 @@
     2
    ],
    [
-    "src/components/analytics/SimpleBarChart.tsx",
+    "scripts/generate-api-sdk.mjs",
     1
    ],
    [
-    "src/hooks/useHeatmap.tsx",
+    "scripts/run-camera-load-test.mjs",
     1
    ],
    [
-    "src/pages/AnalyticsPage.tsx",
+    "src/components/MultiCameraRecognition.tsx",
     1
    ],
    [
-    "tests/e2e/mobile-nav-scroll-positions.spec.ts",
+    "src/components/recognition/CameraFeedCard.tsx",
     1
    ],
    [
-    ".dockerignore",
+    "src/hooks/useCameras.ts",
     1
    ],
    [
-    "Dockerfile",
+    "src/hooks/useMultiCameraRecognition.ts",
     1
    ],
    [
-    "docker-compose.yml",
+    "src/lib/navigationCLSLog.ts",
     1
    ],
    [
-    "docker/nginx.conf",
+    "supabase/functions/_shared/replicate.ts",
     1
    ],
    [
-    "supabase/functions/camera-health-monitor/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261205120000_offline_alert_backoff.sql",
-    1
-   ],
-   [
-    "supabase/functions/connectivity-resolution-alert/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/cron-watchdog-escalate/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20260731000000_recuperacao_historico_audit_snapshot.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20260731180000_recuperacao_historico_cron_endpoint.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20260731200000_recuperacao_historico_fixes_lgpd.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202201000_dispatch_pending_rule_alerts.sql",
+    "supabase/functions/glacier-stuck-monitor/index.ts",
     1
    ]
   ]

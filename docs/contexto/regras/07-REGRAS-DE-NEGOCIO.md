@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1d3dfc3868` · branch `main` · 2026-12-05 14:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03865e85ef` · branch `main` · 2026-12-05 14:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4411,11 +4411,11 @@ _nenhum item encontrado_
 | * Veredito final. O denominador é apenas `alive + deaf`: incluir linhas | `src/lib/relayVerdict.ts` |
 | 100)}% de não-resposta, abaixo do limite`, | `src/lib/relayVerdict.ts` |
 | Teto de atribuição: a soma das linhas-sentinela não pode imputar mais do | `src/lib/rootCauseCorrelation.ts` |
+| * Script, style e iframe saem inteiros antes das demais tags: remover apenas | `src/lib/sanitization.ts` |
 | * VISÃO - Schemas de validação Zod | `src/lib/schemas.ts` |
 | Single source of truth para validação frontend + backend | `src/lib/schemas.ts` |
 | REGRA DE AUTOMAÇÃO | `src/lib/schemas.ts` |
 | * Disponível somente em DEV ou quando ?debug=skeletons está presente. | `src/lib/skeletonFailureFlag.ts` |
 | * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
 | * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
-| * Onda 142 — regra única das 4 invariantes estruturais do árbitro de cura. | `src/lib/agents/arbiterInvariants.ts` |
-| … +801 linhas — lista completa em `context.json` | |
+| … +802 linhas — lista completa em `context.json` | |

@@ -1623,7 +1623,7 @@
   {
    "arquivo": "src/lib/devices/__tests__/onvifPullPointParse.test.ts",
    "tipo": "unit",
-   "linhas": 171,
+   "linhas": 175,
    "testa": [
     "src/lib/devices/onvifPullPointParse.ts"
    ],

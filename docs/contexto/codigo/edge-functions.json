@@ -522,7 +522,7 @@
    "nome": "camera-ptz-control",
    "entrada": "supabase/functions/camera-ptz-control/index.ts",
    "arquivos": 2,
-   "linhas": 751,
+   "linhas": 753,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

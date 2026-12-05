@@ -3157,7 +3157,7 @@
     "stripTags"
    ],
    "export_default": null,
-   "linhas": 255,
+   "linhas": 252,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -5737,7 +5737,7 @@
     "getNavigationCLSSessionId"
    ],
    "export_default": null,
-   "linhas": 161,
+   "linhas": 166,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

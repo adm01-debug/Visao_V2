@@ -1024,7 +1024,7 @@
   {
    "arquivo": "scripts/check-no-plain-rtsp.mjs",
    "descricao": "* Wave Fortress 3 - Gate CI: stream_url e service_role only.",
-   "linhas": 96,
+   "linhas": 94,
    "env": [],
    "npm_scripts": [
     "check:no-plain-rtsp",
@@ -1443,7 +1443,7 @@
   {
    "arquivo": "scripts/exercise-healing-loop.mjs",
    "descricao": "* Onda 141 — Exercício do laço completo de `heal_local_agents()`.",
-   "linhas": 244,
+   "linhas": 246,
    "env": [
     "DATABASE_URL",
     "HEALING_CI_USER_ID",
@@ -1469,7 +1469,7 @@
   {
    "arquivo": "scripts/generate-api-sdk.mjs",
    "descricao": "* Gera SDK TypeScript a partir de public/openapi.yaml.",
-   "linhas": 99,
+   "linhas": 103,
    "env": [],
    "npm_scripts": [],
    "workflows": [],

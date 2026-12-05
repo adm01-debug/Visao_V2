@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1d3dfc3868fe2cb208c33d997e5a0650778a061d` (2026-12-05T11:00:03-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `03865e85ef7cb99f134e20ed35c30c87c1095adf` (2026-12-05T11:48:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3100 |
 | arquivos_codigo | 2000 |
-| linhas_codigo | 345632 |
+| linhas_codigo | 345654 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -398,8 +398,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23029 nós · 40002 arestas · 1984 comunidades · grafo do commit `1d3dfc38`
-- comunidades maiores: button.tsx (489), cn (403), scripts (339), App.tsx (300), input.tsx (231), react (179), supabase/client.ts (173), LocalAgentsPage.tsx (137), RecordingsPage.tsx (131), rateLimiter.ts (127), CameraDetailView.tsx (126), DashboardV2.tsx (116)
+- 23031 nós · 40005 arestas · 1977 comunidades · grafo do commit `03865e85`
+- comunidades maiores: button.tsx (513), cn (432), App.tsx (368), scripts (339), CameraSetupWizard.tsx (253), utils.ts (190), PtzCalibrationPanel.tsx (157), rateLimiter.ts (127), lib/logger.ts (112), webhookSchemas.ts (106), snapshot.py (89), gerar.mjs (87)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -408,7 +408,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (26)
 - bun.lock (24)
 - package-lock.json (23)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (13)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (14)
 - scripts/automation.config.json (10)
 - scripts/README.md (8)
 - docs/agentes/github-ci.md (6)
@@ -999,6 +999,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-05 `03865e8` fix: corrige 12 alertas de seguranca do CodeQL (#387)
 - 2026-12-05 `1d3dfc3` fix(analytics): remove campo recordings que era sempre zero (#385)
 - 2026-12-05 `c57996f` fix(e2e): overlay de hit-target nao conta como flutuante (#384)
 - 2026-12-05 `1942360` fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)
@@ -1013,7 +1014,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `f9539ec` fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)
 - 2026-12-04 `3241cab` fix(rotas): tira as telas de dev do build de producao (n-167) (#371)
 - 2026-12-04 `46de688` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
-- 2026-12-04 `4e3771a` docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
