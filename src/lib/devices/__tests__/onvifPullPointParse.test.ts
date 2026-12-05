@@ -5,6 +5,7 @@ import {
   leaseFromDeviceClocks,
   classifySoapFailure,
   isDeadSubscriptionFault,
+  stripTags,
 } from '../onvifPullPointParse';
 
 /**
@@ -147,5 +148,23 @@ describe('isDeadSubscriptionFault', () => {
     }
     expect(isDeadSubscriptionFault('timeout')).toBe(false);
     expect(isDeadSubscriptionFault('')).toBe(false);
+  });
+});
+
+describe('stripTags', () => {
+  it('remove tags aninhadas que sobreviveriam a um replace único', () => {
+    // `<<script>alert(1)//<script>` deixa `<script>` com um replace só;
+    // o resíduo remontado é o que o CodeQL aponta como sanitização incompleta.
+    expect(stripTags('<<script>alert(1)//<script>x')).not.toMatch(/[<>]/);
+    expect(stripTags('a<img src=x onerror=1>b')).toBe('ab');
+  });
+
+  it('rejeita o tópico inteiro quando sobra resíduo de tag', () => {
+    expect(stripTags('<<<b>>>x')).toBe('');
+  });
+
+  it('preserva tópicos legítimos do dialeto ConcreteSet', () => {
+    const legit = 'tns1:RuleEngine/CellMotionDetector[Motion]=true';
+    expect(stripTags(legit)).toBe(legit);
   });
 });

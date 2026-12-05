@@ -126,6 +126,24 @@ export function leaseFromDeviceClocks(
   return delta > 0 ? delta : null;
 }
 
+/**
+ * Remove tags XML de uma entrada vinda da rede (resposta ONVIF do aparelho).
+ * Repete até estabilizar: um replace único é burlável com tags aninhadas
+ * (`<<script>x</script>`), porque o texto removido pode remontar outra tag.
+ * Se ainda sobrar `<` ou `>`, a entrada não é um tópico legítimo e vira vazio.
+ */
+export function stripTags(value: string): string {
+  let previous = value;
+  let current = previous.replace(/<[^>]*>/g, '');
+  let guard = 0;
+  while (current !== previous && guard < 8) {
+    previous = current;
+    current = previous.replace(/<[^>]*>/g, '');
+    guard += 1;
+  }
+  return /[<>]/.test(current) ? '' : current;
+}
+
 /** Eventos de uma resposta de `PullMessages`. */
 export function parsePullMessages(xml: string): ParsedOnvifEvent[] {
   if (typeof xml !== 'string' || xml.length === 0) return [];
@@ -138,7 +156,7 @@ export function parsePullMessages(xml: string): ParsedOnvifEvent[] {
     const topicRaw = firstTagContent(block, 'Topic');
     if (!topicRaw) continue;
     // O tópico costuma vir com o dialeto ConcreteSet e prefixo tns1.
-    const topic = decodeEntities(topicRaw.replace(/<[^>]*>/g, '').trim());
+    const topic = decodeEntities(stripTags(topicRaw)).trim();
     if (topic.length === 0) continue;
 
     // Há DOIS elementos chamados `Message` aninhados: o envelope da notificação
