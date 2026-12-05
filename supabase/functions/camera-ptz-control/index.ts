@@ -10,6 +10,7 @@ import {
 } from '../_shared/relayTransport.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 const PTZ_TIMEOUT_MS = 6000;
 
 type PtzCommand =
@@ -111,7 +112,7 @@ function b64(str: string) {
 
 function authHeader(cfg: any): Record<string, string> {
   if (!cfg.username) return {};
-  return { Authorization: `Basic ${b64(`${cfg.username}:${cfg.password_encrypted ?? ''}`)}` };
+  return { Authorization: `Basic ${b64(`${cfg.username}:${cfg.ptzPassword ?? ''}`)}` };
 }
 
 async function driverHikvision(
@@ -482,6 +483,18 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Senha decifrada uma vez; os drivers leem `cfg.ptzPassword`. N-017.
+    let ptzPassword = '';
+    try {
+      ptzPassword = await resolvePtzPassword(admin, camera_id, (cfg as any).password_encrypted);
+    } catch (e) {
+      return new Response(
+        JSON.stringify({ error: 'ptz_senha_indisponivel', detail: (e as Error).message }),
+        { status: 409, headers: { ...cors, 'Content-Type': 'application/json' } }
+      );
+    }
+    const cfgComSenha = { ...(cfg as any), ptzPassword };
+
     // Resolve transporte (direto ou via Agente Local)
     const resolution = await resolveRelayTransport(req, relay_agent_id);
     if (resolution.error) {
@@ -608,7 +621,7 @@ Deno.serve(async (req) => {
     let camStatus = 0,
       camBody = '';
     try {
-      const camResp = await dispatch(resolution.transport, cfg, command, clampedParams);
+      const camResp = await dispatch(resolution.transport, cfgComSenha, command, clampedParams);
       camStatus = camResp.status;
       camBody = (camResp.text ?? '').slice(0, 500);
     } catch (e) {

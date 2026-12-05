@@ -267,7 +267,7 @@ export function AddCameraDialog({
   }, [open]);
 
   const { createCamera, deleteCamera, refetch } = useCameras();
-  const { storeCredentials, loading: vaultLoading } = useCameraVault();
+  const { storeCredentials, storePtzPassword, loading: vaultLoading } = useCameraVault();
   const rtspValidation = useRtspValidation();
   const substreamValidation = useRtspValidation();
   const firstSnapshot = useFirstSnapshot();
@@ -902,11 +902,17 @@ export function AddCameraDialog({
           port: values.ptzConfig.port,
           channel: values.ptzConfig.channel,
           username: values.ptzConfig.username,
-          password_encrypted: values.ptzConfig.password,
+          // A senha nao entra aqui: `store_ptz` cifra com envelope (DEK+KEK) e
+          // grava so o ciphertext. N-017.
+          password_encrypted: null,
           default_speed: values.ptzConfig.default_speed,
           capabilities: {},
         });
         if (ptzErr) throw new Error(`PTZ: ${ptzErr.message}`);
+
+        if (values.ptzConfig.password) {
+          await storePtzPassword(camera.id, values.ptzConfig.password);
+        }
 
         // Descoberta assíncrona pós-criação (importa presets se ONVIF)
         if (values.ptzConfig.protocol === 'onvif') {
