@@ -57,10 +57,22 @@ export function sanitizeJson<T>(input: string, defaultValue: T): T {
 }
 
 /**
- * Remove tags HTML de uma string
+ * Remove tags HTML de uma string.
+ *
+ * Repete a remoção até estabilizar: um replace único é burlável com tags
+ * aninhadas (`<<script>x</script>`), porque o texto removido remonta outra tag.
+ * Se sobrar `<` ou `>` mesmo assim, a entrada não é texto confiável e vira vazio.
  */
 export function stripHtml(input: string): string {
-  return input.replace(/<[^>]*>/g, '');
+  let previous = input;
+  let current = previous.replace(/<[^>]*>/g, '');
+  let guard = 0;
+  while (current !== previous && guard < 8) {
+    previous = current;
+    current = previous.replace(/<[^>]*>/g, '');
+    guard += 1;
+  }
+  return /[<>]/.test(current) ? '' : current;
 }
 
 /**

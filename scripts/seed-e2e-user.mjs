@@ -13,6 +13,7 @@
  * Requer no env:
  *   VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY + SUPABASE_SERVICE_ROLE_KEY
  */
+import { randomInt } from 'node:crypto';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
@@ -48,7 +49,7 @@ if (!password) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%&*';
   password =
     'Aa1!' +
-    Array.from({ length: 14 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    Array.from({ length: 14 }, () => chars[randomInt(chars.length)]).join('');
   console.log(`[seed-e2e] 🔑 Senha gerada (dev local): ${password}`);
   console.log(`[seed-e2e] (exporte E2E_TEST_PASSWORD="${password}" para reuso)`);
 }
