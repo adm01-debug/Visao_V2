@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
+  "sha": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 11:53 UTC",
+  "generated_at": "2026-12-05 12:33 UTC",
   "files_total": 3175,
   "code_files": 2433,
-  "code_lines": 390989
+  "code_lines": 391021
  },
  "version": "1.3.2",
- "facts_hash": "d79875c73d3b1f70",
+ "facts_hash": "9b0ba0f22d3d63c1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53982,7 +53982,7 @@
   {
    "module": "supabase/migrations",
    "files": 394,
-   "lines": 40682,
+   "lines": 40714,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -182892,7 +182892,7 @@
   },
   "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql": {
    "path": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
-   "lines": 92,
+   "lines": 124,
    "errors": [
     "\n    ) then coalesce(\n      (select jsonb_build_object(",
     " eram as unicas functions disparadas pelo\n-- "
@@ -184019,10 +184019,31 @@
   }
  },
  "git": {
-  "sha": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
+  "sha": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "1942360",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)",
+    "files": [
+     "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
+    ]
+   },
+   {
+    "sha": "5818e0d",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "infra(docker): imagem roda sem root e o build volta a funcionar (#372)",
+    "files": [
+     ".dockerignore",
+     "Dockerfile",
+     "docker-compose.yml",
+     "docker/nginx.conf"
+    ]
+   },
    {
     "sha": "1470e6c",
     "date": "2026-12-05",
@@ -184325,34 +184346,6 @@
     "files": [
      "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
     ]
-   },
-   {
-    "sha": "6e38398",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: assina o avatar carregado de bucket privado (#351)",
-    "files": [
-     "src/hooks/useAvatarUpload.ts",
-     "src/lib/avatarUrl.ts",
-     "src/pages/ProfilePage.tsx",
-     "supabase/functions/admin-users/index.ts",
-     "vite.config.ts"
-    ]
-   },
-   {
-    "sha": "f86fa1e",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(edge): exige x-cron-secret nas edges disparadas por cron (#350)",
-    "files": [
-     "supabase/functions/_shared/cronGuard.ts",
-     "supabase/functions/glacier-stuck-monitor/index.ts",
-     "supabase/functions/monitoring-center-dispatch/index.ts",
-     "supabase/functions/preview-telemetry-alert/index.ts",
-     "supabase/functions/vault-coverage-watchdog/index.ts",
-     "supabase/functions/watchdog-ack-sla-alert/index.ts",
-     "supabase/migrations/20261204160000_guarda_x_cron_secret_edges.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -184365,8 +184358,28 @@
     3
    ],
    [
+    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+    2
+   ],
+   [
     "src/components/cameras/AddCameraDialog.tsx",
     2
+   ],
+   [
+    ".dockerignore",
+    1
+   ],
+   [
+    "Dockerfile",
+    1
+   ],
+   [
+    "docker-compose.yml",
+    1
+   ],
+   [
+    "docker/nginx.conf",
+    1
    ],
    [
     "supabase/functions/camera-health-monitor/index.ts",
@@ -184382,10 +184395,6 @@
    ],
    [
     "supabase/functions/cron-watchdog-escalate/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
     1
    ],
    [
@@ -184418,22 +184427,6 @@
    ],
    [
     "src/hooks/usePeopleCountFromAnalyses.ts",
-    1
-   ],
-   [
-    "src/components/RuleEditor.tsx",
-    1
-   ],
-   [
-    "scripts/ai-context/gerar.mjs",
-    1
-   ],
-   [
-    "scripts/ci/build-playwright-summary.mjs",
-    1
-   ],
-   [
-    "scripts/exercise-healing-loop.mjs",
     1
    ]
   ]

@@ -2895,11 +2895,11 @@
    {
     "arquivo": "Dockerfile",
     "base": [
-     "nginx:alpine",
+     "nginxinc/nginx-unprivileged:alpine",
      "node:22-alpine"
     ],
     "portas": [
-     "80"
+     "8080"
     ]
    },
    {

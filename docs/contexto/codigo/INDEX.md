@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1470e6c57c77f33a5bd18fd45cc2d01ced4fef84` (2026-12-05T08:46:31-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `19423600e958dbedc145e7fc9ab8e791b0b28bd2` (2026-12-05T09:32:34-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -398,16 +398,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23029 nós · 40002 arestas · 1984 comunidades · grafo do commit `1470e6c5`
+- 23029 nós · 40002 arestas · 1984 comunidades · grafo do commit `19423600`
 - comunidades maiores: button.tsx (489), cn (403), scripts (339), App.tsx (300), input.tsx (231), react (179), supabase/client.ts (173), LocalAgentsPage.tsx (137), RecordingsPage.tsx (131), rateLimiter.ts (127), CameraDetailView.tsx (126), DashboardV2.tsx (116)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- package.json (35)
+- package.json (32)
 - CHANGELOG.md (26)
-- package-lock.json (26)
 - bun.lock (24)
+- package-lock.json (23)
 - docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (13)
 - scripts/automation.config.json (10)
 - scripts/README.md (8)
@@ -999,21 +999,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
-- 2026-12-05 `1470e6c5` fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)
-- 2026-12-05 `db3ac970` fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)
-- 2026-12-05 `395ec535` chore(migrations): recupera as 4 migrations orfas do historico (#380)
-- 2026-12-05 `4eed493f` fix(dashboard): sparkline so aparece com serie historica real (#378)
-- 2026-12-05 `178e0a5e` fix(dashboard): contagem de pessoas passa a vir de analise real (#377)
-- 2026-12-05 `d56b4279` fix(regras): editor seleciona cameras reais, nao mais o mock (#376)
-- 2026-12-05 `2ee0fa25` fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)
-- 2026-12-05 `f9539ecc` fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)
-- 2026-12-04 `3241caba` fix(rotas): tira as telas de dev do build de producao (n-167) (#371)
-- 2026-12-04 `46de688f` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
-- 2026-12-04 `4e3771a6` docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)
-- 2026-12-04 `e9bb8994` fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)
-- 2026-12-04 `e7c6883d` fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)
-- 2026-12-04 `35d9ec28` fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)
-- 2026-12-04 `77d13da4` fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)
+- 2026-12-05 `1942360` fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)
+- 2026-12-05 `5818e0d` infra(docker): imagem roda sem root e o build volta a funcionar (#372)
+- 2026-12-05 `1470e6c` fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)
+- 2026-12-05 `db3ac97` fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)
+- 2026-12-05 `395ec53` chore(migrations): recupera as 4 migrations orfas do historico (#380)
+- 2026-12-05 `4eed493` fix(dashboard): sparkline so aparece com serie historica real (#378)
+- 2026-12-05 `178e0a5` fix(dashboard): contagem de pessoas passa a vir de analise real (#377)
+- 2026-12-05 `d56b427` fix(regras): editor seleciona cameras reais, nao mais o mock (#376)
+- 2026-12-05 `2ee0fa2` fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)
+- 2026-12-05 `f9539ec` fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)
+- 2026-12-04 `3241cab` fix(rotas): tira as telas de dev do build de producao (n-167) (#371)
+- 2026-12-04 `46de688` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
+- 2026-12-04 `4e3771a` docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)
+- 2026-12-04 `e9bb899` fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)
+- 2026-12-04 `e7c6883` fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,138 +2,138 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1470e6c57c77f33a5bd18fd45cc2d01ced4fef84",
+  "commit": "19423600e958dbedc145e7fc9ab8e791b0b28bd2",
   "branch": "main",
-  "data_commit": "2026-12-05T08:46:31-03:00",
+  "data_commit": "2026-12-05T09:32:34-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
    {
-    "sha": "1470e6c5",
+    "sha": "1942360",
+    "data": "2026-12-05",
+    "assunto": "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)"
+   },
+   {
+    "sha": "5818e0d",
+    "data": "2026-12-05",
+    "assunto": "infra(docker): imagem roda sem root e o build volta a funcionar (#372)"
+   },
+   {
+    "sha": "1470e6c",
     "data": "2026-12-05",
     "assunto": "fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)"
    },
    {
-    "sha": "db3ac970",
+    "sha": "db3ac97",
     "data": "2026-12-05",
     "assunto": "fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)"
    },
    {
-    "sha": "395ec535",
+    "sha": "395ec53",
     "data": "2026-12-05",
     "assunto": "chore(migrations): recupera as 4 migrations orfas do historico (#380)"
    },
    {
-    "sha": "4eed493f",
+    "sha": "4eed493",
     "data": "2026-12-05",
     "assunto": "fix(dashboard): sparkline so aparece com serie historica real (#378)"
    },
    {
-    "sha": "178e0a5e",
+    "sha": "178e0a5",
     "data": "2026-12-05",
     "assunto": "fix(dashboard): contagem de pessoas passa a vir de analise real (#377)"
    },
    {
-    "sha": "d56b4279",
+    "sha": "d56b427",
     "data": "2026-12-05",
     "assunto": "fix(regras): editor seleciona cameras reais, nao mais o mock (#376)"
    },
    {
-    "sha": "2ee0fa25",
+    "sha": "2ee0fa2",
     "data": "2026-12-05",
     "assunto": "fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)"
    },
    {
-    "sha": "f9539ecc",
+    "sha": "f9539ec",
     "data": "2026-12-05",
     "assunto": "fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)"
    },
    {
-    "sha": "3241caba",
+    "sha": "3241cab",
     "data": "2026-12-04",
     "assunto": "fix(rotas): tira as telas de dev do build de producao (n-167) (#371)"
    },
    {
-    "sha": "46de688f",
+    "sha": "46de688",
     "data": "2026-12-04",
     "assunto": "fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)"
    },
    {
-    "sha": "4e3771a6",
+    "sha": "4e3771a",
     "data": "2026-12-04",
     "assunto": "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)"
    },
    {
-    "sha": "e9bb8994",
+    "sha": "e9bb899",
     "data": "2026-12-04",
     "assunto": "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)"
    },
    {
-    "sha": "e7c6883d",
+    "sha": "e7c6883",
     "data": "2026-12-04",
     "assunto": "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)"
    },
    {
-    "sha": "35d9ec28",
+    "sha": "35d9ec2",
     "data": "2026-12-04",
     "assunto": "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)"
    },
    {
-    "sha": "77d13da4",
+    "sha": "77d13da",
     "data": "2026-12-04",
     "assunto": "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)"
    },
    {
-    "sha": "490f85e4",
+    "sha": "490f85e",
     "data": "2026-12-04",
     "assunto": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)"
    },
    {
-    "sha": "dbfd0482",
+    "sha": "dbfd048",
     "data": "2026-12-04",
     "assunto": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
    },
    {
-    "sha": "33c049fc",
+    "sha": "33c049f",
     "data": "2026-12-04",
     "assunto": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)"
    },
    {
-    "sha": "0f7c6a83",
+    "sha": "0f7c6a8",
     "data": "2026-12-04",
     "assunto": "fix: exige x-cron-secret no stream-health-probe (#353)"
    },
    {
-    "sha": "e4bcfecf",
+    "sha": "e4bcfec",
     "data": "2026-12-04",
     "assunto": "fix: remove as cameras semeadas por mockData.ts (#354)"
    },
    {
-    "sha": "929049b3",
+    "sha": "929049b",
     "data": "2026-12-04",
     "assunto": "fix: corrige colunas do vigia de purga do relay (#356)"
    },
    {
-    "sha": "6125e791",
+    "sha": "6125e79",
     "data": "2026-12-04",
     "assunto": "fix: placa por regex nao reporta confianca inventada (#363)"
    },
    {
-    "sha": "d02af972",
+    "sha": "d02af97",
     "data": "2026-12-04",
     "assunto": "fix: watchdog cobra jobs diarios com janela correta (#362)"
-   },
-   {
-    "sha": "4277330f",
-    "data": "2026-12-04",
-    "assunto": "fix: hook de reconhecimento facial usa tabelas reais (#361)"
-   },
-   {
-    "sha": "04f27ced",
-    "data": "2026-12-04",
-    "assunto": "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)"
    }
   ],
-  "arquivos_mudados_7d": 283,
+  "arquivos_mudados_7d": 287,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -199,19 +199,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "package.json",
-    "mudancas": 35
+    "mudancas": 32
    },
    {
     "arquivo": "CHANGELOG.md",
     "mudancas": 26
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 26
-   },
-   {
     "arquivo": "bun.lock",
     "mudancas": 24
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 23
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 147
+    "commits": 149
    },
    {
     "autor": "dependabot[bot]",
