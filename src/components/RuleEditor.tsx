@@ -3,7 +3,7 @@
  */
 import { useEffect, useState } from 'react';
 import { UIRule, RuleCondition, RuleConditionType, RuleActionType } from '@/types/rules';
-import { mockCameras } from '@/data/mockData';
+import { useCameras } from '@/hooks/useCameras';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,6 +37,9 @@ interface RuleEditorProps {
 }
 
 export function RuleEditor({ rule, isOpen, onClose, onSave }: RuleEditorProps) {
+  // Cameras vem do banco: com o mock do src/data a regra salvava um id
+  // que nao existia e nunca disparava.
+  const { cameras, loading: loadingCameras } = useCameras();
   const [formData, setFormData] = useState<RuleEditorFormData>(defaultRule);
 
   useEffect(() => {
@@ -221,18 +224,28 @@ export function RuleEditor({ rule, isOpen, onClose, onSave }: RuleEditorProps) {
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto p-2 bg-secondary/20 rounded-lg">
-              {mockCameras.map((camera) => (
-                <label
-                  key={camera.id}
-                  className="flex items-center gap-2 p-2 rounded hover:bg-secondary/30 cursor-pointer"
-                >
-                  <Checkbox
-                    checked={formData.cameras.includes(camera.id)}
-                    onCheckedChange={() => toggleCamera(camera.id)}
-                  />
-                  <span className="text-sm truncate">{camera.name}</span>
-                </label>
-              ))}
+              {loadingCameras ? (
+                <p className="col-span-2 text-sm text-muted-foreground p-2">
+                  Carregando câmeras...
+                </p>
+              ) : cameras.length === 0 ? (
+                <p className="col-span-2 text-sm text-muted-foreground p-2">
+                  Nenhuma câmera cadastrada. A regra valerá para todas.
+                </p>
+              ) : (
+                cameras.map((camera) => (
+                  <label
+                    key={camera.id}
+                    className="flex items-center gap-2 p-2 rounded hover:bg-secondary/30 cursor-pointer"
+                  >
+                    <Checkbox
+                      checked={formData.cameras.includes(camera.id)}
+                      onCheckedChange={() => toggleCamera(camera.id)}
+                    />
+                    <span className="text-sm truncate">{camera.name}</span>
+                  </label>
+                ))
+              )}
             </div>
           </div>
 
