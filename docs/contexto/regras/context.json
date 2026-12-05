@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e9bb89943dd9ea05f031f1dda3ef2f6025647f83",
+  "sha": "46de688fb55a02875aaec945bf88f79e453c352a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 01:54 UTC",
-  "files_total": 3166,
-  "code_files": 2425,
-  "code_lines": 390389
+  "generated_at": "2026-12-05 01:58 UTC",
+  "files_total": 3168,
+  "code_files": 2426,
+  "code_lines": 390449
  },
  "version": "1.3.2",
- "facts_hash": "f03f98e3c2e41c51",
+ "facts_hash": "ee9bea7748e08503",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -887,7 +887,7 @@
   "languages": {
    ".ts": 1000,
    ".tsx": 709,
-   ".sql": 406,
+   ".sql": 407,
    ".mjs": 289,
    ".js": 11,
    ".py": 8,
@@ -29731,10 +29731,10 @@
     "args": "p_days integer DEFAULT 3",
     "returns": "bigint",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql",
+    "src": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE deleted bigint; BEGIN IF p_days IS NULL OR p_days < 1 THEN RAISE EXCEPTION 'p_days deve ser >= 1'; END IF; PERFORM set_config('lock_timeout', '10s', true); DELETE FROM cron.job_run_details WHERE start_time < now() - make_interval(days => p_days); GET DIAGNOSTICS deleted = ROW_COUNT; RETURN deleted; END;",
+    "body": "DECLARE deleted bigint; total bigint := 0; batch constant integer := 5000; limite timestamp := now() - make_interval(days => p_days); BEGIN IF p_days IS NULL OR p_days < 1 THEN RAISE EXCEPTION 'p_days deve ser >= 1'; END IF; PERFORM set_config('lock_timeout', '10s', true); PERFORM set_config('statement_timeout', '120s', true); LOOP DELETE FROM cron.job_run_details WHERE ctid IN ( SELECT ctid FROM cron.job_run_details WHERE start_time < limite LIMIT batch ); GET DIAGNOSTICS deleted = ROW_COUNT; total := total + deleted; EXIT WHEN deleted < batch; END LOOP; RETURN total; END;",
     "raises": [
      "p_days deve ser >= 1"
     ],
@@ -34541,6 +34541,7 @@
    "supabase/migrations/20261204220000_revoga_anon_funcoes_internas.sql",
    "supabase/migrations/20261204230000_camera_host_sem_credencial.sql",
    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
+   "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -45690,11 +45691,6 @@
     "src": "supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql"
    },
    {
-    "function": "purge_cron_job_run_details",
-    "msg": "p_days deve ser >= 1",
-    "src": "supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql"
-   },
-   {
     "function": "import_settings_backup",
     "msg": "Nao autenticado",
     "src": "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql"
@@ -45763,6 +45759,11 @@
     "function": "get_ptz_password",
     "msg": "ptz_password_plaintext_legacy",
     "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "purge_cron_job_run_details",
+    "msg": "p_days deve ser >= 1",
+    "src": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql"
    }
   ],
   "seed": [
@@ -53892,8 +53893,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 387,
-   "lines": 40300,
+   "files": 388,
+   "lines": 40360,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -113602,10 +113603,10 @@
     "args": "p_days integer DEFAULT 3",
     "returns": "bigint",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql",
+    "src": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE deleted bigint; BEGIN IF p_days IS NULL OR p_days < 1 THEN RAISE EXCEPTION 'p_days deve ser >= 1'; END IF; PERFORM set_config('lock_timeout', '10s', true); DELETE FROM cron.job_run_details WHERE start_time < now() - make_interval(days => p_days); GET DIAGNOSTICS deleted = ROW_COUNT; RETURN deleted; END;",
+    "body": "DECLARE deleted bigint; total bigint := 0; batch constant integer := 5000; limite timestamp := now() - make_interval(days => p_days); BEGIN IF p_days IS NULL OR p_days < 1 THEN RAISE EXCEPTION 'p_days deve ser >= 1'; END IF; PERFORM set_config('lock_timeout', '10s', true); PERFORM set_config('statement_timeout', '120s', true); LOOP DELETE FROM cron.job_run_details WHERE ctid IN ( SELECT ctid FROM cron.job_run_details WHERE start_time < limite LIMIT batch ); GET DIAGNOSTICS deleted = ROW_COUNT; total := total + deleted; EXIT WHEN deleted < batch; END LOOP; RETURN total; END;",
     "raises": [
      "p_days deve ser >= 1"
     ],
@@ -115405,11 +115406,6 @@
     "src": "supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql"
    },
    {
-    "function": "purge_cron_job_run_details",
-    "msg": "p_days deve ser >= 1",
-    "src": "supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql"
-   },
-   {
     "function": "import_settings_backup",
     "msg": "Nao autenticado",
     "src": "supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql"
@@ -115478,6 +115474,11 @@
     "function": "get_ptz_password",
     "msg": "ptz_password_plaintext_legacy",
     "src": "supabase/migrations/20261205010000_ptz_senha_cifrada.sql"
+   },
+   {
+    "function": "purge_cron_job_run_details",
+    "msg": "p_days deve ser >= 1",
+    "src": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql"
    }
   ],
   "db_generated": [],
@@ -182586,6 +182587,10 @@
    "lines": 136,
    "uses_service_role": true
   },
+  "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql": {
+   "path": "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
+   "lines": 60
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -183704,10 +183709,29 @@
   }
  },
  "git": {
-  "sha": "e9bb89943dd9ea05f031f1dda3ef2f6025647f83",
+  "sha": "46de688fb55a02875aaec945bf88f79e453c352a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "46de688",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)",
+    "files": [
+     "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql"
+    ]
+   },
+   {
+    "sha": "4e3771a",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "docs/runbooks/DeployEdgeFunctions.md"
+    ]
+   },
    {
     "sha": "e9bb899",
     "date": "2026-12-04",
@@ -184039,37 +184063,15 @@
     "files": [
      "supabase/functions/monitoring-center-dispatch/index.ts"
     ]
-   },
-   {
-    "sha": "941bacd",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): webhook de alerta sai assinado com HMAC (recupera #293) (#340)",
-    "files": [
-     "supabase/functions/_shared/__tests__/webhookHmac_test.ts",
-     "supabase/functions/_shared/__tests__/webhookOutcome_test.ts",
-     "supabase/functions/_shared/webhookOutcome.ts",
-     "supabase/functions/send-alert-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "b54b89c",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(lgpd): exclusao de conta purga a foto biometrica e mais quatro buckets (#343)",
-    "files": [
-     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
-     "supabase/functions/_shared/storagePurge.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/functions/cron-watchdog/index.ts",
-    4
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    5
    ],
    [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "supabase/functions/cron-watchdog/index.ts",
     4
    ],
    [
@@ -184117,6 +184119,14 @@
     2
    ],
    [
+    "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
+    1
+   ],
+   [
+    "docs/runbooks/DeployEdgeFunctions.md",
+    1
+   ],
+   [
     "src/hooks/useCameraVault.ts",
     1
    ],
@@ -184134,14 +184144,6 @@
    ],
    [
     "supabase/functions/onvif-event-puller/index.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261205010000_ptz_senha_cifrada.sql",
-    1
-   ],
-   [
-    "scripts/check-no-plain-rtsp.mjs",
     1
    ]
   ]

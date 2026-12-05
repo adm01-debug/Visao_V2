@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9bb89943d` · branch `main` · 2026-12-05 01:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `46de688fb5` · branch `main` · 2026-12-05 01:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1020,7 +1020,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `escalation_decay_selftest` | rollback-selftest | `supabase/migrations/20260729161919_00bc1ea4-b469-4a82-8c5e-ec1a06bcbcad.sql` |
 | `_migrate_read_sql` | read_only_violation: only SELECT/WITH allowed | `supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql` |
 | `_migrate_read_sql` | multi_statement_not_allowed | `supabase/migrations/20260731144805_38b87846-b2f6-4a1d-b598-592a1bee9de6.sql` |
-| `purge_cron_job_run_details` | p_days deve ser >= 1 | `supabase/migrations/20260907120000_fix_operational_metrics_cron_health_and_purge.sql` |
 | `import_settings_backup` | Nao autenticado | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `import_settings_backup` | strategy invalida: % | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
 | `import_settings_backup` | schema_version invalida (esperado 1.0.0): % | `supabase/migrations/20261127120000_fix_import_settings_backup_schema.sql` |
@@ -1035,6 +1034,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `set_ptz_password` | ptz_config_not_found | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
 | `get_ptz_password` | forbidden | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
 | `get_ptz_password` | ptz_password_plaintext_legacy | `supabase/migrations/20261205010000_ptz_senha_cifrada.sql` |
+| `purge_cron_job_run_details` | p_days deve ser >= 1 | `supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

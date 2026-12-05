@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e9bb89943dd9ea05f031f1dda3ef2f6025647f83",
+  "commit": "46de688fb55a02875aaec945bf88f79e453c352a",
   "branch": "main",
-  "data_commit": "2026-12-04T22:52:28-03:00",
+  "data_commit": "2026-12-04T22:52:37-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "46de688f",
+    "data": "2026-12-04",
+    "assunto": "fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)"
+   },
+   {
+    "sha": "4e3771a6",
+    "data": "2026-12-04",
+    "assunto": "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)"
+   },
    {
     "sha": "e9bb8994",
     "data": "2026-12-04",
@@ -121,19 +131,9 @@
     "sha": "6ab7fe68",
     "data": "2026-12-04",
     "assunto": "docs: instalacao com a chave real e guias com o que foi medido (#346)"
-   },
-   {
-    "sha": "5453dbb1",
-    "data": "2026-12-04",
-    "assunto": "feat(scripts): gerador de tipos lendo o banco de producao via gateway MCP (#347)"
-   },
-   {
-    "sha": "7ab02767",
-    "data": "2026-12-04",
-    "assunto": "fix(comportamento): analise indisponivel para de fabricar dado (recupera #296) (#342)"
    }
   ],
-  "arquivos_mudados_7d": 254,
+  "arquivos_mudados_7d": 256,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "pasta": "src/components/ptz",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 136
+    "commits": 138
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3091,
+  "arquivos_total": 3093,
   "arquivos_codigo": 1999,
   "linhas_codigo": 345359,
   "rotas": 90,
@@ -334,12 +334,12 @@
   "hooks": 232,
   "edge_functions": 74,
   "tabelas": 187,
-  "migrations": 387,
+  "migrations": 388,
   "cron_jobs": 49,
   "testes": 300,
   "workflows": 46,
   "scripts": 358,
-  "docs_md": 423
+  "docs_md": 424
  },
  "por_pasta": {
   "agent/src": {

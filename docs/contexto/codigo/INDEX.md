@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e9bb89943dd9ea05f031f1dda3ef2f6025647f83` (2026-12-04T22:52:28-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `46de688fb55a02875aaec945bf88f79e453c352a` (2026-12-04T22:52:37-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1706), Markdown (423), SQL (406), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1706), Markdown (424), SQL (407), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3091 |
+| arquivos_total | 3093 |
 | arquivos_codigo | 1999 |
 | linhas_codigo | 345359 |
 | rotas | 90 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 232 |
 | edge_functions | 74 |
 | tabelas | 187 |
-| migrations | 387 |
+| migrations | 388 |
 | cron_jobs | 49 |
 | testes | 300 |
 | workflows | 46 |
 | scripts | 358 |
-| docs_md | 423 |
+| docs_md | 424 |
 
 ## Onde ficam as coisas
 - telas: src/pages (77)
@@ -397,8 +397,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23000 nós · 39964 arestas · 1944 comunidades · grafo do commit `e9bb8994`
-- comunidades maiores: button.tsx (546), cn (474), input.tsx (361), scripts (339), App.tsx (260), react (250), PtzCalibrationPanel.tsx (192), CameraSetupWizard.tsx (168), DashboardV2.tsx (148), rateLimiter.ts (130), webhookSchemas.ts (110), snapshot.py (89)
+- 23009 nós · 39971 arestas · 1961 comunidades · grafo do commit `46de688f`
+- comunidades maiores: card.tsx (447), scripts (339), react (331), App.tsx (293), cn (215), supabase/client.ts (186), MaintenanceConsolePage.tsx (154), rateLimiter.ts (133), LoadingStatesChecklistPage.tsx (123), PtzCalibrationPanel.tsx (118), DashboardV2.tsx (107), AddCameraDialog.tsx (103)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -407,7 +407,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (30)
 - CHANGELOG.md (26)
 - bun.lock (24)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (12)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (13)
 - scripts/automation.config.json (10)
 - scripts/README.md (8)
 - docs/agentes/github-ci.md (6)
@@ -994,10 +994,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/WEBSOCKET_GUIDE.md` — WebSocket Guide (83 linhas)
 - `docs/prod-readiness.md` — Visao_V2 - Prod Readiness Report (67 linhas)
 - `docs/qa-checklist-template.md` — ✅ Checklist Guiado de QA — Responsividade & Mobile Nav (211 linhas)
-- subpastas de docs/: docs/estado (25), docs/archive (20), docs/runbooks (16), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
+- subpastas de docs/: docs/estado (25), docs/archive (20), docs/runbooks (17), docs/agentes (6), docs/reverse (3), docs/contexto (2), docs/qa-runs (2), docs/adr (1), docs/analysis (1), docs/api (1), docs/audits (1)
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-04 `46de688f` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
+- 2026-12-04 `4e3771a6` docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)
 - 2026-12-04 `e9bb8994` fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)
 - 2026-12-04 `e7c6883d` fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)
 - 2026-12-04 `35d9ec28` fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)
@@ -1011,8 +1013,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `6125e791` fix: placa por regex nao reporta confianca inventada (#363)
 - 2026-12-04 `d02af972` fix: watchdog cobra jobs diarios com janela correta (#362)
 - 2026-12-04 `4277330f` fix: hook de reconhecimento facial usa tabelas reais (#361)
-- 2026-12-04 `04f27ced` fix: watchdog acusa falha atual e nao acumulado de 24h (#359)
-- 2026-12-04 `f59a20aa` feat: useRealtimeAlerts devolve alertas e estado de conexao (#360)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
