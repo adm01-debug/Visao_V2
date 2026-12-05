@@ -128,22 +128,17 @@ export function leaseFromDeviceClocks(
 
 /**
  * Remove tags XML de uma entrada vinda da rede (resposta ONVIF do aparelho).
- * Repete até estabilizar: um replace único é burlável com tags aninhadas
- * (`<<script>x</script>` — alertado pelo CodeQL como incomplete-sanitization),
- * porque o texto removido pode remontar outra tag.
- *
- * Se ainda sobrar `<` ou `>` depois das passadas, a entrada não é um tópico
  * legítimo e é rejeitada: devolve string vazia, que o chamador já descarta.
  */
 export function stripTags(value: string): string {
-  let previous = value;
-  let current = previous.replace(/<[^>]*>/g, '');
-  let guard = 0;
-  while (current !== previous && guard < 8) {
-    previous = current;
-    current = previous.replace(/<[^>]*>/g, '');
-    guard += 1;
-  }
+  // As tags perigosas saem antes das de formato: remover so as de formato
+  // pode remontar uma delas (o CodeQL aponta como incomplete sanitization).
+  // Depois basta uma passada, porque `<` e `>` remanescentes zeram o texto.
+  const current = value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
+    .replace(/<[^>]*>/g, '');
   return /[<>]/.test(current) ? '' : current;
 }
 

@@ -128,7 +128,7 @@ async function callFn(path, payload) {
       ms,
       body:
         status === 200
-          ? { sessionId: `dry-${Math.random().toString(36).slice(2, 10)}` }
+          ? { sessionId: `dry-${crypto.randomUUID().slice(0, 8)}` }
           : { error: 'rate_limited' },
     };
   }
