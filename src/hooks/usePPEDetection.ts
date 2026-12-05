@@ -1,5 +1,5 @@
 /**
- * VISÃO - usePPEDetection (Refactored)
+ * VISÃƒO - usePPEDetection (Refactored)
  * Composing from sub-hooks: usePPEVisionAI, usePPELocalML
  */
 
@@ -73,23 +73,55 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     error: mlError,
   } = useMLModels({ models: ['coco-ssd'], autoLoad: false });
 
-  // Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo
-  // onError já existente, uma vez por mudança de erro (ref evita disparar a cada render).
+  // Falha ao carregar o modelo (coco-ssd) nÃ£o pode ser silenciosa: repassa ao chamador pelo
+  // onError jÃ¡ existente, uma vez por mudanÃ§a de erro (ref evita disparar a cada render).
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   useEffect(() => {
     if (mlError)
-      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecção: ${mlError}`));
+      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecÃ§Ã£o: ${mlError}`));
   }, [mlError]);
   const { detectWithVisionAI } = usePPEVisionAI();
   const { detectWithLocalML } = usePPELocalML();
+
+  // `ppe_configs` e por camera (N-073). A aba de configuracao ja gravava nela,
+  // mas nada lia: confianca, intervalo, alerta e tolerancia nunca chegavam a
+  // deteccao. A config e lida por camera e aplicada no `detectPPE`.
+  type ConfigCamera = { enabled: boolean } & Partial<Omit<PPEConfig, 'useVisionAI'>>;
+  const configPorCamera = useRef<Map<string, ConfigCamera>>(new Map());
+  const carregarConfigDaCamera = useCallback(async (cameraId: string): Promise<ConfigCamera> => {
+    if (configPorCamera.current.has(cameraId)) return configPorCamera.current.get(cameraId)!;
+    const { data, error } = await supabase
+      .from('ppe_configs')
+      .select(
+        'enabled, min_confidence, detection_interval_ms, alert_on_violation, save_violations, grace_period_seconds'
+      )
+      .eq('camera_id', cameraId)
+      .maybeSingle();
+    const cfg =
+      error || !data
+        ? { enabled: true }
+        : {
+            enabled: data.enabled ?? true,
+            confidenceThreshold: Number(
+              data.min_confidence ?? DEFAULT_PPE_CONFIG.confidenceThreshold
+            ),
+            detectionInterval: data.detection_interval_ms ?? DEFAULT_PPE_CONFIG.detectionInterval,
+            alertOnViolation: data.alert_on_violation ?? DEFAULT_PPE_CONFIG.alertOnViolation,
+            saveViolations: data.save_violations ?? DEFAULT_PPE_CONFIG.saveViolations,
+            gracePeriodMs:
+              (data.grace_period_seconds ?? DEFAULT_PPE_CONFIG.gracePeriodMs / 1000) * 1000,
+          };
+    configPorCamera.current.set(cameraId, cfg);
+    return cfg;
+  }, []);
 
   // Main detection
   const detectPPE = useCallback(
     async (video: HTMLVideoElement, zoneConfig?: PPEZone): Promise<PersonPPEDetection[]> => {
       if (!video || video.readyState < 2) return [];
 
-      // Lazy-load COCO-SSD once per session (CSP/erro = última tentativa)
+      // Lazy-load COCO-SSD once per session (CSP/erro = Ãºltima tentativa)
       if (!loadTriggered.current) {
         loadTriggered.current = true;
         void loadModel('coco-ssd');
@@ -97,6 +129,12 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       if (!mlReady) return [];
       const results: PersonPPEDetection[] = [];
       const requiredPPE = zoneConfig?.requiredPPE || ['helmet', 'vest'];
+
+      // Config da camera (ppe_configs). Camera desabilitada nao detecta.
+      const cfgCamera = zoneConfig?.cameraId
+        ? await carregarConfigDaCamera(zoneConfig.cameraId)
+        : ({ enabled: true, ...config } as ConfigCamera);
+      if (!cfgCamera.enabled) return [];
 
       try {
         const persons = await detectPersons(video);
@@ -159,12 +197,15 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
 
           if (isCompliant) {
             onCompliance?.(detection);
-          } else if (missingItems.length > 0 && config.alertOnViolation) {
+          } else if (
+            missingItems.length > 0 &&
+            (cfgCamera.alertOnViolation ?? config.alertOnViolation)
+          ) {
             const violation: PPEViolation = {
               id: `viol-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
               personId: detection.personId,
               zoneId: zoneConfig?.id || 'default',
-              zoneName: zoneConfig?.name || 'Área Geral',
+              zoneName: zoneConfig?.name || 'Ãrea Geral',
               cameraId: zoneConfig?.cameraId || 'unknown',
               missingItems,
               timestamp: new Date(),
@@ -196,6 +237,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     [
       config,
       mlReady,
+      carregarConfigDaCamera,
       detectObjects,
       detectPersons,
       detectWithVisionAI,
@@ -210,12 +252,27 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     (video: HTMLVideoElement, zoneConfig?: PPEZone) => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       setIsDetecting(true);
-      intervalRef.current = setInterval(() => {
+      // O intervalo tambem vem de `ppe_configs` (por camera); enquanto le, usa o global.
+      const iniciar = (intervalo: number) => {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        intervalRef.current = setInterval(() => {
+          detectPPE(video, zoneConfig);
+        }, intervalo);
         detectPPE(video, zoneConfig);
-      }, config.detectionInterval);
-      detectPPE(video, zoneConfig);
+      };
+      iniciar(config.detectionInterval);
+      if (zoneConfig?.cameraId) {
+        void carregarConfigDaCamera(zoneConfig.cameraId).then((cfg) => {
+          if (
+            cfg.enabled &&
+            cfg.detectionInterval &&
+            cfg.detectionInterval !== config.detectionInterval
+          )
+            iniciar(cfg.detectionInterval);
+        });
+      }
     },
-    [detectPPE, config.detectionInterval]
+    [detectPPE, carregarConfigDaCamera, config.detectionInterval]
   );
 
   const stopContinuousDetection = useCallback(() => {
@@ -252,9 +309,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         alertEnabled: r.alert_on_violation ?? true,
         gracePeriodSeconds: r.grace_period_seconds ?? 5,
         polygon: (r.polygon as { x: number; y: number }[] | null) ?? undefined,
-        // Fallback para epoch (não "agora"): created_at ausente é dado
+        // Fallback para epoch (nÃ£o "agora"): created_at ausente Ã© dado
         // corrompido, e "agora" mascararia isso fazendo a zona parecer
-        // recém-criada na UI.
+        // recÃ©m-criada na UI.
         createdAt: new Date(r.created_at ?? 0),
       }))
     );
@@ -262,7 +319,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
   const createZone = useCallback(
     async (zone: Omit<PPEZone, 'id' | 'createdAt'>) => {
       if (!userId) {
-        toast.error('Sessão expirada');
+        toast.error('SessÃ£o expirada');
         return '';
       }
       const { data, error } = await supabase
@@ -332,7 +389,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         .order('created_at', { ascending: false })
         .limit(_limit);
       if (error) {
-        toast.error('Falha ao carregar violações', { description: error.message });
+        toast.error('Falha ao carregar violaÃ§Ãµes', { description: error.message });
         setViolations([]);
         return;
       }
@@ -372,7 +429,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       .update({ acknowledged: true, acknowledged_at: new Date().toISOString() })
       .eq('id', id);
     if (error) {
-      toast.error('Falha ao confirmar violação', { description: error.message });
+      toast.error('Falha ao confirmar violaÃ§Ã£o', { description: error.message });
       return;
     }
     setViolations((prev) => prev.map((v) => (v.id === id ? { ...v, acknowledged: true } : v)));
@@ -395,6 +452,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     loadZones();
     loadViolations();
   }, [loadZones, loadViolations]);
+
   useEffect(() => {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
