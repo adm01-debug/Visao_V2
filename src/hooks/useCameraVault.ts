@@ -45,6 +45,13 @@ export function useCameraVault() {
     [invoke]
   );
 
+  /** Senha PTZ passa pelo mesmo cofre da stream: nunca vai em claro para a tabela. */
+  const storePtzPassword = useCallback(
+    (camera_id: string, password: string) =>
+      invoke<{ ok: boolean }>({ action: 'store_ptz', camera_id, password }),
+    [invoke]
+  );
+
   const migrateBatch = useCallback(
     (limit = 50) =>
       invoke<{ ok: boolean; migrated: number; failed: number; total: number }>({
@@ -54,5 +61,5 @@ export function useCameraVault() {
     [invoke]
   );
 
-  return { loading, error, audit, storeCredentials, migrateBatch };
+  return { loading, error, audit, storeCredentials, storePtzPassword, migrateBatch };
 }
