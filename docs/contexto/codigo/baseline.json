@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "209a8bd9dffa5a40b3fcf52342a22a547537b803",
+  "commit": "88782442279afb51aa48a0d7017be4b3164fdc0a",
   "branch": "main",
-  "data_commit": "2026-12-06T02:44:45-03:00",
+  "data_commit": "2026-12-06T02:54:53-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "8878244",
+    "data": "2026-12-06",
+    "assunto": "feat(recordings): timeline de gravações por câmera com zoom e marcadores (N-067) (#394)"
+   },
    {
     "sha": "209a8bd",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "35d9ec2",
     "data": "2026-12-04",
     "assunto": "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)"
-   },
-   {
-    "sha": "77d13da",
-    "data": "2026-12-04",
-    "assunto": "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)"
    }
   ],
-  "arquivos_mudados_7d": 325,
+  "arquivos_mudados_7d": 334,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -157,11 +157,11 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/lib/__tests__",
-    "mudancas": 15
+    "mudancas": 17
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 157
+    "commits": 158
    },
    {
     "autor": "dependabot[bot]",
@@ -322,21 +322,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3126,
-  "arquivos_codigo": 2021,
-  "linhas_codigo": 348858,
+  "arquivos_total": 3132,
+  "arquivos_codigo": 2027,
+  "linhas_codigo": 349506,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
-  "componentes": 636,
+  "componentes": 638,
   "hooks": 235,
   "edge_functions": 78,
   "tabelas": 187,
   "migrations": 397,
   "cron_jobs": 52,
-  "testes": 310,
+  "testes": 312,
   "workflows": 46,
   "scripts": 359,
   "docs_md": 424
@@ -1759,8 +1759,8 @@
    "linhas": 4639
   },
   "src/components": {
-   "arquivos": 658,
-   "linhas": 90550
+   "arquivos": 660,
+   "linhas": 90815
   },
   "src/config": {
    "arquivos": 12,
@@ -1780,7 +1780,7 @@
   },
   "src/hooks": {
    "arquivos": 195,
-   "linhas": 24014
+   "linhas": 24033
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1795,8 +1795,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 315,
-   "linhas": 58246
+   "arquivos": 319,
+   "linhas": 58593
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1808,7 +1808,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25394
+   "linhas": 25411
   },
   "src/providers": {
    "arquivos": 7,
@@ -1961,12 +1961,12 @@
    "linhas": 697
   },
   {
-   "arquivo": "supabase/functions/nvr-recording-download/index.ts",
-   "linhas": 677
+   "arquivo": "src/pages/RecordingsPage.tsx",
+   "linhas": 693
   },
   {
-   "arquivo": "src/pages/RecordingsPage.tsx",
-   "linhas": 676
+   "arquivo": "supabase/functions/nvr-recording-download/index.ts",
+   "linhas": 677
   }
  ],
  "qualidade": {

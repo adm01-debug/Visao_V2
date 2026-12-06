@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `209a8bd9df` · branch `main` · 2026-12-06 05:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8878244227` · branch `main` · 2026-12-06 05:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1383,7 +1383,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `downloading` | compara, escreve | `src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`supabase/functions/nvr-recording-download/index.ts` |
 | `status` | `email-confirmed` | compara | `src/components/AuthCallback.tsx` |
 | `status` | `ended` | compara | `src/components/cameras/LivePreviewPlayer.tsx` |
-| `status` | `error` | compara, escreve | `src/components/AuthCallback.tsx`<br>`src/components/VideoStreamPlayer.tsx`<br>`src/components/WebcamCapture.tsx`<br>`src/components/cameras/LivePreviewPlayer.tsx`<br>`src/components/cameras/RtspVariantBenchmarkCard.tsx`<br>… +7 |
+| `status` | `error` | compara, escreve | `src/components/AuthCallback.tsx`<br>`src/components/VideoStreamPlayer.tsx`<br>`src/components/WebcamCapture.tsx`<br>`src/components/cameras/LivePreviewPlayer.tsx`<br>`src/components/cameras/RtspVariantBenchmarkCard.tsx`<br>… +9 |
 | `status` | `expired` | compara, escreve | `src/lib/devices/commandReliability.ts`<br>`src/lib/integrations/monitoringCenter.ts`<br>`src/lib/relayVerdict.ts`<br>`supabase/functions/_shared/relayTransport.ts`<br>`supabase/functions/device-commands/index.ts`<br>… +1 |
 | `status` | `fail` | compara, escreve | `src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/hooks/useStreamHealth.ts`<br>`src/pages/CameraStatusPage.tsx`<br>`supabase/functions/camera-health-monitor/index.ts`<br>`supabase/functions/stream-health-probe/index.ts` |
 | `status` | `failed` | compara, escreve | `src/components/admin/CronJobRunsCard.tsx`<br>`src/components/admin/MaintenanceDispatchCard.tsx`<br>`src/components/admin/MaintenanceEscalationCard.tsx`<br>`src/components/devices/RemoteCommandPanel.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>… +14 |
@@ -1418,7 +1418,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `processing` | compara, escreve | `supabase/functions/_shared/replicate.ts`<br>`supabase/functions/timelapse-render/index.ts` |
 | `status` | `queued` | compara | `src/components/devices/RemoteCommandPanel.tsx` |
 | `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts` |
-| `status` | `ready` | compara, escreve | `src/components/WebcamCapture.tsx`<br>`src/pages/TimelapsePage.tsx`<br>`supabase/functions/resolve-media-url/index.ts`<br>`supabase/functions/timelapse-render/index.ts` |
+| `status` | `ready` | compara, escreve | `src/components/WebcamCapture.tsx`<br>`src/components/vision/ModelWarmupBadge.tsx`<br>`src/lib/vision/warmup.ts`<br>`src/pages/TimelapsePage.tsx`<br>`supabase/functions/resolve-media-url/index.ts`<br>… +1 |
 | `status` | `recording` | compara, escreve | `src/hooks/useRecording.ts`<br>`src/types/streaming.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `status` | `restore_in_progress` | escreve | `supabase/functions/resolve-media-url/index.ts` |
 | `status` | `restore_initiated` | escreve | `supabase/functions/resolve-media-url/index.ts` |
@@ -1446,7 +1446,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unauthorized` | compara | `src/components/ALPRDashboard.tsx`<br>`src/components/alpr/ALPRVehicleHistory.tsx`<br>`src/components/license-plate/PlateDetectionList.tsx` |
 | `status` | `unavailable` | compara, escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `unhealthy` | compara, escreve | `supabase/functions/health/index.ts` |
-| … +50 linhas — lista completa em `context.json` | | | |
+| … +51 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1752,7 +1752,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BridgeVerdict | insufficient_data \| healthy \| tolerated \| draining \| growing \| stuck | `src/lib/retention/episodeBridgeWatch.ts` |
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
-| … +79 linhas — lista completa em `context.json` | | |
+| … +80 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2643,6 +2643,7 @@ _nenhum item encontrado_
 | `* 100% client/edge-safe: sem I/O, sem dependências. Cada assinatura define` | `src/lib/firmwareFingerprints.ts` |
 | `* A biblioteca é 100% client/edge-safe: sem I/O, sem dependências externas.` | `src/lib/onvifProfiles.ts` |
 | `* desse outlier e projetaria saturação falsa; a mediana ignora até ~29% de pontos` | `src/lib/partitionBacklogTrend.ts` |
+| `/** Largura em % (minimo de 0,4% para o clip nao desaparecer). */` | `src/lib/recordingsTimeline.ts` |
 | `* tem taxa de 50% — e não significa absolutamente nada. Usar a proporção crua` | `src/lib/relayRedeliveryHealth.ts` |
 | `* atribuição — declarar "culpado encontrado" quando 70% do backlog vem de outra` | `src/lib/rootCauseCorrelation.ts` |
 | `* resíduo da DEFAULT é 82% do bucket `pre_2000`". Três verdades soltas que o` | `src/lib/rootCauseCorrelation.ts` |
@@ -3733,7 +3734,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3202 testes em 288 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3216 testes em 290 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3907,6 +3908,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/livePreviewErrors.test.ts` | 8 | livePreviewErrors — resolveLivePreviewError · mapeia mediamtx_pull_failed com sugestão de firewall/credenciais · mapeia hls_timeout mencionando o prazo de 10s e substream · mapeia connection_dropped destacando estabilidade Wi-Fi/PoE … |
 | `src/lib/__tests__/offlineStorage.test.ts` | 8 | offlineStorage · cacheia e lê dados de volta · devolve null para chave inexistente · expira o cache pelo TTL e apaga a entrada … |
 | `src/lib/__tests__/onvifProfiles.test.ts` | 8 | onvifProfiles catalog · expõe o perfil XiongMai NBD80X · resolve NBD80X08S-QWG-V3 → xiongmai-nbd80x (match por prefixo) · resolve por Manufacturer (XiongMai/HZXM/XM) quando Model é desconhecido … |
+| `src/lib/__tests__/recordingsTimeline.test.ts` | 8 | recordingsTimeline · calcula o fim pelo end_time ou pela duracao · devolve null quando nao ha clips · cobre do inicio mais antigo ao fim mais recente … |
 | `src/lib/__tests__/rtspTemplates.test.ts` | 8 | rtspTemplates · has templates for all supported brands · returns empty array for unknown brand · resolves host, port and channel tokens … |
 | `src/lib/__tests__/snapshotAnnotator.test.ts` | 8 | snapshotAnnotator · resolveBoxColor retorna cor determinística por classe · clampBox normaliza box invertido e clampa ao frame · clampBox retorna null para box zero-área ou fora do frame … |
 | `src/lib/__tests__/zoneGeometry.test.ts` | 8 | zoneGeometry · rejeita polígono com menos de 3 vértices · dedup remove vértices consecutivos duplicados · calcula área correta de quadrado unitário … |
@@ -3943,6 +3945,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/preflight.test.ts` | 6 | computePhaseTimeout · retorna fallback quando sweep é nulo/inválido · aplica piso de 4s quando sweep é muito curto · usa sweep * 1.5 dentro do intervalo … |
 | `src/lib/__tests__/cacheUtils.test.ts` | 6 | cacheUtils · deve salvar e recuperar dados da memória · deve salvar e recuperar dados do localStorage · deve expirar dados após o TTL … |
 | `src/lib/__tests__/exportSpreadsheetMl.test.ts` | 6 | exportUtils - SpreadsheetML (XLSX) · marca numero como Number e texto como String · trata nulo e indefinido como celula vazia · escapa markup digitado pelo usuario, sem executar … |
+| `src/lib/__tests__/visionWarmup.test.ts` | 6 | warmup declarado do modelo (N-113) · conclui com sucesso e registra o instante · converte falha de carregamento em estado de erro legivel · nao propaga excecao da carga … |
 | `src/test/lib/alertSoundsVolume.test.ts` | 6 | alertSounds — volume geral · volume geral 100% mantém o volume da severidade · volume geral 50% corta o volume da severidade pela metade · volume geral 0 leva o ganho a zero — era o caso que nao funcionava … |
 | `supabase/functions/_shared/__tests__/publicApiSchemas_test.ts` | 6 | trigger-alert: aceita camera_id + defaults · trigger-alert: aceita camera_name sem camera_id · trigger-alert: recusa sem camera_id nem camera_name · trigger-alert: recusa message vazio … |
 | `supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts` | 6 | backup nao leva usuario e senha da URL do webhook · backup nao leva segredo em query string · token no caminho de servicos conhecidos sai redigido · URL sem credencial e caminho legivel passam inteiros … |
@@ -4396,6 +4399,8 @@ _nenhum item encontrado_
 | usuário, iframe sem permissão) e isso não pode derrubar o player. | `src/lib/pictureInPicture.ts` |
 | * Fire-and-forget: nunca deve bloquear o player em caso de falha do backend. | `src/lib/previewTelemetry.ts` |
 | apenas em `console.debug` durante desenvolvimento. | `src/lib/previewTelemetry.ts` |
+| o que desenhar (percentuais de 0 a 100) e o que o clique deve fazer. | `src/lib/recordingsTimeline.ts` |
+| * Largura em % (minimo de 0,4% para o clip nao desaparecer). */ | `src/lib/recordingsTimeline.ts` |
 | entre elas cria dois erros simétricos — um de omissão, outro de comissão. | `src/lib/relayHealingArbiter.ts` |
 | * A regra que unifica os dois: **reinício exige que o agente seja o suspeito | `src/lib/relayHealingArbiter.ts` |
 | continua sendo gravada e alertada; o que se perde é apenas a permissão de | `src/lib/relayHealingArbiter.ts` |
@@ -4437,6 +4442,4 @@ _nenhum item encontrado_
 | * VISÃO - Schemas de validação Zod | `src/lib/schemas.ts` |
 | Single source of truth para validação frontend + backend | `src/lib/schemas.ts` |
 | REGRA DE AUTOMAÇÃO | `src/lib/schemas.ts` |
-| * Disponível somente em DEV ou quando ?debug=skeletons está presente. | `src/lib/skeletonFailureFlag.ts` |
-| * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
-| … +809 linhas — lista completa em `context.json` | |
+| … +811 linhas — lista completa em `context.json` | |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 636,
+ "total": 638,
  "orfaos": 65,
  "nomes_duplicados": {
   "ActionSheet": [
@@ -3813,7 +3813,7 @@
     "LiveFaceRecognition"
    ],
    "export_default": "LiveFaceRecognition",
-   "linhas": 221,
+   "linhas": 229,
    "dominio": "components",
    "hooks_locais": [
     "useRealtimeRecognition"
@@ -5146,6 +5146,21 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/recordings/RecordingsTimeline.tsx",
+   "exports": [
+    "ClipTimeline",
+    "RecordingsTimeline"
+   ],
+   "export_default": null,
+   "linhas": 213,
+   "dominio": "components/recordings",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -6774,7 +6789,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 252,
+   "usado_por": 253,
    "orfao": false
   },
   {
@@ -6853,7 +6868,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 315,
+   "usado_por": 316,
    "orfao": false
   },
   {
@@ -6917,7 +6932,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 252,
+   "usado_por": 253,
    "orfao": false
   },
   {
@@ -8029,6 +8044,20 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 8,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/vision/ModelWarmupBadge.tsx",
+   "exports": [
+    "ModelWarmupBadge"
+   ],
+   "export_default": null,
+   "linhas": 44,
+   "dominio": "components/vision",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -9824,7 +9853,7 @@
     "RecordingsPage"
    ],
    "export_default": "RecordingsPage",
-   "linhas": 676,
+   "linhas": 693,
    "dominio": "pages",
    "hooks_locais": [
     "useCameras"

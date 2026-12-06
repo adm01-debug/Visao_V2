@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 310,
+ "total": 312,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 245
+  "unit": 247
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 208
+   "arquivos": 210
   },
   {
    "padrao": "tests/",
@@ -1332,6 +1332,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/lib/__tests__/recordingsTimeline.test.ts",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/lib/recordingsTimeline.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/lib/__tests__/relayHealingArbiter.test.ts",
    "tipo": "unit",
    "linhas": 113,
@@ -1402,6 +1411,15 @@
     "src/lib/snapshotAnnotator.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/lib/__tests__/visionWarmup.test.ts",
+   "tipo": "unit",
+   "linhas": 44,
+   "testa": [
+    "src/lib/vision/warmup.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/lib/__tests__/wizardTemplateRecommendation.test.ts",
@@ -2954,6 +2972,7 @@
   "src/lib/productivityConfig.ts": 3,
   "src/lib/provenance/readingProvenance.ts": 1,
   "src/lib/queryTimeout.ts": 1,
+  "src/lib/recordingsTimeline.ts": 1,
   "src/lib/relayHealingArbiter.ts": 1,
   "src/lib/relayLease.ts": 1,
   "src/lib/relayRedeliveryHealth.ts": 1,
@@ -2982,6 +3001,7 @@
   "src/lib/vision/processors/backends.ts": 1,
   "src/lib/vision/processors/index.ts": 1,
   "src/lib/vision/visionPipeline.ts": 7,
+  "src/lib/vision/warmup.ts": 1,
   "src/lib/wizardTemplateRecommendation.ts": 1,
   "src/lib/zoneGeometry.ts": 1,
   "src/middleware/rateLimit.ts": 1,

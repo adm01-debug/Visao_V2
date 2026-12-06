@@ -35,7 +35,7 @@
    "modulo": "components",
    "arquivos": 120,
    "testes": 0,
-   "linhas": 17725,
+   "linhas": 17733,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -333,6 +333,7 @@
     "components/telegram",
     "components/ui",
     "components/video-player",
+    "components/vision",
     "components/webcam",
     "components/zone-editor",
     "components/zone-overlay",
@@ -3146,13 +3147,13 @@
   },
   {
    "modulo": "components/recordings",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 321,
+   "linhas": 534,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [
     "usePictureInPicture"
    ],
@@ -4403,13 +4404,13 @@
   },
   {
    "modulo": "components/vision",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 1,
-   "linhas": 251,
+   "linhas": 295,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 3,
    "hooks_locais": [],
    "hooks_definidos": [],
    "edges": [],
@@ -4425,7 +4426,9 @@
     "tabelas": [],
     "rpcs": []
    },
-   "importado_por_outros_modulos": [],
+   "importado_por_outros_modulos": [
+    "components"
+   ],
    "depende_de_modulos": [
     "components/ui",
     "lib",
@@ -5151,7 +5154,7 @@
    "modulo": "hooks",
    "arquivos": 161,
    "testes": 0,
-   "linhas": 20497,
+   "linhas": 20516,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6816,9 +6819,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 80,
+   "arquivos": 81,
    "testes": 0,
-   "linhas": 11779,
+   "linhas": 11916,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7165,7 +7168,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 44,
+   "testes": 46,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -7816,9 +7819,9 @@
   },
   {
    "modulo": "lib/vision",
-   "arquivos": 9,
+   "arquivos": 10,
    "testes": 8,
-   "linhas": 3800,
+   "linhas": 3864,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7888,7 +7891,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 23120,
+   "linhas": 23137,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

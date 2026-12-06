@@ -2503,7 +2503,7 @@
    "hooks_exportados": [
     "useFaceAPI"
    ],
-   "linhas": 143,
+   "linhas": 160,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -4042,7 +4042,7 @@
    "hooks_exportados": [
     "useRealtimeRecognition"
    ],
-   "linhas": 464,
+   "linhas": 466,
    "dominio": "hooks",
    "tabelas": [
     "registered_persons"

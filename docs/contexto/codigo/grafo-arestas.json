@@ -800,6 +800,7 @@
    "src/components/live-face/LiveFaceControls.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/vision/ModelWarmupBadge.tsx",
    "src/hooks/useRealtimeRecognition.ts",
    "src/lib/logger.ts",
    "src/lib/utils.ts"
@@ -3068,6 +3069,12 @@
    "src/integrations/supabase/types.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/recordings/RecordingsTimeline.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/lib/recordingsTimeline.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/recordings/VideoPlayerDialog.tsx": [
    "src/components/recordings/ClipCard.tsx",
    "src/components/ui/button.tsx",
@@ -3935,6 +3942,11 @@
    "src/types/rules.ts",
    "src/types/streaming.ts"
   ],
+  "src/components/vision/ModelWarmupBadge.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/lib/utils.ts",
+   "src/lib/vision/warmup.ts"
+  ],
   "src/components/vision/VisionMetricsAuditCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -4546,7 +4558,8 @@
    "src/lib/logger.ts"
   ],
   "src/hooks/useFaceAPI.ts": [
-   "src/config/models_config.ts"
+   "src/config/models_config.ts",
+   "src/lib/vision/warmup.ts"
   ],
   "src/hooks/useFaceDetection.ts": [
    "src/hooks/useFaceAPI.ts",
@@ -6173,6 +6186,7 @@
    "src/components/PageMeta.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/recordings/ClipCard.tsx",
+   "src/components/recordings/RecordingsTimeline.tsx",
    "src/components/recordings/VideoPlayerDialog.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
