@@ -27,7 +27,6 @@ import {
   Activity,
   ShieldAlert,
   Zap,
-  Building2,
   FileText,
   PieChart,
   TrendingUp,
