@@ -61,6 +61,7 @@ import { toast } from 'sonner';
 import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
+import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
 import {
   downloadUrl,
   extractStoragePath,
@@ -68,7 +69,7 @@ import {
   removeClipStorageFiles,
 } from '@/lib/clipStorageUrls';
 
-type ViewMode = 'grid' | 'list';
+type ViewMode = 'grid' | 'list' | 'timeline';
 type DateFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
 
 export function RecordingsPage() {
@@ -468,10 +469,26 @@ export function RecordingsPage() {
             >
               <List className="w-4 h-4" />
             </Button>
+            <Button
+              variant={viewMode === 'timeline' ? 'secondary' : 'ghost'}
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setViewMode('timeline')}
+              aria-label="Visualizar na timeline"
+              aria-pressed={viewMode === 'timeline'}
+            >
+              <Clock className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
-        {paginatedClips.length > 0 && (
+        {!loading && viewMode === 'timeline' && (
+          <div className="mb-6">
+            <RecordingsTimeline clips={filteredClips} onPlayClip={setPlayingClip} />
+          </div>
+        )}
+
+        {viewMode !== 'timeline' && paginatedClips.length > 0 && (
           <div className="flex items-center gap-2 mb-4">
             <Checkbox
               checked={selectedClips.size === paginatedClips.length}
@@ -483,7 +500,7 @@ export function RecordingsPage() {
           </div>
         )}
 
-        {loading && (
+        {loading && viewMode !== 'timeline' && (
           <div
             className={cn(
               'gap-4',
@@ -501,7 +518,7 @@ export function RecordingsPage() {
           </div>
         )}
 
-        {!loading && filteredClips.length === 0 && (
+        {!loading && viewMode !== 'timeline' && filteredClips.length === 0 && (
           <div className="text-center py-16">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-muted/50 border border-border/40 flex items-center justify-center mb-4">
               <Video className="w-8 h-8 text-muted-foreground/50" />
