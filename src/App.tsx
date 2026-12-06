@@ -97,6 +97,7 @@ const CollabNetworkPage = lazy(() => import('@/pages/CollabNetworkPage'));
 const MaintenanceConsolePage = lazy(() => import('@/pages/MaintenanceConsolePage'));
 const AlarmSchemesPage = lazy(() => import('@/pages/AlarmSchemesPage'));
 const FavoriteViewsPage = lazy(() => import('@/pages/FavoriteViewsPage'));
+const CatalogoPage = lazy(() => import('@/pages/CatalogoPage'));
 const DetachedMonitorPage = lazy(() => import('@/pages/DetachedMonitorPage'));
 const DeviceRegistrationsPage = lazy(() => import('@/pages/DeviceRegistrationsPage'));
 const EvidenceExportsPage = lazy(() => import('@/pages/EvidenceExportsPage'));
@@ -310,6 +311,17 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                               <Route
                                 path="/favoritos"
                                 element={<Navigate to="/visualizacoes" replace />}
+                              />
+                              <Route
+                                path="/catalogo"
+                                element={
+                                  <ProtectedLayoutRoute>
+                                    {withRouteErrorBoundary(
+                                      <CatalogoPage />,
+                                      'Catálogo de Brindes'
+                                    )}
+                                  </ProtectedLayoutRoute>
+                                }
                               />
                               <Route
                                 path="/dispositivos"

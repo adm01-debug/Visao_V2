@@ -4909,6 +4909,171 @@ export type Database = {
         }
         Relationships: []
       }
+      catalogo_origem: {
+        Row: {
+          ativo: boolean
+          codigo: string
+          criado_em: string
+          descricao: string | null
+          nome: string
+          url_base: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          codigo: string
+          criado_em?: string
+          descricao?: string | null
+          nome: string
+          url_base?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          codigo?: string
+          criado_em?: string
+          descricao?: string | null
+          nome?: string
+          url_base?: string | null
+        }
+        Relationships: []
+      }
+      catalogo_produto: {
+        Row: {
+          ativo: boolean
+          atualizado_na_origem_em: string | null
+          categoria_id_externo: string | null
+          categoria_nome: string | null
+          cores: string[]
+          descricao_curta: string | null
+          estoque: number | null
+          id_externo: string
+          imagem_principal: string | null
+          imagens: string[]
+          materiais: string[]
+          nome: string
+          origem: string
+          permite_personalizacao: boolean
+          preco_venda: number | null
+          presente_na_origem: boolean
+          quantidade_minima: number | null
+          sincronizado_em: string
+          sku: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          atualizado_na_origem_em?: string | null
+          categoria_id_externo?: string | null
+          categoria_nome?: string | null
+          cores?: string[]
+          descricao_curta?: string | null
+          estoque?: number | null
+          id_externo: string
+          imagem_principal?: string | null
+          imagens?: string[]
+          materiais?: string[]
+          nome: string
+          origem?: string
+          permite_personalizacao?: boolean
+          preco_venda?: number | null
+          presente_na_origem?: boolean
+          quantidade_minima?: number | null
+          sincronizado_em?: string
+          sku?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_na_origem_em?: string | null
+          categoria_id_externo?: string | null
+          categoria_nome?: string | null
+          cores?: string[]
+          descricao_curta?: string | null
+          estoque?: number | null
+          id_externo?: string
+          imagem_principal?: string | null
+          imagens?: string[]
+          materiais?: string[]
+          nome?: string
+          origem?: string
+          permite_personalizacao?: boolean
+          preco_venda?: number | null
+          presente_na_origem?: boolean
+          quantidade_minima?: number | null
+          sincronizado_em?: string
+          sku?: string | null
+        }
+        Relationships: []
+      }
+      catalogo_sync_execucao: {
+        Row: {
+          duracao_ms: number | null
+          erro: string | null
+          id: string
+          iniciado_em: string
+          origem: string
+          produtos_ausentes: number
+          produtos_gravados: number
+          produtos_lidos: number
+          status: string
+          tecnicas_gravadas: number
+        }
+        Insert: {
+          duracao_ms?: number | null
+          erro?: string | null
+          id?: string
+          iniciado_em?: string
+          origem: string
+          produtos_ausentes?: number
+          produtos_gravados?: number
+          produtos_lidos?: number
+          status: string
+          tecnicas_gravadas?: number
+        }
+        Update: {
+          duracao_ms?: number | null
+          erro?: string | null
+          id?: string
+          iniciado_em?: string
+          origem?: string
+          produtos_ausentes?: number
+          produtos_gravados?: number
+          produtos_lidos?: number
+          status?: string
+          tecnicas_gravadas?: number
+        }
+        Relationships: []
+      }
+      catalogo_tecnica_gravacao: {
+        Row: {
+          ativo: boolean
+          codigo: string
+          nome: string
+          ordem_exibicao: number | null
+          origem: string
+          presente_na_origem: boolean
+          sincronizado_em: string
+          slug: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          codigo: string
+          nome: string
+          ordem_exibicao?: number | null
+          origem?: string
+          presente_na_origem?: boolean
+          sincronizado_em?: string
+          slug?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          codigo?: string
+          nome?: string
+          ordem_exibicao?: number | null
+          origem?: string
+          presente_na_origem?: boolean
+          sincronizado_em?: string
+          slug?: string | null
+        }
+        Relationships: []
+      }
       notification_dispatches: {
         Row: {
           alert_id: string
