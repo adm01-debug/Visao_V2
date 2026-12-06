@@ -128,6 +128,23 @@ export const sendTelegramSchema = z.object({
 // ==========================================
 
 export const sendAlertNotificationSchema = z.object({
+  // N-185: qual evento de webhook este envio representa. Ausente = alert.created,
+  // o comportamento historico — chamadores antigos seguem validos.
+  event: z
+    .enum([
+      'alert.created',
+      'alert.acknowledged',
+      'recognition.match',
+      'recognition.unknown',
+      'zone.violation',
+      'camera.status',
+      'recording.started',
+      'recording.stopped',
+    ])
+    .optional(),
+  // Carga especifica do evento (ex.: dados do reconhecimento, da zona, da camera).
+  // Vai no webhook como `data` e nao vaza para e-mail/telegram/whatsapp.
+  payload: z.record(z.unknown()).optional(),
   alertId: z.string().min(1, 'alertId is required'),
   type: z.string().min(1),
   severity: z.enum(['low', 'medium', 'high', 'critical']),

@@ -14,6 +14,7 @@ import {
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
+import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import {
   isTestModeActive,
@@ -273,15 +274,25 @@ serve(async (req) => {
           try {
             // O corpo e montado UMA vez: a assinatura cobre exatamente os bytes
             // enviados, entao ele nao pode ser remontado por URL.
-            const corpoWebhook = JSON.stringify({
-              event: 'alert.created',
-              alertId: notification.alertId,
-              type: notification.type,
-              severity: notification.severity,
-              message: notification.message,
-              cameraName: notification.cameraName,
-              timestamp: notification.timestamp,
-            });
+            // N-185: o evento deixa de ser a string fixa `alert.created`. O
+            // chamador diz qual familia esta emitindo (reconhecimento, zona,
+            // status de camera, gravacao) e manda a carga em `payload`; sem
+            // isso o envelope historico de alerta continua identico.
+            const eventoWebhook: EventoDeWebhook = notification.event ?? 'alert.created';
+            const corpoWebhook = JSON.stringify(
+              montarEnvelope(
+                eventoWebhook,
+                notification.payload ??
+                  dadosDeAlerta({
+                    type: notification.type,
+                    severity: notification.severity,
+                    message: notification.message,
+                    cameraName: notification.cameraName,
+                    snapshotUrl: notification.snapshotUrl ?? null,
+                  }),
+                { timestamp: notification.timestamp, alertId: notification.alertId }
+              )
+            );
 
             // HMAC-SHA256 sobre `${timestamp}.${body}`, no header
             // X-VISAO-Signature, como docs/api/RELEASE_NOTES_v1.0.0.md:100-106 ja
@@ -325,7 +336,7 @@ serve(async (req) => {
                 registros.push(
                   montarRegistroDeEntrega({
                     url,
-                    event: 'alert.created',
+                    event: eventoWebhook,
                     status: 'refused',
                     motivo: 'url_invalida',
                     assinado: Boolean(assinatura),
@@ -340,7 +351,7 @@ serve(async (req) => {
                 registros.push(
                   montarRegistroDeEntrega({
                     url,
-                    event: 'alert.created',
+                    event: eventoWebhook,
                     status: 'refused',
                     motivo: 'protocolo_nao_http',
                     assinado: Boolean(assinatura),
@@ -357,7 +368,7 @@ serve(async (req) => {
                 registros.push(
                   montarRegistroDeEntrega({
                     url,
-                    event: 'alert.created',
+                    event: eventoWebhook,
                     status: 'refused',
                     motivo: 'host_local',
                     assinado: Boolean(assinatura),
@@ -381,7 +392,7 @@ serve(async (req) => {
                   registros.push(
                     montarRegistroDeEntrega({
                       url,
-                      event: 'alert.created',
+                      event: eventoWebhook,
                       status: 'refused',
                       motivo: 'host_privado',
                       assinado: Boolean(assinatura),
@@ -416,7 +427,7 @@ serve(async (req) => {
               registros.push(
                 montarRegistroDeEntrega({
                   url,
-                  event: 'alert.created',
+                  event: eventoWebhook,
                   status: resposta.ok ? 'delivered' : 'rejected_by_target',
                   httpStatus: resposta.status,
                   motivo: resposta.ok ? null : `http_${resposta.status}`,
