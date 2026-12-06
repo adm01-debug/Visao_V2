@@ -39,8 +39,9 @@ export function fimDoClip(clip: ClipParaFaixa): Date {
 /** Janela mais antiga/mais recente coberta pelos clips. `null` se vazio. */
 export function janelaDosClips(clips: ClipParaFaixa[]): { inicio: Date; fim: Date } | null {
   if (clips.length === 0) return null;
-  let inicio = new Date(clips[0].start_time).getTime();
-  let fim = fimDoClip(clips[0]).getTime();
+  const primeiro = clips[0] as ClipParaFaixa;
+  let inicio = new Date(primeiro.start_time).getTime();
+  let fim = fimDoClip(primeiro).getTime();
   for (const clip of clips) {
     inicio = Math.min(inicio, new Date(clip.start_time).getTime());
     fim = Math.max(fim, fimDoClip(clip).getTime());

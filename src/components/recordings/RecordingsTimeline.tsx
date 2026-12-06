@@ -127,7 +127,7 @@ export function RecordingsTimeline<T extends ClipTimeline>({
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="overflow-x-auto">
-          <div style={{ width: `${ZOOMS[zoomIndex] * 100}%`, minWidth: '100%' }}>
+          <div style={{ width: `${(ZOOMS[zoomIndex] ?? 1) * 100}%`, minWidth: '100%' }}>
             <div className="relative h-4 mb-1">
               {marcadores.map((marcador) => (
                 <span
