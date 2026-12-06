@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "88782442279afb51aa48a0d7017be4b3164fdc0a",
+  "sha": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-06 05:55 UTC",
-  "files_total": 3205,
+  "generated_at": "2026-12-06 19:58 UTC",
+  "files_total": 3206,
   "code_files": 2463,
   "code_lines": 395176
  },
@@ -185925,10 +185925,20 @@
   }
  },
  "git": {
-  "sha": "88782442279afb51aa48a0d7017be4b3164fdc0a",
+  "sha": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "dbef130",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "docs: reconcilia inventario com o banco real (buckets e particoes) (#395)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "docs/estado/BANCO-ESTADO-REAL.md"
+    ]
+   },
    {
     "sha": "8878244",
     "date": "2026-12-06",
@@ -186329,22 +186339,12 @@
      "supabase/functions/maintenance-alerts-dispatch/index.ts",
      "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql"
     ]
-   },
-   {
-    "sha": "0f7c6a8",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: exige x-cron-secret no stream-health-probe (#353)",
-    "files": [
-     "supabase/functions/stream-health-probe/index.ts",
-     "supabase/migrations/20261204190000_guarda_stream_health_probe.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    7
+    8
    ],
    [
     "src/pages/AnalyticsPage.tsx",
@@ -186407,6 +186407,10 @@
     2
    ],
    [
+    "docs/estado/BANCO-ESTADO-REAL.md",
+    1
+   ],
+   [
     "src/components/LiveFaceRecognition.tsx",
     1
    ],
@@ -186416,10 +186420,6 @@
    ],
    [
     "src/components/vision/ModelWarmupBadge.tsx",
-    1
-   ],
-   [
-    "src/hooks/useFaceAPI.ts",
     1
    ]
   ]

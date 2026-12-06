@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "88782442279afb51aa48a0d7017be4b3164fdc0a",
+  "commit": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
   "branch": "main",
-  "data_commit": "2026-12-06T02:54:53-03:00",
+  "data_commit": "2026-12-06T13:58:28-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "dbef130",
+    "data": "2026-12-06",
+    "assunto": "docs: reconcilia inventario com o banco real (buckets e particoes) (#395)"
+   },
    {
     "sha": "8878244",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "e7c6883",
     "data": "2026-12-04",
     "assunto": "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)"
-   },
-   {
-    "sha": "35d9ec2",
-    "data": "2026-12-04",
-    "assunto": "fix(seguranca): revoga execucao anonima das funcoes internas de escrita (#358)"
    }
   ],
-  "arquivos_mudados_7d": 334,
+  "arquivos_mudados_7d": 335,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "pasta": "src/lib/__tests__",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 158
+    "commits": 159
    },
    {
     "autor": "dependabot[bot]",
@@ -322,7 +322,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3132,
+  "arquivos_total": 3133,
   "arquivos_codigo": 2027,
   "linhas_codigo": 349506,
   "rotas": 90,
@@ -339,7 +339,7 @@
   "testes": 312,
   "workflows": 46,
   "scripts": 359,
-  "docs_md": 424
+  "docs_md": 425
  },
  "por_pasta": {
   "agent/src": {
