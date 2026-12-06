@@ -212,7 +212,7 @@ Seed de alertas falsos: ver N-007.
 
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
-| N-067 | Timeline visual de detecções/gravações (zoom, playback, marcadores) | ❌ | [C] R100:31-37,107,137,175 | `RecordingsTimeline*` → 0; `grep -il timeline RecordingsPage.tsx SyncPlaybackPage.tsx` → 0 | Timeline |
+| N-067 | Timeline visual de detecções/gravações (zoom, playback, marcadores) | ✅ | [C] R100:31-37,107,137,175 | Implementada em 2026-12-06: modo "Timeline" em `RecordingsPage` (`components/recordings/RecordingsTimeline.tsx`) com uma faixa por câmera, clips posicionados no tempo real, zoom 1x-8x, marcadores de hora e clique que abre o clip daquele instante ou avisa "sem gravação" naquele ponto. Regras puras em `lib/recordingsTimeline.ts` com 7 testes | — |
 | N-068 | ALPR com Tesseract.js + perspectiva/binarização | ❌ | [A2] AI_MODELS.md:162-180 | `tesseract` ausente; ALPR via Gemini (`analyze-license-plate/index.ts:41-48`) | — |
 | N-069 | OCR de placas (`analyze-license-plate`) | 🟨 | [A1] FC:181-200, RM:284, supabase/README.md:20; [D] IC:444, IC:347, IE27:910 | 1 chamador alcançável; depende de `LOVABLE_API_KEY` (ausente dos `.env*`); `plate_detections` = 100 linhas de uma só câmera (padrão de seed); sem auth de usuário | Credencial + 1 leitura real |
 | N-070 | Confiança da leitura | ✅ | [G] 03:151,265 | Resolvido (#363): a edge devolvia `confidence: 0.8` fixo quando extraía a placa por regex, e `LicensePlateRecognition.tsx` trocava o valor vazio por `0.95` — dois números inventados. Agora a edge devolve `confidence: null` + `confidenceSource: regex-fallback` e o front grava `0`, que a UI exibe como `0%` e badge secundário (valor não medido). | Nada |
@@ -288,7 +288,7 @@ Seed de alertas falsos: ver N-007.
 | --- | --- | --- | --- | --- | --- |
 | N-111 | Inferência em Web Worker / OffscreenCanvas / SharedWorker (+ `lib/webWorker.ts`, `sharedWorker.ts`, `serviceWorker.ts`) | ❌ | [A2] AI_ML_GUIDE.md:77-78; [B2b] V12:144-145; [F] SYSTEM_ANALYSIS (texto:442-450,777); [B3] V11:340-342 | `grep "new Worker(\|OffscreenCanvas\|new SharedWorker("` → 0 | Worker + OffscreenCanvas |
 | N-112 | `faceExpressionNet`, `ageGenderNet` | ❌ | [A2] AI_MODELS.md:22-23 | Não carregados (`useFaceAPI.ts:74-77`) | — |
-| N-113 | Warmup declarado com estado na UI | ❌ | [F] vision-agents-teardown.md:46,135 | `warmup` só em prefetch de rota | Estágio de warmup |
+| N-113 | Warmup declarado com estado na UI | ✅ | [F] vision-agents-teardown.md:46,135 | `src/lib/vision/warmup.ts` + `src/components/vision/ModelWarmupBadge.tsx`; `useFaceAPI` expoe `warmupStatus`/`warmupLabel`/`warmupReadyAt`; `LiveFaceRecognition` mostra o badge enquanto o modelo nao esta pronto | Estágio de warmup |
 | N-114 | Overlay com hold + idade visível | ❌ | [F] vision-agents-teardown.md:52,137 | grep `holdLast\|lastKnown\|staleAgeMs` nos overlays → 0 | — |
 | N-115 | `EventManager` tipado (`dominio.fato`) | ❌ | [F] vision-agents-teardown.md:66-70 | grep `eventRegistry\|registerEvent` → 0 | Registro tipado |
 | N-116 | Estado tri-estatal de desaparecimento / janela de 30 min | ❌ | [F] vision-agents-teardown.md:78-101 | grep `disappeared_at\|uniqueVisitors\|slidingWindow` → 0 | — |
