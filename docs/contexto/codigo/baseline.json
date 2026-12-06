@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "852f4a5d01accbab384581e66f1018cd74de7378",
+  "commit": "7b8c4127a118827da368f30684b5838aed3d8db9",
   "branch": "main",
-  "data_commit": "2026-12-05T23:30:08-03:00",
+  "data_commit": "2026-12-06T00:14:31-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "7b8c412",
+    "data": "2026-12-06",
+    "assunto": "fix(realtime): nome unico por montagem nos canais de notificacoes, reconhecimento e historico (#391)"
+   },
    {
     "sha": "852f4a5",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "dbfd048",
     "data": "2026-12-04",
     "assunto": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
-   },
-   {
-    "sha": "33c049f",
-    "data": "2026-12-04",
-    "assunto": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)"
    }
   ],
-  "arquivos_mudados_7d": 317,
+  "arquivos_mudados_7d": 319,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 154
+    "commits": 155
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3120,
   "arquivos_codigo": 2015,
-  "linhas_codigo": 348182,
+  "linhas_codigo": 348206,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1780,7 +1780,7 @@
   },
   "src/hooks": {
    "arquivos": 194,
-   "linhas": 23919
+   "linhas": 23943
   },
   "src/i18n": {
    "arquivos": 1,

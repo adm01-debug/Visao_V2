@@ -513,9 +513,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -863,9 +863,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -1216,9 +1216,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -1588,9 +1588,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -1936,9 +1936,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -2284,9 +2284,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -2695,9 +2695,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -3047,9 +3047,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -3395,9 +3395,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -3749,9 +3749,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -4099,9 +4099,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -4474,9 +4474,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -4830,10 +4830,10 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "fleet-health-${uidRef.current}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -5203,9 +5203,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -5551,9 +5551,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -5900,9 +5900,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -6280,9 +6280,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -6628,9 +6628,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -6989,9 +6989,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -7377,9 +7377,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -7731,9 +7731,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -8085,9 +8085,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -8433,9 +8433,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "out-of-area-${Date.now()}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
@@ -8782,10 +8782,10 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "night-alerts-realtime",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -9131,9 +9131,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -9551,9 +9551,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -9899,9 +9899,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -10247,9 +10247,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -10595,9 +10595,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -10943,9 +10943,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -11381,9 +11381,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -11763,9 +11763,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -12113,10 +12113,10 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "incident-dispatches-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -12463,9 +12463,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -12839,9 +12839,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -13189,9 +13189,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "nvr-mosaic-${id}-${Date.now()}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
@@ -13612,9 +13612,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "preview-telemetry-${Date.now()}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
@@ -13961,9 +13961,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -14310,9 +14310,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -14687,10 +14687,10 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "emap-cameras-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -15037,9 +15037,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -15389,9 +15389,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "nvr-downloads-${Date.now()}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
@@ -15740,9 +15740,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -16088,9 +16088,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -16482,9 +16482,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -16830,9 +16830,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -17178,9 +17178,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -17526,9 +17526,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -17874,9 +17874,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -18245,9 +18245,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -18622,9 +18622,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -18973,9 +18973,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -19322,9 +19322,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -19711,11 +19711,11 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "camera-schedules-${user.id}-${Date.now()}",
     "monitor-groups-${user.id}-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -20062,9 +20062,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -20411,9 +20411,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -20761,9 +20761,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -21112,9 +21112,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -21461,9 +21461,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -21810,9 +21810,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -22162,9 +22162,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}",
     "test-mode-executions"
@@ -22515,9 +22515,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}",
     "timelapse-${user.id}-${Date.now()}"
@@ -22865,9 +22865,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -23243,9 +23243,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -23591,9 +23591,9 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],

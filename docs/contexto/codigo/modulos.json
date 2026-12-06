@@ -237,9 +237,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -2075,9 +2075,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -3732,9 +3732,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -4872,9 +4872,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -5141,7 +5141,7 @@
    "modulo": "hooks",
    "arquivos": 160,
    "testes": 0,
-   "linhas": 20402,
+   "linhas": 20426,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5618,13 +5618,13 @@
    ],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "camera-schedules-${user.id}-${Date.now()}",
     "emap-cameras-${Date.now()}",
     "monitor-groups-${user.id}-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
-    "registered-persons-changes",
+    "notifications-${++channelSeq}",
+    "registered-persons-changes-${++channelSeq}",
     "sidebar-${name}-${Date.now()}",
     "timelapse-${user.id}-${Date.now()}"
    ],
@@ -6727,9 +6727,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -6999,9 +6999,9 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
-    "notifications",
+    "notifications-${++channelSeq}",
     "realtime-alert-notifications",
     "sidebar-${name}-${Date.now()}"
    ],
@@ -8397,7 +8397,7 @@
    "buckets": [],
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
-    "analysis-timeline",
+    "analysis-timeline-${++channelSeq}",
     "camera-schedules-${user.id}-${Date.now()}",
     "emap-cameras-${Date.now()}",
     "fleet-health-${uidRef.current}",
@@ -8405,7 +8405,7 @@
     "monitor-groups-${user.id}-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "night-alerts-realtime",
-    "notifications",
+    "notifications-${++channelSeq}",
     "nvr-downloads-${Date.now()}",
     "nvr-mosaic-${id}-${Date.now()}",
     "out-of-area-${Date.now()}",

@@ -2532,7 +2532,7 @@
    "hooks_exportados": [
     "useFaceRecognition"
    ],
-   "linhas": 327,
+   "linhas": 335,
    "dominio": "hooks",
    "tabelas": [
     "recognition_logs",
@@ -2547,7 +2547,7 @@
     "useToast"
    ],
    "canais_realtime": [
-    "registered-persons-changes"
+    "registered-persons-changes-${++channelSeq}"
    ],
    "usado_por": 0,
    "usado_por_arquivos": [],
@@ -3492,7 +3492,7 @@
    "hooks_exportados": [
     "useNotifications"
    ],
-   "linhas": 319,
+   "linhas": 327,
    "dominio": "hooks",
    "tabelas": [
     "alerts"
@@ -3507,7 +3507,7 @@
     "useState"
    ],
    "canais_realtime": [
-    "notifications"
+    "notifications-${++channelSeq}"
    ],
    "usado_por": 1,
    "usado_por_arquivos": [
@@ -3990,7 +3990,7 @@
    "hooks_exportados": [
     "useRealtimeAnalysisHistory"
    ],
-   "linhas": 170,
+   "linhas": 178,
    "dominio": "hooks",
    "tabelas": [
     "alerts",
@@ -4005,7 +4005,7 @@
     "useState"
    ],
    "canais_realtime": [
-    "analysis-timeline"
+    "analysis-timeline-${++channelSeq}"
    ],
    "usado_por": 1,
    "usado_por_arquivos": [

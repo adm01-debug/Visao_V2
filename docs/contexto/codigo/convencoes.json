@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(realtime): nome unico por montagem nos canais de notificacoes, reconhecimento e historico (#391)",
    "test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)",
    "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)",
    "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
-   "fix(analytics): remove campo recordings que era sempre zero (#385)",
-   "fix(e2e): overlay de hit-target nao conta como flutuante (#384)"
+   "fix(analytics): remove campo recordings que era sempre zero (#385)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
