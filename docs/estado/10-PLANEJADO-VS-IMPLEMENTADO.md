@@ -288,7 +288,7 @@ Seed de alertas falsos: ver N-007.
 | --- | --- | --- | --- | --- | --- |
 | N-111 | Inferência em Web Worker / OffscreenCanvas / SharedWorker (+ `lib/webWorker.ts`, `sharedWorker.ts`, `serviceWorker.ts`) | ❌ | [A2] AI_ML_GUIDE.md:77-78; [B2b] V12:144-145; [F] SYSTEM_ANALYSIS (texto:442-450,777); [B3] V11:340-342 | `grep "new Worker(\|OffscreenCanvas\|new SharedWorker("` → 0 | Worker + OffscreenCanvas |
 | N-112 | `faceExpressionNet`, `ageGenderNet` | ❌ | [A2] AI_MODELS.md:22-23 | Não carregados (`useFaceAPI.ts:74-77`) | — |
-| N-113 | Warmup declarado com estado na UI | ❌ | [F] vision-agents-teardown.md:46,135 | `warmup` só em prefetch de rota | Estágio de warmup |
+| N-113 | Warmup declarado com estado na UI | ✅ | [F] vision-agents-teardown.md:46,135 | `src/lib/vision/warmup.ts` + `src/components/vision/ModelWarmupBadge.tsx`; `useFaceAPI` expoe `warmupStatus`/`warmupLabel`/`warmupReadyAt`; `LiveFaceRecognition` mostra o badge enquanto o modelo nao esta pronto | Estágio de warmup |
 | N-114 | Overlay com hold + idade visível | ❌ | [F] vision-agents-teardown.md:52,137 | grep `holdLast\|lastKnown\|staleAgeMs` nos overlays → 0 | — |
 | N-115 | `EventManager` tipado (`dominio.fato`) | ❌ | [F] vision-agents-teardown.md:66-70 | grep `eventRegistry\|registerEvent` → 0 | Registro tipado |
 | N-116 | Estado tri-estatal de desaparecimento / janela de 30 min | ❌ | [F] vision-agents-teardown.md:78-101 | grep `disappeared_at\|uniqueVisitors\|slidingWindow` → 0 | — |

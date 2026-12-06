@@ -449,6 +449,8 @@ export function useRealtimeRecognition(options: UseRealtimeRecognitionOptions = 
   }, []);
 
   return {
+    warmupStatus: faceAPI.warmupStatus,
+    warmupLabel: faceAPI.warmupLabel,
     isProcessing,
     isRunning,
     recognizedFaces,
