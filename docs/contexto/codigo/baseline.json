@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
+  "commit": "852f4a5d01accbab384581e66f1018cd74de7378",
   "branch": "main",
-  "data_commit": "2026-12-05T22:05:05-03:00",
+  "data_commit": "2026-12-05T23:30:08-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "852f4a5",
+    "data": "2026-12-05",
+    "assunto": "test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)"
+   },
    {
     "sha": "363d093",
     "data": "2026-12-05",
@@ -126,14 +131,9 @@
     "sha": "33c049f",
     "data": "2026-12-04",
     "assunto": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)"
-   },
-   {
-    "sha": "0f7c6a8",
-    "data": "2026-12-04",
-    "assunto": "fix: exige x-cron-secret no stream-health-probe (#353)"
    }
   ],
-  "arquivos_mudados_7d": 314,
+  "arquivos_mudados_7d": 317,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -157,11 +157,15 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
     "mudancas": 14
+   },
+   {
+    "pasta": "src/lib/__tests__",
+    "mudancas": 13
    },
    {
     "pasta": "tests/e2e/helpers",
@@ -190,10 +194,6 @@
    {
     "pasta": "src/components/ui",
     "mudancas": 10
-   },
-   {
-    "pasta": "src/hooks/__tests__",
-    "mudancas": 10
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 153
+    "commits": 154
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3117,
-  "arquivos_codigo": 2012,
-  "linhas_codigo": 347663,
+  "arquivos_total": 3120,
+  "arquivos_codigo": 2015,
+  "linhas_codigo": 348182,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 397,
   "cron_jobs": 52,
-  "testes": 305,
+  "testes": 308,
   "workflows": 46,
   "scripts": 359,
   "docs_md": 424
@@ -1795,8 +1795,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 308,
-   "linhas": 57402
+   "arquivos": 311,
+   "linhas": 57921
   },
   "src/main.tsx": {
    "arquivos": 1,

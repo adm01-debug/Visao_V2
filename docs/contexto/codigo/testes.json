@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 305,
+ "total": 308,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 240
+  "unit": 243
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 203
+   "arquivos": 206
   },
   {
    "padrao": "tests/",
@@ -1041,6 +1041,15 @@
    "casos": 9
   },
   {
+   "arquivo": "src/lib/__tests__/browserNotifications.test.ts",
+   "tipo": "unit",
+   "linhas": 174,
+   "testa": [
+    "src/lib/browserNotifications.ts"
+   ],
+   "casos": 13
+  },
+  {
    "arquivo": "src/lib/__tests__/cacheUtils.test.ts",
    "tipo": "unit",
    "linhas": 43,
@@ -1191,6 +1200,15 @@
    "casos": 11
   },
   {
+   "arquivo": "src/lib/__tests__/offlineStorage.test.ts",
+   "tipo": "unit",
+   "linhas": 222,
+   "testa": [
+    "src/lib/offlineStorage.ts"
+   ],
+   "casos": 7
+  },
+  {
    "arquivo": "src/lib/__tests__/onvifProfiles.test.ts",
    "tipo": "unit",
    "linhas": 99,
@@ -1229,6 +1247,15 @@
     "src/lib/passwordPolicy.ts"
    ],
    "casos": 13
+  },
+  {
+   "arquivo": "src/lib/__tests__/pdfGenerator.test.ts",
+   "tipo": "unit",
+   "linhas": 123,
+   "testa": [
+    "src/lib/pdfGenerator.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/__tests__/pictureInPicture.test.ts",
@@ -2823,6 +2850,7 @@
   "src/lib/analytics/dwellTracker.ts": 1,
   "src/lib/analytics/responseTime.ts": 1,
   "src/lib/browserInfo.ts": 1,
+  "src/lib/browserNotifications.ts": 1,
   "src/lib/cacheUtils.ts": 1,
   "src/lib/clipRetention.ts": 1,
   "src/lib/clipStorageUrls.ts": 1,
@@ -2892,9 +2920,11 @@
   "src/lib/motionMaskRedaction.ts": 2,
   "src/lib/navigation/bottomNavBadge.ts": 1,
   "src/lib/navigation/navBadge.ts": 1,
+  "src/lib/offlineStorage.ts": 1,
   "src/lib/onvifProfiles.ts": 1,
   "src/lib/partitionBacklogTrend.ts": 1,
   "src/lib/passwordPolicy.ts": 1,
+  "src/lib/pdfGenerator.ts": 1,
   "src/lib/permissions/capabilities.ts": 2,
   "src/lib/permissions/grantConsole.ts": 1,
   "src/lib/pictureInPicture.ts": 1,

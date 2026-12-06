@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
+  "sha": "852f4a5d01accbab384581e66f1018cd74de7378",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-06 01:14 UTC",
-  "files_total": 3190,
-  "code_files": 2448,
-  "code_lines": 393333
+  "generated_at": "2026-12-06 02:32 UTC",
+  "files_total": 3193,
+  "code_files": 2451,
+  "code_lines": 393852
  },
  "version": "1.3.2",
- "facts_hash": "81cb9b305b7d0fef",
+ "facts_hash": "b5955637bcd75827",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,7 +885,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 1010,
+   ".ts": 1013,
    ".tsx": 711,
    ".sql": 416,
    ".mjs": 290,
@@ -53267,8 +53267,8 @@
   },
   {
    "module": "src/lib",
-   "files": 308,
-   "lines": 57402,
+   "files": 311,
+   "lines": 57921,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -94330,6 +94330,74 @@
     "name": "altura 0 → unknown"
    },
    {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "browserNotifications"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "permissão"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "devolve a permissão corrente do navegador"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "trata navegador sem Notification como não suportado e negado"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "propaga a resposta do usuário ao pedir permissão"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "devolve denied quando requestPermission lança"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "showBrowserNotification"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "não cria notificação quando a permissão não foi concedida"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "cria notificação com tag, ícone e requireInteraction"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "fecha sozinha após 10s quando não exige interação"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "não fecha sozinha quando requireInteraction está ligado"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "o clique foca a janela, chama onClick e fecha"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "devolve null quando o construtor lança"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "preferência do usuário"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "liga por padrão quando não há nada salvo"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "persiste e lê a escolha em localStorage"
+   },
+   {
+    "file": "src/lib/__tests__/browserNotifications.test.ts",
+    "name": "showNotification é o mesmo handler de showBrowserNotification"
+   },
+   {
     "file": "src/lib/__tests__/cacheUtils.test.ts",
     "name": "cacheUtils"
    },
@@ -95042,6 +95110,38 @@
     "name": "o rótulo avisa quando o escalonamento já esgotou (teto da Onda 117)"
    },
    {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "offlineStorage"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "cacheia e lê dados de volta"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "devolve null para chave inexistente"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "expira o cache pelo TTL e apaga a entrada"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "enfileira ação pendente com retries zerados e id único"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "incrementa retries e remove a ação pendente"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "devolve as quatro contagens em getStorageStats"
+   },
+   {
+    "file": "src/lib/__tests__/offlineStorage.test.ts",
+    "name": "limpa todos os stores de uma vez"
+   },
+   {
     "file": "src/lib/__tests__/onvifProfiles.test.ts",
     "name": "onvifProfiles catalog"
    },
@@ -95236,6 +95336,22 @@
    {
     "file": "src/lib/__tests__/passwordPolicy.test.ts",
     "name": "recusa o que o medidor bloqueia e aceita o que ele libera"
+   },
+   {
+    "file": "src/lib/__tests__/pdfGenerator.test.ts",
+    "name": "pdfGenerator"
+   },
+   {
+    "file": "src/lib/__tests__/pdfGenerator.test.ts",
+    "name": "gera PDF com todas as seções suportadas"
+   },
+   {
+    "file": "src/lib/__tests__/pdfGenerator.test.ts",
+    "name": "não quebra quando a seção de tabela vem vazia"
+   },
+   {
+    "file": "src/lib/__tests__/pdfGenerator.test.ts",
+    "name": "downloadPDF nomeia o arquivo com a data do dia"
    },
    {
     "file": "src/lib/__tests__/pictureInPicture.test.ts",
@@ -161709,6 +161825,34 @@
     "altura 0 → unknown"
    ]
   },
+  "src/lib/__tests__/browserNotifications.test.ts": {
+   "path": "src/lib/__tests__/browserNotifications.test.ts",
+   "lines": 174,
+   "is_test": true,
+   "errors": [
+    "bloqueado por política",
+    "falhou"
+   ],
+   "tests": [
+    "browserNotifications",
+    "permissão",
+    "devolve a permissão corrente do navegador",
+    "trata navegador sem Notification como não suportado e negado",
+    "propaga a resposta do usuário ao pedir permissão",
+    "devolve denied quando requestPermission lança",
+    "showBrowserNotification",
+    "não cria notificação quando a permissão não foi concedida",
+    "cria notificação com tag, ícone e requireInteraction",
+    "fecha sozinha após 10s quando não exige interação",
+    "não fecha sozinha quando requireInteraction está ligado",
+    "o clique foca a janela, chama onClick e fecha",
+    "devolve null quando o construtor lança",
+    "preferência do usuário",
+    "liga por padrão quando não há nada salvo",
+    "persiste e lê a escolha em localStorage",
+    "showNotification é o mesmo handler de showBrowserNotification"
+   ]
+  },
   "src/lib/__tests__/cacheUtils.test.ts": {
    "path": "src/lib/__tests__/cacheUtils.test.ts",
    "lines": 43,
@@ -162046,6 +162190,29 @@
     "o rótulo avisa quando o escalonamento já esgotou (teto da Onda 117)"
    ]
   },
+  "src/lib/__tests__/offlineStorage.test.ts": {
+   "path": "src/lib/__tests__/offlineStorage.test.ts",
+   "lines": 222,
+   "is_test": true,
+   "errors": [
+    "store inexistente: ${name}",
+    "store inexistente: ${n}"
+   ],
+   "rule_comments": [
+    "* Stub mínimo de IndexedDB em memória — o projeto não depende de fake-indexeddb"
+   ],
+   "doc": "Stub mínimo de IndexedDB em memória — o projeto não depende de fake-indexeddb e o offlineStorage só usa as operações abaixo.",
+   "tests": [
+    "offlineStorage",
+    "cacheia e lê dados de volta",
+    "devolve null para chave inexistente",
+    "expira o cache pelo TTL e apaga a entrada",
+    "enfileira ação pendente com retries zerados e id único",
+    "incrementa retries e remove a ação pendente",
+    "devolve as quatro contagens em getStorageStats",
+    "limpa todos os stores de uma vez"
+   ]
+  },
   "src/lib/__tests__/onvifProfiles.test.ts": {
    "path": "src/lib/__tests__/onvifProfiles.test.ts",
    "lines": 99,
@@ -162127,6 +162294,17 @@
     "avaliarSenhaAceitavel",
     "recusa senha vazia (diferente do medidor, que fica neutro)",
     "recusa o que o medidor bloqueia e aceita o que ele libera"
+   ]
+  },
+  "src/lib/__tests__/pdfGenerator.test.ts": {
+   "path": "src/lib/__tests__/pdfGenerator.test.ts",
+   "lines": 123,
+   "is_test": true,
+   "tests": [
+    "pdfGenerator",
+    "gera PDF com todas as seções suportadas",
+    "não quebra quando a seção de tabela vem vazia",
+    "downloadPDF nomeia o arquivo com a data do dia"
    ]
   },
   "src/lib/__tests__/pictureInPicture.test.ts": {
@@ -185189,10 +185367,22 @@
   }
  },
  "git": {
-  "sha": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
+  "sha": "852f4a5d01accbab384581e66f1018cd74de7378",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "852f4a5",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/lib/__tests__/browserNotifications.test.ts",
+     "src/lib/__tests__/offlineStorage.test.ts",
+     "src/lib/__tests__/pdfGenerator.test.ts"
+    ]
+   },
    {
     "sha": "363d093",
     "date": "2026-12-05",
@@ -185572,22 +185762,12 @@
     "files": [
      "supabase/functions/cron-watchdog/index.ts"
     ]
-   },
-   {
-    "sha": "4277330",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: hook de reconhecimento facial usa tabelas reais (#361)",
-    "files": [
-     "src/hooks/__tests__/useFaceRecognition.test.ts",
-     "src/hooks/useFaceRecognition.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    4
+    5
    ],
    [
     "supabase/functions/cron-watchdog/index.ts",
@@ -185650,19 +185830,19 @@
     2
    ],
    [
+    "src/lib/__tests__/browserNotifications.test.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/offlineStorage.test.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/pdfGenerator.test.ts",
+    1
+   ],
+   [
     "index.html",
-    1
-   ],
-   [
-    "public/og-image.png",
-    1
-   ],
-   [
-    "public/twitter-image.png",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
     1
    ]
   ]

@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (203)",
+   "co-localizado (__tests__) (206)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)",
    "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)",
    "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
    "fix(analytics): remove campo recordings que era sempre zero (#385)",
-   "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
-   "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)"
+   "fix(e2e): overlay de hit-target nao conta como flutuante (#384)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

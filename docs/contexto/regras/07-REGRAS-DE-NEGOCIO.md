@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `363d093a46` · branch `main` · 2026-12-06 01:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `852f4a5d01` · branch `main` · 2026-12-06 02:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3728,7 +3728,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3156 testes em 283 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3185 testes em 286 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3779,6 +3779,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/clipStorageUrls.test.ts` | 18 | extractStoragePath · extrai o path de signed URLs · extrai o path de URLs públicas · retorna null para URL de blob local e vazio … |
 | `src/lib/evidence/__tests__/exportRegistryView.test.ts` | 18 | exportRegistryView — os dois eixos nunca se fundem (C1) · material comprometido pode estar com a corrente íntegra · material admissível pode estar adulterado · exportRegistryView — presunções proibidas … |
 | `src/__tests__/lib/maintenanceEscalation.test.ts` | 17 | maintenanceEscalation — escada de urgência · não escala alerta recém-criado e entregue · sobe para lembrete após 30 min de silêncio em alerta crítico · congela a escada quando o alerta é reconhecido, mesmo muito antigo … |
+| `src/lib/__tests__/browserNotifications.test.ts` | 17 | browserNotifications · permissão · devolve a permissão corrente do navegador · trata navegador sem Notification como não suportado e negado … |
 | `src/lib/alarms/__tests__/admissionLedger.test.ts` | 17 | buildAdmissionLedger · L1 — contabilidade fechada · L2 — cada evento conta uma vez, pelo motivo global · L3 — evento fora da janela é descartado de forma declarada … |
 | `src/lib/alarms/__tests__/admissionPurgeHistory.test.ts` | 17 | readCount · aceita bigint textual do PostgREST · recusa texto não numérico e negativos · readPurgeRun … |
 | `src/lib/alarms/__tests__/alarmSchemeForm.test.ts` | 17 | parseIdList · aceita vírgula, ponto-e-vírgula e quebra de linha, deduplicando · F5 — entrada hostil não lança · admitSchemeSubmission … |
@@ -3898,6 +3899,7 @@ _nenhum item encontrado_
 | `src/components/navigation/__tests__/navRoutes.test.ts` | 8 | menu x rotas (App.tsx) · todas as 13 telas expostas existem como rota em App.tsx · todo item de menu aponta para rota existente · o minRole das telas expostas nao e mais permissivo que o guard da rota … |
 | `src/components/ptz/__tests__/historyReducer.test.ts` | 8 | pushHistory · faz prepend do item mais recente · corta em cap=10 · ignora duplicata consecutiva (mesmo saved_at) … |
 | `src/lib/__tests__/livePreviewErrors.test.ts` | 8 | livePreviewErrors — resolveLivePreviewError · mapeia mediamtx_pull_failed com sugestão de firewall/credenciais · mapeia hls_timeout mencionando o prazo de 10s e substream · mapeia connection_dropped destacando estabilidade Wi-Fi/PoE … |
+| `src/lib/__tests__/offlineStorage.test.ts` | 8 | offlineStorage · cacheia e lê dados de volta · devolve null para chave inexistente · expira o cache pelo TTL e apaga a entrada … |
 | `src/lib/__tests__/onvifProfiles.test.ts` | 8 | onvifProfiles catalog · expõe o perfil XiongMai NBD80X · resolve NBD80X08S-QWG-V3 → xiongmai-nbd80x (match por prefixo) · resolve por Manufacturer (XiongMai/HZXM/XM) quando Model é desconhecido … |
 | `src/lib/__tests__/rtspTemplates.test.ts` | 8 | rtspTemplates · has templates for all supported brands · returns empty array for unknown brand · resolves host, port and channel tokens … |
 | `src/lib/__tests__/snapshotAnnotator.test.ts` | 8 | snapshotAnnotator · resolveBoxColor retorna cor determinística por classe · clampBox normaliza box invertido e clampa ao frame · clampBox retorna null para box zero-área ou fora do frame … |
@@ -3977,6 +3979,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useDashboardLayout.test.ts` | 4 | useDashboardLayout · expõe os ids que o dashboard realmente renderiza · desligar um widget esconde só ele e persiste · reordenar muda a ordem persistida |
 | `src/hooks/__tests__/useFaceRecognition.test.ts` | 4 | useFaceRecognition usa as tabelas reais · não referencia mais as tabelas inexistentes · consulta registered_persons e recognition_logs · usa o bucket person-photos no upload da foto |
 | `src/hooks/clip-recorder/__tests__/useClipStorage.test.ts` | 4 | useClipStorage · salva no bucket privado camera-clips com path user/camera e status completed · não usa getPublicUrl (bucket privado) e assina com validade de 7 dias · deleteClip remove os objetos do storage antes do registro |
+| `src/lib/__tests__/pdfGenerator.test.ts` | 4 | pdfGenerator · gera PDF com todas as seções suportadas · não quebra quando a seção de tabela vem vazia · downloadPDF nomeia o arquivo com a data do dia |
 | `supabase/functions/admin-slow-queries/index.test.ts` | 4 | admin-slow-queries: rejects non-POST · admin-slow-queries: OPTIONS returns CORS ok · admin-slow-queries: rejects missing auth · admin-slow-queries: rejects non-admin user |
 | `tests/e2e/mobile-nav-measured-overlap.spec.ts` | 4 | Mobile nav — overlap com altura medida dinamicamente · BottomNav é mensurável e tem altura coerente em /dashboard · /cameras — o gatilho do menu não cobre o botão Voltar · ${route} — último elemento acima da BottomNav (altura medida) |
 | `tests/e2e/qa-console-sweep.spec.ts` | 4 | QA Console Sweep — Desktop · desktop ${route} · QA Console Sweep — Mobile · mobile ${route} |
