@@ -9,6 +9,7 @@ import { useNotificationConfig } from '@/components/notification-settings/useNot
 import { ChannelsTab } from '@/components/notification-settings/ChannelsTab';
 import { ScheduleTab } from '@/components/notification-settings/ScheduleTab';
 import { FiltersTab } from '@/components/notification-settings/FiltersTab';
+import { WebhooksTab } from '@/components/notification-settings/WebhooksTab';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
@@ -88,9 +89,10 @@ export default function NotificationSettingsPage() {
         </Card>
 
         <Tabs defaultValue="realtime" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="realtime">Tempo Real</TabsTrigger>
             <TabsTrigger value="channels">Canais</TabsTrigger>
+            <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
             <TabsTrigger value="schedule">Horários</TabsTrigger>
             <TabsTrigger value="filters">Filtros</TabsTrigger>
           </TabsList>
@@ -106,6 +108,10 @@ export default function NotificationSettingsPage() {
               onToggleChannel={toggleChannel}
               onTest={testNotification}
             />
+          </TabsContent>
+
+          <TabsContent value="webhooks" className="space-y-6">
+            <WebhooksTab config={config} />
           </TabsContent>
 
           <TabsContent value="schedule" className="space-y-6">
