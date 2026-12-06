@@ -13,6 +13,7 @@ import {
   gravarEntregasDeWebhook,
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
+import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import {
   isTestModeActive,
@@ -436,6 +437,26 @@ serve(async (req) => {
               const gravacao = await gravarEntregasDeWebhook(admin, registros);
               if (gravacao.erro) {
                 log.warn('Falha ao gravar historico de webhook', { erro: gravacao.erro, traceId });
+              }
+
+              // N-187: entrega que falhou por motivo transitorio entra na fila
+              // e e reenviada com backoff (1m/5m/15m/1h) pela edge
+              // `webhook-retry`. Antes esta falha era simplesmente descartada.
+              const itensRetry = montarItensDeRetry({
+                registros,
+                payload: corpoWebhook,
+                assinatura,
+              });
+              if (itensRetry.length > 0) {
+                const { error: erroFila } = await admin
+                  .from('webhook_retry_queue')
+                  .insert(itensRetry);
+                if (erroFila) {
+                  log.warn('Falha ao enfileirar retry de webhook', {
+                    erro: erroFila.message,
+                    traceId,
+                  });
+                }
               }
             } else {
               log.warn('SUPABASE_SERVICE_ROLE_KEY ausente: historico de webhook nao gravado', {

@@ -20,6 +20,7 @@ import { requireAuth, isAdmin } from '../_shared/auth.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
+import { urlPermitida } from '../_shared/webhookUrlGuard.ts';
 import { redactWebhookUrl } from '../_shared/redactWebhookUrl.ts';
 import { montarRegistroDeEntrega, gravarEntregasDeWebhook } from '../_shared/webhookDeliveryLog.ts';
 
@@ -33,34 +34,6 @@ const json = (payload: unknown, status: number, headers: Record<string, string>)
     status,
     headers: { ...headers, 'Content-Type': 'application/json' },
   });
-
-/**
- * Mesma barreira do envio real: só http(s) externo, sem loopback, metadata de
- * nuvem nem faixa privada. Sem isso o endpoint de teste viraria um SSRF
- * autenticado — o admin testaria com sucesso algo que nunca poderia sair.
- */
-export function urlPermitida(url: URL): { ok: true } | { ok: false; motivo: string } {
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    return { ok: false, motivo: 'protocolo_nao_http' };
-  }
-  const host = url.hostname.toLowerCase();
-  if (host === 'localhost' || host === '::1') return { ok: false, motivo: 'host_local' };
-  const partes = host.split('.');
-  if (partes.length === 4) {
-    const a = parseInt(partes[0]);
-    const b = parseInt(partes[1]);
-    if (
-      a === 127 ||
-      a === 10 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    ) {
-      return { ok: false, motivo: 'host_privado' };
-    }
-  }
-  return { ok: true };
-}
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
