@@ -98,6 +98,7 @@ const MaintenanceConsolePage = lazy(() => import('@/pages/MaintenanceConsolePage
 const AlarmSchemesPage = lazy(() => import('@/pages/AlarmSchemesPage'));
 const FavoriteViewsPage = lazy(() => import('@/pages/FavoriteViewsPage'));
 const CatalogoPage = lazy(() => import('@/pages/CatalogoPage'));
+const ParceirosPage = lazy(() => import('@/pages/ParceirosPage'));
 const DetachedMonitorPage = lazy(() => import('@/pages/DetachedMonitorPage'));
 const DeviceRegistrationsPage = lazy(() => import('@/pages/DeviceRegistrationsPage'));
 const EvidenceExportsPage = lazy(() => import('@/pages/EvidenceExportsPage'));
@@ -319,6 +320,17 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                     {withRouteErrorBoundary(
                                       <CatalogoPage />,
                                       'Catálogo de Brindes'
+                                    )}
+                                  </ProtectedLayoutRoute>
+                                }
+                              />
+                              <Route
+                                path="/parceiros"
+                                element={
+                                  <ProtectedLayoutRoute>
+                                    {withRouteErrorBoundary(
+                                      <ParceirosPage />,
+                                      'Parceiros e Colaboradores'
                                     )}
                                   </ProtectedLayoutRoute>
                                 }
