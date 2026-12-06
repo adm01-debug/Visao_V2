@@ -89,8 +89,10 @@ function parseFilters(
   return {
     page,
     limit,
-    from: url.searchParams.get('from') ?? undefined,
-    to: url.searchParams.get('to') ?? undefined,
+    // N-199: o contrato publicado usa `start_date`/`end_date`; `from`/`to`
+    // continuam aceitos para quem ja integrou.
+    from: url.searchParams.get('from') ?? url.searchParams.get('start_date') ?? undefined,
+    to: url.searchParams.get('to') ?? url.searchParams.get('end_date') ?? undefined,
     where,
     order,
   };
@@ -337,6 +339,27 @@ Deno.serve(async (req: Request) => {
       const raw = await req.json().catch(() => ({}));
       const parsed = parseBody(acknowledgeAlertSchema, raw);
       if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      // N-196: le o estado antes de escrever. Sem isso o `acknowledged_at` era
+      // sobrescrito a cada chamada e `idempotent` saia sempre true.
+      const { data: atual, error: aErr } = await supabase
+        .from('event_alerts')
+        .select('id,status,acknowledged_at')
+        .eq('id', alertId)
+        .maybeSingle();
+      if (aErr) throw aErr;
+      if (!atual) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+
+      const jaConfirmado = atual.status === 'acknowledged' || atual.acknowledged_at !== null;
+      if (jaConfirmado) {
+        const { data, error } = await supabase
+          .from('event_alerts')
+          .select()
+          .eq('id', alertId)
+          .maybeSingle();
+        if (error) throw error;
+        return wrap(json({ data, idempotent: true }, 200, cors));
+      }
+
       const { data, error } = await supabase
         .from('event_alerts')
         .update({
@@ -345,11 +368,12 @@ Deno.serve(async (req: Request) => {
           acknowledged_by: userId,
         })
         .eq('id', alertId)
+        .is('acknowledged_at', null)
         .select()
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
-      return wrap(json({ data, idempotent: !!data.acknowledged_at }, 200, cors));
+      return wrap(json({ data, idempotent: false }, 200, cors));
     }
 
     // ============ POST /v1/panic (Onda 44 + 57) ============
@@ -426,16 +450,28 @@ Deno.serve(async (req: Request) => {
       );
       const { data: clip, error: cErr } = await supabase
         .from('video_clips')
-        .select('id,storage_path')
+        .select('id,file_url')
         .eq('id', clipMatch[1])
         .maybeSingle();
       if (cErr) throw cErr;
-      if (!clip?.storage_path) return wrap(json({ error: 'Clip not found' }, 404, cors));
+      if (!clip?.file_url) return wrap(json({ error: 'Clip not found' }, 404, cors));
+
+      // N-194: `video_clips` nao tem `storage_path`. Quando o `file_url` ja e um
+      // link absoluto (CDN/Storage publico) devolve ele; quando e caminho do
+      // bucket `recordings`, assina.
+      if (/^https?:\/\//i.test(clip.file_url)) {
+        return wrap(
+          json({ data: { url: clip.file_url, expires_in: null, signed: false } }, 200, cors)
+        );
+      }
+      const storagePath = clip.file_url.replace(/^\/+/, '').replace(/^recordings\//, '');
       const { data: signed, error: sErr } = await supabase.storage
         .from('recordings')
-        .createSignedUrl(clip.storage_path, ttl);
+        .createSignedUrl(storagePath, ttl);
       if (sErr) throw sErr;
-      return wrap(json({ data: { url: signed.signedUrl, expires_in: ttl } }, 200, cors));
+      return wrap(
+        json({ data: { url: signed.signedUrl, expires_in: ttl, signed: true } }, 200, cors)
+      );
     }
 
     // ============ GET /v1/events ============
@@ -525,6 +561,13 @@ Deno.serve(async (req: Request) => {
     if (path === '/v1/alerts' && method === 'GET') {
       const parsed = parseFilters(url, ALERTS_FILTERABLE, new Set(['created_at']));
       if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      // N-195: `alerts` nao tem `acknowledged`; o equivalente e `is_read=false`.
+      // Traduz o nome do doc para a coluna real em vez de recusar o filtro.
+      const acknowledgedRaw = url.searchParams.get('acknowledged');
+      if (acknowledgedRaw !== null) {
+        const acknowledged = !/^(false|0|nao|no)$/i.test(acknowledgedRaw.trim());
+        parsed.where.is_read = String(acknowledged);
+      }
       const offset = (parsed.page - 1) * parsed.limit;
       let q = supabase
         .from('alerts')
