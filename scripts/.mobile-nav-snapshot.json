@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-28T18:38:59.996Z",
+  "generatedAt": "2026-12-06T18:54:44.791Z",
   "pages": [
     {
       "file": "AcessoNegado.tsx",
@@ -63,6 +63,10 @@
     },
     {
       "file": "CameraStatusPage.tsx",
+      "mode": "standard"
+    },
+    {
+      "file": "CatalogoPage.tsx",
       "mode": "standard"
     },
     {
@@ -203,6 +207,10 @@
     },
     {
       "file": "PanicEventsPage.tsx",
+      "mode": "standard"
+    },
+    {
+      "file": "ParceirosPage.tsx",
       "mode": "standard"
     },
     {

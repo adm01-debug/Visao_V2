@@ -6,6 +6,8 @@
 
 import { useState } from 'react';
 import { Building2, Mail, Phone, Search, Truck, Users2 } from 'lucide-react';
+import { PageMeta } from '@/components/PageMeta';
+import { PageContent } from '@/components/layout/MainLayout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -73,7 +75,11 @@ export default function ParceirosPage() {
 
   if (erro) {
     return (
-      <div className="container mx-auto space-y-4 p-6">
+      <PageContent className="space-y-4">
+        <PageMeta
+          title="Parceiros e Colaboradores"
+          description="Empresas, contatos e colaboradores sincronizados das fontes"
+        />
         <h1 className="text-2xl font-semibold">Parceiros e Colaboradores</h1>
         <Alert variant="destructive">
           <AlertTitle>Não foi possível carregar os parceiros</AlertTitle>
@@ -84,12 +90,16 @@ export default function ParceirosPage() {
             </Button>
           </AlertDescription>
         </Alert>
-      </div>
+      </PageContent>
     );
   }
 
   return (
-    <div className="container mx-auto space-y-6 p-6">
+    <PageContent className="space-y-6">
+      <PageMeta
+        title="Parceiros e Colaboradores"
+        description="Empresas, contatos e colaboradores sincronizados das fontes"
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Parceiros e Colaboradores</h1>
@@ -306,6 +316,6 @@ export default function ParceirosPage() {
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageContent>
   );
 }
