@@ -8,6 +8,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
 /** Linha de `registered_persons` — a tabela real de pessoas cadastradas. */
+/**
+ * Contador de canais em escopo de modulo: `useRef` zera a cada montagem e o
+ * StrictMode remonta no mesmo milissegundo, entao o nome fixo fazia
+ * `supabase.channel()` devolver o canal ja inscrito e o `.on()` seguinte
+ * estourava com "cannot add postgres_changes callbacks ... after subscribe()".
+ */
+let channelSeq = 0;
+
 export interface KnownFace {
   id: string;
   name: string;
@@ -296,7 +304,7 @@ export function useFaceRecognition(): UseFaceRecognitionReturn {
   // de proposito (volume alto), entao as deteccoes sao recarregadas sob demanda.
   useEffect(() => {
     const channel = supabase
-      .channel('registered-persons-changes')
+      .channel(`registered-persons-changes-${++channelSeq}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'registered_persons' }, () => {
         void fetchKnownFaces();
       })
