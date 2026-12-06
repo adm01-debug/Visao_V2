@@ -335,12 +335,6 @@ export async function gotoAuthenticated(
   // app só mostra o SplashScreen e redireciona para /auth. Antes isso levava
   // ~9 s por página (2 × 5 s de espera + goto) e o job de CI estourava os 45
   // min; agora o teste é pulado de imediato.
-  if (strategy === 'unavailable' && !options.explicitBypassRequired) {
-    authLog(path, 'SKIP sem sessao', 'strategy=unavailable');
-    test.skip(true, `[authSession] Rota ${path} requer sessão e não há credenciais E2E_TEST_*.`);
-    return false;
-  }
-
   await Promise.race([
     page.waitForURL((url) => isAuthRedirect(url.href), { timeout: 5000 }),
     page.waitForSelector('[data-app-scroll]', { state: 'visible', timeout: 5000 }),
