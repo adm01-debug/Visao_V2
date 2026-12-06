@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8faa2a38e5` · branch `main` · 2026-12-06 05:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `209a8bd9df` · branch `main` · 2026-12-06 05:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1351,7 +1351,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `state` | `void_unattributed` | compara, escreve | `src/lib/maintenance/acknowledgementDecay.ts`<br>`src/lib/maintenance/escalationAckGate.ts` |
 | `status` | `CHANNEL_ERROR` | compara | `src/pages/NvrDetailPage.tsx` |
 | `status` | `CLOSED` | compara | `src/pages/NvrDetailPage.tsx` |
-| `status` | `SUBSCRIBED` | compara | `src/hooks/useRealtimeAlerts.ts`<br>`src/pages/NvrDetailPage.tsx` |
+| `status` | `SUBSCRIBED` | compara | `src/hooks/useAnalyticsRealtime.ts`<br>`src/hooks/useRealtimeAlerts.ts`<br>`src/pages/NvrDetailPage.tsx` |
 | `status` | `TIMED_OUT` | compara | `src/pages/NvrDetailPage.tsx` |
 | `status` | `absent` | escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `acknowledged` | compara, escreve | `src/components/maintenance/MaintenanceAlertsCard.tsx`<br>`supabase/functions/public-api/index.ts` |
@@ -1651,6 +1651,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SNAPSHOT_VERDICTS | 'reconciled', 'settling', 'no_run', 'unaccounted', 'indeterminate', | `src/lib/alarms/reconcileSnapshotRetention.ts` |
 | DwellAction | opened \| extended \| ignored_out_of_order | `src/lib/analytics/dwellTracker.ts` |
 | DwellRejection | missing_track_key \| low_confidence | `src/lib/analytics/dwellTracker.ts` |
+| Direcao | up \| down \| stable | `src/lib/analytics/periodComparison.ts` |
 | InviteStatus | pending \| accepted \| declined \| revoked \| expired | `src/lib/collab/collabGovernance.ts` |
 | MembershipStatus | pending \| active \| suspended | `src/lib/collab/collabGovernance.ts` |
 | GovernanceAction | invite_created \| invite_accepted \| invite_declined \| invite_revoked \| invite_expired \| membership_suspended \| membership_reinstated \| membership_removed | `src/lib/collab/collabGovernance.ts` |
@@ -1751,8 +1752,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | BridgeVerdict | insufficient_data \| healthy \| tolerated \| draining \| growing \| stuck | `src/lib/retention/episodeBridgeWatch.ts` |
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
-| RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| … +78 linhas — lista completa em `context.json` | | |
+| … +79 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2349,6 +2349,10 @@ _nenhum item encontrado_
   ```
   const threshold = Math.max( thresholdSeconds ?? DWELL_POLICY.minDwellSeconds, DWELL_POLICY.minDwellSeconds ); return session.detections >= DWELL_POLICY.minDetections && dwellSeconds(session) >= threshold;
   ```
+- **calcularVariacao(atual: number, anterior: number)** — `src/lib/analytics/periodComparison.ts`
+  ```
+  const delta = atual - anterior; const direction: Direcao = delta > 0 ? 'up' : delta < 0 ? 'down' : 'stable'; if (!anterior) return { percent: null, direction, delta }; return { percent: (delta / anterior) * 100, direction, delta };
+  ```
 - **canTransitionInvite(from: InviteStatus, to: InviteStatus)** — `src/lib/collab/collabGovernance.ts`
   ```
   
@@ -2661,6 +2665,7 @@ _nenhum item encontrado_
 | `/** Quantos abertos estão em risco (≥75% do prazo) sem ter estourado. */` | `src/lib/maintenance/ownerAging.ts` |
 | `* F3 — Confiabilidade sem desfecho é desconhecida (`null`), nunca 100%.` | `src/lib/vision/pipelineFleet.ts` |
 | `* e por quê**. Sem isso, uma câmera que descarta 90% dos frames por` | `src/lib/vision/pipelineMetrics.ts` |
+| `// Taxa de reconhecimento facial real (o resumo mostrava 94,2% fixo).` | `src/pages/AnalyticsPage.tsx` |
 | `// camera nao estava offline e 0% quando estava - ou seja, o status de` | `src/pages/AnalyticsPage.tsx` |
 | `// inventar 100% ou 0%.` | `src/pages/AnalyticsPage.tsx` |
 | `// sondagem com status ok\|fail. Antes a tela mostrava 100% quando a` | `src/pages/AnalyticsPage.tsx` |
@@ -3728,7 +3733,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3191 testes em 287 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3202 testes em 288 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3844,6 +3849,7 @@ _nenhum item encontrado_
 | `src/components/journey/__tests__/useJourneyData.test.tsx` | 11 | useJourneyData — sem dado real no período · devolve lista VAZIA em vez de fabricar jornada · nenhuma pessoa real recebe veredito de pontualidade inventado · as estatísticas não somam minutos inventados … |
 | `src/lib/__tests__/edgeErrorReason.test.ts` | 11 | motivoDeErroDeEdge · extrai a causa do campo  · aceita  · corpo não-JSON volta como texto truncado em 200 caracteres … |
 | `src/lib/__tests__/motionMaskRedaction.test.ts` | 11 | buildFrameMaskPlan · ignora máscaras desabilitadas · ignora polígonos com menos de 3 pontos · separa include de exclude … |
+| `src/lib/__tests__/periodComparison.test.ts` | 11 | periodComparison · conta os dias cobertos pela janela · garante duracao minima de 1 dia · devolve a janela imediatamente anterior com a mesma duracao … |
 | `src/lib/__tests__/relayHealingArbiter.test.ts` | 11 | arbitrate — Onda 123 · mantém a escalada: caso esgotado é humano, não algorítmico (R0) · veta reinício quando o ambiente já é o culpado (R1, G2) · preserva ações não invasivas sob causa externa … |
 | `src/lib/alarms/__tests__/admissionBacklogAlert.test.ts` | 11 | Onda 232 — fan-in do passivo do expurgo · I2: sem execução legível não acusa passivo · I1: linha contestada não vira prova nem alívio · I3: passivo zerado na execução mais recente encerra … |
 | `src/lib/alarms/__tests__/admissionOrphanAlert.test.ts` | 11 | Onda 234 — fan-in do órfão (K1–K8) · K2: estoque sem dono vira alerta crítico com os números na frase · K3: estoque vencido sem execução legível é aviso, não crítico · K4: corrida benigna (foto anterior à execução) nunca alerta … |
@@ -4433,4 +4439,4 @@ _nenhum item encontrado_
 | REGRA DE AUTOMAÇÃO | `src/lib/schemas.ts` |
 | * Disponível somente em DEV ou quando ?debug=skeletons está presente. | `src/lib/skeletonFailureFlag.ts` |
 | * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
-| … +808 linhas — lista completa em `context.json` | |
+| … +809 linhas — lista completa em `context.json` | |

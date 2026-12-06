@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8faa2a38e587abb834fd55311936df7fcad7bb2a",
+  "commit": "209a8bd9dffa5a40b3fcf52342a22a547537b803",
   "branch": "main",
-  "data_commit": "2026-12-06T02:07:38-03:00",
+  "data_commit": "2026-12-06T02:44:45-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "209a8bd",
+    "data": "2026-12-06",
+    "assunto": "feat(analytics): comparação com período anterior e estatísticas em tempo real (N-101, N-102) (#393)"
+   },
    {
     "sha": "8faa2a3",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "77d13da",
     "data": "2026-12-04",
     "assunto": "fix: watchdog mantem alerta de job que falhou e nao voltou a rodar (#364)"
-   },
-   {
-    "sha": "490f85e",
-    "data": "2026-12-04",
-    "assunto": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)"
    }
   ],
-  "arquivos_mudados_7d": 320,
+  "arquivos_mudados_7d": 325,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -157,14 +157,14 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 16
-   },
-   {
-    "pasta": "docs/estado/auditoria-planejado",
-    "mudancas": 14
+    "mudancas": 17
    },
    {
     "pasta": "src/lib/__tests__",
+    "mudancas": 15
+   },
+   {
+    "pasta": "docs/estado/auditoria-planejado",
     "mudancas": 14
    },
    {
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -230,6 +230,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/pages/AnalyticsPage.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/e2e-playwright.yml",
     "mudancas": 5
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "src/App.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/AnalyticsPage.tsx",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 156
+    "commits": 157
    },
    {
     "autor": "dependabot[bot]",
@@ -322,21 +322,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3121,
-  "arquivos_codigo": 2016,
-  "linhas_codigo": 348304,
+  "arquivos_total": 3126,
+  "arquivos_codigo": 2021,
+  "linhas_codigo": 348858,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
-  "componentes": 635,
-  "hooks": 234,
+  "componentes": 636,
+  "hooks": 235,
   "edge_functions": 78,
   "tabelas": 187,
   "migrations": 397,
   "cron_jobs": 52,
-  "testes": 309,
+  "testes": 310,
   "workflows": 46,
   "scripts": 359,
   "docs_md": 424
@@ -1759,8 +1759,8 @@
    "linhas": 4639
   },
   "src/components": {
-   "arquivos": 657,
-   "linhas": 90408
+   "arquivos": 658,
+   "linhas": 90550
   },
   "src/config": {
    "arquivos": 12,
@@ -1779,8 +1779,8 @@
    "linhas": 577
   },
   "src/hooks": {
-   "arquivos": 194,
-   "linhas": 23943
+   "arquivos": 195,
+   "linhas": 24014
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1795,8 +1795,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 312,
-   "linhas": 58036
+   "arquivos": 315,
+   "linhas": 58246
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1808,7 +1808,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25263
+   "linhas": 25394
   },
   "src/providers": {
    "arquivos": 7,
@@ -1925,6 +1925,10 @@
    "linhas": 788
   },
   {
+   "arquivo": "src/pages/AnalyticsPage.tsx",
+   "linhas": 767
+  },
+  {
    "arquivo": "src/components/ui/sidebar.tsx",
    "linhas": 738
   },
@@ -1963,10 +1967,6 @@
   {
    "arquivo": "src/pages/RecordingsPage.tsx",
    "linhas": 676
-  },
-  {
-   "arquivo": "src/lib/vision/pipelineMetrics.ts",
-   "linhas": 663
   }
  ],
  "qualidade": {

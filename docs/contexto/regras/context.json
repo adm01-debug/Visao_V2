@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8faa2a38e587abb834fd55311936df7fcad7bb2a",
+  "sha": "209a8bd9dffa5a40b3fcf52342a22a547537b803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-06 05:12 UTC",
-  "files_total": 3194,
-  "code_files": 2452,
-  "code_lines": 393974
+  "generated_at": "2026-12-06 05:47 UTC",
+  "files_total": 3199,
+  "code_files": 2457,
+  "code_lines": 394528
  },
  "version": "1.3.2",
- "facts_hash": "b5cbe786cb78eef9",
+ "facts_hash": "e3b61ed4e3cbb7ce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,8 +885,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 1014,
-   ".tsx": 711,
+   ".ts": 1018,
+   ".tsx": 712,
    ".sql": 416,
    ".mjs": 290,
    ".js": 11,
@@ -46124,7 +46124,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 96
    },
    {
     "path": "",
@@ -50939,7 +50939,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 664,
+  "components_count": 665,
   "hooks": [
    {
     "name": "useContacts",
@@ -51148,6 +51148,10 @@
    {
     "name": "useAnalytics",
     "file": "src/hooks/useAnalytics.ts"
+   },
+   {
+    "name": "useAnalyticsRealtime",
+    "file": "src/hooks/useAnalyticsRealtime.ts"
    },
    {
     "name": "useArbiterInvariants",
@@ -52536,8 +52540,8 @@
   },
   {
    "module": "src/components",
-   "files": 657,
-   "lines": 90408,
+   "files": 658,
+   "lines": 90550,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52952,8 +52956,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 194,
-   "lines": 23943,
+   "files": 195,
+   "lines": 24014,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -53038,6 +53042,7 @@
     "useAlerts.ts: DbAlert, DbAlertInsert, DbAlertUpdate, useAlerts",
     "useAnalysisStream.ts: StreamProtocol, AnalysisStreamCamera, AnalysisStreamResult, resolveAnalysisStream, useAnalysisStream",
     "useAnalytics.ts: useAnalytics",
+    "useAnalyticsRealtime.ts: EstadoRealtimeAnalytics, useAnalyticsRealtime",
     "useArbiterInvariants.ts: useArbiterInvariants",
     "useArmDisarm.ts: ArmDisarmState, useArmDisarm",
     "useAsync.ts: useAsync",
@@ -53061,8 +53066,7 @@
     "useCollabGovernance.ts: CollabNetworkRow, CollabInvitationRow, CollabMembershipRow, OrganizationRow, describeGovernanceError, useCollabGovernance",
     "useCollabNotifications.ts: CollabNotificationRow, CollabNotificationItem, useCollabNotifications",
     "useCollabSilence.ts: useCollabSilence",
-    "useCollabUnreadBadge.ts: COLLAB_UNREAD_KEY, useCollabUnreadBadge",
-    "useCommandReliability.ts: RELIABILITY_WINDOW_MS, CommandReliabilityQuery, useCommandReliability"
+    "useCollabUnreadBadge.ts: COLLAB_UNREAD_KEY, useCollabUnreadBadge"
    ],
    "docs": [
     "index.ts: VISÃO - Sistema de Vigilância Inteligente Hooks barrel export - Exportação centralizada dos hooks @module hooks",
@@ -53111,6 +53115,7 @@
     "src/hooks/useAlerts.ts",
     "src/hooks/useAnalysisStream.ts",
     "src/hooks/useAnalytics.ts",
+    "src/hooks/useAnalyticsRealtime.ts",
     "src/hooks/useArbiterInvariants.ts",
     "src/hooks/useArmDisarm.ts",
     "src/hooks/useAsync.ts",
@@ -53173,8 +53178,7 @@
     "src/hooks/useGlobalShortcuts.ts",
     "src/hooks/useHeatmap.tsx",
     "src/hooks/useHover.ts",
-    "src/hooks/useImageAnalysis.ts",
-    "src/hooks/useInfiniteScroll.ts"
+    "src/hooks/useImageAnalysis.ts"
    ]
   },
   {
@@ -53267,8 +53271,8 @@
   },
   {
    "module": "src/lib",
-   "files": 312,
-   "lines": 58036,
+   "files": 315,
+   "lines": 58246,
    "tables": [
     "camera_connectivity_preferences",
     "connectivity_resolution_telemetry",
@@ -53468,7 +53472,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25263,
+   "lines": 25394,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -55369,6 +55373,7 @@
      "src/hooks/useAccessEvents.ts",
      "src/hooks/useFaceRecognition.ts",
      "src/hooks/useFaceSearch.ts",
+     "src/pages/AnalyticsPage.tsx",
      "src/pages/WeeklyReportPage.tsx"
     ],
     "delete": [
@@ -58217,6 +58222,9 @@
    "analysis-timeline-${++channelSeq}": [
     "src/hooks/useRealtimeAnalysisHistory.ts"
    ],
+   "analytics-realtime-${++channelSeq}": [
+    "src/hooks/useAnalyticsRealtime.ts"
+   ],
    "camera-schedules-${user.id}-${Date.now()}": [
     "src/hooks/useCameraSchedules.ts"
    ],
@@ -60615,6 +60623,11 @@
     "file": "src/lib/analytics/dwellTracker.ts",
     "name": "DwellRejection",
     "values": "missing_track_key | low_confidence"
+   },
+   {
+    "file": "src/lib/analytics/periodComparison.ts",
+    "name": "Direcao",
+    "values": "up | down | stable"
    },
    {
     "file": "src/lib/collab/collabGovernance.ts",
@@ -67960,6 +67973,10 @@
    {
     "file": "src/pages/AcessoNegado.tsx",
     "text": "para mensagem de erro de permissão."
+   },
+   {
+    "file": "src/pages/AnalyticsPage.tsx",
+    "text": "sendo o limite inferior das consultas de contagem."
    },
    {
     "file": "src/pages/AttestationConferencePage.tsx",
@@ -83508,6 +83525,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useAnalyticsRealtime.ts",
+    "field": "status",
+    "value": "SUBSCRIBED",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useArmDisarm.ts",
     "field": "state",
     "value": "armed",
@@ -87884,6 +87907,12 @@
     "body": "const threshold = Math.max( thresholdSeconds ?? DWELL_POLICY.minDwellSeconds, DWELL_POLICY.minDwellSeconds ); return session.detections >= DWELL_POLICY.minDetections && dwellSeconds(session) >= threshold;"
    },
    {
+    "file": "src/lib/analytics/periodComparison.ts",
+    "name": "calcularVariacao",
+    "params": "atual: number, anterior: number",
+    "body": "const delta = atual - anterior; const direction: Direcao = delta > 0 ? 'up' : delta < 0 ? 'down' : 'stable'; if (!anterior) return { percent: null, direction, delta }; return { percent: (delta / anterior) * 100, direction, delta };"
+   },
+   {
     "file": "src/lib/collab/collabGovernance.ts",
     "name": "canTransitionInvite",
     "params": "from: InviteStatus, to: InviteStatus",
@@ -89998,6 +90027,10 @@
    {
     "file": "src/lib/vision/pipelineMetrics.ts",
     "line": "* e por quê**. Sem isso, uma câmera que descarta 90% dos frames por"
+   },
+   {
+    "file": "src/pages/AnalyticsPage.tsx",
+    "line": "// Taxa de reconhecimento facial real (o resumo mostrava 94,2% fixo)."
    },
    {
     "file": "src/pages/AnalyticsPage.tsx",
@@ -95376,6 +95409,50 @@
    {
     "file": "src/lib/__tests__/pdfGenerator.test.ts",
     "name": "downloadPDF nomeia o arquivo com a data do dia"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "periodComparison"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "conta os dias cobertos pela janela"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "garante duracao minima de 1 dia"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "devolve a janela imediatamente anterior com a mesma duracao"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "nao sobrepoe as duas janelas"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "marca alta, baixa e estabilidade"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "nao inventa percentual quando o periodo anterior e zero"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "formata o selo em pt-BR"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "montarComparacao"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "soma a serie de cada metrica nos dois periodos"
+   },
+   {
+    "file": "src/lib/__tests__/periodComparison.test.ts",
+    "name": "zera as metricas quando as series vem vazias"
    },
    {
     "file": "src/lib/__tests__/pictureInPicture.test.ts",
@@ -118604,6 +118681,11 @@
       "compara:src/components/security/AccessEventsList.tsx",
       "compara:src/pages/SecurityPage.tsx"
      ],
+     "SUBSCRIBED": [
+      "compara:src/hooks/useAnalyticsRealtime.ts",
+      "compara:src/hooks/useRealtimeAlerts.ts",
+      "compara:src/pages/NvrDetailPage.tsx"
+     ],
      "scheduled": [
       "escreve:src/hooks/useContinuousAnalysis.ts"
      ],
@@ -118630,10 +118712,6 @@
      "read": [
       "compara:src/hooks/useNotifications.ts",
       "escreve:src/hooks/useNotifications.ts"
-     ],
-     "SUBSCRIBED": [
-      "compara:src/hooks/useRealtimeAlerts.ts",
-      "compara:src/pages/NvrDetailPage.tsx"
      ],
      "recording": [
       "compara:src/hooks/useRecording.ts",
@@ -132980,6 +133058,7 @@
     "kind": "status",
     "msg": "valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
+     "compara:src/hooks/useAnalyticsRealtime.ts",
      "compara:src/hooks/useRealtimeAlerts.ts",
      "compara:src/pages/NvrDetailPage.tsx"
     ]
@@ -145332,6 +145411,15 @@
     }
    ]
   },
+  "src/components/analytics/AnalyticsComparison.tsx": {
+   "path": "src/components/analytics/AnalyticsComparison.tsx",
+   "lines": 142,
+   "exports": [
+    "function ComparacaoBarras",
+    "function AnalyticsComparison"
+   ],
+   "doc": "Comparacao entre periodos (N-101). Recriado a partir de `f9c5dd4f:src/components/AnalyticsComparison.tsx`, que foi removido num commit de auditoria. O original comparava \"hoje x ontem\", \"semana x anterior\" e \"mes x anterior\" por conta propria, com periodo que nao batia com o seletor da pagina. Aqui …"
+  },
   "src/components/analytics/DonutChart.tsx": {
    "path": "src/components/analytics/DonutChart.tsx",
    "lines": 66,
@@ -154177,6 +154265,28 @@
     "useAnalytics"
    ]
   },
+  "src/hooks/useAnalyticsRealtime.ts": {
+   "path": "src/hooks/useAnalyticsRealtime.ts",
+   "lines": 71,
+   "exports": [
+    "interface EstadoRealtimeAnalytics",
+    "function useAnalyticsRealtime"
+   ],
+   "channels": [
+    "analytics-realtime-${++channelSeq}"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "SUBSCRIBED",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Atualizacao em tempo real das contagens do Analytics (N-102). Recriado a partir de `af9c5dd4f:src/components/RealTimeStats.tsx`, removido num commit de auditoria. O original tinha canal de nome fixo (quebra em StrictMode), assumia `alerts`/`recognition_logs`/`plate_detections` como as unicas fontes …",
+   "hooks": [
+    "useAnalyticsRealtime"
+   ]
+  },
   "src/hooks/useArbiterInvariants.ts": {
    "path": "src/hooks/useArbiterInvariants.ts",
    "lines": 54,
@@ -162347,6 +162457,24 @@
     "downloadPDF nomeia o arquivo com a data do dia"
    ]
   },
+  "src/lib/__tests__/periodComparison.test.ts": {
+   "path": "src/lib/__tests__/periodComparison.test.ts",
+   "lines": 93,
+   "is_test": true,
+   "tests": [
+    "periodComparison",
+    "conta os dias cobertos pela janela",
+    "garante duracao minima de 1 dia",
+    "devolve a janela imediatamente anterior com a mesma duracao",
+    "nao sobrepoe as duas janelas",
+    "marca alta, baixa e estabilidade",
+    "nao inventa percentual quando o periodo anterior e zero",
+    "formata o selo em pt-BR",
+    "montarComparacao",
+    "soma a serie de cada metrica nos dois periodos",
+    "zera as metricas quando as series vem vazias"
+   ]
+  },
   "src/lib/__tests__/pictureInPicture.test.ts": {
    "path": "src/lib/__tests__/pictureInPicture.test.ts",
    "lines": 163,
@@ -164751,6 +164879,15 @@
     "K7: sem catálogo conhecido não existe vínculo declarado (S6 não pode recusar no escuro)"
    ]
   },
+  "src/lib/analytics/comparacaoPeriodo.ts": {
+   "path": "src/lib/analytics/comparacaoPeriodo.ts",
+   "lines": 54,
+   "exports": [
+    "interface ComparacaoPeriodo",
+    "function montarComparacao"
+   ],
+   "doc": "Montagem da comparacao entre periodos (N-101). Fica fora do componente porque o ESLint do repo proibe um arquivo `.tsx` exportar componente e funcao auxiliar ao mesmo tempo (`react-refresh/only-export-components`)."
+  },
   "src/lib/analytics/dwellTracker.ts": {
    "path": "src/lib/analytics/dwellTracker.ts",
    "lines": 217,
@@ -164795,6 +164932,33 @@
      "name": "shouldAlertDwell",
      "params": "session: DwellSessionState, thresholdSeconds?: number",
      "body": "const threshold = Math.max( thresholdSeconds ?? DWELL_POLICY.minDwellSeconds, DWELL_POLICY.minDwellSeconds ); return session.detections >= DWELL_POLICY.minDetections && dwellSeconds(session) >= threshold;"
+    }
+   ]
+  },
+  "src/lib/analytics/periodComparison.ts": {
+   "path": "src/lib/analytics/periodComparison.ts",
+   "lines": 63,
+   "exports": [
+    "interface Intervalo",
+    "type Direcao",
+    "interface Variacao",
+    "function diasDoIntervalo",
+    "function periodoAnterior",
+    "function calcularVariacao",
+    "function rotuloVariacao"
+   ],
+   "enums": [
+    {
+     "name": "Direcao",
+     "values": "up | down | stable"
+    }
+   ],
+   "doc": "Comparacao entre periodos do Analytics (N-101). Regras puras, sem I/O: a pagina monta a serie e delega aqui a aritmetica, que e reaproveitada pela tabela de comparacao e pelos KPIs.",
+   "calc_fns": [
+    {
+     "name": "calcularVariacao",
+     "params": "atual: number, anterior: number",
+     "body": "const delta = atual - anterior; const direction: Direcao = delta > 0 ? 'up' : delta < 0 ? 'down' : 'stable'; if (!anterior) return { percent: null, direction, delta }; return { percent: (delta / anterior) * 100, direction, delta };"
     }
    ]
   },
@@ -170718,7 +170882,7 @@
   },
   "src/pages/AnalyticsPage.tsx": {
    "path": "src/pages/AnalyticsPage.tsx",
-   "lines": 636,
+   "lines": 767,
    "exports": [
     "function AnalyticsPage"
    ],
@@ -170760,6 +170924,22 @@
      "op": "select"
     },
     {
+     "table": "alerts",
+     "op": "select"
+    },
+    {
+     "table": "analysis_history",
+     "op": "select"
+    },
+    {
+     "table": "plate_detections",
+     "op": "select"
+    },
+    {
+     "table": "recognition_logs",
+     "op": "select"
+    },
+    {
      "table": "analysis_history",
      "op": "select"
     },
@@ -170794,6 +170974,10 @@
      "camera_id",
      "created_at",
      "status"
+    ],
+    "recognition_logs": [
+     "recognized",
+     "timestamp"
     ]
    },
    "errors": [
@@ -170817,8 +171001,12 @@
      "kind": "compara"
     }
    ],
+   "rule_comments": [
+    "sendo o limite inferior das consultas de contagem."
+   ],
    "doc": "VISÃO - Página de Analytics - Design Premium",
    "percents": [
+    "// Taxa de reconhecimento facial real (o resumo mostrava 94,2% fixo).",
     "// camera nao estava offline e 0% quando estava - ou seja, o status de",
     "// inventar 100% ou 0%.",
     "// sondagem com status ok|fail. Antes a tela mostrava 100% quando a"
@@ -185407,10 +185595,25 @@
   }
  },
  "git": {
-  "sha": "8faa2a38e587abb834fd55311936df7fcad7bb2a",
+  "sha": "209a8bd9dffa5a40b3fcf52342a22a547537b803",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "209a8bd",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(analytics): comparação com período anterior e estatísticas em tempo real (N-101, N-102) (#393)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "src/components/analytics/AnalyticsComparison.tsx",
+     "src/hooks/useAnalyticsRealtime.ts",
+     "src/lib/__tests__/periodComparison.test.ts",
+     "src/lib/analytics/comparacaoPeriodo.ts",
+     "src/lib/analytics/periodComparison.ts",
+     "src/pages/AnalyticsPage.tsx"
+    ]
+   },
    {
     "sha": "8faa2a3",
     "date": "2026-12-06",
@@ -185796,25 +185999,16 @@
     "files": [
      "supabase/migrations/20261204200000_limpa_cameras_semeadas.sql"
     ]
-   },
-   {
-    "sha": "929049b",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: corrige colunas do vigia de purga do relay (#356)",
-    "files": [
-     "supabase/migrations/20261204210000_corrige_check_relay_purge_watchdog.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    5
+    6
    ],
    [
     "src/pages/AnalyticsPage.tsx",
-    3
+    4
    ],
    [
     "src/hooks/useCameras.ts",
@@ -185873,19 +186067,19 @@
     2
    ],
    [
-    "src/lib/__tests__/exportSpreadsheetMl.test.ts",
+    "src/components/analytics/AnalyticsComparison.tsx",
     1
    ],
    [
-    "src/lib/exportUtils.ts",
+    "src/hooks/useAnalyticsRealtime.ts",
     1
    ],
    [
-    "src/hooks/useFaceRecognition.ts",
+    "src/lib/__tests__/periodComparison.test.ts",
     1
    ],
    [
-    "src/hooks/useNotifications.ts",
+    "src/lib/analytics/comparacaoPeriodo.ts",
     1
    ]
   ]

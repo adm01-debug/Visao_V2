@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 635,
+ "total": 636,
  "orfaos": 65,
  "nomes_duplicados": {
   "ActionSheet": [
@@ -1678,6 +1678,21 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/analytics/AnalyticsComparison.tsx",
+   "exports": [
+    "AnalyticsComparison",
+    "ComparacaoBarras"
+   ],
+   "export_default": null,
+   "linhas": 142,
+   "dominio": "components/analytics",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/analytics/DonutChart.tsx",
    "exports": [
     "AlertsByType",
@@ -1734,7 +1749,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -6759,7 +6774,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 251,
+   "usado_por": 252,
    "orfao": false
   },
   {
@@ -6902,7 +6917,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 251,
+   "usado_por": 252,
    "orfao": false
   },
   {
@@ -8795,15 +8810,18 @@
     "AnalyticsPage"
    ],
    "export_default": "AnalyticsPage",
-   "linhas": 636,
+   "linhas": 767,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAnalyticsRealtime"
+   ],
    "tabelas": [
     "alerts",
     "analysis_history",
     "cameras",
     "event_alerts",
     "plate_detections",
+    "recognition_logs",
     "registered_persons",
     "stream_health_checks"
    ],

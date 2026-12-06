@@ -46,6 +46,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -238,6 +239,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -842,13 +844,13 @@
   },
   {
    "modulo": "components/analytics",
-   "arquivos": 5,
+   "arquivos": 6,
    "testes": 0,
-   "linhas": 310,
+   "linhas": 452,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [],
    "hooks_definidos": [],
    "edges": [],
@@ -865,11 +867,13 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "lib/analytics",
     "pages"
    ],
    "depende_de_modulos": [
     "components/ui",
-    "lib"
+    "lib",
+    "lib/analytics"
    ],
    "pacotes_externos": [
     "lucide-react"
@@ -1890,6 +1894,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -2076,6 +2081,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -3543,6 +3549,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -3733,6 +3740,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -4687,6 +4695,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -4873,6 +4882,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -5139,9 +5149,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 160,
+   "arquivos": 161,
    "testes": 0,
-   "linhas": 20426,
+   "linhas": 20497,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5162,6 +5172,7 @@
     "useAnalysisExecution",
     "useAnalysisPersistence",
     "useAnalysisStream",
+    "useAnalyticsRealtime",
     "useArbiterInvariants",
     "useArmDisarm",
     "useAuditLogs",
@@ -5336,6 +5347,7 @@
     "useAlerts",
     "useAnalysisStream",
     "useAnalytics",
+    "useAnalyticsRealtime",
     "useArbiterInvariants",
     "useArmDisarm",
     "useAsync",
@@ -5619,6 +5631,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "camera-schedules-${user.id}-${Date.now()}",
     "emap-cameras-${Date.now()}",
     "monitor-groups-${user.id}-${Date.now()}",
@@ -6542,6 +6555,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -6728,6 +6742,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -6814,6 +6829,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArmDisarm",
     "useAuditLogs",
     "useAuth",
@@ -7000,6 +7016,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications-${++channelSeq}",
     "realtime-alert-notifications",
@@ -7148,7 +7165,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 43,
+   "testes": 44,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -7239,9 +7256,9 @@
   },
   {
    "modulo": "lib/analytics",
-   "arquivos": 2,
+   "arquivos": 4,
    "testes": 1,
-   "linhas": 329,
+   "linhas": 446,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7262,10 +7279,15 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/analytics",
     "pages"
    ],
-   "depende_de_modulos": [],
-   "pacotes_externos": []
+   "depende_de_modulos": [
+    "components/analytics"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
   },
   {
    "modulo": "lib/collab",
@@ -7866,7 +7888,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 22989,
+   "linhas": 23120,
    "itens_menu": [
     "Agenda",
     "Agendamentos",
@@ -8037,6 +8059,7 @@
     "useAlerts",
     "useAnalysisExecution",
     "useAnalysisPersistence",
+    "useAnalyticsRealtime",
     "useArbiterInvariants",
     "useArmDisarm",
     "useAuditLogs",
@@ -8398,6 +8421,7 @@
    "canais_realtime": [
     "alerts-realtime-${++channelSeq}",
     "analysis-timeline-${++channelSeq}",
+    "analytics-realtime-${++channelSeq}",
     "camera-schedules-${user.id}-${Date.now()}",
     "emap-cameras-${Date.now()}",
     "fleet-health-${uidRef.current}",

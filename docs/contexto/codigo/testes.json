@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 309,
+ "total": 310,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 244
+  "unit": 245
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 207
+   "arquivos": 208
   },
   {
    "padrao": "tests/",
@@ -1265,6 +1265,17 @@
     "src/lib/pdfGenerator.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/lib/__tests__/periodComparison.test.ts",
+   "tipo": "unit",
+   "linhas": 93,
+   "testa": [
+    "src/components/analytics/SimpleBarChart.tsx",
+    "src/lib/analytics/comparacaoPeriodo.ts",
+    "src/lib/analytics/periodComparison.ts"
+   ],
+   "casos": 9
   },
   {
    "arquivo": "src/lib/__tests__/pictureInPicture.test.ts",
@@ -2773,6 +2784,7 @@
   "src/components/SwipeableView.tsx": 1,
   "src/components/admin/CronStaleBadge.tsx": 1,
   "src/components/admin/CronStaleWatcher.tsx": 1,
+  "src/components/analytics/SimpleBarChart.tsx": 1,
   "src/components/behavior/useBehaviorAnalysis.ts": 1,
   "src/components/cameraMapPopup.ts": 1,
   "src/components/cameras/LivePreviewPlayer.tsx": 2,
@@ -2856,7 +2868,9 @@
   "src/lib/alertSoundPresets.ts": 1,
   "src/lib/alertSounds.ts": 3,
   "src/lib/analytics.ts": 1,
+  "src/lib/analytics/comparacaoPeriodo.ts": 1,
   "src/lib/analytics/dwellTracker.ts": 1,
+  "src/lib/analytics/periodComparison.ts": 1,
   "src/lib/analytics/responseTime.ts": 1,
   "src/lib/browserInfo.ts": 1,
   "src/lib/browserNotifications.ts": 1,
@@ -3129,6 +3143,7 @@
    "src/hooks/useAlarmTreatment.ts",
    "src/hooks/useAnalysisStream.ts",
    "src/hooks/useAnalytics.ts",
+   "src/hooks/useAnalyticsRealtime.ts",
    "src/hooks/useArbiterInvariants.ts",
    "src/hooks/useArmDisarm.ts",
    "src/hooks/useAsync.ts",

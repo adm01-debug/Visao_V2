@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8faa2a38e5` · branch `main` · 2026-12-06 05:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `209a8bd9df` · branch `main` · 2026-12-06 05:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `AgentHealingAction` (TS) | none \| nudge \| restart \| escalate |  | `src/lib/agentHealing.ts` |
 | `AdmissionAction` (TS) | nudge \| restart \| escalate |  | `src/lib/agentRestartBudget.ts` |
 | `AdmissionSeverity` (TS) | warning \| critical |  | `src/lib/agentRestartBudget.ts` |
-| … +264 linhas — lista completa em `context.json` | | | |
+| … +265 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -360,7 +360,7 @@
 | status | valor `starting` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cameras/LivePreviewPlayer.tsx`<br>`compara:supabase/functions/_shared/replicate.ts`<br>`escreve:supabase/functions/_shared/replicate.ts` |
 | status | valor `ended` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/cameras/LivePreviewPlayer.tsx` |
 | status | valor `moving` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/ptz/PtzCalibratedPresetsPanel.tsx`<br>`escreve:src/components/ptz/PtzCalibratedPresetsPanel.tsx` |
-| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useRealtimeAlerts.ts`<br>`compara:src/pages/NvrDetailPage.tsx` |
+| status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useAnalyticsRealtime.ts`<br>`compara:src/hooks/useRealtimeAlerts.ts`<br>`compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `on_time` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/cronSchedule.ts` |
 | status | valor `transport_error` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/evidence/exportRegistryView.ts`<br>`escreve:src/lib/evidence/exportRegistryView.ts` |
 | status | valor `found` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/lib/faces/attestationConference.ts`<br>`compara:src/pages/AttestationConferencePage.tsx`<br>`escreve:src/lib/faces/attestationConference.ts`<br>`escreve:src/pages/AttestationConferencePage.tsx` |

@@ -1745,6 +1745,13 @@
   "src/components/analysis/StatCard.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/components/analytics/AnalyticsComparison.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/lib/analytics/comparacaoPeriodo.ts",
+   "src/lib/analytics/periodComparison.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/analytics/KPICard.tsx": [
    "src/components/ui/skeleton.tsx",
    "src/lib/utils.ts"
@@ -4387,6 +4394,9 @@
   "src/hooks/useAnalytics.ts": [
    "src/lib/analytics.ts"
   ],
+  "src/hooks/useAnalyticsRealtime.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/hooks/useArbiterInvariants.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/agents/arbiterInvariants.ts"
@@ -4939,6 +4949,10 @@
   "src/lib/alertSounds.ts": [
    "src/lib/logger.ts"
   ],
+  "src/lib/analytics/comparacaoPeriodo.ts": [
+   "src/components/analytics/SimpleBarChart.tsx",
+   "src/lib/analytics/periodComparison.ts"
+  ],
   "src/lib/avatarUrl.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -5406,6 +5420,7 @@
   ],
   "src/pages/AnalyticsPage.tsx": [
    "src/components/PageMeta.tsx",
+   "src/components/analytics/AnalyticsComparison.tsx",
    "src/components/analytics/DonutChart.tsx",
    "src/components/analytics/HourlyHeatmap.tsx",
    "src/components/analytics/KPICard.tsx",
@@ -5419,7 +5434,10 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/constants/chartColors.ts",
+   "src/hooks/useAnalyticsRealtime.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/analytics/comparacaoPeriodo.ts",
+   "src/lib/analytics/periodComparison.ts",
    "src/lib/analytics/responseTime.ts",
    "src/lib/dateGrouping.ts",
    "src/lib/exportUtils.ts",
