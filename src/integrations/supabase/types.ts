@@ -8690,6 +8690,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["feedback_kind"]
+          message: string
+          page_path: string | null
+          rating: number | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["feedback_kind"]
+          message: string
+          page_path?: string | null
+          rating?: number | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["feedback_kind"]
+          message?: string
+          page_path?: string | null
+          rating?: number | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -10906,6 +10939,7 @@ export type Database = {
         | "recurrent_vehicle"
         | "qr_code_event"
       app_role: "admin" | "manager" | "operator" | "viewer"
+      feedback_kind: "bug" | "feature" | "other"
       camera_event_type:
         | "motion"
         | "person_detected"
