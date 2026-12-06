@@ -44,6 +44,7 @@ export const analyzeImageSchema = z
     imageUrl: z.string().url().optional(),
     imageBase64: imageBase64Schema.optional(),
     analysisType: z.enum(['security', 'productivity', 'safety']).default('security'),
+    prompt: z.string().max(4000).optional(),
   })
   .refine((data) => data.imageUrl || data.imageBase64, {
     message: 'Either imageUrl or imageBase64 is required',

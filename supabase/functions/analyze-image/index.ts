@@ -29,16 +29,20 @@ serve(async (req) => {
     const rawBody = await req.json();
     const validation = validateInput(analyzeImageSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
-    const { imageUrl, imageBase64, analysisType } = validation.data;
+    const { imageUrl, imageBase64, prompt } = validation.data;
+    const analysisType = validation.data.analysisType ?? 'security';
     const traceId = req.headers.get('x-request-id') || undefined;
 
     const provedor = resolverProvedorDeVisao();
     if (provedorAusente(provedor)) {
       log.error(provedor.erro, { detalhe: provedor.detalhe });
-      return new Response(JSON.stringify({ error: provedor.detalhe }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({ success: false, error: provedor.detalhe, code: 'AI_PROVIDER_MISSING' }),
+        {
+          status: 503,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
     }
 
     const imageContent = imageBase64
@@ -119,7 +123,9 @@ Respond in JSON format:
 }`,
     };
 
-    const systemPrompt = systemPrompts[analysisType] || systemPrompts.security;
+    const systemPrompt = prompt
+      ? `${systemPrompts.safety}\n\nInstrucao adicional do chamador:\n${prompt}`
+      : (systemPrompts[analysisType] ?? systemPrompts.security);
 
     log.info('Starting analysis', { analysisType, traceId });
 
@@ -199,6 +205,7 @@ Respond in JSON format:
       JSON.stringify({
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
+        code: 'ANALYZE_IMAGE_FAILED',
       }),
       {
         status: 500,
