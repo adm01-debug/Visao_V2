@@ -331,15 +331,27 @@ export async function gotoAuthenticated(
   // domcontentloaded fires before JS runs, so the URL may still be the original
   // path when we check. Wait for either the authenticated scaffold OR the auth
   // redirect to appear, whichever comes first, before deciding.
-  await Promise.race([
-    page.waitForURL((url) => isAuthRedirect(url.href), { timeout: 5000 }),
-    page.waitForSelector('[data-app-scroll]', { state: 'visible', timeout: 5000 }),
-  ]).catch(() => {
-    // Timeout: no redirect or scaffold appeared — proceed with current URL check
-    // (handles public pages or very slow environments)
-  });
+  let redirecionouParaAuth = false;
+  let layoutMontou = false;
+  try {
+    await Promise.race([
+      page
+        .waitForURL((url) => isAuthRedirect(url.href), { timeout: 5000 })
+        .then(() => {
+          redirecionouParaAuth = true;
+        }),
+      page.waitForSelector('[data-app-scroll]', { state: 'visible', timeout: 5000 }).then(() => {
+        layoutMontou = true;
+      }),
+    ]);
+  } catch {
+    // Timeout: nada confirmado. NÃO tratar como sucesso — rota protegida sem
+    // sessão mostra o SplashScreen e só depois redireciona para /auth, então
+    // checar page.url() aqui produzia falso "OK anon-or-public" e o teste
+    // estourava na asserção de [data-app-scroll].
+  }
 
-  if (!isAuthRedirect(page.url())) {
+  if (layoutMontou && !redirecionouParaAuth && !isAuthRedirect(page.url())) {
     // Sucesso: log mostra qual estratégia entregou a sessão
     if (strategy === 'storage-state') authLog(path, 'OK storage-state');
     else if (strategy === 'rest-login') authLog(path, 'OK rest-login');
