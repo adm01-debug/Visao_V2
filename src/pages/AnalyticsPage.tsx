@@ -56,8 +56,9 @@ import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
 import { DonutChart } from '@/components/analytics/DonutChart';
 import type { AlertsByType } from '@/components/analytics/DonutChart';
 import { HourlyHeatmap } from '@/components/analytics/HourlyHeatmap';
-import { AnalyticsComparison, montarComparacao } from '@/components/analytics/AnalyticsComparison';
-import type { ComparacaoPeriodo } from '@/components/analytics/AnalyticsComparison';
+import { AnalyticsComparison } from '@/components/analytics/AnalyticsComparison';
+import { montarComparacao } from '@/lib/analytics/comparacaoPeriodo';
+import type { ComparacaoPeriodo } from '@/lib/analytics/comparacaoPeriodo';
 import { periodoAnterior } from '@/lib/analytics/periodComparison';
 import { useAnalyticsRealtime } from '@/hooks/useAnalyticsRealtime';
 import type { HourlyDistribution } from '@/components/analytics/HourlyHeatmap';
@@ -285,7 +286,7 @@ export function AnalyticsPage() {
       setComparacao(
         montarComparacao(
           serieAtual,
-          days.map((day, indice) => {
+          days.map((_, indice) => {
             const diaAnterior = new Date(janelaAnterior.start.getTime() + indice * 86400000);
             const diaStr = format(diaAnterior, 'yyyy-MM-dd');
             return {

@@ -5,7 +5,7 @@ import {
   periodoAnterior,
   rotuloVariacao,
 } from '@/lib/analytics/periodComparison';
-import { montarComparacao } from '@/components/analytics/AnalyticsComparison';
+import { montarComparacao } from '@/lib/analytics/comparacaoPeriodo';
 import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
 
 const ponto = (
