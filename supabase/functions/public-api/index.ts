@@ -9,10 +9,21 @@ import { securityHeaders } from '../_shared/securityHeaders.ts';
 import {
   acknowledgeAlertSchema,
   armDisarmSchema,
+  createCameraSchema,
+  createRecordingSchema,
+  createZoneSchema,
   panicSchema,
   parseBody,
   triggerAlertSchema,
+  updateCameraSchema,
+  updateZoneSchema,
 } from '../_shared/publicApiSchemas.ts';
+
+// N-184: escrita pela API v1. Colunas explícitas — `stream_url` é service_role
+// only e nunca pode voltar para o integrador.
+const CAMERA_COLUNAS_PUBLICAS =
+  'id,name,location,status,type,version,latitude,longitude,created_at,updated_at,thumbnail,stream_status';
+const ZONE_COLUNAS_PUBLICAS = 'id,camera_id,name,type,points,color,is_active,created_at';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -278,6 +289,209 @@ Deno.serve(async (req: Request) => {
           cors
         )
       );
+    }
+
+    // ============ POST /v1/cameras (N-184) ============
+    if (path === '/v1/cameras' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(createCameraSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { data, error } = await supabase
+        .from('cameras')
+        .insert({
+          ...parsed.data,
+          user_id: userId,
+          latitude: parsed.data.latitude ?? null,
+          longitude: parsed.data.longitude ?? null,
+        })
+        .select(CAMERA_COLUNAS_PUBLICAS)
+        .maybeSingle();
+      if (error) throw error;
+      return wrap(json({ data }, 201, cors));
+    }
+
+    // ============ PATCH /v1/cameras/:id (N-184) ============
+    const camEditMatch = path.match(/^\/v1\/cameras\/([0-9a-f-]{36})$/i);
+    if (camEditMatch && method === 'PATCH') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(updateCameraSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { version, ...campos } = parsed.data;
+      let q = supabase
+        .from('cameras')
+        .update(campos)
+        .eq('id', camEditMatch[1])
+        .select(CAMERA_COLUNAS_PUBLICAS);
+      // Controle otimista: o trigger `trg_cameras_bump_version` incrementa
+      // `version` a cada update, então comparar evita sobrescrever edição alheia.
+      if (version !== undefined) q = q.eq('version', version);
+      const { data, error } = await q.maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        return wrap(
+          json({ error: 'Camera not found, without access or version conflict' }, 409, cors)
+        );
+      }
+      return wrap(json({ data }, 200, cors));
+    }
+
+    // ============ DELETE /v1/cameras/:id (N-184) ============
+    if (camEditMatch && method === 'DELETE') {
+      const { data, error } = await supabase
+        .from('cameras')
+        .delete()
+        .eq('id', camEditMatch[1])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
+      return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
+    }
+
+    // ============ GET /v1/recordings (N-184) ============
+    if (path === '/v1/recordings' && method === 'GET') {
+      const parsedRange = {
+        from: url.searchParams.get('start_date') ?? url.searchParams.get('from') ?? undefined,
+        to: url.searchParams.get('end_date') ?? url.searchParams.get('to') ?? undefined,
+      };
+      const cameraId = url.searchParams.get('camera_id');
+      if (cameraId && !UUID_RX.test(cameraId))
+        return wrap(json({ error: 'camera_id deve ser UUID' }, 400, cors));
+      let q = supabase
+        .from('video_clips')
+        .select('id,camera_id,start_time,end_time,duration,status,thumbnail_url,created_at', {
+          count: 'exact',
+        })
+        .order('start_time', { ascending: false });
+      if (cameraId) q = q.eq('camera_id', cameraId);
+      if (parsedRange.from) q = q.gte('start_time', parsedRange.from);
+      if (parsedRange.to) q = q.lte('start_time', parsedRange.to);
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return wrap(json({ data, meta: { total: count ?? 0 } }, 200, cors));
+    }
+
+    // ============ POST /v1/recordings (N-184) ============
+    if (path === '/v1/recordings' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(createRecordingSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { data: cam } = await supabase
+        .from('cameras')
+        .select('id')
+        .eq('id', parsed.data.camera_id)
+        .maybeSingle();
+      if (!cam) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
+      const inicio = new Date(parsed.data.start_time).getTime();
+      const fim = new Date(parsed.data.end_time).getTime();
+      if (fim <= inicio) {
+        return wrap(json({ error: 'end_time deve ser posterior a start_time' }, 400, cors));
+      }
+      const { data, error } = await supabase
+        .from('video_clips')
+        .insert({
+          camera_id: parsed.data.camera_id,
+          user_id: userId,
+          file_url: parsed.data.file_url,
+          start_time: parsed.data.start_time,
+          end_time: parsed.data.end_time,
+          duration: parsed.data.duration ?? Math.round((fim - inicio) / 1000),
+          thumbnail_url: parsed.data.thumbnail_url ?? null,
+          status: 'ready',
+        })
+        .select('id,camera_id,start_time,end_time,duration,status,thumbnail_url,created_at')
+        .maybeSingle();
+      if (error) throw error;
+      return wrap(json({ data }, 201, cors));
+    }
+
+    // ============ DELETE /v1/recordings/:id (N-184) ============
+    const recMatch = path.match(/^\/v1\/recordings\/([0-9a-f-]{36})$/i);
+    if (recMatch && method === 'DELETE') {
+      const { data, error } = await supabase
+        .from('video_clips')
+        .delete()
+        .eq('id', recMatch[1])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Recording not found or not accessible' }, 404, cors));
+      return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
+    }
+
+    // ============ GET /v1/zones (N-184) ============
+    if (path === '/v1/zones' && method === 'GET') {
+      let q = supabase
+        .from('zones')
+        .select(ZONE_COLUNAS_PUBLICAS, { count: 'exact' })
+        .order('created_at', { ascending: false });
+      const cameraId = url.searchParams.get('camera_id');
+      if (cameraId) {
+        if (!UUID_RX.test(cameraId))
+          return wrap(json({ error: 'camera_id deve ser UUID' }, 400, cors));
+        q = q.eq('camera_id', cameraId);
+      }
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return wrap(json({ data, meta: { total: count ?? 0 } }, 200, cors));
+    }
+
+    // ============ POST /v1/zones (N-184) ============
+    if (path === '/v1/zones' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(createZoneSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      // A câmera precisa ser visível para o token (RLS de `cameras`).
+      const { data: cam } = await supabase
+        .from('cameras')
+        .select('id')
+        .eq('id', parsed.data.camera_id)
+        .maybeSingle();
+      if (!cam) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
+      const { data, error } = await supabase
+        .from('zones')
+        .insert({
+          camera_id: parsed.data.camera_id,
+          user_id: userId,
+          name: parsed.data.name,
+          type: parsed.data.type,
+          points: parsed.data.points,
+          color: parsed.data.color ?? null,
+          is_active: parsed.data.is_active ?? true,
+        })
+        .select(ZONE_COLUNAS_PUBLICAS)
+        .maybeSingle();
+      if (error) throw error;
+      return wrap(json({ data }, 201, cors));
+    }
+
+    // ============ PATCH / DELETE /v1/zones/:id (N-184) ============
+    const zoneMatch = path.match(/^\/v1\/zones\/([0-9a-f-]{36})$/i);
+    if (zoneMatch && method === 'PATCH') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(updateZoneSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { data, error } = await supabase
+        .from('zones')
+        .update(parsed.data)
+        .eq('id', zoneMatch[1])
+        .select(ZONE_COLUNAS_PUBLICAS)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Zone not found or not accessible' }, 404, cors));
+      return wrap(json({ data }, 200, cors));
+    }
+
+    if (zoneMatch && method === 'DELETE') {
+      const { data, error } = await supabase
+        .from('zones')
+        .delete()
+        .eq('id', zoneMatch[1])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Zone not found or not accessible' }, 404, cors));
+      return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
     // ============ GET /v1/cameras/:id ============

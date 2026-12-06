@@ -40,11 +40,46 @@ paths:
           }
         - { name: order, in: query, description: 'coluna ou -coluna', schema: { type: string } }
       responses: { '200': { description: OK }, '401': { description: Unauthorized } }
+  post:
+    summary: Cria câmera
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name, location]
+            properties:
+              name: { type: string, maxLength: 200 }
+              location: { type: string, maxLength: 300 }
+              latitude: { type: number, minimum: -90, maximum: 90 }
+              longitude: { type: number, minimum: -180, maximum: 180 }
+    responses: { '201': { description: Criada }, '400': { description: Payload inválido } }
   /v1/cameras/{id}:
     get:
       summary: Detalhe de câmera
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: OK }, '404': { description: Not found } }
+    patch:
+      summary: Atualiza câmera (version liga o controle otimista)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 200 }
+                location: { type: string, maxLength: 300 }
+                latitude: { type: number, nullable: true }
+                longitude: { type: number, nullable: true }
+                version: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: OK }
+        '409': { description: Não encontrada, sem acesso ou versão divergente }
+    delete:
+      summary: Remove câmera
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
   /v1/cameras/{id}/arm:
     post:
       summary: Arma câmera
@@ -69,6 +104,82 @@ paths:
               required: [reason]
               properties: { reason: { type: string, maxLength: 500 } }
       responses: { '200': { description: Disarmed }, '400': { description: Missing reason } }
+  /v1/zones:
+    get:
+      summary: Lista zonas (opcionalmente por camera_id)
+      parameters:
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Cria zona
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, name, type, points]
+              properties:
+                camera_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses:
+        '201': { description: Criada }
+        '404': { description: Câmera não acessível }
+  /v1/zones/{id}:
+    patch:
+      summary: Atualiza zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
+  /v1/recordings:
+    get:
+      summary: Lista gravações
+      parameters:
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+        - { name: start_date, in: query, schema: { type: string, format: date-time } }
+        - { name: end_date, in: query, schema: { type: string, format: date-time } }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Registra gravação já produzida pelo equipamento
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, file_url, start_time, end_time]
+              properties:
+                camera_id: { type: string, format: uuid }
+                file_url: { type: string, maxLength: 2048 }
+                start_time: { type: string, format: date-time }
+                end_time: { type: string, format: date-time }
+                duration: { type: integer, minimum: 0, maximum: 86400 }
+                thumbnail_url: { type: string, maxLength: 2048 }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Payload inválido ou fim antes do início }
+        '404': { description: Câmera não acessível }
+  /v1/recordings/{id}:
+    delete:
+      summary: Remove gravação
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
   /v1/alerts/{id}/acknowledge:
     post:
       summary: Reconhece alerta (idempotente)
@@ -121,6 +232,18 @@ paths:
       summary: Lista alertas
       responses: { '200': { description: OK } }
 components:
+  schemas:
+    ZonePoints:
+      description: Polígono em coordenadas normalizadas 0..1 sobre o quadro da câmera.
+      type: array
+      minItems: 3
+      maxItems: 64
+      items:
+        type: object
+        required: [x, y]
+        properties:
+          x: { type: number, minimum: 0, maximum: 1 }
+          y: { type: number, minimum: 0, maximum: 1 }
   securitySchemes:
     bearerAuth:
       type: http
