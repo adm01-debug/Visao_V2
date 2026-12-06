@@ -342,7 +342,7 @@ export default function EventAlertsDashboardPage() {
                 {!isLoading && alerts.length === 0 && (
                   <p className="text-sm text-muted-foreground">Nenhum alerta encontrado.</p>
                 )}
-                {alerts.slice(0, 50).map((a) => (
+                {alerts.map((a) => (
                   <button
                     key={a.id}
                     type="button"

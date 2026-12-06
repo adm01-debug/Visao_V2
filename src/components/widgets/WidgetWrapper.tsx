@@ -76,9 +76,15 @@ export function WidgetWrapper({
       >
         <div className="flex items-center gap-2">
           {isEditing && (
-            <div {...attributes} {...listeners} className="touch-none">
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              aria-label={`Reordenar widget ${title}`}
+              className="touch-none"
+            >
               <GripVertical className="h-4 w-4 text-muted-foreground" />
-            </div>
+            </button>
           )}
           <span className="text-base">{icon}</span>
           <h3 className="font-medium text-sm">{title}</h3>

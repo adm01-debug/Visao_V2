@@ -63,6 +63,7 @@ export function EnhancedWidgetWrapper({
           <motion.button
             {...attributes}
             {...listeners}
+            aria-label={`Reordenar widget ${config.title}`}
             className="p-1 rounded cursor-grab active:cursor-grabbing hover:bg-muted"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}

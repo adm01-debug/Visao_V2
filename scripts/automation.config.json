@@ -984,6 +984,14 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "gen-og-image",
+      "kind": "legacy",
+      "files": ["scripts/gen-og-image.mjs"],
+      "manual": ["node", "scripts/gen-og-image.mjs"],
+      "triggers": ["manual"],
+      "reason": "Regenera public/og-image.png e public/twitter-image.png a partir do HTML de src/pages; roda manualmente quando a marca ou o texto da home mudar. Nao roda no build (Playwright e devDependency)."
+    },
+    {
       "id": "legacy-gen-types-from-db",
       "kind": "legacy",
       "files": ["scripts/gen-types-from-db.mjs"],

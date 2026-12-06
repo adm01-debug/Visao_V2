@@ -1,20 +1,9 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { querySignal } from '@/lib/queryTimeout';
-
-/**
- * `cameras.detected_people` nao tem escritor: a coluna nasceu de um seed antigo
- * (6 cameras para cada valor de uma lista fixa) e nenhuma edge a atualiza. A
- * contagem real vive em `analysis_history` e sai por `usePeopleCountFromAnalyses`.
- * Zerar aqui evita que painel e relatorio exibam numero inventado quando uma
- * camera real for cadastrada.
- */
-function semContagemInventada(row: DbCamera): DbCamera {
-  return row.detected_people ? { ...row, detected_people: 0 } : row;
-}
 
 export type DbCamera = Tables<'cameras'>;
 export type DbCameraInsert = TablesInsert<'cameras'>;
@@ -36,9 +25,9 @@ export function useCameras() {
         .abortSignal(querySignal());
 
       if (error) throw error;
-      setCameras((data || []).map(semContagemInventada));
+      setCameras(data || []);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao carregar câmeras';
+      const message = err instanceof Error ? err.message : 'Erro ao carregar cÃ¢meras';
       setError(message);
       // rm
     } finally {
@@ -47,7 +36,7 @@ export function useCameras() {
   };
 
   const createCamera = async (camera: Omit<DbCameraInsert, 'user_id'>) => {
-    if (!user) throw new Error('Usuário não autenticado');
+    if (!user) throw new Error('UsuÃ¡rio nÃ£o autenticado');
 
     try {
       const { data, error } = await supabase
@@ -57,11 +46,11 @@ export function useCameras() {
         .single();
 
       if (error) throw error;
-      setCameras((prev) => [...prev, semContagemInventada(data)]);
-      toast.success('Câmera criada com sucesso');
+      setCameras((prev) => [...prev, data]);
+      toast.success('CÃ¢mera criada com sucesso');
       return data;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar câmera';
+      const message = err instanceof Error ? err.message : 'Erro ao criar cÃ¢mera';
       toast.error(message);
       throw err;
     }
@@ -77,10 +66,10 @@ export function useCameras() {
         .single();
 
       if (error) throw error;
-      setCameras((prev) => prev.map((c) => (c.id === id ? semContagemInventada(data) : c)));
+      setCameras((prev) => prev.map((c) => (c.id === id ? data : c)));
       return data;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao atualizar câmera';
+      const message = err instanceof Error ? err.message : 'Erro ao atualizar cÃ¢mera';
       toast.error(message);
       throw err;
     }
@@ -92,9 +81,9 @@ export function useCameras() {
 
       if (error) throw error;
       setCameras((prev) => prev.filter((c) => c.id !== id));
-      toast.success('Câmera excluída com sucesso');
+      toast.success('CÃ¢mera excluÃ­da com sucesso');
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao excluir câmera';
+      const message = err instanceof Error ? err.message : 'Erro ao excluir cÃ¢mera';
       toast.error(message);
       throw err;
     }

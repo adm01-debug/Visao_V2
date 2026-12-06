@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -55,15 +56,80 @@ interface EventTimelineProps {
   className?: string;
   showConnector?: boolean;
   maxItems?: number;
+  /**
+   * Acima deste número de itens a timeline passa a ser virtualizada
+   * (`@tanstack/react-virtual`): só os itens visíveis vão para o DOM. Medido
+   * numa semana com 500+ alertas. Abaixo do limiar o render é o de sempre.
+   */
+  virtualizeThreshold?: number;
+  /** Altura do container virtualizado. Sem ela a virtualização é ignorada. */
+  maxHeight?: string;
 }
+
+const DEFAULT_VIRTUALIZE_THRESHOLD = 50;
+const VIRTUAL_ROW_HEIGHT = 112;
 
 export function EventTimeline({
   events,
   className,
   showConnector = true,
   maxItems,
+  virtualizeThreshold = DEFAULT_VIRTUALIZE_THRESHOLD,
+  maxHeight,
 }: EventTimelineProps) {
   const displayEvents = maxItems ? events.slice(0, maxItems) : events;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const virtualizar = Boolean(maxHeight) && displayEvents.length > virtualizeThreshold;
+
+  // A lista virtual é compilada (Vite/esbuild) e não muda de tamanho em tempo de execução;
+  // a incompatibilidade apontada pelo React Compiler não se aplica aqui.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: displayEvents.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => VIRTUAL_ROW_HEIGHT,
+    overscan: 6,
+    enabled: virtualizar,
+  });
+
+  if (virtualizar) {
+    return (
+      <div
+        ref={scrollRef}
+        className={cn('relative overflow-y-auto', className)}
+        style={{ maxHeight }}
+      >
+        <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+          {virtualizer.getVirtualItems().map((row) => {
+            const event = displayEvents[row.index];
+            if (!event) return null;
+            return (
+              <div
+                key={event.id}
+                ref={virtualizer.measureElement}
+                data-index={row.index}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  transform: `translateY(${row.start}px)`,
+                }}
+              >
+                <TimelineItem
+                  event={event}
+                  isFirst={row.index === 0}
+                  isLast={row.index === displayEvents.length - 1}
+                  showConnector={showConnector}
+                  index={0}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn('relative', className)}>

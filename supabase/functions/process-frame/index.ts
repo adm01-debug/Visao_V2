@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VISÃO — process-frame
  *
  * Pipeline de detecção por câmera:
@@ -37,6 +37,57 @@ interface Detection {
   confidence: number;
   bbox?: { x: number; y: number; width: number; height: number };
   attributes?: Record<string, unknown>;
+}
+
+type MaskPolygon = [number, number][];
+
+/** Ray casting em coordenadas normalizadas 0..1 -- mesmo algoritmo da UI. */
+function pontoNoPoligono(poly: MaskPolygon, x: number, y: number): boolean {
+  if (!Array.isArray(poly) || poly.length < 3) return false;
+  let dentro = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i] ?? [0, 0];
+    const [xj, yj] = poly[j] ?? [0, 0];
+    const yiMaior = yi > y;
+    const yjMaior = yj > y;
+    const denominador = yj - yi === 0 ? Number.EPSILON : yj - yi;
+    if (yiMaior !== yjMaior && x < ((xj - xi) * (y - yi)) / denominador + xi) {
+      dentro = !dentro;
+    }
+  }
+  return dentro;
+}
+
+/**
+ * Aplica as mascaras de movimento da camera (tela `/motion-masks`).
+ *
+ * Espelha `public.point_triggers_motion`: poligono `exclude` descarta a deteccao
+ * cujo centro cai dentro; se houver algum `include`, so passa quem cai em pelo
+ * menos um deles. Sem mascara ativa, tudo passa. Antes nenhuma edge consultava a
+ * tabela e a area excluida continuava gerando alerta.
+ */
+function filtrarPorMascaras(
+  dets: Detection[],
+  masks: { mode: string; polygon: unknown }[]
+): Detection[] {
+  if (masks.length === 0) return dets;
+  const temInclude = masks.some((m) => m.mode === 'include');
+  return dets.filter((d) => {
+    const b = d.bbox;
+    const cx = b ? b.x + b.width / 2 : 0.5;
+    const cy = b ? b.y + b.height / 2 : 0.5;
+    let emExclude = false;
+    let emInclude = false;
+    for (const m of masks) {
+      const poly = (Array.isArray(m.polygon) ? m.polygon : []) as MaskPolygon;
+      if (!pontoNoPoligono(poly, cx, cy)) continue;
+      if (m.mode === 'include') emInclude = true;
+      else emExclude = true;
+    }
+    if (emExclude) return false;
+    if (temInclude) return emInclude;
+    return true;
+  });
 }
 
 interface Rule {
@@ -203,9 +254,32 @@ serve(async (req) => {
     } catch {
       parsed = {};
     }
-    const detections = (parsed.detections ?? []).filter(
+    const deteccoesValidas = (parsed.detections ?? []).filter(
       (d): d is Detection => !!d && typeof d.label === 'string' && typeof d.confidence === 'number'
     );
+
+    // Mascaras de movimento: leitura tolerante -- sem tabela ou sem permissao a
+    // deteccao segue o curso normal (nao vale derrubar o frame por causa disto).
+    let mascaras: { mode: string; polygon: unknown }[] = [];
+    try {
+      const { data: rows } = await admin
+        .from('motion_masks')
+        .select('mode, polygon')
+        .eq('camera_id', cameraId)
+        .eq('enabled', true);
+      mascaras = rows ?? [];
+    } catch (err) {
+      log.warn('motion_masks_read_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+    const detections = filtrarPorMascaras(deteccoesValidas, mascaras);
+    if (mascaras.length > 0) {
+      log.info('motion_masks_applied', {
+        masks: mascaras.length,
+        descartadas: deteccoesValidas.length - detections.length,
+      });
+    }
 
     const at = occurredAt ? new Date(occurredAt) : new Date();
 
@@ -571,6 +645,32 @@ serve(async (req) => {
         continue;
       }
       if (alertRow?.id) alertsCreated.push(alertRow.id);
+    }
+    // 6) `cameras.detected_people` e `cameras.alerts_count` nao tinham
+    //      escritor no servidor (so o seed antigo). Sem isto o painel e o
+    //      relatorio continuavam mostrando numero zero fixo mesmo com
+    //      deteccao real acontecendo. Falha aqui nao derruba o frame.
+    try {
+      const pessoas = detections.filter(
+        (d) => d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person'
+      ).length;
+      const { data: camAtual } = await admin
+        .from('cameras')
+        .select('alerts_count')
+        .eq('id', cameraId)
+        .maybeSingle();
+      await admin
+        .from('cameras')
+        .update({
+          detected_people: pessoas,
+          last_activity: at.toISOString(),
+          alerts_count: (camAtual?.alerts_count ?? 0) + alertsCreated.length,
+        })
+        .eq('id', cameraId);
+    } catch (err) {
+      log.warn('camera_counters_update_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
 
     done();

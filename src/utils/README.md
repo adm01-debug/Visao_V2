@@ -1,86 +1,28 @@
-# 🛠️ Utilitários do VISÃO (utils/)
+# Utilitários do VISÃO (utils/)
 
-## Estrutura
+## Estado real
 
-```
-utils/
-├── index.ts          # Export central
-├── __tests__/        # 39 testes
-└── *.ts              # 41 utilitários
-```
+`src/utils/` tem **só** este README e um `index.ts` vazio (mantido para não quebrar
+imports antigos tipo `@/utils`). Não existem módulos por categoria aqui.
 
-## Utilitários por Categoria
+Os utilitários foram consolidados em pastas por domínio. O que antes se chamava
+`utils/string.ts`, `utils/date.ts`, `utils/crypto.ts` etc. hoje vive em `src/lib/`:
 
-### 📝 String
+| Precisa de                                              | Use                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| `cn()` (classes)                                        | `@/lib/utils`                                                |
+| Datas                                                   | `@/lib/dateUtils`, `@/lib/dateGrouping`                      |
+| Exportação CSV/Excel/PDF                                | `@/lib/exportUtils`, `@/lib/pdfGenerator`                    |
+| Sanitização / XSS                                       | `@/lib/sanitization`                                         |
+| Validação de arquivo                                    | `@/lib/file-validation`, `@/lib/schemas`                     |
+| Erros e logs                                            | `@/lib/logger`, `@/lib/errorReporter`, `@/lib/errorTracking` |
+| Retry / resiliência                                     | `@/lib/resilience`, `@/lib/fetcher`                          |
+| Cache e offline                                         | `@/lib/cacheUtils`, `@/lib/offlineStorage`                   |
+| HLS / streaming                                         | `@/lib/lazyHls`, `@/lib/livePreviewErrors`                   |
+| Hooks de comportamento (`useDebounce`, `useMediaQuery`) | `src/hooks`                                                  |
 
-- `string.ts` - Manipulação de strings
-- `format.ts` - Formatação
-
-### 🔢 Números
-
-- `number.ts` - Operações numéricas
-- `math.ts` - Funções matemáticas
-- `currency.ts` - Formatação de moeda
-
-### 📅 Data
-
-- `date.ts` - Manipulação de datas
-
-### 🎨 Cores
-
-- `color.ts` - Manipulação de cores
-
-### 📦 Arrays e Objetos
-
-- `array.ts` - Operações em arrays
-- `object.ts` - Manipulação de objetos
-- `deep.ts` - Deep clone/merge
-- `diff.ts` - Diferenças entre objetos
-- `tree.ts` - Estruturas em árvore
-
-### 🔐 Segurança
-
-- `crypto.ts` - Criptografia
-- `encryption.ts` - Encriptação
-- `hash.ts` - Hash de dados
-- `security.ts` - Segurança geral
-
-### 🌐 Web
-
-- `url.ts` - Manipulação de URLs
-- `query.ts` - Query strings
-- `http.ts` - Requisições HTTP
-- `dom.ts` - Manipulação do DOM
-- `scroll.ts` - Scroll handling
-
-### 📁 Arquivos
-
-- `file.ts` - Manipulação de arquivos
-- `image.ts` - Processamento de imagens
-- `compression.ts` - Compressão
-
-### ⚡ Performance
-
-- `memoize.ts` - Memoização
-- `throttle.ts` - Throttle/Debounce
-- `batch.ts` - Batch processing
-- `pool.ts` - Resource pooling
-- `scheduler.ts` - Scheduling
-
-### 🎲 Outros
-
-- `uuid.ts` - Geração de UUIDs
-- `random.ts` - Valores aleatórios
-- `regex.ts` - Expressões regulares
-- `validation.ts` - Validações
-- `promise.ts` - Promise helpers
-- `retry.ts` - Retry logic
-- `error.ts` - Error handling
-
-## Cobertura de Testes
-
-**39 arquivos de teste** - Todos os utilitários testados!
+Para a lista completa, veja `src/lib/` (a pasta é a fonte da verdade).
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 05/12/2026_

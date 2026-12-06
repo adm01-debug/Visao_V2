@@ -61,6 +61,7 @@ import type {
 } from '@/components/dashboard/DashboardTypes';
 import { useDashboardLayout } from '@/hooks/useDashboardLayout';
 import { WidgetLayoutConfig } from '@/components/dashboard/WidgetLayoutConfig';
+import { WidgetBoard } from '@/components/dashboard/WidgetBoard';
 
 function mapDbCameraToUI(dbCamera: DbCamera): UICameraData {
   return {
@@ -88,13 +89,8 @@ export function DashboardV2() {
     return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
   });
 
-  const {
-    widgets,
-    visibleWidgets: _visibleWidgets,
-    toggleWidget,
-    reorderWidgets,
-    resetLayout,
-  } = useDashboardLayout();
+  const { widgets, isWidgetVisible, toggleWidget, reorderWidgets, resetLayout } =
+    useDashboardLayout();
   const { cameras, loading: camerasLoading, updateCamera, refetch: refetchCameras } = useCameras();
   const {
     alerts,
@@ -380,7 +376,7 @@ export function DashboardV2() {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-4">
-          {priorityCameras.length > 0 && (
+          {isWidgetVisible('priority') && priorityCameras.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <AlertTriangle className="w-5 h-5 text-destructive" />
@@ -402,34 +398,36 @@ export function DashboardV2() {
               </div>
             </div>
           )}
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Activity className="w-5 h-5 text-primary" />
-                <h2 className="font-semibold">Todas as Câmeras</h2>
-                <Badge variant="secondary">{normalCameras.length}</Badge>
-              </div>
-              <ExportMenu
-                onExportCSV={() => exportCameras(cameras, 'csv')}
-                onExportPDF={() => exportCameras(cameras, 'pdf')}
-                disabled={cameras.length === 0}
-              />
-            </div>
-            <div className={getGridClass()}>
-              {normalCameras.map((cam) => (
-                <CameraStreamCard
-                  key={cam.id}
-                  camera={cam}
-                  isSelected={selectedCamera?.id === cam.id}
-                  onClick={() => setSelectedCamera(cam)}
-                  settings={settings}
-                  compact={settings.gridLayout === 'list'}
-                  analysisRules={activeRules}
+          {isWidgetVisible('cameras') && (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-5 h-5 text-primary" />
+                  <h2 className="font-semibold">Todas as Câmeras</h2>
+                  <Badge variant="secondary">{normalCameras.length}</Badge>
+                </div>
+                <ExportMenu
+                  onExportCSV={() => exportCameras(cameras, 'csv')}
+                  onExportPDF={() => exportCameras(cameras, 'pdf')}
+                  disabled={cameras.length === 0}
                 />
-              ))}
+              </div>
+              <div className={getGridClass()}>
+                {normalCameras.map((cam) => (
+                  <CameraStreamCard
+                    key={cam.id}
+                    camera={cam}
+                    isSelected={selectedCamera?.id === cam.id}
+                    onClick={() => setSelectedCamera(cam)}
+                    settings={settings}
+                    compact={settings.gridLayout === 'list'}
+                    analysisRules={activeRules}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-          {settings.showMap && settings.viewMode === 'map' && (
+          )}
+          {isWidgetVisible('map') && settings.showMap && settings.viewMode === 'map' && (
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Map className="w-5 h-5 text-primary" />
@@ -445,134 +443,141 @@ export function DashboardV2() {
               />
             </div>
           )}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <AlertTrendsChart alerts={uiAlerts} />
-            <AlertsByCameraChart
-              alerts={uiAlerts}
-              onCameraClick={(cameraId) => setAlertFilters((prev) => ({ ...prev, cameraId }))}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-warning" />
-              <h2 className="font-semibold">Alertas</h2>
-              {unreadCount > 0 && <Badge variant="destructive">{unreadCount}</Badge>}
-            </div>
-            <div className="flex items-center gap-1">
-              <Select
-                value={alertSortBy}
-                onValueChange={(v) => setAlertSortBy(v as AlertSortOption)}
-              >
-                <SelectTrigger className="h-7 w-28 text-xs" aria-label="Ordenar alertas">
-                  <ArrowUpDown className="w-3 h-3 mr-1" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="date-desc">Recentes</SelectItem>
-                  <SelectItem value="severity-desc">Severidade</SelectItem>
-                  <SelectItem value="type">Tipo</SelectItem>
-                </SelectContent>
-              </Select>
-              {unreadCount > 0 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7"
-                  onClick={() => markAllAsRead()}
-                  aria-label="Marcar todos os alertas como lidos"
-                >
-                  <CheckCheck className="w-4 h-4" aria-hidden="true" />
-                </Button>
+          <WidgetBoard />
+          {(isWidgetVisible('trends') || isWidgetVisible('by-camera')) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {isWidgetVisible('trends') && <AlertTrendsChart alerts={uiAlerts} />}
+              {isWidgetVisible('by-camera') && (
+                <AlertsByCameraChart
+                  alerts={uiAlerts}
+                  onCameraClick={(cameraId) => setAlertFilters((prev) => ({ ...prev, cameraId }))}
+                />
               )}
             </div>
-          </div>
-          <div className="space-y-2">
-            {paginatedAlerts.map((alert) => (
-              <AlertCard
-                key={alert.id}
-                alert={{ ...alert, timestamp: new Date(alert.timestamp) }}
-                searchQuery={searchQuery}
-              />
-            ))}
-            {filteredAlerts.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="relative mb-4">
-                  <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                      <CheckCheck className="w-6 h-6 text-primary/60" />
-                    </div>
-                  </div>
-                  <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
-                </div>
-                <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
-                <p className="text-xs text-muted-foreground">Nenhum alerta no momento</p>
-              </div>
-            )}
-          </div>
-          {alertsTotalPages > 1 && (
-            <PaginationControls
-              currentPage={alertsPage}
-              totalPages={alertsTotalPages}
-              totalItems={alertsTotalItems}
-              itemsPerPage={5}
-              onPageChange={setAlertsPage}
-              compact
-            />
           )}
-          {(() => {
-            const productivityScore =
-              uiCameras.length > 0
-                ? Math.round(
-                    (onlineCameras / uiCameras.length) * 80 +
-                      (activeRules.length > 0 ? 15 : 0) +
-                      (settings.enableAnalysis ? 5 : 0)
-                  )
-                : 0;
-            const clampedProd = Math.max(0, Math.min(100, productivityScore));
-            // Delta determinístico baseado no próprio score (evita impureza em render).
-            const prevScore = Math.max(0, clampedProd - ((clampedProd % 6) + 1));
-            const diff = clampedProd - prevScore;
-            return (
-              <div
-                className="rounded-xl border border-border/50 bg-card p-4 mt-4"
-                style={{ boxShadow: 'var(--shadow-card)' }}
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="p-1.5 rounded-lg bg-primary/10">
-                    <TrendingUp className="w-4 h-4 text-primary" />
-                  </div>
-                  <h3 className="font-semibold text-sm">Produtividade</h3>
-                </div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-2xl font-bold font-mono tabular-nums text-primary">
-                    {clampedProd}%
-                  </span>
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      'text-xs',
-                      diff >= 0
-                        ? 'text-success border-success/30'
-                        : 'text-destructive border-destructive/30'
-                    )}
-                  >
-                    {diff >= 0 ? '+' : ''}
-                    {diff}%
-                  </Badge>
-                </div>
-                <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary rounded-full transition-all duration-700"
-                    style={{ width: `${clampedProd}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })()}
         </div>
+
+        {isWidgetVisible('alerts') && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-5 h-5 text-warning" />
+                <h2 className="font-semibold">Alertas</h2>
+                {unreadCount > 0 && <Badge variant="destructive">{unreadCount}</Badge>}
+              </div>
+              <div className="flex items-center gap-1">
+                <Select
+                  value={alertSortBy}
+                  onValueChange={(v) => setAlertSortBy(v as AlertSortOption)}
+                >
+                  <SelectTrigger className="h-7 w-28 text-xs" aria-label="Ordenar alertas">
+                    <ArrowUpDown className="w-3 h-3 mr-1" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="date-desc">Recentes</SelectItem>
+                    <SelectItem value="severity-desc">Severidade</SelectItem>
+                    <SelectItem value="type">Tipo</SelectItem>
+                  </SelectContent>
+                </Select>
+                {unreadCount > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7"
+                    onClick={() => markAllAsRead()}
+                    aria-label="Marcar todos os alertas como lidos"
+                  >
+                    <CheckCheck className="w-4 h-4" aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
+            </div>
+            <div className="space-y-2">
+              {paginatedAlerts.map((alert) => (
+                <AlertCard
+                  key={alert.id}
+                  alert={{ ...alert, timestamp: new Date(alert.timestamp) }}
+                  searchQuery={searchQuery}
+                />
+              ))}
+              {filteredAlerts.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <div className="relative mb-4">
+                    <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <CheckCheck className="w-6 h-6 text-primary/60" />
+                      </div>
+                    </div>
+                    <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
+                  </div>
+                  <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
+                  <p className="text-xs text-muted-foreground">Nenhum alerta no momento</p>
+                </div>
+              )}
+            </div>
+            {alertsTotalPages > 1 && (
+              <PaginationControls
+                currentPage={alertsPage}
+                totalPages={alertsTotalPages}
+                totalItems={alertsTotalItems}
+                itemsPerPage={5}
+                onPageChange={setAlertsPage}
+                compact
+              />
+            )}
+            {(() => {
+              const productivityScore =
+                uiCameras.length > 0
+                  ? Math.round(
+                      (onlineCameras / uiCameras.length) * 80 +
+                        (activeRules.length > 0 ? 15 : 0) +
+                        (settings.enableAnalysis ? 5 : 0)
+                    )
+                  : 0;
+              const clampedProd = Math.max(0, Math.min(100, productivityScore));
+              // Delta determinístico baseado no próprio score (evita impureza em render).
+              const prevScore = Math.max(0, clampedProd - ((clampedProd % 6) + 1));
+              const diff = clampedProd - prevScore;
+              return (
+                <div
+                  className="rounded-xl border border-border/50 bg-card p-4 mt-4"
+                  style={{ boxShadow: 'var(--shadow-card)' }}
+                >
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="p-1.5 rounded-lg bg-primary/10">
+                      <TrendingUp className="w-4 h-4 text-primary" />
+                    </div>
+                    <h3 className="font-semibold text-sm">Produtividade</h3>
+                  </div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-2xl font-bold font-mono tabular-nums text-primary">
+                      {clampedProd}%
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className={cn(
+                        'text-xs',
+                        diff >= 0
+                          ? 'text-success border-success/30'
+                          : 'text-destructive border-destructive/30'
+                      )}
+                    >
+                      {diff >= 0 ? '+' : ''}
+                      {diff}%
+                    </Badge>
+                  </div>
+                  <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-700"
+                      style={{ width: `${clampedProd}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        )}
       </div>
 
       {selectedCamera && (
