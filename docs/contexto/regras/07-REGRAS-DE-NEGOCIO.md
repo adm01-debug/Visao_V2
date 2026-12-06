@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7b8c4127a1` · branch `main` · 2026-12-06 03:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8faa2a38e5` · branch `main` · 2026-12-06 05:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3728,7 +3728,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3185 testes em 286 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3191 testes em 287 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3936,6 +3936,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/axisRangeVisualizer.test.tsx` | 6 | PtzAxisRangeVisualizer · renderiza posição dentro do intervalo calibrado · marca posição fora do intervalo com classe destrutiva · não renderiza marcas de observado quando não fornecido … |
 | `src/components/ptz/__tests__/preflight.test.ts` | 6 | computePhaseTimeout · retorna fallback quando sweep é nulo/inválido · aplica piso de 4s quando sweep é muito curto · usa sweep * 1.5 dentro do intervalo … |
 | `src/lib/__tests__/cacheUtils.test.ts` | 6 | cacheUtils · deve salvar e recuperar dados da memória · deve salvar e recuperar dados do localStorage · deve expirar dados após o TTL … |
+| `src/lib/__tests__/exportSpreadsheetMl.test.ts` | 6 | exportUtils - SpreadsheetML (XLSX) · marca numero como Number e texto como String · trata nulo e indefinido como celula vazia · escapa markup digitado pelo usuario, sem executar … |
 | `src/test/lib/alertSoundsVolume.test.ts` | 6 | alertSounds — volume geral · volume geral 100% mantém o volume da severidade · volume geral 50% corta o volume da severidade pela metade · volume geral 0 leva o ganho a zero — era o caso que nao funcionava … |
 | `supabase/functions/_shared/__tests__/publicApiSchemas_test.ts` | 6 | trigger-alert: aceita camera_id + defaults · trigger-alert: aceita camera_name sem camera_id · trigger-alert: recusa sem camera_id nem camera_name · trigger-alert: recusa message vazio … |
 | `supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts` | 6 | backup nao leva usuario e senha da URL do webhook · backup nao leva segredo em query string · token no caminho de servicos conhecidos sai redigido · URL sem credencial e caminho legivel passam inteiros … |

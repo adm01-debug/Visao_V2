@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7b8c4127a118827da368f30684b5838aed3d8db9",
+  "commit": "8faa2a38e587abb834fd55311936df7fcad7bb2a",
   "branch": "main",
-  "data_commit": "2026-12-06T00:14:31-03:00",
+  "data_commit": "2026-12-06T02:07:38-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "8faa2a3",
+    "data": "2026-12-06",
+    "assunto": "feat(export): XLSX compartilhado e seguro em exportUtils e AnalyticsPage (#392)"
+   },
    {
     "sha": "7b8c412",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "490f85e",
     "data": "2026-12-04",
     "assunto": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)"
-   },
-   {
-    "sha": "dbfd048",
-    "data": "2026-12-04",
-    "assunto": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)"
    }
   ],
-  "arquivos_mudados_7d": 319,
+  "arquivos_mudados_7d": 320,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "src/lib/__tests__",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "pasta": "tests/e2e/helpers",
@@ -242,6 +242,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/AnalyticsPage.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "supabase/functions/cron-watchdog/index.ts",
     "mudancas": 5
    },
@@ -263,10 +267,6 @@
    },
    {
     "arquivo": "src/index.css",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/AnalyticsPage.tsx",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 155
+    "commits": 156
    },
    {
     "autor": "dependabot[bot]",
@@ -322,9 +322,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3120,
-  "arquivos_codigo": 2015,
-  "linhas_codigo": 348206,
+  "arquivos_total": 3121,
+  "arquivos_codigo": 2016,
+  "linhas_codigo": 348304,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -336,7 +336,7 @@
   "tabelas": 187,
   "migrations": 397,
   "cron_jobs": 52,
-  "testes": 308,
+  "testes": 309,
   "workflows": 46,
   "scripts": 359,
   "docs_md": 424
@@ -1795,8 +1795,8 @@
    "linhas": 137
   },
   "src/lib": {
-   "arquivos": 311,
-   "linhas": 57921
+   "arquivos": 312,
+   "linhas": 58036
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1808,7 +1808,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25280
+   "linhas": 25263
   },
   "src/providers": {
    "arquivos": 7,

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7b8c4127a118827da368f30684b5838aed3d8db9` (2026-12-06T00:14:31-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8faa2a38e587abb834fd55311936df7fcad7bb2a` (2026-12-06T02:07:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1721), Markdown (424), SQL (416), JavaScript (302), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1722), Markdown (424), SQL (416), JavaScript (302), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3120 |
-| arquivos_codigo | 2015 |
-| linhas_codigo | 348206 |
+| arquivos_total | 3121 |
+| arquivos_codigo | 2016 |
+| linhas_codigo | 348304 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 187 |
 | migrations | 397 |
 | cron_jobs | 52 |
-| testes | 308 |
+| testes | 309 |
 | workflows | 46 |
 | scripts | 359 |
 | docs_md | 424 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (527), src/pages (84), src/contexts (11)
 - hooks: src/hooks (174), src/components (21), src/stores (17)
 - servicos_logica: src/lib (196), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (206), tests/ (41), outro (31)
+- testes: co-localizado (__tests__) (207), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -404,8 +404,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23075 nós · 40136 arestas · 1989 comunidades · grafo do commit `7b8c4127`
-- comunidades maiores: card.tsx (489), cn (418), scripts (339), App.tsx (293), button.tsx (285), useAuth (212), PtzCalibrationPanel.tsx (190), DashboardV2.tsx (127), webhookSchemas.ts (97), react (93), _shared/logger.ts (93), logger (90)
+- 23079 nós · 40148 arestas · 1974 comunidades · grafo do commit `8faa2a38`
+- comunidades maiores: card.tsx (512), cn (400), scripts (339), button.tsx (302), App.tsx (296), react (251), PtzCalibrationPanel.tsx (187), LocalAgentsPage.tsx (163), useAuth (150), webhookSchemas.ts (110), cors.ts (99), useCameras (94)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -421,10 +421,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/e2e-playwright.yml (5)
 - docs/estado/01-FRONTEND.md (5)
 - src/App.tsx (5)
+- src/pages/AnalyticsPage.tsx (5)
 - supabase/functions/cron-watchdog/index.ts (5)
 - AGENTS.md (4)
 - docs/estado/05-INFRA-CI.md (4)
-- src/hooks/useCameras.ts (4)
 
 ## Workflows
 - `a11y-axe.yml` — Accessibility (axe-core) (pull_request, push, workflow_dispatch)
@@ -1005,6 +1005,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-06 `8faa2a3` feat(export): XLSX compartilhado e seguro em exportUtils e AnalyticsPage (#392)
 - 2026-12-06 `7b8c412` fix(realtime): nome unico por montagem nos canais de notificacoes, reconhecimento e historico (#391)
 - 2026-12-05 `852f4a5` test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)
 - 2026-12-05 `363d093` fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)
@@ -1019,7 +1020,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `4eed493` fix(dashboard): sparkline so aparece com serie historica real (#378)
 - 2026-12-05 `178e0a5` fix(dashboard): contagem de pessoas passa a vir de analise real (#377)
 - 2026-12-05 `d56b427` fix(regras): editor seleciona cameras reais, nao mais o mock (#376)
-- 2026-12-05 `2ee0fa2` fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

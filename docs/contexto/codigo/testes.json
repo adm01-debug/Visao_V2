@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 308,
+ "total": 309,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 243
+  "unit": 244
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 206
+   "arquivos": 207
   },
   {
    "padrao": "tests/",
@@ -1112,6 +1112,15 @@
     "src/lib/edgeErrorReason.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/lib/__tests__/exportSpreadsheetMl.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/lib/exportUtils.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/lib/__tests__/firmwareDetector.test.ts",
@@ -2883,7 +2892,7 @@
   "src/lib/evidence/custodyDossier.ts": 1,
   "src/lib/evidence/custodyManifest.ts": 3,
   "src/lib/evidence/exportRegistryView.ts": 1,
-  "src/lib/exportUtils.ts": 2,
+  "src/lib/exportUtils.ts": 3,
   "src/lib/faces/attestationBatch.ts": 1,
   "src/lib/faces/attestationConference.ts": 2,
   "src/lib/faces/faceSearch.ts": 3,

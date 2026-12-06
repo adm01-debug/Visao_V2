@@ -6803,7 +6803,7 @@
    "modulo": "lib",
    "arquivos": 80,
    "testes": 0,
-   "linhas": 11718,
+   "linhas": 11779,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7148,7 +7148,7 @@
   {
    "modulo": "lib/__tests__",
    "arquivos": 0,
-   "testes": 42,
+   "testes": 43,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -7866,7 +7866,7 @@
    "modulo": "pages",
    "arquivos": 75,
    "testes": 1,
-   "linhas": 23006,
+   "linhas": 22989,
    "itens_menu": [
     "Agenda",
     "Agendamentos",

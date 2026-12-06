@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (206)",
+   "co-localizado (__tests__) (207)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(export): XLSX compartilhado e seguro em exportUtils e AnalyticsPage (#392)",
    "fix(realtime): nome unico por montagem nos canais de notificacoes, reconhecimento e historico (#391)",
    "test(lib): cobre browserNotifications, pdfGenerator e offlineStorage (N-373) (#390)",
    "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)",
-   "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
-   "fix(analytics): remove campo recordings que era sempre zero (#385)"
+   "fix: corrige 12 alertas de seguranca do CodeQL (#387)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
