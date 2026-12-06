@@ -150,6 +150,67 @@ export function exportToCSV<T extends Record<string, unknown>>(
   downloadFile(montarCsv(data, keys, headerLabels), `${filename}.csv`, 'text/csv;charset=utf-8;');
 }
 
+/**
+ * Celula de SpreadsheetML. Tipo explicito (`Number`) so quando o valor e
+ * numero de verdade; o resto sai como `String` escapada, entao formula
+ * digitada pelo usuario em nome de camera vira texto e nao e avaliada.
+ */
+export function celulaSpreadsheetMl(valor: unknown): string {
+  const tipo = typeof valor === 'number' && Number.isFinite(valor) ? 'Number' : 'String';
+  const texto =
+    valor === null || valor === undefined
+      ? ''
+      : String(valor).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `<Cell><Data ss:Type="${tipo}">${texto}</Data></Cell>`;
+}
+
+/**
+ * Monta o XML de uma planilha do Excel (SpreadsheetML 2003) com uma aba.
+ * Funcao pura: abre no Excel, LibreOffice e Google Sheets sem dependencia
+ * nova no bundle.
+ */
+export function montarSpreadsheetMl<T extends Record<string, unknown>>(
+  data: T[],
+  title: string,
+  headers?: { key: keyof T; label: string }[]
+): string {
+  if (data.length === 0) return '';
+
+  const keys = headers ? headers.map((h) => h.key) : (Object.keys(data[0] ?? 0) as (keyof T)[]);
+  const headerLabels = headers ? headers.map((h) => h.label) : keys.map(String);
+  const linhas = [
+    `<Row>${headerLabels.map(celulaSpreadsheetMl).join('')}</Row>`,
+    ...data.map((row) => `<Row>${keys.map((key) => celulaSpreadsheetMl(row[key])).join('')}</Row>`),
+  ];
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<?mso-application progid="Excel.Sheet"?>',
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"',
+    ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
+    '<Styles><Style ss:ID="Default" ss:Name="Normal"/></Styles>',
+    `<Worksheet ss:Name="${escaparHtml(title).slice(0, 31) || 'Planilha'}"><Table>`,
+    ...linhas,
+    '</Table></Worksheet></Workbook>',
+  ].join('\n');
+}
+
+/** Exporta para .xls (SpreadsheetML) — abre no Excel sem plugin. */
+export function exportToXLSX<T extends Record<string, unknown>>(
+  data: T[],
+  filename: string,
+  title: string,
+  headers?: { key: keyof T; label: string }[]
+) {
+  if (data.length === 0) return;
+
+  downloadFile(
+    montarSpreadsheetMl(data, title, headers),
+    `${filename}.xls`,
+    'application/vnd.ms-excel;charset=utf-8;'
+  );
+}
+
 // PDF Export (simple HTML-based)
 /**
  * Monta o HTML do relatorio de impressao. Funcao pura, sem DOM: toda

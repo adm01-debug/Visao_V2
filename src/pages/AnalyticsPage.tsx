@@ -49,7 +49,7 @@ import { PageContent } from '@/components/layout/MainLayout';
 
 import { KPICard } from '@/components/analytics/KPICard';
 import { tempoDeResposta, rotuloDeTempo } from '@/lib/analytics/responseTime';
-import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
+import { exportToCSV, exportToPDF, exportToXLSX } from '@/lib/exportUtils';
 import type { KPIData } from '@/components/analytics/KPICard';
 import { SimpleBarChart } from '@/components/analytics/SimpleBarChart';
 import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
@@ -337,24 +337,7 @@ export function AnalyticsPage() {
       toast.success('PDF exportado');
       return;
     }
-    // Excel (SpreadsheetML): abre no Excel/LibreOffice sem dependência extra.
-    const celula = (v: unknown) =>
-      `<Cell><Data ss:Type="${typeof v === 'number' ? 'Number' : 'String'}">${String(v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')}</Data></Cell>`;
-    const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-<Worksheet ss:Name="Analytics"><Table>
-<Row>${headers.map((h) => celula(h.label)).join('')}</Row>
-${linhas.map((l) => `<Row>${celula(l.label)}${celula(l.alerts)}${celula(l.analyses)}${celula(l.detections)}</Row>`).join('\n')}
-</Table></Worksheet></Workbook>`;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([xml], { type: 'application/vnd.ms-excel' }));
-    a.download = `${nome}.xls`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    exportToXLSX(linhas, nome, 'Analytics', [...headers]);
     toast.success('Planilha exportada');
   };
 
