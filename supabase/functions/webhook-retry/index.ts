@@ -115,7 +115,7 @@ serve(async (req) => {
     const t0 = Date.now();
     let status: 'delivered' | 'rejected_by_target' | 'error' = 'error';
     let httpStatus: number | null = null;
-    let motivo: string | null = null;
+    let motivo: string | null;
     try {
       const resposta = await fetchWithTimeout(
         linha.webhook_url,
