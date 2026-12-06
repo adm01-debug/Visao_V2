@@ -8,6 +8,12 @@ import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
 import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
+  montarRegistroDeEntrega,
+  gravarEntregasDeWebhook,
+  type RegistroDeEntrega,
+} from '../_shared/webhookDeliveryLog.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import {
   isTestModeActive,
   buildTestModeResponse,
   recordTestModeSuppression,
@@ -302,6 +308,11 @@ serve(async (req) => {
             const recusadas: string[] = [];
             const naoAceitas: string[] = [];
 
+            // N-188: cada entrega vira linha em webhook_deliveries para o
+            // `getLogs` do cliente ler. Antes o laco so contava e descartava.
+            const registros: RegistroDeEntrega[] = [];
+            const inicioUrl = (): number => Date.now();
+
             for (const url of webhookUrls) {
               // Validate webhook URL — must be external http/https, not internal/metadata
               let parsedWebhookUrl: URL;
@@ -309,16 +320,49 @@ serve(async (req) => {
                 parsedWebhookUrl = new URL(url);
               } catch {
                 recusadas.push('url_invalida');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: 'alert.created',
+                    status: 'refused',
+                    motivo: 'url_invalida',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               if (parsedWebhookUrl.protocol !== 'http:' && parsedWebhookUrl.protocol !== 'https:') {
                 recusadas.push('protocolo_nao_http');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: 'alert.created',
+                    status: 'refused',
+                    motivo: 'protocolo_nao_http',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               const wh = parsedWebhookUrl.hostname.toLowerCase();
               // Block loopback, link-local (cloud metadata), private RFC1918 ranges
               if (wh === 'localhost' || wh === '::1') {
                 recusadas.push('host_local');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: 'alert.created',
+                    status: 'refused',
+                    motivo: 'host_local',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               const whParts = wh.split('.');
@@ -332,23 +376,83 @@ serve(async (req) => {
                   (a === 192 && b === 168)
                 ) {
                   recusadas.push('host_privado');
+                  registros.push(
+                    montarRegistroDeEntrega({
+                      url,
+                      event: 'alert.created',
+                      status: 'refused',
+                      motivo: 'host_privado',
+                      assinado: Boolean(assinatura),
+                      alertId: notification.alertId,
+                      traceId,
+                    })
+                  );
                   continue;
                 }
               }
-              const resposta = await fetchWithTimeout(
-                url,
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    ...(assinatura ? { 'X-VISAO-Signature': assinatura } : {}),
+              const t0 = inicioUrl();
+              let resposta: Response;
+              try {
+                resposta = await fetchWithTimeout(
+                  url,
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      ...(assinatura ? { 'X-VISAO-Signature': assinatura } : {}),
+                    },
+                    body: corpoWebhook,
                   },
-                  body: corpoWebhook,
-                },
-                DEFAULT_TIMEOUTS.webhook
-              );
+                  DEFAULT_TIMEOUTS.webhook
+                );
+              } catch (err) {
+                // Timeout/erro de rede: a receptora nunca respondeu.
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: 'alert.created',
+                    status: 'error',
+                    motivo: err instanceof Error ? err.message : 'erro_de_rede',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                    duracaoMs: Date.now() - t0,
+                  })
+                );
+                throw err;
+              }
+              const duracaoMs = Date.now() - t0;
               if (resposta.ok) entregues += 1;
               else naoAceitas.push(`http_${resposta.status}`);
+              registros.push(
+                montarRegistroDeEntrega({
+                  url,
+                  event: 'alert.created',
+                  status: resposta.ok ? 'delivered' : 'rejected_by_target',
+                  httpStatus: resposta.status,
+                  motivo: resposta.ok ? null : `http_${resposta.status}`,
+                  assinado: Boolean(assinatura),
+                  alertId: notification.alertId,
+                  traceId,
+                  duracaoMs,
+                })
+              );
+            }
+
+            // N-188: grava o historico. Falha de log nao derruba o envio —
+            // o webhook ja saiu de fato.
+            const supabaseUrl = Deno.env.get('SUPABASE_URL');
+            const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+            if (supabaseUrl && serviceKey) {
+              const admin = createClient(supabaseUrl, serviceKey);
+              const gravacao = await gravarEntregasDeWebhook(admin, registros);
+              if (gravacao.erro) {
+                log.warn('Falha ao gravar historico de webhook', { erro: gravacao.erro, traceId });
+              }
+            } else {
+              log.warn('SUPABASE_SERVICE_ROLE_KEY ausente: historico de webhook nao gravado', {
+                traceId,
+              });
             }
 
             results.webhook = {
