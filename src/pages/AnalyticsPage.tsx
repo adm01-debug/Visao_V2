@@ -56,6 +56,10 @@ import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
 import { DonutChart } from '@/components/analytics/DonutChart';
 import type { AlertsByType } from '@/components/analytics/DonutChart';
 import { HourlyHeatmap } from '@/components/analytics/HourlyHeatmap';
+import { AnalyticsComparison, montarComparacao } from '@/components/analytics/AnalyticsComparison';
+import type { ComparacaoPeriodo } from '@/components/analytics/AnalyticsComparison';
+import { periodoAnterior } from '@/lib/analytics/periodComparison';
+import { useAnalyticsRealtime } from '@/hooks/useAnalyticsRealtime';
 import type { HourlyDistribution } from '@/components/analytics/HourlyHeatmap';
 import { ALERT_TYPE_COLORS, CHART_COLORS } from '@/constants/chartColors';
 
@@ -79,6 +83,13 @@ export function AnalyticsPage() {
   const [alertsByType, setAlertsByType] = useState<AlertsByType[]>([]);
   const [cameraPerformance, setCameraPerformance] = useState<CameraPerformance[]>([]);
   const [hourlyData, setHourlyData] = useState<HourlyDistribution[]>([]);
+  const [comparacao, setComparacao] = useState<ComparacaoPeriodo[]>([]);
+  // Indicadores do "Resumo do Periodo". `null` = sem medicao no periodo; a
+  // tela mostra travessao em vez de um numero inventado.
+  const [indicadores, setIndicadores] = useState<{
+    taxaReconhecimento: number | null;
+    facesReconhecidas: number;
+  }>({ taxaReconhecimento: null, facesReconhecidas: 0 });
 
   const dateInterval = useMemo(() => {
     const end = endOfDay(new Date());
@@ -90,7 +101,10 @@ export function AnalyticsPage() {
     setLoading(true);
     try {
       const { start, end } = dateInterval;
-      const prevStart = subDays(start, Math.ceil((end.getTime() - start.getTime()) / 86400000));
+      // Janela imediatamente anterior, com a mesma duracao. `prevStart` segue
+      // sendo o limite inferior das consultas de contagem.
+      const janelaAnterior = periodoAnterior(start, end);
+      const prevStart = janelaAnterior.start;
 
       const [
         { data: alertsData },
@@ -102,6 +116,10 @@ export function AnalyticsPage() {
         { data: ackData },
         { data: prevAckData },
         { data: healthData },
+        { data: prevAlertsSeries },
+        { data: prevAnalysesSeries },
+        { data: prevDetectionsSeries },
+        { data: recognitionData },
       ] = await Promise.all([
         supabase
           .from('alerts')
@@ -146,6 +164,29 @@ export function AnalyticsPage() {
           .select('camera_id, status')
           .gte('created_at', start.toISOString())
           .lte('created_at', end.toISOString()),
+        // Series do periodo anterior para a comparacao (N-101). Mesmas 3
+        // fontes do grafico diario, so que na janela imediatamente anterior.
+        supabase
+          .from('alerts')
+          .select('created_at')
+          .gte('created_at', prevStart.toISOString())
+          .lt('created_at', start.toISOString()),
+        supabase
+          .from('analysis_history')
+          .select('created_at')
+          .gte('created_at', prevStart.toISOString())
+          .lt('created_at', start.toISOString()),
+        supabase
+          .from('plate_detections')
+          .select('created_at')
+          .gte('created_at', prevStart.toISOString())
+          .lt('created_at', start.toISOString()),
+        // Taxa de reconhecimento facial real (o resumo mostrava 94,2% fixo).
+        supabase
+          .from('recognition_logs')
+          .select('recognized')
+          .gte('timestamp', start.toISOString())
+          .lte('timestamp', end.toISOString()),
       ]);
 
       const resposta = tempoDeResposta(ackData ?? []);
@@ -224,22 +265,51 @@ export function AnalyticsPage() {
       ]);
 
       const days = eachDayOfInterval({ start, end });
-      setChartData(
-        days.map((day) => {
-          const dayStr = format(day, 'yyyy-MM-dd');
-          return {
-            date: dayStr,
-            label: format(day, 'dd/MM', { locale: ptBR }),
-            alerts: alertsData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
-            analyses: analysesData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
-            detections:
-              detectionsData?.filter((d) => sameLocalDay(d.created_at, dayStr)).length || 0,
-            // `recordings` foi removido: era sempre 0 e nenhum grafico o lia.
-            // A fonte real seria `stream_recordings` (hoje sem dados), e um
-            // zero fixo mentiria se alguem passasse a usa-lo.
-          };
-        })
+      const serieAtual: ChartDataPoint[] = days.map((day) => {
+        const dayStr = format(day, 'yyyy-MM-dd');
+        return {
+          date: dayStr,
+          label: format(day, 'dd/MM', { locale: ptBR }),
+          alerts: alertsData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
+          analyses: analysesData?.filter((a) => sameLocalDay(a.created_at, dayStr)).length || 0,
+          detections: detectionsData?.filter((d) => sameLocalDay(d.created_at, dayStr)).length || 0,
+          // `recordings` foi removido: era sempre 0 e nenhum grafico o lia.
+          // A fonte real seria `stream_recordings` (hoje sem dados), e um
+          // zero fixo mentiria se alguem passasse a usa-lo.
+        };
+      });
+      setChartData(serieAtual);
+
+      // Serie do periodo anterior, dia a dia, com o mesmo numero de pontos:
+      // o i-esimo ponto corresponde ao i-esimo dia da janela atual deslocado.
+      setComparacao(
+        montarComparacao(
+          serieAtual,
+          days.map((day, indice) => {
+            const diaAnterior = new Date(janelaAnterior.start.getTime() + indice * 86400000);
+            const diaStr = format(diaAnterior, 'yyyy-MM-dd');
+            return {
+              date: diaStr,
+              label: format(diaAnterior, 'dd/MM', { locale: ptBR }),
+              alerts:
+                prevAlertsSeries?.filter((a) => sameLocalDay(a.created_at, diaStr)).length || 0,
+              analyses:
+                prevAnalysesSeries?.filter((a) => sameLocalDay(a.created_at, diaStr)).length || 0,
+              detections:
+                prevDetectionsSeries?.filter((d) => sameLocalDay(d.created_at, diaStr)).length || 0,
+            };
+          })
+        )
       );
+
+      // Taxa de reconhecimento = reconhecidos / tentativas de reconhecimento.
+      // `recognition_logs` guarda uma linha por tentativa (`recognized`).
+      const tentativas = recognitionData?.length ?? 0;
+      const reconhecidas = recognitionData?.filter((r) => r.recognized).length ?? 0;
+      setIndicadores({
+        taxaReconhecimento: tentativas > 0 ? (reconhecidas / tentativas) * 100 : null,
+        facesReconhecidas: reconhecidas,
+      });
 
       const typeColors: Record<string, string> = ALERT_TYPE_COLORS;
       const typeCount: Record<string, number> = {};
@@ -307,6 +377,18 @@ export function AnalyticsPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Estatisticas em tempo real (N-102): recarrega os agregados quando alertas,
+  // analises ou placas mudam, em vez de somar 1 no estado local.
+  const { atualizadoEm, desconectado } = useAnalyticsRealtime(loadData);
+
+  // Uptime medio do periodo: media das cameras que tiveram sondagem
+  // (`uptime < 0` = sem medicao e fica de fora, em vez de virar 0%).
+  const uptimeMedio = useMemo(() => {
+    const medidas = cameraPerformance.filter((c) => c.uptime >= 0).map((c) => c.uptime);
+    if (medidas.length === 0) return null;
+    return medidas.reduce((soma, valor) => soma + valor, 0) / medidas.length;
+  }, [cameraPerformance]);
 
   const exportReport = (fmt: 'csv' | 'xlsx' | 'pdf') => {
     if (chartData.length === 0) {
@@ -394,6 +476,31 @@ ${linhas.map((l) => `<Row>${celula(l.label)}${celula(l.alerts)}${celula(l.analys
                 </SelectContent>
               </Select>
               <div className="flex items-center gap-2 ml-auto sm:ml-0">
+                {/* Estatisticas em tempo real (N-102): pulso no lugar do
+                    botao manual, com o instante da ultima atualizacao. */}
+                <Badge
+                  variant="secondary"
+                  className="hidden sm:inline-flex gap-1.5 border-border/40 font-normal"
+                  title={
+                    desconectado
+                      ? 'Sem conexao em tempo real - use Atualizar'
+                      : 'Atualiza sozinho quando chegam alertas, analises ou leituras'
+                  }
+                >
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      desconectado ? 'bg-muted-foreground' : 'bg-success animate-pulse'
+                    )}
+                  />
+                  <span className="text-xs tabular-nums">
+                    {atualizadoEm
+                      ? `Atualizado ${format(atualizadoEm, 'HH:mm:ss')}`
+                      : desconectado
+                        ? 'Tempo real off'
+                        : 'Tempo real'}
+                  </span>
+                </Badge>
                 <Button
                   variant="outline"
                   size="icon"
@@ -454,6 +561,16 @@ ${linhas.map((l) => `<Row>${celula(l.label)}${celula(l.alerts)}${celula(l.analys
               ))
             : kpis.map((kpi, i) => <KPICard key={i} data={kpi} />)}
         </div>
+
+        {/* Comparacao com o periodo anterior (N-101) */}
+        <AnalyticsComparison
+          dados={comparacao}
+          rotuloAnterior={`${format(dateInterval.start, 'dd/MM')} a ${format(
+            new Date(dateInterval.start.getTime() - 1),
+            'dd/MM/yyyy'
+          )} - mesma duracao do periodo selecionado`}
+          loading={loading}
+        />
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -621,11 +738,24 @@ ${linhas.map((l) => `<Row>${celula(l.label)}${celula(l.alerts)}${celula(l.analys
                   icon: Clock,
                   color: 'text-primary',
                 },
-                { label: 'Taxa Detecção', value: '94.2%', icon: Target, color: 'text-success' },
-                { label: 'Uptime Médio', value: '99.1%', icon: Activity, color: 'text-primary' },
+                {
+                  label: 'Taxa de Reconhecimento',
+                  value:
+                    indicadores.taxaReconhecimento === null
+                      ? '—'
+                      : `${indicadores.taxaReconhecimento.toFixed(1)}%`,
+                  icon: Target,
+                  color: 'text-success',
+                },
+                {
+                  label: 'Uptime Médio',
+                  value: uptimeMedio === null ? '—' : `${uptimeMedio.toFixed(1)}%`,
+                  icon: Activity,
+                  color: 'text-primary',
+                },
                 {
                   label: 'Faces Reconhecidas',
-                  value: chartData.reduce((s, d) => s + (d.alerts || 0), 0),
+                  value: indicadores.facesReconhecidas,
                   icon: ScanFace,
                   color: 'text-primary',
                 },
