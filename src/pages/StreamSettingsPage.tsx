@@ -9,6 +9,9 @@ import { useCameraVault } from '@/hooks/useCameraVault';
 import { buildRtspUrl } from '@/components/cameras/addCameraSchema';
 import { StreamConfigPanel } from '@/components/StreamConfigPanel';
 import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
+import { VisionFleetPanels } from '@/components/vision/VisionFleetPanels';
+import { useCameraFrameTap } from '@/hooks/useCameraFrameTap';
+import { useVisionDashboard } from '@/hooks/useVisionDashboard';
 import {
   ArrowLeft,
   Video,
@@ -41,6 +44,16 @@ export default function StreamSettingsPage() {
   const { cameras, loading: camerasLoading, updateCamera, fetchCameras } = useCameras();
   const { storeCredentials } = useCameraVault();
   const [selectedCamera, setSelectedCamera] = useState<DbCamera | null>(null);
+
+  // Ondas 210-216 — o quadro que o player já captura alimenta o pipeline de
+  // visão; os cartões de frota e de auditoria passam a ler câmera de verdade.
+  const frameTap = useCameraFrameTap();
+  const publicarQuadro = frameTap.publicar;
+  const visao = useVisionDashboard({
+    cameraId: selectedCamera?.id ?? '',
+    lerQuadro: frameTap.ultima,
+    ativo: Boolean(selectedCamera),
+  });
   const [_testingStream, setTestingStream] = useState(false);
   const [_streamStatus, setStreamStatus] = useState<'idle' | 'testing' | 'success' | 'error'>(
     'idle'
@@ -261,9 +274,19 @@ export default function StreamSettingsPage() {
                         location={selectedCamera.location}
                         streamUrl={selectedCamera.substream_url}
                         showStats
+                        onFrameCaptured={({ imageData, width, height }) =>
+                          publicarQuadro(imageData, width, height)
+                        }
                       />
                     </CardContent>
                   </Card>
+                )}
+                {selectedCamera && (
+                  <VisionFleetPanels
+                    inputs={visao.inputs}
+                    ledger={visao.ledger}
+                    ultimoCicloMs={visao.ultimoCicloMs}
+                  />
                 )}
                 <StreamConfigPanel
                   cameraId={selectedCamera.id}
