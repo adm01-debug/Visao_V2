@@ -95,5 +95,3 @@ verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da f
 [functions.webhook-test]
 verify_jwt = false  # preflight OPTIONS precisa passar; admin e checado dentro da funcao (requireAuth + isAdmin)
 
-[functions.parceiros-sync]
-verify_jwt = false

@@ -79,12 +79,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         path: '/dispositivos',
       },
       { id: 'recordings', label: 'Gravações', icon: Video, path: '/recordings' },
-      {
-        id: 'parceiros',
-        label: 'Parceiros e Colaboradores',
-        icon: Building2,
-        path: '/parceiros',
-      },
       // Rotas implementadas e sem consumidor: só alcançáveis digitando a URL.
       { id: 'stream-health', label: 'Saúde dos Streams', icon: Activity, path: '/stream-health' },
       {
