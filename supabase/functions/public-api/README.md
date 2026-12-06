@@ -1,4 +1,5 @@
 # `public-api`
+
 Endpoints HTTP para integração externa (consulta de câmeras, alertas e status) com autenticação por chave de API.
 
 ## Contrato

@@ -1,4 +1,5 @@
 # `frame-producer`
+
 Agenda e empurra quadros das câmeras para o processamento, respeitando a cadência por câmera.
 
 ## Contrato

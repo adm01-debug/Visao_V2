@@ -1,4 +1,5 @@
 # `process-frame`
+
 Recebe um quadro capturado por uma câmera, grava o evento e dispara as regras de análise (comportamento, zona, perímetro). É o ponto onde o pipeline de visão do front encosta no backend.
 
 ## Contrato

@@ -88,6 +88,8 @@ describe('FeedbackWidget', () => {
   it('bloqueia o envio com mensagem vazia', () => {
     render(<FeedbackWidget />);
     fireEvent.click(screen.getByLabelText('Abrir formulário de feedback'));
-    expect((screen.getByRole('button', { name: /enviar/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /enviar/i }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
   });
 });

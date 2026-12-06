@@ -81,7 +81,9 @@ export function FeedbackWidget() {
                 aria-pressed={tipo === valor}
                 onClick={() => setTipo(valor)}
                 className={`rounded px-3 py-1 text-sm transition-colors ${
-                  tipo === valor ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/70'
+                  tipo === valor
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted hover:bg-muted/70'
                 }`}
               >
                 {rotulo}
@@ -100,9 +102,7 @@ export function FeedbackWidget() {
             aria-invalid={erro !== null}
             className="h-24 w-full resize-none rounded border p-2 text-sm"
           />
-          <p className="mt-1 text-right text-xs text-muted-foreground">
-            {mensagem.length}/2000
-          </p>
+          <p className="mt-1 text-right text-xs text-muted-foreground">{mensagem.length}/2000</p>
 
           {erro && (
             <p role="alert" className="mt-1 text-xs text-destructive">
@@ -116,7 +116,9 @@ export function FeedbackWidget() {
                 type="button"
                 aria-pressed={avaliacao === 1}
                 aria-label="Gostei"
-                onClick={() => setAvaliacao(normalizarAvaliacao(avaliacao === 1 ? null : 1) ?? null)}
+                onClick={() =>
+                  setAvaliacao(normalizarAvaliacao(avaliacao === 1 ? null : 1) ?? null)
+                }
                 className={`rounded p-2 ${avaliacao === 1 ? 'bg-primary/15 text-primary' : 'hover:bg-muted'}`}
               >
                 <ThumbsUp className="h-5 w-5" />
@@ -125,7 +127,9 @@ export function FeedbackWidget() {
                 type="button"
                 aria-pressed={avaliacao === -1}
                 aria-label="Não gostei"
-                onClick={() => setAvaliacao(normalizarAvaliacao(avaliacao === -1 ? null : -1) ?? null)}
+                onClick={() =>
+                  setAvaliacao(normalizarAvaliacao(avaliacao === -1 ? null : -1) ?? null)
+                }
                 className={`rounded p-2 ${avaliacao === -1 ? 'bg-destructive/15 text-destructive' : 'hover:bg-muted'}`}
               >
                 <ThumbsDown className="h-5 w-5" />

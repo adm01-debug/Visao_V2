@@ -1,4 +1,5 @@
 # `cron-watchdog`
+
 Roda agendado: verifica se os trabalhos periódicos estão em atraso e dispara alerta. Protegido por `CRON_SECRET`.
 
 ## Contrato

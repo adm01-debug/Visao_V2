@@ -1,4 +1,5 @@
 # `analyze-image`
+
 Recebe `imageUrl`/`imageBase64` e devolve a descrição/análise e as detecções (inclui detecção de EPI quando o modelo responde com `ppe`).
 
 ## Contrato

@@ -1,4 +1,5 @@
 # `compare-faces`
+
 Compara um rosto de referência com um rosto candidato e responde similaridade; usada no reconhecimento de pessoas cadastradas.
 
 ## Contrato
