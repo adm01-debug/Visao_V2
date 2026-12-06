@@ -1,4 +1,5 @@
 # `admin-users`
+
 Lista, cria e altera papéis de usuários. Exige papel `admin`; toda escrita passa por validação de entrada e rate limit.
 
 ## Contrato

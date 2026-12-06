@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { limitarMensagem, mensagemValida, normalizarAvaliacao, FEEDBACK_MAX_LENGTH } from '@/hooks/useSubmitFeedback';
+import {
+  limitarMensagem,
+  mensagemValida,
+  normalizarAvaliacao,
+  FEEDBACK_MAX_LENGTH,
+} from '@/hooks/useSubmitFeedback';
 
 describe('useSubmitFeedback (regras puras)', () => {
   it('limita a mensagem ao maximo', () => {

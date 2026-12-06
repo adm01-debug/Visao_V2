@@ -1,4 +1,5 @@
 # `detect-faces`
+
 Localiza rostos em um quadro e devolve `boundingBox` + `confidence` + `anti_spoof_passed` quando o provedor suporta. Consumida pelo `FaceBackend` do front (`src/lib/vision/cameraPipelines.ts`).
 
 ## Contrato

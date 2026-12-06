@@ -1,6 +1,11 @@
--- N-242: feedback do usuário (widget apagado em c171dbb33, recuperado aqui).
--- Guarda bug/sugestão/outro com avaliação opcional. Dados pessoais no limite
--- mínimo: autor = auth.uid(), nada de e-mail/nome duplicado.
+-- N-242: feedback do usuario (widget apagado em c171dbb33, recuperado aqui).
+--
+-- ROLLBACK:
+--   DROP TABLE IF EXISTS public.user_feedback;
+--   DROP TYPE IF EXISTS public.feedback_kind;
+
+BEGIN;
+
 
 DO $$ BEGIN
   CREATE TYPE public.feedback_kind AS ENUM ('bug', 'feature', 'other');
@@ -36,3 +41,5 @@ REVOKE ALL ON public.user_feedback FROM anon;
 GRANT SELECT, INSERT ON public.user_feedback TO authenticated;
 
 COMMENT ON TABLE public.user_feedback IS 'Feedback enviado pelo widget flutuante (N-242). Leitura restrita ao autor e a admin.';
+
+COMMIT;
