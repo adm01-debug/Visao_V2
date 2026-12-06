@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
+  "sha": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-05 21:13 UTC",
-  "files_total": 3175,
-  "code_files": 2433,
-  "code_lines": 391098
+  "generated_at": "2026-12-06 01:14 UTC",
+  "files_total": 3190,
+  "code_files": 2448,
+  "code_lines": 393333
  },
  "version": "1.3.2",
- "facts_hash": "8ab777daac08968b",
+ "facts_hash": "81cb9b305b7d0fef",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -885,10 +885,10 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".ts": 1001,
-   ".tsx": 709,
-   ".sql": 413,
-   ".mjs": 289,
+   ".ts": 1010,
+   ".tsx": 711,
+   ".sql": 416,
+   ".mjs": 290,
    ".js": 11,
    ".py": 8,
    ".cjs": 2
@@ -25840,12 +25840,12 @@
    },
    "execute_camera_schedules": {
     "args": "",
-    "returns": "INT",
+    "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126150000_fix_execute_camera_schedules_array_agg.sql",
+    "src": "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE sched RECORD; cams UUID[]; matched BOOLEAN; affected INT := 0; run_status TEXT; run_error TEXT; total INT := 0; BEGIN FOR sched IN SELECT * FROM public.camera_schedules WHERE enabled = true ORDER BY CASE WHEN action = 'arm' THEN 0 ELSE 1 END, created_at, id LOOP run_status := 'ok'; run_error := NULL; affected := 0; matched := NULL; BEGIN matched := public.cron_matches(sched.cron_expression, now(), sched.timezone); EXCEPTION WHEN OTHERS THEN run_status := 'error'; run_error := SQLERRM; END; IF matched IS NULL THEN IF sched.last_status IS DISTINCT FROM 'error' THEN INSERT INTO public.camera_schedule_runs (schedule_id, user_id, status, affected_cameras, error) VALUES (sched.id, sched.us …",
+    "body": "DECLARE sched RECORD; cams UUID[]; affected INT := 0; run_status TEXT; run_error TEXT; total INT := 0; BEGIN FOR sched IN SELECT * FROM public.camera_schedules WHERE enabled = true AND public.cron_matches(cron_expression, now(), timezone) LOOP run_status := 'ok'; run_error := NULL; affected := 0; BEGIN SELECT array_agg(c.camera_id) INTO cams FROM public.resolve_schedule_cameras( sched.user_id, sched.scope, sched.camera_id, sched.group_id ) AS c(camera_id); IF cams IS NULL OR array_length(cams, 1) IS NULL THEN run_status := 'skipped'; ELSE INSERT INTO public.arm_disarm_states (user_id, camera_id, state, armed_at, armed_by_email, updated_at) SELECT sched.user_id, c, CASE WHEN sched.action='arm …",
     "raises": [],
     "tables": [
      "SET",
@@ -29935,6 +29935,19 @@
      "v_raw"
     ]
    },
+   "cron_internal_secret": {
+    "args": "_name text",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT jsonb_build_object( 'x-internal-secret', coalesce((SELECT secret FROM public.internal_cron_secrets WHERE name = _name), '') );",
+    "raises": [],
+    "tables": [
+     "internal_cron_secrets"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -34010,6 +34023,14 @@
     "unique": false,
     "where": "WHERE outcome = 'done'",
     "src": "supabase/migrations/20261203190000_liga_motor_de_regras.sql"
+   },
+   {
+    "name": "timelapse_snapshots_config_captured_uidx",
+    "table": "timelapse_snapshots",
+    "columns": "config_id, captured_at",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql"
    }
   ],
   "cron_jobs": [
@@ -34576,6 +34597,9 @@
    "supabase/migrations/20261205020000_purge_cron_history_em_lotes.sql",
    "supabase/migrations/20261205120000_offline_alert_backoff.sql",
    "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql",
+   "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql",
+   "supabase/migrations/20261205161000_agenda_timelapse_capture.sql",
+   "supabase/migrations/20261205170000_agenda_frame_producer.sql",
    "supabase/seed-automation-rules.sql",
    "supabase/seed.sql",
    "supabase/seed_behavior.sql",
@@ -44409,6 +44433,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cron_internal_secret",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cron_internal_secret",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql"
    }
   ],
   "raises": [
@@ -46017,7 +46057,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 110
+    "deps_count": 113
    },
    {
     "path": "",
@@ -46042,7 +46082,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 105
+    "deps_count": 108
    },
    {
     "path": "",
@@ -46065,7 +46105,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 94
    },
    {
     "path": "",
@@ -46084,7 +46124,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46116,7 +46156,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 79
+    "deps_count": 82
    },
    {
     "path": "",
@@ -46139,7 +46179,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46181,7 +46221,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 103
+    "deps_count": 106
    },
    {
     "path": "",
@@ -46206,7 +46246,7 @@
      "get_bandwidth_summary",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -46233,7 +46273,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 91
    },
    {
     "path": "",
@@ -46256,7 +46296,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 78
+    "deps_count": 83
    },
    {
     "path": "",
@@ -46281,7 +46321,7 @@
      "get_operational_metrics",
      "healing_arbiter_invariants"
     ],
-    "deps_count": 89
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46305,7 +46345,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -46362,7 +46402,7 @@
      "my_capabilities",
      "release_ptz_lock"
     ],
-    "deps_count": 190
+    "deps_count": 193
    },
    {
     "path": "",
@@ -46401,7 +46441,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 99
+    "deps_count": 102
    },
    {
     "path": "",
@@ -46423,7 +46463,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 83
+    "deps_count": 86
    },
    {
     "path": "",
@@ -46455,7 +46495,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 79
+    "deps_count": 82
    },
    {
     "path": "",
@@ -46485,7 +46525,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 173
+    "deps_count": 194
    },
    {
     "path": "",
@@ -46524,7 +46564,7 @@
      "revoke_device",
      "rotate_device_secret"
     ],
-    "deps_count": 90
+    "deps_count": 93
    },
    {
     "path": "",
@@ -46551,7 +46591,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 96
+    "deps_count": 99
    },
    {
     "path": "",
@@ -46576,7 +46616,7 @@
      "get_operational_metrics",
      "treat_event_alert"
     ],
-    "deps_count": 85
+    "deps_count": 88
    },
    {
     "path": "",
@@ -46602,7 +46642,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46628,7 +46668,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 100
+    "deps_count": 103
    },
    {
     "path": "",
@@ -46655,7 +46695,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 102
+    "deps_count": 105
    },
    {
     "path": "",
@@ -46680,7 +46720,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 95
    },
    {
     "path": "",
@@ -46702,7 +46742,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -46728,7 +46768,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 95
    },
    {
     "path": "",
@@ -46751,7 +46791,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 87
    },
    {
     "path": "",
@@ -46774,7 +46814,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 89
    },
    {
     "path": "",
@@ -46810,7 +46850,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 84
+    "deps_count": 87
    },
    {
     "path": "",
@@ -46838,7 +46878,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 103
+    "deps_count": 106
    },
    {
     "path": "",
@@ -46861,7 +46901,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 91
    },
    {
     "path": "",
@@ -46890,7 +46930,7 @@
      "get_operational_metrics",
      "get_relay_agent_reliability"
     ],
-    "deps_count": 92
+    "deps_count": 95
    },
    {
     "path": "",
@@ -46929,7 +46969,7 @@
      "reconcile_abandoned_episodes",
      "undelivered_critical_count"
     ],
-    "deps_count": 127
+    "deps_count": 130
    },
    {
     "path": "",
@@ -46953,7 +46993,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 89
+    "deps_count": 92
    },
    {
     "path": "",
@@ -46975,7 +47015,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 80
+    "deps_count": 83
    },
    {
     "path": "",
@@ -47001,7 +47041,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 93
+    "deps_count": 96
    },
    {
     "path": "",
@@ -47023,7 +47063,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -47046,7 +47086,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 89
    },
    {
     "path": "",
@@ -47069,7 +47109,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 93
    },
    {
     "path": "",
@@ -47093,7 +47133,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -47187,7 +47227,7 @@
      "preview_success_alert",
      "terminate_db_session"
     ],
-    "deps_count": 165
+    "deps_count": 168
    },
    {
     "path": "",
@@ -47209,7 +47249,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 80
+    "deps_count": 83
    },
    {
     "path": "",
@@ -47237,7 +47277,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 100
+    "deps_count": 103
    },
    {
     "path": "",
@@ -47261,7 +47301,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 93
    },
    {
     "path": "",
@@ -47289,7 +47329,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 104
+    "deps_count": 107
    },
    {
     "path": "",
@@ -47320,7 +47360,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -47347,7 +47387,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 100
+    "deps_count": 103
    },
    {
     "path": "",
@@ -47371,7 +47411,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 83
+    "deps_count": 86
    },
    {
     "path": "",
@@ -47396,7 +47436,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 94
+    "deps_count": 97
    },
    {
     "path": "",
@@ -47419,7 +47459,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 92
+    "deps_count": 95
    },
    {
     "path": "",
@@ -47443,7 +47483,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -47478,7 +47518,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 91
+    "deps_count": 94
    },
    {
     "path": "",
@@ -47504,7 +47544,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 99
+    "deps_count": 102
    },
    {
     "path": "",
@@ -47534,7 +47574,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 111
+    "deps_count": 114
    },
    {
     "path": "",
@@ -47559,7 +47599,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 111
+    "deps_count": 114
    },
    {
     "path": "",
@@ -47582,7 +47622,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 85
+    "deps_count": 88
    },
    {
     "path": "",
@@ -47607,7 +47647,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 82
+    "deps_count": 85
    },
    {
     "path": "",
@@ -47637,7 +47677,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 149
+    "deps_count": 152
    },
    {
     "path": "",
@@ -47660,7 +47700,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 86
+    "deps_count": 89
    },
    {
     "path": "",
@@ -47685,7 +47725,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -47707,7 +47747,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 88
+    "deps_count": 91
    },
    {
     "path": "",
@@ -47732,7 +47772,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 87
+    "deps_count": 90
    },
    {
     "path": "",
@@ -47758,7 +47798,7 @@
      "grant_capability",
      "revoke_capability_grant"
     ],
-    "deps_count": 90
+    "deps_count": 93
    },
    {
     "path": "",
@@ -47781,7 +47821,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 90
+    "deps_count": 93
    },
    {
     "path": "",
@@ -47810,7 +47850,7 @@
      "collab_unread_counts",
      "get_operational_metrics"
     ],
-    "deps_count": 145
+    "deps_count": 148
    },
    {
     "path": "*",
@@ -48571,6 +48611,30 @@
     "idempotency": false
    },
    {
+    "name": "frame-producer",
+    "file": "supabase/functions/frame-producer/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "camera_ptz_config",
+     "cameras",
+     "internal_cron_secrets"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "frame-producer â€” alimenta o pipeline de visao sem depender de aba aberta. N-074: `process-frame` (deteccao, zonas, regras de perimetro/permanencia) nunca rodava porque ninguem enviava frames â€” a deteccao so acontecia no navegador com a pagina aberta. Esta edge puxa o snapshot da camera (mesmo ca …",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "generate-face-encoding",
     "file": "supabase/functions/generate-face-encoding/index.ts",
     "methods": [
@@ -49071,6 +49135,7 @@
      "cameras",
      "event_alerts",
      "event_detections",
+     "motion_masks",
      "organization_members",
      "zone_events",
      "zones"
@@ -49258,6 +49323,7 @@
     "invokes": [],
     "doc": "VISÃO — Public REST API v1 Ondas 43-47+49 consolidadas: read-only + controle + URLs assinadas + filtros + health/status + webhooks HMAC Auth: JWT do usuário (RLS aplicada). CORS restrito. Rate-limit por IP/endpoint.",
     "errors": [
+     " && method === ",
      ")\n      ? RATE_LIMITS.sensitive\n      : RATE_LIMITS.standard;\n  const rl = checkRateLimit(req, rlConfig, "
     ],
     "side_effects": [],
@@ -49532,6 +49598,90 @@
     "invokes": [],
     "doc": "Wave Shinobi 8 + Fortress 3 — Stream health prober Usa resolve-camera-url para obter a URL final rehidratada do cofre.",
     "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "telegram-bot",
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "methods": [
+     "GET",
+     "OPTIONS",
+     "POST"
+    ],
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "tables": [
+     "alerts",
+     "cameras"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL",
+     "TELEGRAM_BOT_TOKEN",
+     "TELEGRAM_CHAT_ID",
+     "TELEGRAM_WEBHOOK_SECRET"
+    ],
+    "external": [
+     "https://api.telegram.org/bot${botToken}/…"
+    ],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "timelapse-capture",
+    "file": "supabase/functions/timelapse-capture/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "camera_ptz_config",
+     "internal_cron_secrets",
+     "timelapse_configs",
+     "timelapse_snapshots"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": true
+   },
+   {
+    "name": "timelapse-render",
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "internal_cron_secrets",
+     "timelapse_configs",
+     "timelapse_snapshots",
+     "timelapse_videos"
+    ],
+    "env": [
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [
+     "empty_output",
+     "snapshot_download_failed",
+     "upload_failed"
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -50789,7 +50939,7 @@
     "file": ".github/workflows/stress-test.yml"
    }
   ],
-  "components_count": 662,
+  "components_count": 664,
   "hooks": [
    {
     "name": "useContacts",
@@ -51114,6 +51264,10 @@
    {
     "name": "useDashboardLayout",
     "file": "src/hooks/useDashboardLayout.ts"
+   },
+   {
+    "name": "useDashboardWidgets",
+    "file": "src/hooks/useDashboardWidgets.ts"
    },
    {
     "name": "useDebounce",
@@ -52105,8 +52259,8 @@
   },
   {
    "module": "scripts",
-   "files": 354,
-   "lines": 81107,
+   "files": 355,
+   "lines": 81195,
    "tables": [
     "a",
     "alerts",
@@ -52382,8 +52536,8 @@
   },
   {
    "module": "src/components",
-   "files": 655,
-   "lines": 90127,
+   "files": 657,
+   "lines": 90408,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -52479,6 +52633,7 @@
     "AlertTrendsChart.tsx: eslint-disable visao/no-hardcoded-colors -- Recharts requer strings HSL literais; ver mem://style/chart-color-standardization."
    ],
    "deps": [
+    "@dnd-kit/core",
     "@dnd-kit/sortable",
     "@hookform/resolvers",
     "@radix-ui/react-accordion",
@@ -52502,8 +52657,7 @@
     "@radix-ui/react-separator",
     "@radix-ui/react-slider",
     "@radix-ui/react-slot",
-    "@radix-ui/react-switch",
-    "@radix-ui/react-tabs"
+    "@radix-ui/react-switch"
    ],
    "imports_modules": [
     "src/config",
@@ -52798,8 +52952,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 190,
-   "lines": 23541,
+   "files": 194,
+   "lines": 23919,
    "tables": [
     "admission_ledger_purge_runs",
     "admission_ledger_windows",
@@ -52844,6 +52998,7 @@
     "organizations",
     "panic_events",
     "plate_detections",
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones",
     "productivity_metric_preferences",
@@ -52986,6 +53141,7 @@
     "src/hooks/useCountdown.ts",
     "src/hooks/useCronFreshness.ts",
     "src/hooks/useDashboardLayout.ts",
+    "src/hooks/useDashboardWidgets.ts",
     "src/hooks/useDebounce.ts",
     "src/hooks/useDetachedMonitors.ts",
     "src/hooks/useDetectionReviews.ts",
@@ -53018,8 +53174,7 @@
     "src/hooks/useHeatmap.tsx",
     "src/hooks/useHover.ts",
     "src/hooks/useImageAnalysis.ts",
-    "src/hooks/useInfiniteScroll.ts",
-    "src/hooks/useInterval.ts"
+    "src/hooks/useInfiniteScroll.ts"
    ]
   },
   {
@@ -53313,7 +53468,7 @@
   {
    "module": "src/pages",
    "files": 93,
-   "lines": 25192,
+   "lines": 25280,
    "tables": [
     "agent_discoveries",
     "alerts",
@@ -53770,8 +53925,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 150,
-   "lines": 32097,
+   "files": 155,
+   "lines": 33271,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -53816,6 +53971,7 @@
     "media_assets",
     "media_forget_audit",
     "monitoring_center_accounts",
+    "motion_masks",
     "notification_configs",
     "nvr_recording_downloads",
     "onvif_event_subscriptions",
@@ -53836,6 +53992,9 @@
     "stream_health_checks",
     "test_mode_sessions",
     "test_mode_suppressions",
+    "timelapse_configs",
+    "timelapse_snapshots",
+    "timelapse_videos",
     "timeline_attestations",
     "user_roles",
     "video_clips",
@@ -53870,7 +54029,7 @@
     "onvifSoap.ts: escapeXml, wsseHeader, SoapResult, soapCall",
     "portability.ts: TabelaDoTitular, LIMITE_POR_TABELA, PAGINA, TABELAS_DO_TITULAR, NOMES_DAS_TABELAS, filtroDeDono",
     "ptzSecret.ts: PtzSecretClient, isEnvelopedSecret, resolvePtzPassword",
-    "publicApiSchemas.ts: armDisarmSchema, acknowledgeAlertSchema, panicSchema, clipUrlQuerySchema, eventsSummaryQuerySchema, ArmDisarmInput",
+    "publicApiSchemas.ts: armDisarmSchema, acknowledgeAlertSchema, panicSchema, ALERT_TYPES, ALERT_SEVERITIES, triggerAlertSchema",
     "pullPointLease.ts: PullPointStatus, PullPointFailureKind, PullPointAction, PullPointReason, PullPointSubscription, PullPointDecision",
     "rateLimiter.ts: RateLimitConfig, RATE_LIMITS, checkRateLimit",
     "redactWebhookUrl.ts: redactWebhookUrl, redactWebhookUrls",
@@ -53952,6 +54111,7 @@
     "supabase/functions/_shared/__tests__/failureBlame_test.ts",
     "supabase/functions/_shared/__tests__/maskSecrets_test.ts",
     "supabase/functions/_shared/__tests__/networkError_test.ts",
+    "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
     "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
     "supabase/functions/_shared/__tests__/storagePurge_test.ts",
     "supabase/functions/_shared/__tests__/visionProvider_test.ts",
@@ -53976,14 +54136,13 @@
     "supabase/functions/check-ip/index.ts",
     "supabase/functions/compare-faces/index.ts",
     "supabase/functions/connectivity-resolution-alert/index.ts",
-    "supabase/functions/cron-watchdog/index.ts",
-    "supabase/functions/cron-watchdog-escalate/index.ts"
+    "supabase/functions/cron-watchdog/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 394,
-   "lines": 40714,
+   "files": 397,
+   "lines": 40940,
    "tables": [
     "internal_cron_secrets"
    ],
@@ -54283,7 +54442,8 @@
      "src/pages/AnalyticsPage.tsx",
      "supabase/functions/camera-health-monitor/index.ts",
      "supabase/functions/public-api/index.ts",
-     "supabase/functions/replay-rule-execution/index.ts"
+     "supabase/functions/replay-rule-execution/index.ts",
+     "supabase/functions/telegram-bot/index.ts"
     ],
     "insert": [
      "src/components/dashboard/EventSimulator.tsx",
@@ -54293,6 +54453,7 @@
      "src/hooks/zone-detection/useZoneEventCreator.ts",
      "supabase/functions/camera-health-monitor/index.ts",
      "supabase/functions/process-automation-rules/index.ts",
+     "supabase/functions/public-api/index.ts",
      "supabase/functions/validate-rtsp-stream/criticalAlert.ts"
     ],
     "delete": [
@@ -54480,9 +54641,11 @@
      "src/components/ptz/PtzSetupWizard.tsx",
      "supabase/functions/camera-io-control/index.ts",
      "supabase/functions/camera-ptz-control/index.ts",
+     "supabase/functions/frame-producer/index.ts",
      "supabase/functions/onvif-event-puller/index.ts",
      "supabase/functions/ptz-backends-test/index.ts",
-     "supabase/functions/ptz-presets-import/index.ts"
+     "supabase/functions/ptz-presets-import/index.ts",
+     "supabase/functions/timelapse-capture/index.ts"
     ]
    },
    "camera_ptz_locks": {
@@ -54552,6 +54715,7 @@
      "supabase/functions/camera-io-control/index.ts",
      "supabase/functions/evidence-seal/index.ts",
      "supabase/functions/fleet-health/index.ts",
+     "supabase/functions/frame-producer/index.ts",
      "supabase/functions/onvif-event-puller/index.ts",
      "supabase/functions/process-frame/index.ts",
      "supabase/functions/ptz-onvif-discover/index.ts",
@@ -54559,6 +54723,7 @@
      "supabase/functions/public-api/index.ts",
      "supabase/functions/settings-backup/index.ts",
      "supabase/functions/stream-health-probe/index.ts",
+     "supabase/functions/telegram-bot/index.ts",
      "supabase/functions/validate-rtsp-stream/criticalAlert.ts",
      "supabase/functions/validate-rtsp-stream/index.ts"
     ],
@@ -54567,10 +54732,14 @@
     ],
     "update": [
      "src/hooks/useCameras.ts",
-     "src/hooks/useFirstSnapshot.ts"
+     "src/hooks/useFirstSnapshot.ts",
+     "supabase/functions/process-frame/index.ts"
     ],
     "delete": [
      "src/hooks/useCameras.ts"
+    ],
+    "ref": [
+     "supabase/functions/public-api/index.ts"
     ]
    },
    "collab_invitations": {
@@ -54815,7 +54984,10 @@
    },
    "internal_cron_secrets": {
     "select": [
+     "supabase/functions/frame-producer/index.ts",
      "supabase/functions/onvif-event-puller/index.ts",
+     "supabase/functions/timelapse-capture/index.ts",
+     "supabase/functions/timelapse-render/index.ts",
      "supabase/migrations/20260906120000_drop_redundant_service_role_policies.sql"
     ]
    },
@@ -54944,7 +55116,8 @@
    },
    "motion_masks": {
     "select": [
-     "src/hooks/useMotionMasks.ts"
+     "src/hooks/useMotionMasks.ts",
+     "supabase/functions/process-frame/index.ts"
     ],
     "insert": [
      "src/hooks/useMotionMasks.ts"
@@ -55098,13 +55271,17 @@
    },
    "ppe_configs": {
     "select": [
-     "src/components/ppe/PPEConfigTab.tsx"
+     "src/components/ppe/PPEConfigTab.tsx",
+     "src/hooks/usePPEDetection.ts"
     ],
     "upsert": [
      "src/components/ppe/PPEConfigTab.tsx"
     ]
    },
    "ppe_violations": {
+    "insert": [
+     "src/hooks/usePPEDetection.ts"
+    ],
     "select": [
      "src/hooks/usePPEDetection.ts"
     ],
@@ -55451,21 +55628,43 @@
    },
    "timelapse_configs": {
     "select": [
-     "src/hooks/useTimelapse.ts"
+     "src/hooks/useTimelapse.ts",
+     "supabase/functions/timelapse-capture/index.ts",
+     "supabase/functions/timelapse-render/index.ts"
     ],
     "upsert": [
      "src/hooks/useTimelapse.ts"
     ],
     "update": [
-     "src/hooks/useTimelapse.ts"
+     "src/hooks/useTimelapse.ts",
+     "supabase/functions/timelapse-render/index.ts"
     ],
     "delete": [
      "src/hooks/useTimelapse.ts"
     ]
    },
+   "timelapse_snapshots": {
+    "select": [
+     "supabase/functions/timelapse-capture/index.ts",
+     "supabase/functions/timelapse-render/index.ts"
+    ],
+    "insert": [
+     "supabase/functions/timelapse-capture/index.ts"
+    ]
+   },
    "timelapse_videos": {
     "select": [
-     "src/hooks/useTimelapse.ts"
+     "src/hooks/useTimelapse.ts",
+     "supabase/functions/timelapse-render/index.ts"
+    ],
+    "update": [
+     "supabase/functions/timelapse-render/index.ts"
+    ],
+    "insert": [
+     "supabase/functions/timelapse-render/index.ts"
+    ],
+    "ref": [
+     "supabase/functions/timelapse-render/index.ts"
     ]
    },
    "timeline_attestations": {
@@ -55828,6 +56027,7 @@
     "success"
    ],
    "cameras": [
+    "alerts_count",
     "channel_number",
     "created_at",
     "id",
@@ -55837,6 +56037,7 @@
     "name",
     "nvr_id",
     "status",
+    "stream_status",
     "stream_url",
     "substream_enabled",
     "substream_url",
@@ -56133,7 +56334,11 @@
     "receiver_number"
    ],
    "motion_masks": [
-    "id"
+    "camera_id",
+    "enabled",
+    "id",
+    "mode",
+    "polygon"
    ],
    "notification_configs": [
     "channels",
@@ -56257,6 +56462,7 @@
     "zone_id"
    ],
    "ppe_zones": [
+    "active",
     "alert_on_violation",
     "camera_id",
     "created_at",
@@ -56442,7 +56648,25 @@
     "user_id"
    ],
    "timelapse_configs": [
-    "id"
+    "camera_id",
+    "capture_interval_minutes",
+    "enabled",
+    "fps",
+    "id",
+    "last_capture_at",
+    "timezone",
+    "user_id"
+   ],
+   "timelapse_snapshots": [
+    "captured_at",
+    "config_id",
+    "storage_path"
+   ],
+   "timelapse_videos": [
+    "config_id",
+    "id",
+    "status",
+    "video_date"
    ],
    "timeline_attestations": [
     "issued_at",
@@ -57120,6 +57344,7 @@
     "supabase/functions/export-my-data/index.ts",
     "supabase/functions/firmware-fingerprint/index.ts",
     "supabase/functions/forget-user-media/index.ts",
+    "supabase/functions/frame-producer/index.ts",
     "supabase/functions/glacier-stuck-monitor/index.ts",
     "supabase/functions/health/index.ts",
     "supabase/functions/ingest-auth/index.ts",
@@ -57147,6 +57372,9 @@
     "supabase/functions/run-retention/index.ts",
     "supabase/functions/storage-tiering-orchestrator/index.ts",
     "supabase/functions/stream-health-probe/index.ts",
+    "supabase/functions/telegram-bot/index.ts",
+    "supabase/functions/timelapse-capture/index.ts",
+    "supabase/functions/timelapse-render/index.ts",
     "supabase/functions/timeline-attest/index.ts",
     "supabase/functions/upload-media/index.ts",
     "supabase/functions/validate-rtsp-stream/criticalAlert.ts",
@@ -57193,6 +57421,7 @@
     "supabase/functions/firmware-fingerprint/index.ts",
     "supabase/functions/fleet-health/index.ts",
     "supabase/functions/forget-user-media/index.ts",
+    "supabase/functions/frame-producer/index.ts",
     "supabase/functions/glacier-stuck-monitor/index.ts",
     "supabase/functions/health/index.test.ts",
     "supabase/functions/health/index.ts",
@@ -57224,6 +57453,9 @@
     "supabase/functions/settings-backup/index.ts",
     "supabase/functions/storage-tiering-orchestrator/index.ts",
     "supabase/functions/stream-health-probe/index.ts",
+    "supabase/functions/telegram-bot/index.ts",
+    "supabase/functions/timelapse-capture/index.ts",
+    "supabase/functions/timelapse-render/index.ts",
     "supabase/functions/timeline-attest/index.ts",
     "supabase/functions/upload-media/index.ts",
     "supabase/functions/validate-rtsp-stream/criticalAlert.ts",
@@ -57244,6 +57476,7 @@
     "supabase/functions/glacier-stuck-monitor/index.ts",
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "supabase/functions/preview-telemetry-alert/index.ts",
+    "supabase/functions/telegram-bot/index.ts",
     "supabase/functions/vault-coverage-watchdog/index.ts",
     "supabase/functions/watchdog-ack-sla-alert/index.ts"
    ],
@@ -57254,8 +57487,12 @@
     "supabase/functions/glacier-stuck-monitor/index.ts",
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "supabase/functions/preview-telemetry-alert/index.ts",
+    "supabase/functions/telegram-bot/index.ts",
     "supabase/functions/vault-coverage-watchdog/index.ts",
     "supabase/functions/watchdog-ack-sla-alert/index.ts"
+   ],
+   "TELEGRAM_WEBHOOK_SECRET": [
+    "supabase/functions/telegram-bot/index.ts"
    ],
    "THRESHOLD_KB": [
     "scripts/chunk-size-report.mjs"
@@ -57835,7 +58072,6 @@
     "src/hooks/usePtzControl.ts"
    ],
    "compare-faces": [
-    "src/hooks/useMultiCameraRecognition.ts",
     "src/hooks/useRealtimeRecognition.ts"
    ],
    "cron-watchdog": [
@@ -57975,7 +58211,7 @@
    ]
   },
   "realtime": {
-   "alerts-realtime": [
+   "alerts-realtime-${++channelSeq}": [
     "src/hooks/useRealtimeAlerts.ts"
    ],
    "analysis-timeline": [
@@ -58055,6 +58291,7 @@
     "supabase/functions/glacier-stuck-monitor/index.ts",
     "supabase/functions/maintenance-alerts-dispatch/index.ts",
     "supabase/functions/preview-telemetry-alert/index.ts",
+    "supabase/functions/telegram-bot/index.ts",
     "supabase/functions/vault-coverage-watchdog/index.ts",
     "supabase/functions/watchdog-ack-sla-alert/index.ts"
    ],
@@ -58130,6 +58367,14 @@
    {
     "file": "supabase/functions/resolve-media-url/index.ts",
     "count": 1
+   },
+   {
+    "file": "supabase/functions/timelapse-capture/index.ts",
+    "count": 1
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "count": 2
    },
    {
     "file": "supabase/functions/upload-media/index.ts",
@@ -58528,7 +58773,6 @@
    "rule_violations",
    "stream_recordings",
    "stream_stats",
-   "timelapse_snapshots",
    "user_capability_grant_audit",
    "vehicles"
   ],
@@ -58811,6 +59055,18 @@
     "body": "{ camera_id: uuid.optional(), latitude: z.number().gte(-90).lte(90).optional(), longitude: z.number().gte(-180).lte(180).optional(), message: z.string().trim().max(500).optional(), }",
     "refines": [],
     "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/publicApiSchemas.ts",
+    "name": "triggerAlertSchema",
+    "kind": "object",
+    "body": "{ camera_id: uuid.optional(), camera_name: z.string().trim().min(1).max(200).optional(), type: z.enum(ALERT_TYPES).default('security'), severity: z.enum(ALERT_SEVERITIES).default('medium'), message: z.string().trim().min(1).max(1000), thumbnail: z.string().url().max(2048).optional(), occurred_at: isoDate, }",
+    "refines": [
+     "Informe camera_id ou camera_name"
+    ],
+    "chain": [
+     "refine"
+    ]
    },
    {
     "file": "supabase/functions/_shared/publicApiSchemas.ts",
@@ -61171,6 +61427,16 @@
     "values": "input | output"
    },
    {
+    "file": "supabase/functions/_shared/publicApiSchemas.ts",
+    "name": "ALERT_TYPES",
+    "values": "'security', 'safety', 'operations', 'access', 'analytics', 'absence', 'agglomeration', 'anomaly', 'panic', 'arm_disarm', 'scene_change', 'camera_offline', 'recurrent_vehicle', 'qr_code_event', 'relay_purge_stalled',"
+   },
+   {
+    "file": "supabase/functions/_shared/publicApiSchemas.ts",
+    "name": "ALERT_SEVERITIES",
+    "values": "'low', 'medium', 'high', 'critical'"
+   },
+   {
     "file": "supabase/functions/_shared/pullPointLease.ts",
     "name": "PullPointStatus",
     "values": "pending | active | backoff | retired"
@@ -62681,7 +62947,15 @@
    },
    {
     "file": "src/components/telegram/useTelegramConfig.ts",
+    "msg": "Falta cadastrar o token deste bot no servidor (TELEGRAM_BOT_TOKEN). "
+   },
+   {
+    "file": "src/components/telegram/useTelegramConfig.ts",
     "msg": "Preencha o Token do Bot e o Chat ID"
+   },
+   {
+    "file": "src/components/telegram/useTelegramConfig.ts",
+    "msg": "Token do Bot inválido (formato esperado: 123456:ABC...)"
    },
    {
     "file": "src/components/testMode/DryRunReportCard.tsx",
@@ -62845,7 +63119,7 @@
    },
    {
     "file": "src/hooks/useCameras.ts",
-    "msg": "Usuário não autenticado"
+    "msg": "UsuÃ¡rio nÃ£o autenticado"
    },
    {
     "file": "src/hooks/useCollabNotifications.ts",
@@ -63041,7 +63315,7 @@
    },
    {
     "file": "src/hooks/usePPEDetection.ts",
-    "msg": "Falha ao carregar violações"
+    "msg": "Falha ao carregar violaÃ§Ãµes"
    },
    {
     "file": "src/hooks/usePPEDetection.ts",
@@ -63049,7 +63323,7 @@
    },
    {
     "file": "src/hooks/usePPEDetection.ts",
-    "msg": "Falha ao confirmar violação"
+    "msg": "Falha ao confirmar violaÃ§Ã£o"
    },
    {
     "file": "src/hooks/usePPEDetection.ts",
@@ -63061,7 +63335,7 @@
    },
    {
     "file": "src/hooks/usePPEDetection.ts",
-    "msg": "Sessão expirada"
+    "msg": "SessÃ£o expirada"
    },
    {
     "file": "src/hooks/usePanicButton.ts",
@@ -63372,6 +63646,10 @@
     "msg": "Erro ao carregar dados"
    },
    {
+    "file": "src/pages/AnalyticsPage.tsx",
+    "msg": "Nada para exportar no período selecionado"
+   },
+   {
     "file": "src/pages/AttestationConferencePage.tsx",
     "msg": ";\nimport { Button } from "
    },
@@ -63554,6 +63832,14 @@
    {
     "file": "src/pages/NvrDownloadsPage.tsx",
     "msg": "Selecione ao menos uma câmera."
+   },
+   {
+    "file": "src/pages/PPEPage.tsx",
+    "msg": "Esta câmera não tem stream público (HLS) configurado"
+   },
+   {
+    "file": "src/pages/PPEPage.tsx",
+    "msg": "Selecione uma câmera"
    },
    {
     "file": "src/pages/PPEPage.tsx",
@@ -63957,6 +64243,10 @@
    },
    {
     "file": "supabase/functions/public-api/index.ts",
+    "msg": " && method === "
+   },
+   {
+    "file": "supabase/functions/public-api/index.ts",
     "msg": ")\n      ? RATE_LIMITS.sensitive\n      : RATE_LIMITS.standard;\n  const rl = checkRateLimit(req, rlConfig, "
    },
    {
@@ -63970,6 +64260,18 @@
    {
     "file": "supabase/functions/resolve-media-url/index.ts",
     "msg": "s3_not_configured"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "msg": "empty_output"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "msg": "snapshot_download_failed"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "msg": "upload_failed"
    },
    {
     "file": "supabase/functions/validate-rtsp-stream/rtspClient.ts",
@@ -64652,6 +64954,10 @@
     "text": "(apenas `cn` + Tailwind animate-pulse). Usado como último recurso quando"
    },
    {
+    "file": "src/components/telegram/useTelegramConfig.ts",
+    "text": "host e o token do bot nunca deve sair daqui. A edge `telegram-bot` recebe"
+   },
+   {
     "file": "src/components/testMode/TestModeDialog.tsx",
     "text": "* IDs pré-selecionados. Usado com `fixedScope='camera'|'rule'`. */"
    },
@@ -64888,8 +65194,8 @@
     "text": "Falha de rede não pode zerar máscaras do mesmo escopo (a IA voltaria a"
    },
    {
-    "file": "src/hooks/usePPEDetection.ts",
-    "text": "Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo"
+    "file": "src/hooks/useMultiCameraRecognition.ts",
+    "text": "Reconhecimento local: a edge `compare-faces` aceita apenas"
    },
    {
     "file": "src/hooks/usePictureInPicture.ts",
@@ -68508,6 +68814,10 @@
     "text": "Devolve à fila com o erro: o lease expira e uma nova tentativa ocorre."
    },
    {
+    "file": "supabase/functions/process-frame/index.ts",
+    "text": "Mascaras de movimento: leitura tolerante -- sem tabela ou sem permissao a"
+   },
+   {
     "file": "supabase/functions/promote-test-executions/index.ts",
     "text": "o escopo (all/camera/rule)."
    },
@@ -68618,6 +68928,22 @@
    {
     "file": "supabase/functions/send-alert-notification/index.ts",
     "text": "Validate webhook URL — must be external http/https, not internal/metadata"
+   },
+   {
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "text": "- `getTelegramWebhookInfo` devolve a URL que o app deve registrar."
+   },
+   {
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "text": "navegador nao pode chamar api.telegram.org (CSP de producao nao libera o"
+   },
+   {
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "text": "Falha no Telegram nao deve fazer o webhook entrar em retry infinito."
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "text": "* Entrada: `{ config_id?, date?, limit? }`. Para cada configura??o ativa, pega"
    },
    {
     "file": "supabase/functions/timeline-attest/index.ts",
@@ -77848,6 +78174,16 @@
     "value": "'1.0.0'"
    },
    {
+    "file": "src/components/ui/EventTimeline.tsx",
+    "name": "DEFAULT_VIRTUALIZE_THRESHOLD",
+    "value": "50"
+   },
+   {
+    "file": "src/components/ui/EventTimeline.tsx",
+    "name": "VIRTUAL_ROW_HEIGHT",
+    "value": "112"
+   },
+   {
     "file": "src/components/ui/sidebar.tsx",
     "name": "SIDEBAR_COOKIE_MAX_AGE",
     "value": "60"
@@ -79608,6 +79944,16 @@
     "value": "200"
    },
    {
+    "file": "supabase/functions/frame-producer/index.ts",
+    "name": "MAX_CAMERAS",
+    "value": "5"
+   },
+   {
+    "file": "supabase/functions/frame-producer/index.ts",
+    "name": "CHUNK",
+    "value": "0"
+   },
+   {
     "file": "supabase/functions/insightface-encode/index.ts",
     "name": "MODEL_VERSION",
     "value": "'arcface_r100_v1'"
@@ -79826,6 +80172,36 @@
     "file": "supabase/functions/stream-health-probe/index.ts",
     "name": "BATCH_SIZE",
     "value": "50"
+   },
+   {
+    "file": "supabase/functions/timelapse-capture/index.ts",
+    "name": "BUCKET",
+    "value": "'camera-snapshots'"
+   },
+   {
+    "file": "supabase/functions/timelapse-capture/index.ts",
+    "name": "DEFAULT_BATCH",
+    "value": "20"
+   },
+   {
+    "file": "supabase/functions/timelapse-capture/index.ts",
+    "name": "MAX_IMAGE_BYTES",
+    "value": "10"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "name": "BUCKET",
+    "value": "'camera-snapshots'"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "name": "MAX_FRAMES",
+    "value": "300"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "name": "DEFAULT_BATCH",
+    "value": "3"
    },
    {
     "file": "supabase/functions/timeline-attest/index.ts",
@@ -83687,7 +84063,7 @@
     "file": "src/hooks/ppe/usePPELocalML.ts",
     "field": "status",
     "value": "unknown",
-    "kind": "compara"
+    "kind": "escreve"
    },
    {
     "file": "src/hooks/video-stream/useHLSConnection.ts",
@@ -86606,6 +86982,24 @@
     "kind": "filtra"
    },
    {
+    "file": "supabase/functions/frame-producer/index.ts",
+    "field": "status",
+    "value": "sem_frame",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/frame-producer/index.ts",
+    "field": "status",
+    "value": "process_frame_erro",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/frame-producer/index.ts",
+    "field": "status",
+    "value": "processado",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/generate-face-encoding/index.ts",
     "field": "role",
     "value": "system",
@@ -87143,6 +87537,42 @@
     "file": "supabase/functions/stream-health-probe/index.ts",
     "field": "status",
     "value": "fail",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "processing",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "processing",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "ready",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "ready",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "field": "status",
+    "value": "processing",
     "kind": "compara"
    },
    {
@@ -88330,6 +88760,10 @@
    {
     "file": "supabase/functions/process-frame/index.ts",
     "line": "const since = new Date(at.getTime() - 10 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "supabase/functions/timelapse-render/index.ts",
+    "line": "const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);"
    },
    {
     "file": "supabase/functions/watchdog-ack-sla-alert/index.ts",
@@ -92736,6 +93170,14 @@
     "name": "sem câmera cadastrada, avisa e não grava"
    },
    {
+    "file": "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx",
+    "name": "WidgetLayoutConfig"
+   },
+   {
+    "file": "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx",
+    "name": "arrastar uma linha sobre outra chama reorderWidgets"
+   },
+   {
     "file": "src/components/journey/__tests__/useJourneyData.test.tsx",
     "name": "useJourneyData — sem dado real no período"
    },
@@ -93440,6 +93882,42 @@
     "name": "URL da CDN aponta para o diretório de pesos do repositório (não do pacote npm)"
    },
    {
+    "file": "src/hooks/__tests__/useDashboardLayout.test.ts",
+    "name": "useDashboardLayout"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardLayout.test.ts",
+    "name": "expõe os ids que o dashboard realmente renderiza"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardLayout.test.ts",
+    "name": "desligar um widget esconde só ele e persiste"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardLayout.test.ts",
+    "name": "reordenar muda a ordem persistida"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+    "name": "useDashboardWidgets"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+    "name": "começa com o layout padrão"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+    "name": "adiciona um widget do catálogo e não duplica o mesmo tipo"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+    "name": "remove, redimensiona e persiste por usuário"
+   },
+   {
+    "file": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+    "name": "reordena pela lista de ids"
+   },
+   {
     "file": "src/hooks/__tests__/useFaceRecognition.test.ts",
     "name": "useFaceRecognition usa as tabelas reais"
    },
@@ -93614,6 +94092,18 @@
    {
     "file": "src/hooks/clip-recorder/__tests__/useClipStorage.test.ts",
     "name": "deleteClip remove os objetos do storage antes do registro"
+   },
+   {
+    "file": "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+    "name": "usePPELocalML — sem falso positivo nem falso negativo (N-072)"
+   },
+   {
+    "file": "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+    "name": "nao confunde sports ball/frisbee com capacete"
+   },
+   {
+    "file": "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+    "name": "nao declara nenhum EPI detectado ou ausente sem modelo dedicado"
    },
    {
     "file": "src/hooks/video-stream/__tests__/useStreamStats.test.ts",
@@ -100840,6 +101330,30 @@
     "name": "NetworkError de classe determinística não é marcado repetível"
    },
    {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: aceita camera_id + defaults"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: aceita camera_name sem camera_id"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: recusa sem camera_id nem camera_name"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: recusa message vazio"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: recusa type/severity fora do enum do banco"
+   },
+   {
+    "file": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+    "name": "trigger-alert: recusa campo desconhecido (strict)"
+   },
+   {
     "file": "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
     "name": "backup nao leva usuario e senha da URL do webhook"
    },
@@ -102389,10 +102903,6 @@
    },
    {
     "file": "src/hooks/useMediaMTX.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/hooks/useMultiCameraRecognition.ts",
     "call": "invoke("
    },
    {
@@ -109878,12 +110388,12 @@
    },
    "execute_camera_schedules": {
     "args": "",
-    "returns": "INT",
+    "returns": "integer",
     "lang": "plpgsql",
-    "src": "supabase/migrations/20261126150000_fix_execute_camera_schedules_array_agg.sql",
+    "src": "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE sched RECORD; cams UUID[]; matched BOOLEAN; affected INT := 0; run_status TEXT; run_error TEXT; total INT := 0; BEGIN FOR sched IN SELECT * FROM public.camera_schedules WHERE enabled = true ORDER BY CASE WHEN action = 'arm' THEN 0 ELSE 1 END, created_at, id LOOP run_status := 'ok'; run_error := NULL; affected := 0; matched := NULL; BEGIN matched := public.cron_matches(sched.cron_expression, now(), sched.timezone); EXCEPTION WHEN OTHERS THEN run_status := 'error'; run_error := SQLERRM; END; IF matched IS NULL THEN IF sched.last_status IS DISTINCT FROM 'error' THEN INSERT INTO public.camera_schedule_runs (schedule_id, user_id, status, affected_cameras, error) VALUES (sched.id, sched.us …",
+    "body": "DECLARE sched RECORD; cams UUID[]; affected INT := 0; run_status TEXT; run_error TEXT; total INT := 0; BEGIN FOR sched IN SELECT * FROM public.camera_schedules WHERE enabled = true AND public.cron_matches(cron_expression, now(), timezone) LOOP run_status := 'ok'; run_error := NULL; affected := 0; BEGIN SELECT array_agg(c.camera_id) INTO cams FROM public.resolve_schedule_cameras( sched.user_id, sched.scope, sched.camera_id, sched.group_id ) AS c(camera_id); IF cams IS NULL OR array_length(cams, 1) IS NULL THEN run_status := 'skipped'; ELSE INSERT INTO public.arm_disarm_states (user_id, camera_id, state, armed_at, armed_by_email, updated_at) SELECT sched.user_id, c, CASE WHEN sched.action='arm …",
     "raises": [],
     "tables": [
      "SET",
@@ -113973,6 +114483,19 @@
      "v_raw"
     ]
    },
+   "cron_internal_secret": {
+    "args": "_name text",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT jsonb_build_object( 'x-internal-secret', coalesce((SELECT secret FROM public.internal_cron_secrets WHERE name = _name), '') );",
+    "raises": [],
+    "tables": [
+     "internal_cron_secrets"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -116018,6 +116541,14 @@
     "limit": "0"
    },
    {
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "limit": "10"
+   },
+   {
+    "file": "supabase/functions/telegram-bot/index.ts",
+    "limit": "30"
+   },
+   {
     "file": "supabase/functions/validate-rtsp-stream/criticalAlert.ts",
     "limit": "1"
    },
@@ -117499,8 +118030,8 @@
      "unknown": [
       "compara:src/components/ALPRDashboard.tsx",
       "compara:src/components/ptz/RelayHealthWatchdog.tsx",
-      "compara:src/hooks/ppe/usePPELocalML.ts",
       "compara:src/hooks/useFaceRecognitionAlerts.ts",
+      "escreve:src/hooks/ppe/usePPELocalML.ts",
       "escreve:src/hooks/useRelayAgentHealth.ts",
       "escreve:src/lib/emap/floorPlanGeometry.ts",
       "escreve:src/lib/emap/markerPulse.ts",
@@ -117681,7 +118212,9 @@
      "ready": [
       "compara:src/components/WebcamCapture.tsx",
       "compara:src/pages/TimelapsePage.tsx",
-      "escreve:supabase/functions/resolve-media-url/index.ts"
+      "compara:supabase/functions/timelapse-render/index.ts",
+      "escreve:supabase/functions/resolve-media-url/index.ts",
+      "escreve:supabase/functions/timelapse-render/index.ts"
      ],
      "succeeded": [
       "compara:src/components/admin/CronJobRunsCard.tsx",
@@ -117709,7 +118242,8 @@
       "escreve:src/lib/vision/processors/index.ts",
       "escreve:supabase/functions/device-commands/index.ts",
       "escreve:supabase/functions/nvr-recording-download/index.ts",
-      "escreve:supabase/functions/storage-tiering-orchestrator/index.ts"
+      "escreve:supabase/functions/storage-tiering-orchestrator/index.ts",
+      "escreve:supabase/functions/timelapse-render/index.ts"
      ],
      "stale": [
       "compara:src/components/admin/CronStaleBadge.tsx",
@@ -118070,7 +118604,18 @@
       "compara:src/providers/QueryProvider.tsx"
      ],
      "processing": [
-      "compara:supabase/functions/_shared/replicate.ts"
+      "compara:supabase/functions/_shared/replicate.ts",
+      "compara:supabase/functions/timelapse-render/index.ts",
+      "escreve:supabase/functions/timelapse-render/index.ts"
+     ],
+     "sem_frame": [
+      "escreve:supabase/functions/frame-producer/index.ts"
+     ],
+     "process_frame_erro": [
+      "escreve:supabase/functions/frame-producer/index.ts"
+     ],
+     "processado": [
+      "compara:supabase/functions/frame-producer/index.ts"
      ],
      "unhealthy": [
       "compara:supabase/functions/health/index.ts",
@@ -120765,6 +121310,7 @@
    "supabase/functions/export-my-data/index.ts",
    "supabase/functions/firmware-fingerprint/index.ts",
    "supabase/functions/forget-user-media/index.ts",
+   "supabase/functions/frame-producer/index.ts",
    "supabase/functions/glacier-stuck-monitor/index.ts",
    "supabase/functions/health/index.ts",
    "supabase/functions/ingest-auth/index.ts",
@@ -120792,6 +121338,9 @@
    "supabase/functions/run-retention/index.ts",
    "supabase/functions/storage-tiering-orchestrator/index.ts",
    "supabase/functions/stream-health-probe/index.ts",
+   "supabase/functions/telegram-bot/index.ts",
+   "supabase/functions/timelapse-capture/index.ts",
+   "supabase/functions/timelapse-render/index.ts",
    "supabase/functions/timeline-attest/index.ts",
    "supabase/functions/upload-media/index.ts",
    "supabase/functions/validate-rtsp-stream/criticalAlert.test.ts",
@@ -121089,6 +121638,7 @@
    "correlate_backlog_root_cause",
    "create_nvr_with_channels",
    "create_zone",
+   "cron_internal_secret",
    "cron_watchdog_ack_metrics",
    "cron_watchdog_consecutive_problems",
    "cron_watchdog_escalations_ack_guard",
@@ -130961,6 +131511,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261205130000_cron_guard_nas_tres_edges_abertas.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cron_internal_secret",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cron_internal_secret",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql"
    }
   ],
   "guards": [
@@ -132351,6 +132917,27 @@
    },
    {
     "kind": "status",
+    "msg": "valor `sem_frame` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/frame-producer/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `process_frame_erro` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/frame-producer/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `processado` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/frame-producer/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `unhealthy` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:supabase/functions/health/index.ts",
@@ -132942,6 +133529,20 @@
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "supabase/functions/resolve-media-url/index.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/timelapse-capture/index.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/timelapse-render/index.ts"
     ]
    },
    {
@@ -135443,6 +136044,21 @@
     "Camada 2 — o SQL não pode conter COMMIT."
    ],
    "doc": "!/usr/bin/env node"
+  },
+  "scripts/gen-og-image.mjs": {
+   "path": "scripts/gen-og-image.mjs",
+   "lines": 88,
+   "params": [
+    {
+     "name": "TITULO",
+     "value": "'VISÃO'"
+    },
+    {
+     "name": "SUB",
+     "value": "'Sistema de Vigilância Inteligente'"
+    }
+   ],
+   "doc": "!/usr/bin/env node Gera public/og-image.png (1200x630) e public/twitter-image.png (1200x600), referenciados em index.html:32,55. Sem dependencia: usa SVG + rasteriza com Chromium do Playwright (devDependency ja presente) e so escreve os PNGs. Uso: node scripts/gen-og-image.mjs"
   },
   "scripts/gen-types-from-db.mjs": {
    "path": "scripts/gen-types-from-db.mjs",
@@ -141472,7 +142088,7 @@
   },
   "src/components/GlobalSearch.tsx": {
    "path": "src/components/GlobalSearch.tsx",
-   "lines": 331,
+   "lines": 324,
    "exports": [
     "function GlobalSearch"
    ],
@@ -142434,7 +143050,7 @@
   },
   "src/components/TelegramConfigPanel.tsx": {
    "path": "src/components/TelegramConfigPanel.tsx",
-   "lines": 189,
+   "lines": 206,
    "exports": [
     "function TelegramConfigPanel"
    ],
@@ -146159,9 +146775,17 @@
     }
    ]
   },
+  "src/components/dashboard/WidgetBoard.tsx": {
+   "path": "src/components/dashboard/WidgetBoard.tsx",
+   "lines": 71,
+   "exports": [
+    "function WidgetBoard"
+   ],
+   "doc": "VISÃO - Painel de widgets Monta o `WidgetRenderer` sobre as instâncias de `useDashboardWidgets` e liga o \"Adicionar widget\" ao catálogo. Sem este componente o catálogo, o renderizador e os 9 widgets de `src/components/widgets/` ficavam mortos: nenhuma tela os importava."
+  },
   "src/components/dashboard/WidgetLayoutConfig.tsx": {
    "path": "src/components/dashboard/WidgetLayoutConfig.tsx",
-   "lines": 72,
+   "lines": 105,
    "exports": [
     "function WidgetLayoutConfig"
    ],
@@ -146203,6 +146827,15 @@
     "fora do modo de teste o botão está desabilitado e nada é gravado",
     "com o modo de teste ligado, grava e TODA linha vai com is_test",
     "sem câmera cadastrada, avisa e não grava"
+   ]
+  },
+  "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx": {
+   "path": "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx",
+   "lines": 30,
+   "is_test": true,
+   "tests": [
+    "WidgetLayoutConfig",
+    "arrastar uma linha sobre outra chama reorderWidgets"
    ]
   },
   "src/components/debug/CLSBadge.tsx": {
@@ -146861,7 +147494,7 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 154,
+   "lines": 162,
    "exports": [
     "function MainLayout",
     "function PageContent"
@@ -150285,7 +150918,7 @@
   },
   "src/components/telegram/useTelegramConfig.ts": {
    "path": "src/components/telegram/useTelegramConfig.ts",
-   "lines": 84,
+   "lines": 140,
    "exports": [
     "interface TelegramConfig",
     "function useTelegramConfig"
@@ -150295,7 +150928,12 @@
    ],
    "errors": [
     "Erro ao enviar mensagem. Verifique suas credenciais.",
-    "Preencha o Token do Bot e o Chat ID"
+    "Falta cadastrar o token deste bot no servidor (TELEGRAM_BOT_TOKEN). ",
+    "Preencha o Token do Bot e o Chat ID",
+    "Token do Bot inválido (formato esperado: 123456:ABC...)"
+   ],
+   "rule_comments": [
+    "host e o token do bot nunca deve sair daqui. A edge `telegram-bot` recebe"
    ],
    "doc": "VISÃO - Telegram Config Hook",
    "hooks": [
@@ -150521,7 +151159,7 @@
   },
   "src/components/ui/EventTimeline.tsx": {
    "path": "src/components/ui/EventTimeline.tsx",
-   "lines": 334,
+   "lines": 400,
    "exports": [
     "type EventType",
     "interface TimelineEvent",
@@ -150533,6 +151171,16 @@
     {
      "name": "EventType",
      "values": "camera_online | camera_offline | alert_triggered | alert_resolved | person_detected | person_recognized | vehicle_detected | zone_breach | system_update | user_action"
+    }
+   ],
+   "params": [
+    {
+     "name": "DEFAULT_VIRTUALIZE_THRESHOLD",
+     "value": "50"
+    },
+    {
+     "name": "VIRTUAL_ROW_HEIGHT",
+     "value": "112"
     }
    ],
    "percents": [
@@ -151434,7 +152082,7 @@
   },
   "src/components/widgets/EnhancedWidgetWrapper.tsx": {
    "path": "src/components/widgets/EnhancedWidgetWrapper.tsx",
-   "lines": 121,
+   "lines": 122,
    "exports": [
     "function EnhancedWidgetWrapper"
    ],
@@ -151664,7 +152312,7 @@
   },
   "src/components/widgets/WidgetWrapper.tsx": {
    "path": "src/components/widgets/WidgetWrapper.tsx",
-   "lines": 119,
+   "lines": 125,
    "exports": [
     "function WidgetWrapper"
    ]
@@ -153823,7 +154471,7 @@
   },
   "src/hooks/useCameras.ts": {
    "path": "src/hooks/useCameras.ts",
-   "lines": 120,
+   "lines": 109,
    "exports": [
     "type DbCamera",
     "type DbCameraInsert",
@@ -153854,7 +154502,7 @@
     ]
    },
    "errors": [
-    "Usuário não autenticado"
+    "UsuÃ¡rio nÃ£o autenticado"
    ],
    "hooks": [
     "useCameras"
@@ -154313,7 +154961,7 @@
   },
   "src/hooks/useDashboardLayout.ts": {
    "path": "src/hooks/useDashboardLayout.ts",
-   "lines": 70,
+   "lines": 76,
    "exports": [
     "interface WidgetConfig",
     "function useDashboardLayout"
@@ -154321,6 +154969,17 @@
    "doc": "VISÃO - Dashboard Layout Persistence Persiste a configuração de widgets (ordem, visibilidade) no localStorage com suporte para migração futura ao banco de dados",
    "hooks": [
     "useDashboardLayout"
+   ]
+  },
+  "src/hooks/useDashboardWidgets.ts": {
+   "path": "src/hooks/useDashboardWidgets.ts",
+   "lines": 114,
+   "exports": [
+    "function useDashboardWidgets"
+   ],
+   "doc": "VISÃO - Widgets do dashboard (catálogo + instâncias) O catálogo (`WIDGET_CATALOG`), o renderizador (`WidgetRenderer`) e os 9 widgets de `src/components/widgets/` existiam e nunca eram importados por ninguém: o dashboard não tinha como adicionar, remover ou reorganizar um widget. Este hook é a única …",
+   "hooks": [
+    "useDashboardWidgets"
    ]
   },
   "src/hooks/useDebounce.ts": {
@@ -155874,7 +156533,7 @@
   },
   "src/hooks/useMultiCameraRecognition.ts": {
    "path": "src/hooks/useMultiCameraRecognition.ts",
-   "lines": 265,
+   "lines": 311,
    "exports": [
     "interface RecognitionResult",
     "type LayoutType",
@@ -155911,9 +156570,6 @@
      "photo_url"
     ]
    },
-   "invokes": [
-    "compare-faces"
-   ],
    "errors": [
     "Máximo de ${getMaxCameras()} câmeras para este layout",
     "🚨 ALERTA: ${result.personName} na blacklist!"
@@ -155924,12 +156580,12 @@
      "values": "1x1 | 2x2 | 3x3 | 4x4"
     }
    ],
+   "rule_comments": [
+    "Reconhecimento local: a edge `compare-faces` aceita apenas"
+   ],
    "doc": "VISÃO - Multi Camera Recognition Hook",
    "hooks": [
     "useMultiCameraRecognition"
-   ],
-   "side_effects": [
-    "invoke("
    ]
   },
   "src/hooks/useNetworkState.ts": {
@@ -156219,12 +156875,24 @@
   },
   "src/hooks/usePPEDetection.ts": {
    "path": "src/hooks/usePPEDetection.ts",
-   "lines": 428,
+   "lines": 593,
    "exports": [
     "interface UsePPEDetectionOptions",
     "function usePPEDetection"
    ],
    "tables": [
+    {
+     "table": "ppe_configs",
+     "op": "select"
+    },
+    {
+     "table": "ppe_zones",
+     "op": "select"
+    },
+    {
+     "table": "ppe_violations",
+     "op": "insert,select"
+    },
     {
      "table": "ppe_zones",
      "op": "select"
@@ -156251,7 +156919,17 @@
     }
    ],
    "table_cols": {
+    "ppe_configs": [
+     "alert_on_violation",
+     "camera_id",
+     "detection_interval_ms",
+     "enabled",
+     "grace_period_seconds",
+     "min_confidence",
+     "save_violations"
+    ],
     "ppe_zones": [
+     "active",
      "alert_on_violation",
      "camera_id",
      "created_at",
@@ -156273,12 +156951,12 @@
    },
    "errors": [
     "Falha ao atualizar zona",
-    "Falha ao carregar violações",
+    "Falha ao carregar violaÃ§Ãµes",
     "Falha ao carregar zonas PPE",
-    "Falha ao confirmar violação",
+    "Falha ao confirmar violaÃ§Ã£o",
     "Falha ao criar zona",
     "Falha ao remover zona",
-    "Sessão expirada"
+    "SessÃ£o expirada"
    ],
    "status_values": [
     {
@@ -156292,10 +156970,7 @@
      "kind": "compara"
     }
    ],
-   "rule_comments": [
-    "Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo"
-   ],
-   "doc": "VISÃO - usePPEDetection (Refactored) Composing from sub-hooks: usePPEVisionAI, usePPELocalML",
+   "doc": "VISÃƒO - usePPEDetection (Refactored) Composing from sub-hooks: usePPEVisionAI, usePPELocalML",
    "hooks": [
     "usePPEDetection"
    ],
@@ -156652,12 +157327,12 @@
   },
   "src/hooks/useRealtimeAlerts.ts": {
    "path": "src/hooks/useRealtimeAlerts.ts",
-   "lines": 180,
+   "lines": 190,
    "exports": [
     "function useRealtimeAlerts"
    ],
    "channels": [
-    "alerts-realtime"
+    "alerts-realtime-${++channelSeq}"
    ],
    "errors": [
     "⚠️ ${newAlert.message}",
@@ -157904,6 +158579,29 @@
     "useZoneDetection"
    ]
   },
+  "src/hooks/__tests__/useDashboardLayout.test.ts": {
+   "path": "src/hooks/__tests__/useDashboardLayout.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "tests": [
+    "useDashboardLayout",
+    "expõe os ids que o dashboard realmente renderiza",
+    "desligar um widget esconde só ele e persiste",
+    "reordenar muda a ordem persistida"
+   ]
+  },
+  "src/hooks/__tests__/useDashboardWidgets.test.ts": {
+   "path": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "useDashboardWidgets",
+    "começa com o layout padrão",
+    "adiciona um widget do catálogo e não duplica o mesmo tipo",
+    "remove, redimensiona e persiste por usuário",
+    "reordena pela lista de ids"
+   ]
+  },
   "src/hooks/__tests__/useFaceRecognition.test.ts": {
    "path": "src/hooks/__tests__/useFaceRecognition.test.ts",
    "lines": 29,
@@ -158353,7 +159051,7 @@
   },
   "src/hooks/ppe/usePPELocalML.ts": {
    "path": "src/hooks/ppe/usePPELocalML.ts",
-   "lines": 108,
+   "lines": 34,
    "exports": [
     "function usePPELocalML"
    ],
@@ -158361,10 +159059,10 @@
     {
      "field": "status",
      "value": "unknown",
-     "kind": "compara"
+     "kind": "escreve"
     }
    ],
-   "doc": "VISÃO - PPE Local ML Detection (COCO-SSD + Heuristics)",
+   "doc": "VISÃO - PPE Local ML Detection (COCO-SSD + heuristics) O COCO-SSD nao tem classe de EPI. O heuristico antigo tentava adivinhar (capacete = `sports ball`/`bowl`/`frisbee`, colete = `backpack`, oculos = `cell phone`) e chegava a declarar `missing` sem evidencia — falso positivo de violacao de seguranc …",
    "hooks": [
     "usePPELocalML"
    ]
@@ -158384,6 +159082,19 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/hooks/ppe/__tests__/usePPELocalML.test.ts": {
+   "path": "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "rule_comments": [
+    "o heuristico nao pode mais emitir `detected` nem `missing`; sem modelo de EPI"
+   ],
+   "tests": [
+    "usePPELocalML — sem falso positivo nem falso negativo (N-072)",
+    "nao confunde sports ball/frisbee com capacete",
+    "nao declara nenhum EPI detectado ou ausente sem modelo dedicado"
    ]
   },
   "src/hooks/settings/types.ts": {
@@ -169789,7 +170500,7 @@
   },
   "src/pages/AnalyticsPage.tsx": {
    "path": "src/pages/AnalyticsPage.tsx",
-   "lines": 610,
+   "lines": 653,
    "exports": [
     "function AnalyticsPage"
    ],
@@ -169868,7 +170579,8 @@
     ]
    },
    "errors": [
-    "Erro ao carregar dados"
+    "Erro ao carregar dados",
+    "Nada para exportar no período selecionado"
    ],
    "status_values": [
     {
@@ -170325,7 +171037,7 @@
   },
   "src/pages/DashboardV2.tsx": {
    "path": "src/pages/DashboardV2.tsx",
-   "lines": 611,
+   "lines": 616,
    "exports": [
     "function DashboardV2"
    ],
@@ -171259,11 +171971,13 @@
   },
   "src/pages/PPEPage.tsx": {
    "path": "src/pages/PPEPage.tsx",
-   "lines": 205,
+   "lines": 245,
    "exports": [
     "function PPEPage"
    ],
    "errors": [
+    "Esta câmera não tem stream público (HLS) configurado",
+    "Selecione uma câmera",
     "Violação PPE: ${v.zoneName}"
    ],
    "doc": "VISÃO - Página: Detecção de EPIs - Design Premium"
@@ -174664,16 +175378,20 @@
   },
   "supabase/functions/_shared/publicApiSchemas.ts": {
    "path": "supabase/functions/_shared/publicApiSchemas.ts",
-   "lines": 77,
+   "lines": 118,
    "exports": [
     "const armDisarmSchema",
     "const acknowledgeAlertSchema",
     "const panicSchema",
+    "const ALERT_TYPES",
+    "const ALERT_SEVERITIES",
+    "const triggerAlertSchema",
     "const clipUrlQuerySchema",
     "const eventsSummaryQuerySchema",
     "type ArmDisarmInput",
     "type AcknowledgeAlertInput",
     "type PanicInput",
+    "type TriggerAlertInput",
     "function parseBody"
    ],
    "zod": [
@@ -174715,6 +175433,17 @@
      "chain": []
     },
     {
+     "name": "triggerAlertSchema",
+     "kind": "object",
+     "body": "{ camera_id: uuid.optional(), camera_name: z.string().trim().min(1).max(200).optional(), type: z.enum(ALERT_TYPES).default('security'), severity: z.enum(ALERT_SEVERITIES).default('medium'), message: z.string().trim().min(1).max(1000), thumbnail: z.string().url().max(2048).optional(), occurred_at: isoDate, }",
+     "refines": [
+      "Informe camera_id ou camera_name"
+     ],
+     "chain": [
+      "refine"
+     ]
+    },
+    {
      "name": "clipUrlQuerySchema",
      "kind": "object",
      "body": "{ ttl: z.coerce.number().int().min(60).max(604800).default(3600), }",
@@ -174727,6 +175456,16 @@
      "body": "{ from: isoDate, to: isoDate, group_by: z.enum(['day', 'hour', 'camera', 'severity']).default('day'), }",
      "refines": [],
      "chain": []
+    }
+   ],
+   "enums": [
+    {
+     "name": "ALERT_TYPES",
+     "values": "'security', 'safety', 'operations', 'access', 'analytics', 'absence', 'agglomeration', 'anomaly', 'panic', 'arm_disarm', 'scene_change', 'camera_offline', 'recurrent_vehicle', 'qr_code_event', 'relay_purge_stalled',"
+    },
+    {
+     "name": "ALERT_SEVERITIES",
+     "values": "'low', 'medium', 'high', 'critical'"
     }
    ],
    "doc": "Public API v1 — Schemas Zod (Onda 56). Valida payloads das rotas mutáveis da /public-api. Erros retornam 400 com detalhes machine-readable."
@@ -174827,7 +175566,7 @@
   },
   "supabase/functions/_shared/rateLimiter.ts": {
    "path": "supabase/functions/_shared/rateLimiter.ts",
-   "lines": 80,
+   "lines": 85,
    "exports": [
     "interface RateLimitConfig",
     "const RATE_LIMITS",
@@ -176003,6 +176742,19 @@
     "piso de recuo: recusado espera mais que reset",
     "toNetworkError preserva causa e é idempotente",
     "NetworkError de classe determinística não é marcado repetível"
+   ]
+  },
+  "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts": {
+   "path": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+   "lines": 46,
+   "is_test": true,
+   "tests": [
+    "trigger-alert: aceita camera_id + defaults",
+    "trigger-alert: aceita camera_name sem camera_id",
+    "trigger-alert: recusa sem camera_id nem camera_name",
+    "trigger-alert: recusa message vazio",
+    "trigger-alert: recusa type/severity fora do enum do banco",
+    "trigger-alert: recusa campo desconhecido (strict)"
    ]
   },
   "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts": {
@@ -177771,6 +178523,75 @@
    "doc": "Edge Function: forget-user-media LGPD — Direito ao Esquecimento. Hard-delete cascateado nos 3 tiers (Hot/Warm/Cold), respeitando legal_hold, com trilha de auditoria imutável. deno-lint-ignore-file no-explicit-any",
    "uses_service_role": true
   },
+  "supabase/functions/frame-producer/index.ts": {
+   "path": "supabase/functions/frame-producer/index.ts",
+   "lines": 209,
+   "tables": [
+    {
+     "table": "internal_cron_secrets",
+     "op": "select"
+    },
+    {
+     "table": "cameras",
+     "op": "select"
+    },
+    {
+     "table": "camera_ptz_config",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "internal_cron_secrets": [
+     "name",
+     "secret"
+    ],
+    "cameras": [
+     "id",
+     "name",
+     "user_id"
+    ],
+    "camera_ptz_config": [
+     "camera_id",
+     "endpoint",
+     "password_encrypted",
+     "port",
+     "username"
+    ]
+   },
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "MAX_CAMERAS",
+     "value": "5"
+    },
+    {
+     "name": "CHUNK",
+     "value": "0"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "sem_frame",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "process_frame_erro",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "processado",
+     "kind": "compara"
+    }
+   ],
+   "doc": "frame-producer â€” alimenta o pipeline de visao sem depender de aba aberta. N-074: `process-frame` (deteccao, zonas, regras de perimetro/permanencia) nunca rodava porque ninguem enviava frames â€” a deteccao so acontecia no navegador com a pagina aberta. Esta edge puxa o snapshot da camera (mesmo ca …",
+   "uses_service_role": true
+  },
   "supabase/functions/generate-face-encoding/index.ts": {
    "path": "supabase/functions/generate-face-encoding/index.ts",
    "lines": 163,
@@ -178986,10 +179807,14 @@
   },
   "supabase/functions/process-frame/index.ts": {
    "path": "supabase/functions/process-frame/index.ts",
-   "lines": 597,
+   "lines": 697,
    "tables": [
     {
      "table": "organization_members",
+     "op": "select"
+    },
+    {
+     "table": "motion_masks",
      "op": "select"
     },
     {
@@ -179043,6 +179868,14 @@
     {
      "table": "event_alerts",
      "op": "ref"
+    },
+    {
+     "table": "cameras",
+     "op": "select"
+    },
+    {
+     "table": "cameras",
+     "op": "update"
     }
    ],
    "table_cols": {
@@ -179051,12 +179884,19 @@
      "organization_id",
      "user_id"
     ],
+    "motion_masks": [
+     "camera_id",
+     "enabled",
+     "mode",
+     "polygon"
+    ],
     "camera_events": [
      "camera_id",
      "id",
      "occurred_at"
     ],
     "cameras": [
+     "alerts_count",
      "id",
      "name",
      "user_id"
@@ -179149,6 +179989,9 @@
      "value": "restricted",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "Mascaras de movimento: leitura tolerante -- sem tabela ou sem permissao a"
    ],
    "doc": "VISÃO — process-frame Pipeline de detecção por câmera: frame/recorte → provedor de visão (seam visionProvider) → camera_events + event_detections → avalia camera_detection_rules → event_alerts (com cooldown) Body: { cameraId: string, organizationId: string, imageBase64?: string, // sem prefixo data: …",
    "temporal": [
@@ -179465,7 +180308,7 @@
   },
   "supabase/functions/public-api/index.ts": {
    "path": "supabase/functions/public-api/index.ts",
-   "lines": 516,
+   "lines": 564,
    "tables": [
     {
      "table": "api_usage_logs",
@@ -179477,7 +180320,7 @@
     },
     {
      "table": "cameras",
-     "op": "select"
+     "op": "ref"
     },
     {
      "table": "cameras",
@@ -179497,6 +180340,14 @@
     },
     {
      "table": "panic_events",
+     "op": "insert,select"
+    },
+    {
+     "table": "cameras",
+     "op": "select"
+    },
+    {
+     "table": "alerts",
      "op": "insert,select"
     },
     {
@@ -179528,9 +180379,12 @@
     "cameras": [
      "created_at",
      "id",
+     "last_activity",
      "location",
      "name",
      "status",
+     "stream_status",
+     "thumbnail",
      "type",
      "updated_at",
      "user_id"
@@ -179559,6 +180413,7 @@
     "SUPABASE_URL"
    ],
    "errors": [
+    " && method === ",
     ")\n      ? RATE_LIMITS.sensitive\n      : RATE_LIMITS.standard;\n  const rl = checkRateLimit(req, rlConfig, "
    ],
    "status_values": [
@@ -180240,6 +181095,263 @@
     }
    ],
    "doc": "Wave Shinobi 8 + Fortress 3 — Stream health prober Usa resolve-camera-url para obter a URL final rehidratada do cofre.",
+   "uses_service_role": true
+  },
+  "supabase/functions/telegram-bot/index.ts": {
+   "path": "supabase/functions/telegram-bot/index.ts",
+   "lines": 213,
+   "tables": [
+    {
+     "table": "cameras",
+     "op": "select"
+    },
+    {
+     "table": "alerts",
+     "op": "select"
+    },
+    {
+     "table": "cameras",
+     "op": "select"
+    },
+    {
+     "table": "alerts",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "cameras": [
+     "id",
+     "name",
+     "status"
+    ],
+    "alerts": [
+     "created_at",
+     "id",
+     "message",
+     "severity"
+    ]
+   },
+   "external_urls": [
+    "https://api.telegram.org/bot${botToken}/…"
+   ],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID",
+    "TELEGRAM_WEBHOOK_SECRET"
+   ],
+   "rule_comments": [
+    "- `getTelegramWebhookInfo` devolve a URL que o app deve registrar.",
+    "navegador nao pode chamar api.telegram.org (CSP de producao nao libera o",
+    "Falha no Telegram nao deve fazer o webhook entrar em retry infinito."
+   ],
+   "pagination": [
+    "10",
+    "30"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/timelapse-capture/index.ts": {
+   "path": "supabase/functions/timelapse-capture/index.ts",
+   "lines": 281,
+   "tables": [
+    {
+     "table": "internal_cron_secrets",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_configs",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_snapshots",
+     "op": "select"
+    },
+    {
+     "table": "camera_ptz_config",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_snapshots",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "internal_cron_secrets": [
+     "name",
+     "secret"
+    ],
+    "timelapse_configs": [
+     "camera_id",
+     "capture_interval_minutes",
+     "enabled",
+     "id",
+     "last_capture_at",
+     "timezone",
+     "user_id"
+    ],
+    "timelapse_snapshots": [
+     "captured_at",
+     "config_id"
+    ],
+    "camera_ptz_config": [
+     "camera_id",
+     "endpoint",
+     "password_encrypted",
+     "port",
+     "username"
+    ]
+   },
+   "dyn_from": 1,
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "BUCKET",
+     "value": "'camera-snapshots'"
+    },
+    {
+     "name": "DEFAULT_BATCH",
+     "value": "20"
+    },
+    {
+     "name": "MAX_IMAGE_BYTES",
+     "value": "10"
+    }
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/timelapse-render/index.ts": {
+   "path": "supabase/functions/timelapse-render/index.ts",
+   "lines": 231,
+   "tables": [
+    {
+     "table": "internal_cron_secrets",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_configs",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_videos",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_snapshots",
+     "op": "select"
+    },
+    {
+     "table": "timelapse_videos",
+     "op": "update"
+    },
+    {
+     "table": "timelapse_videos",
+     "op": "insert"
+    },
+    {
+     "table": "timelapse_videos",
+     "op": "ref"
+    },
+    {
+     "table": "timelapse_configs",
+     "op": "update"
+    },
+    {
+     "table": "timelapse_videos",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "internal_cron_secrets": [
+     "name",
+     "secret"
+    ],
+    "timelapse_configs": [
+     "camera_id",
+     "enabled",
+     "fps",
+     "id",
+     "timezone",
+     "user_id"
+    ],
+    "timelapse_videos": [
+     "config_id",
+     "id",
+     "status",
+     "video_date"
+    ],
+    "timelapse_snapshots": [
+     "captured_at",
+     "config_id",
+     "storage_path"
+    ]
+   },
+   "dyn_from": 2,
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "errors": [
+    "empty_output",
+    "snapshot_download_failed",
+    "upload_failed"
+   ],
+   "params": [
+    {
+     "name": "BUCKET",
+     "value": "'camera-snapshots'"
+    },
+    {
+     "name": "MAX_FRAMES",
+     "value": "300"
+    },
+    {
+     "name": "DEFAULT_BATCH",
+     "value": "3"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "processing",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "processing",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ready",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "ready",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "processing",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Entrada: `{ config_id?, date?, limit? }`. Para cada configura??o ativa, pega"
+   ],
+   "temporal": [
+    "const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);"
+   ],
    "uses_service_role": true
   },
   "supabase/functions/timeline-attest/index.ts": {
@@ -182946,6 +184058,18 @@
     "notify"
    ]
   },
+  "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql": {
+   "path": "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql",
+   "lines": 78
+  },
+  "supabase/migrations/20261205161000_agenda_timelapse_capture.sql": {
+   "path": "supabase/migrations/20261205161000_agenda_timelapse_capture.sql",
+   "lines": 101
+  },
+  "supabase/migrations/20261205170000_agenda_frame_producer.sql": {
+   "path": "supabase/migrations/20261205170000_agenda_frame_producer.sql",
+   "lines": 47
+  },
   "tests/e2e/a11y-axe-critical-routes.spec.ts": {
    "path": "tests/e2e/a11y-axe-critical-routes.spec.ts",
    "lines": 108,
@@ -184065,10 +185189,67 @@
   }
  },
  "git": {
-  "sha": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
+  "sha": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "363d093",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "index.html",
+     "public/og-image.png",
+     "public/twitter-image.png",
+     "scripts/automation.config.json",
+     "scripts/gen-og-image.mjs",
+     "src/components/GlobalSearch.tsx",
+     "src/components/TelegramConfigPanel.tsx",
+     "src/components/dashboard/WidgetBoard.tsx",
+     "src/components/dashboard/WidgetLayoutConfig.tsx",
+     "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx",
+     "src/components/layout/MainLayout.tsx",
+     "src/components/telegram/useTelegramConfig.ts",
+     "src/components/ui/EventTimeline.tsx",
+     "src/components/widgets/EnhancedWidgetWrapper.tsx",
+     "src/components/widgets/README.md",
+     "src/components/widgets/WidgetWrapper.tsx",
+     "src/data/README.md",
+     "src/hooks/README.md",
+     "src/hooks/__tests__/useDashboardLayout.test.ts",
+     "src/hooks/__tests__/useDashboardWidgets.test.ts",
+     "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+     "src/hooks/ppe/usePPELocalML.ts",
+     "src/hooks/useCameras.ts",
+     "src/hooks/useDashboardLayout.ts",
+     "src/hooks/useDashboardWidgets.ts",
+     "src/hooks/useMultiCameraRecognition.ts",
+     "src/hooks/usePPEDetection.ts",
+     "src/hooks/useRealtimeAlerts.ts",
+     "src/lib/README.md",
+     "src/pages/AnalyticsPage.tsx",
+     "src/pages/DashboardV2.tsx",
+     "src/pages/EventAlertsDashboardPage.tsx",
+     "src/pages/PPEPage.tsx",
+     "src/services/README.md",
+     "src/types/README.md",
+     "src/utils/README.md",
+     "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+     "supabase/functions/_shared/publicApiSchemas.ts",
+     "supabase/functions/_shared/rateLimiter.ts",
+     "supabase/functions/frame-producer/index.ts",
+     "supabase/functions/process-frame/index.ts",
+     "supabase/functions/public-api/index.ts",
+     "supabase/functions/telegram-bot/index.ts",
+     "supabase/functions/timelapse-capture/index.ts",
+     "supabase/functions/timelapse-render/index.ts",
+     "supabase/migrations/20261205160000_corrige_execute_camera_schedules.sql",
+     "supabase/migrations/20261205161000_agenda_timelapse_capture.sql",
+     "supabase/migrations/20261205170000_agenda_frame_producer.sql"
+    ]
+   },
    {
     "sha": "03865e8",
     "date": "2026-12-05",
@@ -184401,25 +185582,36 @@
      "src/hooks/__tests__/useFaceRecognition.test.ts",
      "src/hooks/useFaceRecognition.ts"
     ]
-   },
-   {
-    "sha": "04f27ce",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: watchdog acusa falha atual e nao acumulado de 24h (#359)",
-    "files": [
-     "supabase/functions/cron-watchdog/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/functions/cron-watchdog/index.ts",
+    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
     4
    ],
    [
-    "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+    "supabase/functions/cron-watchdog/index.ts",
     3
+   ],
+   [
+    "src/hooks/useCameras.ts",
+    2
+   ],
+   [
+    "src/hooks/useMultiCameraRecognition.ts",
+    2
+   ],
+   [
+    "src/pages/AnalyticsPage.tsx",
+    2
+   ],
+   [
+    "src/pages/DashboardV2.tsx",
+    2
+   ],
+   [
+    "src/pages/PPEPage.tsx",
+    2
    ],
    [
     "scripts/check-no-plain-rtsp.mjs",
@@ -184458,39 +185650,19 @@
     2
    ],
    [
-    "scripts/generate-api-sdk.mjs",
+    "index.html",
     1
    ],
    [
-    "scripts/run-camera-load-test.mjs",
+    "public/og-image.png",
     1
    ],
    [
-    "src/components/MultiCameraRecognition.tsx",
+    "public/twitter-image.png",
     1
    ],
    [
-    "src/components/recognition/CameraFeedCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/useCameras.ts",
-    1
-   ],
-   [
-    "src/hooks/useMultiCameraRecognition.ts",
-    1
-   ],
-   [
-    "src/lib/navigationCLSLog.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/replicate.ts",
-    1
-   ],
-   [
-    "supabase/functions/glacier-stuck-monitor/index.ts",
+    "scripts/automation.config.json",
     1
    ]
   ]

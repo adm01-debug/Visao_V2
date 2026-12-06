@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 358,
+ "total": 359,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1452,6 +1452,15 @@
    "npm_scripts": [
     "db:exercise:healing-loop"
    ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/gen-og-image.mjs",
+   "descricao": "Gera public/og-image.png (1200x630) e public/twitter-image.png (1200x600), referenciados em index.html:32,55. Sem dependencia: usa SVG + rasteriza com",
+   "linhas": 88,
+   "env": [],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },

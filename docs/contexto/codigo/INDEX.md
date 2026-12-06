@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `03865e85ef7cb99f134e20ed35c30c87c1095adf` (2026-12-05T11:48:27-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `363d093a46aa7e2c4d9eecdfb6f3278c313d3baa` (2026-12-05T22:05:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) 
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1707), Markdown (424), SQL (413), JavaScript (301), JSON (99), YAML (80), Shell (17), Python (8)
+- linguagens: TypeScript (1718), Markdown (424), SQL (416), JavaScript (302), JSON (99), YAML (80), Shell (17), Python (8)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 3100 |
-| arquivos_codigo | 2000 |
-| linhas_codigo | 345654 |
+| arquivos_total | 3117 |
+| arquivos_codigo | 2012 |
+| linhas_codigo | 347663 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
 | itens_menu | 82 |
 | modulos | 146 |
-| componentes | 634 |
-| hooks | 233 |
-| edge_functions | 74 |
+| componentes | 635 |
+| hooks | 234 |
+| edge_functions | 78 |
 | tabelas | 187 |
-| migrations | 394 |
-| cron_jobs | 50 |
-| testes | 300 |
+| migrations | 397 |
+| cron_jobs | 52 |
+| testes | 305 |
 | workflows | 46 |
-| scripts | 358 |
+| scripts | 359 |
 | docs_md | 424 |
 
 ## Onde ficam as coisas
 - telas: src/pages (77)
-- componentes: src/components (526), src/pages (84), src/contexts (11)
-- hooks: src/hooks (173), src/components (21), src/stores (17)
+- componentes: src/components (527), src/pages (84), src/contexts (11)
+- hooks: src/hooks (174), src/components (21), src/stores (17)
 - servicos_logica: src/lib (196), src/stores (18), src/config (11)
-- testes: co-localizado (__tests__) (198), tests/ (41), outro (31)
+- testes: co-localizado (__tests__) (203), tests/ (41), outro (31)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/inventario (5), scripts/maintenance (4), scripts/ci (3)
@@ -69,14 +69,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components | 0 | 0 | 120 | 100 | 25 | 48 |
+| components | 0 | 0 | 120 | 102 | 24 | 48 |
 | components/admin | 0 | 0 | 62 | 8 | 7 | 21 |
 | components/alarms | 0 | 0 | 8 | 9 | 0 | 5 |
 | components/alerts | 0 | 0 | 7 | 0 | 0 | 0 |
 | components/analytics | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/cameras | 0 | 0 | 22 | 39 | 14 | 24 |
 | components/common | 0 | 0 | 15 | 0 | 0 | 0 |
-| components/dashboard | 0 | 0 | 13 | 36 | 3 | 9 |
+| components/dashboard | 0 | 0 | 14 | 38 | 3 | 9 |
 | components/emap | 0 | 0 | 10 | 0 | 0 | 0 |
 | components/faces | 0 | 0 | 6 | 1 | 1 | 2 |
 | components/license-plate | 0 | 0 | 6 | 2 | 0 | 2 |
@@ -89,18 +89,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/scanner | 0 | 0 | 5 | 0 | 0 | 0 |
 | components/security | 0 | 0 | 12 | 3 | 3 | 4 |
 | components/settings | 0 | 0 | 14 | 5 | 1 | 10 |
-| components/sidebar | 0 | 0 | 21 | 97 | 25 | 48 |
+| components/sidebar | 0 | 0 | 21 | 99 | 24 | 48 |
 | components/skeletons | 0 | 0 | 13 | 0 | 0 | 0 |
 | components/ui | 0 | 0 | 80 | 8 | 0 | 0 |
 | components/video-player | 0 | 0 | 6 | 2 | 1 | 0 |
 | components/widgets | 0 | 0 | 33 | 5 | 0 | 3 |
 | components/zones | 0 | 0 | 5 | 25 | 2 | 5 |
-| config | 0 | 0 | 11 | 97 | 25 | 48 |
+| config | 0 | 0 | 11 | 99 | 24 | 48 |
 | constants | 0 | 0 | 22 | 0 | 0 | 0 |
 | contexts | 0 | 0 | 12 | 7 | 0 | 1 |
-| hooks | 0 | 0 | 159 | 160 | 13 | 67 |
-| layouts | 0 | 0 | 6 | 97 | 25 | 48 |
-| lib | 0 | 0 | 80 | 97 | 25 | 48 |
+| hooks | 0 | 0 | 160 | 161 | 12 | 68 |
+| layouts | 0 | 0 | 6 | 99 | 24 | 48 |
+| lib | 0 | 0 | 80 | 99 | 24 | 48 |
 | lib/alarms | 0 | 0 | 23 | 0 | 0 | 0 |
 | lib/collab | 0 | 0 | 8 | 0 | 0 | 0 |
 | lib/devices | 0 | 0 | 11 | 0 | 0 | 0 |
@@ -111,7 +111,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/retention | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/vision | 0 | 0 | 9 | 0 | 0 | 0 |
 | middleware | 0 | 0 | 6 | 0 | 0 | 0 |
-| pages | 76 | 75 | 75 | 141 | 39 | 103 |
+| pages | 76 | 75 | 75 | 143 | 38 | 103 |
 | pages/collaborator-flow | 0 | 10 | 2 | 0 | 0 | 0 |
 | pages/dev | 0 | 2 | 2 | 1 | 2 | 6 |
 | providers | 0 | 0 | 7 | 2 | 0 | 1 |
@@ -255,7 +255,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `camera-port-probe` — tabelas: -; chamada por 2 arquivo(s) do front
 - `camera-ptz-control` — tabelas: audit_logs, camera_presets, camera_ptz_config, ptz_connection_attempts, user_roles; chamada por 1 arquivo(s) do front
 - `check-ip` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `compare-faces` — tabelas: -; chamada por 1 arquivo(s) do front
+- `compare-faces` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `connectivity-resolution-alert` — tabelas: connectivity_resolution_telemetry; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `cron-watchdog` — tabelas: cron_watchdog_runs; chamada por 1 arquivo(s) do front
 - `cron-watchdog-escalate` — tabelas: cron_watchdog_escalations; chamada por 1 arquivo(s) do front
@@ -271,6 +271,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `firmware-fingerprint` — tabelas: firmware_fingerprint_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `fleet-health` — tabelas: camera_health_state, cameras, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `forget-user-media` — tabelas: media_assets, media_forget_audit; chamada por 1 arquivo(s) do front
+- `frame-producer` — tabelas: camera_ptz_config, cameras, internal_cron_secrets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `generate-face-encoding` — tabelas: -; chamada por 1 arquivo(s) do front
 - `get-mapbox-token` — tabelas: -; chamada por 1 arquivo(s) do front
 - `glacier-stuck-monitor` (verify_jwt=false) — tabelas: glacier_stuck_alerts; chamada por 0 arquivo(s) do front
@@ -291,7 +292,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `onvif-event-puller` — tabelas: camera_ptz_config, cameras, internal_cron_secrets, onvif_event_subscriptions; chamada por 0 arquivo(s) do front, por SQL/cron
 - `preview-telemetry-alert` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
 - `process-automation-rules` — tabelas: alerts, arm_disarm_states, notification_configs, rule_action_log, rule_executions, rules; chamada por 0 arquivo(s) do front
-- `process-frame` — tabelas: camera_detection_rules, camera_events, cameras, event_alerts, event_detections, organization_members, zone_events, zones; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `process-frame` — tabelas: camera_detection_rules, camera_events, cameras, event_alerts, event_detections, motion_masks, organization_members, zone_events, zones; chamada por 0 arquivo(s) do front
 - `promote-hot-to-warm` — tabelas: media_assets; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `promote-test-executions` — tabelas: alerts, notification_configs, rule_executions, test_mode_sessions; chamada por 1 arquivo(s) do front
 - `ptz-backends-test` — tabelas: audit_logs, camera_ptz_config, ptz_connection_attempts, user_roles; chamada por 1 arquivo(s) do front
@@ -309,6 +310,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `settings-backup` — tabelas: cameras, notification_configs, rules, zones; chamada por 1 arquivo(s) do front
 - `storage-tiering-orchestrator` — tabelas: media_assets, storage_tiering_runs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `stream-health-probe` (verify_jwt=false) — tabelas: cameras, stream_health_checks; chamada por 2 arquivo(s) do front
+- `telegram-bot` — tabelas: alerts, cameras; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `timelapse-capture` — tabelas: camera_ptz_config, internal_cron_secrets, timelapse_configs, timelapse_snapshots; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `timelapse-render` — tabelas: internal_cron_secrets, timelapse_configs, timelapse_snapshots, timelapse_videos; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `timeline-attest` — tabelas: timeline_attestations; chamada por 1 arquivo(s) do front
 - `upload-media` — tabelas: media_assets; chamada por 2 arquivo(s) do front
 - `validate-rtsp-stream` — tabelas: alerts, audit_logs, camera_health_state, cameras, notification_configs, stream_alert_thresholds, stream_health_checks; chamada por 2 arquivo(s) do front
@@ -340,6 +344,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `evaluate-maintenance-alerts` 23 * * * * (20260726162557_5a851bad-4c84-45f8-8c4e-faef1d9f61d2.sql)
 - `evaluate-retention-alerts` 33 * * * * (20260726214946_94268541-a9fc-4df5-8a7e-296c711c84be.sql)
 - `expire-device-remote-commands` */2 * * * * (20260728133707_8928683b-42ce-4e11-993d-a13b95d3ae33.sql)
+- `frame-producer-tick` */5 * * * * (20261205170000_agenda_frame_producer.sql)
 - `heal-local-agents` */10 * * * * (20260726170712_7387281b-5d67-4c52-843a-809f062cf42c.sql)
 - `maintenance-alerts-dispatch-hourly` 33 * * * * → edge maintenance-alerts-dispatch (20260726163231_161aa556-2b59-412e-ab65-3eceadd4eccc.sql)
 - `onvif-event-puller-minutely` * * * * * (20260727215240_50209121-e802-4bef-8614-73ef9d70c854.sql)
@@ -364,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `sweep-device-remote-commands` */5 * * * * (20260728140937_6c268d06-6142-4fcd-91c5-2033abd841d0.sql)
 - `timelapse-capture-tick` * * * * * (20260721224434_d87b33aa-87de-4a92-8cb0-5859f4dfaee3.sql)
 - `timelapse-purge-daily` 15 3 * * * (20260721224434_d87b33aa-87de-4a92-8cb0-5859f4dfaee3.sql)
+- `timelapse-render-daily` 20 3 * * * (20261205161000_agenda_timelapse_capture.sql)
 - `triage-default-quarantine` 57 2 * * * (20260726161919_2dcc9663-b934-4550-8dee-e5a5bc153c1f.sql)
 - `visao-csp-anomaly-check` */15 * * * * (20260717131325_8693bbee-57b5-4645-875e-83bd1681f913.sql)
 - `visao-weekly-selective-vacuum` 15 3 * * 0 (20260717133548_c0aaa9c7-81bf-4b3e-b901-34680c898ef1.sql)
@@ -372,7 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - SDKs: Supabase, i18next, react-query, zod
 - hosts mais citados: api.telegram.org, www.onvif.org, docs.oasis-open.org, pmzxbffnbenkmzpnbehb.supabase.co, x.supabase.co, api.resend.com, evil.example, qnjozykmaeifjqpicaue.supabase.co, www.google.com, 76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com, 837595d9-3a7f-4e37-9433-f7e4909f201a.lovableproject.com, a.com, ai.gateway.lovable.dev, alertas.minhaempresa.com.br, api.exemplo.com
 - webhooks recebidos: csp-anomaly-notify, export-my-data, glacier-stuck-monitor, health, maintenance-alerts-dispatch, metrics-prometheus, preview-telemetry-alert, stream-health-probe, vault-coverage-watchdog, watchdog-ack-sla-alert
-- env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, WEBHOOK_SIGNING_SECRET, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
+- env de integração (só nomes): AGENT_TOKEN, ALERTMANAGER_TOKEN, AWS_SECRET_ACCESS_KEY, BITRIX24_WEBHOOK_URL, CSP_ALERT_TELEGRAM_BOT_TOKEN, INGEST_WEBHOOK_SECRET, MAPBOX_ACCESS_TOKEN, MAPBOX_PUBLIC_TOKEN, OPENAI_API_KEY, PROMETHEUS_METRICS_BEARER_TOKEN, R2_SECRET_ACCESS_KEY, R2_WARM_BUCKET, REPLICATE_API_TOKEN, RESEND_API_KEY, RESEND_FROM_EMAIL, RETENTION_SECRET, S3_COLD_BUCKET, S3_COLD_STORAGE_CLASS, TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEBHOOK_SIGNING_SECRET, WHATSAPP_API_KEY, WHATSAPP_API_URL, WHATSAPP_INSTANCE
 
 ## Permissões / papéis
 - papéis no código: status (33), admin (15), alert (12), button (9), user (8), system (7), group (6), main (6), navigation (6), region (5), img (4), manager (4), operator (4), presentation (4), viewer (4), anon (3), dialog (3), link (3), banner (2), list (2), separator (2), tab (2), agent (1), alertdialog (1), auth_owner (1), authenticated_no_role (1), combobox (1), contentinfo (1), listitem (1), menuitem (1), meter (1), progressbar (1), public (1), service_role (1), slider (1), sup (1), switch (1), toolbar (1), tooltip (1)
@@ -384,13 +390,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 0
 - componentes_ambiguos: 0
 - menu_sem_destino: 6 — ex.: Animação de entrada detectada -> anim-in, Animação de saída detectada -> anim-out, Drawer abre -> open
-- edges_orfas: 22 — ex.: agent-pair, alertmanager-silence, archive-warm-to-cold
+- edges_orfas: 26 — ex.: agent-pair, alertmanager-silence, archive-warm-to-cold
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 8 — ex.: plate_detections_m2026_05, plate_detections_m2026_06, plate_detections_m2026_07
 - tabelas_usadas_sem_definicao: 2 — ex.: avatars, recordings
 - tabelas_com_drift_migration_vs_types: 19 — ex.: alerts, analysis_history, camera_health_state
 - rpcs_sem_definicao: 4 — ex.: pg_advisory_unlock, pg_try_advisory_lock, reap_monitoring_center_leases
-- componentes_orfaos: 66 — ex.: src/components/AccessDenied.tsx, src/components/AlertDetail.tsx, src/components/AlertNotification.tsx
+- componentes_orfaos: 65 — ex.: src/components/AccessDenied.tsx, src/components/AlertDetail.tsx, src/components/AlertNotification.tsx
 - componentes_com_nome_duplicado: 73 — ex.: ActionSheet, AlertSeverity, AlertType
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 6 — ex.: DEV, PROD, VITE_COVERAGE_HTML_ARTIFACTS_URL
@@ -398,8 +404,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23031 nós · 40005 arestas · 1977 comunidades · grafo do commit `03865e85`
-- comunidades maiores: button.tsx (513), cn (432), App.tsx (368), scripts (339), CameraSetupWizard.tsx (253), utils.ts (190), PtzCalibrationPanel.tsx (157), rateLimiter.ts (127), lib/logger.ts (112), webhookSchemas.ts (106), snapshot.py (89), gerar.mjs (87)
+- 23038 nós · 40079 arestas · 1975 comunidades · grafo do commit `363d093a`
+- comunidades maiores: button.tsx (537), cn (410), scripts (339), App.tsx (312), label.tsx (213), CameraDetailView.tsx (171), PtzCalibrationPanel.tsx (167), DashboardV2.tsx (144), switch.tsx (130), useAuth (117), webhookSchemas.ts (110), cors.ts (99)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -408,8 +414,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (26)
 - bun.lock (24)
 - package-lock.json (23)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (14)
-- scripts/automation.config.json (10)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (15)
+- scripts/automation.config.json (11)
 - scripts/README.md (8)
 - docs/agentes/github-ci.md (6)
 - .github/workflows/e2e-playwright.yml (5)
@@ -418,7 +424,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/cron-watchdog/index.ts (5)
 - AGENTS.md (4)
 - docs/estado/05-INFRA-CI.md (4)
-- src/hooks/useMotionMasks.ts (4)
+- src/hooks/useCameras.ts (4)
 
 ## Workflows
 - `a11y-axe.yml` — Accessibility (axe-core) (pull_request, push, workflow_dispatch)
@@ -999,6 +1005,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-05 `363d093` fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)
 - 2026-12-05 `03865e8` fix: corrige 12 alertas de seguranca do CodeQL (#387)
 - 2026-12-05 `1d3dfc3` fix(analytics): remove campo recordings que era sempre zero (#385)
 - 2026-12-05 `c57996f` fix(e2e): overlay de hit-target nao conta como flutuante (#384)
@@ -1013,7 +1020,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `2ee0fa2` fix(seguranca): fecha alertas codeql de sanitizacao e logging (#375)
 - 2026-12-05 `f9539ec` fix(onvif): sanitiza topico de evento sem deixar residuo de tag (#373)
 - 2026-12-04 `3241cab` fix(rotas): tira as telas de dev do build de producao (n-167) (#371)
-- 2026-12-04 `46de688` fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

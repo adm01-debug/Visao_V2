@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03865e85ef` · branch `main` · 2026-12-05 21:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `363d093a46` · branch `main` · 2026-12-06 01:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1386,7 +1386,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `error` | compara, escreve | `src/components/AuthCallback.tsx`<br>`src/components/VideoStreamPlayer.tsx`<br>`src/components/WebcamCapture.tsx`<br>`src/components/cameras/LivePreviewPlayer.tsx`<br>`src/components/cameras/RtspVariantBenchmarkCard.tsx`<br>… +7 |
 | `status` | `expired` | compara, escreve | `src/lib/devices/commandReliability.ts`<br>`src/lib/integrations/monitoringCenter.ts`<br>`src/lib/relayVerdict.ts`<br>`supabase/functions/_shared/relayTransport.ts`<br>`supabase/functions/device-commands/index.ts`<br>… +1 |
 | `status` | `fail` | compara, escreve | `src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/hooks/useStreamHealth.ts`<br>`src/pages/CameraStatusPage.tsx`<br>`supabase/functions/camera-health-monitor/index.ts`<br>`supabase/functions/stream-health-probe/index.ts` |
-| `status` | `failed` | compara, escreve | `src/components/admin/CronJobRunsCard.tsx`<br>`src/components/admin/MaintenanceDispatchCard.tsx`<br>`src/components/admin/MaintenanceEscalationCard.tsx`<br>`src/components/devices/RemoteCommandPanel.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>… +13 |
+| `status` | `failed` | compara, escreve | `src/components/admin/CronJobRunsCard.tsx`<br>`src/components/admin/MaintenanceDispatchCard.tsx`<br>`src/components/admin/MaintenanceEscalationCard.tsx`<br>`src/components/devices/RemoteCommandPanel.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>… +14 |
 | `status` | `found` | compara, escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `gap` | compara, escreve | `src/components/alarms/AdmissionCoverageCard.tsx`<br>`src/lib/alarms/admissionLedger.ts`<br>`src/lib/alarms/admissionLedgerRows.ts` |
 | `status` | `granted` | compara | `src/components/security/AccessEventsList.tsx`<br>`src/pages/SecurityPage.tsx` |
@@ -1413,10 +1413,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `paused` | escreve | `src/hooks/useContinuousAnalysis.ts`<br>`src/hooks/useVideoStream.ts`<br>`src/hooks/video-stream/useStreamControls.ts` |
 | `status` | `pending` | compara, escreve, filtra | `src/components/behavior/useBehaviorAnalysis.ts`<br>`src/components/cameras/AddCameraDialog.tsx`<br>`src/components/nvr-downloads/NvrDownloadJobRow.tsx`<br>`src/hooks/useCameraIngest.ts`<br>`src/hooks/useDeviceSilence.ts`<br>… +14 |
 | `status` | `playing` | compara, escreve | `src/components/VideoStreamPlayer.tsx`<br>`src/components/cameras/LivePreviewPlayer.tsx`<br>`src/hooks/useVideoStream.ts`<br>`src/hooks/video-stream/useStreamControls.ts` |
-| `status` | `processing` | compara | `supabase/functions/_shared/replicate.ts` |
+| `status` | `process_frame_erro` | escreve | `supabase/functions/frame-producer/index.ts` |
+| `status` | `processado` | compara | `supabase/functions/frame-producer/index.ts` |
+| `status` | `processing` | compara, escreve | `supabase/functions/_shared/replicate.ts`<br>`supabase/functions/timelapse-render/index.ts` |
 | `status` | `queued` | compara | `src/components/devices/RemoteCommandPanel.tsx` |
 | `status` | `read` | compara, escreve | `src/hooks/useNotifications.ts` |
-| `status` | `ready` | compara, escreve | `src/components/WebcamCapture.tsx`<br>`src/pages/TimelapsePage.tsx`<br>`supabase/functions/resolve-media-url/index.ts` |
+| `status` | `ready` | compara, escreve | `src/components/WebcamCapture.tsx`<br>`src/pages/TimelapsePage.tsx`<br>`supabase/functions/resolve-media-url/index.ts`<br>`supabase/functions/timelapse-render/index.ts` |
 | `status` | `recording` | compara, escreve | `src/hooks/useRecording.ts`<br>`src/types/streaming.ts`<br>`supabase/functions/process-automation-rules/index.ts` |
 | `status` | `restore_in_progress` | escreve | `supabase/functions/resolve-media-url/index.ts` |
 | `status` | `restore_initiated` | escreve | `supabase/functions/resolve-media-url/index.ts` |
@@ -1426,6 +1428,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `running` | compara, escreve | `src/components/local-agents/RelayCameraTestCard.tsx`<br>`src/hooks/useContinuousAnalysis.ts` |
 | `status` | `saving` | compara, escreve | `src/components/ptz/PtzCalibratedPresetsPanel.tsx` |
 | `status` | `scheduled` | escreve | `src/hooks/useContinuousAnalysis.ts` |
+| `status` | `sem_frame` | escreve | `supabase/functions/frame-producer/index.ts` |
 | `status` | `sent` | compara, escreve, filtra | `src/components/admin/MaintenanceEscalationCard.tsx`<br>`src/hooks/useMaintenanceConsole.ts`<br>`src/lib/maintenance/conditionSilence.ts`<br>`src/pages/IncidentNotificationsPage.tsx`<br>`supabase/functions/_shared/maintenanceDispatchPolicy.ts`<br>… +1 |
 | `status` | `skipped` | escreve | `supabase/functions/nvr-recording-convert/index.ts` |
 | `status` | `skipped_cb` | escreve | `supabase/functions/storage-tiering-orchestrator/index.ts` |
@@ -1443,10 +1446,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `unauthorized` | compara | `src/components/ALPRDashboard.tsx`<br>`src/components/alpr/ALPRVehicleHistory.tsx`<br>`src/components/license-plate/PlateDetectionList.tsx` |
 | `status` | `unavailable` | compara, escreve | `src/lib/faces/attestationConference.ts`<br>`src/pages/AttestationConferencePage.tsx` |
 | `status` | `unhealthy` | compara, escreve | `supabase/functions/health/index.ts` |
-| `status` | `unknown` | compara, escreve | `src/components/ALPRDashboard.tsx`<br>`src/components/ptz/RelayHealthWatchdog.tsx`<br>`src/hooks/ppe/usePPELocalML.ts`<br>`src/hooks/useFaceRecognitionAlerts.ts`<br>`src/hooks/useRelayAgentHealth.ts`<br>… +3 |
-| `status` | `unreadable` | compara, escreve | `src/lib/alarms/admissionPurgeHistory.ts` |
-| `status` | `unverified` | compara, escreve | `src/lib/evidence/exportRegistryView.ts` |
-| … +47 linhas — lista completa em `context.json` | | | |
+| … +50 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1752,7 +1752,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkipReason | still_active \| unreadable_clock \| over_batch_limit | `src/lib/retention/episodeReconciliation.ts` |
 | MaintenanceSeverity | warning \| critical | `src/lib/retention/retentionAlerts.ts` |
 | RetentionHealth | ok \| warn \| stalled \| pending_first_run \| never | `src/lib/retention/retentionRegistry.ts` |
-| … +76 linhas — lista completa em `context.json` | | |
+| … +78 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -1875,6 +1875,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { camera_id: uuid.optional(), latitude: z.number().gte(-90).lte(90).optional(), longitude: z.number().gte(-180).lte(180).optional(), message: z.string().trim().max(500).optional(), }
   ```
+- **triggerAlertSchema** (`supabase/functions/_shared/publicApiSchemas.ts`, z.object, encadeia refine):
+  ```ts
+  { camera_id: uuid.optional(), camera_name: z.string().trim().min(1).max(200).optional(), type: z.enum(ALERT_TYPES).default('security'), severity: z.enum(ALERT_SEVERITIES).default('medium'), message: z.string().trim().min(1).max(1000), thumbnail: z.string().url().max(2048).optional(), occurred_at: isoDate, }
+  ```
+  - Regras cruzadas (refine): “Informe camera_id ou camera_name”
 - **clipUrlQuerySchema** (`supabase/functions/_shared/publicApiSchemas.ts`, z.object):
   ```ts
   { ttl: z.coerce.number().int().min(60).max(604800).default(3600), }
@@ -2733,6 +2738,8 @@ _nenhum item encontrado_
 | `RECAPTURE_THRESHOLD_PCT` | `10` | `src/components/ptz/lib/calibrationRules.ts` |
 | `CONFIRMATION_WORD` | `'EXCLUIR'` | `src/components/security/AccountDeletionCard.tsx` |
 | `SCHEMA_VERSION` | `'1.0.0'` | `src/components/settings/SettingsBackupCard.tsx` |
+| `DEFAULT_VIRTUALIZE_THRESHOLD` | `50` | `src/components/ui/EventTimeline.tsx` |
+| `VIRTUAL_ROW_HEIGHT` | `112` | `src/components/ui/EventTimeline.tsx` |
 | `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
 | `SIDEBAR_WIDTH` | `'16rem'` | `src/components/ui/sidebar.tsx` |
 | `SIDEBAR_WIDTH_MOBILE` | `'18rem'` | `src/components/ui/sidebar.tsx` |
@@ -2985,9 +2992,7 @@ _nenhum item encontrado_
 | `DAY_MS` | `86` | `src/lib/retention/episodeReconciliation.ts` |
 | `COOLDOWN_FLOOR_MINUTES` | `60` | `src/lib/retention/retentionAlerts.ts` |
 | `COOLDOWN_CEILING_MINUTES` | `360` | `src/lib/retention/retentionAlerts.ts` |
-| `MS_PER_MINUTE` | `60` | `src/lib/retention/retentionDebut.ts` |
-| `GRACE_MINUTES` | `15` | `src/lib/retention/retentionRegistry.ts` |
-| … +150 linhas — lista completa em `context.json` | | |
+| … +160 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -3128,6 +3133,7 @@ _nenhum item encontrado_
 | `await new Promise((r) => setTimeout(r, 1000 * 2 ** (attempt - 1)));` | `supabase/functions/nvr-recording-download/index.ts` |
 | `const DEDUP_MS = 60 * 60 * 1000; // 1h` | `supabase/functions/preview-telemetry-alert/index.ts` |
 | `const since = new Date(at.getTime() - 10 * 60 * 1000).toISOString();` | `supabase/functions/process-frame/index.ts` |
+| `const fim = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);` | `supabase/functions/timelapse-render/index.ts` |
 | `const DEDUP_MS = 6 * 60 * 60 * 1000; // 6h` | `supabase/functions/watchdog-ack-sla-alert/index.ts` |
 | `WHERE created_at < now() - interval '180 days'` | `supabase/migrations/20260712213046_43a31e7d-a0f8-4707-9437-7d3954408614.sql` |
 | `WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20260712213046_43a31e7d-a0f8-4707-9437-7d3954408614.sql` |
@@ -3292,8 +3298,7 @@ _nenhum item encontrado_
 | `VALUES ('selftest:b', 'email', 'critical', 60, 5, v_base + interval '2 days'),` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `VALUES ('selftest:c', 'telegram', 'warning', 60, 5, v_now + interval '10 days');` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
 | `WHERE cutoff_at = v_now - interval '30 days') >= 2,` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| `WHERE cutoff_at = v_now - interval '30 days';` | `supabase/migrations/20260729151504_b1d0a76a-7e8e-4068-b8c9-67da29e913ac.sql` |
-| … +60 linhas — lista completa em `context.json` | |
+| … +61 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -3378,6 +3383,8 @@ _nenhum item encontrado_
 | 1 | `supabase/functions/promote-test-executions/index.ts` |
 | 500 | `supabase/functions/promote-test-executions/index.ts` |
 | 0 | `supabase/functions/storage-tiering-orchestrator/index.ts` |
+| 10 | `supabase/functions/telegram-bot/index.ts` |
+| 30 | `supabase/functions/telegram-bot/index.ts` |
 | 1 | `supabase/functions/validate-rtsp-stream/criticalAlert.ts` |
 | 1 | `supabase/functions/vault-coverage-watchdog/index.ts` |
 | 1 | `supabase/migrations/20261202143000_restore_select_policies_core_tables.sql` |
@@ -3686,7 +3693,7 @@ _nenhum item encontrado_
 | GetStatus não reportou posição final em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição inicial em ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
 | GetStatus não reportou posição para ${AXIS_LABEL[axis]}. | `src/components/ptz/PtzCalibrationPanel.tsx` |
-| … +423 linhas — lista completa em `context.json` | |
+| … +432 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3721,7 +3728,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20260717144715_79dfc401-82e7-43ef-ba15-6ec6970c6533.sql` |
 | `admin` | `supabase/migrations/20260728115459_1fac1b3d-2b98-43cd-9ca7-02c696cb3ad0.sql` |
 
-## K. Testes como especificação (3136 testes em 278 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3156 testes em 283 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3928,6 +3935,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/preflight.test.ts` | 6 | computePhaseTimeout · retorna fallback quando sweep é nulo/inválido · aplica piso de 4s quando sweep é muito curto · usa sweep * 1.5 dentro do intervalo … |
 | `src/lib/__tests__/cacheUtils.test.ts` | 6 | cacheUtils · deve salvar e recuperar dados da memória · deve salvar e recuperar dados do localStorage · deve expirar dados após o TTL … |
 | `src/test/lib/alertSoundsVolume.test.ts` | 6 | alertSounds — volume geral · volume geral 100% mantém o volume da severidade · volume geral 50% corta o volume da severidade pela metade · volume geral 0 leva o ganho a zero — era o caso que nao funcionava … |
+| `supabase/functions/_shared/__tests__/publicApiSchemas_test.ts` | 6 | trigger-alert: aceita camera_id + defaults · trigger-alert: aceita camera_name sem camera_id · trigger-alert: recusa sem camera_id nem camera_name · trigger-alert: recusa message vazio … |
 | `supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts` | 6 | backup nao leva usuario e senha da URL do webhook · backup nao leva segredo em query string · token no caminho de servicos conhecidos sai redigido · URL sem credencial e caminho legivel passam inteiros … |
 | `supabase/functions/_shared/__tests__/visionProvider_test.ts` | 6 | sem nenhuma chave devolve provedor ausente nomeando o segredo · SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY · só LOVABLE_API_KEY mantém o fallback antigo · base e modelo da SiliconFlow são configuráveis … |
 | `tests/e2e/accessibility.spec.ts` | 6 | Accessibility · should have lang attribute on html · all images should have alt text · interactive elements should be keyboard accessible … |
@@ -3941,6 +3949,7 @@ _nenhum item encontrado_
 | `src/components/ptz/__tests__/limitsHistory.test.tsx` | 5 | PtzCalibrationPanel · versionamento de limits · exibe  · exibe versão formatada quando presente · desabilita botão Reverter com history vazio … |
 | `src/components/ptz/__tests__/recaptureFlow.test.tsx` | 5 | PtzCalibrationPanel · fluxo de recaptura (integração) · dispara recaptureRequired e exibe mensagem de erro quando revalidação acusa desvio > 10% · não exibe recaptureRequired quando o desvio está dentro do threshold · abre o diálogo de confirmação de recaptura mostrando o desvio detectado … |
 | `src/components/vision/__tests__/VisionPipelineFleetCard.test.tsx` | 5 | VisionPipelineFleetCard · declara ausência em vez de fingir saúde · mostra o pior primeiro e nomeia o processador suspenso · separa pressão de barramento da saúde do processador … |
+| `src/hooks/__tests__/useDashboardWidgets.test.ts` | 5 | useDashboardWidgets · começa com o layout padrão · adiciona um widget do catálogo e não duplica o mesmo tipo · remove, redimensiona e persiste por usuário … |
 | `src/hooks/__tests__/useFrameBuffer.test.ts` | 5 | useFrameBuffer — invariante de snapshot estável · getBufferStats retorna o MESMO objeto entre chamadas sem mutação (snapshot estável) · o hook expõe stats estáveis entre renders até o buffer mudar · pushFrame invalida apenas o cache da câmera mutada … |
 | `src/hooks/__tests__/useRealtimeAlerts.test.tsx` | 5 | useRealtimeAlerts · acumula os alertas recebidos e marca conexao ao receber SUBSCRIBED · filtra o acumulo pela severidade pedida mas entrega tudo ao callback · remove do acumulo quando o alerta e excluido … |
 | `src/lib/__tests__/motionMaskEditSchema.test.ts` | 5 | editMaskSchema · aceita nome, regra e sensibilidade validos e apara o nome · recusa nome vazio ou so com espacos · recusa nome acima de 80 caracteres com a mensagem do campo … |
@@ -3965,6 +3974,7 @@ _nenhum item encontrado_
 | `src/components/dashboard/__tests__/EventSimulator.test.tsx` | 4 | EventSimulator · fora do modo de teste o botão está desabilitado e nada é gravado · com o modo de teste ligado, grava e TODA linha vai com is_test · sem câmera cadastrada, avisa e não grava |
 | `src/components/ptz/__tests__/recaptureAuditInsert.test.tsx` | 4 | PtzCalibrationPanel · auditoria de recaptura em ptz_connection_attempts · recaptura bem-sucedida insere ok=true com payload completo · recaptura inválida (min ≥ max) insere ok=false com outcome= · cancelar o diálogo de confirmação NÃO gera INSERT de auditoria |
 | `src/config/models_config.test.ts` | 4 | models_config · usa CDN por padrão (fonte  · getModelUrl retorna a URL da fonte ativa · URL da CDN aponta para o diretório de pesos do repositório (não do pacote npm) |
+| `src/hooks/__tests__/useDashboardLayout.test.ts` | 4 | useDashboardLayout · expõe os ids que o dashboard realmente renderiza · desligar um widget esconde só ele e persiste · reordenar muda a ordem persistida |
 | `src/hooks/__tests__/useFaceRecognition.test.ts` | 4 | useFaceRecognition usa as tabelas reais · não referencia mais as tabelas inexistentes · consulta registered_persons e recognition_logs · usa o bucket person-photos no upload da foto |
 | `src/hooks/clip-recorder/__tests__/useClipStorage.test.ts` | 4 | useClipStorage · salva no bucket privado camera-clips com path user/camera e status completed · não usa getPublicUrl (bucket privado) e assina com validade de 7 dias · deleteClip remove os objetos do storage antes do registro |
 | `supabase/functions/admin-slow-queries/index.test.ts` | 4 | admin-slow-queries: rejects non-POST · admin-slow-queries: OPTIONS returns CORS ok · admin-slow-queries: rejects missing auth · admin-slow-queries: rejects non-admin user |
@@ -3979,6 +3989,7 @@ _nenhum item encontrado_
 | `src/components/__tests__/OfflineIndicator.test.tsx` | 3 | OfflineIndicator · renderiza variante minimal quando online sem crashar · aceita className extra sem erros |
 | `src/components/__tests__/RuleTemplateSelector.test.tsx` | 3 | RuleTemplateSelector · renderiza botão de abrir o seletor · chamada de callback funciona sem crashar |
 | `src/components/__tests__/SwipeableView.test.tsx` | 3 | SwipeableView · renderiza children dentro do wrapper · não quebra em rota fora da lista de swipe |
+| `src/hooks/ppe/__tests__/usePPELocalML.test.ts` | 3 | usePPELocalML — sem falso positivo nem falso negativo (N-072) · nao confunde sports ball/frisbee com capacete · nao declara nenhum EPI detectado ou ausente sem modelo dedicado |
 | `src/lib/__tests__/queryTimeout.test.ts` | 3 | querySignal · aborta depois do teto para o fetch nao ficar pendurado · nao reutiliza o mesmo signal entre chamadas |
 | `src/lib/devices/__tests__/ioSafety.simulation.test.ts` | 3 | Onda 154 — simulação de I/O de alarme físico · matriz combinatória: implementação e modelo concordam em tudo · trajetórias vivas: nenhuma saída monoestável termina travada |
 | `supabase/functions/run-retention/index.test.ts` | 3 | run-retention: OPTIONS returns CORS ok · run-retention: rejects missing secret header · run-retention: rejects wrong secret |
@@ -3988,6 +3999,7 @@ _nenhum item encontrado_
 | `src/components/__tests__/BottomNavigation.test.tsx` | 2 | BottomNavigation · renderiza sem erros com role admin |
 | `src/components/__tests__/GlobalSearch.test.tsx` | 2 | GlobalSearch · renderiza sem crashar (fechado por padrão) |
 | `src/components/__tests__/RuleExecutionHistory.test.tsx` | 2 | RuleExecutionHistory · renderiza sem erros com histórico vazio |
+| `src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx` | 2 | WidgetLayoutConfig · arrastar uma linha sobre outra chama reorderWidgets |
 | `src/hooks/__tests__/useMLModels.error.test.ts` | 2 | useMLModels — erro de carregamento chega ao chamador · expõe o erro real em  |
 | `src/layouts/__tests__/MainLayout.test.tsx` | 2 | MainLayout · renders shell chrome around children |
 | `supabase/functions/process-automation-rules/parseBatch.test.ts` | 2 | parseBatch reconhece o formato da fila (alert_id/alert_ts) · parseBatch devolve null para corpo unitário |
@@ -4058,7 +4070,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useImageAnalysis.ts` |
 | `invoke(` | `src/hooks/useMapboxToken.ts` |
 | `invoke(` | `src/hooks/useMediaMTX.ts` |
-| `invoke(` | `src/hooks/useMultiCameraRecognition.ts` |
 | `invoke(` | `src/hooks/useNotifications.ts` |
 | `invoke(` | `src/hooks/usePlateDetections.ts` |
 | `invoke(` | `src/hooks/usePtzControl.ts` |
@@ -4217,6 +4228,7 @@ _nenhum item encontrado_
 | Onda 139: convite recebido tem prazo — o contador é o que impede que | `src/components/sidebar/config/categories.ts` |
 | * SkeletonFallback - Skeleton genérico mínimo, sem dependências externas | `src/components/skeletons/SkeletonFallback.tsx` |
 | (apenas `cn` + Tailwind animate-pulse). Usado como último recurso quando | `src/components/skeletons/SkeletonFallback.tsx` |
+| host e o token do bot nunca deve sair daqui. A edge `telegram-bot` recebe | `src/components/telegram/useTelegramConfig.ts` |
 | * IDs pré-selecionados. Usado com `fixedScope='camera'\|'rule'`. */ | `src/components/testMode/TestModeDialog.tsx` |
 | * Substitui o padrão Tabs usado apenas como seletor de visualização: sem | `src/components/ui/segmented-control.tsx` |
 | apenas pinta o retrato que recebeu. | `src/components/vision/VisionPipelineFleetCard.tsx` |
@@ -4276,7 +4288,7 @@ _nenhum item encontrado_
 | não pode reconhecer — a RLS já barraria, mas requisição inútil é custo. | `src/hooks/useMaintenanceAlertBadge.ts` |
 | dispara — ex: tempo mínimo de permanência, densidade de pessoas. | `src/hooks/useModelThresholds.ts` |
 | Falha de rede não pode zerar máscaras do mesmo escopo (a IA voltaria a | `src/hooks/useMotionMasks.ts` |
-| Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo | `src/hooks/usePPEDetection.ts` |
+| Reconhecimento local: a edge `compare-faces` aceita apenas | `src/hooks/useMultiCameraRecognition.ts` |
 | * O botão deve estar desabilitado. */ | `src/hooks/usePictureInPicture.ts` |
 | valores padrão (somente leitura em memória). | `src/hooks/useProductivityConfig.ts` |
 | Check push permission on mount | `src/hooks/useRealtimeAlertNotifications.ts` |
@@ -4417,5 +4429,4 @@ _nenhum item encontrado_
 | REGRA DE AUTOMAÇÃO | `src/lib/schemas.ts` |
 | * Disponível somente em DEV ou quando ?debug=skeletons está presente. | `src/lib/skeletonFailureFlag.ts` |
 | * Avalia se a falha deve ser simulada para um determinado escopo. | `src/lib/skeletonFailureFlag.ts` |
-| * VISÃO — Wave 3: Validação geométrica de zonas | `src/lib/zoneGeometry.ts` |
-| … +802 linhas — lista completa em `context.json` | |
+| … +808 linhas — lista completa em `context.json` | |

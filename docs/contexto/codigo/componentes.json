@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 634,
- "orfaos": 66,
+ "total": 635,
+ "orfaos": 65,
  "nomes_duplicados": {
   "ActionSheet": [
    "src/components/ui/bottom-sheet/ActionSheet.tsx",
@@ -2757,12 +2757,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/dashboard/WidgetBoard.tsx",
+   "exports": [
+    "WidgetBoard"
+   ],
+   "export_default": null,
+   "linhas": 71,
+   "dominio": "components/dashboard",
+   "hooks_locais": [
+    "useAuth",
+    "useDashboardWidgets"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/dashboard/WidgetLayoutConfig.tsx",
    "exports": [
     "WidgetLayoutConfig"
    ],
    "export_default": null,
-   "linhas": 72,
+   "linhas": 105,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -3410,7 +3427,7 @@
     "GlobalSearch"
    ],
    "export_default": "GlobalSearch",
-   "linhas": 331,
+   "linhas": 324,
    "dominio": "components",
    "hooks_locais": [],
    "tabelas": [
@@ -3420,8 +3437,8 @@
     "zones"
    ],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/Head.tsx",
@@ -3584,7 +3601,7 @@
     "PageContent"
    ],
    "export_default": "MainLayout",
-   "linhas": 154,
+   "linhas": 162,
    "dominio": "components/layout",
    "hooks_locais": [
     "useCLSAlert",
@@ -6408,7 +6425,7 @@
     "TelegramConfigPanel"
    ],
    "export_default": "TelegramConfigPanel",
-   "linhas": 189,
+   "linhas": 206,
    "dominio": "components",
    "hooks_locais": [
     "useTelegramConfig"
@@ -6821,7 +6838,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 314,
+   "usado_por": 315,
    "orfao": false
   },
   {
@@ -7132,7 +7149,7 @@
     "TimelineEvent"
    ],
    "export_default": null,
-   "linhas": 334,
+   "linhas": 400,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
@@ -8160,7 +8177,7 @@
     "EnhancedWidgetWrapper"
    ],
    "export_default": null,
-   "linhas": 121,
+   "linhas": 122,
    "dominio": "components/widgets",
    "hooks_locais": [],
    "tabelas": [],
@@ -8271,7 +8288,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -8285,7 +8302,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -8299,7 +8316,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -8308,7 +8325,7 @@
     "WidgetWrapper"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 125,
    "dominio": "components/widgets",
    "hooks_locais": [],
    "tabelas": [],
@@ -8502,7 +8519,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 52,
+   "usado_por": 53,
    "orfao": false
   },
   {
@@ -8778,7 +8795,7 @@
     "AnalyticsPage"
    ],
    "export_default": "AnalyticsPage",
-   "linhas": 610,
+   "linhas": 653,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9068,7 +9085,7 @@
     "DashboardV2"
    ],
    "export_default": "DashboardV2",
-   "linhas": 611,
+   "linhas": 616,
    "dominio": "pages",
    "hooks_locais": [
     "useAlerts",
@@ -9690,7 +9707,7 @@
     "PPEPage"
    ],
    "export_default": "PPEPage",
-   "linhas": 205,
+   "linhas": 245,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

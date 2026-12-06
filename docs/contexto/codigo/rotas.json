@@ -231,6 +231,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -273,6 +274,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -298,6 +300,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -345,6 +348,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -380,6 +384,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -488,7 +493,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -508,7 +512,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -532,7 +536,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -577,6 +581,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -619,6 +624,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -644,6 +650,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -691,6 +698,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -726,6 +734,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -834,7 +843,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -854,7 +862,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -878,7 +886,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -923,6 +931,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -965,6 +974,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -990,6 +1000,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -1037,6 +1048,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -1072,6 +1084,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -1183,7 +1196,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -1203,7 +1215,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -1227,7 +1239,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 536
   },
   {
    "protegida": false,
@@ -1295,6 +1307,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -1337,6 +1350,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -1362,6 +1376,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -1409,6 +1424,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -1444,6 +1460,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -1551,7 +1568,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -1571,7 +1587,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -1595,7 +1611,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -1639,6 +1655,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -1681,6 +1698,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -1706,6 +1724,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -1753,6 +1772,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -1788,6 +1808,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -1895,7 +1916,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -1915,7 +1935,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -1939,7 +1959,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -1983,6 +2003,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -2025,6 +2046,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2050,6 +2072,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -2097,6 +2120,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -2132,6 +2156,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2239,7 +2264,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -2259,7 +2283,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -2283,7 +2307,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -2390,6 +2414,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -2432,6 +2457,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2457,6 +2483,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -2504,6 +2531,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -2539,6 +2567,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2646,7 +2675,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -2666,7 +2694,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -2690,7 +2718,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -2735,6 +2763,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -2777,6 +2806,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2802,6 +2832,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -2850,6 +2881,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -2885,6 +2917,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -2994,7 +3027,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -3014,7 +3046,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -3038,7 +3070,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -3082,6 +3114,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -3124,6 +3157,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -3149,6 +3183,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -3196,6 +3231,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -3231,6 +3267,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -3338,7 +3375,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -3358,7 +3394,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -3382,7 +3418,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -3427,6 +3463,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -3470,6 +3507,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -3496,6 +3534,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -3543,6 +3582,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -3579,6 +3619,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -3687,7 +3728,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -3708,7 +3748,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -3734,7 +3774,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 528
+   "arquivos_puxados": 549
   },
   {
    "protegida": true,
@@ -3778,6 +3818,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -3820,6 +3861,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -3845,6 +3887,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -3892,6 +3935,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -3927,6 +3971,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4034,7 +4079,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -4054,7 +4098,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -4078,7 +4122,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -4146,6 +4190,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -4188,6 +4233,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4213,6 +4259,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -4261,6 +4308,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -4296,6 +4344,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4405,7 +4454,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -4425,7 +4473,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -4449,7 +4497,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -4495,6 +4543,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -4537,6 +4586,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4562,6 +4612,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -4611,6 +4662,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -4646,6 +4698,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4756,7 +4809,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -4777,7 +4829,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "fleet-health-${uidRef.current}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
@@ -4802,7 +4854,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 539
   },
   {
    "protegida": false,
@@ -4870,6 +4922,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -4912,6 +4965,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -4937,6 +4991,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -4984,6 +5039,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -5019,6 +5075,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -5126,7 +5183,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -5146,7 +5202,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -5170,7 +5226,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -5214,6 +5270,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -5256,6 +5313,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -5281,6 +5339,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -5328,6 +5387,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -5363,6 +5423,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -5470,7 +5531,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -5490,7 +5550,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -5514,7 +5574,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -5559,6 +5619,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -5601,6 +5662,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -5626,6 +5688,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -5673,6 +5736,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -5708,6 +5772,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -5815,7 +5880,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -5835,7 +5899,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -5859,7 +5923,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 539
   },
   {
    "protegida": true,
@@ -5935,6 +5999,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -5977,6 +6042,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6002,6 +6068,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -6049,6 +6116,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -6084,6 +6152,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6191,7 +6260,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -6211,7 +6279,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -6235,7 +6303,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -6279,6 +6347,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -6321,6 +6390,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6346,6 +6416,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -6393,6 +6464,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -6428,6 +6500,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6535,7 +6608,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -6555,7 +6627,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -6579,7 +6651,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 540
   },
   {
    "protegida": true,
@@ -6623,6 +6695,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeviceRegistrations",
     "useDeviceSilence",
     "useDigitalZoom",
@@ -6667,6 +6740,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6693,6 +6767,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -6740,6 +6815,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeviceRegistrations",
     "useDeviceSilence",
     "useDigitalZoom",
@@ -6777,6 +6853,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -6891,7 +6968,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -6912,7 +6988,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -6936,7 +7012,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 519
+   "arquivos_puxados": 540
   },
   {
    "protegida": false,
@@ -7008,6 +7084,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeleteAlarmScheme",
     "useDigitalZoom",
     "useEffect",
@@ -7052,6 +7129,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7079,6 +7157,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -7128,6 +7207,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeleteAlarmScheme",
     "useDigitalZoom",
     "useFaceAPI",
@@ -7165,6 +7245,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7276,7 +7357,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -7296,7 +7376,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -7320,7 +7400,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 535
+   "arquivos_puxados": 556
   },
   {
    "protegida": true,
@@ -7364,6 +7444,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDetectionReviews",
     "useDigitalZoom",
     "useEffect",
@@ -7408,6 +7489,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7433,6 +7515,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -7480,6 +7563,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDetectionReviews",
     "useDigitalZoom",
     "useFaceAPI",
@@ -7517,6 +7601,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7626,7 +7711,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -7646,7 +7730,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -7670,7 +7754,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 517
+   "arquivos_puxados": 538
   },
   {
    "protegida": true,
@@ -7715,6 +7799,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -7757,6 +7842,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7782,6 +7868,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -7831,6 +7918,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -7866,6 +7954,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -7976,7 +8065,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -7996,7 +8084,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -8020,7 +8108,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 515
+   "arquivos_puxados": 536
   },
   {
    "protegida": true,
@@ -8064,6 +8152,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -8106,6 +8195,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -8131,6 +8221,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -8178,6 +8269,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -8213,6 +8305,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -8320,7 +8413,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -8340,7 +8432,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -8365,7 +8457,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -8409,6 +8501,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -8451,6 +8544,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -8476,6 +8570,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -8523,6 +8618,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -8558,6 +8654,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -8665,7 +8762,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -8685,7 +8781,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "night-alerts-realtime",
@@ -8710,7 +8806,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -8754,6 +8850,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -8796,6 +8893,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -8821,6 +8919,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -8868,6 +8967,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -8903,6 +9003,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9010,7 +9111,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -9030,7 +9130,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -9054,7 +9154,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -9170,6 +9270,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -9212,6 +9313,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9237,6 +9339,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -9284,6 +9387,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -9319,6 +9423,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9426,7 +9531,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -9446,7 +9550,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -9470,7 +9574,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -9514,6 +9618,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -9556,6 +9661,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9581,6 +9687,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -9628,6 +9735,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -9663,6 +9771,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9770,7 +9879,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -9790,7 +9898,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -9814,7 +9922,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -9858,6 +9966,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -9900,6 +10009,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -9925,6 +10035,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -9972,6 +10083,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -10007,6 +10119,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -10114,7 +10227,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -10134,7 +10246,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -10158,7 +10270,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -10202,6 +10314,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -10244,6 +10357,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -10269,6 +10383,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -10316,6 +10431,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -10351,6 +10467,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -10458,7 +10575,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -10478,7 +10594,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -10502,7 +10618,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -10546,6 +10662,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -10588,6 +10705,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -10613,6 +10731,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -10660,6 +10779,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -10695,6 +10815,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -10802,7 +10923,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -10822,7 +10942,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -10846,7 +10966,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -10944,6 +11064,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeviceSilence",
     "useDigitalZoom",
     "useDispatchDeliverability",
@@ -10992,6 +11113,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11018,6 +11140,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -11070,6 +11193,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDeviceSilence",
     "useDigitalZoom",
     "useDispatchDeliverability",
@@ -11111,6 +11235,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11236,7 +11361,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -11256,7 +11380,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -11280,7 +11404,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 549
+   "arquivos_puxados": 570
   },
   {
    "protegida": true,
@@ -11358,6 +11482,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -11400,6 +11525,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11425,6 +11551,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -11472,6 +11599,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -11507,6 +11635,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11614,7 +11743,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -11634,7 +11762,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -11658,7 +11786,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 535
   },
   {
    "protegida": true,
@@ -11702,6 +11830,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -11744,6 +11873,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11769,6 +11899,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -11816,6 +11947,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -11851,6 +11983,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -11960,7 +12093,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -11980,7 +12112,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "incident-dispatches-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
@@ -12005,7 +12137,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -12050,6 +12182,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -12092,6 +12225,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -12117,6 +12251,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -12164,6 +12299,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -12199,6 +12335,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -12306,7 +12443,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -12326,7 +12462,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -12350,7 +12486,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -12419,6 +12555,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -12462,6 +12599,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -12487,6 +12625,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -12534,6 +12673,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -12570,6 +12710,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -12678,7 +12819,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -12698,7 +12838,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -12722,7 +12862,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -12767,6 +12907,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -12809,6 +12950,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -12834,6 +12976,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -12881,6 +13024,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -12916,6 +13060,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13024,7 +13169,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -13044,7 +13188,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -13070,7 +13214,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -13115,6 +13259,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -13157,6 +13302,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13184,6 +13330,7 @@
     "useSidebarState",
     "useSidebarStatus",
     "useSlowQueries",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -13231,6 +13378,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -13266,6 +13414,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13438,7 +13587,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "cron-watchdog",
     "cron-watchdog-escalate",
     "delete-my-account",
@@ -13463,7 +13611,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -13488,7 +13636,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 579
+   "arquivos_puxados": 600
   },
   {
    "protegida": true,
@@ -13532,6 +13680,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -13574,6 +13723,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13599,6 +13749,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -13646,6 +13797,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -13681,6 +13833,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13788,7 +13941,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -13808,7 +13960,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -13832,7 +13984,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -13877,6 +14029,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -13919,6 +14072,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -13944,6 +14098,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -13991,6 +14146,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -14026,6 +14182,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -14133,7 +14290,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -14153,7 +14309,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -14177,7 +14333,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -14246,6 +14402,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -14288,6 +14445,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -14314,6 +14472,7 @@
     "useSidebarState",
     "useSidebarStatus",
     "useSitePlans",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -14361,6 +14520,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -14396,6 +14556,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -14506,7 +14667,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -14526,7 +14686,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "emap-cameras-${Date.now()}",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
@@ -14552,7 +14712,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 539
+   "arquivos_puxados": 560
   },
   {
    "protegida": true,
@@ -14596,6 +14756,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -14638,6 +14799,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -14663,6 +14825,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -14710,6 +14873,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -14745,6 +14909,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -14852,7 +15017,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -14872,7 +15036,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -14896,7 +15060,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -14940,6 +15104,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -14982,6 +15147,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15007,6 +15173,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -15054,6 +15221,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -15089,6 +15257,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15198,7 +15367,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -15220,7 +15388,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -15245,7 +15413,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 514
+   "arquivos_puxados": 535
   },
   {
    "protegida": true,
@@ -15289,6 +15457,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -15331,6 +15500,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15356,6 +15526,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -15403,6 +15574,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -15438,6 +15610,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15547,7 +15720,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -15567,7 +15739,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -15591,7 +15763,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -15635,6 +15807,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -15677,6 +15850,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15702,6 +15876,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -15749,6 +15924,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -15784,6 +15960,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -15891,7 +16068,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -15911,7 +16087,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -15935,7 +16111,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -16025,6 +16201,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -16067,6 +16244,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16092,6 +16270,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -16139,6 +16318,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -16174,6 +16354,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16281,7 +16462,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -16301,7 +16481,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -16325,7 +16505,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -16369,6 +16549,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -16411,6 +16592,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16436,6 +16618,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -16483,6 +16666,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -16518,6 +16702,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16625,7 +16810,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -16645,7 +16829,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -16669,7 +16853,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -16713,6 +16897,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -16755,6 +16940,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16780,6 +16966,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -16827,6 +17014,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -16862,6 +17050,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -16969,7 +17158,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -16989,7 +17177,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -17013,7 +17201,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -17057,6 +17245,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -17099,6 +17288,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -17124,6 +17314,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -17171,6 +17362,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -17206,6 +17398,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -17313,7 +17506,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -17333,7 +17525,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -17357,7 +17549,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -17401,6 +17593,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -17443,6 +17636,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -17468,6 +17662,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -17515,6 +17710,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -17550,6 +17746,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -17657,7 +17854,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -17677,7 +17873,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -17701,7 +17897,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -17749,6 +17945,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -17791,6 +17988,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -17816,6 +18014,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -17866,6 +18065,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -17901,6 +18101,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18024,7 +18225,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -18044,7 +18244,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -18068,7 +18268,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 523
+   "arquivos_puxados": 544
   },
   {
    "protegida": false,
@@ -18137,6 +18337,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useEvidenceExports",
@@ -18180,6 +18381,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18205,6 +18407,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -18252,6 +18455,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEvidenceExports",
     "useFaceAPI",
@@ -18288,6 +18492,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18396,7 +18601,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -18417,7 +18621,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -18441,7 +18645,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 518
+   "arquivos_puxados": 539
   },
   {
    "protegida": true,
@@ -18485,6 +18689,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -18527,6 +18732,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18553,6 +18759,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -18600,6 +18807,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -18635,6 +18843,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18744,7 +18953,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -18764,7 +18972,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -18789,7 +18997,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 537
   },
   {
    "protegida": true,
@@ -18833,6 +19041,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -18875,6 +19084,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -18900,6 +19110,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -18947,6 +19158,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -18982,6 +19194,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19089,7 +19302,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -19109,7 +19321,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -19133,7 +19345,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -19212,6 +19424,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -19255,6 +19468,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19280,6 +19494,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -19328,6 +19543,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -19364,6 +19580,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19474,7 +19691,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -19494,7 +19710,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "camera-schedules-${user.id}-${Date.now()}",
     "monitor-groups-${user.id}-${Date.now()}",
@@ -19520,7 +19736,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 516
+   "arquivos_puxados": 537
   },
   {
    "protegida": true,
@@ -19565,6 +19781,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -19607,6 +19824,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19632,6 +19850,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -19679,6 +19898,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -19714,6 +19934,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19821,7 +20042,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -19841,7 +20061,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -19865,7 +20085,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -19910,6 +20130,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -19952,6 +20173,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -19977,6 +20199,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -20024,6 +20247,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -20059,6 +20283,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -20166,7 +20391,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -20186,7 +20410,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -20210,7 +20434,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -20255,6 +20479,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -20297,6 +20522,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -20322,6 +20548,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -20369,6 +20596,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -20404,6 +20632,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -20512,7 +20741,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -20532,7 +20760,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -20556,7 +20784,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 512
+   "arquivos_puxados": 533
   },
   {
    "protegida": true,
@@ -20600,6 +20828,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -20642,6 +20871,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -20667,6 +20897,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -20715,6 +20946,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -20750,6 +20982,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -20859,7 +21092,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -20879,7 +21111,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -20903,7 +21135,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -20948,6 +21180,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -20990,6 +21223,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21015,6 +21249,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -21062,6 +21297,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -21097,6 +21333,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21204,7 +21441,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -21224,7 +21460,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -21248,7 +21484,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -21293,6 +21529,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -21335,6 +21572,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21360,6 +21598,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -21407,6 +21646,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -21442,6 +21682,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21549,7 +21790,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -21569,7 +21809,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -21593,7 +21833,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": true,
@@ -21638,6 +21878,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -21680,6 +21921,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21705,6 +21947,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -21752,6 +21995,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -21787,6 +22031,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -21895,7 +22140,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -21917,7 +22161,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -21942,7 +22186,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -21986,6 +22230,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -22028,6 +22273,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22053,6 +22299,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -22101,6 +22348,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -22136,6 +22384,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22246,7 +22495,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -22266,7 +22514,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -22291,7 +22539,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 513
+   "arquivos_puxados": 534
   },
   {
    "protegida": true,
@@ -22336,6 +22584,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -22378,6 +22627,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22403,6 +22653,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -22450,6 +22701,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -22485,6 +22737,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22592,7 +22845,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -22612,7 +22864,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -22636,7 +22888,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   },
   {
    "protegida": false,
@@ -22704,6 +22956,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDetachedMonitors",
     "useDigitalZoom",
     "useEffect",
@@ -22748,6 +23001,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22773,6 +23027,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -22820,6 +23075,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDetachedMonitors",
     "useDigitalZoom",
     "useFaceAPI",
@@ -22857,6 +23113,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -22966,7 +23223,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -22986,7 +23242,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -23010,7 +23266,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 520
+   "arquivos_puxados": 541
   },
   {
    "protegida": true,
@@ -23054,6 +23310,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useEffect",
     "useFaceAPI",
@@ -23096,6 +23353,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -23121,6 +23379,7 @@
     "useSettingsData",
     "useSidebarState",
     "useSidebarStatus",
+    "useSortable",
     "useState",
     "useStorage",
     "useStreamControls",
@@ -23168,6 +23427,7 @@
     "useContinuousDetection",
     "useCronFreshness",
     "useDashboardLayout",
+    "useDashboardWidgets",
     "useDigitalZoom",
     "useFaceAPI",
     "useFaceDetection",
@@ -23203,6 +23463,7 @@
     "usePPEVisionAI",
     "usePagination",
     "usePanicButton",
+    "usePeopleCountFromAnalyses",
     "usePeopleData",
     "usePictureInPicture",
     "usePlateDetections",
@@ -23310,7 +23571,6 @@
     "camera-io-control",
     "camera-port-probe",
     "camera-ptz-control",
-    "compare-faces",
     "delete-my-account",
     "detect-behavior",
     "detect-faces",
@@ -23330,7 +23590,7 @@
     "wizard-apply-camera-setup"
    ],
    "canais_realtime": [
-    "alerts-realtime",
+    "alerts-realtime-${++channelSeq}",
     "analysis-timeline",
     "motion-masks-${user.id}-${seq}-${Date.now()}",
     "notifications",
@@ -23354,7 +23614,7 @@
     "toolbar",
     "tooltip"
    ],
-   "arquivos_puxados": 511
+   "arquivos_puxados": 532
   }
  ],
  "rotas_http_backend": [

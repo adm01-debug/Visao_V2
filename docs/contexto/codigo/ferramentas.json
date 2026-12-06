@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1707)",
+   "TypeScript (1718)",
    "Markdown (424)",
-   "SQL (413)",
-   "JavaScript (301)",
+   "SQL (416)",
+   "JavaScript (302)",
    "JSON (99)",
    "YAML (80)",
    "Shell (17)",
@@ -2830,6 +2830,7 @@
    "SUPABASE_URL",
    "TELEGRAM_BOT_TOKEN",
    "TELEGRAM_CHAT_ID",
+   "TELEGRAM_WEBHOOK_SECRET",
    "TRUSTED_IPS",
    "VAULT_WATCHDOG_DEDUP_MIN",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -3000,11 +3001,11 @@
   "hosts_externos": [
    {
     "host": "api.telegram.org",
-    "arquivos": 11
+    "arquivos": 12
    },
    {
     "host": "www.onvif.org",
-    "arquivos": 9
+    "arquivos": 10
    },
    {
     "host": "docs.oasis-open.org",
@@ -3219,6 +3220,7 @@
    "S3_COLD_BUCKET",
    "S3_COLD_STORAGE_CLASS",
    "TELEGRAM_BOT_TOKEN",
+   "TELEGRAM_WEBHOOK_SECRET",
    "WEBHOOK_SIGNING_SECRET",
    "WHATSAPP_API_KEY",
    "WHATSAPP_API_URL",
@@ -3237,7 +3239,7 @@
    "watchdog-ack-sla-alert"
   ],
   "realtime": [
-   "alerts-realtime",
+   "alerts-realtime-${++channelSeq}",
    "analysis-timeline",
    "camera-schedules-${user.id}-${Date.now()}",
    "emap-cameras-${Date.now()}",

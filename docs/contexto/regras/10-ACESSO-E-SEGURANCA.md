@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03865e85ef` · branch `main` · 2026-12-05 21:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `363d093a46` · branch `main` · 2026-12-06 01:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -205,7 +205,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 304 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 308 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -266,6 +266,7 @@
 - `supabase/functions/export-my-data/index.ts`
 - `supabase/functions/firmware-fingerprint/index.ts`
 - `supabase/functions/forget-user-media/index.ts`
+- `supabase/functions/frame-producer/index.ts`
 - `supabase/functions/glacier-stuck-monitor/index.ts`
 - `supabase/functions/health/index.ts`
 - `supabase/functions/ingest-auth/index.ts`
@@ -293,6 +294,9 @@
 - `supabase/functions/run-retention/index.ts`
 - `supabase/functions/storage-tiering-orchestrator/index.ts`
 - `supabase/functions/stream-health-probe/index.ts`
+- `supabase/functions/telegram-bot/index.ts`
+- `supabase/functions/timelapse-capture/index.ts`
+- `supabase/functions/timelapse-render/index.ts`
 - `supabase/functions/timeline-attest/index.ts`
 - `supabase/functions/upload-media/index.ts`
 - `supabase/functions/validate-rtsp-stream/criticalAlert.test.ts`
@@ -353,11 +357,7 @@
 - `supabase/migrations/20260717181650_517ade1e-9c92-4054-99c3-ecf856ee0659.sql`
 - `supabase/migrations/20260717181929_3dcd298b-044d-4912-9b57-97f79ef7c2a8.sql`
 - `supabase/migrations/20260717193527_950d98a8-9001-42b8-818e-dbee362a238d.sql`
-- `supabase/migrations/20260717194825_76c71968-3018-4f7a-b3a1-d11c325795b0.sql`
-- `supabase/migrations/20260717195647_fd7923b2-b028-4e12-811b-c6c3eb10baa4.sql`
-- `supabase/migrations/20260717202732_09450288-1d61-4974-bc09-0cbab9b7d1bf.sql`
-- `supabase/migrations/20260721181802_30486a8b-3816-4ce1-b40a-2acb3ea49a32.sql`
-- … +154 (lista completa em `context.json`)
+- … +158 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -438,6 +438,7 @@
 - `correlate_backlog_root_cause`
 - `create_nvr_with_channels`
 - `create_zone`
+- `cron_internal_secret`
 - `cron_watchdog_ack_metrics`
 - `cron_watchdog_consecutive_problems`
 - `cron_watchdog_escalations_ack_guard`
@@ -707,7 +708,7 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, insert, update, delete | `rule_alert_queue`, `rule_action_log` |
 | grant | service_role | usage | `rule_action_log_id_seq` |
 | grant | service_role | usage, select | `maintenance_dispatch_runs_id_seq` |
-| revoke | PUBLIC | all | `cleanup_edge_cache`, `ensure_future_partitions`, `import_settings_backup`, `get_api_usage_stats`, `cleanup_api_usage_logs`, `get_temp_file_offenders`, `get_temp_files_summary`, `get_table_bloat_estimate`, `get_txid_wraparound_status`, `get_sequence_exhaustion`, `get_tables_without_pk`, `get_nullable_foreign_keys`, `get_autovacuum_overrides`, `get_unvalidated_constraints`, `get_permissive_rls_policies` … +67 |
+| revoke | PUBLIC | all | `cleanup_edge_cache`, `ensure_future_partitions`, `import_settings_backup`, `get_api_usage_stats`, `cleanup_api_usage_logs`, `get_temp_file_offenders`, `get_temp_files_summary`, `get_table_bloat_estimate`, `get_txid_wraparound_status`, `get_sequence_exhaustion`, `get_tables_without_pk`, `get_nullable_foreign_keys`, `get_autovacuum_overrides`, `get_unvalidated_constraints`, `get_permissive_rls_policies` … +68 |
 | revoke | PUBLIC | execute | `has_role`, `get_user_role`, `delete_user_data`, `handle_new_user`, `handle_new_user_role`, `get_storage_tiering_slo`, `mcp_exec`, `mcp_exec_many` |
 | revoke | PUBLIC, anon | all | `replace_user_role`, `get_operational_metrics`, `get_slow_queries`, `get_table_bloat_stats`, `get_long_running_sessions`, `get_blocking_locks`, `get_unused_indexes`, `get_missing_fk_indexes`, `get_table_cache_stats`, `get_duplicate_indexes`, `get_table_size_stats`, `get_stats_staleness`, `analyze_table`, `get_seq_scan_hotspots`, `get_bgwriter_stats` … +81 |
 | revoke | PUBLIC, anon | execute | `has_role`, `get_user_role`, `delete_user_data`, `get_csp_report_stats`, `calculate_media_expiration`, `set_media_assets_updated_at` |
@@ -717,7 +718,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | anon | execute | `camera_host` |
 | revoke | anon, PUBLIC | all | `camera_clock_skew_runs`, `camera_clock_skew_findings`, `partition_backlog_samples`, `monitoring_center_accounts`, `monitoring_center_dispatches`, `collab_retention_policy`, `collab_effective_retention_days` |
 | revoke | anon, PUBLIC | execute | `add_owner_on_org_create`, `authorize_ingest_publish`, `backfill_envelope_encryption`, `check_csp_anomaly`, `claim_agent_relay_tasks`, `claim_monitoring_center_dispatches`, `cleanup_api_usage_logs`, `cleanup_edge_cache`, `cleanup_old_test_events`, `close_expired_test_sessions`, `close_stale_dwell_sessions`, `collab_emit_notifications`, `collab_expire_invitations`, `collab_network_bootstrap`, `collab_purge_entries` … +48 |
-| revoke | anon, authenticated | all | `list_cron_jobs_service`, `correlate_backlog_root_cause`, `correlate_backlog_root_cause`, `reap_agent_relay_leases`, `reap_agent_relay_leases`, `camera_ingest_endpoints`, `effective_capabilities`, `has_capability`, `effective_app_role`, `enforce_monitor_group_quota`, `enforce_monitor_group_ownership`, `admission_reconcile_severity`, `admission_reconcile_cooldown`, `evaluate_admission_reconcile_alerts`, `maintenance_dispatch_runs` … +4 |
+| revoke | anon, authenticated | all | `list_cron_jobs_service`, `correlate_backlog_root_cause`, `correlate_backlog_root_cause`, `reap_agent_relay_leases`, `reap_agent_relay_leases`, `camera_ingest_endpoints`, `effective_capabilities`, `has_capability`, `effective_app_role`, `enforce_monitor_group_quota`, `enforce_monitor_group_ownership`, `admission_reconcile_severity`, `admission_reconcile_cooldown`, `evaluate_admission_reconcile_alerts`, `maintenance_dispatch_runs` … +5 |
 | revoke | anon, authenticated | execute | `mcp_exec`, `mcp_exec_many` |
 | revoke | anon, authenticated, PUBLIC | all | `monitoring_center_accounts`, `monitoring_center_dispatches`, `collab_notification_purge_runs`, `collab_purge_notifications`, `collab_purge_notifications`, `admission_ledger_windows` |
 | revoke | authenticated | all | `triage_default_quarantine`, `maintenance_alert_events`, `maintenance_alert_escalations`, `maintenance_alert_dispatches`, `evidence_exports`, `event_alert_treatments`, `alarm_recurrence_episodes`, `alarm_recurrence_purge_runs`, `purge_alarm_recurrence_episodes`, `device_registrations`, `device_registration_audit`, `device_remote_commands`, `expire_device_remote_commands`, `device_remote_command_selftest`, `device_remote_command_delivery_selftest` … +22 |

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03865e85ef` · branch `main` · 2026-12-05 21:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `363d093a46` · branch `main` · 2026-12-06 01:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `AgentHealingAction` (TS) | none \| nudge \| restart \| escalate |  | `src/lib/agentHealing.ts` |
 | `AdmissionAction` (TS) | nudge \| restart \| escalate |  | `src/lib/agentRestartBudget.ts` |
 | `AdmissionSeverity` (TS) | warning \| critical |  | `src/lib/agentRestartBudget.ts` |
-| … +262 linhas — lista completa em `context.json` | | | |
+| … +264 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -370,6 +370,9 @@
 | status | valor `TIMED_OUT` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `CLOSED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NvrDetailPage.tsx` |
 | status | valor `number` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/providers/QueryProvider.tsx` |
+| status | valor `sem_frame` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/frame-producer/index.ts` |
+| status | valor `process_frame_erro` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/frame-producer/index.ts` |
+| status | valor `processado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/frame-producer/index.ts` |
 | status | valor `unhealthy` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/health/index.ts`<br>`escreve:supabase/functions/health/index.ts` |
 | status | valor `already_running` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/nvr-recording-convert/index.ts` |
 | status | valor `restore_in_progress` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/resolve-media-url/index.ts` |
@@ -456,6 +459,8 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/nvr-recording-convert/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/promote-hot-to-warm/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/resolve-media-url/index.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/timelapse-capture/index.ts` |
+| dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/timelapse-render/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/upload-media/index.ts` |
 | segurança | função `get_clip_stats` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20251219_clips.sql` |
 | segurança | função `toggle_clip_favorite` é SECURITY DEFINER sem `set search_path` (risco de escalação) | `supabase/migrations/20251219_clips.sql` |

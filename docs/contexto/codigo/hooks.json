@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 233,
+ "total": 234,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -361,7 +361,7 @@
    "hooks_exportados": [
     "useTelegramConfig"
    ],
-   "linhas": 84,
+   "linhas": 140,
    "dominio": "components/telegram",
    "tabelas": [],
    "rpcs": [],
@@ -631,7 +631,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 52,
+   "usado_por": 53,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/HeatmapVisualization.tsx",
@@ -641,6 +641,7 @@
     "src/components/behavior/useBehaviorAnalysis.ts",
     "src/components/cameras/CameraSetupWizard.tsx",
     "src/components/dashboard/EventSimulator.tsx",
+    "src/components/dashboard/WidgetBoard.tsx",
     "src/components/notification-settings/useNotificationConfig.ts",
     "src/components/people/usePeopleData.ts",
     "src/components/security/AccountDeletionCard.tsx",
@@ -661,8 +662,7 @@
     "src/hooks/useFaceRecognitionAlerts.ts",
     "src/hooks/useFavoriteViews.ts",
     "src/hooks/useModelThresholds.ts",
-    "src/hooks/useMonitorGroups.ts",
-    "src/hooks/useMotionMasks.ts"
+    "src/hooks/useMonitorGroups.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -996,7 +996,7 @@
    "hooks_exportados": [
     "usePPELocalML"
    ],
-   "linhas": 108,
+   "linhas": 34,
    "dominio": "hooks/ppe",
    "tabelas": [],
    "rpcs": [],
@@ -1009,7 +1009,7 @@
    "usado_por_arquivos": [
     "src/hooks/usePPEDetection.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/ppe/usePPEVisionAI.ts",
@@ -1640,7 +1640,7 @@
    "hooks_exportados": [
     "useCameras"
    ],
-   "linhas": 120,
+   "linhas": 109,
    "dominio": "hooks",
    "tabelas": [
     "cameras"
@@ -2127,7 +2127,7 @@
    "hooks_exportados": [
     "useDashboardLayout"
    ],
-   "linhas": 70,
+   "linhas": 76,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -2142,7 +2142,28 @@
     "src/components/dashboard/WidgetLayoutConfig.tsx",
     "src/pages/DashboardV2.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/useDashboardWidgets.ts",
+   "hooks_exportados": [
+    "useDashboardWidgets"
+   ],
+   "linhas": 114,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/dashboard/WidgetBoard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useDebounce.ts",
@@ -2470,10 +2491,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/hooks/useFaceDetection.ts",
     "src/hooks/useFaceRecognitionAlerts.ts",
+    "src/hooks/useMultiCameraRecognition.ts",
     "src/hooks/useRealtimeRecognition.ts",
     "src/hooks/useStreamFaceDetection.ts",
     "src/pages/FaceRecognitionPage.tsx"
@@ -3420,7 +3442,7 @@
    "hooks_exportados": [
     "useMultiCameraRecognition"
    ],
-   "linhas": 265,
+   "linhas": 311,
    "dominio": "hooks",
    "tabelas": [
     "cameras",
@@ -3428,12 +3450,11 @@
     "registered_persons"
    ],
    "rpcs": [],
-   "edges": [
-    "compare-faces"
-   ],
+   "edges": [],
    "hooks_internos": [
     "useCallback",
     "useEffect",
+    "useFaceAPI",
     "useQuery",
     "useState"
    ],
@@ -3780,9 +3801,10 @@
    "hooks_exportados": [
     "usePPEDetection"
    ],
-   "linhas": 428,
+   "linhas": 593,
    "dominio": "hooks",
    "tabelas": [
+    "ppe_configs",
     "ppe_violations",
     "ppe_zones"
    ],
@@ -3945,7 +3967,7 @@
    "hooks_exportados": [
     "useRealtimeAlerts"
    ],
-   "linhas": 180,
+   "linhas": 190,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -3955,7 +3977,7 @@
     "useState"
    ],
    "canais_realtime": [
-    "alerts-realtime"
+    "alerts-realtime-${++channelSeq}"
    ],
    "usado_por": 1,
    "usado_por_arquivos": [
@@ -4011,9 +4033,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/LiveFaceRecognition.tsx",
+    "src/hooks/useMultiCameraRecognition.ts",
     "src/hooks/useStreamFaceDetection.ts",
     "src/pages/FaceRecognitionPage.tsx"
    ],

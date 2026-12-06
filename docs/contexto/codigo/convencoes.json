@@ -6,12 +6,12 @@
    "src/pages (77)"
   ],
   "componentes": [
-   "src/components (526)",
+   "src/components (527)",
    "src/pages (84)",
    "src/contexts (11)"
   ],
   "hooks": [
-   "src/hooks (173)",
+   "src/hooks (174)",
    "src/components (21)",
    "src/stores (17)"
   ],
@@ -21,7 +21,7 @@
    "src/config (11)"
   ],
   "testes": [
-   "co-localizado (__tests__) (198)",
+   "co-localizado (__tests__) (203)",
    "tests/ (41)",
    "outro (31)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 22,
  "extensao_componentes": [
-  ".tsx (634)"
+  ".tsx (635)"
  ],
  "alias_imports": {
   "agent/": {},
@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)",
    "fix: corrige 12 alertas de seguranca do CodeQL (#387)",
    "fix(analytics): remove campo recordings que era sempre zero (#385)",
    "fix(e2e): overlay de hit-target nao conta como flutuante (#384)",
-   "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)",
-   "infra(docker): imagem roda sem root e o build volta a funcionar (#372)"
+   "fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

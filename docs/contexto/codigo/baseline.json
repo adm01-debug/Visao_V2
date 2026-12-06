@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03865e85ef7cb99f134e20ed35c30c87c1095adf",
+  "commit": "363d093a46aa7e2c4d9eecdfb6f3278c313d3baa",
   "branch": "main",
-  "data_commit": "2026-12-05T11:48:27-03:00",
+  "data_commit": "2026-12-05T22:05:05-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "363d093",
+    "data": "2026-12-05",
+    "assunto": "fix(timelapse): agendamentos armam de verdade e captura/render de timelapse existem (#228) (#389)"
+   },
    {
     "sha": "03865e8",
     "data": "2026-12-05",
@@ -126,26 +131,21 @@
     "sha": "0f7c6a8",
     "data": "2026-12-04",
     "assunto": "fix: exige x-cron-secret no stream-health-probe (#353)"
-   },
-   {
-    "sha": "e4bcfec",
-    "data": "2026-12-04",
-    "assunto": "fix: remove as cameras semeadas por mockData.ts (#354)"
    }
   ],
-  "arquivos_mudados_7d": 275,
+  "arquivos_mudados_7d": 314,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
     "mudancas": 31
    },
    {
-    "pasta": "CHANGELOG.md",
-    "mudancas": 26
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 28
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 25
+    "pasta": "CHANGELOG.md",
+    "mudancas": 26
    },
    {
     "pasta": "bun.lock",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "docs/estado/auditoria-planejado",
@@ -172,6 +172,10 @@
     "mudancas": 12
    },
    {
+    "pasta": "scripts/automation.config.json",
+    "mudancas": 11
+   },
+   {
     "pasta": "src/components/admin",
     "mudancas": 11
    },
@@ -184,16 +188,12 @@
     "mudancas": 11
    },
    {
-    "pasta": "scripts/automation.config.json",
-    "mudancas": 10
-   },
-   {
-    "pasta": "src/lib/__tests__",
-    "mudancas": 10
-   },
-   {
     "pasta": "src/components/ui",
-    "mudancas": 9
+    "mudancas": 10
+   },
+   {
+    "pasta": "src/hooks/__tests__",
+    "mudancas": 10
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/README.md",
@@ -254,11 +254,23 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/hooks/useCameras.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/hooks/useMotionMasks.ts",
     "mudancas": 4
    },
    {
     "arquivo": "src/index.css",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/AnalyticsPage.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/DashboardV2.tsx",
     "mudancas": 4
    },
    {
@@ -284,24 +296,12 @@
    {
     "arquivo": "tests/e2e/mobile-nav-content-overlap.spec.ts",
     "mudancas": 4
-   },
-   {
-    "arquivo": "tests/e2e/mobile-nav-scroll-positions.spec.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 3
-   },
-   {
-    "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 152
+    "commits": 153
    },
    {
     "autor": "dependabot[bot]",
@@ -322,23 +322,23 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 3100,
-  "arquivos_codigo": 2000,
-  "linhas_codigo": 345654,
+  "arquivos_total": 3117,
+  "arquivos_codigo": 2012,
+  "linhas_codigo": 347663,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
   "itens_menu": 82,
   "modulos": 146,
-  "componentes": 634,
-  "hooks": 233,
-  "edge_functions": 74,
+  "componentes": 635,
+  "hooks": 234,
+  "edge_functions": 78,
   "tabelas": 187,
-  "migrations": 394,
-  "cron_jobs": 50,
-  "testes": 300,
+  "migrations": 397,
+  "cron_jobs": 52,
+  "testes": 305,
   "workflows": 46,
-  "scripts": 358,
+  "scripts": 359,
   "docs_md": 424
  },
  "por_pasta": {
@@ -841,6 +841,10 @@
   "scripts/exercise-healing-loop.mjs": {
    "arquivos": 1,
    "linhas": 246
+  },
+  "scripts/gen-og-image.mjs": {
+   "arquivos": 1,
+   "linhas": 88
   },
   "scripts/gen-types-from-db.mjs": {
    "arquivos": 1,
@@ -1755,8 +1759,8 @@
    "linhas": 4639
   },
   "src/components": {
-   "arquivos": 655,
-   "linhas": 90127
+   "arquivos": 657,
+   "linhas": 90408
   },
   "src/config": {
    "arquivos": 12,
@@ -1775,8 +1779,8 @@
    "linhas": 577
   },
   "src/hooks": {
-   "arquivos": 190,
-   "linhas": 23541
+   "arquivos": 194,
+   "linhas": 23919
   },
   "src/i18n": {
    "arquivos": 1,
@@ -1804,7 +1808,7 @@
   },
   "src/pages": {
    "arquivos": 93,
-   "linhas": 25192
+   "linhas": 25280
   },
   "src/providers": {
    "arquivos": 7,
@@ -1831,8 +1835,8 @@
    "linhas": 6
   },
   "supabase/functions": {
-   "arquivos": 149,
-   "linhas": 31831
+   "arquivos": 154,
+   "linhas": 33005
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -1949,6 +1953,10 @@
    "linhas": 699
   },
   {
+   "arquivo": "supabase/functions/process-frame/index.ts",
+   "linhas": 697
+  },
+  {
    "arquivo": "supabase/functions/nvr-recording-download/index.ts",
    "linhas": 677
   },
@@ -1959,19 +1967,15 @@
   {
    "arquivo": "src/lib/vision/pipelineMetrics.ts",
    "linhas": 663
-  },
-  {
-   "arquivo": "src/lib/evidence/custodyManifest.ts",
-   "linhas": 627
   }
  ],
  "qualidade": {
   "any": 46,
-  "console_log": 761,
+  "console_log": 762,
   "ts_ignore": 0,
   "eslint_disable": 2,
   "todos": 10,
-  "arquivos_acima_500_linhas": 51
+  "arquivos_acima_500_linhas": 52
  },
  "todos": [
   {
@@ -2051,11 +2055,13 @@
    "alertmanager-silence",
    "archive-warm-to-cold",
    "check-ip",
+   "compare-faces",
    "connectivity-resolution-alert",
    "csp-report",
    "device-commands",
    "firmware-fingerprint",
    "fleet-health",
+   "frame-producer",
    "ingest-auth",
    "insightface-analyze",
    "insightface-detect",
@@ -2064,11 +2070,13 @@
    "insightface-migrate-batch",
    "mediamtx-proxy",
    "monitoring-center-dispatch",
-   "process-frame",
    "promote-hot-to-warm",
    "resolve-media-url",
    "run-retention",
-   "storage-tiering-orchestrator"
+   "storage-tiering-orchestrator",
+   "telegram-bot",
+   "timelapse-capture",
+   "timelapse-render"
   ],
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [
@@ -2131,7 +2139,6 @@
    "src/components/FloatingAction.tsx",
    "src/components/FocusTrap.tsx",
    "src/components/Gauge.tsx",
-   "src/components/GlobalSearch.tsx",
    "src/components/Head.tsx",
    "src/components/ImageAnalysis.tsx",
    "src/components/LazyComponent.tsx",

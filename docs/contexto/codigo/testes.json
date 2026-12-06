@@ -6,17 +6,17 @@
   "playwright",
   "cypress"
  ],
- "total": 300,
+ "total": 305,
  "por_tipo": {
   "contrato": 1,
   "e2e": 62,
   "pytest": 2,
-  "unit": 235
+  "unit": 240
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 198
+   "arquivos": 203
   },
   {
    "padrao": "tests/",
@@ -714,6 +714,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/dashboard/__tests__/WidgetLayoutConfig.test.tsx",
+   "tipo": "unit",
+   "linhas": 30,
+   "testa": [
+    "src/components/dashboard/WidgetLayoutConfig.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/journey/__tests__/useJourneyData.test.tsx",
    "tipo": "unit",
    "linhas": 198,
@@ -895,6 +904,25 @@
    "casos": 3
   },
   {
+   "arquivo": "src/hooks/__tests__/useDashboardLayout.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/hooks/useDashboardLayout.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useDashboardWidgets.test.ts",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/hooks/useDashboardWidgets.ts",
+    "src/types/widgets.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/hooks/__tests__/useFaceRecognition.test.ts",
    "tipo": "unit",
    "linhas": 29,
@@ -956,6 +984,15 @@
     "src/hooks/clip-recorder/useClipStorage.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/ppe/__tests__/usePPELocalML.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/hooks/ppe/usePPELocalML.ts"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/hooks/video-stream/__tests__/useStreamStats.test.ts",
@@ -2241,6 +2278,15 @@
    "casos": 8
   },
   {
+   "arquivo": "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "supabase/functions/_shared/publicApiSchemas.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
    "tipo": "unit",
    "linhas": 67,
@@ -2698,6 +2744,7 @@
   "src/components/collab/CollabMembersCard.tsx": 1,
   "src/components/dashboard/DashboardCameraGrid.tsx": 1,
   "src/components/dashboard/EventSimulator.tsx": 1,
+  "src/components/dashboard/WidgetLayoutConfig.tsx": 1,
   "src/components/heatmap/HeatmapHeader.tsx": 1,
   "src/components/journey/useJourneyData.ts": 1,
   "src/components/maintenance/DeviceSilenceCard.tsx": 1,
@@ -2728,9 +2775,12 @@
   "src/hooks/clip-recorder/types.ts": 1,
   "src/hooks/clip-recorder/useClipStorage.ts": 1,
   "src/hooks/notifications/notificationTypes.ts": 1,
+  "src/hooks/ppe/usePPELocalML.ts": 1,
   "src/hooks/useAlerts.ts": 1,
   "src/hooks/useCameras.ts": 1,
   "src/hooks/useCollabGovernance.ts": 1,
+  "src/hooks/useDashboardLayout.ts": 1,
+  "src/hooks/useDashboardWidgets.ts": 1,
   "src/hooks/useFrameBuffer.ts": 1,
   "src/hooks/useMLModels.ts": 1,
   "src/hooks/useManagedFilters.ts": 1,
@@ -2886,6 +2936,7 @@
   "src/pages/collaborator-flow/flowMetrics.ts": 1,
   "src/providers/FilterPersistenceProvider.tsx": 1,
   "src/stores/appStore.ts": 1,
+  "src/types/widgets.ts": 1,
   "supabase/functions/_shared/contractValidation.ts": 2,
   "supabase/functions/_shared/deviceConnect.ts": 1,
   "supabase/functions/_shared/failureBlame.ts": 1,
@@ -2894,6 +2945,7 @@
   "supabase/functions/_shared/mediamtxPath.ts": 1,
   "supabase/functions/_shared/networkError.ts": 2,
   "supabase/functions/_shared/portability.ts": 1,
+  "supabase/functions/_shared/publicApiSchemas.ts": 1,
   "supabase/functions/_shared/redactWebhookUrl.ts": 1,
   "supabase/functions/_shared/storagePurge.ts": 1,
   "supabase/functions/_shared/visionProvider.ts": 1,
@@ -3023,7 +3075,6 @@
    "src/hooks/analysis/useRuleEvaluation.ts",
    "src/hooks/analysis/useThresholdChecker.ts",
    "src/hooks/index.ts",
-   "src/hooks/ppe/usePPELocalML.ts",
    "src/hooks/ppe/usePPEVisionAI.ts",
    "src/hooks/use-mobile.tsx",
    "src/hooks/use-toast.ts",
@@ -3066,7 +3117,6 @@
    "src/hooks/useCopyToClipboard.ts",
    "src/hooks/useCountdown.ts",
    "src/hooks/useCronFreshness.ts",
-   "src/hooks/useDashboardLayout.ts",
    "src/hooks/useDebounce.ts",
    "src/hooks/useDetachedMonitors.ts",
    "src/hooks/useDetectionReviews.ts",
@@ -3231,6 +3281,7 @@
    "firmware-fingerprint",
    "fleet-health",
    "forget-user-media",
+   "frame-producer",
    "generate-face-encoding",
    "get-mapbox-token",
    "glacier-stuck-monitor",
@@ -3266,6 +3317,9 @@
    "settings-backup",
    "storage-tiering-orchestrator",
    "stream-health-probe",
+   "telegram-bot",
+   "timelapse-capture",
+   "timelapse-render",
    "timeline-attest",
    "upload-media",
    "vault-coverage-watchdog",

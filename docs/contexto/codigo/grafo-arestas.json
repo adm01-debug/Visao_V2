@@ -2210,6 +2210,15 @@
    "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
+  "src/components/dashboard/WidgetBoard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/widgets/WidgetCatalog.tsx",
+   "src/components/widgets/WidgetGrid.tsx",
+   "src/components/widgets/WidgetRenderer.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/useDashboardWidgets.ts",
+   "src/types/widgets.ts"
+  ],
   "src/components/dashboard/WidgetLayoutConfig.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/label.tsx",
@@ -2456,6 +2465,7 @@
   ],
   "src/components/layout/MainLayout.tsx": [
    "src/components/BottomNavigation.tsx",
+   "src/components/GlobalSearch.tsx",
    "src/components/Header.tsx",
    "src/components/PWAMigrationBanner.tsx",
    "src/components/ShortcutsHelpDialog.tsx",
@@ -4484,6 +4494,9 @@
    "src/integrations/supabase/client.ts",
    "src/lib/cronSchedule.ts"
   ],
+  "src/hooks/useDashboardWidgets.ts": [
+   "src/types/widgets.ts"
+  ],
   "src/hooks/useDetachedMonitors.ts": [
    "src/lib/views/detachedMonitor.ts"
   ],
@@ -4607,8 +4620,11 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/useMultiCameraRecognition.ts": [
+   "src/hooks/useFaceAPI.ts",
+   "src/hooks/useRealtimeRecognition.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/alertSounds.ts"
+   "src/lib/alertSounds.ts",
+   "src/lib/faces/localFaceMatch.ts"
   ],
   "src/hooks/useNotifications.ts": [
    "src/hooks/notifications/notificationTypes.ts",
@@ -5406,6 +5422,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/analytics/responseTime.ts",
    "src/lib/dateGrouping.ts",
+   "src/lib/exportUtils.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/ApiUsageDashboardPage.tsx": [
@@ -5592,6 +5609,7 @@
    "src/components/dashboard/CameraStreamCard.tsx",
    "src/components/dashboard/DashboardTypes.ts",
    "src/components/dashboard/SettingsSheet.tsx",
+   "src/components/dashboard/WidgetBoard.tsx",
    "src/components/dashboard/WidgetLayoutConfig.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/ui/badge.tsx",
@@ -6694,6 +6712,10 @@
   "supabase/functions/forget-user-media/index.ts": [
    "supabase/functions/_shared/cors.ts"
   ],
+  "supabase/functions/frame-producer/index.ts": [
+   "supabase/functions/_shared/onvifSoap.ts",
+   "supabase/functions/_shared/ptzSecret.ts"
+  ],
   "supabase/functions/generate-face-encoding/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
@@ -6873,6 +6895,14 @@
    "supabase/functions/_shared/cronGuard.ts",
    "supabase/functions/_shared/maskSecrets.ts",
    "supabase/functions/_shared/webhookSchemas.ts"
+  ],
+  "supabase/functions/timelapse-capture/index.ts": [
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/onvifSoap.ts",
+   "supabase/functions/_shared/ptzSecret.ts"
+  ],
+  "supabase/functions/timelapse-render/index.ts": [
+   "supabase/functions/_shared/cors.ts"
   ],
   "supabase/functions/timeline-attest/index.ts": [
    "supabase/functions/_shared/timelineAttestation.ts"

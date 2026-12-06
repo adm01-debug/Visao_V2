@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1700,
- "arestas": 4639,
+ "nos": 1707,
+ "arestas": 4659,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 315
+   "importado_por": 316
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 52
+   "importado_por": 53
   },
   {
    "arquivo": "src/components/ui/alert.tsx",
@@ -77,12 +77,12 @@
    "importado_por": 35
   },
   {
-   "arquivo": "supabase/functions/_shared/rateLimiter.ts",
-   "importado_por": 34
+   "arquivo": "supabase/functions/_shared/cors.ts",
+   "importado_por": 35
   },
   {
-   "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 33
+   "arquivo": "supabase/functions/_shared/rateLimiter.ts",
+   "importado_por": 34
   },
   {
    "arquivo": "src/hooks/useCameras.ts",
@@ -243,7 +243,6 @@
   "src/components/FloatingAction.tsx",
   "src/components/FocusTrap.tsx",
   "src/components/Gauge.tsx",
-  "src/components/GlobalSearch.tsx",
   "src/components/Head.tsx",
   "src/components/ImageAnalysis.tsx",
   "src/components/KeyboardShortcuts.tsx",
@@ -416,7 +415,7 @@
   },
   {
    "modulo": "components/dashboard",
-   "depende_de": 8,
+   "depende_de": 9,
    "importado_por": 2
   },
   {

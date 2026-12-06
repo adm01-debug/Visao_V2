@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 74,
+ "total": 78,
  "verify_jwt_false": [
   "csp-anomaly-notify",
   "export-my-data",
@@ -20,6 +20,7 @@
   "supabase/functions/_shared/__tests__/failureBlame_test.ts",
   "supabase/functions/_shared/__tests__/maskSecrets_test.ts",
   "supabase/functions/_shared/__tests__/networkError_test.ts",
+  "supabase/functions/_shared/__tests__/publicApiSchemas_test.ts",
   "supabase/functions/_shared/__tests__/redactWebhookUrl_test.ts",
   "supabase/functions/_shared/__tests__/storagePurge_test.ts",
   "supabase/functions/_shared/__tests__/visionProvider_test.ts",
@@ -615,12 +616,10 @@
     "validation.ts",
     "visionProvider.ts"
    ],
-   "chamada_pelo_front": [
-    "src/hooks/useMultiCameraRecognition.ts"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -1132,6 +1131,42 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "frame-producer",
+   "entrada": "supabase/functions/frame-producer/index.ts",
+   "arquivos": 1,
+   "linhas": 209,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "camera_ptz_config",
+    "cameras",
+    "internal_cron_secrets"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "process-frame"
+   ],
+   "hosts_externos": [
+    "www.onvif.org"
+   ],
+   "usa_shared": [
+    "onvifSoap.ts",
+    "ptzSecret.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -1810,7 +1845,7 @@
    "nome": "process-frame",
    "entrada": "supabase/functions/process-frame/index.ts",
    "arquivos": 1,
-   "linhas": 597,
+   "linhas": 697,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1821,6 +1856,7 @@
     "cameras",
     "event_alerts",
     "event_detections",
+    "motion_masks",
     "organization_members",
     "zone_events",
     "zones"
@@ -1843,9 +1879,11 @@
     "zoneMatcher.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "frame-producer"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -2045,7 +2083,7 @@
    "nome": "public-api",
    "entrada": "supabase/functions/public-api/index.ts",
    "arquivos": 1,
-   "linhas": 516,
+   "linhas": 564,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -2485,6 +2523,109 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
+   "testes": 0
+  },
+  {
+   "nome": "telegram-bot",
+   "entrada": "supabase/functions/telegram-bot/index.ts",
+   "arquivos": 1,
+   "linhas": 213,
+   "verify_jwt": true,
+   "metodos": [
+    "GET",
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "alerts",
+    "cameras"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL",
+    "TELEGRAM_BOT_TOKEN",
+    "TELEGRAM_CHAT_ID",
+    "TELEGRAM_WEBHOOK_SECRET"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [
+    "api.telegram.org"
+   ],
+   "usa_shared": [],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 0
+  },
+  {
+   "nome": "timelapse-capture",
+   "entrada": "supabase/functions/timelapse-capture/index.ts",
+   "arquivos": 1,
+   "linhas": 281,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "camera_ptz_config",
+    "internal_cron_secrets",
+    "timelapse_configs",
+    "timelapse_snapshots"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts",
+    "onvifSoap.ts",
+    "ptzSecret.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
+   "testes": 0
+  },
+  {
+   "nome": "timelapse-render",
+   "entrada": "supabase/functions/timelapse-render/index.ts",
+   "arquivos": 1,
+   "linhas": 231,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "internal_cron_secrets",
+    "timelapse_configs",
+    "timelapse_snapshots",
+    "timelapse_videos"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "cors.ts"
+   ],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": true,
    "testes": 0
   },
   {
