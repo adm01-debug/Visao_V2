@@ -2,6 +2,7 @@ import React, { Suspense, lazy, forwardRef } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { Toaster } from '@/components/ui/toaster';
 import { InstallBanner } from '@/components/InstallBanner';
+import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { Toaster as Sonner } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -1035,6 +1036,8 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                 {/* N-215 — convite de instalação do PWA; só aparece quando o
                     navegador de fato permite instalar. */}
                 <InstallBanner />
+                {/* N-242 — widget de feedback recuperado de 991c34ab67. */}
+                <FeedbackWidget />
               </TooltipProvider>
             </SkeletonToggleProvider>
           </ThemeProvider>
