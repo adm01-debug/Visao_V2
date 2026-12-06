@@ -27,7 +27,6 @@ import {
   Activity,
   ShieldAlert,
   Zap,
-  PackageSearch,
   Building2,
   FileText,
   PieChart,
@@ -80,12 +79,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         path: '/dispositivos',
       },
       { id: 'recordings', label: 'Gravações', icon: Video, path: '/recordings' },
-      {
-        id: 'catalogo',
-        label: 'Catálogo de Brindes',
-        icon: PackageSearch,
-        path: '/catalogo',
-      },
       {
         id: 'parceiros',
         label: 'Parceiros e Colaboradores',
