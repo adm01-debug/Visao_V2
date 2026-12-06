@@ -1,0 +1,17 @@
+<svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#0f3460"/>
+    </linearGradient>
+    <linearGradient id="eyeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e94560"/>
+      <stop offset="100%" style="stop-color:#ff6b6b"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#bgGrad)"/>
+  <circle cx="90" cy="90" r="50" fill="none" stroke="url(#eyeGrad)" stroke-width="6"/>
+  <circle cx="90" cy="90" r="25" fill="url(#eyeGrad)"/>
+  <circle cx="90" cy="90" r="10" fill="#fff"/>
+  <circle cx="95" cy="85" r="5" fill="#fff" opacity="0.8"/>
+</svg>
