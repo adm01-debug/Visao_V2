@@ -50,6 +50,7 @@ import { DigitalZoomOverlay } from './DigitalZoomOverlay';
 import { useMotionMasks } from '@/hooks/useMotionMasks';
 import { buildFrameMaskPlan } from '@/lib/motionMaskRedaction';
 import { captureFrameToDataUrl, type FramePurpose } from '@/lib/frameCapture';
+import { useDetectionHold } from '@/hooks/useDetectionHold';
 
 export function VideoStreamPlayer({
   cameraId,
@@ -77,6 +78,9 @@ export function VideoStreamPlayer({
   enableDigitalZoom = false,
   persistDigitalZoom = false,
 }: VideoStreamPlayerProps) {
+  // Hold da ultima deteccao com idade (N-114): o overlay nao pisca quando a
+  // inferencia atrasa, mas a idade fica visivel para nao virar leitura fantasma.
+  const deteccoesSustentadas = useDetectionHold(detections, true);
   const [showStatsOverlay, setShowStatsOverlay] = useState(showStats);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [faceDetectionActive, setFaceDetectionActive] = useState(enableFaceDetection);
@@ -324,7 +328,9 @@ export function VideoStreamPlayer({
         )}
 
         {/* Overlays */}
-        {detections.length > 0 && <VideoDetectionOverlay detections={detections} />}
+        {(deteccoesSustentadas.length > 0 || detections.length > 0) && (
+          <VideoDetectionOverlay detections={detections} sustentadas={deteccoesSustentadas} />
+        )}
         {faceDetectionActive && detectedFaces.length > 0 && (
           <FaceRecognitionOverlay faces={detectedFaces} showLabels showSimilarity animateBoxes />
         )}
