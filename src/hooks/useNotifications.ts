@@ -18,6 +18,14 @@ import {
 } from './notifications/notificationTypes';
 
 // Re-export types
+/**
+ * Contador de canais em escopo de modulo: `useRef` zera a cada montagem e o
+ * StrictMode remonta no mesmo milissegundo, entao o nome fixo fazia
+ * `supabase.channel()` devolver o canal ja inscrito e o `.on()` seguinte
+ * estourava com "cannot add postgres_changes callbacks ... after subscribe()".
+ */
+let channelSeq = 0;
+
 export type {
   NotificationChannel,
   NotificationSeverity,
@@ -266,7 +274,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
   useEffect(() => {
     if (!autoLoad) return;
     const channel = supabase
-      .channel('notifications')
+      .channel(`notifications-${++channelSeq}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'alerts' }, (payload) => {
         const n = payload.new as Record<string, unknown>;
         processNewNotification({

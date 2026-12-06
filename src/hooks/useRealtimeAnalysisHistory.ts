@@ -23,6 +23,14 @@ export interface TimelineItem {
   isNew?: boolean;
 }
 
+/**
+ * Contador de canais em escopo de modulo: `useRef` zera a cada montagem e o
+ * StrictMode remonta no mesmo milissegundo, entao o nome fixo fazia
+ * `supabase.channel()` devolver o canal ja inscrito e o `.on()` seguinte
+ * estourava com "cannot add postgres_changes callbacks ... after subscribe()".
+ */
+let channelSeq = 0;
+
 const MAX_ITEMS = 50;
 
 function analysisToTimeline(row: Tables<'analysis_history'>): TimelineItem {
@@ -132,7 +140,7 @@ export function useRealtimeAnalysisHistory() {
     if (!user) return undefined;
 
     const channel = supabase
-      .channel('analysis-timeline')
+      .channel(`analysis-timeline-${++channelSeq}`)
       .on(
         'postgres_changes',
         {
