@@ -39,6 +39,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/collaborator-flow': 'Fluxo de Colaboradores',
   '/goals-alerts': 'Metas e Alertas',
   '/users': 'Gestão de Usuários',
+  '/admin/feedback': 'Feedback',
   '/coverage': 'Cobertura de Testes',
 };
 
