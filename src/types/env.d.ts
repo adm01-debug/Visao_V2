@@ -24,6 +24,10 @@ interface ImportMetaEnv {
   readonly VITE_MEDIAMTX_WEBRTC_URL: string;
   readonly VITE_MEDIAMTX_RTSP_URL: string;
 
+  // WebRTC/WHEP (N-027) — JSON de RTCIceServer[] (STUN/TURN). Opcional: sem ela
+  // o player usa STUN público padrão.
+  readonly VITE_WEBRTC_ICE_SERVERS?: string;
+
   // App / infraestrutura
   readonly VITE_API_URL: string;
   readonly VITE_ENABLE_ANALYTICS: string;

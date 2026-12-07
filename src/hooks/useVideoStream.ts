@@ -17,6 +17,7 @@ import {
 } from '@/types/streaming';
 import { useStreamState, initialStats } from './video-stream/useStreamState';
 import { useHLSConnection } from './video-stream/useHLSConnection';
+import { useWhepConnection } from './video-stream/useWhepConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
 
@@ -152,6 +153,22 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     externalHlsRef: sharedHlsRef,
   });
 
+  // WebRTC (WHEP): usado quando `protocol === 'webrtc'`; cai no HLS se falhar.
+  const { connectWhep, closeWhep } = useWhepConnection({
+    url,
+    videoRef: videoRef as React.RefObject<HTMLVideoElement>,
+    baseWebrtc: import.meta.env.VITE_MEDIAMTX_WEBRTC_URL,
+    autoPlay,
+    setStatus: setStatus as (s: string) => void,
+    setError: setError as (c: string, d?: string, r?: boolean) => void,
+    clearError,
+    updateState: updateState as (u: Record<string, unknown>) => void,
+    play: controlsStub.play,
+    onFallback: () => {
+      void connectHLS();
+    },
+  });
+
   // Stream controls (uses hlsRef from HLS connection)
   const controls = useStreamControls({
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
@@ -207,13 +224,16 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
       case 'hls':
         await connectHLS();
         break;
+      case 'webrtc':
+        await connectWhep();
+        break;
       case 'mjpeg':
       default:
         await connectNative();
         break;
     }
     onConnect?.();
-  }, [protocol, connectHLS, connectNative, onConnect]);
+  }, [protocol, connectHLS, connectWhep, connectNative, onConnect]);
 
   useEffect(() => {
     connectRef.current = connect;
@@ -223,6 +243,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // eslint-disable-next-line react-hooks/preserve-manual-memoization -- intentional manual memoization for stream teardown
   const disconnect = useCallback(() => {
     destroyHLS();
+    closeWhep();
     const video = videoRef.current;
     if (video) {
       video.pause();
@@ -233,7 +254,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     if (statsIntervalRef.current) clearInterval(statsIntervalRef.current);
     resetState();
     onDisconnect?.();
-  }, [videoRef, destroyHLS, resetState, onDisconnect, statsIntervalRef]);
+  }, [videoRef, destroyHLS, closeWhep, resetState, onDisconnect, statsIntervalRef]);
 
   // Reconnect
   const reconnect = useCallback(async () => {
