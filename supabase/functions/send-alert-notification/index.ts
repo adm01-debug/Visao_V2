@@ -9,6 +9,14 @@ import { fetchWithRetry } from '../_shared/retry.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
 import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
+  montarRegistroDeEntrega,
+  gravarEntregasDeWebhook,
+  type RegistroDeEntrega,
+} from '../_shared/webhookDeliveryLog.ts';
+import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
+import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import {
   isTestModeActive,
   buildTestModeResponse,
   recordTestModeSuppression,
@@ -266,15 +274,25 @@ serve(async (req) => {
           try {
             // O corpo e montado UMA vez: a assinatura cobre exatamente os bytes
             // enviados, entao ele nao pode ser remontado por URL.
-            const corpoWebhook = JSON.stringify({
-              event: 'alert.created',
-              alertId: notification.alertId,
-              type: notification.type,
-              severity: notification.severity,
-              message: notification.message,
-              cameraName: notification.cameraName,
-              timestamp: notification.timestamp,
-            });
+            // N-185: o evento deixa de ser a string fixa `alert.created`. O
+            // chamador diz qual familia esta emitindo (reconhecimento, zona,
+            // status de camera, gravacao) e manda a carga em `payload`; sem
+            // isso o envelope historico de alerta continua identico.
+            const eventoWebhook: EventoDeWebhook = notification.event ?? 'alert.created';
+            const corpoWebhook = JSON.stringify(
+              montarEnvelope(
+                eventoWebhook,
+                notification.payload ??
+                  dadosDeAlerta({
+                    type: notification.type,
+                    severity: notification.severity,
+                    message: notification.message,
+                    cameraName: notification.cameraName,
+                    snapshotUrl: notification.snapshotUrl ?? null,
+                  }),
+                { timestamp: notification.timestamp, alertId: notification.alertId }
+              )
+            );
 
             // HMAC-SHA256 sobre `${timestamp}.${body}`, no header
             // X-VISAO-Signature, como docs/api/RELEASE_NOTES_v1.0.0.md:100-106 ja
@@ -303,6 +321,11 @@ serve(async (req) => {
             const recusadas: string[] = [];
             const naoAceitas: string[] = [];
 
+            // N-188: cada entrega vira linha em webhook_deliveries para o
+            // `getLogs` do cliente ler. Antes o laco so contava e descartava.
+            const registros: RegistroDeEntrega[] = [];
+            const inicioUrl = (): number => Date.now();
+
             for (const url of webhookUrls) {
               // Validate webhook URL — must be external http/https, not internal/metadata
               let parsedWebhookUrl: URL;
@@ -310,16 +333,49 @@ serve(async (req) => {
                 parsedWebhookUrl = new URL(url);
               } catch {
                 recusadas.push('url_invalida');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: eventoWebhook,
+                    status: 'refused',
+                    motivo: 'url_invalida',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               if (parsedWebhookUrl.protocol !== 'http:' && parsedWebhookUrl.protocol !== 'https:') {
                 recusadas.push('protocolo_nao_http');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: eventoWebhook,
+                    status: 'refused',
+                    motivo: 'protocolo_nao_http',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               const wh = parsedWebhookUrl.hostname.toLowerCase();
               // Block loopback, link-local (cloud metadata), private RFC1918 ranges
               if (wh === 'localhost' || wh === '::1') {
                 recusadas.push('host_local');
+                registros.push(
+                  montarRegistroDeEntrega({
+                    url,
+                    event: eventoWebhook,
+                    status: 'refused',
+                    motivo: 'host_local',
+                    assinado: Boolean(assinatura),
+                    alertId: notification.alertId,
+                    traceId,
+                  })
+                );
                 continue;
               }
               const whParts = wh.split('.');
@@ -333,9 +389,21 @@ serve(async (req) => {
                   (a === 192 && b === 168)
                 ) {
                   recusadas.push('host_privado');
+                  registros.push(
+                    montarRegistroDeEntrega({
+                      url,
+                      event: eventoWebhook,
+                      status: 'refused',
+                      motivo: 'host_privado',
+                      assinado: Boolean(assinatura),
+                      alertId: notification.alertId,
+                      traceId,
+                    })
+                  );
                   continue;
                 }
               }
+              const t0 = inicioUrl();
               // N-203: 5xx e timeout da receptora sao transitorios e antes
               // custavam o alerta (uma tentativa e `success: false`). O retry
               // reusa a regra unica de `_shared/retry.ts` (mesma que as edges
@@ -354,8 +422,58 @@ serve(async (req) => {
                 },
                 { timeoutMs: DEFAULT_TIMEOUTS.webhook, totalBudgetMs: 15_000 }
               );
+              const duracaoMs = Date.now() - t0;
               if (resposta.ok) entregues += 1;
               else naoAceitas.push(`http_${resposta.status}`);
+              registros.push(
+                montarRegistroDeEntrega({
+                  url,
+                  event: eventoWebhook,
+                  status: resposta.ok ? 'delivered' : 'rejected_by_target',
+                  httpStatus: resposta.status,
+                  motivo: resposta.ok ? null : `http_${resposta.status}`,
+                  assinado: Boolean(assinatura),
+                  alertId: notification.alertId,
+                  traceId,
+                  duracaoMs,
+                })
+              );
+            }
+
+            // N-188: grava o historico. Falha de log nao derruba o envio —
+            // o webhook ja saiu de fato.
+            const supabaseUrl = Deno.env.get('SUPABASE_URL');
+            const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+            if (supabaseUrl && serviceKey) {
+              const admin = createClient(supabaseUrl, serviceKey);
+              const gravacao = await gravarEntregasDeWebhook(admin, registros);
+              if (gravacao.erro) {
+                log.warn('Falha ao gravar historico de webhook', { erro: gravacao.erro, traceId });
+              }
+
+              // N-187: entrega que falhou por motivo transitorio entra na fila
+              // e e reenviada com backoff (1m/5m/15m/1h) pela edge
+              // `webhook-retry`. Antes esta falha era simplesmente descartada.
+              const itensRetry = montarItensDeRetry({
+                registros,
+                payload: corpoWebhook,
+                assinatura,
+              });
+              if (itensRetry.length > 0) {
+                const { error: erroFila } = await admin
+                  .from('webhook_retry_queue')
+                  .insert(itensRetry);
+                if (erroFila) {
+                  log.warn('Falha ao enfileirar retry de webhook', {
+                    erro: erroFila.message,
+                    traceId,
+                  });
+                }
+              }
+            } else {
+              log.warn('SUPABASE_SERVICE_ROLE_KEY ausente: historico de webhook nao gravado', {
+                traceId,
+              });
             }
 
             results.webhook = {

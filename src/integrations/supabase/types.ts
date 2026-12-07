@@ -4873,6 +4873,48 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_deliveries: {
+        Row: {
+          alert_id: string | null
+          assinado: boolean
+          created_at: string
+          duracao_ms: number | null
+          event: string
+          http_status: number | null
+          id: string
+          motivo: string | null
+          status: string
+          trace_id: string | null
+          webhook_url: string
+        }
+        Insert: {
+          alert_id?: string | null
+          assinado?: boolean
+          created_at?: string
+          duracao_ms?: number | null
+          event: string
+          http_status?: number | null
+          id?: string
+          motivo?: string | null
+          status: string
+          trace_id?: string | null
+          webhook_url: string
+        }
+        Update: {
+          alert_id?: string | null
+          assinado?: boolean
+          created_at?: string
+          duracao_ms?: number | null
+          event?: string
+          http_status?: number | null
+          id?: string
+          motivo?: string | null
+          status?: string
+          trace_id?: string | null
+          webhook_url?: string
+        }
+        Relationships: []
+      }
       notification_dispatches: {
         Row: {
           alert_id: string
