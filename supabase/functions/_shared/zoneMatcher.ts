@@ -71,7 +71,14 @@ export function isBoxInZone(box: BoundingBox, geometry: ZoneGeometry): boolean {
   return false;
 }
 
-/** Normaliza o JSONB `points` da tabela `zones` em uma ZoneGeometry. */
+/**
+ * Normaliza o JSONB `points` da tabela `zones` em uma ZoneGeometry.
+ *
+ * O editor de zonas grava `{ shape, coordinates: [{x,y}], opacity }`; o formato
+ * antigo era `{ shape, points }` ou um array de pontos. Os tres formatos sao
+ * aceitos aqui, porque so `points` fazia toda zona criada pela UI chegar sem
+ * pontos e nunca casar com a regra.
+ */
 export function normalizeGeometry(raw: unknown): ZoneGeometry | null {
   if (!raw) return null;
   if (Array.isArray(raw)) {
@@ -82,14 +89,19 @@ export function normalizeGeometry(raw: unknown): ZoneGeometry | null {
     return pts.length >= 3 ? { shape: 'polygon', points: pts } : null;
   }
   if (typeof raw === 'object') {
-    const g = raw as Partial<ZoneGeometry>;
+    const g = raw as Partial<ZoneGeometry> & { coordinates?: unknown };
     if (!g.shape) return null;
-    return {
-      shape: g.shape,
-      points: Array.isArray(g.points) ? g.points : [],
-      center: g.center,
-      radius: g.radius,
-    };
+    const source = Array.isArray(g.points)
+      ? g.points
+      : Array.isArray(g.coordinates)
+        ? g.coordinates
+        : [];
+    const points = source.filter(
+      (p): p is Point =>
+        !!p && typeof (p as Point).x === 'number' && typeof (p as Point).y === 'number'
+    );
+    if (g.shape !== 'circle' && points.length === 0) return null;
+    return { shape: g.shape, points, center: g.center, radius: g.radius };
   }
   return null;
 }

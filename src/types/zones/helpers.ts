@@ -3,7 +3,7 @@
  */
 
 import { ZONE_COLORS } from '@/constants/chartColors';
-import type { Point, Zone, ZoneType } from './types';
+import type { Point, Zone, ZoneGeometry, ZoneShape, ZoneType } from './types';
 
 export function isPointInPolygon(point: Point, polygon: Point[]): boolean {
   let inside = false;
@@ -19,6 +19,45 @@ export function isPointInPolygon(point: Point, polygon: Point[]): boolean {
     }
   }
   return inside;
+}
+
+/**
+ * Normaliza o JSONB `points` da tabela `zones` em uma geometria utilizavel.
+ *
+ * O editor de zonas (`components/zones/ZoneEditorSheet.tsx:118`) grava
+ * `{ shape, coordinates: [{x,y}], opacity }`. O matcher esperava
+ * `{ shape, points }` e o poligono legado (`[{x,y}]`), entao toda zona criada
+ * pela UI chegava sem pontos e nunca casava. As tres formas sao aceitas aqui.
+ */
+export function normalizeZoneGeometry(raw: unknown): ZoneGeometry | null {
+  if (!raw) return null;
+  if (Array.isArray(raw)) {
+    const pts = raw.filter(
+      (p): p is Point =>
+        !!p && typeof (p as Point).x === 'number' && typeof (p as Point).y === 'number'
+    );
+    return pts.length >= 3 ? { shape: 'polygon', points: pts } : null;
+  }
+  if (typeof raw !== 'object') return null;
+  const g = raw as {
+    shape?: ZoneShape;
+    points?: unknown;
+    coordinates?: unknown;
+    center?: Point;
+    radius?: number;
+  };
+  if (!g.shape) return null;
+  const source = Array.isArray(g.points)
+    ? g.points
+    : Array.isArray(g.coordinates)
+      ? g.coordinates
+      : [];
+  const points = source.filter(
+    (p): p is Point =>
+      !!p && typeof (p as Point).x === 'number' && typeof (p as Point).y === 'number'
+  );
+  if (g.shape !== 'circle' && points.length === 0) return null;
+  return { shape: g.shape, points, center: g.center, radius: g.radius };
 }
 
 export function isBoxInZone(

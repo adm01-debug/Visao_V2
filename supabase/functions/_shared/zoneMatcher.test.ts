@@ -225,6 +225,25 @@ Deno.test('normalizeGeometry: array com < 3 pontos válidos → null', () => {
   assertEquals(normalizeGeometry([]), null);
 });
 
+Deno.test('normalizeGeometry: formato do editor (coordinates) vira poligono', () => {
+  const geom = normalizeGeometry({
+    shape: 'polygon',
+    coordinates: [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+    ],
+    opacity: 0.3,
+  });
+  assertEquals(geom?.shape, 'polygon');
+  assertEquals(geom?.points.length, 4);
+});
+
+Deno.test('normalizeGeometry: coordinates vazio → null', () => {
+  assertEquals(normalizeGeometry({ shape: 'polygon', coordinates: [] }), null);
+});
+
 Deno.test('normalizeGeometry: objeto sem shape → null', () => {
   assertEquals(normalizeGeometry({ points: squarePoints }), null);
 });

@@ -9,7 +9,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { isBoxInZone, isPointInPolygon } from '@/types/zones/helpers';
+import { isBoxInZone, isPointInPolygon, normalizeZoneGeometry } from '@/types/zones/helpers';
 import type { Zone, ZoneGeometry, Point } from '@/types/zones/types';
 
 export interface RuleZoneDetection {
@@ -22,6 +22,19 @@ export interface RuleLike {
 }
 
 /**
+ * Zona no formato que o matcher precisa. A linha do banco traz o JSONB `points`
+ * cru, nao `geometry`; `useZonesById` normaliza antes de montar o mapa.
+ */
+export interface ZoneLike {
+  id: string;
+  enabled?: boolean;
+  is_active?: boolean;
+  geometry?: ZoneGeometry | null;
+  /** JSONB cru de `public.zones`, caso a linha venha direto do banco. */
+  points?: unknown;
+}
+
+/**
  * Retorna true se a detecção casa com a zona da regra.
  * - Regra sem zona → sempre true.
  * - Zona não encontrada / inativa → false (fail-closed).
@@ -29,13 +42,25 @@ export interface RuleLike {
 export function matchesRuleZone(
   rule: RuleLike,
   detection: RuleZoneDetection,
-  zonesById: Map<string, Zone>
+  zonesById: Map<string, ZoneLike>
 ): boolean {
   if (!rule.zone_id) return true;
   const zone = zonesById.get(rule.zone_id);
   if (!zone) return false;
-  if (detection.bounding_box) return isBoxInZone(detection.bounding_box, zone);
-  if (detection.point) return isPointInPolygon(detection.point, extractPoints(zone.geometry));
+  if (zone.enabled === false || zone.is_active === false) return false;
+  const geometry = zone.geometry ?? normalizeZoneGeometry(zone.points);
+  if (!geometry) return false;
+  if (detection.bounding_box) {
+    return isBoxInZone(detection.bounding_box, { geometry } as Zone);
+  }
+  if (detection.point) {
+    if (geometry.shape === 'circle' && geometry.center && typeof geometry.radius === 'number') {
+      const dx = detection.point.x - geometry.center.x;
+      const dy = detection.point.y - geometry.center.y;
+      return Math.sqrt(dx * dx + dy * dy) <= geometry.radius;
+    }
+    return isPointInPolygon(detection.point, extractPoints(geometry));
+  }
   return false;
 }
 
@@ -52,11 +77,16 @@ export function useZonesById() {
   return useQuery({
     queryKey: ['zones-by-id'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('zones').select('*').eq('is_active', true);
+      const { data, error } = await supabase
+        .from('zones')
+        .select('id, is_active, points')
+        .eq('is_active', true);
       if (error) throw error;
-      const map = new Map<string, Zone>();
+      const map = new Map<string, ZoneLike>();
       for (const row of data || []) {
-        map.set(row.id, row as unknown as Zone);
+        const geometry = normalizeZoneGeometry(row.points);
+        if (!geometry) continue;
+        map.set(row.id, { id: row.id, is_active: row.is_active ?? true, geometry });
       }
       return map;
     },
