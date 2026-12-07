@@ -45,6 +45,25 @@ function json(body: unknown, status: number, cors: Record<string, string>): Resp
   });
 }
 
+interface ApiError {
+  code: string;
+  message: string;
+  details?: unknown;
+}
+
+/** Envelope de erro documentado em docs/API_CONVENTIONS.md. */
+function apiError(
+  code: string,
+  message: string,
+  status: number,
+  cors: Record<string, string>,
+  details?: unknown
+): Response {
+  const error: ApiError = { code, message };
+  if (details !== undefined) error.details = details;
+  return json({ error }, status, cors);
+}
+
 interface Filters {
   page: number;
   limit: number;
@@ -73,9 +92,15 @@ function parseFilters(
       const [col, ...rest] = part.split(':');
       const val = rest.join(':');
       if (!col || !val) return { error: `filter mal formatado: ${part}` };
-      if (!filterableSet.has(col)) return { error: `campo não filtrável: ${col}` };
-      if (val.length > 128) return { error: `valor de filtro excede 128 chars` };
-      if (col.endsWith('_id') && !UUID_RX.test(val)) return { error: `${col} deve ser UUID` };
+      if (!filterableSet.has(col)) {
+        return { error: `campo não filtrável: ${col}` };
+      }
+      if (val.length > 128) {
+        return { error: `valor de filtro excede 128 chars` };
+      }
+      if (col.endsWith('_id') && !UUID_RX.test(val)) {
+        return { error: `${col} deve ser UUID` };
+      }
       where[col] = val;
     }
   }
@@ -90,7 +115,9 @@ function parseFilters(
   if (orderRaw) {
     const ascending = !orderRaw.startsWith('-');
     const column = ascending ? orderRaw : orderRaw.slice(1);
-    if (!orderableSet.has(column)) return { error: `coluna não ordenável: ${column}` };
+    if (!orderableSet.has(column)) {
+      return { error: `coluna não ordenável: ${column}` };
+    }
     order = { column, ascending };
   }
 
@@ -119,7 +146,9 @@ async function authenticate(
   const cors = getCorsHeaders(req);
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
-    return { error: json({ error: 'Unauthorized: missing Bearer token' }, 401, cors) };
+    return {
+      error: apiError('UNAUTHORIZED', 'Unauthorized: missing Bearer token', 401, cors),
+    };
   }
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: authHeader } },
@@ -127,7 +156,9 @@ async function authenticate(
   const token = authHeader.replace('Bearer ', '');
   const { data: claims, error } = await supabase.auth.getClaims(token);
   if (error || !claims?.claims?.sub) {
-    return { error: json({ error: 'Unauthorized: invalid token' }, 401, cors) };
+    return {
+      error: apiError('UNAUTHORIZED', 'Unauthorized: invalid token', 401, cors),
+    };
   }
   return { supabase, userId: claims.claims.sub as string };
 }
@@ -144,7 +175,9 @@ function logUsageAsync(params: {
   try {
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!serviceKey) return;
-    const admin = createClient(SUPABASE_URL, serviceKey, { auth: { persistSession: false } });
+    const admin = createClient(SUPABASE_URL, serviceKey, {
+      auth: { persistSession: false },
+    });
     const group = params.path.replace(/[0-9a-f-]{36}/gi, ':id').slice(0, 64);
     // Não aguardamos (fire-and-forget)
     admin
@@ -255,7 +288,9 @@ Deno.serve(async (req: Request) => {
     // ============ GET /v1/cameras ============
     if (path === '/v1/cameras' && method === 'GET') {
       const parsed = parseFilters(url, CAMERAS_FILTERABLE, new Set(['created_at', 'name']));
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
       const offset = (parsed.page - 1) * parsed.limit;
       let q = supabase
         .from('cameras')
@@ -299,7 +334,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', camMatch[1])
         .maybeSingle();
       if (error) throw error;
-      if (!data) return wrap(json({ error: 'Camera not found' }, 404, cors));
+      if (!data) {
+        return wrap(apiError('NOT_FOUND', 'Camera not found', 404, cors));
+      }
       return wrap(json({ data }, 200, cors));
     }
 
@@ -320,7 +357,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', camId)
         .maybeSingle();
       if (cErr) throw cErr;
-      if (!cam) return wrap(json({ error: 'Camera not found' }, 404, cors));
+      if (!cam) {
+        return wrap(apiError('NOT_FOUND', 'Camera not found', 404, cors));
+      }
       const { data, error } = await supabase
         .from('arm_disarm_states')
         .upsert(
@@ -355,7 +394,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', alertId)
         .maybeSingle();
       if (aErr) throw aErr;
-      if (!atual) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+      if (!atual) {
+        return wrap(apiError('NOT_FOUND', 'Alert not found or not accessible', 404, cors));
+      }
 
       const jaConfirmado = atual.status === 'acknowledged' || atual.acknowledged_at !== null;
       if (jaConfirmado) {
@@ -380,7 +421,9 @@ Deno.serve(async (req: Request) => {
         .select()
         .maybeSingle();
       if (error) throw error;
-      if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+      if (!data) {
+        return wrap(apiError('NOT_FOUND', 'Alert not found or not accessible', 404, cors));
+      }
       return wrap(json({ data, idempotent: false }, 200, cors));
     }
 
@@ -425,7 +468,9 @@ Deno.serve(async (req: Request) => {
           .eq('id', camera_id)
           .maybeSingle();
         if (camErr) throw camErr;
-        if (!cam) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
+        if (!cam) {
+          return wrap(apiError('NOT_FOUND', 'Camera not found or not accessible', 404, cors));
+        }
         resolvedName = cam.name;
       }
 
@@ -462,7 +507,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', clipMatch[1])
         .maybeSingle();
       if (cErr) throw cErr;
-      if (!clip?.file_url) return wrap(json({ error: 'Clip not found' }, 404, cors));
+      if (!clip?.file_url) {
+        return wrap(apiError('NOT_FOUND', 'Clip not found', 404, cors));
+      }
 
       // N-194: `video_clips` nao tem `storage_path`. Quando o `file_url` ja e um
       // link absoluto (CDN/Storage publico) devolve ele; quando e caminho do
@@ -485,7 +532,9 @@ Deno.serve(async (req: Request) => {
     // ============ GET /v1/events ============
     if (path === '/v1/events' && method === 'GET') {
       const parsed = parseFilters(url, EVENTS_FILTERABLE, EVENTS_ORDERABLE);
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
       const offset = (parsed.page - 1) * parsed.limit;
       let q = supabase
         .from('event_alerts')
@@ -521,8 +570,13 @@ Deno.serve(async (req: Request) => {
     // ============ GET /v1/events/count ============
     if (path === '/v1/events/count' && method === 'GET') {
       const parsed = parseFilters(url, EVENTS_FILTERABLE, EVENTS_ORDERABLE);
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
-      let q = supabase.from('event_alerts').select('id', { count: 'exact', head: true });
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
+      let q = supabase.from('event_alerts').select('id', {
+        count: 'exact',
+        head: true,
+      });
       if (parsed.from) q = q.gte('triggered_at', parsed.from);
       if (parsed.to) q = q.lte('triggered_at', parsed.to);
       q = applyWhere(q, parsed.where);
@@ -534,7 +588,9 @@ Deno.serve(async (req: Request) => {
     // ============ GET /v1/events/summary (Onda 45) ============
     if (path === '/v1/events/summary' && method === 'GET') {
       const parsed = parseFilters(url, EVENTS_FILTERABLE, EVENTS_ORDERABLE);
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
       let q = supabase.from('event_alerts').select('severity,status');
       if (parsed.from) q = q.gte('triggered_at', parsed.from);
       if (parsed.to) q = q.lte('triggered_at', parsed.to);
@@ -571,7 +627,9 @@ Deno.serve(async (req: Request) => {
     // ja acontece com `acknowledged` -> `is_read` em /v1/alerts.
     if (path === '/v1/recordings' && method === 'GET') {
       const parsed = parseFilters(url, RECORDINGS_FILTERABLE, RECORDINGS_ORDERABLE);
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
       const offset = (parsed.page - 1) * parsed.limit;
       let q = supabase
         .from('video_clips')
@@ -615,7 +673,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', recUrlMatch[1])
         .maybeSingle();
       if (rErr) throw rErr;
-      if (!clip?.file_url) return wrap(json({ error: 'Recording not found' }, 404, cors));
+      if (!clip?.file_url) {
+        return wrap(apiError('NOT_FOUND', 'Recording not found', 404, cors));
+      }
       if (/^https?:\/\//i.test(clip.file_url)) {
         return wrap(
           json({ data: { url: clip.file_url, expires_in: null, signed: false } }, 200, cors)
@@ -645,7 +705,9 @@ Deno.serve(async (req: Request) => {
         .eq('id', recDelMatch[1])
         .maybeSingle();
       if (dErr) throw dErr;
-      if (!clip) return wrap(json({ error: 'Recording not found' }, 404, cors));
+      if (!clip) {
+        return wrap(apiError('NOT_FOUND', 'Recording not found', 404, cors));
+      }
       const { error: delErr } = await supabase
         .from('video_clips')
         .delete()
@@ -660,7 +722,13 @@ Deno.serve(async (req: Request) => {
       }
       return wrap(
         json(
-          { data: { id: recDelMatch[1], deleted: true, storage_deleted: storageDeleted } },
+          {
+            data: {
+              id: recDelMatch[1],
+              deleted: true,
+              storage_deleted: storageDeleted,
+            },
+          },
           200,
           cors
         )
@@ -689,7 +757,9 @@ Deno.serve(async (req: Request) => {
         if (error) throw error;
         const rows = (data ?? []) as Array<{ bucket: string; severity: string; total: number }>;
         const bySeverity: Record<string, number> = {};
-        for (const r of rows) bySeverity[r.severity] = (bySeverity[r.severity] ?? 0) + r.total;
+        for (const r of rows) {
+          bySeverity[r.severity] = (bySeverity[r.severity] ?? 0) + r.total;
+        }
         return wrap(
           json(
             {
@@ -760,7 +830,9 @@ Deno.serve(async (req: Request) => {
     // ============ GET /v1/alerts ============
     if (path === '/v1/alerts' && method === 'GET') {
       const parsed = parseFilters(url, ALERTS_FILTERABLE, new Set(['created_at']));
-      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
       // N-195: `alerts` nao tem `acknowledged`; o equivalente e `is_read=false`.
       // Traduz o nome do doc para a coluna real em vez de recusar o filtro.
       const acknowledgedRaw = url.searchParams.get('acknowledged');
@@ -798,9 +870,17 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    return wrap(json({ error: 'Not found', path, method }, 404, cors));
+    return wrap(apiError('NOT_FOUND', 'Not found', 404, cors, { path, method }));
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return wrap(json({ error: 'Internal error', message }, 500, cors));
+    return wrap(
+      apiError(
+        'INTERNAL_ERROR',
+        'Internal error',
+        500,
+        cors,
+        Deno.env.get(`ENVIRONMENT`) === `development` ? message : undefined
+      )
+    );
   }
 });
