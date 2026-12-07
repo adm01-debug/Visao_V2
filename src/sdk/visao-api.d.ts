@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/v1/health": {
+    '/v1/health': {
         parameters: {
             query?: never;
             header?: never;
@@ -38,7 +38,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/status": {
+    '/v1/status': {
         parameters: {
             query?: never;
             header?: never;
@@ -79,7 +79,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cameras": {
+    '/v1/cameras': {
         parameters: {
             query?: never;
             header?: never;
@@ -127,7 +127,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cameras/{id}": {
+    '/v1/cameras/{id}': {
         parameters: {
             query?: never;
             header?: never;
@@ -170,7 +170,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cameras/{id}/arm": {
+    '/v1/cameras/{id}/arm': {
         parameters: {
             query?: never;
             header?: never;
@@ -191,7 +191,7 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": {
+                    'application/json': {
                         reason?: string;
                     };
                 };
@@ -219,7 +219,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cameras/{id}/disarm": {
+    '/v1/cameras/{id}/disarm': {
         parameters: {
             query?: never;
             header?: never;
@@ -240,7 +240,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
+                    'application/json': {
                         reason: string;
                     };
                 };
@@ -268,7 +268,415 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/alerts/{id}/acknowledge": {
+    '/v1/zones': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista zonas (opcionalmente por camera_id) */
+        get: {
+            parameters: {
+                query?: {
+                    camera_id?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Cria zona */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        camera_id: string;
+                        name: string;
+                        /** @enum {string} */
+                        type: "intrusion" | "loitering" | "counting" | "perimeter" | "exclusion";
+                        points: components["schemas"]["ZonePoints"];
+                        color?: string;
+                        is_active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Criada */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Câmera não acessível */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/zones/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove zona */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removida */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Atualiza zona */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': {
+                        name?: string;
+                        /** @enum {string} */
+                        type?: "intrusion" | "loitering" | "counting" | "perimeter" | "exclusion";
+                        points?: components["schemas"]["ZonePoints"];
+                        color?: string;
+                        is_active?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    '/v1/people': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista pessoas cadastradas (paginado) - N-178 */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    limit?: number;
+                    order?: string;
+                    filter?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description {data, meta} */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Cadastra pessoa - N-178 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': components["schemas"]["PersonCreate"];
+                };
+            };
+            responses: {
+                /** @description Criada */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Payload inválido */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/people/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Obtém uma pessoa - N-178 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Remove pessoa - N-178 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removida */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Atualiza pessoa - N-178 */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': components["schemas"]["PersonUpdate"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    '/v1/recordings': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista gravacoes (paginado) - N-200 */
+        get: {
+            parameters: {
+                query?: {
+                    status?: string;
+                    camera_id?: string;
+                    from?: string;
+                    to?: string;
+                    page?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description {data, meta} */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/recordings/{id}': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apaga a gravacao e o objeto do bucket */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description {id, deleted, storage_deleted} */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/alerts/{id}/acknowledge': {
         parameters: {
             query?: never;
             header?: never;
@@ -311,7 +719,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/panic": {
+    '/v1/panic': {
         parameters: {
             query?: never;
             header?: never;
@@ -330,7 +738,7 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": {
+                    'application/json': {
                         /** Format: uuid */
                         camera_id?: string;
                         description?: string;
@@ -353,7 +761,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/clips/{id}/url": {
+    '/v1/clips/{id}/url': {
         parameters: {
             query?: never;
             header?: never;
@@ -398,7 +806,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events": {
+    '/v1/events': {
         parameters: {
             query?: never;
             header?: never;
@@ -439,7 +847,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events/count": {
+    '/v1/events/count': {
         parameters: {
             query?: never;
             header?: never;
@@ -473,7 +881,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events/summary": {
+    '/v1/events/summary': {
         parameters: {
             query?: never;
             header?: never;
@@ -507,7 +915,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/alerts": {
+    '/v1/alerts': {
         parameters: {
             query?: never;
             header?: never;
@@ -541,32 +949,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/recordings": {
+    '/v1/alerts/{id}': {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Lista gravacoes (paginado) - N-200 */
+        /** Obtém um alerta - N-177 */
         get: {
             parameters: {
-                query?: {
-                    status?: string;
-                    camera_id?: string;
-                    from?: string;
-                    to?: string;
-                    page?: number;
-                    limit?: number;
-                };
+                query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    id: string;
+                };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description {data, meta} */
+                /** @description OK */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -576,13 +986,40 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Remove um alerta - N-177 */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removido */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/recordings/{id}/url": {
+    '/v1/recordings/{id}/url': {
         parameters: {
             query?: never;
             header?: never;
@@ -627,50 +1064,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/recordings/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Apaga a gravacao e o objeto do bucket */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description {id, deleted, storage_deleted} */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Not found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/dashboard": {
+    '/v1/analytics/dashboard': {
         parameters: {
             query?: never;
             header?: never;
@@ -706,7 +1100,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/analytics/alerts": {
+    '/v1/analytics/alerts': {
         parameters: {
             query?: never;
             header?: never;
@@ -743,7 +1137,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/analytics/recognition": {
+    '/v1/analytics/recognition': {
         parameters: {
             query?: never;
             header?: never;
@@ -783,7 +1177,43 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        ErrorEnvelope: {
+            error: {
+                /** @example VALIDATION_ERROR */
+                code: string;
+                /** @example Invalid input */
+                message: string;
+                details?: unknown;
+            };
+        };
+        PersonCreate: {
+            name: string;
+            /** @enum {string} */
+            list_type?: "none" | "whitelist" | "blacklist" | "vip";
+            role?: string;
+            department?: string;
+            notes?: string;
+            /** Format: uri */
+            photo_url?: string;
+            is_active?: boolean;
+        };
+        PersonUpdate: {
+            name?: string;
+            /** @enum {string} */
+            list_type?: "none" | "whitelist" | "blacklist" | "vip";
+            role?: string;
+            department?: string;
+            notes?: string;
+            /** Format: uri */
+            photo_url?: string;
+            is_active?: boolean;
+        };
+        ZonePoints: {
+            x: number;
+            y: number;
+        }[];
+    };
     responses: never;
     parameters: never;
     requestBodies: never;

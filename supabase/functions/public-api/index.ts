@@ -10,12 +10,14 @@ import {
   acknowledgeAlertSchema,
   armDisarmSchema,
   createCameraSchema,
+  createPersonSchema,
   createRecordingSchema,
   createZoneSchema,
   panicSchema,
   parseBody,
   triggerAlertSchema,
   updateCameraSchema,
+  updatePersonSchema,
   updateZoneSchema,
 } from '../_shared/publicApiSchemas.ts';
 
@@ -24,6 +26,9 @@ import {
 const CAMERA_COLUNAS_PUBLICAS =
   'id,name,location,status,type,version,latitude,longitude,created_at,updated_at,thumbnail,stream_status';
 const ZONE_COLUNAS_PUBLICAS = 'id,camera_id,name,type,points,color,is_active,created_at';
+// N-178: `face_encoding` e `encoding_*` sao dados biometricos — nunca saem pela API.
+const PERSON_COLUNAS_PUBLICAS =
+  'id,name,role,department,photo_url,is_active,list_type,notes,created_at,updated_at';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -33,6 +38,7 @@ const EVENTS_FILTERABLE = new Set(['severity', 'status', 'camera_id']);
 const EVENTS_ORDERABLE = new Set(['triggered_at', 'acknowledged_at', 'severity']);
 const CAMERAS_FILTERABLE = new Set(['status', 'stream_status', 'location']);
 const ALERTS_FILTERABLE = new Set(['severity', 'type', 'camera_id', 'is_read']);
+const PEOPLE_FILTERABLE = new Set(['list_type', 'role', 'department', 'is_active']);
 // N-200: a tabela real e `video_clips`; so status/camera_id sao filtravelis de
 // forma barata (tem indice ou cardinalidade baixa). `file_url` sai na resposta
 // como caminho do bucket, nunca como URL assinada — assinar em lote faria uma
@@ -1082,6 +1088,118 @@ Deno.serve(async (req: Request) => {
           cors
         )
       );
+    }
+
+    // ============ GET /v1/people (N-178) ============
+    if (path === '/v1/people' && method === 'GET') {
+      const parsed = parseFilters(url, PEOPLE_FILTERABLE, new Set(['created_at', 'name']));
+      if ('error' in parsed) {
+        return wrap(apiError('VALIDATION_ERROR', parsed.error, 400, cors));
+      }
+      const offset = (parsed.page - 1) * parsed.limit;
+      let q = supabase
+        .from('registered_persons')
+        .select(PERSON_COLUNAS_PUBLICAS, { count: 'exact' })
+        .range(offset, offset + parsed.limit - 1);
+      if (parsed.from) q = q.gte('created_at', parsed.from);
+      if (parsed.to) q = q.lte('created_at', parsed.to);
+      q = applyWhere(q, parsed.where);
+      q = parsed.order
+        ? q.order(parsed.order.column, { ascending: parsed.order.ascending })
+        : q.order('created_at', { ascending: false });
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return wrap(
+        json(
+          {
+            data,
+            meta: {
+              total: count ?? 0,
+              page: parsed.page,
+              limit: parsed.limit,
+              hasMore: (count ?? 0) > offset + parsed.limit,
+            },
+          },
+          200,
+          cors
+        )
+      );
+    }
+
+    // ============ POST /v1/people (N-178) ============
+    if (path === '/v1/people' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(createPersonSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { data, error } = await supabase
+        .from('registered_persons')
+        .insert({ ...parsed.data, user_id: userId })
+        .select(PERSON_COLUNAS_PUBLICAS)
+        .maybeSingle();
+      if (error) throw error;
+      return wrap(json({ data }, 201, cors));
+    }
+
+    // ============ GET/PATCH/DELETE /v1/people/:id (N-178) ============
+    const personMatch = path.match(/^\/v1\/people\/([0-9a-f-]{36})$/i);
+    if (personMatch && method === 'GET') {
+      const { data, error } = await supabase
+        .from('registered_persons')
+        .select(PERSON_COLUNAS_PUBLICAS)
+        .eq('id', personMatch[1])
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Person not found or not accessible' }, 404, cors));
+      return wrap(json({ data }, 200, cors));
+    }
+    if (personMatch && method === 'PATCH') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(updatePersonSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const { data, error } = await supabase
+        .from('registered_persons')
+        .update(parsed.data)
+        .eq('id', personMatch[1])
+        .select(PERSON_COLUNAS_PUBLICAS)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Person not found or not accessible' }, 404, cors));
+      return wrap(json({ data }, 200, cors));
+    }
+    if (personMatch && method === 'DELETE') {
+      const { data, error } = await supabase
+        .from('registered_persons')
+        .delete()
+        .eq('id', personMatch[1])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Person not found or not accessible' }, 404, cors));
+      return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
+    }
+
+    // ============ GET/DELETE /v1/alerts/:id (N-177) ============
+    const alertByIdMatch = path.match(/^\/v1\/alerts\/([0-9a-f-]{36})$/i);
+    if (alertByIdMatch && method === 'GET') {
+      const { data, error } = await supabase
+        .from('alerts')
+        .select('*')
+        .eq('id', alertByIdMatch[1])
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+      return wrap(json({ data }, 200, cors));
+    }
+    if (alertByIdMatch && method === 'DELETE') {
+      const { data, error } = await supabase
+        .from('alerts')
+        .delete()
+        .eq('id', alertByIdMatch[1])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+      return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
     return wrap(apiError('NOT_FOUND', 'Not found', 404, cors, { path, method }));

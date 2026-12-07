@@ -169,8 +169,45 @@ export class VisaoClient {
   deleteZone(id: string) {
     return this.request('DELETE', \`/v1/zones/\${id}\`);
   }
-  listRecordings(q: { camera_id?: string; start_date?: string; end_date?: string } = {}) {
-    return this.request('GET', "/v1/recordings", undefined, q);
+  listPeople(q: { page?: number; limit?: number; filter?: string; order?: string } = {}) {
+    return this.request('GET', "/v1/people", undefined, q);
+  }
+  getPerson(id: string) {
+    return this.request('GET', \`/v1/people/\${id}\`);
+  }
+  createPerson(input: {
+    name: string;
+    list_type?: 'none' | 'whitelist' | 'blacklist' | 'vip';
+    role?: string;
+    department?: string;
+    notes?: string;
+    photo_url?: string;
+    is_active?: boolean;
+  }) {
+    return this.request('POST', "/v1/people", input);
+  }
+  updatePerson(
+    id: string,
+    input: {
+      name?: string;
+      list_type?: 'none' | 'whitelist' | 'blacklist' | 'vip';
+      role?: string;
+      department?: string;
+      notes?: string;
+      photo_url?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return this.request('PATCH', \`/v1/people/\${id}\`, input);
+  }
+  deletePerson(id: string) {
+    return this.request('DELETE', \`/v1/people/\${id}\`);
+  }
+  getAlert(id: string) {
+    return this.request('GET', \`/v1/alerts/\${id}\`);
+  }
+  deleteAlert(id: string) {
+    return this.request('DELETE', \`/v1/alerts/\${id}\`);
   }
   createRecording(input: {
     camera_id: string;
@@ -181,9 +218,6 @@ export class VisaoClient {
     thumbnail_url?: string;
   }) {
     return this.request('POST', "/v1/recordings", input);
-  }
-  deleteRecording(id: string) {
-    return this.request('DELETE', \`/v1/recordings/\${id}\`);
   }
   listEvents(q: { from?: string; to?: string; filter?: string; page?: number; limit?: number } = {}) {
     return this.request("GET", "/v1/events", undefined, q);

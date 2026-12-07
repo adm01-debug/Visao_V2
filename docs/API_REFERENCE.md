@@ -115,7 +115,9 @@ Remove um alerta.
 
 #### GET /people
 
-Lista pessoas cadastradas.
+Lista pessoas cadastradas. Mesma paginação de `/cameras` (`page`, `limit`,
+`order`, `filter=campo:valor`). Filtráveis: `list_type`, `role`, `department`,
+`is_active`.
 
 #### GET /people/:id
 
@@ -130,14 +132,20 @@ Cadastra nova pessoa.
 ```json
 {
   "name": "João Silva",
-  "group": "employees",
-  "image_base64": "data:image/jpeg;base64,..."
+  "list_type": "whitelist",
+  "role": "Operador",
+  "department": "Produção",
+  "is_active": true
 }
 ```
 
+`list_type` aceita `none`, `whitelist`, `blacklist` ou `vip` (é o CHECK da
+tabela `registered_persons`). O vetor biométrico (`face_encoding`) **nunca** é
+aceito nem devolvido por esta API — a foto vai em `photo_url`.
+
 #### PATCH /people/:id
 
-Atualiza pessoa.
+Atualiza pessoa. Mesmos campos do POST, todos opcionais; ao menos um é exigido.
 
 #### DELETE /people/:id
 
