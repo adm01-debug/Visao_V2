@@ -679,7 +679,7 @@ export default function MonitoringCentersPage() {
                 id="conta-endpoint"
                 value={form.endpointUrl}
                 onChange={(event) => setForm({ ...form, endpointUrl: event.target.value })}
-                placeholder="https://receptora.exemplo.com.br/dc09"
+                placeholder="https://sua-receptora/dc09"
               />
             </div>
 

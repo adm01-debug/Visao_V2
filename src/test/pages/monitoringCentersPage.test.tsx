@@ -57,7 +57,7 @@ const CONTA = {
   partition_code: '00',
   receiver_number: '1',
   line_prefix: '1',
-  endpoint_url: 'https://receptora.exemplo.com.br/dc09',
+  endpoint_url: 'https://sua-receptora/dc09',
   event_kinds: ['intrusion', 'heartbeat'],
   enabled: true,
   last_heartbeat_at: null,
