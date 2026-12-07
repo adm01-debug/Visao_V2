@@ -84,3 +84,39 @@ Consequências factuais:
 - Nenhuma migration nova é necessária para "limpar câmeras": já está limpo.
 - O pipeline de detecção está **parado por ausência de fonte**: sem câmera não há frame, sem frame não há
   detecção, sem detecção não há alerta novo. O último alerta é de 2026-12-02, véspera do seed.
+
+## 7. Reconcíliação de migrations — 2026-12-08
+
+`supabase_migrations.schema_migrations` tem apenas **25 linhas**, mas o schema real tem centenas de tabelas:
+a maior parte do banco foi aplicada fora do CLI e nunca registrada. Comparar `version` com o nome dos
+arquivos, portanto, não serve — a conferência abaixo foi feita **por existência de objeto**.
+
+Aplicadas nesta data (todas já estavam em `main`, nenhuma altera dado de usuário):
+
+| Migration                                            | Efeito verificado                                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `20261204130000_regra_camera_offline`                | regra de câmera offline presente                                                                          |
+| `20261204160000` a `20261205140000` (guarda de cron) | `edge_function_cron_extra_headers` + `internal_cron_secrets`; jobs de cron passam a levar `x-cron-secret` |
+| `20261204220000_revoga_anon_funcoes_internas`        | `anon` executava 0 funções internas depois da migration                                                   |
+| `20261204230000_camera_host_sem_credencial`          | `camera_host()` sem coluna de credencial                                                                  |
+| `20261205010000_ptz_senha_cifrada`                   | `set_ptz_password` / `get_ptz_password` cifrados                                                          |
+| `20261205020000_purge_cron_history_em_lotes`         | `purge_cron_job_run_details()` em lotes                                                                   |
+| `20261205120000_offline_alert_backoff`               | `camera_health_state.offline_alert_count` existe — o backoff de alerta offline passa a valer              |
+| `20261205132000_limpa_cameras_ficticias_completo`    | no-op hoje (0 câmeras); registra o estado                                                                 |
+| `20261205160000` a `20261205170000` (agenda)         | `execute_camera_schedules`, `timelapse-capture-tick`, `frame-producer-tick`                               |
+| `20261205190000_webhook_deliveries`                  | tabela `webhook_deliveries` (RLS on, 1 policy)                                                            |
+| `20261205220000_webhook_retry_queue`                 | `webhook_retry_queue` + `webhook-retry-tick`                                                              |
+| `20261205221000_agenda_webhook_retry`                | `webhook-events-dispatch-tick`                                                                            |
+| `20261206000000_webhook_event_cursor`                | `webhook_event_cursor`                                                                                    |
+| `20261206140000_evidence_share_links`                | tabela existia **não** (feature de link de evidência respondia erro); agora existe com RLS e 3 policies   |
+
+Uma ficou de fora e está **obsoleta**: `20261203210000_espalha_crons_startup_timeout` usa `cron.alter_job`
+por **id numérico** (31 a 119) e falha com `Job 36 does not exist`. Os horários que ela queria já estão
+espalhados por nome em `cron.job` (conferido job por job), então o efeito existe e o arquivo por id não
+tem mais como ser aplicado — não rodar `db push` sem antes convertê-la para `alter_job` por `jobname`.
+
+Estado depois: `alerts` = 24.312 (inalterado), `cameras` = 0, `zones` = 0, `rules` = 9, `cron.job` = 75,
+e nenhuma falha de cron nas 2 h seguintes à aplicação.
+
+Ainda **não** aplicada por decisão (apaga dado): `20261207100000_limpa_alertas_semeados` (24.312 alertas
+sintéticos). Backup completo em `_tmp/visao-backup-20261208/alerts.csv` antes de qualquer exclusão.
