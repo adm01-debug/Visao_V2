@@ -2,12 +2,14 @@
 /**
  * Gera SDK TypeScript a partir de public/openapi.yaml.
  * Saída: src/sdk/visao-api.d.ts (tipos) + src/sdk/visao-api-client.ts (cliente).
- * Uso: `node scripts/generate-api-sdk.mjs`
- * Requer: `bun add -D openapi-typescript` (ou executar via npx).
+ * Uso: `npm run sdk:generate` — regenera os dois arquivos.
+ *      `npm run sdk:check`    — falha se estiverem fora de sincronia com o contrato.
+ * Requer: `openapi-typescript` (devDependency) instalado.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, existsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -17,6 +19,27 @@ const OUT_DIR = resolve(ROOT, 'src/sdk');
 const OUT_TYPES = resolve(OUT_DIR, 'visao-api.d.ts');
 const OUT_CLIENT = resolve(OUT_DIR, 'visao-api-client.ts');
 
+// `--check` não regrava arquivos: falha se o SDK versionado divergir do contrato.
+const CHECK_ONLY = process.argv.includes('--check');
+
+// Saída do openapi-typescript não passa pelo Prettier (é AST em memória), então
+// normalizamos aqui — determinístico e independente do ambiente. O restante da
+// formatação é aplicado por scripts/format-sdk.mjs com o Prettier do repo.
+const PRETTIER_CONFIG = JSON.stringify({ singleQuote: true });
+
+/** Converte chaves `"..."` em `'...'` (mesmo formato do Prettier com singleQuote). */
+function normalizarAspas(source) {
+  const q = String.fromCharCode(39);
+  return source.replace(/"([^"\\]*)":/g, (_, chave) => `${q}${chave}${q}:`);
+}
+
+function checkGenerated(file, esperado) {
+  const atual = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  if (atual === esperado) return true;
+  console.error(`❌ ${file} está desatualizado em relação a public/openapi.yaml`);
+  return false;
+}
+
 if (!existsSync(INPUT)) {
   console.error(`❌ ${INPUT} não encontrado`);
   process.exit(1);
@@ -24,16 +47,30 @@ if (!existsSync(INPUT)) {
 mkdirSync(OUT_DIR, { recursive: true });
 
 console.log('→ Gerando tipos via openapi-typescript…');
+let tiposGerados;
 try {
   // execFileSync sem shell: o caminho vem de fileURLToPath e nunca passa por
   // interpretacao de shell (o CodeQL acusa injecao via ambiente no execSync).
-  execFileSync('npx', ['--yes', 'openapi-typescript@7', INPUT, '-o', OUT_TYPES], {
-    stdio: 'inherit',
+  const cli = resolve(ROOT, 'node_modules/openapi-typescript/bin/cli.js');
+  if (!existsSync(cli)) {
+    console.error('⚠ openapi-typescript não instalado. Rode: bun install (ou npm install)');
+    process.exit(1);
+  }
+  const saida = execFileSync(process.execPath, [cli, INPUT], {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, PRETTIER_CONFIG },
   });
+  // openapi-typescript@7 grava em arquivo e nao emite stdout; `saida` cobre versoes futuras.
+  tiposGerados = saida.trim() ? saida : readFileSync(OUT_TYPES, 'utf8');
 } catch {
-  console.error('⚠ openapi-typescript falhou. Instale: bun add -D openapi-typescript@7');
+  console.error('⚠ openapi-typescript falhou. Rode: bun install (ou npm install)');
   process.exit(1);
 }
+// Gravamos sempre: o Prettier abaixo formata o arquivo em disco, e é esse
+// resultado formatado que o `--check` compara com a versão versionada.
+const tiposAntigos = existsSync(OUT_TYPES) ? readFileSync(OUT_TYPES, 'utf8') : null;
+writeFileSync(OUT_TYPES, normalizarAspas(tiposGerados));
 
 const clientSource = `/**
  * VISÃO API v1 — cliente TypeScript autogerado.
@@ -106,5 +143,29 @@ export type { paths } from "./visao-api";
 export type Paths<P extends keyof paths, M extends MethodOf<P>> = paths[P][M];
 `;
 
+const clienteAnterior = existsSync(OUT_CLIENT) ? readFileSync(OUT_CLIENT, 'utf8') : null;
 writeFileSync(OUT_CLIENT, clientSource);
-console.log(`✅ SDK gerado:\n   ${OUT_TYPES}\n   ${OUT_CLIENT}`);
+
+// Aplica o Prettier do repo; sem ele o SDK muda de formato conforme o ambiente.
+try {
+  execFileSync(process.execPath, [resolve(__dirname, 'format-sdk.mjs'), '--write'], {
+    stdio: 'inherit',
+  });
+} catch {
+  process.exit(1);
+}
+
+const clienteNovo = readFileSync(OUT_CLIENT, 'utf8');
+const tiposNovos = readFileSync(OUT_TYPES, 'utf8');
+
+if (CHECK_ONLY) {
+  // Restaura o versionado: o `--check` valida sem deixar o working tree sujo.
+  if (tiposAntigos !== null) writeFileSync(OUT_TYPES, tiposAntigos);
+  if (clienteAnterior !== null) writeFileSync(OUT_CLIENT, clienteAnterior);
+  if (!checkGenerated(OUT_TYPES, tiposNovos)) process.exitCode = 1;
+  else console.log(`✓ tipos conferidos: ${OUT_TYPES}`);
+  if (!checkGenerated(OUT_CLIENT, clienteNovo)) process.exitCode = 1;
+  else console.log(`✓ cliente conferido: ${OUT_CLIENT}`);
+} else {
+  console.log(`✅ SDK gerado:\n   ${OUT_TYPES}\n   ${OUT_CLIENT}`);
+}
