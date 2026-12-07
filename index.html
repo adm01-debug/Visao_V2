@@ -56,6 +56,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Aplica o modo daltônico antes do React montar, evitando um flash com a paleta padrão.
+      // Chave e classe devem casar com src/contexts/ThemeProvider.tsx e src/index.css.
+      try {
+        var storedTheme = JSON.parse(localStorage.getItem('visao-theme') || '{}');
+        if (storedTheme && storedTheme.colorBlindMode === true) {
+          document.documentElement.classList.add('colorblind');
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
