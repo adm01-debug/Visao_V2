@@ -62,6 +62,8 @@ import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
+import { OfflineClipsPanel } from '@/components/recordings/OfflineClipsPanel';
+import { RetentionSettingsPanel } from '@/components/recordings/RetentionSettingsPanel';
 import {
   downloadUrl,
   extractStoragePath,
@@ -327,6 +329,13 @@ export function RecordingsPage() {
   return (
     <PageContent>
       <PageMeta title="Gravações" description="Visualize e gerencie clips de vídeo gravados" />
+
+      <OfflineClipsPanel onUploaded={loadClips} />
+
+      {/* N-088: `recording_configs.retention_days` existia no banco sem nenhum caminho de escrita na tela. */}
+      <div className="container pt-4">
+        <RetentionSettingsPanel cameras={cameras} />
+      </div>
 
       <div className="border-b border-border/40 bg-card/80 backdrop-blur-sm">
         <div className="container py-6">

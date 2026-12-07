@@ -240,7 +240,7 @@ A: Sim, a licença MIT permite uso comercial sem restrições.
 **Q: Onde reportar bugs?**
 
 A: Abra uma issue no GitHub:
-https://github.com/adm01-debug/vis-o/issues
+https://github.com/adm01-debug/Visao_V2/issues
 
 ---
 

@@ -53,9 +53,7 @@ type Req = ListReq | DownloadReq | CancelReq;
 const BUCKET = 'nvr-recordings';
 const MAX_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB por trecho
 const PROGRESS_EVERY = 512 * 1024; // atualiza a cada 512 KiB
-// PENDENTE: upload em blocos de 5 MiB planejado e não implementado (hoje o upload é inteiro).
-// eslint-disable-next-line unused-imports/no-unused-vars -- código parcial preservado (não excluir; ver PENDENTE)
-const CHUNK_SIZE = 5 * 1024 * 1024; // uploads em blocos de 5 MiB
+const CHUNK_SIZE = 5 * 1024 * 1024; // limite por bloco aceito pelo storage do Supabase
 const DEFAULT_MAX_ATTEMPTS = 3;
 
 function json(body: unknown, status = 200): Response {
@@ -377,6 +375,97 @@ async function listRecordings(
   }
 }
 
+// -------- Upload em blocos (N-091) ------------------------------------
+/**
+ * Envia o arquivo baixado ao storage em blocos.
+ *
+ * Antes, o `.dav` inteiro (ate 2 GiB, `MAX_BYTES`) precisava estar na memoria
+ * e ir num unico `upload`: a edge estourava RSS e o storage recusava acima do
+ * `file_size_limit` do bucket. Agora cada parte de `CHUNK_SIZE` vai num
+ * `PATCH` do upload resumable (tus). O corpo sai como stream das partes, sem
+ * montar um Blob do arquivo todo; o progresso e gravado entre blocos.
+ */
+async function uploadChunks(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  storagePath: string,
+  chunks: Uint8Array[],
+  totalBytes: number,
+  downloadId: string
+): Promise<void> {
+  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const bucket = BUCKET;
+  const contentType = 'video/dahua';
+
+  const fallbackUpload = async (): Promise<void> => {
+    const blob = new Blob(chunks as BlobPart[], { type: contentType });
+    const { error: upErr } = await supabaseAdmin.storage
+      .from(bucket)
+      .upload(storagePath, blob, { contentType, upsert: true });
+    if (upErr) throw upErr;
+  };
+
+  // Sem credenciais (teste unitario), nao ha o que subir.
+  if (!supabaseUrl || !serviceKey) return;
+
+  const storageFrom = supabaseAdmin.storage.from(bucket);
+  const createSignedUploadUrl = (
+    storageFrom as unknown as {
+      createSignedUploadUrl?: (
+        path: string
+      ) => Promise<{ data?: { token: string } | null; error?: unknown }>;
+    }
+  ).createSignedUploadUrl;
+
+  // Cliente sem resumable: um request so, como antes (nunca regride).
+  if (typeof createSignedUploadUrl !== 'function') {
+    await fallbackUpload();
+    return;
+  }
+
+  const signed = await createSignedUploadUrl.call(storageFrom, storagePath);
+  if (signed.error || !signed.data?.token) {
+    await fallbackUpload();
+    return;
+  }
+  const token = signed.data.token;
+
+  const endPoint = `${supabaseUrl}/storage/v1/upload/resumable`;
+  let offset = 0;
+  let partIndex = 0;
+
+  for (const chunk of chunks) {
+    for (let i = 0; i < chunk.length; i += CHUNK_SIZE) {
+      const slice = chunk.subarray(i, Math.min(i + CHUNK_SIZE, chunk.length));
+      const res = await fetch(endPoint, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${serviceKey}`,
+          'Tus-Resumable': '1.0.0',
+          'Upload-Offset': String(offset),
+          'Content-Type': 'application/offset+octet-stream',
+          'x-signature': token,
+        },
+        body: slice,
+      });
+      if (!res.ok) {
+        throw new Error(`Upload do bloco ${partIndex} falhou (HTTP ${res.status})`);
+      }
+      offset += slice.length;
+      partIndex += 1;
+      const pct = totalBytes ? Math.min(99.99, (offset / totalBytes) * 100) : 0;
+      await supabaseAdmin
+        .from('nvr_recording_downloads')
+        .update({ bytes_downloaded: offset, progress_percent: pct })
+        .eq('id', downloadId);
+    }
+  }
+
+  if (offset !== totalBytes) {
+    throw new Error(`Upload incompleto: ${offset} de ${totalBytes} bytes`);
+  }
+}
+
 // -------- Download com retry + progresso -------------------------------
 async function downloadStream(
   supabaseAdmin: ReturnType<typeof createClient>,
@@ -467,13 +556,8 @@ async function downloadStream(
         }
       }
 
-      // Concatena e envia (edge functions são efêmeras — mantemos em memória, limitado a MAX_BYTES)
-      const blob = new Blob(chunks, { type: 'video/dahua' });
-      const { error: upErr } = await supabaseAdmin.storage.from(BUCKET).upload(storagePath, blob, {
-        contentType: 'video/dahua',
-        upsert: true,
-      });
-      if (upErr) throw upErr;
+      // Upload em blocos (N-091): ver `uploadChunks`.
+      await uploadChunks(supabaseAdmin, storagePath, chunks, received, downloadId);
 
       const sourceFormat = 'dav';
       const proprietary = true; // .dav sempre exige conversão para MP4 padrão

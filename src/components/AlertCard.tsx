@@ -7,6 +7,7 @@ import {
   ShieldAlert,
   Cog,
   BarChart3,
+  TrendingUp,
   Info,
   AlertCircle,
   Flame,
@@ -53,6 +54,11 @@ export interface UIAlert {
    *  - `undefined` → sem contexto de zona (regra sem `zone_id` ou alerta legado).
    */
   zoneName?: string | null;
+  /**
+   * N-080: degrau da escada de escalonamento (0 = notificacao inicial).
+   * So sobe para alerta disparado por regra que segue sem leitura.
+   */
+  escalationLevel?: number;
 }
 
 interface AlertCardProps {
@@ -124,6 +130,7 @@ const typeIconBg: Record<string, string> = {
 export function AlertCard({ alert, onClick, searchQuery = '', onCameraClick }: AlertCardProps) {
   const config = alertTypeConfig[alert.type] || alertTypeConfig.security;
   const Icon = config.icon;
+  const escalationLevel = alert.escalationLevel ?? 0;
   const SeverityIcon = severityIcons[alert.severity];
   const severityLabel = severityLabels[alert.severity];
 
@@ -179,24 +186,48 @@ export function AlertCard({ alert, onClick, searchQuery = '', onCameraClick }: A
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    'relative z-20 gap-1 cursor-default text-[10px] px-2 py-0.5',
-                    severityBadgeStyles[alert.severity]
-                  )}
-                >
-                  <SeverityIcon className="w-3 h-3" aria-hidden="true" />
-                  {config.label}
-                  <span className="sr-only"> — Severidade {severityLabel}</span>
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-[240px] text-center">
-                <p className="text-xs font-medium">{severityTooltips[alert.severity]}</p>
-              </TooltipContent>
-            </Tooltip>
+            <div className="flex items-center gap-1.5">
+              {escalationLevel > 0 && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge
+                      variant="outline"
+                      className="relative z-20 gap-1 cursor-default text-[10px] px-2 py-0.5 border-warning/50 text-warning"
+                    >
+                      <TrendingUp className="w-3 h-3" aria-hidden="true" />
+                      Nível {escalationLevel}
+                      <span className="sr-only">
+                        {' '}
+                        — Escalonado {escalationLevel} de 3 vezes sem leitura
+                      </span>
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-[240px] text-center">
+                    <p className="text-xs font-medium">
+                      Ninguém leu este alerta a tempo; ele subiu de nível.
+                    </p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      'relative z-20 gap-1 cursor-default text-[10px] px-2 py-0.5',
+                      severityBadgeStyles[alert.severity]
+                    )}
+                  >
+                    <SeverityIcon className="w-3 h-3" aria-hidden="true" />
+                    {config.label}
+                    <span className="sr-only"> — Severidade {severityLabel}</span>
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[240px] text-center">
+                  <p className="text-xs font-medium">{severityTooltips[alert.severity]}</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <div className="flex items-center gap-1 text-muted-foreground text-[11px] shrink-0">
               <Clock className="w-3 h-3" aria-hidden="true" />
               <time dateTime={alert.timestamp.toISOString()}>

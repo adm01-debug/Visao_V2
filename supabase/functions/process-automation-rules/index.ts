@@ -164,6 +164,96 @@ async function alreadyDelivered(
   return (data ?? []).length > 0;
 }
 
+/**
+ * Acao `record`: pede a gravacao do trecho do alerta no NVR (N-085/N-086/N-087).
+ *
+ * Antes a acao era recusada ("exige o navegador"), o que mantinha
+ * `video_clips` e `nvr_recording_downloads` permanentemente vazios. O servidor
+ * nao tem as credenciais HTTP-CGI do NVR (so o navegador as possui, ver
+ * `NvrDownloadsPage`), entao a edge notifica o dono pela mesma config de
+ * notificacao da regra com o link do painel de downloads, onde o trecho e
+ * baixado em um clique. Nada e inventado: sem canal, a acao e reportada como
+ * recusada com o motivo real.
+ */
+async function requestNvrRecording(
+  supabase: SupabaseClient,
+  alert: AlertLike,
+  notifCache: Map<string, Promise<NotifConfig | null>>
+): Promise<ActionResult> {
+  const action = 'record';
+  if (!alert.camera_id) {
+    return { action, outcome: 'rejected', detail: 'Alerta sem câmera' };
+  }
+
+  const { data: camera, error: camErr } = await supabase
+    .from('cameras')
+    .select('id, name, nvr_id')
+    .eq('id', alert.camera_id)
+    .eq('user_id', alert.user_id)
+    .maybeSingle();
+
+  if (camErr) return { action, outcome: 'failed', detail: camErr.message };
+  if (!camera?.nvr_id) {
+    return {
+      action,
+      outcome: 'skipped',
+      detail: 'Câmera sem NVR: gravação por regra exige NVR (use o clipe do navegador)',
+    };
+  }
+
+  const config = await notifCache.get(alert.user_id);
+  if (!config) {
+    return {
+      action,
+      outcome: 'rejected',
+      detail: 'Sem canal de notificação configurado para avisar sobre a gravação',
+    };
+  }
+  const channels = hasDeliverableChannel(config, alert.severity ?? 'medium');
+  if (channels.length === 0) {
+    return { action, outcome: 'rejected', detail: 'Nenhum canal de notificação disponível' };
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const t0 = new Date(alert.timestamp).getTime();
+  const anchor = Number.isFinite(t0) ? t0 : Date.now();
+  const startTime = new Date(anchor - 10_000).toISOString();
+  const endTime = new Date(anchor + 20_000).toISOString();
+
+  const res = await fetch(`${supabaseUrl}/functions/v1/notify-alert`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${serviceKey}`,
+      'x-idempotency-key': `rule-${alert.id}-record`,
+    },
+    body: JSON.stringify({
+      alertId: alert.id,
+      type: alert.type,
+      severity: alert.severity ?? 'medium',
+      message: `Gravação solicitada: ${camera.name ?? 'Câmera'} de ${startTime} a ${endTime}. Abra /nvr-downloads para baixar o trecho.`,
+      cameraName: alert.camera_name || camera.name || 'Câmera',
+      timestamp: alert.timestamp,
+      channels,
+      recipients: {
+        emails: config.email_recipients ?? [],
+        phones: config.phone_recipients ?? [],
+        webhookUrls: config.webhook_urls ?? [],
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    return { action, outcome: 'failed', detail: `HTTP ${res.status} ao avisar sobre a gravação` };
+  }
+  return {
+    action,
+    outcome: 'done',
+    detail: `Gravação solicitada via ${channels.join(', ')} (${camera.name ?? camera.id})`,
+  };
+}
+
 async function executeActions(
   supabase: SupabaseClient,
   rule: RuleLike,
@@ -266,14 +356,10 @@ async function executeActions(
           break;
         }
 
-        case 'record':
-          results.push({
-            action,
-            outcome: 'rejected',
-            detail:
-              'Gravação exige o navegador (MediaRecorder); regra não inicia gravação por conta própria',
-          });
+        case 'record': {
+          results.push(await requestNvrRecording(supabase, alert, notifCache));
           break;
+        }
 
         case 'lockdown': {
           if (ruleTestMode) {

@@ -714,12 +714,14 @@ export type Database = {
           camera_id: string | null
           camera_name: string
           created_at: string
+          escalation_level: number
           id: string
           is_read: boolean
           is_test: boolean
           message: string
           severity: Database["public"]["Enums"]["rule_severity"]
           thumbnail: string | null
+          last_escalated_at: string | null
           timestamp: string
           type: Database["public"]["Enums"]["alert_type"]
           user_id: string
@@ -728,12 +730,14 @@ export type Database = {
           camera_id?: string | null
           camera_name: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -742,12 +746,14 @@ export type Database = {
           camera_id?: string | null
           camera_name?: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message?: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -7802,6 +7808,101 @@ export type Database = {
           },
         ]
       }
+      rule_alert_escalations: {
+        Row: {
+          age_minutes: number
+          alert_id: string
+          created_at: string
+          from_level: number
+          id: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Insert: {
+          age_minutes: number
+          alert_id: string
+          created_at?: string
+          from_level: number
+          id?: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Update: {
+          age_minutes?: number
+          alert_id?: string
+          created_at?: string
+          from_level?: number
+          id?: string
+          reason?: string
+          severity?: string
+          to_level?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_alert_escalations_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rule_action_log: {
+        Row: {
+          action: string
+          alert_id: string
+          created_at: string
+          detail: string | null
+          id: number
+          is_test: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          alert_id: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          alert_id?: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome?: string
+          rule_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_action_log_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rule_action_log_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rule_executions: {
         Row: {
           actions_executed: string[]
@@ -8763,6 +8864,8 @@ export type Database = {
           id: string
           start_time: string
           status: string
+          storage_path: string | null
+          thumbnail_storage_path: string | null
           thumbnail_url: string | null
           user_id: string
         }
@@ -8775,6 +8878,8 @@ export type Database = {
           id?: string
           start_time: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id: string
         }
@@ -8787,6 +8892,8 @@ export type Database = {
           id?: string
           start_time?: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id?: string
         }

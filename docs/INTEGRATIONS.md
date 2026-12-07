@@ -1,5 +1,13 @@
 # 🔌 Integrations Guide - Projeto VISÃO
 
+> ⚠️ **Estado real (2026-12-07).** Integrações que **existem no código**:
+> Telegram (`notify-alert`, `TELEGRAM_BOT_TOKEN`), e-mail via Resend
+> (`RESEND_API_KEY`), MediaMTX (streaming/HLS), Mapbox (via edge
+> `get-mapbox-token`, segredo `MAPBOX_PUBLIC_TOKEN`) e NVR Dahua por CGI
+> (`nvr-recording-download`). **Não existem**: OpenAI/GPT-4V, Bitrix24,
+> Google Calendar, Zabbix, Slack e quaisquer outras citadas abaixo — nenhuma
+> aparece em `supabase/functions/` nem em `src/`.
+
 ## Integrações Disponíveis
 
 ---
