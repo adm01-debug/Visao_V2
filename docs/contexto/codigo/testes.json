@@ -679,7 +679,7 @@
   {
    "arquivo": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
    "tipo": "unit",
-   "linhas": 304,
+   "linhas": 303,
    "testa": [
     "src/components/behavior/useBehaviorAnalysis.ts"
    ],
@@ -2668,9 +2668,9 @@
   {
    "arquivo": "tests/e2e/mobile-nav-padding.spec.ts",
    "tipo": "e2e",
-   "linhas": 79,
+   "linhas": 88,
    "testa": [],
-   "casos": 1
+   "casos": 2
   },
   {
    "arquivo": "tests/e2e/mobile-nav-scroll-positions.spec.ts",

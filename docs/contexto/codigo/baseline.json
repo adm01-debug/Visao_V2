@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
+  "commit": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
   "branch": "main",
-  "data_commit": "2026-12-06T13:58:28-03:00",
+  "data_commit": "2026-12-06T21:52:24-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "b601115",
+    "data": "2026-12-06",
+    "assunto": "fix(e2e): mobile-nav-padding pula quando não há sessão autenticada (#399)"
+   },
    {
     "sha": "dbef130",
     "data": "2026-12-06",
@@ -126,14 +131,9 @@
     "sha": "e9bb899",
     "data": "2026-12-04",
     "assunto": "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)"
-   },
-   {
-    "sha": "e7c6883",
-    "data": "2026-12-04",
-    "assunto": "fix: gate de stream_url cobre o browser e tira a url do cofre das telas (#366)"
    }
   ],
-  "arquivos_mudados_7d": 335,
+  "arquivos_mudados_7d": 336,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "package.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 159
+    "commits": 160
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3133,
   "arquivos_codigo": 2027,
-  "linhas_codigo": 349506,
+  "linhas_codigo": 349514,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1760,7 +1760,7 @@
   },
   "src/components": {
    "arquivos": 660,
-   "linhas": 90815
+   "linhas": 90814
   },
   "src/config": {
    "arquivos": 12,
@@ -1844,7 +1844,7 @@
   },
   "tests/e2e": {
    "arquivos": 39,
-   "linhas": 7252
+   "linhas": 7261
   },
   "tests/load": {
    "arquivos": 2,

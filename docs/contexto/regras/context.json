@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
+  "sha": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-06 19:58 UTC",
+  "generated_at": "2026-12-07 00:54 UTC",
   "files_total": 3206,
   "code_files": 2463,
-  "code_lines": 395176
+  "code_lines": 395184
  },
  "version": "1.3.2",
- "facts_hash": "abc691bc41a19ed4",
+ "facts_hash": "1aeb5246be481c15",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -52541,7 +52541,7 @@
   {
    "module": "src/components",
    "files": 660,
-   "lines": 90815,
+   "lines": 90814,
    "tables": [
     "agent_healing_actions",
     "agent_healing_runs",
@@ -54240,7 +54240,7 @@
   {
    "module": "tests",
    "files": 49,
-   "lines": 8876,
+   "lines": 8885,
    "tables": [],
    "exports": [
     "global-setup.ts: DiagnosticoDeBackend, sondarBackend, globalSetup, E2E_STORAGE_STATE_PATH, async",
@@ -145788,7 +145788,7 @@
   },
   "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx": {
    "path": "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
-   "lines": 304,
+   "lines": 303,
    "is_test": true,
    "rule_comments": [
     "behavior_analyses:  .select(...).order('created_at', {…}).limit(50)"
@@ -185269,7 +185269,7 @@
   },
   "tests/e2e/mobile-nav-padding.spec.ts": {
    "path": "tests/e2e/mobile-nav-padding.spec.ts",
-   "lines": 79,
+   "lines": 88,
    "is_test": true,
    "params": [
     {
@@ -185925,10 +185925,20 @@
   }
  },
  "git": {
-  "sha": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
+  "sha": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "b601115",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): mobile-nav-padding pula quando não há sessão autenticada (#399)",
+    "files": [
+     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+     "tests/e2e/mobile-nav-padding.spec.ts"
+    ]
+   },
    {
     "sha": "dbef130",
     "date": "2026-12-06",
@@ -186329,16 +186339,6 @@
     "files": [
      "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
     ]
-   },
-   {
-    "sha": "33c049f",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix: exige x-cron-secret na maintenance-alerts-dispatch (#352)",
-    "files": [
-     "supabase/functions/maintenance-alerts-dispatch/index.ts",
-     "supabase/migrations/20261204180000_guarda_maitenance_alerts_dispatch.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -186349,6 +186349,10 @@
    [
     "src/pages/AnalyticsPage.tsx",
     4
+   ],
+   [
+    "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
+    2
    ],
    [
     "src/hooks/useCameras.ts",
@@ -186407,19 +186411,15 @@
     2
    ],
    [
+    "tests/e2e/mobile-nav-padding.spec.ts",
+    1
+   ],
+   [
     "docs/estado/BANCO-ESTADO-REAL.md",
     1
    ],
    [
     "src/components/LiveFaceRecognition.tsx",
-    1
-   ],
-   [
-    "src/components/recordings/RecordingsTimeline.tsx",
-    1
-   ],
-   [
-    "src/components/vision/ModelWarmupBadge.tsx",
     1
    ]
   ]

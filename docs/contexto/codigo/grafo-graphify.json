@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "dbef130ffa78f3960250cf9573d7195fb4fb8a99",
+ "commit_do_grafo": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
  "grafo_atual": true,
  "nos": 23134,
- "arestas": 40302,
+ "arestas": 40303,
  "comunidades_total": 1987,
  "relacoes": {
   "calls": 4268,
@@ -17,7 +17,7 @@
   "dynamic_import": 169,
   "extends": 153,
   "implements": 4,
-  "imports": 8987,
+  "imports": 8988,
   "imports_from": 5321,
   "indirect_call": 278,
   "inherits": 43,
@@ -29,7 +29,7 @@
   "triggers": 120
  },
  "origem": {
-  "EXTRACTED": 40019,
+  "EXTRACTED": 40020,
   "INFERRED": 283
  },
  "comunidades": [
@@ -5016,7 +5016,7 @@
   "tests/e2e/mobile-nav-measured-overlap.spec.ts": "mobile-nav-scroll-positions.spec.ts",
   "tests/e2e/mobile-nav-multi-viewport-theme.spec.ts": "snapshotName.ts",
   "tests/e2e/mobile-nav-overlap.spec.ts": "lastRealElement.ts",
-  "tests/e2e/mobile-nav-padding.spec.ts": "gotoAuthenticated",
+  "tests/e2e/mobile-nav-padding.spec.ts": "authSession.ts",
   "tests/e2e/mobile-nav-scroll-positions.spec.ts": "mobile-nav-scroll-positions.spec.ts",
   "tests/e2e/mobile-nav-visual.spec.ts": "mobile-nav-visual.spec.ts",
   "tests/e2e/navigation.spec.ts": "navigation.spec.ts",
