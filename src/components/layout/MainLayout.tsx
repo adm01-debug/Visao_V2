@@ -19,6 +19,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { BottomNavigation } from '@/components/BottomNavigation';
+import { SystemStatusBar } from '@/components/SystemStatusBar';
 import { SwipeableView } from '@/components/SwipeableView';
 import { SectionErrorBoundary } from '@/components/layout/SectionErrorBoundary';
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
@@ -75,6 +76,14 @@ export function MainLayout({ children }: MainLayoutProps) {
           >
             <SectionErrorBoundary section="Conteúdo Principal">
               <PageTransition>{children}</PageTransition>
+            </SectionErrorBoundary>
+            {/* N-244: a edge `health` existia so para Pingdom/UptimeRobot. Aqui ela
+                passa a ser visivel para quem opera o painel. Dentro do <main> de
+                proposito: o `mb-mobile-nav` (padding-bottom do <main>) precisa ficar
+                DEPOIS da barra, senao o botao "Verificar" cai sob a BottomNavigation
+                no mobile — o spec `mobile-nav-measured-overlap` mede exatamente isso. */}
+            <SectionErrorBoundary section="Status do sistema">
+              <SystemStatusBar />
             </SectionErrorBoundary>
           </main>
         </SwipeableView>
