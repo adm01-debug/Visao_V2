@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRealtimeAlerts } from './useRealtimeAlerts';
 import { querySignal } from '@/lib/queryTimeout';
+import { enfileirarSeOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
 
 export type DbAlert = Tables<'alerts'>;
 export type DbAlertInsert = TablesInsert<'alerts'>;
@@ -57,6 +58,14 @@ export function useAlerts() {
   };
 
   const markAsRead = async (id: string) => {
+    if (
+      await enfileirarSeOffline({ type: 'update', table: 'alerts', data: { id, is_read: true } })
+    ) {
+      setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, is_read: true } : a)));
+      toast.info(MENSAGEM_NA_FILA);
+      return null;
+    }
+
     try {
       const { data, error } = await supabase
         .from('alerts')
@@ -76,6 +85,17 @@ export function useAlerts() {
   };
 
   const markAllAsRead = async () => {
+    const naoLidos = alerts.filter((a) => !a.is_read).map((a) => a.id);
+    if (naoLidos.length === 0) return;
+    if (navigator.onLine === false) {
+      for (const id of naoLidos) {
+        await enfileirarSeOffline({ type: 'update', table: 'alerts', data: { id, is_read: true } });
+      }
+      setAlerts((prev) => prev.map((a) => ({ ...a, is_read: true })));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
     try {
       const { error } = await supabase
         .from('alerts')
@@ -93,6 +113,12 @@ export function useAlerts() {
   };
 
   const deleteAlert = async (id: string) => {
+    if (await enfileirarSeOffline({ type: 'delete', table: 'alerts', data: { id } })) {
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
     try {
       const { error } = await supabase.from('alerts').delete().eq('id', id);
 
