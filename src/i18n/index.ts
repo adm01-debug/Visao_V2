@@ -39,7 +39,9 @@ i18n
     },
 
     react: {
-      useSuspense: true,
+      // Sem Suspense: o i18n carrega os recursos em memoria no init, e
+      // `useSuspense: true` suspendia a arvore inteira sem `<Suspense>` acima.
+      useSuspense: false,
     },
   });
 

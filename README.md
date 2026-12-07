@@ -1,19 +1,12 @@
-![Version](https://img.shields.io/badge/version-11.0.0-purple)
-![Quality Score](https://img.shields.io/badge/quality-A+-brightgreen)
-![Tests](https://img.shields.io/badge/tests-269%20passing-brightgreen)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![Coverage](https://img.shields.io/badge/coverage-85%25-green)
-![Components](https://img.shields.io/badge/components-304-orange)
-
 # 🎥 VISÃO - Sistema de Vigilância Inteligente
 
 <div align="center">
 
 ![VISÃO](https://img.shields.io/badge/VIS%C3%83O-Sistema%20de%20Vigil%C3%A2ncia-blue?style=for-the-badge)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=flat&logo=supabase)](https://supabase.com/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind-4.3.5-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
 
 **Sistema completo de vigilância por vídeo com IA para reconhecimento facial, detecção de objetos e alertas em tempo real.**
 
