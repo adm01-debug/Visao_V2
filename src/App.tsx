@@ -113,6 +113,7 @@ const EventAlertsDashboardPage = lazy(() => import('@/pages/EventAlertsDashboard
 const OutOfAreaEventsPage = lazy(() => import('@/pages/OutOfAreaEventsPage'));
 const NightSuspiciousEventsPage = lazy(() => import('@/pages/NightSuspiciousEventsPage'));
 const IncidentNotificationsPage = lazy(() => import('@/pages/IncidentNotificationsPage'));
+const MonitoringCentersPage = lazy(() => import('@/pages/MonitoringCentersPage'));
 const WeeklyReportPage = lazy(() => import('@/pages/WeeklyReportPage'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const AcessoNegado = lazy(() => import('@/pages/AcessoNegado'));
@@ -405,6 +406,19 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                       <IncidentNotificationsPage />,
                                       'Notificações de Incidentes'
                                     )}
+                                  </ProtectedLayoutRoute>
+                                }
+                              />
+                              <Route
+                                path="/centrais-monitoramento"
+                                element={
+                                  <ProtectedLayoutRoute>
+                                    <ProtectedRoute minRole="manager">
+                                      {withRouteErrorBoundary(
+                                        <MonitoringCentersPage />,
+                                        'Centrais de Monitoramento'
+                                      )}
+                                    </ProtectedRoute>
                                   </ProtectedLayoutRoute>
                                 }
                               />

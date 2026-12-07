@@ -31,6 +31,7 @@ import {
   Server,
   Terminal,
   Timer,
+  RadioTower,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -89,6 +90,13 @@ export const allCategories: NavCategory[] = [
       { id: 'ppe', label: 'EPIs', icon: HardHat, path: '/ppe' },
       { id: 'event-alerts', label: 'Eventos', icon: BellRing, path: '/event-alerts' },
       { id: 'alerts-timeline', label: 'Timeline', icon: Clock, path: '/alerts-timeline' },
+      {
+        id: 'monitoring-centers',
+        label: 'Centrais',
+        icon: RadioTower,
+        path: '/centrais-monitoramento',
+        minRole: 'manager',
+      },
     ],
   },
   {
