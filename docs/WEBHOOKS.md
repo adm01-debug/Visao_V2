@@ -10,7 +10,15 @@
 > - **Entrada**: a edge `public-api` aceita chaves de API (`api_keys`) para
 >   consulta de câmeras e alertas.
 >
-> O restante deste documento é especificação de recurso ainda não implementado.
+> **N-185 a N-188 implementados (reconciliado em 2026-12-08):** o envio de
+> saída existe em `send-alert-notification` (assinatura HMAC em
+> `_shared/webhookHmac.ts`, histórico em `webhook_deliveries`, retry em
+> `webhook_retry_queue` com backoff 1m/5m/15m/1h) e o catálogo de eventos é
+> despachado por cron na edge `webhook-events-dispatch` (cursor em
+> `webhook_event_cursor`). O cadastro é por URL em `notification_configs.webhook_urls`,
+> na aba Webhooks de Configurações. Onde este documento descreve tabelas
+> `webhook_endpoints`/`webhook_subscriptions` ou a rota `POST /webhooks/test`,
+> leia o equivalente real: `webhook_deliveries` e a edge `webhook-test`.
 
 ## Visão Geral
 
