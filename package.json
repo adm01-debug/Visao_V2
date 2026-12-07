@@ -470,6 +470,7 @@
     "eslint-scope": "9.1.2",
     "eslint-visitor-keys": "5.0.1",
     "espree": "11.2.0",
+    "fake-indexeddb": "6.2.9",
     "globals": "^17.14.0",
     "husky": "^9.0.0",
     "jest-axe": "^11.0.0",

@@ -251,7 +251,7 @@ Seed de alertas falsos: ver N-007.
 
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
-| N-083 | Gravações locais offline | ❌ | [A1] FAQ:38 | `public/sw.js:1-3` "Push-only… NEVER caches"; sem armazenamento local de vídeo | — |
+| N-083 | Gravações locais offline | ✅ | [A1] FAQ:38 | Clip vai para o IndexedDB (`src/lib/offlineStorage.ts`: store `offlineClips`, DB v3) **antes** do upload, em `useClipStorage.saveClip`; falha de upload preserva o blob em vez de descartá-lo. Reenvio automático no evento `online` e manual pela tela Gravações (`src/components/recordings/OfflineClipsPanel.tsx`). `public/sw.js` continua push-only: offline de **navegação** não é o escopo deste item. |
 | N-084 | Link de compartilhamento efêmero + marca d'água | ❌ | [F] sim-next-1.26-delta.md:89-90,108 | grep `share_link\|shareLink` → 0; `watermark` só como texto em `custodyManifest.ts` | Tudo |
 | N-085 | Gravações/clipes de vídeo persistidos | 🟨 | [A1] FC:264-268, RM:44; [D] IC:437, IC:278, IE09:130, IC:330, IEP:382; [G] 01:109, 02:132 | Código real (`RecordingsPage.tsx:99,270`, `useClipStorage.ts:57`, `ClipRecorderControls.tsx`), mas `video_clips` = 0 e 10/10 buckets vazios | 1 clipe gravado e listado em produção |
 | N-086 | Gravação contínua 24/7 | 🟨 | [A2] VIDEO_STREAMING.md:110; [F] frigate:86,181-182 | `docker/mediamtx-recording.yml:26-46` (`record: yes`) + `workers/media-uploader` → `upload-media`; `media_assets` e `stream_recordings` vazias. F dá ⚪ (fora do modelo SaaS) | Ativar em produção ou decidir o escopo |

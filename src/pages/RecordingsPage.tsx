@@ -62,6 +62,7 @@ import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
+import { OfflineClipsPanel } from '@/components/recordings/OfflineClipsPanel';
 import {
   downloadUrl,
   extractStoragePath,
@@ -327,6 +328,8 @@ export function RecordingsPage() {
   return (
     <PageContent>
       <PageMeta title="Gravações" description="Visualize e gerencie clips de vídeo gravados" />
+
+      <OfflineClipsPanel onUploaded={loadClips} />
 
       <div className="border-b border-border/40 bg-card/80 backdrop-blur-sm">
         <div className="container py-6">

@@ -18,6 +18,9 @@ vi.mock('react', async () => {
     ...actual,
     // useCallback retorna a mesma função (hook sem estado em teste unitário)
     useCallback: (fn: (...args: unknown[]) => unknown) => fn,
+    // O hook registra o reenvio de clips offline no evento `online`; em teste
+    // não há componente montado, então o efeito é no-op.
+    useEffect: () => undefined,
   };
 });
 
