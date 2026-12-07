@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
+  "sha": "165f667d99a972b3cb16a3dc29ae6f4f54eaf380",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
-  "generated_at": "2026-12-07 00:54 UTC",
+  "generated_at": "2026-12-07 01:10 UTC",
   "files_total": 3206,
   "code_files": 2463,
-  "code_lines": 395184
+  "code_lines": 395227
  },
  "version": "1.3.2",
- "facts_hash": "1aeb5246be481c15",
+ "facts_hash": "d22c2a9e81c38519",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -53930,7 +53930,7 @@
   {
    "module": "supabase/functions",
    "files": 155,
-   "lines": 33271,
+   "lines": 33314,
    "tables": [
     "agent_discoveries",
     "agent_relay_tasks",
@@ -56704,7 +56704,6 @@
     "file_url",
     "id",
     "start_time",
-    "storage_path",
     "thumbnail_url"
    ],
    "zone_events": [
@@ -58796,10 +58795,6 @@
    {
     "table": "registered_persons",
     "column": "training_photos"
-   },
-   {
-    "table": "video_clips",
-    "column": "storage_path"
    },
    {
     "table": "media_assets",
@@ -87502,6 +87497,12 @@
     "field": "status",
     "value": "acknowledged",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/public-api/index.ts",
+    "field": "status",
+    "value": "acknowledged",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/resolve-media-url/index.ts",
@@ -118796,6 +118797,7 @@
      ],
      "acknowledged": [
       "compara:src/components/maintenance/MaintenanceAlertsCard.tsx",
+      "compara:supabase/functions/public-api/index.ts",
       "escreve:supabase/functions/public-api/index.ts"
      ],
      "open": [
@@ -133458,11 +133460,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `training_photos` usada no código não existe no schema de `registered_persons`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `storage_path` usada no código não existe no schema de `video_clips`",
     "where": []
    },
    {
@@ -181044,7 +181041,7 @@
   },
   "supabase/functions/public-api/index.ts": {
    "path": "supabase/functions/public-api/index.ts",
-   "lines": 564,
+   "lines": 607,
    "tables": [
     {
      "table": "api_usage_logs",
@@ -181069,6 +181066,14 @@
     {
      "table": "arm_disarm_states",
      "op": "select,upsert"
+    },
+    {
+     "table": "event_alerts",
+     "op": "select"
+    },
+    {
+     "table": "event_alerts",
+     "op": "select"
     },
     {
      "table": "event_alerts",
@@ -181136,8 +181141,8 @@
      "triggered_at"
     ],
     "video_clips": [
-     "id",
-     "storage_path"
+     "file_url",
+     "id"
     ]
    },
    "storage": [
@@ -181167,6 +181172,11 @@
      "field": "status",
      "value": "acknowledged",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "acknowledged",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -185925,10 +185935,27 @@
   }
  },
  "git": {
-  "sha": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
+  "sha": "165f667d99a972b3cb16a3dc29ae6f4f54eaf380",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "commits": [
+   {
+    "sha": "165f667",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(api): clipe por file_url, acknowledge idempotente e periodo em alertas (#401)",
+    "files": [
+     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
+     "supabase/functions/public-api/index.ts"
+    ]
+   },
+   {
+    "sha": "0fdcc61",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(comportamento): analise indisponivel para de fabricar e gravar dado inventado (#398)",
+    "files": []
+   },
    {
     "sha": "b601115",
     "date": "2026-12-06",
@@ -186320,25 +186347,6 @@
     "files": [
      "supabase/functions/cron-watchdog/index.ts"
     ]
-   },
-   {
-    "sha": "490f85e",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat: aba de configuracao de epi por camera usa ppe_configs (#367)",
-    "files": [
-     "src/components/ppe/PPEConfigTab.tsx",
-     "src/pages/PPEPage.tsx"
-    ]
-   },
-   {
-    "sha": "dbfd048",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "chore(docs): atualiza inventario com N-046, N-063 e N-070 fechados (#365)",
-    "files": [
-     "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -186349,6 +186357,10 @@
    [
     "src/pages/AnalyticsPage.tsx",
     4
+   ],
+   [
+    "supabase/functions/public-api/index.ts",
+    2
    ],
    [
     "src/components/behavior/__tests__/useBehaviorAnalysis.test.tsx",
@@ -186364,10 +186376,6 @@
    ],
    [
     "src/pages/DashboardV2.tsx",
-    2
-   ],
-   [
-    "src/pages/PPEPage.tsx",
     2
    ],
    [

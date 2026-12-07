@@ -60,11 +60,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(api): clipe por file_url, acknowledge idempotente e periodo em alertas (#401)",
+   "fix(comportamento): analise indisponivel para de fabricar e gravar dado inventado (#398)",
    "fix(e2e): mobile-nav-padding pula quando não há sessão autenticada (#399)",
    "docs: reconcilia inventario com o banco real (buckets e particoes) (#395)",
-   "feat(recordings): timeline de gravações por câmera com zoom e marcadores (N-067) (#394)",
-   "feat(analytics): comparação com período anterior e estatísticas em tempo real (N-101, N-102) (#393)",
-   "feat(export): XLSX compartilhado e seguro em exportUtils e AnalyticsPage (#392)"
+   "feat(recordings): timeline de gravações por câmera com zoom e marcadores (N-067) (#394)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

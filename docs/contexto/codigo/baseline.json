@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b60111529a3dbd916d18366ea10a3b39a0e8f6dd",
+  "commit": "165f667d99a972b3cb16a3dc29ae6f4f54eaf380",
   "branch": "main",
-  "data_commit": "2026-12-06T21:52:24-03:00",
+  "data_commit": "2026-12-06T21:52:52-03:00",
   "remote": "https://github.com/adm01-debug/Visao_V2",
   "ultimos_commits": [
+   {
+    "sha": "165f667",
+    "data": "2026-12-06",
+    "assunto": "fix(api): clipe por file_url, acknowledge idempotente e periodo em alertas (#401)"
+   },
+   {
+    "sha": "0fdcc61",
+    "data": "2026-12-06",
+    "assunto": "fix(comportamento): analise indisponivel para de fabricar e gravar dado inventado (#398)"
+   },
    {
     "sha": "b601115",
     "data": "2026-12-06",
@@ -121,16 +131,6 @@
     "sha": "46de688",
     "data": "2026-12-04",
     "assunto": "fix(cron): apaga historico de cron em lotes para nao estourar timeout (#370)"
-   },
-   {
-    "sha": "4e3771a",
-    "data": "2026-12-04",
-    "assunto": "docs(estado): fecha n-017 e registra o runbook de deploy das edges (#369)"
-   },
-   {
-    "sha": "e9bb899",
-    "data": "2026-12-04",
-    "assunto": "fix(ptz): senha PTZ cifrada em envelope DEK/KEK (N-017) (#368)"
    }
   ],
   "arquivos_mudados_7d": 336,
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "pasta": "src/lib/__tests__",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 160
+    "commits": 162
    },
    {
     "autor": "dependabot[bot]",
@@ -324,7 +324,7 @@
  "contagens": {
   "arquivos_total": 3133,
   "arquivos_codigo": 2027,
-  "linhas_codigo": 349514,
+  "linhas_codigo": 349557,
   "rotas": 90,
   "rotas_http_backend": 25,
   "vistas_por_id": 0,
@@ -1836,7 +1836,7 @@
   },
   "supabase/functions": {
    "arquivos": 154,
-   "linhas": 33005
+   "linhas": 33048
   },
   "tailwind.config.ts": {
    "arquivos": 1,

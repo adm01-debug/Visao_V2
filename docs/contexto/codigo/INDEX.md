@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b60111529a3dbd916d18366ea10a3b39a0e8f6dd` (2026-12-06T21:52:24-03:00).
+Publicado em `docs/contexto/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `165f667d99a972b3cb16a3dc29ae6f4f54eaf380` (2026-12-06T21:52:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 3133 |
 | arquivos_codigo | 2027 |
-| linhas_codigo | 349514 |
+| linhas_codigo | 349557 |
 | rotas | 90 |
 | rotas_http_backend | 25 |
 | vistas_por_id | 0 |
@@ -404,7 +404,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:1048
 
 ## Grafo de código (graphify)
-- 23134 nós · 40303 arestas · 1987 comunidades · grafo do commit `b6011152`
+- 23134 nós · 40303 arestas · 1987 comunidades · grafo do commit `165f667d`
 - comunidades maiores: button.tsx (536), cn (493), layout/MainLayout.tsx (344), scripts (339), App.tsx (220), react (170), CameraSetupWizard.tsx (127), LocalAgentsPage.tsx (113), cors.ts (113), PtzCalibrationPanel.tsx (105), webhookSchemas.ts (97), DashboardV2.tsx (94)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/contexts/AuthContext.tsx), q() (scripts/supabase_snapshot/snapshot.py), useCameras() (src/hooks/useCameras.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), fail() (scripts/automation.mjs), getOfflineDB() (src/lib/offlineStorage.ts), useToast() (src/hooks/use-toast.ts), fail() (scripts/graphify-local.mjs), .metadata() (scripts/supabase_snapshot/test_snapshot.py), MaintenanceError (scripts/maintenance/lib.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -414,7 +414,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG.md (26)
 - bun.lock (24)
 - package-lock.json (23)
-- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (19)
+- docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md (20)
 - scripts/automation.config.json (11)
 - scripts/README.md (8)
 - docs/agentes/github-ci.md (6)
@@ -1005,6 +1005,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [2026-11-28] - R1 aplicado e verificado em producao
 
 ## Últimos commits
+- 2026-12-06 `165f667` fix(api): clipe por file_url, acknowledge idempotente e periodo em alertas (#401)
+- 2026-12-06 `0fdcc61` fix(comportamento): analise indisponivel para de fabricar e gravar dado inventado (#398)
 - 2026-12-06 `b601115` fix(e2e): mobile-nav-padding pula quando não há sessão autenticada (#399)
 - 2026-12-06 `dbef130` docs: reconcilia inventario com o banco real (buckets e particoes) (#395)
 - 2026-12-06 `8878244` feat(recordings): timeline de gravações por câmera com zoom e marcadores (N-067) (#394)
@@ -1018,8 +1020,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `c57996f` fix(e2e): overlay de hit-target nao conta como flutuante (#384)
 - 2026-12-05 `1942360` fix(cron): reagenda os 3 jobs para mandarem o x-cron-secret (#383)
 - 2026-12-05 `5818e0d` infra(docker): imagem roda sem root e o build volta a funcionar (#372)
-- 2026-12-05 `1470e6c` fix(alertas): camera offline cronica para de repetir alerta a cada 30 min (#379)
-- 2026-12-05 `db3ac97` fix(seguranca): as tres edges de cron que rodavam sem prova de origem (#381)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

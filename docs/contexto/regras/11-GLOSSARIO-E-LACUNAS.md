@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b60111529a` · branch `main` · 2026-12-07 00:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `165f667d99` · branch `main` · 2026-12-07 01:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -393,7 +393,6 @@
 | coluna | coluna `is_active` usada no código não existe no schema de `cameras` |  |
 | coluna | coluna `type` usada no código não existe no schema de `cameras` |  |
 | coluna | coluna `training_photos` usada no código não existe no schema de `registered_persons` |  |
-| coluna | coluna `storage_path` usada no código não existe no schema de `video_clips` |  |
 | coluna | coluna `storage_bucket` usada no código não existe no schema de `media_assets` |  |
 | coluna | coluna `storage_key` usada no código não existe no schema de `media_assets` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
