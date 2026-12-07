@@ -122,3 +122,48 @@ Nenhuma delas contém trabalho que `main` não tenha.
 | `pg_publication_tables` (`supabase_realtime`)                                          | 23                                             |
 | funções internas executáveis por `anon`                                                | 0                                              |
 | `camera_events`, `event_detections`, `dwell_sessions`, `zone_events`, `ppe_violations` | 0                                              |
+
+## 8. Fechamento da limpeza e o único conteúdo realmente recuperado
+
+Depois das seções 2 a 6, a limpeza foi executada em 2026-12-07 e 08:
+
+| Medida                                           | Antes | Depois |
+| ------------------------------------------------ | ----- | ------ |
+| heads locais no clone                            | 137   | 3      |
+| branches remotas `claude/*`                      | 21    | 1      |
+| tags de arquivo `arquivo/2026-12-07/*` no remoto | 20    | 131    |
+
+Cada head local com commits à frente de `main` foi etiquetada como
+`arquivo/2026-12-07/local-<slug>` e enviada ao GitHub **antes** de ser apagada
+(`git ls-remote --tags` confirma 111 novas tags). Nada existiu apenas no disco.
+
+Das 137 heads, **uma** guardava conteúdo que `main` não tinha: `claude/docs-edges-deno-readme-0612-0730`,
+com 8 `README.md` de edge functions. `main` tinha **zero** README em `supabase/functions/`. Os 8 arquivos
+foram recuperados em `supabase/functions/<edge>/README.md`, cada afirmação conferida contra o código antes
+de entrar (PR #443):
+
+| README           | Afirmação corrigida na recuperação                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `analyze-image`  | não verifica JWT no código — depende só de `verify_jwt` do gateway                                                 |
+| `compare-faces`  | idem                                                                                                               |
+| `detect-faces`   | idem                                                                                                               |
+| `frame-producer` | autentica por `Authorization: Bearer <SERVICE_ROLE_KEY>` **ou** `x-internal-secret` contra `internal_cron_secrets` |
+| `process-frame`  | exige `auth.getUser()` **e** vínculo em `organization_members` da organização do corpo                             |
+| `public-api`     | aceita apenas `Authorization: Bearer`, com rate limit por chave                                                    |
+| `cron-watchdog`  | usa `assertCronSecret` (`_shared/cronGuard.ts`), não senha em query string                                         |
+| `admin-users`    | chama `rpc('has_role', { _role: 'admin' })` antes de qualquer ação                                                 |
+
+Também foi criado `supabase/functions/README.md`, que não existia: índice das 82 edges e a tabela dos
+4 padrões reais de proteção. O `README.md` de `supabase/functions/` da branch antiga foi descartado
+porque dizia "8 Edge Functions" quando existem 82.
+
+As demais heads da seção 6 não foram recuperadas porque o conteúdo delas é **superado** ou **obsoleto**
+frente a `main` — a tabela registra qual dos dois casos e a evidência.
+
+### O que continua aberto de propósito
+
+| Item                                                   | Por que não foi tocado                                                              |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| PR #418 (`claude/feat-regras-n077-recupera-1208-0700`) | aplica migrations que apagam 24.312 alertas; decisão destrutiva é do dono (Regra 8) |
+| 6 PRs do dependabot                                    | bump de dependências; CI decide, não é trabalho de agente a preservar               |
+| deploy Vercel                                          | HTTP 402 `DEPLOYMENT_DISABLED` — bloqueio de conta, não de código                   |
