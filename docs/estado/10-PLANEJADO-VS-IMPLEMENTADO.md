@@ -43,8 +43,8 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 105 ✅ · 224 🟨 · 112 ❌
-> (N-235 e N-038 fechados; N-235 ver nota da linha.) (441 linhas listadas;
+> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 106 ✅ · 223 🟨 · 112 ❌
+> (N-235, N-038 e N-037 fechados; N-235 ver nota da linha.) (441 linhas listadas;
 > a linha ⚪ da seção 4 está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
@@ -165,7 +165,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-034 | RTMP ingest + webhook `ingest-auth` | 🟨 | [A2] VIDEO_STREAMING.md:16, MEDIAMTX_SETUP.md:72-74,124; [G] 06:64, 03:178 | `rtmp: yes` (`docker/mediamtx.yml:88`), UI `CameraIngestPushCard.tsx`; `ingest-auth` chamado só pelo MediaMTX | Servidor no ar + `INGEST_WEBHOOK_SECRET` |
 | N-035 | Qualidade Ultra 4K | ✅ | [A2] VIDEO_STREAMING.md:67-74 | `StreamQuality` só tinha `360p`–`1080p` e o manifesto HLS achatava todo nível ≥1080 em `1080p`; `setQuality` procurava `height === 1080` e não fazia nada em stream 4K. Agora `src/lib/streamQuality.ts` rotula pela altura real (`2160p`, `1440p`, …), `qualidadesDisponiveis` monta o seletor sem repetir rótulo e `indiceDoNivel` escolhe o nível exato ou o mais próximo; `VideoQualitySelector` mostra 4K/QHD | — |
 | N-036 | Coluna `cameras.stream_type` | 🟨 | [A2] MEDIAMTX_SETUP.md:132-142 | Não existe (há `substream_protocol`) | Corrigir o doc |
-| N-037 | Snapshot persistido (`imageUrl`/`thumbnailUrl`) | 🟨 | [A2] VIDEO_STREAMING.md:128-144 | **Correção 2026-12-08:** o bucket `camera-snapshots` **existe** (confirmado no banco) e é usado por `useFirstSnapshot` e pelas edges `timelapse-capture`/`timelapse-render`. O que falta é o botão de snapshot ao vivo (`VideoStreamPlayer.tsx:273-281`) persistir a imagem em vez de só baixar o arquivo | Persistência |
+| N-037 | Snapshot persistido (`imageUrl`/`thumbnailUrl`) | ✅ | [A2] VIDEO_STREAMING.md:128-144 | Ok: o bucket `camera-snapshots` existe e o botão de snapshot do player agora persiste. `src/lib/snapshotPersist.ts` converte o data URL em Blob e envia para a edge `upload-media` (grava no bucket e registra em `media_assets`, com checksum, retenção e purga já existentes); `VideoStreamPlayer.handleSnapshot` mantém o download local e mostra toast de salvo/falha. Sem sessão válida a captura continua baixando e avisa que não foi salva. | Persistência |
 | N-038 | Métricas de player (stalls, startup, rebuffer) | ✅ | [A2] VIDEO_STREAMING.md:173-179 | `logPreviewEvent` só era chamado por `LivePreviewPlayer` — o player principal (`useVideoStream`), onde ficam 100% das câmeras, nunca gravava nada; por isso a tabela ficou 2.428 linhas de um único fluxo. Agora `useVideoStream` emite `started` (com latência de conexão e resolução) e `failed` (código do erro), uma vez por conexão, e o cache de `user_id` é invalidado na troca de sessão (antes o id do usuário anterior ia no payload e a RLS descartava em silêncio). | Telemetria ativa |
 | N-039 | Fallback de URL `resolve-camera-url` / `get_camera_stream_url` | 🟨 | [C] CHANGELOG.md:29-32; [G] 08:62-104, ESTADO:288 | Corrigido (`resolve-camera-url/index.ts:118-123` usa `_camera_id`/`_key`), mas com 0 chamadores (`useCameraStreamUrl.ts:3,8` proíbe o browser). Divergência: G dá ✅ código | Consumidor; deploy da edge NÃO VERIFICADO |
 | N-040 | Saúde de streams `/stream-health`, banda `/bandwidth-monitor`, parâmetros de alerta, `/stream-settings` | 🟨 | [G] 01:117-119, 01:123, 03:212 | Rotas no menu; `stream_health_checks` e `camera_bandwidth_samples` vazias; banda escrita só pelo cliente | Produtor (cron `stream-health-probe`) vivo |
