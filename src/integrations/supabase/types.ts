@@ -7802,6 +7802,57 @@ export type Database = {
           },
         ]
       }
+      rule_action_log: {
+        Row: {
+          action: string
+          alert_id: string
+          created_at: string
+          detail: string | null
+          id: number
+          is_test: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          alert_id: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          alert_id?: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome?: string
+          rule_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_action_log_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rule_action_log_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rule_executions: {
         Row: {
           actions_executed: string[]
