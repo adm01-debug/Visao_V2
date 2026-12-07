@@ -40,7 +40,8 @@ import {
   FirmwareAutodetectCard,
   type FirmwareAutodetectSuggestion,
 } from './FirmwareAutodetectCard';
-import { buildRtspUrl } from '@/components/cameras/addCameraSchema';
+import { buildRtspUrl, stripUrlCredentials } from '@/components/cameras/addCameraSchema';
+import { useCameraVault } from '@/hooks/useCameraVault';
 
 const nvrFormSchema = z.object({
   name: z.string().trim().min(2, 'Nome obrigatório').max(80),
@@ -77,6 +78,7 @@ export function AddNvrDialog({ open, onOpenChange, onCreated }: AddNvrDialogProp
   const [values, setValues] = useState<NvrFormValues>(DEFAULTS);
   const [errors, setErrors] = useState<Partial<Record<keyof NvrFormValues, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const { storeCredentials } = useCameraVault();
 
   const templates: RtspTemplate[] = useMemo(
     () => getTemplatesForBrand(values.brand),
@@ -177,15 +179,48 @@ export function AddNvrDialog({ open, onOpenChange, onCreated }: AddNvrDialogProp
         p_port: parsed.data.port,
         p_template_id: parsed.data.templateId,
         p_channels: parsed.data.channels,
+        // `stream_url` é gravado direto por esta RPC: vai sanitizado, sem
+        // usuário/senha embutidos (a credencial sobe depois, ao cofre).
         p_channel_urls: previewUrls.map((c) => ({
           channel: c.channel,
-          url: c.url,
+          url: stripUrlCredentials(c.url),
           substream: c.substream ?? null,
         })),
       });
       if (error) throw error;
+      const nvrId = data as unknown as string;
+
+      const canaisComCredenciais = previewUrls.filter((c) => stripUrlCredentials(c.url) !== c.url);
+      if (canaisComCredenciais.length > 0) {
+        const { data: criadas, error: erroCameras } = await supabase
+          .from('cameras')
+          .select('id, channel_number')
+          .eq('nvr_id', nvrId);
+        if (erroCameras) {
+          toast.warning('NVR criado, mas as credenciais dos canais não puderam ser guardadas');
+        } else {
+          const porCanal = new Map<number, string>(
+            (criadas ?? []).map((c) => [c.channel_number as number, c.id])
+          );
+          let falhas = 0;
+          for (const canal of canaisComCredenciais) {
+            const cameraId = porCanal.get(canal.channel);
+            if (!cameraId) continue;
+            try {
+              await storeCredentials(cameraId, canal.url);
+            } catch {
+              falhas += 1;
+            }
+          }
+          if (falhas > 0) {
+            toast.warning(
+              `NVR criado, mas ${falhas} credencial(is) de canal ficaram fora do cofre`
+            );
+          }
+        }
+      }
       toast.success(`NVR cadastrado — ${previewUrls.length} canal(is) importado(s)`);
-      onCreated?.(data as unknown as string);
+      onCreated?.(nvrId);
       onOpenChange(false);
       reset();
     } catch (err) {
