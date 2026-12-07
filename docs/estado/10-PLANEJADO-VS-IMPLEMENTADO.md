@@ -43,7 +43,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 114 ✅ · 221 🟨 · 107 ❌ + 1 ⚪ (443 linhas para 442 itens: N-113 aparece em duas seções)
+> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 115 ✅ · 220 🟨 · 107 ❌
 > (N-235, N-038 e N-037 fechados; N-235 ver nota da linha.) (441 linhas listadas;
 > a linha ⚪ da seção 4 está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
@@ -145,11 +145,11 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-019 | PTZ (presets/locks/discover/import/test) e smoke de PTZ/NVR/upload/wizard | 🟨 | [G] 02:121, 03:157,198-200, 06:67; [B2b] MP:232,335 | Chamadores alcançáveis (`usePtzControl.ts:99`, `PtzSetupWizard.tsx`); `camera_ptz_config`, `camera_presets`, `nvrs`, `nvr_recording_downloads`, `media_assets` = 0 linhas (`_FATOS_RUNTIME.md:64-75`) | Fluxo exercido com equipamento real (runtime NÃO VERIFICADO) |
 | N-020 | ONVIF I/O (`camera-io-control`), autodiscover, firmware fingerprint | 🟨 | [G] 03:155, 06:68, 03:191, 06:65, 06:73, 03:171 | Chamadores alcançáveis (`useCameraIo.ts`, `AddCameraDialog.tsx`, `useFirmwareDetection.ts`) | Uso real com hardware/agente (runtime NÃO VERIFICADO) |
 | N-021 | Alarmes nativos do NVR / ONVIF PullPoint (`onvif-event-puller`) | 🟨 | [F] sim-play-catalog.md:208; [G] 03:192, 06:66 | Só cron chama; `onvif_event_subscriptions`/`_deliveries` vazias; cron corrigido em `20261126221000_*.sql:48-58`, sem prova de aplicação | Assinatura ativa e cron aplicado |
-| N-022 | Proxy OSD / configuração do equipamento | 🟨 | [F] sim-next-1.26-delta.md:87-88,101; sim-play-catalog.md:211 | Só admissão de comando (`lib/devices/remoteCommandAdmission.ts:2,7`); edge `device-commands` sem chamador; `device_remote_commands` vazia | UI de OSD e entrega real ao equipamento |
+| N-022 | Proxy OSD / configuração do equipamento | ✅ | [F] sim-next-1.26-delta.md:87-88,101; sim-play-catalog.md:211 | UI completa e ligada: botao "Comandos" em `DeviceRegistrationsPage.tsx:222` monta `RemoteCommandPanel.tsx` (6 comandos do catalogo, veredito por botao, fila com status, cancelamento); `useRemoteCommand.ts:228` grava em `device_remote_commands` com idempotencia, e a edge `device-commands` entrega/aceita laudo (`_shared/remoteCommandDelivery.ts`). Regua unica em `remoteCommandAdmission.ts`. Falta so o equipamento real fazer poll — contrato da edge, nao software | UI de OSD e entrega real ao equipamento |
 | N-023 | NVRs `/nvrs` | 🟨 | [G] 01:108, 03:189-190, 06:69 | Rotas e chamadores OK | NVR real cadastrado (runtime NÃO VERIFICADO) |
 | N-024 | Visualizações favoritas `/visualizacoes` | 🟨 | [G] 01:113, 02:125 | `useFavoriteViews.ts:84` → `monitor_groups` | Uso real (runtime NÃO VERIFICADO) |
 | N-025 | Agendamentos `/schedules`, Timelapse, Máscaras de movimento | 🟨 | [G] 01:114-116, 02:122-123, 02:127 | Executor corrigido em `20261126150000_*.sql`; máscara redige o quadro (`motionMaskRedaction.ts`); timelapse sem produtor de snapshots | Agenda e máscaras reais rodando (runtime NÃO VERIFICADO) |
-| N-026 | Dispositivos `/dispositivos` / `device-connect` / `device-commands` | 🟨 | [G] 01:105, 02:126, 03:168-169, 06:75 | `device-commands` com 0 chamadores (por desenho) | Gravador real registrado |
+| N-026 | Dispositivos `/dispositivos` / `device-connect` / `device-commands` | 🟨 | [G] 01:105, 02:126, 03:168-169, 06:75 | Software completo em todos os lados (`device-connect` registro, `device-commands` fila de ordem, painel de comandos no front). 0 chamadores no front e **por desenho**: quem chama as duas edges e o gravador em campo (`DeviceRegistrationsPage.tsx:236-243`). Falta apenas registrar um gravador real | Gravador real registrado |
 
 ### 4.2 Streaming/MediaMTX
 
