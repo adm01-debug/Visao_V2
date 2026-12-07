@@ -16,6 +16,19 @@
 -- precisavam de REPLICA IDENTITY FULL (sem ela o Realtime nao manda os valores
 -- antigos e o filtro do cliente descarta o evento). Alinha com o que a #418
 -- previa; idempotente.
+-- ROLLBACK:
+--   ALTER PUBLICATION supabase_realtime DROP TABLE public.plate_detections;
+--   ALTER PUBLICATION supabase_realtime DROP TABLE public.zones;
+--   ALTER PUBLICATION supabase_realtime DROP TABLE public.dwell_sessions;
+--   ALTER TABLE public.alerts REPLICA IDENTITY DEFAULT;
+--   ALTER TABLE public.cameras REPLICA IDENTITY DEFAULT;
+--   ALTER TABLE public.camera_events REPLICA IDENTITY DEFAULT;
+--   ALTER TABLE public.zone_events REPLICA IDENTITY DEFAULT;
+--   ALTER TABLE public.test_mode_sessions REPLICA IDENTITY DEFAULT;
+--   ALTER TABLE public.rule_executions REPLICA IDENTITY DEFAULT;
+
+BEGIN;
+
 ALTER TABLE public.alerts REPLICA IDENTITY FULL;
 ALTER TABLE public.cameras REPLICA IDENTITY FULL;
 ALTER TABLE public.camera_events REPLICA IDENTITY FULL;
@@ -69,3 +82,5 @@ BEGIN
   END IF;
 END
 $conf$;
+
+COMMIT;
