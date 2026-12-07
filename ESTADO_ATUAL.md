@@ -190,30 +190,32 @@ continuam no banco e dependem da limpeza aprovada pelo dono.
 **O risco não se consumou:** zero linhas em produção com `camera_name='Upload Manual'` e zero com
 `confidence=0.92`, ou seja, os caminhos existiam mas nunca chegaram a gravar.
 
-### 6. Rotina de alertas de manutenção quebrada há 14 dias 🟨
+### 6. Rotina de alertas de manutenção ✅
 
-`evaluate_maintenance_alerts()` falha em **100% das execuções** desde 2026-08-02 (338 falhas /
-45 sucessos) — `column reference "severity" is ambiguous`, linha 226. A rotina que avisa é a que
-está quebrada, então o silêncio parece normalidade. **Correção de uma linha.**
+`evaluate_maintenance_alerts()` falhava em 100% das execuções (`column reference "severity" is
+ambiguous`). **Corrigido**: `cron.job_run_details` mostra 1 falha em 2026-12-04 e sucesso desde
+então — 19 execuções em 12-07, 24 em 12-06, 24 em 12-05. O erro de ambiguidade saiu da definição
+da função.
 
 ### 7. Notificação nunca sai 🟨
 
-`cron_watchdog_escalations`: 7.184 linhas, **100% com `delivery_error='telegram_not_configured'`**.
-`maintenance_dispatch_runs`: 52 linhas, **100% `outcome='muted'`, `sent=0`** — com ~~739 alertas
-críticos abertos~~. O sistema detecta e registra; ninguém é avisado.
+`cron_watchdog_escalations`: 16.202 linhas, **100% com `delivery_error='telegram_not_configured'`**.
+`maintenance_dispatch_runs`: 293 linhas, **100% `outcome='muted'`, `sent=0`**, a última em
+2026-12-07 15:33 UTC. O sistema detecta e registra; ninguém é avisado. Falta `TELEGRAM_BOT_TOKEN` /
+`TELEGRAM_CHAT_ID` no ambiente das edges.
 
-> **CORREÇÃO (validação):** o número **739 estava errado e sem lastro** — não aparecia em nenhum
-> documento de detalhe. A tabela `public.alerts` sequer tem coluna `status`; o campo é `is_read`.
-> Recalculado: **19 alertas `critical`** (15 não lidos) e **26.821 `high`, 100% não lidos**.
-> De 26.879 alertas gerados, **26.871 (99,97%) nunca foram lidos**. O achado real é mais grave que
-> o número errado sugeria: não é fila acumulada, é canal sem leitor. Ver `09-VALIDACAO.md`.
+Estado medido em `public.alerts` (2026-12-07): 24.312 linhas — 12.156 `medium` (6.078 lidos),
+6.078 `high` (**0 lidos**) e 6.078 `critical` (todos lidos). A coluna de leitura é `is_read`, não
+`status`. O achado real não é fila acumulada, é canal sem leitor. Ver `09-VALIDACAO.md`.
 
-### 8. Seis funções sem autenticação com privilégio total 🟨
+### 8. Seis funções de cron com privilégio total ✅
 
 `glacier-stuck-monitor`, `maintenance-alerts-dispatch`, `preview-telemetry-alert`,
-`stream-health-probe`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert`: `verify_jwt = false`,
-zero verificação interna, usando `service_role`. O mecanismo que resolveria isso existe —
-`_shared/webhookHmac.ts` — e tem **zero consumidores**.
+`stream-health-probe`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert` mantêm
+`verify_jwt = false` em `supabase/config.toml`, mas **todas chamam `assertCronSecret`**
+(`supabase/functions/_shared/cronGuard.ts`) na entrada: sem `x-cron-secret` igual a `CRON_SECRET`
+respondem `401`. Hoje 11 edges usam essa guarda. `_shared/webhookHmac.ts` segue sem consumidor —
+é outro mecanismo (assinatura de webhook), não esta proteção.
 
 ### 9. Documentação que afirma o oposto do medido 🟦
 
