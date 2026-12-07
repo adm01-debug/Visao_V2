@@ -28,6 +28,7 @@
     "loadtest:cameras:k6": "k6 run tests/load/k6-camera-previews.js",
     "build": "npm run check:mobile-nav:auto && npm run check:page-content && npm run check:single && npm run check:skeletons -- --skip-build && npm run gen:audit-pdf && npm run check:supabase-build-env && vite build && node scripts/generate-version-json.mjs && npm run check:critical-path && npm run check:tailwind-animations",
     "gen:audit-pdf": "node scripts/generate-audit-pdf.mjs",
+    "gen:api-sdk": "node scripts/generate-api-sdk.mjs",
     "check:tailwind-animations": "node scripts/check-tailwind-animations.mjs",
     "build-storybook": "storybook build",
     "prebuild:dev": "npm run type-check:strict",
