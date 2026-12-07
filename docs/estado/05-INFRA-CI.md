@@ -57,7 +57,7 @@
 
 ## 0. PROVA EMPÍRICA — PR real #88 (diff de 2 arquivos `.md`)
 
-Fonte: o coordenador abriu o PR #88 em `adm01-debug/vis-o-v2` contendo **exclusivamente** dois
+Fonte: o coordenador abriu o PR #88 em `adm01-debug/Visao_V2` contendo **exclusivamente** dois
 arquivos Markdown novos em `docs/estado/`. Nenhum código, nenhum lockfile tocado. Os achados
 abaixo são **observação de execução real**, não inferência — e foram reconferidos contra os
 arquivos deste repositório.
@@ -122,7 +122,7 @@ Os 2 que escapam (`terraform.yml`, `rollback.yml`) não instalam nada porque nã
 > merge só pode acontecer por bypass administrativo. Se **não** existir, os checks vermelhos
 > são cosméticos e merges acontecem sem qualquer verificação. **Qual dos dois cenários é o
 > real: NAO_VERIFICADO** — exige
-> `gh api repos/adm01-debug/vis-o-v2/branches/main/protection`.
+> `gh api repos/adm01-debug/Visao_V2/branches/main/protection`.
 > Ambos os cenários são graves; o segundo é o mais provável, dado que
 > `git log --oneline -5` mostra merges recentes em `main` (`5378651 merge: master para main`).
 
@@ -880,7 +880,7 @@ marcados como **NAO_VERIFICADO**. Nenhuma verificação foi simulada.
    checks são puramente cosméticos. Agravado pela colisão de nome "CI" (§3.1) — não é possível
    saber se a regra aponta para `ci.yml` ou `test.yml` — e pelo fato de `cancelled` não contar
    como falha em várias configurações. Para fechar:
-   `gh api repos/adm01-debug/vis-o-v2/branches/main/protection`.
+   `gh api repos/adm01-debug/Visao_V2/branches/main/protection`.
 
 2. **Se `bun.lock` carrega a mesma entrada obrigatória de `@swc/core-win32-x64-msvc`.**
    `pr-verify.yml` e `e2e-playwright.yml` usam `bun install --frozen-lockfile` e mesmo assim
