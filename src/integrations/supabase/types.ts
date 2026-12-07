@@ -8864,6 +8864,8 @@ export type Database = {
           id: string
           start_time: string
           status: string
+          storage_path: string | null
+          thumbnail_storage_path: string | null
           thumbnail_url: string | null
           user_id: string
         }
@@ -8876,6 +8878,8 @@ export type Database = {
           id?: string
           start_time: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id: string
         }
@@ -8888,6 +8892,8 @@ export type Database = {
           id?: string
           start_time?: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id?: string
         }

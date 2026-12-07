@@ -97,6 +97,10 @@ export function useClipStorage(cameraId: string, cameraName: string) {
             duration: clip.duration,
             file_url: urlData.signedUrl,
             thumbnail_url: thumbnailUrl,
+            // N-089: a URL assinada vence em 7 dias; sem o path o arquivo
+            // vencido nao pode mais ser apagado do bucket.
+            storage_path: fileName,
+            thumbnail_storage_path: thumbPath ?? null,
             status: 'completed',
           })
           .select()
