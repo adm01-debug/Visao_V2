@@ -1,5 +1,14 @@
 # 📚 API Reference - Projeto VISÃO
 
+> ⚠️ **Estado real (2026-12-07): a base `https://api.visao.app/v1` não existe.**
+> O VISÃO é um app React + Supabase; não há API REST própria servida nesse
+> domínio. O que existe de verdade: as **Edge Functions** do projeto Supabase
+> (URL `https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/<nome>`, com JWT
+> do usuário ou segredo de cron), a API REST gerada pelo Supabase
+> (`/rest/v1/<tabela>` com RLS) e o `public-api` para chaves de API.
+> A lista de endpoints reais está em `docs/API.md`; use-a em vez desta página,
+> que é uma especificação herdada de planejamento anterior.
+
 ## Base URL
 
 ```
