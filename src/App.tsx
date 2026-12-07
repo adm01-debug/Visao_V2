@@ -18,6 +18,7 @@ import { SplashScreen } from '@/components/LoadingSpinner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { PanicButton } from '@/components/PanicButton';
+import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { TraceIdManager } from '@/components/TraceIdManager';
 import { HistoryProvider } from '@/contexts/HistoryContext';
 import { FilterPersistenceProvider } from '@/providers/FilterPersistenceProvider';
@@ -88,6 +89,7 @@ const JourneyReportsPage = lazy(() => import('@/pages/JourneyReportsPage'));
 const CollaboratorFlowMapPage = lazy(() => import('@/pages/CollaboratorFlowMapPage'));
 const GoalsAlertsPage = lazy(() => import('@/pages/GoalsAlertsPage'));
 const UserManagementPage = lazy(() => import('@/pages/UserManagementPage'));
+const AdminFeedbackPage = lazy(() => import('@/pages/AdminFeedbackPage'));
 const CoveragePage = lazy(() => import('@/pages/CoveragePage'));
 const OperationsPage = lazy(() => import('@/pages/OperationsPage'));
 const TestModePage = lazy(() => import('@/pages/TestModePage'));
@@ -171,6 +173,9 @@ const ProtectedLayoutRoute = ({ children }: { children: React.ReactNode }) => {
     <>
       <MainLayout>{children}</MainLayout>
       <PanicButton />
+      {/* N-242: feedback do usuario, fora do MainLayout pelo mesmo motivo do
+          PanicButton (`filter` do PageTransition quebra `position: fixed`). */}
+      <FeedbackWidget />
     </>
   );
 };
@@ -797,6 +802,16 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                         <UserManagementPage />,
                                         'Gestão de Usuários'
                                       )}
+                                    </ProtectedRoute>
+                                  </ProtectedLayoutRoute>
+                                }
+                              />
+                              <Route
+                                path="/admin/feedback"
+                                element={
+                                  <ProtectedLayoutRoute>
+                                    <ProtectedRoute minRole="admin">
+                                      {withRouteErrorBoundary(<AdminFeedbackPage />, 'Feedback')}
                                     </ProtectedRoute>
                                   </ProtectedLayoutRoute>
                                 }
