@@ -111,6 +111,10 @@ export interface RuleEvaluation {
   actions: string[];
   severity: 'low' | 'medium' | 'high' | 'critical';
   message: string;
+  /** Zona atrelada à regra (`rules.zone_id`), quando houver. */
+  zoneId?: string;
+  /** `true` quando as condições passaram mas a zona só pode ser aplicada no servidor. */
+  deferredToServer?: boolean;
 }
 
 export interface ConditionEvaluation {
