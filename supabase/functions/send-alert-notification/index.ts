@@ -5,6 +5,7 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
+import { fetchWithRetry } from '../_shared/retry.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
 import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
@@ -335,7 +336,13 @@ serve(async (req) => {
                   continue;
                 }
               }
-              const resposta = await fetchWithTimeout(
+              // N-203: 5xx e timeout da receptora sao transitorios e antes
+              // custavam o alerta (uma tentativa e `success: false`). O retry
+              // reusa a regra unica de `_shared/retry.ts` (mesma que as edges
+              // de IA usam), com orcamento de parede para nao estourar o tempo
+              // da funcao. O corpo e identico em todas as tentativas, entao a
+              // assinatura HMAC continua valida.
+              const resposta = await fetchWithRetry(
                 url,
                 {
                   method: 'POST',
@@ -345,7 +352,7 @@ serve(async (req) => {
                   },
                   body: corpoWebhook,
                 },
-                DEFAULT_TIMEOUTS.webhook
+                { timeoutMs: DEFAULT_TIMEOUTS.webhook, totalBudgetMs: 15_000 }
               );
               if (resposta.ok) entregues += 1;
               else naoAceitas.push(`http_${resposta.status}`);
