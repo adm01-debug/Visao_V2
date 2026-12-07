@@ -19,6 +19,11 @@ verify_jwt = true
 [functions.csp-anomaly-notify]
 verify_jwt = false
 
+[functions.push-notify]
+# JWT do usuário validado dentro da função (o disparo automático usa
+# x-cron-secret). verify_jwt=false porque a plataforma recusaria o cron antes.
+verify_jwt = false
+
 [functions.camera-ptz-control]
 verify_jwt = true
 
