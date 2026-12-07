@@ -433,8 +433,7 @@ serve(async (req) => {
 
       const dwellPersonDets = detections.filter(
         (d) =>
-          !!d.bbox &&
-          (d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person')
+          !!d.bbox && (d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person')
       );
 
       if (dwellUserId && dwellPersonDets.length > 0) {
