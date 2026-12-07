@@ -101,5 +101,8 @@ verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da f
 verify_jwt = false  # preflight OPTIONS precisa passar; admin e checado dentro da funcao (requireAuth + isAdmin)
 
 
+[functions.send-report-email]
+verify_jwt = false  # chamada pelo pg_cron; autenticacao por x-cron-secret (assertCronSecret)
+
 [functions.webhook-retry]
 verify_jwt = false
