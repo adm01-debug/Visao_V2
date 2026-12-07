@@ -30,6 +30,7 @@ import { ptBR } from 'date-fns/locale';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { CapabilityGrantsCard } from '@/components/permissions/CapabilityGrantsCard';
+import { usePresence } from '@/hooks/usePresence';
 
 interface ManagedUser {
   id: string;
@@ -58,6 +59,9 @@ const ROLE_COLORS: Record<AppRole, string> = {
 
 const UserManagementPage: React.FC = () => {
   const { user } = useAuth();
+  // N-191 — quem está com o sistema aberto agora (Presence do Realtime).
+  const { usuarios: onlineAgora } = usePresence(user?.id);
+  const idsOnline = React.useMemo(() => new Set(onlineAgora.map((o) => o.userId)), [onlineAgora]);
   const { isAdmin, role: currentRole, loading: roleLoading } = useUserRole();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,6 +182,20 @@ const UserManagementPage: React.FC = () => {
       </div>
 
       <Card>
+        <CardHeader className="pb-2">
+          <CardDescription>Online agora</CardDescription>
+          <CardTitle className="text-3xl">{onlineAgora.length}</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-muted-foreground">
+          {onlineAgora.length === 0
+            ? 'Ninguém com o sistema aberto neste momento.'
+            : onlineAgora
+                .map((o) => users.find((u) => u.id === o.userId)?.full_name || o.email || o.userId)
+                .join(', ')}
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -201,6 +219,7 @@ const UserManagementPage: React.FC = () => {
                   <TableRow>
                     <TableHead>Usuário</TableHead>
                     <TableHead>Role</TableHead>
+                    <TableHead>Online</TableHead>
                     <TableHead className="hidden md:table-cell">Criado em</TableHead>
                     <TableHead className="hidden md:table-cell">Último acesso</TableHead>
                     <TableHead className="hidden md:table-cell">Status</TableHead>
@@ -250,6 +269,19 @@ const UserManagementPage: React.FC = () => {
                               ))}
                             </SelectContent>
                           </Select>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {idsOnline.has(u.id) ? (
+                          <Badge variant="default" className="gap-1">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-success animate-pulse"
+                              aria-hidden="true"
+                            />
+                            Online
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">Offline</span>
                         )}
                       </TableCell>
                       <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
