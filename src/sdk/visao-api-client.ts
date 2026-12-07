@@ -141,6 +141,9 @@ export class VisaoClient {
   recordingUrl(id: string, ttl = 3600) {
     return this.request('GET', `/v1/recordings/${id}/url`, undefined, { ttl });
   }
+  deleteRecording(id: string) {
+    return this.request('DELETE', `/v1/recordings/${id}`);
+  }
   analyticsDashboard(q: { days?: number } = {}) {
     return this.request('GET', '/v1/analytics/dashboard', undefined, q);
   }
