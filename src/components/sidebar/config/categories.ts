@@ -44,6 +44,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   Clock,
+  RadioTower,
   Gauge,
   ScanLine,
   Server,
@@ -186,6 +187,13 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         label: 'Timeline de Alertas',
         icon: Clock,
         path: '/alerts-timeline',
+      },
+      {
+        id: 'monitoring-centers',
+        label: 'Centrais',
+        icon: RadioTower,
+        path: '/centrais-monitoramento',
+        minRole: 'manager',
       },
     ],
     getStatus: () => ({
