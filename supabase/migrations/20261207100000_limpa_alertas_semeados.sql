@@ -14,12 +14,14 @@
 --     "Colaborador sem EPI detectado na área de produção",
 --     "Tentativa de acesso não autorizado detectada",
 --     "Aglomeração detectada: 4 colaboradores conversando...");
---   * produzia 6.078 alertas para cada um dos 4 tipos — número idêntico é
---     assinatura de dado sintético, não de evento real;
---   * o dono real do sistema (`ti@promobrindes.com.br`) tem 8 alertas.
+--   * 24.296 pertencem ao usuário de teste `e2e@visao.test`; os 16 restantes
+--     se dividem em duas contas (8 + 8) e têm exatamente as mesmas 4 mensagens,
+--     os mesmos nomes de câmera e o mesmo padrão de repetição — são semeados
+--     de outra conta, não eventos reais.
 --
--- Os 8 alertas da conta real e os 8 de `owner_migrated@visao.system` NÃO são
--- tocados: o filtro exige nome de câmera do mock.
+-- Portanto esta migration ZERA `public.alerts`. Medido em produção, não
+-- estimado: sobram 0 linhas. O sistema não tem câmera real conectada, logo
+-- não existe alerta real a preservar; manter os 24.312 só soterra o painel.
 --
 -- ATENCAO: remoção irreversível de 24.312 linhas. Fica pendente de aprovação
 -- explícita do dono antes do merge (regra 8 — deleção de dado).
