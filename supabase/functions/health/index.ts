@@ -4,6 +4,7 @@
  * Nunca expõe secrets, IDs de usuário ou dados de negócio.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { withTimeout, TimeoutError } from '../_shared/timeout.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,6 +13,9 @@ const corsHeaders = {
 };
 
 // Rate limit muito simples: 60 req/min por IP (evita abuso, ainda permite polling agressivo)
+const DB_PROBE_TIMEOUT_MS = 3_000;
+const TELEMETRY_TIMEOUT_MS = 1_200;
+
 const store = new Map<string, { count: number; resetAt: number }>();
 function rateLimit(ip: string): boolean {
   const now = Date.now();
@@ -41,14 +45,27 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
     const t0 = Date.now();
-    const { data, error } = await supabase.rpc('system_health');
+    // Sem timeout o /health pendura junto com o pooler e só responde no limite da
+    // plataforma (observado: 503 após 91 s em 08/12/2026). Monitoramento externo
+    // precisa de resposta rápida para acionar o alerta.
+    const healthCall = await withTimeout(
+      supabase.rpc('system_health') as unknown as Promise<{ data: unknown; error: unknown }>,
+      DB_PROBE_TIMEOUT_MS,
+      'system_health'
+    ).catch((err: unknown) => {
+      if (err instanceof TimeoutError) return { data: null, error: { message: 'timeout' } };
+      throw err;
+    });
+    const { data, error } = healthCall as { data: unknown; error: { message?: string } | null };
     const latency = Date.now() - t0;
+    const timedOut = error?.message === 'timeout';
 
     if (error) {
       return new Response(
         JSON.stringify({
           status: 'unhealthy',
           error: 'db_unreachable',
+          ...(timedOut ? { timeout: true } : {}),
           latency_ms: latency,
           checked_at: new Date().toISOString(),
         }),
@@ -63,14 +80,18 @@ Deno.serve(async (req) => {
     let circuits: Array<Record<string, unknown>> = [];
     try {
       const since = new Date(Date.now() - 15 * 60_000).toISOString();
-      const { data: txs } = await supabase
-        .from('query_telemetry')
-        .select('query_type, severity, metadata, created_at')
-        .eq('operation', 'circuit_transition')
-        .gte('created_at', since)
-        .order('created_at', { ascending: false })
-        .limit(20);
-      circuits = txs ?? [];
+      const telemetry = await withTimeout(
+        supabase
+          .from('query_telemetry')
+          .select('query_type, severity, metadata, created_at')
+          .eq('operation', 'circuit_transition')
+          .gte('created_at', since)
+          .order('created_at', { ascending: false })
+          .limit(20) as unknown as Promise<{ data: unknown[] | null }>,
+        TELEMETRY_TIMEOUT_MS,
+        'query_telemetry'
+      );
+      circuits = (telemetry.data ?? []) as Array<Record<string, unknown>>;
     } catch {
       /* observability must not break /health */
     }
