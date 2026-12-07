@@ -43,9 +43,10 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 106 ✅ · 223 🟨 · 112 ❌
-> (N-235, N-038 e N-037 fechados; N-235 ver nota da linha.) (441 linhas listadas;
-> a linha ⚪ da seção 4 está contada só na seção 5).
+> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 109 ✅ · 221 🟨 · 111 ❌
+> (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
+> anterior — 441 itens — divergia da tabela) (442 linhas listadas; a linha ⚪ da seção 4
+> está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
 
@@ -197,7 +198,7 @@ Seed de alertas falsos: ver N-007.
 | N-054 | Cooldown entre notificações e janela de horário | 🟨 | [A1] FC:120-121, FAQ:132 | Só persistidos (`ScheduleTab.tsx`, `useNotificationConfig.ts`); `grep "cooldown\|schedule" send-alert-notification` → 0 | Aplicar no backend |
 | N-055 | Telegram (página, bot, envio) | 🟨 | [A1] FC:320-321, RM:71, FAQ:136-144; [A2] API.md:187-211, EDGE_FUNCTIONS.md:17; [C] AE:49; [D] IC:353, IE09:207, IE27:917, IC:156,283, IE22:107; [F] frigate:74; [G] 01:124, 03:209 | Token e chat_id só em `localStorage` (`telegram/useTelegramConfig.ts:28,39`); `send-telegram` com 2 chamadores; `TelegramConfig.tsx` (citado pela AE) está morto; `TELEGRAM_BOT_TOKEN` ausente | Persistir a configuração no servidor e configurar o bot |
 | N-056 | Resend com templates `tmpl_alert_v1` / `tmpl_report_v1` | 🟨 | [A2] INTEGRATIONS.md:30-41 | HTML inline (`send-alert-notification/index.ts:106-133`); templates = 0 | Templates; e-mail de relatório |
-| N-057 | Centrais de monitoramento (SIA/Contact ID, `monitoring_centers`) | 🟨 | [F] regras-dominio.md:75-81; [G] 03:188, 06:104 | A tabela real é `monitoring_center_accounts`/`_dispatches` (vazias); `lib/integrations/monitoringCenter.ts` morto; edge `monitoring-center-dispatch` sem chamador em `src` | UI de contas e dispatch rodando |
+| N-057 | Centrais de monitoramento (SIA/Contact ID, `monitoring_centers`) | ✅ | [F] regras-dominio.md:75-81; [G] 03:188, 06:104 | **Ligado em 2026-12-07**: `src/pages/MonitoringCentersPage.tsx` (rota `/centrais-monitoramento`, item "Centrais" no menu, `minRole=manager`) faz CRUD das contas em `monitoring_center_accounts`, mostra o quadro SIA DC-09 exato que será entregue e enfileira teste por `enqueue_monitoring_center_event`, traduzindo `queued:false` (evento não assinado, conta desligada, deduplicado). A fila `monitoring_center_dispatches` aparece com estado, tentativas, recuo e último erro; o worker `monitoring-center-dispatch` já roda pelo cron `monitoring-center-dispatch-every-minute` (77 jobs ativos no banco). Regras de tela em `src/lib/integrations/monitoringCenterUi.ts` (22 testes em `src/test/lib/monitoringCenterUi.test.ts`) | — |
 | N-058 | Configuração `/notificacoes` e aba de despachos do console de manutenção | 🟨 | [G] 01:101-102, 01:88, 02:216 | `IncidentNotificationsPage.tsx:94,98,156` → `notification_recipients`/`dispatches` | Uso real (runtime NÃO VERIFICADO) |
 
 ### 4.5 Facial/Biometria

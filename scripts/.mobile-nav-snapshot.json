@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T16:05:50.310Z",
+  "generatedAt": "2026-12-07T21:51:56.225Z",
   "pages": [
     {
       "file": "AcessoNegado.tsx",
@@ -167,6 +167,10 @@
     },
     {
       "file": "MaintenanceConsolePage.tsx",
+      "mode": "standard"
+    },
+    {
+      "file": "MonitoringCentersPage.tsx",
       "mode": "standard"
     },
     {
