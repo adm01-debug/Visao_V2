@@ -118,22 +118,6 @@ export class VisaoClient {
   deleteZone(id: string) {
     return this.request('DELETE', `/v1/zones/${id}`);
   }
-  listRecordings(q: { camera_id?: string; start_date?: string; end_date?: string } = {}) {
-    return this.request('GET', '/v1/recordings', undefined, q);
-  }
-  createRecording(input: {
-    camera_id: string;
-    file_url: string;
-    start_time: string;
-    end_time: string;
-    duration?: number;
-    thumbnail_url?: string;
-  }) {
-    return this.request('POST', '/v1/recordings', input);
-  }
-  deleteRecording(id: string) {
-    return this.request('DELETE', `/v1/recordings/${id}`);
-  }
   listEvents(
     q: { from?: string; to?: string; filter?: string; page?: number; limit?: number } = {}
   ) {
@@ -156,9 +140,6 @@ export class VisaoClient {
   }
   recordingUrl(id: string, ttl = 3600) {
     return this.request('GET', `/v1/recordings/${id}/url`, undefined, { ttl });
-  }
-  deleteRecording(id: string) {
-    return this.request('DELETE', `/v1/recordings/${id}`);
   }
   analyticsDashboard(q: { days?: number } = {}) {
     return this.request('GET', '/v1/analytics/dashboard', undefined, q);
