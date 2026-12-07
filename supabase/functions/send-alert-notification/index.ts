@@ -14,6 +14,7 @@ import {
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
+import { renderAlertEmail } from '../_shared/emailTemplates.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import {
@@ -116,27 +117,14 @@ serve(async (req) => {
 
         if (RESEND_API_KEY && emails.length > 0) {
           try {
-            const severityColors: Record<string, string> = {
-              low: '#3B82F6',
-              medium: '#F59E0B',
-              high: '#F97316',
-              critical: '#EF4444',
-            };
-
-            const emailHtml = `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-                <div style="background: ${severityColors[notification.severity]}; color: white; padding: 20px; text-align: center;">
-                  <h1 style="margin: 0;">⚠️ ALERTA VISÃO</h1>
-                  <p style="margin: 10px 0 0 0; opacity: 0.9;">Severidade: ${notification.severity.toUpperCase()}</p>
-                </div>
-                <div style="padding: 20px; background: #f9fafb;">
-                  <p><strong>Câmera:</strong> ${notification.cameraName}</p>
-                  <p><strong>Tipo:</strong> ${notification.type}</p>
-                  <p><strong>Mensagem:</strong> ${notification.message}</p>
-                  <p><strong>Data/Hora:</strong> ${new Date(notification.timestamp).toLocaleString('pt-BR')}</p>
-                  ${notification.snapshotUrl ? `<img src="${notification.snapshotUrl}" alt="Snapshot" style="max-width: 100%; border-radius: 8px;" />` : ''}
-                </div>
-              </div>`;
+            const email = renderAlertEmail({
+              severity: notification.severity,
+              cameraName: notification.cameraName,
+              type: notification.type,
+              message: notification.message,
+              timestamp: notification.timestamp,
+              snapshotUrl: notification.snapshotUrl,
+            });
 
             const emailResponse = await fetchWithTimeout(
               'https://api.resend.com/emails',
@@ -149,13 +137,15 @@ serve(async (req) => {
                 body: JSON.stringify({
                   from: 'VISÃO Alertas <alertas@visao.app>',
                   to: emails,
-                  subject: `[${notification.severity.toUpperCase()}] Alerta VISÃO - ${notification.cameraName}`,
-                  html: emailHtml,
+                  subject: email.subject,
+                  html: email.html,
+                  text: email.text,
                 }),
               },
               DEFAULT_TIMEOUTS.external_api
             );
 
+            log.info('Email enviado pelo template', { templateId: email.templateId });
             results.email = emailResponse.ok
               ? { success: true }
               : { success: false, error: await emailResponse.text() };
