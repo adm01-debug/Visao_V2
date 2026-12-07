@@ -26,6 +26,13 @@ import { FirstCameraEmptyState } from '@/components/cameras/FirstCameraEmptyStat
 import { CameraSetupWizard } from '@/components/cameras/CameraSetupWizard';
 import { RtspValidationPanel } from '@/components/cameras/RtspValidationPanel';
 import { useRtspValidation } from '@/hooks/useRtspValidation';
+import {
+  useMonitorGroups,
+  type MonitorGroupCamera,
+  type MonitorLayout,
+} from '@/hooks/useMonitorGroups';
+import { MonitorGroupSelector } from '@/components/monitor-groups/MonitorGroupSelector';
+import { MonitorGroupEditor } from '@/components/monitor-groups/MonitorGroupEditor';
 import { Activity, Loader2 } from 'lucide-react';
 import type { CameraData, ViewMode } from '@/components/cameras';
 import { EmptyState } from '@/components/EmptyState';
@@ -58,6 +65,8 @@ interface CamerasFilters {
 }
 const defaultCamerasFilters: CamerasFilters = { searchQuery: '', statusFilter: 'all' };
 
+const NO_SLOTS: MonitorGroupCamera[] = [];
+
 export function CamerasPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid-2x2');
   const { filters, setFilters, clearFilters, hasActiveFilters } = useManagedFilters<CamerasFilters>(
@@ -80,6 +89,9 @@ export function CamerasPage() {
   const [addNvrOpen, setAddNvrOpen] = useState(false);
   const [setupCamera, setSetupCamera] = useState<CameraData | null>(null);
   const [setupProfileId, setSetupProfileId] = useState<string | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const [groupEditorOpen, setGroupEditorOpen] = useState(false);
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
   const openAdd = (mode: 'quick' | 'guided' = 'quick') => {
     setAddMode(mode);
     setAddOpen(true);
@@ -116,10 +128,40 @@ export function CamerasPage() {
   };
 
   const { cameras, loading, refetch } = useCameras();
+  const {
+    groups,
+    slotsByGroup,
+    createGroup,
+    renameGroup,
+    changeLayout,
+    deleteGroup,
+    setCameras: setGroupCameras,
+  } = useMonitorGroups();
+  const activeGroup = useMemo(
+    () => groups.find((g) => g.id === activeGroupId) ?? null,
+    [groups, activeGroupId]
+  );
+  const groupCameraIds = useMemo(() => {
+    if (!activeGroupId) return null;
+    return new Set((slotsByGroup[activeGroupId] ?? NO_SLOTS).map((s) => s.camera_id));
+  }, [activeGroupId, slotsByGroup]);
+  useEffect(() => {
+    if (activeGroupId && !groups.some((g) => g.id === activeGroupId)) setActiveGroupId(null);
+  }, [groups, activeGroupId]);
+  const editorSlots = useMemo(
+    () => (editingGroupId ? (slotsByGroup[editingGroupId] ?? NO_SLOTS) : NO_SLOTS),
+    [editingGroupId, slotsByGroup]
+  );
+  const groupCameraOptions = useMemo(
+    () => cameras.map((c) => ({ id: c.id, name: c.name })),
+    [cameras]
+  );
+
   const { rules } = useRules();
   const activeRules = useMemo(() => rules.filter((r) => r.is_active), [rules]);
   const filteredCameras = useMemo(() => {
     return cameras.filter((camera) => {
+      if (groupCameraIds && !groupCameraIds.has(camera.id)) return false;
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         if (
@@ -134,7 +176,7 @@ export function CamerasPage() {
       }
       return true;
     });
-  }, [cameras, searchQuery, statusFilter]);
+  }, [cameras, searchQuery, statusFilter, groupCameraIds]);
 
   const stats = useMemo(
     () => ({
@@ -155,6 +197,44 @@ export function CamerasPage() {
   const goToNext = () => {
     if (currentIndex < filteredCameras.length - 1)
       setExpandedCamera(filteredCameras[currentIndex + 1]!);
+  };
+
+  const openCreateGroup = () => {
+    setEditingGroupId(null);
+    setGroupEditorOpen(true);
+  };
+  const openEditGroup = () => {
+    if (!activeGroupId) return;
+    setEditingGroupId(activeGroupId);
+    setGroupEditorOpen(true);
+  };
+  const handleGroupSave = async ({
+    name,
+    layout,
+    cameraIds,
+  }: {
+    name: string;
+    layout: MonitorLayout;
+    cameraIds: string[];
+  }) => {
+    if (editingGroupId) {
+      await renameGroup(editingGroupId, name);
+      await changeLayout(editingGroupId, layout);
+      await setGroupCameras(editingGroupId, cameraIds);
+    } else {
+      const created = await createGroup(name, layout);
+      if (created) {
+        await setGroupCameras(created.id, cameraIds);
+        setActiveGroupId(created.id);
+      }
+    }
+    setGroupEditorOpen(false);
+  };
+  const handleGroupDelete = async () => {
+    if (!editingGroupId) return;
+    await deleteGroup(editingGroupId);
+    if (activeGroupId === editingGroupId) setActiveGroupId(null);
+    setGroupEditorOpen(false);
   };
 
   return (
@@ -246,6 +326,13 @@ export function CamerasPage() {
             Limpar
           </Button>
         )}
+        <MonitorGroupSelector
+          groups={groups}
+          activeGroupId={activeGroupId}
+          onChange={setActiveGroupId}
+          onOpenEditor={openEditGroup}
+          onCreateNew={openCreateGroup}
+        />
         {/* View Mode Switcher */}
         <div className="flex items-center gap-1 border rounded-lg p-1 ml-auto">
           {[
@@ -297,7 +384,10 @@ export function CamerasPage() {
               title="Nenhuma câmera encontrada"
               description="Nenhuma câmera corresponde aos filtros aplicados. Tente ajustar sua busca."
               secondaryActionLabel="Limpar filtros"
-              onSecondaryAction={clearFilters}
+              onSecondaryAction={() => {
+                clearFilters();
+                setActiveGroupId(null);
+              }}
             />
           )
         ) : (
@@ -438,6 +528,15 @@ export function CamerasPage() {
         onCreated={() => {
           void refetch();
         }}
+      />
+      <MonitorGroupEditor
+        open={groupEditorOpen}
+        onOpenChange={setGroupEditorOpen}
+        group={editingGroupId ? activeGroup : null}
+        initialSlots={editorSlots}
+        availableCameras={groupCameraOptions}
+        onSave={handleGroupSave}
+        onDelete={editingGroupId ? handleGroupDelete : undefined}
       />
       <CameraSetupWizard
         camera={setupCamera}
