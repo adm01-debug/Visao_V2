@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function GeneralSettingsTab({ settings, onChange }: Props) {
-  const { mode, variant, setMode, setVariant } = useTheme();
+  const { mode, variant, setMode, setVariant, colorBlindMode, setColorBlindMode } = useTheme();
 
   return (
     <div className="space-y-6 mt-6">
@@ -133,6 +133,17 @@ export function GeneralSettingsTab({ settings, onChange }: Props) {
           </div>
         </div>
 
+        <Separator />
+        <SettingRow
+          label="Modo daltônico"
+          description="Troca a escala de severidade por cores legíveis a deuteranopia e protanopia"
+        >
+          <Switch
+            aria-label="Modo daltônico"
+            checked={colorBlindMode}
+            onCheckedChange={setColorBlindMode}
+          />
+        </SettingRow>
         <Separator />
         <SettingRow label="Sons de Alerta" description="Reproduzir som ao receber alertas">
           <Switch

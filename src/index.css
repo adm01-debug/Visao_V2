@@ -263,6 +263,28 @@
     --sidebar-border: 0 0% 18%;
   }
 
+  /* Modo daltônico (N-232) – paleta Okabe-Ito.
+     Deuteranopia (~6% dos homens) e protanopia (~1%) colapsam vermelho e verde no mesmo
+     matiz, então a escala de severidade passa a variar sobretudo em LUMINOSIDADE e no eixo
+     amarelo-azul, que permanece intacto. Ordem de percepção: vermelhão (crítico) > laranja
+     (alto) > amarelo (médio) > azul (baixo). Independente da variante de tema. */
+  .colorblind {
+    --severity-critical: 9 100% 64%;
+    --severity-critical-soft: 9 100% 78%;
+    --severity-high: 32 100% 66%;
+    --severity-medium: 50 100% 55%;
+    --severity-low: 205 100% 68%;
+
+    --destructive: 9 100% 58%;
+    --destructive-soft: 9 100% 76%;
+    --success: 200 100% 62%;
+    --warning: 50 100% 55%;
+
+    --gradient-danger: linear-gradient(135deg, hsl(9 100% 58%) 0%, hsl(32 100% 60%) 100%);
+    --gradient-warning: linear-gradient(135deg, hsl(50 100% 55%) 0%, hsl(32 100% 60%) 100%);
+    --shadow-alert: 0 0 20px hsl(9 100% 64% / 0.25);
+  }
+
   /* Warm Industrial Theme */
   .theme-industrial {
     --background: 30 12% 7%;

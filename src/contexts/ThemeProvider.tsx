@@ -27,6 +27,9 @@ interface ThemeState {
 interface ThemeContextType extends ThemeState {
   setMode: (mode: ThemeMode) => void;
   setVariant: (variant: ThemeVariant) => void;
+  /** Modo daltônico: troca a escala de severidade por uma paleta legível a deuteranopia/protanopia. */
+  colorBlindMode: boolean;
+  setColorBlindMode: (enabled: boolean) => void;
   toggleMode: () => void;
   isDark: boolean;
   // Aliases para compatibilidade
@@ -40,6 +43,7 @@ interface ThemeProviderProps {
   children: ReactNode;
   defaultTheme?: ThemeMode;
   defaultVariant?: ThemeVariant;
+  defaultColorBlindMode?: boolean;
   storageKey?: string;
 }
 
@@ -49,7 +53,12 @@ interface ThemeProviderProps {
 
 const STORAGE_KEY = 'visao-theme';
 
-const defaultState: ThemeState = {
+/** Estado gravado no localStorage: o tema + preferências de acessibilidade. */
+interface StoredThemeState extends ThemeState {
+  colorBlindMode?: boolean;
+}
+
+const defaultState: StoredThemeState = {
   mode: 'dark',
   variant: 'default',
 };
@@ -60,11 +69,14 @@ const defaultState: ThemeState = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** Chave de estado lida pelo script inline de `index.html` (evita flash de paleta errada). */
+export const THEME_STORAGE_KEY = STORAGE_KEY;
+
 // ============================================
 // HELPERS
 // ============================================
 
-function getStoredTheme(): ThemeState {
+function getStoredTheme(): StoredThemeState {
   if (typeof window === 'undefined') return defaultState;
 
   try {
@@ -89,7 +101,13 @@ function getSystemDarkPreference(): boolean {
 
 export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps>(
   function ThemeProvider(
-    { children, defaultTheme = 'dark', defaultVariant = 'default', storageKey = STORAGE_KEY },
+    {
+      children,
+      defaultTheme = 'dark',
+      defaultVariant = 'default',
+      defaultColorBlindMode = false,
+      storageKey = STORAGE_KEY,
+    },
     _ref
   ) {
     const [state, setState] = useState<ThemeState>(() => {
@@ -98,6 +116,11 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
         mode: stored.mode || defaultTheme,
         variant: stored.variant || defaultVariant,
       };
+    });
+
+    const [colorBlindMode, setColorBlindMode] = useState<boolean>(() => {
+      const stored = getStoredTheme();
+      return stored.colorBlindMode ?? defaultColorBlindMode;
     });
 
     const [isDark, setIsDark] = useState(() => {
@@ -135,6 +158,9 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
         root.classList.add(`theme-${state.variant}`);
       }
 
+      // Modo daltônico sobrepõe a escala de severidade de qualquer variante
+      root.classList.toggle('colorblind', colorBlindMode);
+
       // Update meta theme-color
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
@@ -148,7 +174,7 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
       }, 300);
 
       return () => clearTimeout(timeout);
-    }, [state.mode, state.variant]);
+    }, [state.mode, state.variant, colorBlindMode]);
 
     // Listen for system preference changes
     useEffect(() => {
@@ -168,8 +194,8 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
 
     // Persist theme changes
     useEffect(() => {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-    }, [state, storageKey]);
+      localStorage.setItem(storageKey, JSON.stringify({ ...state, colorBlindMode }));
+    }, [state, colorBlindMode, storageKey]);
 
     const setMode = useCallback((mode: ThemeMode) => {
       setState((prev) => ({ ...prev, mode }));
@@ -195,6 +221,8 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
       ...state,
       setMode,
       setVariant,
+      colorBlindMode,
+      setColorBlindMode,
       toggleMode,
       isDark,
       // Aliases para compatibilidade
