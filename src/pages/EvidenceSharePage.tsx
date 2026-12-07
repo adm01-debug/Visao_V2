@@ -151,7 +151,7 @@ export default function EvidenceSharePage() {
   }, [state]);
 
   return (
-    <div className="relative mx-auto min-h-screen max-w-3xl space-y-6 p-4 pt-10 md:p-8">
+    <div className="mb-mobile-nav relative mx-auto min-h-screen max-w-3xl space-y-6 p-4 pt-10 md:p-8">
       <PageMeta
         title="Cópia compartilhada | VISÃO"
         description="Cópia nominal de exportação de vídeo selada, entregue por link efêmero."
