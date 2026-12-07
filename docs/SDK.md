@@ -157,6 +157,10 @@ const result = await client.recognition.compare({
 // result.similarity: 0.0 - 1.0
 ```
 
+Os helpers do cliente gerado são `client.identifyFace({ image_base64 | image_url, threshold, limit })`
+e `client.compareFaces({ image1_base64, image2_base64, threshold })` — mesmos campos das rotas
+`POST /v1/recognition/identify` e `POST /v1/recognition/compare`.
+
 ---
 
 ## 7. Zonas

@@ -259,6 +259,28 @@ paths:
         - { name: group_by, in: query, schema: { type: string, enum: [day, hour], default: day } }
       responses: { '200': { description: OK } }
 
+  /v1/recognition/identify:
+    post:
+      summary: Identifica pessoa numa imagem - N-438
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecognitionIdentifyRequest' }
+      responses:
+        '200': { description: '{data: {matches, candidates_evaluated, threshold}}' }
+        '400': { description: Payload invalido }
+        '503': { description: Provedor de visao indisponivel }
+  /v1/recognition/compare:
+    post:
+      summary: Compara duas faces (1:1) - N-438
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecognitionCompareRequest' }
+      responses:
+        '200': { description: '{data: {similarity, match, confidence, threshold}}' }
+        '400': { description: Payload invalido }
+        '503': { description: Provedor de visao indisponivel }
 components:
   schemas:
     ErrorEnvelope:
@@ -307,6 +329,56 @@ components:
           x: { type: number, minimum: 0, maximum: 1 }
           y: { type: number, minimum: 0, maximum: 1 }
         additionalProperties: false
+    RecognitionIdentifyRequest:
+      type: object
+      properties:
+        image_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image_url: { type: string, format: uri, maxLength: 2048 }
+        threshold: { type: number, exclusiveMinimum: 0, maximum: 1, default: 0.6 }
+        limit: { type: integer, minimum: 1, maximum: 20, default: 5 }
+      additionalProperties: false
+    RecognitionMatch:
+      type: object
+      required: [person_id, name, similarity, confidence]
+      properties:
+        person_id: { type: string, format: uuid }
+        name: { type: string }
+        similarity: { type: number }
+        confidence: { type: number }
+    RecognitionIdentifyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [matches, candidates_evaluated, threshold]
+          properties:
+            matches:
+              type: array
+              items: { $ref: '#/components/schemas/RecognitionMatch' }
+            candidates_evaluated: { type: integer }
+            threshold: { type: number }
+    RecognitionCompareRequest:
+      type: object
+      properties:
+        image1_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image2_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image1: { type: string, minLength: 32, maxLength: 10000000 }
+        image2: { type: string, minLength: 32, maxLength: 10000000 }
+        threshold: { type: number, exclusiveMinimum: 0, maximum: 1, default: 0.6 }
+      additionalProperties: false
+    RecognitionCompareResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [similarity, match, confidence, threshold]
+          properties:
+            similarity: { type: number }
+            match: { type: boolean }
+            confidence: { type: number }
+            threshold: { type: number }
   securitySchemes:
     bearerAuth:
       type: http

@@ -1174,6 +1174,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    '/v1/recognition/identify': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Identifica pessoa numa imagem - N-438 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': components["schemas"]["RecognitionIdentifyRequest"];
+                };
+            };
+            responses: {
+                /** @description {data: {matches, candidates_evaluated, threshold}} */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Payload invalido */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Provedor de visao indisponivel */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/recognition/compare': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compara duas faces (1:1) - N-438 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    'application/json': components["schemas"]["RecognitionCompareRequest"];
+                };
+            };
+            responses: {
+                /** @description {data: {similarity, match, confidence, threshold}} */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Payload invalido */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Provedor de visao indisponivel */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1213,6 +1317,45 @@ export interface components {
             x: number;
             y: number;
         }[];
+        RecognitionIdentifyRequest: {
+            image_base64?: string;
+            /** Format: uri */
+            image_url?: string;
+            /** @default 0.6 */
+            threshold: number;
+            /** @default 5 */
+            limit: number;
+        };
+        RecognitionMatch: {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            similarity: number;
+            confidence: number;
+        };
+        RecognitionIdentifyResponse: {
+            data: {
+                matches: components["schemas"]["RecognitionMatch"][];
+                candidates_evaluated: number;
+                threshold: number;
+            };
+        };
+        RecognitionCompareRequest: {
+            image1_base64?: string;
+            image2_base64?: string;
+            image1?: string;
+            image2?: string;
+            /** @default 0.6 */
+            threshold: number;
+        };
+        RecognitionCompareResponse: {
+            data: {
+                similarity: number;
+                match: boolean;
+                confidence: number;
+                threshold: number;
+            };
+        };
     };
     responses: never;
     parameters: never;

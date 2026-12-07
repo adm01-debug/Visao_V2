@@ -10,11 +10,13 @@ import {
   acknowledgeAlertSchema,
   armDisarmSchema,
   createCameraSchema,
+  compareFacesApiSchema,
   createPersonSchema,
   createRecordingSchema,
   createZoneSchema,
   panicSchema,
   parseBody,
+  identifyFaceSchema,
   triggerAlertSchema,
   updateCameraSchema,
   updatePersonSchema,
@@ -178,6 +180,66 @@ async function authenticate(
     };
   }
   return { supabase, userId: claims.claims.sub as string };
+}
+
+// N-438: o trabalho pesado de comparacao facial vive na edge `compare-faces`.
+// A API v1 so orquestra (candidatos, limiar, envelope) — duplicar o prompt e o
+// provedor aqui criaria duas verdades sobre o mesmo modelo.
+type ComparacaoFacial =
+  | { ok: true; similarity: number; matched: boolean; confidence: number }
+  | { ok: false; error: string };
+
+async function invokeCompareFaces(params: {
+  sourceImage: string;
+  targetImage: string;
+  threshold: number;
+  timeoutMs?: number;
+}): Promise<ComparacaoFacial> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), params.timeoutMs ?? 20_000);
+  try {
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? SUPABASE_ANON_KEY;
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/compare-faces`, {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({
+        sourceImage: params.sourceImage,
+        targetImage: params.targetImage,
+        threshold: params.threshold,
+      }),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      error?: string;
+      result?: { similarity?: number; matched?: boolean; confidence?: number };
+    };
+    if (!res.ok || !body.success || !body.result) {
+      return {
+        ok: false,
+        error: typeof body.error === 'string' ? body.error : `compare-faces HTTP ${res.status}`,
+      };
+    }
+    const similarity = Number(body.result.similarity);
+    if (!Number.isFinite(similarity)) {
+      return { ok: false, error: 'compare-faces devolveu similaridade invalida' };
+    }
+    return {
+      ok: true,
+      similarity,
+      matched: Boolean(body.result.matched) || similarity >= params.threshold,
+      confidence: Number.isFinite(Number(body.result.confidence))
+        ? Number(body.result.confidence)
+        : Math.round(similarity * 100),
+    };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'falha ao chamar compare-faces' };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Fire-and-forget usage logging (não bloqueia resposta)
@@ -1200,6 +1262,102 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
+    }
+
+    // ============ POST /v1/recognition/identify (N-438) ============
+    if (path === '/v1/recognition/identify' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(identifyFaceSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const threshold = parsed.data.threshold ?? 0.6;
+      const limit = parsed.data.limit ?? 5;
+      // So quem tem foto serve de alvo. Sem candidato, a resposta honesta e
+      // lista vazia — nao existe match fabricado (biometria e dado sensivel).
+      const { data: candidatos, error: errCandidatos } = await supabase
+        .from('registered_persons')
+        .select('id,name,photo_url')
+        .eq('is_active', true)
+        .not('photo_url', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(limit);
+      if (errCandidatos) throw errCandidatos;
+      if (!candidatos?.length) {
+        return wrap(json({ data: { matches: [], candidates_evaluated: 0, threshold } }, 200, cors));
+      }
+      const origem = parsed.data.image_base64 ?? parsed.data.image_url!;
+      const avaliados: Array<{
+        person_id: string;
+        name: string;
+        similarity: number;
+        confidence: number;
+      }> = [];
+      let falha: string | null = null;
+      for (const c of candidatos) {
+        const r = await invokeCompareFaces({
+          sourceImage: origem,
+          targetImage: c.photo_url as string,
+          threshold,
+        });
+        if (!r.ok) {
+          falha = r.error;
+          break;
+        }
+        avaliados.push({
+          person_id: c.id,
+          name: c.name,
+          similarity: r.similarity,
+          confidence: r.confidence,
+        });
+      }
+      if (falha) {
+        return wrap(
+          apiError('PROVIDER_UNAVAILABLE', 'Reconhecimento facial indisponivel', 503, cors, {
+            detail: falha,
+          })
+        );
+      }
+      const matches = avaliados
+        .filter((m) => m.similarity >= threshold)
+        .sort((a, b) => b.similarity - a.similarity);
+      return wrap(
+        json({ data: { matches, candidates_evaluated: candidatos.length, threshold } }, 200, cors)
+      );
+    }
+
+    // ============ POST /v1/recognition/compare (N-438) ============
+    if (path === '/v1/recognition/compare' && method === 'POST') {
+      const raw = await req.json().catch(() => ({}));
+      const parsed = parseBody(compareFacesApiSchema, raw);
+      if ('error' in parsed) return wrap(json(parsed.error, 400, cors));
+      const threshold = parsed.data.threshold ?? 0.6;
+      const imagem1 = parsed.data.image1_base64 ?? parsed.data.image1!;
+      const imagem2 = parsed.data.image2_base64 ?? parsed.data.image2!;
+      const r = await invokeCompareFaces({
+        sourceImage: imagem1,
+        targetImage: imagem2,
+        threshold,
+      });
+      if (!r.ok) {
+        return wrap(
+          apiError('PROVIDER_UNAVAILABLE', 'Reconhecimento facial indisponivel', 503, cors, {
+            detail: r.error,
+          })
+        );
+      }
+      return wrap(
+        json(
+          {
+            data: {
+              similarity: r.similarity,
+              match: r.similarity >= threshold,
+              confidence: r.confidence,
+              threshold,
+            },
+          },
+          200,
+          cors
+        )
+      );
     }
 
     return wrap(apiError('NOT_FOUND', 'Not found', 404, cors, { path, method }));

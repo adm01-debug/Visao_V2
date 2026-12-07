@@ -256,6 +256,13 @@ Compara duas faces.
 }
 ```
 
+**Variações da v1:** `image_url` substitui `image_base64` (envie apenas um dos dois);
+`limit` (1-20, padrão 5) limita quantas pessoas com foto são comparadas; `threshold`
+(padrão 0.6) também aceita os nomes do SDK `image1`/`image2`. Sem provedor de visão
+configurado as duas rotas respondem **503 `PROVIDER_UNAVAILABLE`** — a API não devolve
+similaridade inventada. Sem ninguém cadastrado com foto, `identify` devolve
+`matches: []` e `candidates_evaluated: 0`.
+
 ---
 
 ### 7. Analytics
