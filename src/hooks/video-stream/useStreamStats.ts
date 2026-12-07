@@ -3,7 +3,8 @@
  */
 import { useCallback, useRef, useEffect } from 'react';
 import type Hls from 'hls.js';
-import { StreamStats, StreamQuality } from '@/types/streaming';
+import { StreamStats } from '@/types/streaming';
+import { rotuloDeAltura } from '@/lib/streamQuality';
 
 interface UseStreamStatsOptions {
   videoRef: React.RefObject<HTMLVideoElement>;
@@ -13,14 +14,6 @@ interface UseStreamStatsOptions {
   isPlaying: boolean;
   updateState: (updates: Record<string, unknown>) => void;
   onStatsUpdate?: (stats: StreamStats) => void;
-}
-
-function normalizeQuality(height: number): StreamQuality | null {
-  if (height >= 1080) return '1080p';
-  if (height >= 720) return '720p';
-  if (height >= 480) return '480p';
-  if (height >= 360) return '360p';
-  return null;
 }
 
 export function useStreamStats(options: UseStreamStatsOptions) {
@@ -131,7 +124,7 @@ export function useStreamStats(options: UseStreamStatsOptions) {
             hls.autoLevelCapping = capIndex;
             const capTarget = hls.levels[capIndex];
             if (capTarget) {
-              const q = normalizeQuality(capTarget.height);
+              const q = rotuloDeAltura(capTarget.height);
               if (q) updateState({ currentQuality: q });
             }
           }

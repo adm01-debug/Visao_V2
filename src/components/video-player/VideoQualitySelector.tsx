@@ -13,6 +13,8 @@ import type { StreamQuality } from '@/types/streaming';
 
 const labels: Record<StreamQuality, string> = {
   auto: 'Auto',
+  '2160p': '2160p 4K',
+  '1440p': '1440p QHD',
   '1080p': '1080p HD',
   '720p': '720p HD',
   '480p': '480p',
