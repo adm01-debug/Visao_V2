@@ -4,6 +4,7 @@
 import { useCallback, useRef } from 'react';
 import type Hls from 'hls.js';
 import { StreamQuality } from '@/types/streaming';
+import { indiceDoNivel } from '@/lib/streamQuality';
 
 interface UseStreamControlsOptions {
   videoRef: React.RefObject<HTMLVideoElement>;
@@ -100,10 +101,7 @@ export function useStreamControls(options: UseStreamControlsOptions) {
       if (quality === 'auto') {
         hlsRef.current.currentLevel = -1;
       } else {
-        const targetHeight = parseInt(quality);
-        const levelIndex = hlsRef.current.levels.findIndex(
-          (level) => level.height === targetHeight
-        );
+        const levelIndex = indiceDoNivel(hlsRef.current.levels, quality);
         if (levelIndex >= 0) hlsRef.current.currentLevel = levelIndex;
       }
       updateState({ currentQuality: quality });
