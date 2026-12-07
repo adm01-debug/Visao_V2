@@ -303,7 +303,7 @@ Seed de alertas falsos: ver N-007.
 | N-120 | Metas de FPS/precisão/latência (15-30 fps, 95%, 50-100 ms) | 🟨 | [A2] AI_ML_GUIDE.md:67-73, AI_MODELS.md:124-130, ANALYTICS_GUIDE.md:161-170 | NÃO VERIFICADO: sem benchmark no repo | Medição real |
 | N-121 | Simulação de detecção com F1 = 100% / MCC = 1.000 | 🟨 | [B2a] V17:17 | `scripts/simulate-detection-scenarios.mjs:1-30` mede um detector definido no próprio script (só importa `node:fs`/`node:path`) | Medir o pipeline real contra dataset rotulado |
 | N-122 | `FrameBus` por câmera, contrato `VisionProcessor`, duas cadências (0,3 s / 2 s) | 🟨 | [F] vision-agents-teardown.md:38,133, 58,134, 82-87,132; [G] 02:135-142 | `src/lib/vision/{frameBus,pipelineCycle,pipelineFleet,processorContract,visionPipeline,inferenceCadence}.ts`, `processors/index.ts`, `useVisionPipeline`/`useVisionMetrics` — todos em `unreachable.txt` | Ligar ao player/mosaico e às 8 edges de IA |
-| N-123 | Análise comportamental sem persistir dado simulado | 🟨 | [G] 01:142,149, ESTADO:182; [D] grep `useBehaviorAnalysis.ts:121,174,317-381` | No `catch`, gera "Análise simulada" e insere no banco (`:131,149,208,221`); imagem Unsplash (`:115`); sem coluna de origem | Não persistir mock |
+| N-123 | Análise comportamental sem persistir dado simulado | ✅ | [G] `useBehaviorAnalysis.ts:119-173` | **Resolvido**: `generateMockBehavior`, os 3 arrays `MOCK_*` e a imagem Unsplash saíram; no `catch` o hook mostra o motivo real (`motivoDeErroDeEdge`) e retorna antes do insert — `behavior_analyses` não recebe mais registro fabricado | Nada |
 | N-124 | Avaliação de detecções `/evaluation`, thresholds de modelo, TF.js COCO-SSD/MoveNet | 🟨 | [G] 01:120, 06:86-87 | Rota e lazy load OK; sem persistência de thresholds comprovada | Uso real (runtime NÃO VERIFICADO) |
 
 ### 4.13 Auth/RBAC/Multi-tenant/Segurança
@@ -828,7 +828,7 @@ N-256, N-367-N-371, N-386), então o número de linhas **não** é o número de 
 
 - **Nada sai do sistema:** notificação (N-053), motor de regras (N-077), cofre (N-013), reconhecimento facial (N-059).
 - **Exposição:** `migrate-helper` (N-125), repo público (N-138), CORS (N-140), headers (N-141).
-- **Dado falso no banco real:** N-007, N-123.
+- **Dado falso no banco real:** N-007 (resolvido em partes; ver N-007).
 - **Gates que não medem nada:** N-351, N-358.
 
 ## 8. Índice de anexos
