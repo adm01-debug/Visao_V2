@@ -18,6 +18,7 @@ import {
 import { useStreamState, initialStats } from './video-stream/useStreamState';
 import { useHLSConnection } from './video-stream/useHLSConnection';
 import { useWhepConnection } from './video-stream/useWhepConnection';
+import { useMjpegConnection } from './video-stream/useMjpegConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
 
@@ -33,6 +34,8 @@ interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
 
 interface UseVideoStreamReturn {
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  /** Elemento `<img>` do player MJPEG — o player o renderiza quando `protocol === 'mjpeg'`. */
+  mjpegRef: React.RefObject<HTMLImageElement | null>;
   state: StreamState;
   connect: () => Promise<void>;
   disconnect: () => void;
@@ -77,6 +80,8 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const connectionStartRef = useRef<number>(0);
   const sharedHlsRef = useRef<Hls | null>(null);
+  // MJPEG é renderizado em `<img>` — `<video>` não decodifica multipart/x-mixed-replace.
+  const mjpegRef = useRef<HTMLImageElement | null>(null);
 
   // State management
   const { state, updateState, setStatus, setError, clearError, resetState } =
@@ -154,6 +159,15 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   });
 
   // WebRTC (WHEP): usado quando `protocol === 'webrtc'`; cai no HLS se falhar.
+  const { connectMjpeg, closeMjpeg } = useMjpegConnection({
+    imageRef: mjpegRef,
+    setStatus,
+    updateState: updateState as (u: Record<string, unknown>) => void,
+    setError,
+    clearError,
+    onConnect,
+  });
+
   const { connectWhep, closeWhep } = useWhepConnection({
     url,
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
@@ -172,6 +186,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // Stream controls (uses hlsRef from HLS connection)
   const controls = useStreamControls({
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
+    imageRef: mjpegRef,
     hlsRef,
     updateState: updateState as (u: Record<string, unknown>) => void,
     onPlay,
@@ -228,12 +243,14 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
         await connectWhep();
         break;
       case 'mjpeg':
+        await connectMjpeg(url);
+        break;
       default:
         await connectNative();
         break;
     }
     onConnect?.();
-  }, [protocol, connectHLS, connectWhep, connectNative, onConnect]);
+  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, onConnect, url]);
 
   useEffect(() => {
     connectRef.current = connect;
@@ -244,6 +261,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const disconnect = useCallback(() => {
     destroyHLS();
     closeWhep();
+    closeMjpeg();
     const video = videoRef.current;
     if (video) {
       video.pause();
@@ -254,7 +272,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     if (statsIntervalRef.current) clearInterval(statsIntervalRef.current);
     resetState();
     onDisconnect?.();
-  }, [videoRef, destroyHLS, closeWhep, resetState, onDisconnect, statsIntervalRef]);
+  }, [videoRef, destroyHLS, closeWhep, closeMjpeg, resetState, onDisconnect, statsIntervalRef]);
 
   // Reconnect
   const reconnect = useCallback(async () => {
@@ -280,6 +298,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
 
   return {
     videoRef,
+    mjpegRef,
     state,
     connect,
     disconnect,

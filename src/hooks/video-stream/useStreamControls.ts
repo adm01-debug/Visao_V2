@@ -7,6 +7,8 @@ import { StreamQuality } from '@/types/streaming';
 
 interface UseStreamControlsOptions {
   videoRef: React.RefObject<HTMLVideoElement>;
+  /** MJPEG não passa por `<video>`; o frame vem do `<img>` (N-032). */
+  imageRef?: React.RefObject<HTMLImageElement | null>;
   hlsRef: React.MutableRefObject<Hls | null>;
   updateState: (updates: Record<string, unknown>) => void;
   onPlay?: () => void;
@@ -17,9 +19,35 @@ interface UseStreamControlsOptions {
 }
 
 export function useStreamControls(options: UseStreamControlsOptions) {
-  const { videoRef, hlsRef, updateState, onPlay, onPause, onSnapshot, onFrame, onQualityChange } =
-    options;
+  const {
+    videoRef,
+    imageRef,
+    hlsRef,
+    updateState,
+    onPlay,
+    onPause,
+    onSnapshot,
+    onFrame,
+    onQualityChange,
+  } = options;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // Fonte do frame: `<video>` quando há frame decodificado, senão o `<img>` MJPEG.
+  const fonteDeFrame = useCallback((): {
+    fonte: HTMLVideoElement | HTMLImageElement;
+    width: number;
+    height: number;
+  } | null => {
+    const video = videoRef.current;
+    if (video?.videoWidth) {
+      return { fonte: video, width: video.videoWidth, height: video.videoHeight };
+    }
+    const image = imageRef?.current;
+    if (image?.naturalWidth) {
+      return { fonte: image, width: image.naturalWidth, height: image.naturalHeight };
+    }
+    return null;
+  }, [videoRef, imageRef]);
 
   const play = useCallback(async () => {
     const video = videoRef.current;
@@ -90,32 +118,41 @@ export function useStreamControls(options: UseStreamControlsOptions) {
   }, []);
 
   const takeSnapshot = useCallback((): string | null => {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth) return null;
+    const frame = fonteDeFrame();
+    if (!frame) return null;
     const canvas = getCanvas();
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = frame.width;
+    canvas.height = frame.height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.drawImage(video, 0, 0);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-    onSnapshot?.(dataUrl);
-    return dataUrl;
-  }, [videoRef, onSnapshot, getCanvas]);
+    try {
+      ctx.drawImage(frame.fonte, 0, 0);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      onSnapshot?.(dataUrl);
+      return dataUrl;
+    } catch {
+      // Canvas contaminado (MJPEG de origem sem CORS) — sem snapshot.
+      return null;
+    }
+  }, [fonteDeFrame, onSnapshot, getCanvas]);
 
   const getCurrentFrame = useCallback((): ImageData | null => {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth) return null;
+    const frame = fonteDeFrame();
+    if (!frame) return null;
     const canvas = getCanvas();
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = frame.width;
+    canvas.height = frame.height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.drawImage(video, 0, 0);
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    onFrame?.(imageData);
-    return imageData;
-  }, [videoRef, onFrame, getCanvas]);
+    try {
+      ctx.drawImage(frame.fonte, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      onFrame?.(imageData);
+      return imageData;
+    } catch {
+      return null;
+    }
+  }, [fonteDeFrame, onFrame, getCanvas]);
 
   const toggleFullscreen = useCallback(async () => {
     const video = videoRef.current;
