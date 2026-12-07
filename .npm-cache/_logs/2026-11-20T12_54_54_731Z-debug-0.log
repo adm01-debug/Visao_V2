@@ -1,0 +1,26 @@
+0 verbose cli C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node.exe C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\bin\npm-cli.js
+1 info using npm@12.0.2
+2 info using node@v22.23.2
+3 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\Temp\pr201\.npmrc
+5 silly config load:file:C:\Users\Joaquim Ataides\.npmrc
+6 silly config load:file:C:\Users\Joaquim Ataides\AppData\Local\hermes\node\etc\npmrc
+7 verbose title npm run type-check:strict
+8 verbose argv "run" "--loglevel" "silent" "type-check:strict"
+9 verbose logfile logs-max:10 dir:C:\Users\Joaquim Ataides\AppData\Local\Temp\pr201\.npm-cache\_logs\2026-11-20T12_54_54_731Z-
+10 verbose logfile C:\Users\Joaquim Ataides\AppData\Local\Temp\pr201\.npm-cache\_logs\2026-11-20T12_54_54_731Z-debug-0.log
+11 silly logfile done cleaning log files
+12 notice run vis-o@2.2.0 type-check:strict
+13 notice run tsc --noEmit -p tsconfig.strict.json
+14 http fetch GET 200 https://registry.npmjs.org/npm 365ms
+15 verbose cwd C:\Users\Joaquim Ataides\AppData\Local\Temp\pr201
+16 verbose os Windows_NT 10.0.26200
+17 verbose node v22.23.2
+18 verbose npm  v12.0.2
+19 notice
+19 notice New minor version of npm available! 12.0.2 -> 12.2.3
+19 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+19 notice To update run: npm install -g npm@12.2.3
+19 notice  { force: true, [Symbol(proc-log.meta)]: true }
+20 verbose exit 0
+21 info ok
