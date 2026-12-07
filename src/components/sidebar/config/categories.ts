@@ -341,6 +341,13 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         minRole: 'admin',
       },
       {
+        id: 'feedback',
+        label: 'Feedback',
+        icon: MessageSquare,
+        path: '/admin/feedback',
+        minRole: 'admin',
+      },
+      {
         id: 'coverage',
         label: 'Cobertura',
         icon: TestTube2,
