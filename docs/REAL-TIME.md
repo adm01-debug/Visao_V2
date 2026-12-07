@@ -130,6 +130,17 @@ ws.onmessage = (event) => {
 | `zones:{id}`   | Eventos de zona   |
 | `system`       | Status do sistema |
 
+> **Pré-requisito no banco:** `postgres_changes` só entrega evento para tabela
+> que esteja na publication `supabase_realtime`. Tabela cujo hook filtra por
+> coluna (`filter: user_id=eq...`, `filter: camera_id=eq...`) precisa também de
+> `REPLICA IDENTITY FULL`. A lista vigente vive em
+> `supabase/migrations/20261207160000_restaura_publication_realtime.sql`;
+> tabela nova que o front vá escutar precisa entrar nela.
+>
+> Canais são implementados sobre `postgres_changes`, não sobre canais nomeados
+> do servidor: `zones:{id}` ≙ `zone_events` filtrado por `user_id`/`zone_id`,
+> `cameras:{id}` ≙ `cameras`/`camera_events`.
+
 ---
 
 ## 6. React Hooks
