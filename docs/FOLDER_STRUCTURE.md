@@ -1,41 +1,50 @@
 # Folder Structure
 
 ```
-vis-o/
-├── .github/              # GitHub configs
-│   ├── workflows/        # CI/CD workflows
-│   └── ISSUE_TEMPLATE/   # Issue templates
+Visao_V2/
+├── .github/              # GitHub configs (workflows, ISSUE_TEMPLATE, CODEOWNERS)
 ├── .storybook/           # Storybook config
 ├── docs/                 # Documentation
 ├── k8s/                  # Kubernetes configs
 ├── public/               # Static assets
-├── scripts/              # Utility scripts
+├── scripts/              # Utility scripts (gates de build, geração de SDK)
 ├── src/
-│   ├── components/       # React components
-│   │   ├── common/       # Shared components
-│   │   ├── feedback/     # Feedback components
-│   │   ├── layout/       # Layout components
-│   │   └── ui/           # UI primitives
+│   ├── __tests__/        # Testes que atravessam módulos
+│   ├── components/       # React components (agrupados por domínio: cameras,
+│   │                     #   alerts, recordings, evidence, widgets, ui, ...)
 │   ├── config/           # App configuration
+│   ├── constants/        # Constantes compartilhadas
 │   ├── contexts/         # React contexts
+│   ├── data/             # Catálogos/estáticos do app
 │   ├── hooks/            # Custom hooks
 │   ├── i18n/             # Internationalization
-│   │   └── locales/      # Translation files
-│   ├── integrations/     # External integrations
-│   ├── lib/              # Utilities & helpers
-│   ├── pages/            # Page components
+│   │   └── locales/      # Translation files (pt-BR.json, en-US.json)
+│   ├── integrations/     # Cliente Supabase e tipos gerados
+│   ├── layouts/          # Layouts de página
+│   ├── lib/              # Utilities, regras de domínio e integrações
+│   ├── middleware/       # Guardas de rota/permissão
+│   ├── pages/            # Page components (uma por rota)
 │   ├── providers/        # Context providers
+│   ├── sdk/              # SDK gerado (public/openapi.yaml → visao-api-client)
 │   ├── services/         # API services
 │   ├── stores/           # Zustand stores
+│   ├── test/             # Setup/suporte de testes
 │   ├── types/            # TypeScript types
 │   └── utils/            # Utility functions
 ├── supabase/
-│   ├── functions/        # Edge functions
+│   ├── functions/        # Edge functions (Deno)
 │   └── migrations/       # Database migrations
 └── tests/
-    ├── e2e/              # End-to-end tests
-    └── integration/      # Integration tests
+    ├── e2e/              # End-to-end tests (Playwright)
+    ├── load/             # Testes de carga (k6)
+    └── rls/              # Testes de RLS do banco
 ```
+
+> **Não crie** `src/styles/`, `src/assets/`, `src/routes/`, `src/api/`,
+> `src/features/`, `components/feedback/` nem `tests/integration/`: docs antigas
+> citavam essas pastas, mas o projeto nunca as teve. Estilos ficam em
+> `src/index.css` + Tailwind; assets em `public/`; rotas em `src/App.tsx`;
+> chamadas de API em `src/services/`/`src/integrations/`.
 
 ## Conventions
 
@@ -47,4 +56,4 @@ vis-o/
 
 ---
 
-_Last updated: January 2026_
+_Last updated: 2026-12-07 (conferido contra `ls src/ src/components/ tests/`)_
