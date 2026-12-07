@@ -167,6 +167,13 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         path: '/automation-rules',
         minRole: 'manager',
       },
+      {
+        id: 'test-mode',
+        label: 'Modo Teste',
+        icon: TestTube2,
+        path: '/test-mode',
+        minRole: 'manager',
+      },
       { id: 'ppe', label: 'EPIs', icon: HardHat, path: '/ppe' },
       {
         id: 'event-alerts',
