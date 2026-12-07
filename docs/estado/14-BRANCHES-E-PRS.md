@@ -1,0 +1,100 @@
+# 14 — Branches, PRs e merges: auditoria de zero perda
+
+Levantamento feito em **2026-12-07** sobre `origin/main` (`0984f654`) e as 21 branches que
+ainda existem no remoto. Objetivo: nenhuma branch é apagada sem prova de que o conteúdo dela
+já está em `main` (Regra 5). O critério usado foi **existência e conteúdo** — não nome de
+branch, não mensagem de commit, não número de PR.
+
+## 1. Método
+
+Para cada branch:
+
+```bash
+# 1) o commit está em main por conteúdo?
+git cherry origin/main origin/<branch>        # '-' = patch equivalente já está em main
+# 2) arquivos tocados pela branch existem em main?
+for f in $(git diff --name-only origin/main...origin/<branch>); do
+  git rev-parse origin/<branch>:"$f"   # hash do blob na branch
+  git rev-parse origin/main:"$f"       # hash do blob em main
+done
+```
+
+`git cherry` só reconhece patch idêntico; squash-merge muda o patch-id, então o resultado
+`+` **não** significa "não incorporado". Por isso a decisão final foi sempre por blob em
+`main` + leitura do trecho.
+
+## 2. Resultado — 20 branches, nenhum trabalho perdido
+
+| Branch                                             | Conteúdo                                                                                           | Veredito                      | Evidência                                                                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `claude/feat-dwell-sessions-produtor-1214-2300`    | `process-frame` grava `dwell_sessions` via RPC                                                     | **incorporado**               | bloco `3.1.1` existe em `main` (`process-frame/index.ts:423-482`), `N-075` marcado ✅ no inventário                   |
+| `claude/feat-api-escrita-n184-200-1207-1930`       | `POST/PATCH/DELETE /v1/cameras`, `/v1/zones`, `/v1/recordings` + schemas Zod + SDK                 | **incorporado (reescrito)**   | `main` tem as 13 rotas (`public-api/index.ts:405-607`) e `_shared/publicApiSchemas.ts`, `src/sdk/visao-api-client.ts` |
+| `claude/feat-api-escrita-cameras-zonas-1213-0400`  | idem, versão anterior da mesma entrega                                                             | **incorporado**               | mesmas rotas e schemas em `main`                                                                                      |
+| `claude/fix-epi-vision-n114-recupera-1208-0500`    | `lib/vision/*` (pipelines, observada, hold), `useVisionFleetCycles`, `VisionFleetPanels`           | **incorporado**               | os 8 arquivos existem em `main`                                                                                       |
+| `claude/feat-sdk-presence-dwell-n191-1208-0200`    | guarda-chuva de SDK + presence + dwell + modo daltônico                                            | **incorporado**               | 16 dos 18 arquivos idênticos a `main`; os 2 restantes evoluíram em `main`                                             |
+| `claude/feat-sdk-gerado-n198-1214-0100`            | `scripts/format-sdk.mjs`, geração do SDK                                                           | **incorporado**               | arquivos presentes em `main`                                                                                          |
+| `claude/feat-presence-usuarios-online-1214-0215`   | `usePresence`, `OnlineUsersBadge`                                                                  | **incorporado**               | arquivos presentes; PR #414 mergeada                                                                                  |
+| `claude/feat-modo-daltonico-n232-1214-0145`        | `ThemeProvider` colorblind                                                                         | **incorporado**               | arquivos presentes; PR #414 mergeada                                                                                  |
+| `claude/feat-feedback-widget-n242-1214-0230`       | widget de feedback + `AdminFeedbackPage` + migration                                               | **incorporado**               | arquivos presentes; PR #414 mergeada                                                                                  |
+| `claude/feat-evidence-share-link-n084-1207-0330`   | `EvidenceSharePage`, edge `evidence-share`, `evidence_share_links`                                 | **incorporado**               | página, edge e migration em `main`; tabela criada em produção                                                         |
+| `claude/fix-share-link-n084-recupera-1208-0400`    | mesma entrega, recuperação                                                                         | **incorporado**               | idem                                                                                                                  |
+| `claude/feat-historico-acoes-regra-n077-1207-0320` | `RuleActionLogPanel`, `OfflineClipsPanel`, `RetentionSettingsPanel`                                | **incorporado**               | 40 dos 66 arquivos idênticos; os 3 componentes-chave em `main`                                                        |
+| `claude/feat-regras-code-docs-1207-1200`           | mesma entrega + docs                                                                               | **incorporado**               | idem                                                                                                                  |
+| `claude/feat-webhook-eventos-n185-1213-0200`       | catálogo de eventos, `webhook_deliveries`, retry, UI Webhooks                                      | **incorporado**               | 43 dos 66 idênticos; PR #417 mergeada                                                                                 |
+| `claude/fix-tiering-finally-500-0512-1340`         | `storage-tiering-orchestrator` sem `TypeError` no `finally` + segredo em todas as edges protegidas | **incorporado**               | 100% dos arquivos idênticos a `main`                                                                                  |
+| `claude/fix-limpa-cameras-recuperada-0512-1440`    | migration `limpa_cameras_ficticias_completo`                                                       | **incorporado**               | `supabase/migrations/20261205132000_limpa_cameras_ficticias_completo.sql` em `main`                                   |
+| `claude/docs-edges-deno-readme-0612-0730`          | docs de edges/Deno + 23 commits                                                                    | **incorporado**               | 37 dos 61 arquivos idênticos; os demais evoluíram em `main`                                                           |
+| `claude/chore-redige-prefixo-pat-1208-0900`        | redação do prefixo de PAT em 4 docs                                                                | **incorporado**               | `git cherry` = 0 commits sem patch em `main`                                                                          |
+| `claude/fix-recupera-docs-perdidos-1207-1900`      | recuperação de docs                                                                                | **incorporado**               | `git cherry` = 0                                                                                                      |
+| `claude/feat-regras-n077-recupera-1208-0700`       | 5 migrations (N-080, analytics, publication, retenção, limpeza de alertas)                         | **parcial — 1 item pendente** | ver §4 (PR #418)                                                                                                      |
+| `contexto`                                         | 10 commits do bot `chore(contexto)`, sem merge-base com `main`                                     | **obsoleto**                  | só arquivos de contexto regenerados; nenhum código                                                                    |
+
+## 3. O que foi recuperado nesta rodada
+
+| PR   | Branch                                                   | Conteúdo                                            | Merge       |
+| ---- | -------------------------------------------------------- | --------------------------------------------------- | ----------- |
+| #433 | `claude/fix-zona-coordenadas-1208-1330`                  | matcher de zona lê `coordinates`                    | `dd3923e50` |
+| #434 | `claude/chore-auditoria-estado-1208-1400`                | §6 do estado real do banco                          | `59a6c3a2d` |
+| #435 | `claude/feat-bbox-deteccao-1208-1430`                    | `detectionGeometry.ts` + `bounding_box`             | `1f8bfa701` |
+| #417 | `claude/feat-webhooks-n185-n188-recupera-1208-0600`      | eventos, deliveries, retry, UI Webhooks             | `3581675ed` |
+| #437 | `claude/feat-regra-zona-cliente-1208-1530`               | regra de zona com prova de posição (N-442)          | `81e7bb032` |
+| #414 | `claude/feat-recupera-agentes-n191-n242-1208-0100`       | feedback widget + presence                          | `3ea816f79` |
+| #439 | `claude/chore-reconcilia-migrations-1208-1730`           | reconciliação de migrations + triagem de órfãos     | `2e60970be` |
+| #440 | `claude/feat-regras-migrations-n080-retention-1208-1800` | escalonamento (N-080) + retenção por câmera (N-088) | `9cad6debe` |
+| #438 | `claude/fix-realtime-publication-1208-1700`              | publication realtime com 23 tabelas (N-443)         | `10102e64`  |
+| #441 | `claude/chore-inventario-zona-realtime-1207-1430`        | inventário N-442/N-443, N-080/N-088 fechados        | `0984f654`  |
+
+## 4. O que continua pendente — e é o único item
+
+`supabase/migrations/20261207100000_limpa_alertas_semeados.sql` (PR **#418**): apaga as
+**24.312 linhas** de `public.alerts` com `camera_id IS NULL` (4 mensagens sintéticas repetidas
+6.078 vezes cada). É deleção de dado em produção — Regra 8, precisa de `APROVADO` do dono.
+Backup em CSV já exportado antes de qualquer ação. As outras 4 migrations da #418 são no-op
+conferido no banco ou já estão em `main`.
+
+## 5. Migrations aplicadas em produção nesta rodada
+
+| Migration                                            | Efeito conferido                                                                                                                          |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| lote `20261204130000`…`20261206140000` (17 arquivos) | `evidence_share_links`, backoff de alerta offline, `internal_cron_secrets`, `purge_cron_job_run_details`, `webhook_*`, `set_ptz_password` |
+| `20261205190000`/`220000`/`221000`, `20261206000000` | `webhook_deliveries`, `webhook_retry_queue`, `webhook_event_cursor`                                                                       |
+| `20261207110000`                                     | `alerts.escalation_level`, `last_escalated_at`, `rule_alert_escalations`, `escalate_stale_rule_alerts()`                                  |
+| `20261207180000`                                     | `run_video_retention_cleanup()`                                                                                                           |
+| `20261208170000`                                     | publication `supabase_realtime` 20 → 23; `REPLICA IDENTITY FULL` em 6 tabelas                                                             |
+
+`20261203210000_espalha_crons_startup_timeout.sql` **não tem como ser aplicada**: usa
+`cron.alter_job` por id numérico e o job 36 não existe mais. O efeito dela já está em
+`cron.job` (horários espalhados, 77 jobs ativos).
+
+## 6. Estado do banco depois de tudo (2026-12-07 16:45 UTC)
+
+| Medida                                                                                 | Valor                                          |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `cameras`                                                                              | 0                                              |
+| `zones`                                                                                | 0                                              |
+| `rules`                                                                                | 9                                              |
+| `alerts`                                                                               | 24.312 (todas sintéticas, `camera_id IS NULL`) |
+| `cron.job`                                                                             | 77, todas ativas                               |
+| `pg_publication_tables` (`supabase_realtime`)                                          | 23                                             |
+| funções internas executáveis por `anon`                                                | 0                                              |
+| `camera_events`, `event_detections`, `dwell_sessions`, `zone_events`, `ppe_violations` | 0                                              |
