@@ -75,6 +75,26 @@ export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
         }
 
         if (allConditionsMet && conditions.length > 0) {
+          const zoneId = rule.zone_id || undefined;
+
+          // A analise de imagem nao devolve a caixa das deteccoes (`Detection.position.area`
+          // e texto), entao a zona nao pode ser aplicada aqui. Sem isso, regra de perimetro
+          // dispararia em qualquer deteccao do frame; o servidor aplica a zona de verdade.
+          if (zoneId) {
+            evaluations.push({
+              ruleId: rule.id,
+              ruleName: rule.name,
+              violated: false,
+              conditions: conditionEvaluations,
+              actions: rule.actions || [],
+              severity: rule.severity as 'high' | 'low' | 'medium' | 'critical',
+              message: `Regra "${rule.name}" depende de zona: avaliada no servidor`,
+              zoneId,
+              deferredToServer: true,
+            });
+            continue;
+          }
+
           evaluations.push({
             ruleId: rule.id,
             ruleName: rule.name,
