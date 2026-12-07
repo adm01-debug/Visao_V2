@@ -283,6 +283,19 @@ serve(async (req) => {
 
     const at = occurredAt ? new Date(occurredAt) : new Date();
 
+    // Bounding boxes das detecções ficam no próprio evento (N-094): antes o
+    // `event_detections.bbox` era a única cópia e o snapshot salvo saía sem
+    // retângulo nenhum, então `snapshotAnnotator` nunca tinha o que desenhar
+    // fora do navegador.
+    const eventBoxes = detections
+      .filter((d) => d.bbox)
+      .map((d) => ({
+        label: d.label,
+        category: d.category ?? null,
+        confidence: Math.max(0, Math.min(1, d.confidence)),
+        bbox: d.bbox,
+      }));
+
     // 2) Inserir camera_event
     const { data: eventRow, error: evErr } = await admin
       .from('camera_events')
@@ -293,7 +306,10 @@ serve(async (req) => {
         occurred_at: at.toISOString(),
         source,
         snapshot_url: imageUrl ?? null,
-        metadata: { detection_count: detections.length },
+        metadata: {
+          detection_count: detections.length,
+          ...(eventBoxes.length > 0 ? { detection_boxes: eventBoxes } : {}),
+        },
         created_by: userId,
       })
       .select('id')
