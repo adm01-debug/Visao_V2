@@ -1,5 +1,13 @@
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { parseBody, triggerAlertSchema } from '../publicApiSchemas.ts';
+import {
+  createCameraSchema,
+  createRecordingSchema,
+  createZoneSchema,
+  parseBody,
+  triggerAlertSchema,
+  updateCameraSchema,
+  updateZoneSchema,
+} from '../publicApiSchemas.ts';
 
 Deno.test('trigger-alert: aceita camera_id + defaults', () => {
   const raw = { camera_id: '11111111-1111-1111-1111-111111111111', message: 'Intruso no portão' };
@@ -42,4 +50,63 @@ Deno.test('trigger-alert: recusa campo desconhecido (strict)', () => {
     payload_extra: 1,
   });
   assert('error' in r);
+});
+
+const CID = '11111111-1111-1111-1111-111111111111';
+const triangulo = [
+  { x: 0.1, y: 0.1 },
+  { x: 0.9, y: 0.1 },
+  { x: 0.5, y: 0.9 },
+];
+
+Deno.test('camera: create aceita nome e local, recusa coordenada fora do globo', () => {
+  assert(!('error' in parseBody(createCameraSchema, { name: 'Portaria', location: 'Bloco A' })));
+  assert('error' in parseBody(createCameraSchema, { name: 'Portaria' }));
+  assert(
+    'error' in parseBody(createCameraSchema, { name: 'Portaria', location: 'A', latitude: 120 })
+  );
+});
+
+Deno.test('camera: update recusa corpo vazio (PATCH sem nada a fazer)', () => {
+  assert('error' in parseBody(updateCameraSchema, {}));
+  const r = parseBody(updateCameraSchema, { name: 'Portaria 2', version: 3 });
+  assert(!('error' in r));
+});
+
+Deno.test('zona: exige ao menos 3 pontos dentro de 0..1', () => {
+  const base = { camera_id: CID, name: 'Perímetro', type: 'perimeter' };
+  assert(!('error' in parseBody(createZoneSchema, { ...base, points: triangulo })));
+  assert('error' in parseBody(createZoneSchema, { ...base, points: triangulo.slice(0, 2) }));
+  assert(
+    'error' in
+      parseBody(createZoneSchema, {
+        ...base,
+        points: [...triangulo, { x: 1.5, y: 0.2 }],
+      })
+  );
+});
+
+Deno.test('zona: recusa type fora do enum e cor fora do hexadecimal', () => {
+  const base = { camera_id: CID, name: 'Z', points: triangulo };
+  assert('error' in parseBody(createZoneSchema, { ...base, type: 'inventado' }));
+  assert('error' in parseBody(createZoneSchema, { ...base, type: 'intrusion', color: 'vermelho' }));
+  assert('error' in parseBody(updateZoneSchema, {}));
+});
+
+Deno.test('gravacao: exige inicio e fim com fuso', () => {
+  const base = { camera_id: CID, file_url: 'recordings/2026/12/a.mp4' };
+  const ok = parseBody(createRecordingSchema, {
+    ...base,
+    start_time: '2026-12-13T10:00:00Z',
+    end_time: '2026-12-13T10:05:00Z',
+  });
+  assert(!('error' in ok));
+  assert(
+    'error' in
+      parseBody(createRecordingSchema, {
+        ...base,
+        start_time: '2026-12-13',
+        end_time: '2026-12-13T10:05:00Z',
+      })
+  );
 });
