@@ -24,6 +24,7 @@ import {
 import { AnalysisType, AnalysisResult } from '@/hooks/useImageAnalysis';
 import { DbRule } from '@/types/rules';
 import { useRuleEvaluation } from '@/hooks/analysis/useRuleEvaluation';
+import type { ZoneLike } from '@/hooks/zone-detection/matchesRuleZone';
 import { useThresholdChecker } from '@/hooks/analysis/useThresholdChecker';
 import { useAnalysisPersistence } from '@/hooks/analysis/useAnalysisPersistence';
 import { useAnalysisExecution } from '@/hooks/analysis/useAnalysisExecution';
@@ -37,6 +38,8 @@ interface UseContinuousAnalysisOptions extends ContinuousAnalysisEvents {
   autoStart?: boolean;
   createAlerts?: boolean;
   saveToDatabase?: boolean;
+  /** Zonas ativas por id — sem elas, regra com `zone_id` fica para o servidor. */
+  zonesById?: Map<string, ZoneLike> | null;
 }
 
 interface UseContinuousAnalysisReturn {
@@ -78,6 +81,7 @@ export function useContinuousAnalysis(
     autoStart = false,
     createAlerts = true,
     saveToDatabase = false,
+    zonesById,
     onAnalysisStart,
     onAnalysisComplete,
     onAnalysisError,
@@ -99,7 +103,7 @@ export function useContinuousAnalysis(
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionRef = useRef<AnalysisSession | null>(null);
 
-  const { evaluateRules } = useRuleEvaluation(cameraId, rules);
+  const { evaluateRules } = useRuleEvaluation(cameraId, rules, zonesById);
   const { checkThresholds } = useThresholdChecker();
   const { createAlertInDatabase, saveHistoryToDatabase } = useAnalysisPersistence(
     cameraId,

@@ -37,6 +37,7 @@ import { useStreamFaceDetection } from '@/hooks/useStreamFaceDetection';
 import { ClipRecorderControls } from './ClipRecorderControls';
 import { AnalysisResultsOverlay } from './AnalysisResultsOverlay';
 import { useContinuousAnalysis } from '@/hooks/useContinuousAnalysis';
+import { useZonesById } from '@/hooks/zone-detection/matchesRuleZone';
 import { useFrameBuffer } from '@/hooks/useFrameBuffer';
 import {
   VideoStatusBadge,
@@ -182,6 +183,10 @@ export function VideoStreamPlayer({
     return () => window.clearInterval(id);
   }, [state.status, getReplayFrame, pushFrameToBuffer]);
 
+  // Zonas da regra: so busca quando alguma regra da camera depende de zona.
+  const hasZoneRules = analysisRules.some((analysisRule) => !!analysisRule.zone_id);
+  const { data: zonesById } = useZonesById({ enabled: hasZoneRules });
+
   // Continuous analysis hook
   const {
     session: analysisSession,
@@ -194,6 +199,7 @@ export function VideoStreamPlayer({
     cameraName,
     getFrame: getMaskedFrameForAnalysis,
     rules: analysisRules,
+    zonesById,
     autoStart: false,
     createAlerts: true,
     saveToDatabase: saveAnalysisHistory,
