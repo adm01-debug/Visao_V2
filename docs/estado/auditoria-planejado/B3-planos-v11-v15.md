@@ -24,7 +24,7 @@ Total: 3.011 linhas.
 2. **O que sobrou desses planos e está vivo de verdade é pouco**; o resto que ainda existe está **morto** (fora de `reachable.txt`): todos os 17 stores zustand (zustand importado por 17 arquivos, 0 alcançáveis), 10 constants, hooks `useLongPress/useOnScreen/useNetworkState/useFullscreen/useSpeech*`, `Timeline/Gauge/Dock/FloatingAction/Spotlight/Tour/LazyLoad`, `src/i18n/`, `src/config/locale.ts`, `combobox.tsx`.
 3. **Gaps de negócio reais encontrados** (detalhe nas tabelas): `VideoPlayer` alcançável e falso (sem `<video>`, eventos `mockEvents`); export XLSX/PDF do Analytics mostra toast e não gera arquivo; push/SMS/Slack/WebRTC inexistentes; WhatsApp/e-mail só com código, sem credencial; `og-image.png` referenciado e ausente; 15 workflows "teatro" (deploy/rollback/terraform/k8s/canary/blue-green/security que só fazem `echo ✅`); Storybook não roda; cobertura real 7,92%.
 4. **Testes**: os planos V13–V15 pedem ~480 testes/stories; o repo inteiro tem **221 arquivos de teste** e **16 stories**. Nenhum teste foi executado nesta sessão (`node_modules` ausente) — todo ✅ de teste é "arquivo existe".
-5. **Segurança**: V14:814 e V15:578 trazem prefixo de PAT `github_pat_11BXDMV7Q0...` versionado.
+5. **Segurança**: V14:814 e V15:578 trazem prefixo de PAT `github_pat_<prefixo-omitido>...` versionado.
 
 Critério de agrupamento: linhas com a mesma evidência foram fundidas (cada item é citado com sua linha de origem). "Removido em `<hash>`" = `git log --diff-filter=D` sobre o caminho/nome; "nunca existiu" = sem registro de deleção nem arquivo atual.
 
@@ -117,7 +117,7 @@ Critério de agrupamento: linhas com a mesma evidência foram fundidas (cada ite
 | --- | --- | --- | --- | --- |
 | src/lib/inputSanitization.ts | V11:311 | 🟨 | `src/lib/inputSanitization.ts` nunca existiu; equivalente `src/lib/sanitization.ts` existe mas está fora de reachable.txt (grep → 0 no grafo) | usar sanitização nos formulários ou apagar |
 | src/lib/sessionManager.ts | V11:313 | 🟨 | `src/lib/sessionManager.ts` removido em 8331ab268; grep `SessionTimeout\|sessionTimeout\|IdleTimeout\|inactivity` → 2 arquivos, 0 alcançáveis; `.env.development` declara `VITE_SESSION_TIMEOUT` sem uso alcançável | timeout de sessão por inatividade |
-| Credencial no rodapé: "github_pat_11BXDMV7Q0..." em doc versionado | V14:814, V15:578 | 🟨 | prefixo de PAT fine-grained (truncado) commitado em `docs/PLANO_MELHORIAS_V14_PENDENTES.md:814` e `docs/PLANO_MELHORIAS_V15.md:578`; NÃO VERIFICADO se o token ainda é válido | rotacionar o PAT de origem (regra AGENTS.md) e remover a linha |
+| Credencial no rodapé: "github_pat_<prefixo-omitido>..." em doc versionado | V14:814, V15:578 | 🟨 | prefixo de PAT fine-grained (truncado) commitado em `docs/PLANO_MELHORIAS_V14_PENDENTES.md:814` e `docs/PLANO_MELHORIAS_V15.md:578`; NÃO VERIFICADO se o token ainda é válido | rotacionar o PAT de origem (regra AGENTS.md) e remover a linha |
 | src/middleware/contentSecurityPolicy.ts | V11:308 | ⚪ | `contentSecurityPolicy.ts` removido em 8331ab268; CSP checada por `npm run check:csp` (`scripts/check-csp-allowlist.mjs`) | — |
 | src/middleware/helmet.ts | V11:310 | ⚪ | `helmet.ts` nunca existiu; headers via `vercel.json`/`public/_headers` | — |
 | lib/auditTrail.ts | V12:273 | ⚪ | `src/lib/auditTrail.ts` removido em 8331ab268; substituto `src/hooks/useAuditLogs.ts` (alcançável) lê `audit_logs` | — |
