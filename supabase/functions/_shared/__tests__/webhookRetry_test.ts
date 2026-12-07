@@ -54,11 +54,11 @@ Deno.test('justificaRetry: erro de rede sim, 4xx nao, esgotado nao, refused nao'
   assertEquals(justificaRetry({ status: 'error', tentativa: 1 }), true);
   assertEquals(
     justificaRetry({ status: 'rejected_by_target', httpStatus: 502, tentativa: 1 }),
-    true,
+    true
   );
   assertEquals(
     justificaRetry({ status: 'rejected_by_target', httpStatus: 422, tentativa: 1 }),
-    false,
+    false
   );
   assertEquals(justificaRetry({ status: 'refused', tentativa: 1 }), false);
   assertEquals(justificaRetry({ status: 'delivered', tentativa: 1 }), false);
@@ -83,7 +83,7 @@ Deno.test('montarItensDeRetry enfileira so o que vale repetir, com payload e ass
   assertEquals(itens.length, 2);
   assertEquals(
     itens.map((i) => i.ultimo_status),
-    [503, null],
+    [503, null]
   );
   assertEquals(itens[0]?.payload, '{"event":"alert.created"}');
   assertEquals(itens[0]?.assinatura, 'sha256=abc');

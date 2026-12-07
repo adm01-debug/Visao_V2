@@ -422,6 +422,7 @@ serve(async (req) => {
                 },
                 { timeoutMs: DEFAULT_TIMEOUTS.webhook, totalBudgetMs: 15_000 }
               );
+              const duracaoMs = Date.now() - t0;
               if (resposta.ok) entregues += 1;
               else naoAceitas.push(`http_${resposta.status}`);
               registros.push(
