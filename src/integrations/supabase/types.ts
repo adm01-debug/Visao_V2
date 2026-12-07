@@ -9135,6 +9135,77 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          atualizado_em: string
+          criado_em: string
+          endpoint: string
+          falhas_consecutivas: number
+          id: string
+          p256dh: string
+          ultimo_erro: string | null
+          ultimo_sucesso_em: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          atualizado_em?: string
+          criado_em?: string
+          endpoint: string
+          falhas_consecutivas?: number
+          id?: string
+          p256dh: string
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          atualizado_em?: string
+          criado_em?: string
+          endpoint?: string
+          falhas_consecutivas?: number
+          id?: string
+          p256dh?: string
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_vapid_config: {
+        Row: {
+          atualizado_em: string
+          id: boolean
+          public_key: string
+          subject: string
+        }
+        Insert: {
+          atualizado_em?: string
+          id?: boolean
+          public_key: string
+          subject?: string
+        }
+        Update: {
+          atualizado_em?: string
+          id?: boolean
+          public_key?: string
+          subject?: string
+        }
+        Relationships: []
+      }
     }
     Functions: {
       acknowledge_maintenance_alert: {

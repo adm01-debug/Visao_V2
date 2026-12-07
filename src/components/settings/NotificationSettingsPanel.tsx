@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { useWebPush } from '@/hooks/useWebPush';
 import { Separator } from '@/components/ui/separator';
 import {
   Bell,
@@ -37,6 +38,22 @@ export function NotificationSettingsPanel() {
 
   const [soundEnabled, setSoundEnabled] = useState(isSoundEnabled());
   const isSupported = isNotificationSupported();
+
+  // N-051: push de verdade (servidor → navegador), inclusive com a aba fechada.
+  // O "push" acima só dispara `new Notification` com a aba aberta.
+  const webPush = useWebPush();
+  const podeAssinar = webPush.estado !== 'indisponivel' && webPush.estado !== 'nao_configurado';
+
+  const handleWebPushToggle = async (enabled: boolean) => {
+    if (enabled) {
+      const ok = await webPush.ativar();
+      if (ok) toast.success('Você vai receber os alertas mesmo com o sistema fechado.');
+      else if (webPush.erro) toast.error(webPush.erro);
+      return;
+    }
+    await webPush.desativar();
+    toast.success('Notificações fora do navegador desativadas.');
+  };
 
   const handleSoundToggle = (enabled: boolean) => {
     setSoundEnabled(enabled);
@@ -138,6 +155,32 @@ export function NotificationSettingsPanel() {
           )}
         </div>
 
+        {webPush.estado === 'nao_configurado' && (
+          <div className="flex items-center gap-2 p-3 bg-muted border border-border rounded-lg">
+            <BellOff className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">
+              Notificações fora do navegador ainda não foram configuradas no servidor.
+            </span>
+          </div>
+        )}
+
+        {webPush.estado === 'negado' && (
+          <div className="flex items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+            <BellOff className="h-4 w-4 text-destructive" />
+            <span className="text-sm text-destructive">
+              Notificações fora do navegador bloqueadas. Libere as notificações deste site no
+              navegador para receber alertas com o sistema fechado.
+            </span>
+          </div>
+        )}
+
+        {webPush.erro && (
+          <div className="flex items-center gap-2 p-3 bg-warning/10 border border-warning/20 rounded-lg">
+            <AlertTriangle className="h-4 w-4 text-warning" />
+            <span className="text-sm text-warning">{webPush.erro}</span>
+          </div>
+        )}
+
         <Separator />
 
         {/* Sound Alerts Section */}
@@ -177,6 +220,34 @@ export function NotificationSettingsPanel() {
             <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg">
               <span className="text-primary">ℹ️</span>
               <span className="text-muted-foreground">Baixo - Apenas toast</span>
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Alertas fora do navegador (Web Push) */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="text-base flex items-center gap-2">
+                <Smartphone className="h-4 w-4" />
+                Alertas mesmo com o sistema fechado
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Recebe o alerta no celular ou no computador sem precisar deixar esta aba aberta
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant={webPush.inscrito ? 'default' : 'secondary'}>
+                {webPush.inscrito ? 'Ativo neste dispositivo' : 'Inativo neste dispositivo'}
+              </Badge>
+              <Switch
+                checked={webPush.inscrito}
+                onCheckedChange={handleWebPushToggle}
+                disabled={!podeAssinar || webPush.ocupado}
+                aria-label="Alertas mesmo com o sistema fechado"
+              />
             </div>
           </div>
         </div>
