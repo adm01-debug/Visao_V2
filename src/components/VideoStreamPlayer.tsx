@@ -32,6 +32,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useVideoStream } from '@/hooks/useVideoStream';
 import { useMLModels } from '@/hooks/useMLModels';
 import { urlEfetivaDoStream } from '@/lib/streamUrl';
+import { persistirSnapshot } from '@/lib/snapshotPersist';
+import { useToast } from '@/hooks/use-toast';
 import { FaceRecognitionOverlay } from './FaceRecognitionOverlay';
 import { useStreamFaceDetection } from '@/hooks/useStreamFaceDetection';
 import { ClipRecorderControls } from './ClipRecorderControls';
@@ -82,6 +84,7 @@ export function VideoStreamPlayer({
 }: VideoStreamPlayerProps) {
   // Hold da ultima deteccao com idade (N-114): o overlay nao pisca quando a
   // inferencia atrasa, mas a idade fica visivel para nao virar leitura fantasma.
+  const { toast } = useToast();
   const deteccoesSustentadas = useDetectionHold(detections, true);
   const [showStatsOverlay, setShowStatsOverlay] = useState(showStats);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -277,14 +280,39 @@ export function VideoStreamPlayer({
     };
   }, []);
 
+  // N-037: o snapshot precisa persistir no cofre de mídia, não só baixar o
+  // arquivo. O download continua acontecendo (comportamento anterior) e o
+  // envio para `upload-media` roda em paralelo, sem travar a UI.
   const handleSnapshot = () => {
     const data = takeSnapshot();
-    if (data) {
-      const link = document.createElement('a');
-      link.href = data;
-      link.download = `snapshot_${cameraId}_${Date.now()}.jpg`;
-      link.click();
+    if (!data) {
+      toast({
+        title: 'Não foi possível capturar',
+        description: 'A imagem desta fonte não permite captura no navegador.',
+        variant: 'destructive',
+      });
+      return;
     }
+
+    const link = document.createElement('a');
+    link.href = data;
+    link.download = `snapshot_${cameraId}_${Date.now()}.jpg`;
+    link.click();
+
+    void persistirSnapshot(cameraId, data).then((resultado) => {
+      if (resultado.status === 'salvo') {
+        toast({
+          title: 'Imagem salva',
+          description: 'A captura foi guardada no histórico da câmera.',
+        });
+      } else {
+        toast({
+          title: 'Imagem baixada, mas não salva no histórico',
+          description: resultado.motivo,
+          variant: 'destructive',
+        });
+      }
+    });
   };
 
   return (
