@@ -960,6 +960,14 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-9b0f5f7a6e7d1c42",
+      "kind": "legacy",
+      "files": ["scripts/format-sdk.mjs"],
+      "manual": ["node", "scripts/format-sdk.mjs"],
+      "triggers": ["manual"],
+      "reason": "Chamado por scripts/generate-api-sdk.mjs (sdk:generate/sdk:check) para aplicar Prettier ao SDK gerado; sem gatilho próprio no CI. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-72cfcfdea245838e",
       "kind": "legacy",
       "files": ["scripts/generate-audit-pdf.mjs"],
