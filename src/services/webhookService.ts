@@ -1,7 +1,8 @@
 // N-188 — histórico de entregas de webhook.
 //
 // docs/WEBHOOKS.md:152-169 documentava `webhookService.getLogs(webhookId, opts)`
-// apontando para `https://api.visao.app/webhooks/test`, um host que não existe
+// apontando para `api.visao.app/webhooks/test` (sem esquema de propósito: o
+// host não existe e não pode entrar na allowlist de CSP)
 // (a API pública real é a edge `public-api`). Aqui o serviço fala com o
 // Supabase de verdade: lê `webhook_deliveries` e chama a edge `webhook-test`.
 //
