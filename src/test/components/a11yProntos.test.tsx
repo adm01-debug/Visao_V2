@@ -5,15 +5,18 @@ import { SkipLink } from '@/components/common/SkipLink';
 
 describe('LiveRegion', () => {
   it('anuncia a mensagem como regiao viva polite e limpa depois do tempo', async () => {
-    const { rerender } = render(<LiveRegion message="3 alertas, 1 não lido" clearAfter={1000} />);
+    const { rerender } = render(<LiveRegion message="3 alertas, 1 não lido" clearAfter={100} />);
     const region = screen.getByText('3 alertas, 1 não lido');
     expect(region.getAttribute('aria-live')).toBe('polite');
     expect(region.getAttribute('aria-atomic')).toBe('true');
 
-    rerender(<LiveRegion message="4 alertas, 2 não lidos" clearAfter={1000} />);
+    rerender(<LiveRegion message="4 alertas, 2 não lidos" clearAfter={100} />);
     expect(screen.getByText('4 alertas, 2 não lidos')).toBeTruthy();
 
-    await waitFor(() => expect(screen.queryByText('4 alertas, 2 não lidos')).toBeNull());
+    // clearAfter curto: o timer do componente nao corre contra o timeout do waitFor.
+    await waitFor(() => expect(screen.queryByText('4 alertas, 2 não lidos')).toBeNull(), {
+      timeout: 3000,
+    });
   });
 
   it('mantem a mensagem quando clearAfter e 0', async () => {
