@@ -65,3 +65,43 @@ describe('rotulos e atencao', () => {
     expect(new Set(rotulos).size).toBe(4);
   });
 });
+
+describe('payload real da edge health', () => {
+  // Formato medido em producao em 08/12/2026 (pmzxbffnbenkmzpnbehb).
+  const REAL = {
+    db: 'ok',
+    status: 'healthy',
+    checked_at: '2026-12-07T23:00:45.998385+00:00',
+    cache_accessible: true,
+    cron_jobs_active: 6,
+    circuits: { recent_transitions: [], any_open: false },
+    latency_ms: 228,
+    version: 'v24',
+  };
+
+  it('le o payload real como operando', () => {
+    const s = interpretarSaude(REAL);
+    expect(s.nivel).toBe('ok');
+    expect(s.detalhe).toContain('228 ms');
+  });
+
+  it('circuito aberto rebaixa healthy para degradado', () => {
+    const s = interpretarSaude({ ...REAL, circuits: { recent_transitions: [], any_open: true } });
+    expect(s.nivel).toBe('degradado');
+    expect(s.detalhe).toContain('circuito aberto');
+  });
+
+  it('conta transicoes de circuito do objeto circuits', () => {
+    const s = interpretarSaude({
+      ...REAL,
+      circuits: {
+        recent_transitions: [
+          { de: 'closed', para: 'open' },
+          { de: 'open', para: 'closed' },
+        ],
+        any_open: false,
+      },
+    });
+    expect(s.detalhe).toContain('2 transicao');
+  });
+});

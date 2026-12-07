@@ -32,15 +32,38 @@ export function rotuloDoNivel(nivel: NivelDeSaude): string {
   return ROTULOS[nivel];
 }
 
+/**
+ * A edge devolve `circuits: { any_open, recent_transitions }`; versoes antigas
+ * devolviam lista direta. Aceitar as duas formas evita perder o sinal.
+ */
+function transicoesDeCircuito(payload: Record<string, unknown>): unknown[] {
+  const circuitos = payload.circuits;
+  if (Array.isArray(circuitos)) return circuitos;
+  if (circuitos !== null && typeof circuitos === 'object') {
+    const lista = (circuitos as Record<string, unknown>).recent_transitions;
+    if (Array.isArray(lista)) return lista;
+  }
+  return [];
+}
+
+function temCircuitoAberto(payload: Record<string, unknown>): boolean {
+  const circuitos = payload.circuits;
+  if (circuitos === null || typeof circuitos !== 'object' || Array.isArray(circuitos)) return false;
+  return (circuitos as Record<string, unknown>).any_open === true;
+}
+
 function detalheDaResposta(payload: Record<string, unknown>): string {
   const partes: string[] = [];
   const latencia = payload.latency_ms;
   if (typeof latencia === 'number' && Number.isFinite(latencia) && latencia >= 0) {
     partes.push(`resposta em ${Math.round(latencia)} ms`);
   }
-  const circuitos = payload.circuits;
-  if (Array.isArray(circuitos) && circuitos.length > 0) {
-    partes.push(`${circuitos.length} transicao(oes) de circuito nos ultimos 15 min`);
+  const transicoes = transicoesDeCircuito(payload);
+  if (transicoes.length > 0) {
+    partes.push(`${transicoes.length} transicao(oes) de circuito nos ultimos 15 min`);
+  }
+  if (temCircuitoAberto(payload)) {
+    partes.push('circuito aberto: uma dependencia esta falhando');
   }
   const erro = payload.error;
   if (typeof erro === 'string' && erro.length > 0) {
@@ -64,6 +87,11 @@ export function interpretarSaude(payload: unknown): SaudeExibida {
   else if (bruto === 'degraded') nivel = 'degradado';
   else if (bruto === 'unhealthy') nivel = 'parado';
   else nivel = 'sem-sinal';
+
+  // Circuito aberto e falha real de dependencia. A edge reporta o check pontual
+  // e o estado dos breakers em campos separados; verde com circuito aberto
+  // esconderia exatamente o que o operador precisa ver.
+  if (nivel === 'ok' && temCircuitoAberto(dados)) nivel = 'degradado';
 
   const detalhe = detalheDaResposta(dados);
   return {
