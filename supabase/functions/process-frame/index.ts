@@ -420,6 +420,69 @@ serve(async (req) => {
       });
     }
 
+    // 3.1.1) Permanencia (dwell): alimenta public.dwell_sessions via RPC
+    //        record_dwell_observation. O cron ja fecha sessoes orfas e avalia os
+    //        alertas de permanencia; sem este produtor a tabela ficava vazia.
+    try {
+      const { data: dwellOwner } = await admin
+        .from('cameras')
+        .select('user_id')
+        .eq('id', cameraId)
+        .maybeSingle();
+      const dwellUserId = dwellOwner?.user_id as string | undefined;
+
+      const dwellPersonDets = detections.filter(
+        (d) =>
+          !!d.bbox &&
+          (d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person')
+      );
+
+      if (dwellUserId && dwellPersonDets.length > 0) {
+        // So zonas geometricas (as mesmas que o matcher sabe avaliar).
+        const { data: dwellZonesRaw } = await admin
+          .from('zones')
+          .select('id, points')
+          .eq('camera_id', cameraId)
+          .eq('is_active', true);
+        const dwellZones = (dwellZonesRaw ?? [])
+          .map((z) => ({ id: z.id as string, geometry: normalizeGeometry(z.points) }))
+          .filter((z) => z.geometry !== null);
+
+        // Chave de rastreamento: a mesma pessoa aparece em varios quadros. Como o
+        // provedor de visao atual nao devolve ID de track, usamos a celula espacial
+        // (grade 10x10 sobre o quadro). E deterministica e nao depende de estado
+        // entre invocacoes, que e o contrato da RPC. Quando o provedor passar a
+        // devolver `track_id`, ele entra aqui no lugar da celula.
+        const trackKeyOf = (
+          bbox: { x: number; y: number; width: number; height: number },
+          attributes?: Record<string, unknown>
+        ) => {
+          const explicit = attributes?.track_id;
+          if (typeof explicit === 'string' && explicit.trim().length > 0) return explicit.trim();
+          const cx = Math.max(0, Math.min(0.999, bbox.x + bbox.width / 2));
+          const cy = Math.max(0, Math.min(0.999, bbox.y + bbox.height / 2));
+          return `cell-${Math.floor(cx * 10)}-${Math.floor(cy * 10)}`;
+        };
+
+        for (const det of dwellPersonDets) {
+          const bbox = det.bbox!;
+          const zone = dwellZones.find((z) => isBoxInZone(bbox, z.geometry!));
+          await admin.rpc('record_dwell_observation', {
+            _user_id: dwellUserId,
+            _camera_id: cameraId,
+            _zone_id: zone?.id ?? null,
+            _track_key: trackKeyOf(bbox, det.attributes),
+            _confidence: Math.max(0, Math.min(1, det.confidence)),
+            _observed_at: at.toISOString(),
+          });
+        }
+      }
+    } catch (err) {
+      log.warn('dwell_observation_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+
     // 3.2) Alertas noturnos: atividade suspeita e risco de arrombamento
     //      Janela noturna padrão (America/Sao_Paulo): 19:00–06:00.
     //      Heurísticas:

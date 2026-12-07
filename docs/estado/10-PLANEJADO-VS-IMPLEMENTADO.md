@@ -233,7 +233,7 @@ Seed de alertas falsos: ver N-007.
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
 | N-074 | Alertas de permanência/contagem por zona contínuos (pipeline `process-frame`) | ✅ | [A1] RM:58-59, GS:94; [G] 03:195 | Detecção no servidor ligada em 2026-12-05: a edge `frame-producer` (`20261205170000_agenda_frame_producer.sql`) puxa o snapshot ONVIF das câmeras ativas e chama `process-frame`, que aplica zonas e regras de perímetro/permanência/contagem sem depender de aba aberta (antes `process-frame` tinha 0 chamadores). O caminho do navegador (`useZones` → `zone_events`) segue como fallback. | Detecção sem depender de aba aberta |
-| N-075 | Sessões de permanência (`dwell_sessions`) | 🟨 | [A2] AI_MODELS.md:105,111 | Só em `types.ts`, 0 uso, vazia | Persistir as sessões |
+| N-075 | Sessões de permanência (`dwell_sessions`) | ✅ | [A2] AI_MODELS.md:105,111 | Resolvido: `process-frame` grava via RPC `record_dwell_observation` (bloco 3.1.1). Cron 33/34 já fecha órfãs e emite alerta de permanência. | — |
 
 ### 4.9 Regras/Automação
 
