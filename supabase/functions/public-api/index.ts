@@ -22,6 +22,13 @@ const EVENTS_FILTERABLE = new Set(['severity', 'status', 'camera_id']);
 const EVENTS_ORDERABLE = new Set(['triggered_at', 'acknowledged_at', 'severity']);
 const CAMERAS_FILTERABLE = new Set(['status', 'stream_status', 'location']);
 const ALERTS_FILTERABLE = new Set(['severity', 'type', 'camera_id', 'is_read']);
+// N-200: a tabela real e `video_clips`; so status/camera_id sao filtravelis de
+// forma barata (tem indice ou cardinalidade baixa). `file_url` sai na resposta
+// como caminho do bucket, nunca como URL assinada — assinar em lote faria uma
+// chamada de storage por linha.
+const RECORDINGS_FIELDS = 'id,camera_id,start_time,end_time,duration,file_url,thumbnail_url,status,created_at';
+const RECORDINGS_FILTERABLE = new Set(['status', 'camera_id']);
+const RECORDINGS_ORDERABLE = new Set(['start_time', 'created_at', 'duration']);
 const MAX_SIGNED_URL_TTL = 604800; // 7 dias
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -549,6 +556,189 @@ Deno.serve(async (req: Request) => {
               by_severity: bySeverity,
               by_status: byStatus,
               window: { from: parsed.from ?? null, to: parsed.to ?? null },
+            },
+          },
+          200,
+          cors
+        )
+      );
+    }
+
+    // ============ N-200: GET /v1/recordings ============
+    // A tabela real e `video_clips` (nao existe `recordings` no schema). O
+    // contrato expoe o nome que o guia usa e traduz para a coluna real, como
+    // ja acontece com `acknowledged` -> `is_read` em /v1/alerts.
+    if (path === '/v1/recordings' && method === 'GET') {
+      const parsed = parseFilters(url, RECORDINGS_FILTERABLE, RECORDINGS_ORDERABLE);
+      if ('error' in parsed) return wrap(json({ error: parsed.error }, 400, cors));
+      const offset = (parsed.page - 1) * parsed.limit;
+      let q = supabase
+        .from('video_clips')
+        .select(RECORDINGS_FIELDS, { count: 'exact' })
+        .range(offset, offset + parsed.limit - 1);
+      if (parsed.from) q = q.gte('start_time', parsed.from);
+      if (parsed.to) q = q.lte('start_time', parsed.to);
+      q = applyWhere(q, parsed.where);
+      q = parsed.order
+        ? q.order(parsed.order.column, { ascending: parsed.order.ascending })
+        : q.order('start_time', { ascending: false });
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return wrap(
+        json(
+          {
+            data,
+            meta: {
+              total: count ?? 0,
+              page: parsed.page,
+              limit: parsed.limit,
+              hasMore: (count ?? 0) > offset + parsed.limit,
+            },
+          },
+          200,
+          cors
+        )
+      );
+    }
+
+    // ============ N-200: GET /v1/recordings/:id/url ============
+    const recUrlMatch = path.match(/^\/v1\/recordings\/([0-9a-f-]{36})\/url$/i);
+    if (recUrlMatch && method === 'GET') {
+      const ttl = Math.min(
+        MAX_SIGNED_URL_TTL,
+        Math.max(60, parseInt(url.searchParams.get('ttl') ?? '3600', 10) || 3600)
+      );
+      const { data: clip, error: rErr } = await supabase
+        .from('video_clips')
+        .select('id,file_url')
+        .eq('id', recUrlMatch[1])
+        .maybeSingle();
+      if (rErr) throw rErr;
+      if (!clip?.file_url) return wrap(json({ error: 'Recording not found' }, 404, cors));
+      if (/^https?:\/\//i.test(clip.file_url)) {
+        return wrap(
+          json({ data: { url: clip.file_url, expires_in: null, signed: false } }, 200, cors)
+        );
+      }
+      const storagePath = clip.file_url.replace(/^\/+/, '').replace(/^recordings\//, '');
+      const { data: signed, error: sErr } = await supabase.storage
+        .from('recordings')
+        .createSignedUrl(storagePath, ttl);
+      if (sErr) throw sErr;
+      return wrap(
+        json({ data: { url: signed.signedUrl, expires_in: ttl, signed: true } }, 200, cors)
+      );
+    }
+
+    // ============ N-200: DELETE /v1/recordings/:id ============
+    // Apaga a linha e o objeto do bucket. A RLS de `video_clips` so permite
+    // DELETE do proprio dono, entao um id alheio devolve 404 sem vazar
+    // existencia. O objeto e removido depois da linha: se o storage falhar a
+    // resposta diz `storage_deleted: false` e o arquivo orfao fica para a
+    // rotina diaria de retencao, em vez de sumir o indice com o blob vivo.
+    const recDelMatch = path.match(/^\/v1\/recordings\/([0-9a-f-]{36})$/i);
+    if (recDelMatch && method === 'DELETE') {
+      const { data: clip, error: dErr } = await supabase
+        .from('video_clips')
+        .select('id,file_url')
+        .eq('id', recDelMatch[1])
+        .maybeSingle();
+      if (dErr) throw dErr;
+      if (!clip) return wrap(json({ error: 'Recording not found' }, 404, cors));
+      const { error: delErr } = await supabase
+        .from('video_clips')
+        .delete()
+        .eq('id', recDelMatch[1]);
+      if (delErr) throw delErr;
+      let storageDeleted = false;
+      const raw = clip.file_url ?? '';
+      if (raw && !/^https?:\/\//i.test(raw)) {
+        const storagePath = raw.replace(/^\/+/, '').replace(/^recordings\//, '');
+        const { error: rmErr } = await supabase.storage.from('recordings').remove([storagePath]);
+        storageDeleted = !rmErr;
+      }
+      return wrap(
+        json({ data: { id: recDelMatch[1], deleted: true, storage_deleted: storageDeleted } }, 200, cors)
+      );
+    }
+
+    // ============ N-201: GET /v1/analytics/{dashboard,alerts,recognition} ============
+    const analyticsMatch = path.match(/^\/v1\/analytics\/(dashboard|alerts|recognition)$/);
+    if (analyticsMatch && method === 'GET') {
+      const windowDays = Math.min(
+        365,
+        Math.max(1, parseInt(url.searchParams.get('days') ?? '7', 10) || 7)
+      );
+      const since = new Date(Date.now() - windowDays * 86_400_000).toISOString();
+      const bucket = url.searchParams.get('group_by') === 'hour' ? 'hour' : 'day';
+      const trunc = bucket === 'hour' ? 'hour' : 'day';
+
+      if (analyticsMatch[1] === 'alerts') {
+        // Uma consulta so, agregando no banco: trazer 24 mil alertas para contar
+        // no edge estouraria memoria e tempo. `analytics_alerts_series` devolve
+        // dia + severidade + total, e o resumo por severidade sai do mesmo dado.
+        const { data, error } = await supabase.rpc('analytics_alerts_series', {
+          p_since: since,
+          p_bucket: trunc,
+        });
+        if (error) throw error;
+        const rows = (data ?? []) as Array<{ bucket: string; severity: string; total: number }>;
+        const bySeverity: Record<string, number> = {};
+        for (const r of rows) bySeverity[r.severity] = (bySeverity[r.severity] ?? 0) + r.total;
+        return wrap(
+          json(
+            {
+              data: {
+                window_days: windowDays,
+                bucket,
+                series: rows,
+                totals: { by_severity: bySeverity, total: Object.values(bySeverity).reduce((a, b) => a + b, 0) },
+              },
+            },
+            200,
+            cors
+          )
+        );
+      }
+
+      if (analyticsMatch[1] === 'recognition') {
+        // `recognition_logs` e por evento e pode ter muitas linhas: usa a RPC
+        // agregadora pelos mesmos motivos de `alerts`.
+        const { data, error } = await supabase.rpc('analytics_recognition_series', {
+          p_since: since,
+          p_bucket: trunc,
+        });
+        if (error) throw error;
+        return wrap(json({ data: { window_days: windowDays, bucket, series: data ?? [] } }, 200, cors));
+      }
+
+      // dashboard: contagens exatas por tabela (head:true nao transfere linhas).
+      const [{ count: cameras }, { count: activeAlerts }, { count: zones }, { count: rules }] =
+        await Promise.all([
+          supabase.from('cameras').select('id', { head: true, count: 'exact' }),
+          supabase.from('alerts').select('id', { head: true, count: 'exact' }).eq('is_read', false),
+          supabase.from('zones').select('id', { head: true, count: 'exact' }),
+          supabase.from('rules').select('id', { head: true, count: 'exact' }).eq('is_active', true),
+        ]);
+      const { data: recentAlerts, error: raErr } = await supabase
+        .from('alerts')
+        .select('id,type,severity,camera_name,created_at')
+        .gte('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(10);
+      if (raErr) throw raErr;
+      return wrap(
+        json(
+          {
+            data: {
+              window_days: windowDays,
+              counts: {
+                cameras: cameras ?? 0,
+                zones: zones ?? 0,
+                active_rules: rules ?? 0,
+                unread_alerts: activeAlerts ?? 0,
+              },
+              recent_alerts: recentAlerts ?? [],
             },
           },
           200,
