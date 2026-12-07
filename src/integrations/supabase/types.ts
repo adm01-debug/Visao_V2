@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          mensagem: string
+          nota: number | null
+          pagina: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mensagem: string
+          nota?: number | null
+          pagina?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mensagem?: string
+          nota?: number | null
+          pagina?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       admission_ledger_purge_runs: {
         Row: {
           batch_cap: number
