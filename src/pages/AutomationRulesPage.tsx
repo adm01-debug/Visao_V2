@@ -6,7 +6,8 @@
 import { PageContent } from '@/components/layout/MainLayout';
 import { AutomationRulesManager } from '@/components/AutomationRulesManager';
 import { RuleExecutionHistory } from '@/components/RuleExecutionHistory';
-import { Zap, ListChecks, History } from 'lucide-react';
+import { RuleActionLogPanel } from '@/components/RuleActionLogPanel';
+import { Zap, ListChecks, History, Activity } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PageMeta } from '@/components/PageMeta';
 
@@ -46,6 +47,13 @@ export default function AutomationRulesPage() {
             <History className="w-4 h-4" />
             Histórico
           </TabsTrigger>
+          <TabsTrigger
+            value="actions"
+            className="flex-1 sm:flex-none gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            <Activity className="w-4 h-4" />
+            Ações por Etapa
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="rules">
@@ -54,6 +62,10 @@ export default function AutomationRulesPage() {
 
         <TabsContent value="history">
           <RuleExecutionHistory />
+        </TabsContent>
+
+        <TabsContent value="actions">
+          <RuleActionLogPanel />
         </TabsContent>
       </Tabs>
     </PageContent>

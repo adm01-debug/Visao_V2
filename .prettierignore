@@ -8,6 +8,8 @@ reports
 
 # Gerados automaticamente — regenerados por ferramenta, não formatar à mão
 src/integrations/supabase/types.ts
+# tipos do SDK, emitidos por openapi-typescript (scripts/generate-api-sdk.mjs)
+src/sdk/visao-api.d.ts
 graphify-out/
 .claude/skills/
 

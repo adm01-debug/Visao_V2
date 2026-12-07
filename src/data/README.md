@@ -7,18 +7,13 @@
 Templates de regra usados pelo seletor de regras (`RuleTemplateSelector.tsx`) e pelo
 assistente de cadastro de câmera (`CameraSetupWizard.tsx`). **Em uso ativo.**
 
-### `mockRules.ts`
+### Removidos
 
-Regras de exemplo (aglomeração, intrusão, reconhecimento) e o mapa `conditionTypeLabels`
-usado pelo editor de regras (`rule-editor/RuleEditorConstants.ts`). **Em uso ativo**
-apenas pelos rótulos; a lista `mockRules` é dado de exemplo — não é gravada no banco.
-
-### `mockData.ts`
-
-Câmeras/alertas de demonstração (`mockCameras`, `mockAlerts`). **Não é importado por
-nenhuma tela.** Fica como referência de formato; o app sempre lê do Supabase. Foi o
-conteúdo deste arquivo que gerou as câmeras-fantasma em produção no passado (ver N-007
-no inventário) — por isso nada aqui deve virar seed.
+`mockRules.ts` e `mockData.ts` foram apagados. O primeiro servia só ao extinto
+`rule-editor/`; o segundo, como o texto abaixo já registrava, não era importado por
+nenhuma tela e foi a origem das câmeras-fantasma em produção. A lista de condições do
+editor agora vive em `src/components/automation/constants.ts`, derivada de
+`CONDITION_EVENT_MAP` do motor (`process-automation-rules/engine.ts`).
 
 ### Não existem
 

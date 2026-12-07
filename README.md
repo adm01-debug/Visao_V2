@@ -126,7 +126,6 @@
 | COCO-SSD      | Detecção de objetos   |
 | MoveNet       | Detecção de poses     |
 | face-api.js   | Reconhecimento facial |
-| OpenAI GPT-4V | Análise de imagem     |
 
 ---
 
@@ -173,7 +172,7 @@
 
 ```bash
 # 1. Clonar repositório
-git clone https://github.com/adm01-debug/vis-o.git
+git clone https://github.com/adm01-debug/Visao_V2.git
 cd vis-o
 
 # 2. Instalar dependências
@@ -205,8 +204,6 @@ npm run build
 VITE_SUPABASE_URL=https://seu-projeto.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sua-anon-key
 
-# OpenAI (para análise de imagem)
-OPENAI_API_KEY=sk-...
 
 # Telegram (para notificações)
 TELEGRAM_BOT_TOKEN=123456789:ABC...

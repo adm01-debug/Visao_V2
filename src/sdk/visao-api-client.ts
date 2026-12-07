@@ -80,6 +80,33 @@ export class VisaoClient {
   eventsSummary(q: { from?: string; to?: string; filter?: string } = {}) {
     return this.request('GET', '/v1/events/summary', undefined, q);
   }
+  listRecordings(
+    q: {
+      status?: string;
+      camera_id?: string;
+      from?: string;
+      to?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ) {
+    return this.request('GET', '/v1/recordings', undefined, q);
+  }
+  recordingUrl(id: string, ttl = 3600) {
+    return this.request('GET', `/v1/recordings/${id}/url`, undefined, { ttl });
+  }
+  deleteRecording(id: string) {
+    return this.request('DELETE', `/v1/recordings/${id}`);
+  }
+  analyticsDashboard(q: { days?: number } = {}) {
+    return this.request('GET', '/v1/analytics/dashboard', undefined, q);
+  }
+  analyticsAlerts(q: { days?: number; group_by?: 'day' | 'hour' } = {}) {
+    return this.request('GET', '/v1/analytics/alerts', undefined, q);
+  }
+  analyticsRecognition(q: { days?: number; group_by?: 'day' | 'hour' } = {}) {
+    return this.request('GET', '/v1/analytics/recognition', undefined, q);
+  }
 }
 
 export type { paths } from './visao-api';

@@ -36,6 +36,11 @@ export const CONDITION_TYPES = [
   { value: 'anomaly_displacement', label: 'Anomalia: Deslocamento Suspeito' },
   { value: 'scene_change', label: 'Mudança de Cena' },
   { value: 'recurrent_vehicle', label: 'Veículo Recorrente' },
+  { value: 'people_count', label: 'Contagem de Pessoas' },
+  { value: 'no_ppe', label: 'Ausência de EPI' },
+  { value: 'camera_offline', label: 'Câmera Offline' },
+  { value: 'camera_online', label: 'Câmera Online' },
+  { value: 'device_connectivity', label: 'Conectividade do Dispositivo' },
 ];
 
 /**

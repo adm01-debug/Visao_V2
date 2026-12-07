@@ -85,6 +85,7 @@ function DashboardComponent() {
         timestamp: new Date(a.timestamp),
         isRead: a.is_read,
         thumbnail: a.thumbnail || undefined,
+        escalationLevel: a.escalation_level ?? 0,
       }));
 
   const searchedCameras = filterCamerasBySearch(uiCameras, searchQuery);

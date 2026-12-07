@@ -1,5 +1,17 @@
 # 🔗 Webhooks Guide - Projeto VISÃO
 
+> ⚠️ **Estado real (2026-12-07): o VISÃO não recebe webhooks em endpoint próprio.**
+> Não há rota `/api/webhooks/*` no app. O que existe:
+>
+> - **Saída**: notificações por webhook HTTP configuradas nas regras de
+>   automação (`webhook_urls` em `notification_configs`) e enviadas pela edge
+>   `notify-alert` com `x-idempotency-key`; assinatura HMAC exige o segredo
+>   `WEBHOOK_SIGNING_SECRET`, ainda **não configurado** no projeto.
+> - **Entrada**: a edge `public-api` aceita chaves de API (`api_keys`) para
+>   consulta de câmeras e alertas.
+>
+> O restante deste documento é especificação de recurso ainda não implementado.
+
 ## Visão Geral
 
 Sistema de webhooks para integração com sistemas externos.
