@@ -73,9 +73,10 @@ function extractPoints(geometry: ZoneGeometry): Point[] {
  * Hook cacheado (60s) que devolve o mapa de zonas ativas indexado por id,
  * pronto para alimentar `matchesRuleZone`.
  */
-export function useZonesById() {
+export function useZonesById(options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['zones-by-id'],
+    enabled: options.enabled ?? true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('zones')

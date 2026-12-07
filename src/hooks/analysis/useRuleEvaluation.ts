@@ -4,15 +4,25 @@
  */
 import { useCallback, useRef, useEffect } from 'react';
 import { RuleEvaluation, ConditionEvaluation } from '@/types/continuousAnalysis';
-import { AnalysisType, AnalysisResult, SafetyAnalysis } from '@/hooks/useImageAnalysis';
+import { AnalysisType, AnalysisResult, Detection, SafetyAnalysis } from '@/hooks/useImageAnalysis';
 import { DbRule } from '@/types/rules';
+import { matchesRuleZone, type ZoneLike } from '@/hooks/zone-detection/matchesRuleZone';
 
-export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
+export function useRuleEvaluation(
+  cameraId: string,
+  rules: DbRule[],
+  zonesById?: Map<string, ZoneLike> | null
+) {
   const rulesRef = useRef<DbRule[]>(rules);
+  const zonesRef = useRef<Map<string, ZoneLike> | null | undefined>(zonesById);
 
   useEffect(() => {
     rulesRef.current = rules;
   }, [rules]);
+
+  useEffect(() => {
+    zonesRef.current = zonesById;
+  }, [zonesById]);
 
   const evaluateRules = useCallback(
     (analysis: AnalysisResult, _analysisType: AnalysisType): RuleEvaluation[] => {
@@ -26,6 +36,14 @@ export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
         const conditionEvaluations: ConditionEvaluation[] = [];
         let allConditionsMet = true;
 
+        const zoneId = rule.zone_id || undefined;
+        // Contagem dentro da zona, provada pela caixa de cada deteccao. `null`
+        // significa que o cliente nao consegue provar a posicao nesse frame.
+        const inZoneCount =
+          zoneId && conditionsHaveSpatialValue(conditions)
+            ? countPersonsInZone(analysis, zoneId, zonesRef.current)
+            : null;
+
         for (const conditionRaw of conditions) {
           const condition = conditionRaw as Record<string, unknown>;
           let actualValue = 0;
@@ -35,7 +53,7 @@ export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
           switch (conditionType) {
             case 'people_count':
             case 'crowd_density':
-              actualValue = analysis.people_count || 0;
+              actualValue = inZoneCount !== null ? inZoneCount : analysis.people_count || 0;
               break;
             case 'no_ppe':
               if ('ppe_compliance' in analysis) {
@@ -75,22 +93,35 @@ export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
         }
 
         if (allConditionsMet && conditions.length > 0) {
-          const zoneId = rule.zone_id || undefined;
-
-          // A analise de imagem nao devolve a caixa das deteccoes (`Detection.position.area`
-          // e texto), entao a zona nao pode ser aplicada aqui. Sem isso, regra de perimetro
-          // dispararia em qualquer deteccao do frame; o servidor aplica a zona de verdade.
+          // Regra de zona: dispara aqui somente quando a contagem dentro da zona
+          // foi provada pelas caixas do frame. Sem prova (zona fora do cache,
+          // deteccao sem caixa, condicao que nao e de contagem) o servidor decide —
+          // disparar sem prova seria alerta no frame inteiro.
           if (zoneId) {
+            if (inZoneCount === null) {
+              evaluations.push({
+                ruleId: rule.id,
+                ruleName: rule.name,
+                violated: false,
+                conditions: conditionEvaluations,
+                actions: rule.actions || [],
+                severity: rule.severity as 'high' | 'low' | 'medium' | 'critical',
+                message: `Regra "${rule.name}" depende de zona: avaliada no servidor`,
+                zoneId,
+                deferredToServer: true,
+              });
+              continue;
+            }
+
             evaluations.push({
               ruleId: rule.id,
               ruleName: rule.name,
-              violated: false,
+              violated: true,
               conditions: conditionEvaluations,
               actions: rule.actions || [],
               severity: rule.severity as 'high' | 'low' | 'medium' | 'critical',
-              message: `Regra "${rule.name}" depende de zona: avaliada no servidor`,
+              message: `Regra "${rule.name}" violada dentro da zona: ${rule.description || 'Condições atendidas'}`,
               zoneId,
-              deferredToServer: true,
             });
             continue;
           }
@@ -113,4 +144,39 @@ export function useRuleEvaluation(cameraId: string, rules: DbRule[]) {
   );
 
   return { evaluateRules };
+}
+
+/**
+ * So contagens de pessoas podem ser recalculadas dentro da zona. Condicoes de
+ * outro tipo (EPI, por exemplo) vem agregadas do frame inteiro e continuam
+ * sendo decididas no servidor.
+ */
+function conditionsHaveSpatialValue(conditions: unknown[]): boolean {
+  return conditions.every((condition) => {
+    const type = (condition as { type?: string } | null)?.type;
+    return type === 'people_count' || type === 'crowd_density';
+  });
+}
+
+/**
+ * Conta pessoas cuja caixa (devolvida por `analyze-image`) cai na zona da regra.
+ * Devolve `null` quando a posicao nao pode ser provada.
+ */
+export function countPersonsInZone(
+  analysis: AnalysisResult,
+  zoneId: string,
+  zonesById?: Map<string, ZoneLike> | null
+): number | null {
+  if (!zonesById || zonesById.size === 0) return null;
+  const detections = (analysis as { detections?: Detection[] }).detections;
+  if (!Array.isArray(detections)) return null;
+
+  const persons = detections.filter((detection) => detection?.type === 'person');
+  const reported = (analysis as { people_count?: number }).people_count || 0;
+  // Se o modelo contou mais gente do que devolveu deteccao, quem esta na zona e desconhecido.
+  if (reported > persons.length) return null;
+  if (persons.length === 0) return 0;
+  if (persons.some((person) => !person.bounding_box)) return null;
+
+  return persons.filter((person) => matchesRuleZone({ zone_id: zoneId }, person, zonesById)).length;
 }
