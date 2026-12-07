@@ -141,7 +141,7 @@ export default function MonitoringCentersPage() {
     setContas((contasRes.data ?? []) as ContaCentral[]);
     setFila((filaRes.data ?? []) as Despacho[]);
     setCarregando(false);
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
     void carregar();
