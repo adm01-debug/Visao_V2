@@ -1,5 +1,20 @@
 # 🔗 Integrações do VISÃO
 
+> ⚠️ **Correção (2026-12-07, N-206): a lista "24 integrações" abaixo NÃO existe.**
+> `src/integrations/` contém apenas `supabase/client.ts` e `supabase/types.ts`.
+> Não há `import { slack, discord, whatsapp } from '@/integrations'`, nem
+> adaptadores de AWS, Azure, GCP, Firebase, Stripe, MercadoPago, Twitch,
+> YouTube, Zoom, Bitrix24, Google Calendar ou MS Graph — grep = 0 em todo o repo.
+>
+> Integrações **reais**: Supabase (Postgres + Auth + Storage + Realtime), Telegram
+> (`notify-alert`), Resend (e-mail), MediaMTX (streaming), Mapbox
+> (`get-mapbox-token`) e NVR Dahua por CGI (`nvr-recording-download`).
+> O catálogo completo com estado está em `docs/INTEGRATIONS.md`.
+
+---
+
+## (histórico) lista original, mantida como referência do que foi planejado
+
 ## Integrações Disponíveis (24)
 
 ### ☁️ Cloud Providers
