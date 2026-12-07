@@ -26,7 +26,8 @@ const ALERTS_FILTERABLE = new Set(['severity', 'type', 'camera_id', 'is_read']);
 // forma barata (tem indice ou cardinalidade baixa). `file_url` sai na resposta
 // como caminho do bucket, nunca como URL assinada — assinar em lote faria uma
 // chamada de storage por linha.
-const RECORDINGS_FIELDS = 'id,camera_id,start_time,end_time,duration,file_url,thumbnail_url,status,created_at';
+const RECORDINGS_FIELDS =
+  'id,camera_id,start_time,end_time,duration,file_url,thumbnail_url,status,created_at';
 const RECORDINGS_FILTERABLE = new Set(['status', 'camera_id']);
 const RECORDINGS_ORDERABLE = new Set(['start_time', 'created_at', 'duration']);
 const MAX_SIGNED_URL_TTL = 604800; // 7 dias
@@ -658,7 +659,11 @@ Deno.serve(async (req: Request) => {
         storageDeleted = !rmErr;
       }
       return wrap(
-        json({ data: { id: recDelMatch[1], deleted: true, storage_deleted: storageDeleted } }, 200, cors)
+        json(
+          { data: { id: recDelMatch[1], deleted: true, storage_deleted: storageDeleted } },
+          200,
+          cors
+        )
       );
     }
 
@@ -692,7 +697,10 @@ Deno.serve(async (req: Request) => {
                 window_days: windowDays,
                 bucket,
                 series: rows,
-                totals: { by_severity: bySeverity, total: Object.values(bySeverity).reduce((a, b) => a + b, 0) },
+                totals: {
+                  by_severity: bySeverity,
+                  total: Object.values(bySeverity).reduce((a, b) => a + b, 0),
+                },
               },
             },
             200,
@@ -709,7 +717,9 @@ Deno.serve(async (req: Request) => {
           p_bucket: trunc,
         });
         if (error) throw error;
-        return wrap(json({ data: { window_days: windowDays, bucket, series: data ?? [] } }, 200, cors));
+        return wrap(
+          json({ data: { window_days: windowDays, bucket, series: data ?? [] } }, 200, cors)
+        );
       }
 
       // dashboard: contagens exatas por tabela (head:true nao transfere linhas).
