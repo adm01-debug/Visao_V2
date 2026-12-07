@@ -175,18 +175,20 @@ partições, todas órfãs e vazias, carregando 110 índices e 22 policies inút
 migration de rebuild `20260513180019_….sql:2-3` abre com `DROP TABLE … CASCADE` comentado como
 _"tabelas antigas (vazias)"_ — hoje isso destruiria 350 linhas reais, e o arquivo não tem `BEGIN;`.
 
-### 5. Dado fabricado gravado no banco por caminho de produção 🟨
+### 5. Dado fabricado gravado no banco por caminho de produção ✅
 
-- `src/components/LicensePlateRecognition.tsx:68-78` — no `catch`, gera placa aleatória, persiste
-  com `confidence: 0.92` e exibe _"Placa detectada"_ ao operador, sem marcar que é simulação.
-- `src/components/behavior/useBehaviorAnalysis.ts:126-128` — `generateMockBehavior()` no `catch`,
-  persistido.
-- `src/hooks/useCameras.ts:123` — `seedCameras()` insere câmeras fictícias quando o usuário não
-  enxerga nenhuma câmera.
+**Corrigido**: os três caminhos de gravação de conteúdo fabricado foram removidos do código.
 
-**Risco armado, incidente não consumado:** verifiquei que os dados atuais **não** vieram desses
-caminhos (zero linhas com `camera_name='Upload Manual'`, zero com `confidence=0.92`). Basta a Edge
-Function falhar para o operador ver ficção como detecção real.
+- `src/components/LicensePlateRecognition.tsx` — sem `generateMockPlate()` nem `confidence: 0.92`;
+  a edge devolve `confidence: null` e a UI mostra valor não medido.
+- `src/components/behavior/useBehaviorAnalysis.ts` — sem `generateMockBehavior()`; no `catch` o
+  hook mostra o motivo real e retorna antes de qualquer `insert`.
+- `src/hooks/useCameras.ts` — sem `seedCameras()`; nenhuma câmera fictícia é criada.
+
+Os registros antigos (`plate_detections` 100, `behavior_analyses` 100, `alerts` 24.312)
+continuam no banco e dependem da limpeza aprovada pelo dono.
+**O risco não se consumou:** zero linhas em produção com `camera_name='Upload Manual'` e zero com
+`confidence=0.92`, ou seja, os caminhos existiam mas nunca chegaram a gravar.
 
 ### 6. Rotina de alertas de manutenção quebrada há 14 dias 🟨
 
