@@ -43,7 +43,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 103 ✅ · 226 🟨 · 112 ❌ (441 linhas listadas;
+> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 104 ✅ · 225 🟨 · 112 ❌ (441 linhas listadas;
 > a linha ⚪ da seção 4 está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
@@ -165,7 +165,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-035 | Qualidade Ultra 4K | 🟨 | [A2] VIDEO_STREAMING.md:67-74 | Só `'480p'`, `'720p'`, `'1080p'` | 4K |
 | N-036 | Coluna `cameras.stream_type` | 🟨 | [A2] MEDIAMTX_SETUP.md:132-142 | Não existe (há `substream_protocol`) | Corrigir o doc |
 | N-037 | Snapshot persistido (`imageUrl`/`thumbnailUrl`) | 🟨 | [A2] VIDEO_STREAMING.md:128-144 | **Correção 2026-12-08:** o bucket `camera-snapshots` **existe** (confirmado no banco) e é usado por `useFirstSnapshot` e pelas edges `timelapse-capture`/`timelapse-render`. O que falta é o botão de snapshot ao vivo (`VideoStreamPlayer.tsx:273-281`) persistir a imagem em vez de só baixar o arquivo | Persistência |
-| N-038 | Métricas de player (stalls, startup, rebuffer) | 🟨 | [A2] VIDEO_STREAMING.md:173-179 | `preview_telemetry_events` vazia | Telemetria ativa |
+| N-038 | Métricas de player (stalls, startup, rebuffer) | ✅ | [A2] VIDEO_STREAMING.md:173-179 | `logPreviewEvent` só era chamado por `LivePreviewPlayer` — o player principal (`useVideoStream`), onde ficam 100% das câmeras, nunca gravava nada; por isso a tabela ficou 2.428 linhas de um único fluxo. Agora `useVideoStream` emite `started` (com latência de conexão e resolução) e `failed` (código do erro), uma vez por conexão, e o cache de `user_id` é invalidado na troca de sessão (antes o id do usuário anterior ia no payload e a RLS descartava em silêncio). | Telemetria ativa |
 | N-039 | Fallback de URL `resolve-camera-url` / `get_camera_stream_url` | 🟨 | [C] CHANGELOG.md:29-32; [G] 08:62-104, ESTADO:288 | Corrigido (`resolve-camera-url/index.ts:118-123` usa `_camera_id`/`_key`), mas com 0 chamadores (`useCameraStreamUrl.ts:3,8` proíbe o browser). Divergência: G dá ✅ código | Consumidor; deploy da edge NÃO VERIFICADO |
 | N-040 | Saúde de streams `/stream-health`, banda `/bandwidth-monitor`, parâmetros de alerta, `/stream-settings` | 🟨 | [G] 01:117-119, 01:123, 03:212 | Rotas no menu; `stream_health_checks` e `camera_bandwidth_samples` vazias; banda escrita só pelo cliente | Produtor (cron `stream-health-probe`) vivo |
 | N-041 | Reinício de RTSP (`stream_restart_events` com 0 sucesso) | 🟨 | [G] 06:71 | Backoff corrigido em `20261128113000_*.sql` | Reinícios bem-sucedidos em produção |

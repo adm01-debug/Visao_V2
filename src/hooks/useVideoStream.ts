@@ -20,6 +20,7 @@ import { useHLSConnection } from './video-stream/useHLSConnection';
 import { useWhepConnection } from './video-stream/useWhepConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
+import { logPreviewEvent } from '@/lib/previewTelemetry';
 
 // ============================================
 // TIPOS DO HOOK
@@ -29,6 +30,8 @@ interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
   url: string;
   autoPlay?: boolean;
   externalVideoRef?: React.RefObject<HTMLVideoElement>;
+  /** Identifica a camera nos eventos de telemetria do player. */
+  cameraId?: string | null;
 }
 
 interface UseVideoStreamReturn {
@@ -60,6 +63,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     bufferLength = defaultStreamConfig.bufferLength,
     autoPlay = true,
     externalVideoRef,
+    cameraId = null,
     onConnect,
     onDisconnect,
     onPlay,
@@ -77,6 +81,11 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const connectionStartRef = useRef<number>(0);
   const sharedHlsRef = useRef<Hls | null>(null);
+
+  // Telemetria do player (N-038): um `started` por conexao bem-sucedida e um
+  // `failed` por erro, sem repetir enquanto o estado nao mudar.
+  const inicioConexaoRef = useRef<number>(0);
+  const telemetriaRef = useRef({ started: false, failed: false });
 
   // State management
   const { state, updateState, setStatus, setError, clearError, resetState } =
@@ -220,6 +229,8 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
 
   // Connect
   const connect = useCallback(async () => {
+    inicioConexaoRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    telemetriaRef.current = { started: false, failed: false };
     switch (protocol) {
       case 'hls':
         await connectHLS();
@@ -238,6 +249,34 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   useEffect(() => {
     connectRef.current = connect;
   }, [connect]);
+
+  useEffect(() => {
+    if (state.status !== 'playing' || telemetriaRef.current.started) return;
+    telemetriaRef.current.started = true;
+    const video = videoRef.current;
+    const agora = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    void logPreviewEvent({
+      eventType: 'started',
+      cameraId,
+      durationMs: inicioConexaoRef.current ? Math.round(agora - inicioConexaoRef.current) : null,
+      width: video?.videoWidth ?? null,
+      height: video?.videoHeight ?? null,
+      metadata: { origem: 'player', protocol, qualidade: state.currentQuality },
+    });
+  }, [state.status, state.currentQuality, cameraId, protocol, videoRef]);
+
+  useEffect(() => {
+    const erro = state.error;
+    if (!erro || telemetriaRef.current.failed) return;
+    telemetriaRef.current.failed = true;
+    void logPreviewEvent({
+      eventType: 'failed',
+      cameraId,
+      errorCode: erro.code,
+      reason: erro.message,
+      metadata: { origem: 'player', protocol, detalhes: erro.details ?? null },
+    });
+  }, [state.error, cameraId, protocol]);
 
   // Disconnect
   // eslint-disable-next-line react-hooks/preserve-manual-memoization -- intentional manual memoization for stream teardown
