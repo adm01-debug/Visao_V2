@@ -14,7 +14,7 @@
 
 export type StreamProtocol = 'hls' | 'webrtc' | 'rtsp' | 'mjpeg';
 
-export type StreamQuality = 'auto' | '1080p' | '720p' | '480p' | '360p';
+export type StreamQuality = 'auto' | '2160p' | '1440p' | '1080p' | '720p' | '480p' | '360p';
 
 export type StreamStatus =
   | 'disconnected' // Sem conexão
