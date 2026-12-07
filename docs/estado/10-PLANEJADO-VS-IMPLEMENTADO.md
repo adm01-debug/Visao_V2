@@ -43,10 +43,9 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 121 ✅ · 216 🟨 · 105 ❌
-> (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
-> anterior — 441 itens — divergia da tabela) (443 linhas listadas; a linha ⚪ da seção 4
-> está contada só na seção 5).
+> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 121 ✅ · 213 🟨 · 104 ❌
+> (N-235, N-038 e N-037 fechados; N-235 ver nota da linha.) (441 linhas listadas;
+> a linha ⚪ da seção 4 está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
 
@@ -150,7 +149,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-023 | NVRs `/nvrs` | 🟨 | [G] 01:108, 03:189-190, 06:69 | Rotas e chamadores OK | NVR real cadastrado (runtime NÃO VERIFICADO) |
 | N-024 | Visualizações favoritas `/visualizacoes` | 🟨 | [G] 01:113, 02:125 | `useFavoriteViews.ts:84` → `monitor_groups` | Uso real (runtime NÃO VERIFICADO) |
 | N-025 | Agendamentos `/schedules`, Timelapse, Máscaras de movimento | 🟨 | [G] 01:114-116, 02:122-123, 02:127 | Executor corrigido em `20261126150000_*.sql`; máscara redige o quadro (`motionMaskRedaction.ts`); timelapse sem produtor de snapshots | Agenda e máscaras reais rodando (runtime NÃO VERIFICADO) |
-| N-026 | Dispositivos `/dispositivos` / `device-connect` / `device-commands` | 🟨 | [G] 01:105, 02:126, 03:168-169, 06:75 | Software completo em todos os lados (`device-connect` registro, `device-commands` fila de ordem, painel de comandos no front). 0 chamadores no front e **por desenho**: quem chama as duas edges e o gravador em campo (`DeviceRegistrationsPage.tsx:236-243`). Falta apenas registrar um gravador real | Gravador real registrado |
+| N-026 | Dispositivos `/dispositivos` / `device-connect` / `device-commands` | 🟨 | [G] 01:105, 02:126, 03:168-169, 06:75 | `device-commands` com 0 chamadores (por desenho) | Gravador real registrado |
 
 ### 4.2 Streaming/MediaMTX
 
@@ -197,7 +196,7 @@ Seed de alertas falsos: ver N-007.
 | N-053 | **Notificacao de alerta sai do sistema** (email/WhatsApp/Telegram/webhook) | 🟨 | [A1] FC:116, RM:69-72, FAQ:125-133, src/integrations/README.md:21-23; [A2] API.md:154-183, EDGE-FUNCTIONS.md:48-52; [G] ESTADO:197, 06:99-101, 03:208 | `send-alert-notification` tem Resend, Telegram, WhatsApp e webhook. **Correcao de uma nota anterior**: existe gatilho de servidor — `trg_alerts_enqueue_rules` (AFTER INSERT em `alerts`, funcao `enqueue_alert_for_rules`) enfileira e o cron `avaliar-regras-de-automacao` (9-59 * * * *) chama `dispatch_pending_rule_alerts(40)`, que faz `net.http_post` para a edge `process-automation-rules`; `net._http_response` tem 906 respostas **200** (ultima 2026-12-07 14:43) e `rule_alert_queue` esta vazia (drenada). O bloqueio real nao e codigo: canais sem secret na edge (`TELEGRAM_BOT_TOKEN`/`RESEND_API_KEY`): `maintenance_alert_escalations` tem 4.078 linhas e 3.850 delas sao a rotina `dispatch_deliverability:maintenance`, com motivo `sem entrega confirmada`; `maintenance_dispatch_runs` = 292 e `notification_dispatches` = 0, ou seja, nenhum envio provado | Secrets dos canais no servidor + 1 envio real provado |
 | N-054 | Cooldown entre notificações e janela de horário | 🟨 | [A1] FC:120-121, FAQ:132 | Só persistidos (`ScheduleTab.tsx`, `useNotificationConfig.ts`); `grep "cooldown\|schedule" send-alert-notification` → 0 | Aplicar no backend |
 | N-055 | Telegram (página, bot, envio) | 🟨 | [A1] FC:320-321, RM:71, FAQ:136-144; [A2] API.md:187-211, EDGE_FUNCTIONS.md:17; [C] AE:49; [D] IC:353, IE09:207, IE27:917, IC:156,283, IE22:107; [F] frigate:74; [G] 01:124, 03:209 | Token e chat_id só em `localStorage` (`telegram/useTelegramConfig.ts:28,39`); `send-telegram` com 2 chamadores; `TelegramConfig.tsx` (citado pela AE) está morto; `TELEGRAM_BOT_TOKEN` ausente | Persistir a configuração no servidor e configurar o bot |
-| N-056 | Resend com templates `tmpl_alert_v1` / `tmpl_report_v1` | 🟨 | [A2] INTEGRATIONS.md:30-41 | HTML inline (`send-alert-notification/index.ts:106-133`); templates = 0 | Templates; e-mail de relatório |
+| N-056 | Resend com templates `tmpl_alert_v1` / `tmpl_report_v1` | ✅ | [A2] INTEGRATIONS.md:30-41 | `_shared/emailTemplates.ts` (escape HTML, `safeUrl`); `send-alert-notification` usa `tmpl_alert_v1`; `send-report-email` + cron `send-report-email-daily` usam `tmpl_report_v1` | — |
 | N-057 | Centrais de monitoramento (SIA/Contact ID, `monitoring_centers`) | ✅ | [F] regras-dominio.md:75-81; [G] 03:188, 06:104 | **Ligado em 2026-12-07**: `src/pages/MonitoringCentersPage.tsx` (rota `/centrais-monitoramento`, item "Centrais" no menu, `minRole=manager`) faz CRUD das contas em `monitoring_center_accounts`, mostra o quadro SIA DC-09 exato que será entregue e enfileira teste por `enqueue_monitoring_center_event`, traduzindo `queued:false` (evento não assinado, conta desligada, deduplicado). A fila `monitoring_center_dispatches` aparece com estado, tentativas, recuo e último erro; o worker `monitoring-center-dispatch` já roda pelo cron `monitoring-center-dispatch-every-minute` (77 jobs ativos no banco). Regras de tela em `src/lib/integrations/monitoringCenterUi.ts` (22 testes em `src/test/lib/monitoringCenterUi.test.ts`) | — |
 | N-058 | Configuração `/notificacoes` e aba de despachos do console de manutenção | 🟨 | [G] 01:101-102, 01:88, 02:216 | `IncidentNotificationsPage.tsx:94,98,156` → `notification_recipients`/`dispatches` | Uso real (runtime NÃO VERIFICADO) |
 
@@ -528,7 +527,6 @@ Seed de alertas falsos: ver N-007.
 | N-292 | Supabase advisors/linter com 0 achados / 0 FKs sem índice | 🟨 | [B2a] V17:18-19 | NÃO VERIFICADO (sem acesso ao banco) | Rodar os advisors no projeto oficial |
 | N-293 | Backup automático do plano Pro | 🟨 | [E] BACKUP_RECOVERY.md:9-11 | NÃO VERIFICADO: plano do projeto inacessível | Confirmar no painel |
 | N-443 | Tabelas assinadas pelo Realtime fora da publication `supabase_realtime` | ✅ | [A2] REAL-TIME.md; `src/` (22 tabelas com `postgres_changes`) | **Medido em produção em 2026-12-07**: a publication tinha 20 tabelas; faltavam `plate_detections` (ALPR/Avaliação), `zones` (editor/painel de zona) e `dwell_sessions` (painel de permanência) — nessas telas o canal abria, o evento nunca chegava e só o F5 atualizava. Migration `20261208170000_publication_realtime_tabelas_faltantes.sql` adiciona as 3 com guarda em `pg_publication_tables`, fixa `REPLICA IDENTITY FULL` nas 6 tabelas filtradas por coluna e **aborta** se alguma continuar fora. Aplicada e conferida: publication 20 → 23, `relreplident='f'` nas 6. | — |
-| N-448 | Sugestão de condições por tipo de zona no formulário de regra | ✅ | `src/lib/wizardTemplateRecommendation.ts` (Onda 4, 36 linhas, sem importador) | A Onda 4 escreveu `recommendTemplates` para dizer quais templates fazem sentido para cada tipo semântico de zona, mas nada chamava a função: o `RuleFormDialog` só listava os 15 tipos de condição crus. Agora o módulo exporta `TEMPLATE_CONDITION` (template → `CONDITION_TYPES`) e `suggestConditionsForZones`, e o diálogo mostra, ao escolher a zona, quais condições ela sugere, com botão que acrescenta só as que faltam (sem duplicar). A zona já vinha com `type` do banco (`AutomationRulesManager.tsx:39`), só não estava declarado em `RuleZoneOption`. 4 testes novos em `src/lib/__tests__/wizardTemplateRecommendation.test.ts` | — |
 
 ### 4.23 Edge/Backend
 
