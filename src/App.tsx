@@ -98,6 +98,7 @@ const FavoriteViewsPage = lazy(() => import('@/pages/FavoriteViewsPage'));
 const DetachedMonitorPage = lazy(() => import('@/pages/DetachedMonitorPage'));
 const DeviceRegistrationsPage = lazy(() => import('@/pages/DeviceRegistrationsPage'));
 const EvidenceExportsPage = lazy(() => import('@/pages/EvidenceExportsPage'));
+const EvidenceSharePage = lazy(() => import('@/pages/EvidenceSharePage'));
 const AttestationConferencePage = lazy(() => import('@/pages/AttestationConferencePage'));
 const SitePlanPage = lazy(() => import('@/pages/SitePlanPage'));
 
@@ -235,6 +236,13 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                               <Route
                                 path="/precos"
                                 element={withRouteErrorBoundary(<PricingPage />, 'Preços')}
+                              />
+                              <Route
+                                path="/share/evidence/:token"
+                                element={withRouteErrorBoundary(
+                                  <EvidenceSharePage />,
+                                  'Cópia compartilhada'
+                                )}
                               />
                               <Route path="/pricing" element={<Navigate to="/precos" replace />} />
                               <Route
