@@ -72,6 +72,52 @@ export class VisaoClient {
   clipUrl(id: string, ttl = 3600) {
     return this.request('GET', `/v1/clips/${id}/url`, undefined, { ttl });
   }
+  createCamera(input: { name: string; location: string; latitude?: number; longitude?: number }) {
+    return this.request('POST', '/v1/cameras', input);
+  }
+  updateCamera(
+    id: string,
+    input: {
+      name?: string;
+      location?: string;
+      latitude?: number | null;
+      longitude?: number | null;
+      version?: number;
+    }
+  ) {
+    return this.request('PATCH', `/v1/cameras/${id}`, input);
+  }
+  deleteCamera(id: string) {
+    return this.request('DELETE', `/v1/cameras/${id}`);
+  }
+  listZones(q: { camera_id?: string } = {}) {
+    return this.request('GET', '/v1/zones', undefined, q);
+  }
+  createZone(input: {
+    camera_id: string;
+    name: string;
+    type: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+    points: Array<{ x: number; y: number }>;
+    color?: string;
+    is_active?: boolean;
+  }) {
+    return this.request('POST', '/v1/zones', input);
+  }
+  updateZone(
+    id: string,
+    input: {
+      name?: string;
+      type?: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+      points?: Array<{ x: number; y: number }>;
+      color?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return this.request('PATCH', `/v1/zones/${id}`, input);
+  }
+  deleteZone(id: string) {
+    return this.request('DELETE', `/v1/zones/${id}`);
+  }
   listEvents(
     q: { from?: string; to?: string; filter?: string; page?: number; limit?: number } = {}
   ) {
