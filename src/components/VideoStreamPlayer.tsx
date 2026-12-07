@@ -31,7 +31,7 @@ import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useVideoStream } from '@/hooks/useVideoStream';
 import { useMLModels } from '@/hooks/useMLModels';
-import { testStreamUrls } from '@/types/streaming';
+import { urlEfetivaDoStream } from '@/lib/streamUrl';
 import { FaceRecognitionOverlay } from './FaceRecognitionOverlay';
 import { useStreamFaceDetection } from '@/hooks/useStreamFaceDetection';
 import { ClipRecorderControls } from './ClipRecorderControls';
@@ -92,7 +92,9 @@ export function VideoStreamPlayer({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const url = streamUrl || testStreamUrls.hls.bigBuckBunny;
+  // Sem URL configurada o player fica vazio de propósito (N-032): substituto
+  // de stream de teste dava câmera falsa em painel de produção.
+  const url = urlEfetivaDoStream(streamUrl);
 
   const {
     videoRef,
@@ -323,9 +325,16 @@ export function VideoStreamPlayer({
         {/* Disconnected placeholder */}
         {state.status === 'disconnected' && (
           <div className="absolute inset-0 flex items-center justify-center bg-secondary">
-            <div className="text-center">
+            <div className="text-center px-4">
               <CameraIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-              <p className="text-muted-foreground">Câmera desconectada</p>
+              <p className="text-muted-foreground">
+                {url ? 'Câmera desconectada' : 'Sem URL de stream configurada'}
+              </p>
+              {!url && (
+                <p className="text-xs text-muted-foreground/70 mt-1">
+                  Configure o endereço do vídeo em Configurações → Stream.
+                </p>
+              )}
             </div>
           </div>
         )}
