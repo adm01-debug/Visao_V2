@@ -43,7 +43,8 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (04/12/2026), recalculado da tabela da seção 4:** 26 ✅ · 257 🟨 · 154 ❌.
+> **Estado atual (08/12/2026), recalculado da tabela da seção 4:** 103 ✅ · 226 🟨 · 112 ❌ (441 linhas listadas;
+> a linha ⚪ da seção 4 está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
 
@@ -153,7 +154,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
-| N-027 | Player WebRTC/WHEP de baixa latência (+ ICE/TURN) | ❌ | [A1] FAQ:66,78, ARCHITECTURE.md:33, GLOSSARY.md:75; [B3] V11:431; [F] frigate:38,183; [D] IC:451; [A2] VIDEO_STREAMING.md:15,42, MEDIAMTX_SETUP.md:126,195, INTEGRATIONS.md:88; [B1] MELHORIAS_PENDENTES_REAIS.md:24 | `grep -rn "RTCPeerConnection\|/whep" src` → 0; `useMediaMTX.ts:76,122,197-200` só monta a URL; `turn:\|iceServers` → 0. Divergência: A2 e B1 dão 🟨 (o tipo `'webrtc'` existe) | Cliente WHEP |
+| N-027 | Player WebRTC/WHEP de baixa latência (+ ICE/TURN) | ✅ | [A1] FAQ:66,78, ARCHITECTURE.md:33, GLOSSARY.md:75; [B3] V11:431; [F] frigate:38,183; [D] IC:451; [A2] VIDEO_STREAMING.md:15,42, MEDIAMTX_SETUP.md:126,195, INTEGRATIONS.md:88; [B1] MELHORIAS_PENDENTES_REAIS.md:24 | Implementado em 2026-12-08: `src/lib/whepPlayer.ts` (endpoint `/whep`, ICE/TURN, classificação de falha) + `src/hooks/video-stream/useWhepConnection.ts` (`RTCPeerConnection` com transceivers recvonly, POST do SDP, DELETE da sessão) ligados em `useVideoStream.ts` (`case 'webrtc'`, fallback para HLS em qualquer falha). `VITE_WEBRTC_ICE_SERVERS` opcional (STUN público por padrão). Verificado por 18 testes em `src/test/lib/whepPlayer.test.ts`; **sem servidor MediaMTX no ambiente, o caminho real na rede NÃO foi exercitado** | Cliente WHEP |
 | N-028 | Áudio bidirecional (talk-back) | ❌ | [F] frigate:42,183, sim-play-catalog.md:207 | grep `talkback\|two-way\|getUserMedia({audio` → 0 | Tudo |
 | N-029 | Picture-in-Picture | ✅ | [A2] VIDEO_STREAMING.md:148-158 | **Implementado em 2026-12-02**: decisão em `src/lib/pictureInPicture.ts` (19 testes) + `src/hooks/usePictureInPicture.ts`, com botão em `VideoStreamPlayer` e em `recordings/VideoPlayerDialog`. Cobre o que o exemplo do doc não cobria: `disablePictureInPicture`, vídeo sem quadro decodificado (`readyState < 2`), outro vídeo já em PiP (o navegador troca, não fecha) e falha de ambiente (iframe sem permissão) sem derrubar o player | — |
 | N-030 | Layouts de mosaico 2x1, 3x2, 5x5, 6x6, custom | 🟨 | [A3] LAYOUTS.md:34-41; [A2] VIDEO_STREAMING.md:80-89; [F] sim-play-catalog.md:204 | **2x1 e 3x2 implementados em 2026-12-02** — eram os dois que `LAYOUTS.md:34-41` e `VIDEO_STREAMING.md:80-89` descrevem e o sistema não tinha. O tipo `MonitorLayout` e o mapa `LAYOUT_SLOTS` estavam duplicados em `hooks/useMonitorGroups.ts` e `lib/views/favoriteViewRestore.ts`, com a lista à mão no editor e a classe de grade num quarto arquivo: agora há fonte única em `src/lib/views/monitorLayouts.ts` (12 testes) e os dois módulos reexportam. `'2x1'`/`'3x2'` **não** estão mais em `stores/settingsStore.ts` (grep → 0; a linha anterior desta auditoria estava velha). **`5x5`, `6x6` e `custom` seguem fora**: só `sim-play-catalog.md:204` os pede, nenhum dos dois documentos de layout os lista, e `monitor_group_cameras.slot_index` tem CHECK 0..31 — `6x6` são 36 células e exigiria mexer nesse teto | Migration `20261202190000_*.sql` estende o CHECK de `monitor_groups.layout`; **aplicada em produção em 2026-12-03** |
@@ -163,7 +164,7 @@ Grupos de itens triviais idênticos (ex.: testes de N hooks) estão numa linha, 
 | N-034 | RTMP ingest + webhook `ingest-auth` | 🟨 | [A2] VIDEO_STREAMING.md:16, MEDIAMTX_SETUP.md:72-74,124; [G] 06:64, 03:178 | `rtmp: yes` (`docker/mediamtx.yml:88`), UI `CameraIngestPushCard.tsx`; `ingest-auth` chamado só pelo MediaMTX | Servidor no ar + `INGEST_WEBHOOK_SECRET` |
 | N-035 | Qualidade Ultra 4K | 🟨 | [A2] VIDEO_STREAMING.md:67-74 | Só `'480p'`, `'720p'`, `'1080p'` | 4K |
 | N-036 | Coluna `cameras.stream_type` | 🟨 | [A2] MEDIAMTX_SETUP.md:132-142 | Não existe (há `substream_protocol`) | Corrigir o doc |
-| N-037 | Snapshot persistido (`imageUrl`/`thumbnailUrl`) | 🟨 | [A2] VIDEO_STREAMING.md:128-144 | `useStreamControls.ts:92` só devolve dataURL; bucket `camera-snapshots` inexistente | Persistência |
+| N-037 | Snapshot persistido (`imageUrl`/`thumbnailUrl`) | 🟨 | [A2] VIDEO_STREAMING.md:128-144 | **Correção 2026-12-08:** o bucket `camera-snapshots` **existe** (confirmado no banco) e é usado por `useFirstSnapshot` e pelas edges `timelapse-capture`/`timelapse-render`. O que falta é o botão de snapshot ao vivo (`VideoStreamPlayer.tsx:273-281`) persistir a imagem em vez de só baixar o arquivo | Persistência |
 | N-038 | Métricas de player (stalls, startup, rebuffer) | 🟨 | [A2] VIDEO_STREAMING.md:173-179 | `preview_telemetry_events` vazia | Telemetria ativa |
 | N-039 | Fallback de URL `resolve-camera-url` / `get_camera_stream_url` | 🟨 | [C] CHANGELOG.md:29-32; [G] 08:62-104, ESTADO:288 | Corrigido (`resolve-camera-url/index.ts:118-123` usa `_camera_id`/`_key`), mas com 0 chamadores (`useCameraStreamUrl.ts:3,8` proíbe o browser). Divergência: G dá ✅ código | Consumidor; deploy da edge NÃO VERIFICADO |
 | N-040 | Saúde de streams `/stream-health`, banda `/bandwidth-monitor`, parâmetros de alerta, `/stream-settings` | 🟨 | [G] 01:117-119, 01:123, 03:212 | Rotas no menu; `stream_health_checks` e `camera_bandwidth_samples` vazias; banda escrita só pelo cliente | Produtor (cron `stream-health-probe`) vivo |
@@ -789,42 +790,41 @@ nos anexos.
 
 ## 7. Contagem final por módulo (listagem consolidada)
 
-| Módulo | ❌ | 🟨 | Total |
-| --- | ---: | ---: | ---: |
-| Câmeras | 6 | 20 | 26 |
-| Streaming/MediaMTX | 5 | 11 | 16 |
-| Alertas | 3 | 4 | 7 |
-| Notificações | 3 | 6 | 9 |
-| Facial/Biometria | 2 | 6 | 8 |
-| ALPR | 2 | 2 | 4 |
-| EPI | 1 | 2 | 3 |
-| Zonas | 0 | 2 | 2 |
-| Regras/Automação | 1 | 6 | 7 |
-| Gravações/Evidências | 2 | 11 | 13 |
-| Analytics/Relatórios | 8 | 7 | 15 |
-| IA/ML | 7 | 7 | 14 |
-| Auth/RBAC/Multi-tenant/Segurança | 13 | 32 | 45 |
-| LGPD | 3 | 2 | 5 |
-| API/SDK/Webhooks | 18 | 13 | 31 |
-| Integrações externas | 6 | 1 | 7 |
-| Mobile/PWA/Offline | 4 | 8 | 12 |
-| i18n | 3 | 2 | 5 |
-| Acessibilidade | 3 | 6 | 9 |
-| UX/Componentes | 8 | 15 | 23 |
-| Performance | 9 | 2 | 11 |
-| Dados/Banco | 7 | 14 | 21 |
-| Edge/Backend | 2 | 6 | 8 |
-| Infra/Deploy | 5 | 8 | 13 |
-| Observabilidade | 7 | 17 | 24 |
-| CI/CD | 11 | 17 | 28 |
-| Testes | 24 | 15 | 39 |
-| Agente/Workers | 0 | 3 | 3 |
-| Documentação | 5 | 6 | 11 |
-| Outros | 9 | 9 | 18 |
-| **Total** | **177** | **260** | **437** |
+| Módulo | ✅ | 🟨 | ❌ | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Câmeras | 8 | 12 | 5 | 25 |
+| Streaming/MediaMTX | 2 | 12 | 2 | 16 |
+| Alertas | 5 | 2 | 0 | 7 |
+| Notificações | 0 | 7 | 2 | 9 |
+| Facial/Biometria | 2 | 5 | 1 | 8 |
+| ALPR | 2 | 1 | 1 | 4 |
+| EPI | 0 | 3 | 0 | 3 |
+| Zonas | 2 | 0 | 0 | 2 |
+| Regras/Automação | 7 | 0 | 1 | 8 |
+| Gravações/Evidências | 4 | 9 | 0 | 13 |
+| Analytics/Relatórios | 7 | 6 | 2 | 15 |
+| IA/ML | 3 | 6 | 5 | 14 |
+| Auth/RBAC/Multi-tenant/Segurança | 8 | 31 | 6 | 45 |
+| LGPD | 1 | 2 | 2 | 5 |
+| API/SDK/Webhooks | 21 | 2 | 8 | 31 |
+| Integrações externas | 1 | 1 | 5 | 7 |
+| Mobile/PWA/Offline | 2 | 8 | 2 | 12 |
+| i18n | 0 | 2 | 3 | 5 |
+| Acessibilidade | 3 | 6 | 0 | 9 |
+| UX/Componentes | 5 | 14 | 4 | 23 |
+| Performance | 2 | 2 | 7 | 11 |
+| Dados/Banco | 1 | 16 | 5 | 22 |
+| Edge/Backend | 1 | 6 | 1 | 8 |
+| Infra/Deploy | 1 | 8 | 4 | 13 |
+| Observabilidade | 0 | 17 | 7 | 24 |
+| CI/CD | 1 | 18 | 9 | 28 |
+| Testes | 1 | 15 | 23 | 39 |
+| Agente/Workers | 0 | 3 | 0 | 3 |
+| Documentação | 5 | 3 | 3 | 11 |
+| Outros | 8 | 9 | 4 | 21 |
+| **Total** | **103** | **226** | **112** | **441** |
 
-Leitura: as 437 linhas consolidam os 1.384 ❌ + 1.282 🟨 + 72 ⬛ brutos. Muitas linhas agrupam dezenas de nomes (ex.: N-247,
-N-256, N-367-N-371, N-386), então o número de linhas **não** é o número de artefatos faltantes. O que pesa para o negócio:
+Leitura: as 441 linhas listam **todas** as linhas da seção 4 (os ✅ já corrigidos, os 🟨 e os ❌); os ⚪ ficam na seção 5.
 
 - **Nada sai do sistema:** notificação (N-053), motor de regras (N-077), cofre (N-013), reconhecimento facial (N-059).
 - **Exposição:** `migrate-helper` (N-125), repo público (N-138), CORS (N-140), headers (N-141).
