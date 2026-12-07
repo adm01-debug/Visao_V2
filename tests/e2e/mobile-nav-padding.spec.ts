@@ -13,7 +13,7 @@
  * Para rodar isolado: `npm run test:mobile-nav-runtime`.
  */
 import { test, expect, devices } from '@playwright/test';
-import { gotoAuthenticated } from './helpers/authSession';
+import { getLastAuthStrategy, gotoAuthenticated } from './helpers/authSession';
 
 // Rotas reais de src/App.tsx. `/telegram`, `/license-plates` e `/admin/telemetria`
 // nunca existiram: caíam no NotFound (sem [data-app-scroll]) e o teste falhava.
@@ -51,6 +51,15 @@ test.describe('Mobile nav padding (runtime)', () => {
       // Tenta autenticar via helper; faz skip controlado se não houver sessão.
       const ready = await gotoAuthenticated(page, route, { waitUntil: 'domcontentloaded' });
       if (!ready) return;
+
+      // Sem credenciais o helper retorna `true` (`OK anon-or-public`) e a
+      // página pública monta sem `[data-app-scroll]`. Medir aí reprovava por
+      // ausência de dado de seed, não por regressão de layout: o caso é pulado
+      // e a presença da classe continua coberta pelo gate estático.
+      if (getLastAuthStrategy() === 'unavailable') {
+        test.skip(true, `Sem sessão autenticada disponível: ${route} não é medível no CI.`);
+        return;
+      }
 
       // Aguarda o layout autenticado montar
       await page.waitForSelector('[data-app-scroll]', { timeout: 10000 }).catch(() => {});

@@ -213,8 +213,8 @@ describe('useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem sa
         name: 'Portaria',
         status: 'online',
         thumbnail: null,
-        stream_url: 'https://mtx/hls/cam1.m3u8',
-        substream_url: null,
+        // A tela so recebe o HLS publico; a URL do cofre nao desce ao browser.
+        substream_url: 'https://mtx/hls/cam1.m3u8',
       },
     ];
     capture.mockResolvedValue({ status: 'done', publicUrl: 'https://bucket/cam-1.jpg' });
@@ -227,10 +227,9 @@ describe('useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem sa
       await result.current.analyzeCamera('cam-1', 'Portaria');
     });
 
-    // A analise so recebe o substream publico: a URL do cofre nao desce ao browser.
     expect(capture).toHaveBeenCalledWith({
       cameraId: 'cam-1',
-      hlsUrl: null,
+      hlsUrl: 'https://mtx/hls/cam1.m3u8',
     });
     const corpo = (invoke.mock.calls[0]?.[1] as { body: Record<string, string> }).body;
     expect(corpo.imageUrl).toBe('https://bucket/cam-1.jpg');
