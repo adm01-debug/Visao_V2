@@ -1,7 +1,7 @@
 /**
  * VISÃO - Página de Alertas (Modularizada)
  */
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
 import { useNotifications } from '@/contexts/NotificationContext';
 import {
@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
+import { LiveRegion } from '@/components/LiveRegion';
 import { useCameras } from '@/hooks/useCameras';
 import { useFaceRecognitionAlerts } from '@/hooks/useFaceRecognitionAlerts';
 import { Button } from '@/components/ui/button';
@@ -219,9 +220,33 @@ export function AlertsPage() {
     [alerts, unreadCount, severityCounts]
   );
 
+  // Leitores de tela nao percebem a lista de alertas recarregando; o anúncio
+  // cobre a carga inicial e cada atualizacao disparada pelo botao.
+  const [anuncioAlertas, setAnuncioAlertas] = useState('');
+  const contagemAnteriorRef = useRef<{ total: number; unread: number } | null>(null);
+
+  useEffect(() => {
+    const anterior = contagemAnteriorRef.current;
+    if (!anterior) {
+      contagemAnteriorRef.current = { total: stats.total, unread: stats.unread };
+      if (stats.total > 0) {
+        setAnuncioAlertas(
+          `${stats.total} alertas, ${stats.unread} não lidos (${stats.critical} críticos)`
+        );
+      }
+      return;
+    }
+    if (anterior.total === stats.total && anterior.unread === stats.unread) return;
+    contagemAnteriorRef.current = { total: stats.total, unread: stats.unread };
+    setAnuncioAlertas(
+      `${stats.total} alertas, ${stats.unread} não lidos (${stats.critical} críticos)`
+    );
+  }, [stats.total, stats.unread, stats.critical]);
+
   return (
     <PageContent>
       <div role="main" aria-label="Central de alertas" className="space-y-6">
+        <LiveRegion message={anuncioAlertas} politeness="polite" clearAfter={0} />
         <PageMeta
           title="Alertas"
           description="Central de alertas e notificações do sistema de vigilância"

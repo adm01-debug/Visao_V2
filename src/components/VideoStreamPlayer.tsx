@@ -113,6 +113,7 @@ export function VideoStreamPlayer({
   } = useVideoStream({
     url,
     protocol,
+    cameraId,
     autoPlay: true,
     enableAudio: false,
     onError: (error) => onError?.(error.message),
