@@ -113,6 +113,41 @@ paths:
       summary: Remove zona
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: Removida }, '404': { description: Not found } }
+  /v1/people:
+    get:
+      summary: Lista pessoas cadastradas (paginado) - N-178
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+        - { name: order, in: query, schema: { type: string } }
+        - { name: filter, in: query, schema: { type: string } }
+      responses: { '200': { description: '{data, meta}' } }
+    post:
+      summary: Cadastra pessoa - N-178
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonCreate' }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Payload inválido }
+  /v1/people/{id}:
+    get:
+      summary: Obtém uma pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    patch:
+      summary: Atualiza pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonUpdate' }
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
   /v1/recordings:
     get:
       summary: Lista gravacoes (paginado) - N-200
@@ -183,6 +218,15 @@ paths:
     get:
       summary: Lista alertas
       responses: { '200': { description: OK } }
+  /v1/alerts/{id}:
+    get:
+      summary: Obtém um alerta - N-177
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove um alerta - N-177
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removido }, '404': { description: Not found } }
   /v1/recordings/{id}/url:
     get:
       summary: URL assinada para gravacao (TTL 60-604800s)
@@ -228,9 +272,43 @@ components:
             code: { type: string, example: VALIDATION_ERROR }
             message: { type: string, example: Invalid input }
             details: {}
+    PersonCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        list_type: { type: string, enum: [none, whitelist, blacklist, vip] }
+        role: { type: string, maxLength: 120 }
+        department: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 2000 }
+        photo_url: { type: string, format: uri, maxLength: 2048 }
+        is_active: { type: boolean }
+      additionalProperties: false
+    PersonUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        list_type: { type: string, enum: [none, whitelist, blacklist, vip] }
+        role: { type: string, maxLength: 120 }
+        department: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 2000 }
+        photo_url: { type: string, format: uri, maxLength: 2048 }
+        is_active: { type: boolean }
+      additionalProperties: false
+    ZonePoints:
+      type: array
+      minItems: 3
+      maxItems: 64
+      items:
+        type: object
+        required: [x, y]
+        properties:
+          x: { type: number, minimum: 0, maximum: 1 }
+          y: { type: number, minimum: 0, maximum: 1 }
+        additionalProperties: false
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    ZonePoints: {}

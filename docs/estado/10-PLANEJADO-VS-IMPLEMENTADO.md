@@ -371,8 +371,8 @@ Seed de alertas falsos: ver N-007.
 | --- | --- | --- | --- | --- | --- |
 | N-175 | Base URL `https://api.visao.app/v1` / `localhost:3000/api/v1` | ❌ | [A2] API_REFERENCE.md:5-8, SDK.md:25, WEBHOOKS.md:157; [B3] V12:237, V14:298 | A base real é `…supabase.co/functions/v1/public-api` (`sdk/visao-api-client.ts:7`); `vercel.json:5` reescreve tudo para `index.html` | Domínio próprio ou corrigir os docs |
 | N-176 | POST/PATCH/DELETE `/cameras` | ❌ | [A2] API_REFERENCE.md:51-71, SDK.md:69-91 | `public-api` só tem GET `/v1/cameras` (`:245`), GET `/:id` (`:277`) e arm/disarm (`:290`); o resto cai em 404 (`:510`) | Rotas de escrita |
-| N-177 | GET/DELETE `/alerts/:id` | ❌ | [A2] API_REFERENCE.md:91,99 | Só GET `/v1/alerts` e POST `…/acknowledge` | — |
-| N-178 | `/people` CRUD | ❌ | [A2] API_REFERENCE.md:105-135 | Nenhuma rota `people`/`persons` (`public-api/index.ts:194-510`) | — |
+| N-177 | GET/DELETE `/alerts/:id` | ✅ | [A2] API_REFERENCE.md:91,99 | **2026-12-07**: `GET /v1/alerts/:id` e `DELETE /v1/alerts/:id` em `public-api/index.ts`, com `getAlert`/`deleteAlert` no SDK | — |
+| N-178 | `/people` CRUD | ✅ | [A2] API_REFERENCE.md:105-135 | **2026-12-07**: `GET/POST /v1/people` e `GET/PATCH/DELETE /v1/people/:id` em `public-api/index.ts`; Zod em `_shared/publicApiSchemas.ts`; `face_encoding` excluído da resposta | — |
 | N-179 | `/zones` GET/POST | ❌ | [A2] API_REFERENCE.md:139-163, SDK.md:156-172 | grep `zones` no public-api → 0 rotas | — |
 | N-180 | `/recognition/identify`, `/recognition/compare` | ❌ | [A2] API_REFERENCE.md:191-240, SDK.md:123-152 | Ausentes no public-api | — |
 | N-181 | Convenção REST `/api/resource` + PUT | ❌ | [A2] API_CONVENTIONS.md:5-9 | Não há `/api/*`; não há PUT | — (doc genérico) |
