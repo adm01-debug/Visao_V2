@@ -11,8 +11,8 @@ export function usePPEVisionAI() {
       try {
         const { data, error } = await supabase.functions.invoke('analyze-image', {
           body: {
-            image: imageData,
-            analysisType: 'ppe',
+            imageBase64: imageData,
+            analysisType: 'safety',
             prompt: `Analyze this image for Personal Protective Equipment (PPE).
 For each of the following items, determine if it is:
 - "detected": clearly visible and worn by the person

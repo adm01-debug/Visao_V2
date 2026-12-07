@@ -41,4 +41,9 @@ export interface VideoStreamPlayerProps {
   onAnalysisResult?: (result: AnalysisResult) => void;
   enableDigitalZoom?: boolean;
   persistDigitalZoom?: boolean;
+  /**
+   * Entrega o último quadro capturado (data URL, já redigido para `analysis`)
+   * ao pipeline de visão. Chamado enquanto o vídeo está em reprodução.
+   */
+  onFrameCaptured?: (frame: { imageData: string; width: number; height: number }) => void;
 }

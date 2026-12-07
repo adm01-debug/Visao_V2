@@ -50,6 +50,7 @@ import { DigitalZoomOverlay } from './DigitalZoomOverlay';
 import { useMotionMasks } from '@/hooks/useMotionMasks';
 import { buildFrameMaskPlan } from '@/lib/motionMaskRedaction';
 import { captureFrameToDataUrl, type FramePurpose } from '@/lib/frameCapture';
+import { useDetectionHold } from '@/hooks/useDetectionHold';
 
 export function VideoStreamPlayer({
   cameraId,
@@ -76,7 +77,11 @@ export function VideoStreamPlayer({
   onAnalysisResult,
   enableDigitalZoom = false,
   persistDigitalZoom = false,
+  onFrameCaptured,
 }: VideoStreamPlayerProps) {
+  // Hold da ultima deteccao com idade (N-114): o overlay nao pisca quando a
+  // inferencia atrasa, mas a idade fica visivel para nao virar leitura fantasma.
+  const deteccoesSustentadas = useDetectionHold(detections, true);
   const [showStatsOverlay, setShowStatsOverlay] = useState(showStats);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [faceDetectionActive, setFaceDetectionActive] = useState(enableFaceDetection);
@@ -144,6 +149,26 @@ export function VideoStreamPlayer({
     (): string | null => captureFrame('analysis'),
     [captureFrame]
   );
+
+  // Onda 216 — o quadro redigido também alimenta o pipeline de visão. Sem este
+  // repasse, o painel de pipelines nunca veria um pixel e diria "sem leitura".
+  const onFrameCapturedRef = useRef(onFrameCaptured);
+  onFrameCapturedRef.current = onFrameCaptured;
+  useEffect(() => {
+    if (state.status !== 'playing' || !onFrameCapturedRef.current) return undefined;
+    const id = window.setInterval(() => {
+      const video = videoRef.current;
+      if (!video) return;
+      const imagem = getMaskedFrameForAnalysis();
+      if (!imagem) return;
+      onFrameCapturedRef.current?.({
+        imageData: imagem,
+        width: video.videoWidth,
+        height: video.videoHeight,
+      });
+    }, 1_000);
+    return () => window.clearInterval(id);
+  }, [state.status, getMaskedFrameForAnalysis, videoRef]);
 
   // Alimenta o buffer circular de frames (para replay curto de alertas).
   // Captura ~2 fps enquanto o vídeo está em playback ativo.
@@ -324,7 +349,9 @@ export function VideoStreamPlayer({
         )}
 
         {/* Overlays */}
-        {detections.length > 0 && <VideoDetectionOverlay detections={detections} />}
+        {(deteccoesSustentadas.length > 0 || detections.length > 0) && (
+          <VideoDetectionOverlay detections={detections} sustentadas={deteccoesSustentadas} />
+        )}
         {faceDetectionActive && detectedFaces.length > 0 && (
           <FaceRecognitionOverlay faces={detectedFaces} showLabels showSimilarity animateBoxes />
         )}
