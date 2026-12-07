@@ -4,6 +4,7 @@ import { analyzeImageSchema, validateInput } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
+import { sanitizeDetections } from '../_shared/detectionGeometry.ts';
 import {
   resolverProvedorDeVisao,
   provedorAusente,
@@ -57,6 +58,9 @@ serve(async (req) => {
 - Safety hazards (no PPE, dangerous situations)
 - Objects of interest (bags left unattended, vehicles, weapons)
 
+The bounding_box field holds coordinates normalized to 0..1 relative to the image (0,0 = top left;
+width and height as fractions of the image). Omit the field when you cannot estimate it.
+
 Respond in JSON format:
 {
   "people_count": number,
@@ -67,7 +71,8 @@ Respond in JSON format:
       "confidence": number (0-1),
       "severity": "low" | "medium" | "high" | "critical",
       "description": string,
-      "position": { "area": string }
+      "position": { "area": string },
+      "bounding_box": { "x": number, "y": number, "width": number, "height": number }
     }
   ],
   "alerts": [
@@ -183,6 +188,12 @@ Respond in JSON format:
     } catch {
       log.warn('Failed to parse AI response as JSON', { raw: content?.substring(0, 200) });
       analysis = { summary: content, raw: true };
+    }
+
+    // Caixa normalizada 0..1 ou descartada: o avaliador de regras com zona usa
+    // `bounding_box` para provar que o objeto estava dentro do perimetro.
+    if (analysis && Array.isArray(analysis.detections)) {
+      analysis.detections = sanitizeDetections(analysis.detections);
     }
 
     done();
