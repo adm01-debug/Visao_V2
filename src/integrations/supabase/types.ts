@@ -714,12 +714,14 @@ export type Database = {
           camera_id: string | null
           camera_name: string
           created_at: string
+          escalation_level: number
           id: string
           is_read: boolean
           is_test: boolean
           message: string
           severity: Database["public"]["Enums"]["rule_severity"]
           thumbnail: string | null
+          last_escalated_at: string | null
           timestamp: string
           type: Database["public"]["Enums"]["alert_type"]
           user_id: string
@@ -728,12 +730,14 @@ export type Database = {
           camera_id?: string | null
           camera_name: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -742,12 +746,14 @@ export type Database = {
           camera_id?: string | null
           camera_name?: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message?: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -7798,6 +7804,50 @@ export type Database = {
             columns: ["camera_id"]
             isOneToOne: true
             referencedRelation: "cameras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rule_alert_escalations: {
+        Row: {
+          age_minutes: number
+          alert_id: string
+          created_at: string
+          from_level: number
+          id: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Insert: {
+          age_minutes: number
+          alert_id: string
+          created_at?: string
+          from_level: number
+          id?: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Update: {
+          age_minutes?: number
+          alert_id?: string
+          created_at?: string
+          from_level?: number
+          id?: string
+          reason?: string
+          severity?: string
+          to_level?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_alert_escalations_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
             referencedColumns: ["id"]
           },
         ]
