@@ -69,6 +69,69 @@ paths:
               required: [reason]
               properties: { reason: { type: string, maxLength: 500 } }
       responses: { '200': { description: Disarmed }, '400': { description: Missing reason } }
+  /v1/zones:
+    get:
+      summary: Lista zonas (opcionalmente por camera_id)
+      parameters:
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Cria zona
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, name, type, points]
+              properties:
+                camera_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses:
+        '201': { description: Criada }
+        '404': { description: Câmera não acessível }
+  /v1/zones/{id}:
+    patch:
+      summary: Atualiza zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
+  /v1/recordings:
+    get:
+      summary: Lista gravacoes (paginado) - N-200
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+      responses: { '200': { description: '{data, meta}' } }
+  /v1/recordings/{id}:
+    delete:
+      summary: Apaga a gravacao e o objeto do bucket
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{id, deleted, storage_deleted}' }
+        '404': { description: Not found }
   /v1/alerts/{id}/acknowledge:
     post:
       summary: Reconhece alerta (idempotente)
@@ -120,17 +183,6 @@ paths:
     get:
       summary: Lista alertas
       responses: { '200': { description: OK } }
-  /v1/recordings:
-    get:
-      summary: Lista gravacoes (paginado) - N-200
-      parameters:
-        - { name: status, in: query, schema: { type: string } }
-        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
-        - { name: from, in: query, schema: { type: string, format: date-time } }
-        - { name: to, in: query, schema: { type: string, format: date-time } }
-        - { name: page, in: query, schema: { type: integer } }
-        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
-      responses: { '200': { description: '{data, meta}' } }
   /v1/recordings/{id}/url:
     get:
       summary: URL assinada para gravacao (TTL 60-604800s)
@@ -142,14 +194,6 @@ paths:
             schema: { type: integer, minimum: 60, maximum: 604800, default: 3600 },
           }
       responses: { '200': { description: Signed URL }, '404': { description: Not found } }
-  /v1/recordings/{id}:
-    delete:
-      summary: Apaga a gravacao e o objeto do bucket
-      parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
-      responses:
-        '200': { description: '{id, deleted, storage_deleted}' }
-        '404': { description: Not found }
   /v1/analytics/dashboard:
     get:
       summary: Contagens do painel e alertas recentes - N-201
@@ -170,6 +214,7 @@ paths:
         - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 7 } }
         - { name: group_by, in: query, schema: { type: string, enum: [day, hour], default: day } }
       responses: { '200': { description: OK } }
+
 components:
   schemas:
     ErrorEnvelope:
@@ -188,3 +233,4 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    ZonePoints: {}

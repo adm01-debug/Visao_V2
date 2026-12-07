@@ -90,10 +90,88 @@ export const eventsSummaryQuerySchema = z
   })
   .strict();
 
+/** POST /v1/cameras (N-184) */
+export const createCameraSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    location: z.string().trim().min(1).max(300),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+  })
+  .strict();
+
+/** PATCH /v1/cameras/:id (N-184) — `version` opcional liga o controle otimista. */
+export const updateCameraSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200).optional(),
+    location: z.string().trim().min(1).max(300).optional(),
+    latitude: z.number().min(-90).max(90).nullable().optional(),
+    longitude: z.number().min(-180).max(180).nullable().optional(),
+    version: z.number().int().min(1).optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nada para atualizar' });
+
+/** POST /v1/recordings (N-184) — registra um clipe já gravado pelo equipamento. */
+export const createRecordingSchema = z
+  .object({
+    camera_id: uuid,
+    file_url: z.string().trim().min(1).max(2048),
+    // Obrigatórios aqui: sem início e fim não há clipe para calcular duração.
+    start_time: z.string().datetime({ offset: true }),
+    end_time: z.string().datetime({ offset: true }),
+    duration: z.number().int().min(0).max(86400).optional(),
+    thumbnail_url: z.string().trim().min(1).max(2048).optional(),
+  })
+  .strict();
+
+/** POST /v1/zones (N-184) */
+export const createZoneSchema = z
+  .object({
+    camera_id: uuid,
+    name: z.string().trim().min(1).max(120),
+    type: z.enum(['intrusion', 'loitering', 'counting', 'perimeter', 'exclusion']),
+    // Polígono em coordenadas normalizadas 0..1 sobre o quadro da câmera.
+    points: z
+      .array(z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).strict())
+      .min(3)
+      .max(64),
+    color: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, 'cor deve ser hexadecimal #RRGGBB')
+      .optional(),
+    is_active: z.boolean().optional(),
+  })
+  .strict();
+
+/** PATCH /v1/zones/:id (N-184) */
+export const updateZoneSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120).optional(),
+    type: z.enum(['intrusion', 'loitering', 'counting', 'perimeter', 'exclusion']).optional(),
+    points: z
+      .array(z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).strict())
+      .min(3)
+      .max(64)
+      .optional(),
+    color: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/, 'cor deve ser hexadecimal #RRGGBB')
+      .optional(),
+    is_active: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nada para atualizar' });
+
 export type ArmDisarmInput = z.infer<typeof armDisarmSchema>;
 export type AcknowledgeAlertInput = z.infer<typeof acknowledgeAlertSchema>;
 export type PanicInput = z.infer<typeof panicSchema>;
 export type TriggerAlertInput = z.infer<typeof triggerAlertSchema>;
+export type CreateCameraInput = z.infer<typeof createCameraSchema>;
+export type UpdateCameraInput = z.infer<typeof updateCameraSchema>;
+export type CreateRecordingInput = z.infer<typeof createRecordingSchema>;
+export type CreateZoneInput = z.infer<typeof createZoneSchema>;
+export type UpdateZoneInput = z.infer<typeof updateZoneSchema>;
 
 /**
  * Wrapper padrão para validar body JSON.

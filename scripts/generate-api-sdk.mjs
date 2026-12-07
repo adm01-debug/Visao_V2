@@ -86,6 +86,68 @@ export class VisaoClient {
   acknowledgeAlert(id: string) { return this.request("POST", \`/v1/alerts/\${id}/acknowledge\`); }
   panic(input: { camera_id?: string; description?: string } = {}) { return this.request("POST", "/v1/panic", input); }
   clipUrl(id: string, ttl = 3600) { return this.request("GET", \`/v1/clips/\${id}/url\`, undefined, { ttl }); }
+  createCamera(input: { name: string; location: string; latitude?: number; longitude?: number }) {
+    return this.request('POST', "/v1/cameras", input);
+  }
+  updateCamera(
+    id: string,
+    input: {
+      name?: string;
+      location?: string;
+      latitude?: number | null;
+      longitude?: number | null;
+      version?: number;
+    }
+  ) {
+    return this.request('PATCH', \`/v1/cameras/\${id}\`, input);
+  }
+  deleteCamera(id: string) {
+    return this.request('DELETE', \`/v1/cameras/\${id}\`);
+  }
+  listZones(q: { camera_id?: string } = {}) {
+    return this.request('GET', "/v1/zones", undefined, q);
+  }
+  createZone(input: {
+    camera_id: string;
+    name: string;
+    type: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+    points: Array<{ x: number; y: number }>;
+    color?: string;
+    is_active?: boolean;
+  }) {
+    return this.request('POST', "/v1/zones", input);
+  }
+  updateZone(
+    id: string,
+    input: {
+      name?: string;
+      type?: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+      points?: Array<{ x: number; y: number }>;
+      color?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return this.request('PATCH', \`/v1/zones/\${id}\`, input);
+  }
+  deleteZone(id: string) {
+    return this.request('DELETE', \`/v1/zones/\${id}\`);
+  }
+  listRecordings(q: { camera_id?: string; start_date?: string; end_date?: string } = {}) {
+    return this.request('GET', "/v1/recordings", undefined, q);
+  }
+  createRecording(input: {
+    camera_id: string;
+    file_url: string;
+    start_time: string;
+    end_time: string;
+    duration?: number;
+    thumbnail_url?: string;
+  }) {
+    return this.request('POST', "/v1/recordings", input);
+  }
+  deleteRecording(id: string) {
+    return this.request('DELETE', \`/v1/recordings/\${id}\`);
+  }
   listEvents(q: { from?: string; to?: string; filter?: string; page?: number; limit?: number } = {}) {
     return this.request("GET", "/v1/events", undefined, q);
   }
