@@ -25,6 +25,7 @@ import {
 } from '@/lib/evidence/exportRegistryView';
 import { buildDossier, dossierFileName, serializeDossier } from '@/lib/evidence/custodyDossier';
 import type { CustodyManifest } from '@/lib/evidence/custodyManifest';
+import type { ShareLinkResult } from '@/components/evidence/EvidenceShareDialog';
 
 const LIST_LIMIT = 200;
 
@@ -88,6 +89,16 @@ interface UseEvidenceExportsReturn {
   /** Onda 160 — baixa o dossiê portátil para entrega a terceiros. */
   readonly downloadDossier: (exportId: string) => Promise<DossierDownloadResult>;
   readonly downloadingId: string | null;
+  /** N-084 — emite link efêmero e assinado para terceiros. */
+  readonly issueShareLink: (input: {
+    exportId: string;
+    recipientLabel: string;
+    purpose: string | null;
+    ttlMinutes: number;
+    maxUses: number;
+  }) => Promise<ShareLinkResult>;
+  /** N-084 — revoga agora um link já emitido. */
+  readonly revokeShareLink: (linkId: string) => Promise<boolean>;
 }
 
 export function useEvidenceExports(): UseEvidenceExportsReturn {
@@ -188,6 +199,77 @@ export function useEvidenceExports(): UseEvidenceExportsReturn {
     }
   }, []);
 
+  /**
+   * N-084 — emite link efêmero e assinado. A assinatura e a expiração são do
+   * servidor; aqui só cuidamos de mensagem de erro e estado de envio.
+   */
+  const issueShareLink = useCallback(
+    async (input: {
+      exportId: string;
+      recipientLabel: string;
+      purpose: string | null;
+      ttlMinutes: number;
+      maxUses: number;
+    }): Promise<ShareLinkResult> => {
+      const { data, error } = await supabase.functions.invoke('evidence-share', {
+        body: {
+          action: 'create',
+          export_id: input.exportId,
+          recipient_label: input.recipientLabel,
+          purpose: input.purpose,
+          ttl_minutes: input.ttlMinutes,
+          max_uses: input.maxUses,
+        },
+      });
+      if (error) {
+        const { code, detail } = await readErrorCode(error);
+        const message =
+          code === 'sharing_disabled'
+            ? 'Compartilhamento desligado no servidor (falta o segredo do link).'
+            : code === 'seal_broken'
+              ? 'Recusado: a exportação não confere com o próprio selo.'
+              : code === 'export_not_found'
+                ? 'Exportação não encontrada no registro.'
+                : code === 'missing_capability'
+                  ? 'Sua conta não tem a permissão de exportar gravações.'
+                  : `Não foi possível emitir o link: ${detail}`;
+        return { ok: false, message };
+      }
+      const payload = data as {
+        id: string;
+        url: string;
+        token: string;
+        expires_at: string;
+        max_uses: number;
+        recipient_label: string;
+      };
+      return {
+        ok: true,
+        link: {
+          id: payload.id,
+          url: payload.url,
+          token: payload.token,
+          expiresAt: payload.expires_at,
+          maxUses: payload.max_uses,
+          recipientLabel: payload.recipient_label,
+        },
+      };
+    },
+    []
+  );
+
+  /** N-084 — revoga agora: o destinatário passa a receber "link indisponível". */
+  const revokeShareLink = useCallback(async (linkId: string): Promise<boolean> => {
+    const { error } = await supabase.functions.invoke('evidence-share', {
+      body: { action: 'revoke', link_id: linkId },
+    });
+    if (error) {
+      logger.error('Falha ao revogar link de compartilhamento', { linkId, error: String(error) });
+      return false;
+    }
+    return true;
+  }, []);
+
   const views = useMemo(
     () =>
       sortForReview((query.data ?? []).map((row) => toExportView(row, outcomes[row.export_id]))),
@@ -207,5 +289,7 @@ export function useEvidenceExports(): UseEvidenceExportsReturn {
     isVerifyingAll,
     downloadDossier,
     downloadingId,
+    issueShareLink,
+    revokeShareLink,
   };
 }

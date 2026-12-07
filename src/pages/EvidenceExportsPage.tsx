@@ -5,6 +5,7 @@
  * CONFERIR um selo depois — a prova existia no banco e era invisível.
  */
 
+import { useState } from 'react';
 import { PageContent } from '@/components/layout/MainLayout';
 import { PageMeta } from '@/components/PageMeta';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -15,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { useEvidenceExports } from '@/hooks/useEvidenceExports';
 import { EvidenceExportsTable } from '@/components/evidence/EvidenceExportsTable';
 import { DossierVerifierCard } from '@/components/evidence/DossierVerifierCard';
+import { EvidenceShareDialog } from '@/components/evidence/EvidenceShareDialog';
 import { toast } from '@/hooks/use-toast';
 import type { Tone } from '@/lib/evidence/exportRegistryView';
 
@@ -37,7 +39,10 @@ export default function EvidenceExportsPage() {
     isVerifyingAll,
     downloadDossier,
     downloadingId,
+    issueShareLink,
   } = useEvidenceExports();
+
+  const [shareTarget, setShareTarget] = useState<string | null>(null);
 
   return (
     <PageContent className="container mx-auto space-y-6 p-4 md:p-6">
@@ -111,6 +116,7 @@ export default function EvidenceExportsPage() {
         views={views}
         isLoading={isLoading}
         onVerify={(id) => void verify(id)}
+        onShare={setShareTarget}
         downloadingId={downloadingId}
         onDownloadDossier={(id) => {
           void downloadDossier(id).then((r) => {
@@ -124,6 +130,15 @@ export default function EvidenceExportsPage() {
       />
 
       <DossierVerifierCard />
+
+      <EvidenceShareDialog
+        open={shareTarget !== null}
+        exportId={shareTarget}
+        onOpenChange={(open) => {
+          if (!open) setShareTarget(null);
+        }}
+        onIssue={issueShareLink}
+      />
     </PageContent>
   );
 }

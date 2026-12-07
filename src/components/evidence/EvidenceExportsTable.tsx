@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Download, RefreshCw, Share2, ShieldCheck } from 'lucide-react';
 import type { EvidenceExportView, Tone } from '@/lib/evidence/exportRegistryView';
 
 const TONE_CLASS: Record<Tone, string> = {
@@ -33,6 +33,7 @@ export interface EvidenceExportsTableProps {
   readonly isLoading: boolean;
   readonly onVerify: (exportId: string) => void;
   readonly onDownloadDossier: (exportId: string) => void;
+  readonly onShare: (exportId: string) => void;
   readonly downloadingId: string | null;
 }
 
@@ -46,6 +47,7 @@ export function EvidenceExportsTable({
   isLoading,
   onVerify,
   onDownloadDossier,
+  onShare,
   downloadingId,
 }: EvidenceExportsTableProps) {
   return (
@@ -144,6 +146,15 @@ export function EvidenceExportsTable({
                         >
                           <Download className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
                           Dossiê
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => onShare(view.exportId)}
+                          title="Emitir link efêmero e assinado para terceiros"
+                        >
+                          <Share2 className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                          Compartilhar
                         </Button>
                       </div>
                     </TableCell>
