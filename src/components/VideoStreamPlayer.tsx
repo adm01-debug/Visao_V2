@@ -96,8 +96,12 @@ export function VideoStreamPlayer({
   // de stream de teste dava câmera falsa em painel de produção.
   const url = urlEfetivaDoStream(streamUrl);
 
+  // N-032: MJPEG (`multipart/x-mixed-replace`) não carrega em `<video>` — só em `<img>`.
+  const ehMjpeg = protocol === 'mjpeg';
+
   const {
     videoRef,
+    mjpegRef,
     state,
     togglePlay,
     toggleMute,
@@ -307,7 +311,7 @@ export function VideoStreamPlayer({
         {/* Video element */}
         <video
           ref={videoRef}
-          className="w-full h-full object-cover will-change-transform"
+          className={ehMjpeg ? 'hidden' : 'w-full h-full object-cover will-change-transform'}
           playsInline
           muted={state.isMuted}
           style={
@@ -316,6 +320,20 @@ export function VideoStreamPlayer({
               : undefined
           }
         />
+
+        {/* MJPEG: `<video>` não decodifica multipart/x-mixed-replace */}
+        {ehMjpeg && url && (
+          <img
+            ref={mjpegRef}
+            alt={`Stream MJPEG${cameraId ? ` da câmera ${cameraId}` : ''}`}
+            className="absolute inset-0 w-full h-full object-contain"
+            style={
+              enableDigitalZoom
+                ? { transform: digitalZoom.transform, transformOrigin: 'center center' }
+                : undefined
+            }
+          />
+        )}
 
         {/* Onda Shinobi 2 — Toolbar de zoom digital */}
         {enableDigitalZoom && state.status === 'playing' && (
@@ -506,7 +524,16 @@ export function VideoStreamPlayer({
             </div>
             <ControlButton
               tooltip={state.isFullscreen ? 'Sair de tela cheia' : 'Tela cheia'}
-              onClick={toggleFullscreen}
+              onClick={async () => {
+                if (!ehMjpeg) {
+                  await toggleFullscreen();
+                  return;
+                }
+                const container = containerRef.current;
+                if (!container) return;
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await container.requestFullscreen();
+              }}
             >
               {state.isFullscreen ? (
                 <Minimize className="w-4 h-4" />
