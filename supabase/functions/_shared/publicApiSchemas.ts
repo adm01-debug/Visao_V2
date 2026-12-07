@@ -163,6 +163,33 @@ export const updateZoneSchema = z
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'Nada para atualizar' });
 
+/** POST /v1/people (N-178) */
+export const createPersonSchema = z
+  .object({
+    name: z.string().trim().min(1).max(160),
+    list_type: z.enum(['none', 'whitelist', 'blacklist', 'vip']).optional(),
+    role: z.string().trim().max(120).optional(),
+    department: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(2000).optional(),
+    photo_url: z.string().url().max(2048).optional(),
+    is_active: z.boolean().optional(),
+  })
+  .strict();
+
+/** PATCH /v1/people/:id (N-178) */
+export const updatePersonSchema = z
+  .object({
+    name: z.string().trim().min(1).max(160).optional(),
+    list_type: z.enum(['none', 'whitelist', 'blacklist', 'vip']).optional(),
+    role: z.string().trim().max(120).optional(),
+    department: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(2000).optional(),
+    photo_url: z.string().url().max(2048).optional(),
+    is_active: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nada para atualizar' });
+
 export type ArmDisarmInput = z.infer<typeof armDisarmSchema>;
 export type AcknowledgeAlertInput = z.infer<typeof acknowledgeAlertSchema>;
 export type PanicInput = z.infer<typeof panicSchema>;
@@ -172,6 +199,8 @@ export type UpdateCameraInput = z.infer<typeof updateCameraSchema>;
 export type CreateRecordingInput = z.infer<typeof createRecordingSchema>;
 export type CreateZoneInput = z.infer<typeof createZoneSchema>;
 export type UpdateZoneInput = z.infer<typeof updateZoneSchema>;
+export type CreatePersonInput = z.infer<typeof createPersonSchema>;
+export type UpdatePersonInput = z.infer<typeof updatePersonSchema>;
 
 /**
  * Wrapper padrão para validar body JSON.

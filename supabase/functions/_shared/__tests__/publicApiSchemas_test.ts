@@ -1,11 +1,13 @@
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
   createCameraSchema,
+  createPersonSchema,
   createRecordingSchema,
   createZoneSchema,
   parseBody,
   triggerAlertSchema,
   updateCameraSchema,
+  updatePersonSchema,
   updateZoneSchema,
 } from '../publicApiSchemas.ts';
 
@@ -109,4 +111,27 @@ Deno.test('gravacao: exige inicio e fim com fuso', () => {
         end_time: '2026-12-13T10:05:00Z',
       })
   );
+});
+
+Deno.test('pessoa: aceita cadastro minimo e list_type do CHECK da tabela', () => {
+  const r = parseBody(createPersonSchema, { name: 'João Silva' });
+  assert(!('error' in r));
+  if ('error' in r) return;
+  assertEquals(r.data.name, 'João Silva');
+  assert(
+    !(
+      'error' in
+      parseBody(createPersonSchema, { name: 'Ana', list_type: 'blacklist', is_active: false })
+    )
+  );
+});
+
+Deno.test('pessoa: recusa list_type fora do CHECK, dado biometrico e corpo vazio', () => {
+  // O CHECK de `registered_persons.list_type` so aceita none/whitelist/blacklist/vip.
+  assert('error' in parseBody(createPersonSchema, { name: 'X', list_type: 'employees' }));
+  // face_encoding nunca entra pela API.
+  assert('error' in parseBody(createPersonSchema, { name: 'X', face_encoding: [0.1, 0.2] }));
+  assert('error' in parseBody(createPersonSchema, { name: '   ' }));
+  assert('error' in parseBody(updatePersonSchema, {}));
+  assert(!('error' in parseBody(updatePersonSchema, { role: 'Operador' })));
 });
