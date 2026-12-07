@@ -203,6 +203,23 @@ export class VisaoClient {
   analyticsRecognition(q: { days?: number; group_by?: 'day' | 'hour' } = {}) {
     return this.request('GET', '/v1/analytics/recognition', undefined, q);
   }
+  identifyFace(input: {
+    image_base64?: string;
+    image_url?: string;
+    threshold?: number;
+    limit?: number;
+  }) {
+    return this.request('POST', '/v1/recognition/identify', input);
+  }
+  compareFaces(input: {
+    image1_base64?: string;
+    image2_base64?: string;
+    image1?: string;
+    image2?: string;
+    threshold?: number;
+  }) {
+    return this.request('POST', '/v1/recognition/compare', input);
+  }
 }
 
 export type { paths } from './visao-api';

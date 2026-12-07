@@ -190,6 +190,43 @@ export const updatePersonSchema = z
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: 'Nada para atualizar' });
 
+/** POST /v1/recognition/identify (N-438) */
+export const identifyFaceSchema = z
+  .object({
+    image_base64: z.string().trim().min(32).max(10_000_000).optional(),
+    image_url: z.string().url().max(2048).optional(),
+    threshold: z.number().gt(0).lte(1).optional(),
+    limit: z.number().int().min(1).max(20).optional(),
+  })
+  .strict()
+  .refine((v) => Boolean(v.image_base64) !== Boolean(v.image_url), {
+    message: 'informe exatamente um entre image_base64 e image_url',
+  });
+
+/**
+ * POST /v1/recognition/compare (N-438)
+ * Aceita os nomes do contrato REST (`image1_base64`/`image2_base64`) e os do
+ * SDK (`image1`/`image2`), mas nunca os dois pares misturados.
+ */
+export const compareFacesApiSchema = z
+  .object({
+    image1_base64: z.string().trim().min(32).max(10_000_000).optional(),
+    image2_base64: z.string().trim().min(32).max(10_000_000).optional(),
+    image1: z.string().trim().min(32).max(10_000_000).optional(),
+    image2: z.string().trim().min(32).max(10_000_000).optional(),
+    threshold: z.number().gt(0).lte(1).optional(),
+  })
+  .strict()
+  .refine((v) => Boolean(v.image1_base64) === Boolean(v.image2_base64), {
+    message: 'image1_base64 e image2_base64 devem vir juntos',
+  })
+  .refine((v) => Boolean(v.image1) === Boolean(v.image2), {
+    message: 'image1 e image2 devem vir juntos',
+  })
+  .refine((v) => Boolean(v.image1_base64) !== Boolean(v.image1), {
+    message: 'use um par de imagens: base64 (contrato) ou image1/image2 (SDK)',
+  });
+
 export type ArmDisarmInput = z.infer<typeof armDisarmSchema>;
 export type AcknowledgeAlertInput = z.infer<typeof acknowledgeAlertSchema>;
 export type PanicInput = z.infer<typeof panicSchema>;
@@ -201,6 +238,8 @@ export type CreateZoneInput = z.infer<typeof createZoneSchema>;
 export type UpdateZoneInput = z.infer<typeof updateZoneSchema>;
 export type CreatePersonInput = z.infer<typeof createPersonSchema>;
 export type UpdatePersonInput = z.infer<typeof updatePersonSchema>;
+export type IdentifyFaceInput = z.infer<typeof identifyFaceSchema>;
+export type CompareFacesApiInput = z.infer<typeof compareFacesApiSchema>;
 
 /**
  * Wrapper padrão para validar body JSON.

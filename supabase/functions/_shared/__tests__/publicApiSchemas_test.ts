@@ -1,9 +1,11 @@
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  compareFacesApiSchema,
   createCameraSchema,
   createPersonSchema,
   createRecordingSchema,
   createZoneSchema,
+  identifyFaceSchema,
   parseBody,
   triggerAlertSchema,
   updateCameraSchema,
@@ -134,4 +136,53 @@ Deno.test('pessoa: recusa list_type fora do CHECK, dado biometrico e corpo vazio
   assert('error' in parseBody(createPersonSchema, { name: '   ' }));
   assert('error' in parseBody(updatePersonSchema, {}));
   assert(!('error' in parseBody(updatePersonSchema, { role: 'Operador' })));
+});
+
+Deno.test('recognition: identify aceita base64 com limiar e limite padrao', () => {
+  const r = parseBody(identifyFaceSchema, {
+    image_base64: 'data:image/jpeg;base64,' + 'A'.repeat(64),
+    threshold: 0.72,
+  });
+  assert(!('error' in r));
+});
+
+Deno.test('recognition: identify recusa os dois campos de imagem e nenhum deles', () => {
+  const ambos = parseBody(identifyFaceSchema, {
+    image_base64: 'A'.repeat(64),
+    image_url: 'https://exemplo.test/foto.jpg',
+  });
+  assert('error' in ambos);
+  const nenhum = parseBody(identifyFaceSchema, { threshold: 0.5 });
+  assert('error' in nenhum);
+});
+
+Deno.test('recognition: identify recusa limit acima de 20 e limiar zero', () => {
+  assert('error' in parseBody(identifyFaceSchema, { image_base64: 'A'.repeat(64), limit: 21 }));
+  assert('error' in parseBody(identifyFaceSchema, { image_base64: 'A'.repeat(64), threshold: 0 }));
+});
+
+Deno.test('recognition: compare aceita o par do contrato e o par do SDK', () => {
+  const contrato = parseBody(compareFacesApiSchema, {
+    image1_base64: 'A'.repeat(64),
+    image2_base64: 'B'.repeat(64),
+  });
+  assert(!('error' in contrato));
+  const sdk = parseBody(compareFacesApiSchema, {
+    image1: 'A'.repeat(64),
+    image2: 'B'.repeat(64),
+    threshold: 0.8,
+  });
+  assert(!('error' in sdk));
+});
+
+Deno.test('recognition: compare recusa imagem solta e par misturado', () => {
+  assert('error' in parseBody(compareFacesApiSchema, { image1_base64: 'A'.repeat(64) }));
+  assert(
+    'error' in
+      parseBody(compareFacesApiSchema, {
+        image1_base64: 'A'.repeat(64),
+        image1: 'A'.repeat(64),
+        image2: 'B'.repeat(64),
+      })
+  );
 });
