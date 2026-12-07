@@ -54,3 +54,33 @@ na mesma PR, com RLS e GRANT.
 psql "$DATABASE_URL" -tA -c "SELECT id, public, file_size_limit FROM storage.buckets ORDER BY id;"
 psql "$DATABASE_URL" -tA -c "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_partitioned_table pt ON pt.partrelid=c.oid WHERE n.nspname='public';"
 ```
+
+## 6. Contagens que definem o que o produto consegue fazer (2026-12-08)
+
+Medido no pooler com `count(*)`, role `postgres` (`rolbypassrls`), portanto sem filtro de RLS.
+
+| Tabela             | Linhas | O que isso significa                                                    |
+| ------------------ | ------ | ----------------------------------------------------------------------- |
+| `cameras`          | **0**  | Nenhuma câmera cadastrada: telas de câmera, monitoramento e mapa vazias |
+| `zones`            | **0**  | Nenhuma zona: regra com perímetro, permanência e contagem sem alvo      |
+| `rules`            | 9      | 9 regras reais, **0** com `zone_id` (todas valem para o frame inteiro)  |
+| `camera_events`    | 0      | Nenhum evento de câmera registrado                                      |
+| `event_detections` | 0      | Nenhuma detecção persistida                                             |
+| `event_alerts`     | 0      | Nenhum alerta de evento                                                 |
+| `ppe_violations`   | 0      | Nenhuma violação de EPI                                                 |
+| `dwell_sessions`   | 0      | Nenhuma sessão de permanência                                           |
+| `zone_events`      | 0      | Nenhum evento de zona                                                   |
+| `alerts`           | 24.312 | 12.156 lidas (50%); último alerta em **2026-12-02**                     |
+
+Cuidado ao ler isso: `pg_stat_user_tables.n_live_tup` está **desatualizado** e mente. Ele ainda reporta
+`cameras = 50` (valor do último autovacuum, em 2026-12-05) e `rules = 1`, enquanto `count(*)` dá 0 e 9.
+Também lista `cameras_seed_mock_20261202` como tabela existente, e ela já não existe. Só `count(*)` vale.
+
+Consequências factuais:
+
+- As 50 câmeras fictícias (seed de 2026-12-02) **já não existem** em produção. A migration
+  `20261205132000_limpa_cameras_ficticias_completo.sql` (presente em `main`, não aplicada) seria um no-op
+  hoje; aplicá-la não muda nada, só registra o estado.
+- Nenhuma migration nova é necessária para "limpar câmeras": já está limpo.
+- O pipeline de detecção está **parado por ausência de fonte**: sem câmera não há frame, sem frame não há
+  detecção, sem detecção não há alerta novo. O último alerta é de 2026-12-02, véspera do seed.
