@@ -466,7 +466,7 @@
     "@vitest/coverage-v8": "^5.1.1",
     "autoprefixer": "^10.7.0",
     "cypress": "^16.4.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-unused-imports": "^4.4.1",
