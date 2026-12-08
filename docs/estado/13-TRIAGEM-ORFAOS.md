@@ -275,6 +275,13 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
 - **Triggers de `public`**: 117 vivos, 138 declarados; os 2 sem declaracao (`set_ppe_configs_updated_at`,
   `set_ppe_zones_updated_at`) so duplicam os triggers das proprias tabelas.
 - **Views**: as 2 de `public` (`camera_bandwidth_hourly`, `camera_vault_coverage_alerts`) estao declaradas.
+- **Policies de `public`**: 399 vivas; 38 sem `CREATE POLICY` no repo. 19 sao particoes (o laco versionado de
+  `20260726155453_...:47` cria `_user_isolation` em toda particao nova), 12 sao duplicata declarada e 7 nao
+  tinham nenhuma policy em 5 tabelas (`admission_reconcile_snapshots`, `agent_healing_runs`,
+  `dry_run_report_snapshots`, `rule_action_log`, `test_mode_suppressions`) — versionadas em
+  `20261208195000_policies_rls_orfas_n451.sql` (N-451).
+- **RPC chamada pelo codigo**: 130 nomes distintos em `src/`/edges/scripts; todos existem em producao (os 10
+  que nao existem sao fixtures de `scripts/ai-context/*` e `pg_try_advisory_lock`/`pg_advisory_unlock`).
 - **Views**: `0` sem `CREATE`.
 - **Storage**: 10 buckets em producao, 9 declarados no repo; 40 policies em `storage.objects`, 17 sem nenhuma
   declaracao. Os 5 buckets que so existiam no painel (`camera-clips`, `camera-continuous`, `camera-snapshots`,
