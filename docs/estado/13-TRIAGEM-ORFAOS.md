@@ -53,6 +53,12 @@ Varredura complementar da mesma auditoria: `TODO`/`FIXME`/`WIP`/`não implementa
 `supabase/functions/` não aponta nenhum stub vivo — o único acerto é `WidgetRenderer.tsx:64`, cujo
 `default` é inalcançável porque os 9 tipos de `WIDGET_CATALOG` têm `case` próprio.
 
+Telas e rotas na mesma varredura: 87 arquivos em `src/pages/` para 78 `lazy(() => import('@/pages/...'))`
+em `App.tsx` — a diferença são 7 subcomponentes importados pela própria página (`auth/AuthForms`,
+`evaluation/KpiCard`/`ThresholdCard`, `goals-alerts/CollaboratorKPICard`/`GoalsSettingsPanel`,
+`zones/ZonesHeader`/`ZonesStats`) e `AuthCallback`/`ResetPasswordPage`, que `App.tsx:120-121` importa por
+caminho relativo. Nenhuma tela construída ficou sem rota.
+
 ## UI sem consumidor (genéricos)
 
 Já catalogados em `02-LOGICA.md:181-184`: biblioteca de hooks genéricos reexportada por barrel morto,
@@ -64,12 +70,13 @@ edge ou coluna própria: são apresentação pura — **OBSOLETO** como feature,
 
 ## Duplicatas de componentes já resolvidos
 
-| Órfão                                 | Vivo equivalente                                   | Prova                                                               |
-| ------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
-| `src/components/PersonForm.tsx`       | `components/people/PersonFormDialog.tsx`           | `PeoplePage.tsx` importa o dialog                                   |
-| `src/components/RecognitionLogs.tsx`  | `pages/RecognitionLogsPage.tsx`                    | a página tem implementação própria e é roteada                      |
-| `src/components/SecuritySettings.tsx` | `components/security/*` + `pages/SecurityPage.tsx` | só o tipo é importado por `hooks/settings/types.ts`                 |
-| `components/monitor-groups/*`         | —                                                  | **não era duplicata**: ligados em `CamerasPage.tsx` na #430 (N-440) |
+| Órfão                                 | Vivo equivalente                                                        | Prova                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/PersonForm.tsx`       | `components/people/PersonFormDialog.tsx`                                | `PeoplePage.tsx` importa o dialog                                                                                                                                                                                                                                                                                      |
+| `src/components/RecognitionLogs.tsx`  | `pages/RecognitionLogsPage.tsx`                                         | a página tem implementação própria e é roteada                                                                                                                                                                                                                                                                         |
+| `src/components/SecuritySettings.tsx` | `components/security/*` + `pages/SecurityPage.tsx`                      | só o tipo é importado por `hooks/settings/types.ts`                                                                                                                                                                                                                                                                    |
+| `components/monitor-groups/*`         | —                                                                       | **não era duplicata**: ligados em `CamerasPage.tsx` na #430 (N-440)                                                                                                                                                                                                                                                    |
+| `components/AuthCallback.tsx`         | `pages/AuthCallback.tsx` (rota `/auth/callback`, `App.tsx:120,229-230`) | 0 importadores. A página já cobre os dois formatos de token (hash e query) e limpa os timeouts; os deltas do componente órfão são cosméticos — tela de e-mail confirmado (o `signUp` redireciona para `/`, `contexts/AuthContext.tsx:41-49`) e `error_description` do provedor, que a página reduz a mensagem genérica |
 
 ## Stories
 
