@@ -245,3 +245,20 @@ que nunca foi ligado a nada e não deve ser usado como referência.
 trabalho parcial real (`RequireCapability`, cadeia de episódios) estão bloqueadas por decisão de doutrina ou
 por dependência externa, e as demais são duplicatas da implementação viva ou infraestrutura à espera de
 integração.
+
+## Esquema de producao x migrations (auditoria 08/12/2026)
+
+Comparacao do banco `pmzxbffnbenkmzpnbehb` com o historico do repo, para achar trabalho de outro
+agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem acima):
+
+- `public`: 176 tabelas, 2 views, 407 funcoes. Migrations no repo: 407 arquivos.
+- **5 tabelas sem `CREATE TABLE`**: `profiles`, `query_telemetry`, `behavior_analyses` (fechadas na
+  `20261208180000_baseline_profiles_telemetria_behavior.sql`) e as particoes `plate_detections_default` /
+  `recognition_logs_default`, que nascem da tabela-mae particionada.
+- **51 funcoes sem `CREATE` textual**: 46 sao das extensoes `pg_trgm` e `fuzzystrmatch` (o `CREATE EXTENSION`
+  cuida delas); `exec_sql` e nome antigo — em producao sao `mcp_exec`/`mcp_exec_many`, ja em
+  `20261127113000_restore_mcp_exec_functions.sql`; `handle_new_user`, `drain_default_partitions` e
+  `admission_ledger_selftest_verified` existem no historico. Restam `db_health_check`,
+  `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama — utilitarios
+  operacionais criados no painel, sem consumidor para reconstruir.
+- **Views**: `0` sem `CREATE`.
