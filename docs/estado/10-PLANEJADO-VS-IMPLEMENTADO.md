@@ -43,7 +43,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 119 ✅ · 217 🟨 · 106 ❌
+> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 119 ✅ · 218 🟨 · 105 ❌
 > (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
 > anterior — 441 itens — divergia da tabela) (442 linhas listadas; a linha ⚪ da seção 4
 > está contada só na seção 5).
@@ -534,7 +534,7 @@ Seed de alertas falsos: ver N-007.
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
 | N-294 | Edges `analyze-frame` e `process-alert` | ✅ | [E] DEPLOYMENT.md:140-141 | **Doc corrigido em 2026-12-02**: o trecho citava dois slugs inexistentes. Passou a citar slugs reais, a dar o laço que percorre `supabase/functions/*/` em vez de manter lista no doc, e a avisar que o deploy aplica o `verify_jwt` do `config.toml` | — |
-| N-295 | `deno.json` e `README.md` por função (8 + 8) | ❌ | [B1] V8:117-120 | `ls supabase/functions/*/deno.json` → 0; `*/README.md` → 0 | — |
+| N-295 | `deno.json` e `README.md` por função (8 + 8) | 🟨 | [B1] V8:117-120 | **Estado real (08/12/2026)**: os **8 `README.md`** por função existem em `main` (`admin-users`, `analyze-image`, `compare-faces`, `cron-watchdog`, `detect-faces`, `frame-producer`, `process-frame`, `public-api`) — metade do item veio. Faltava o `deno.json`: ele estava só no ref arquivado `all/pull/400/head`, nunca mergeado. Recuperado como **um** arquivo compartilhado `supabase/functions/deno.json` (import map `@supabase/supabase-js` + `@std/http/server`, `fmt` lineWidth 100/singleQuote, `lint` excluindo as 3 regras que os edges violam de propósito, task `test`) e não como 8 cópias: o import map é resolvido pelo diretório ancestral, então 8 cópias divergiriam com o tempo. `deno test --allow-all supabase/functions/_shared/__tests__/` com o config presente: **362 testes, 0 falhas**. | — |
 | N-296 | Helpers `_shared` adotados (`auth.ts`, `error-handling.ts`, `circuitBreaker.ts`, `failureBlame.ts`) | 🟨 | [B1] V3:180-181; [G] 03:226, 03:228-231 | `auth.ts` só em `mediamtx-proxy`; `error-handling.ts` com 0 importadores; `circuitBreaker` só em `_shared/replicate.ts` | Padronizar ou remover |
 | N-297 | Deploy e secrets das edges (`supabase functions deploy`, "25/25 ACTIVE", 19 secrets, `LOVABLE_API_KEY`/`WHATSAPP_*`/`MAPBOX_*`, curl público/JWT → 200) | 🟨 | [A2] EDGE_FUNCTIONS.md:36, SECURITY-IP-WHITELIST.md:117; [B2b] MP:3,5,18,181-204,228-231,333-334; [E] DEPLOY_GUIDE.md:88-104,273-282 | Nenhum workflow publica edges (grep `functions deploy` → 0); os nomes de secret batem com o código; a versão deployada NÃO VERIFICADA (`08-RUNTIME.md:8,282`) | Dono confirmar no painel |
 | N-298 | `fleet-health` | 🟨 | [G] 03:172 | O doc 03 dá ✅, mas o único chamador, `useFleetHealthEndpoint.ts:63`, está em `unreachable.txt` | Montar o hook ou rebaixar a função |
