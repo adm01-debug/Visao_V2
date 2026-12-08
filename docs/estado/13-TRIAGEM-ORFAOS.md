@@ -262,6 +262,15 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama — utilitarios
   operacionais criados no painel, sem consumidor para reconstruir.
 - **Views**: `0` sem `CREATE`.
+- **Storage**: 10 buckets em producao, 9 declarados no repo; 40 policies em `storage.objects`, 17 sem nenhuma
+  declaracao. Os 5 buckets que so existiam no painel (`camera-clips`, `camera-continuous`, `camera-snapshots`,
+  `nvr-recordings`, `site-plans`) e as 17 policies foram versionados em
+  `20261208184000_storage_buckets_orfos_n286.sql` (N-274/N-286). Todos tem consumidor no codigo, entao sem essa
+  migracao um ambiente reconstruido perderia upload e leitura de midia.
+- **Extensoes**: 9 em producao (`pg_cron`, `pg_net`, `pgcrypto`, `pg_trgm`, `fuzzystrmatch`, `pg_stat_statements`,
+  `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
+  porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
+  `vault.secrets`).
 - **Cron**: 77 jobs ativos em `cron.job`, 60 com `cron.schedule` no historico. Os 21 que so existiam no banco
   foram versionados em `20261208182000_cron_jobs_orfaos_n284.sql` (N-284); `daily-retention-cleanup` ficou de
   fora por ser duplicata de `visao-daily-retention`.
