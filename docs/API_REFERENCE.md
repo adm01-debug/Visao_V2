@@ -66,10 +66,15 @@ Cria uma nova câmera.
 ```json
 {
   "name": "Câmera Entrada",
-  "rtsp_url": "rtsp://192.168.1.100:554/stream",
-  "location": { "lat": -23.55, "lng": -46.63 }
+  "location": "Portaria principal",
+  "latitude": -23.55,
+  "longitude": -46.63
 }
 ```
+
+`location` é texto livre (até 300 caracteres); `latitude`/`longitude` são opcionais. O mesmo corpo do
+`POST` vale para o `PATCH`, com todos os campos opcionais; `PATCH` aceita ainda `version` e responde
+**409** quando a versão enviada não é a atual.
 
 #### PATCH /cameras/:id
 
@@ -108,6 +113,29 @@ Marca alerta como lido.
 #### DELETE /alerts/:id
 
 Remove um alerta.
+
+#### POST /trigger-alert
+
+Dispara um alerta avulso com o token do usuário — para integrar sensor ou sistema externo sem passar
+pelo pipeline de vídeo. Informe `camera_id` **ou** `camera_name`.
+
+**Body:**
+
+```json
+{
+  "camera_id": "uuid",
+  "type": "security",
+  "severity": "medium",
+  "message": "Sensor de porta aberta",
+  "occurred_at": "2026-12-08T17:00:00Z"
+}
+```
+
+`type` aceita os 15 valores do CHECK de `alerts.alert_type` (`security`, `safety`, `operations`,
+`access`, `analytics`, `absence`, `agglomeration`, `anomaly`, `panic`, `arm_disarm`, `scene_change`,
+`camera_offline`, `recurrent_vehicle`, `qr_code_event`, `relay_purge_stalled`); `severity` aceita
+`low`, `medium`, `high` ou `critical`. Responde **201** com o alerta criado, **400** para corpo
+inválido e **404** quando a câmera não pertence ao usuário.
 
 ---
 
@@ -194,6 +222,25 @@ Lista gravações.
 | camera_id  | uuid    | Filtrar por câmera |
 | start_date | ISO8601 | Data inicial       |
 | end_date   | ISO8601 | Data final         |
+
+#### POST /recordings
+
+Registra um clipe que o equipamento **já gravou** (a API não grava; só indexa o arquivo).
+
+**Body:**
+
+```json
+{
+  "camera_id": "uuid",
+  "file_url": "https://storage/clipe.mp4",
+  "start_time": "2026-12-08T17:00:00Z",
+  "end_time": "2026-12-08T17:01:30Z",
+  "thumbnail_url": "https://storage/clipe.jpg"
+}
+```
+
+`start_time`/`end_time` são obrigatórios com fuso; `duration` (segundos, 0–86400) e `thumbnail_url`
+são opcionais. Responde **201**, **400** para corpo inválido e **404** quando a câmera não é do usuário.
 
 #### GET /recordings/:id/download
 
