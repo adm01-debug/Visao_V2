@@ -71,3 +71,44 @@ trabalho de outra sessão.
   perímetro, via `countPersonsInZone`); sem essa prova a regra fica `deferredToServer: true` e quem decide é a
   edge. `VideoStreamPlayer` calcula `hasZoneRules` e só busca zonas nesse caso (`useZonesById({ enabled })`), e
   `ZoneEditorSheet` grava `coordinates`, que o `normalizeGeometry` passou a aceitar (antes lia só `points`).
+
+## Auditoria dos refs arquivados (2026-12-08)
+
+Varredura das 382 tags `arquivo/*` (336 com commits sem equivalente em `main`, 158 pontas distintas), das
+branches `heads/claude/*`, dos 2 stashes e das PRs fechadas sem merge. Metodo: `git cherry origin/main <ref>`
+para achar commits unicos e, para cada arquivo tocado, `git cat-file -e origin/main:<path>`; diff global entre
+ref antigo e `main` nao serve (mostra como "removido" tudo que e mais novo que o ref).
+
+Resultado: **17 pontas** tinham arquivo ausente em `main`. Destas:
+
+| Ponta                                                  | Arquivo                                                | Disposicao                                                                                                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `91d61c225`                                            | `migrations/20261207140000_analytics_api_v1.sql`       | **RECUPERADO** (PR #465). RPC ja existia em producao; o repo nao sabia cria-la                                                                              |
+| `91d61c225`                                            | `migrations/20261207100000_limpa_alertas_semeados.sql` | **RECUPERADO** (PR #465). Apaga 24.312 alertas sinteticos; aguarda aprovacao do dono                                                                        |
+| `19eebcdfb`, `3a39ec415`                               | catalogo/parceiros/colaboradores, `user_feedback`      | REVERTIDO pelos proprios agentes (`5f235a42a`, `06c76037f`, `e968c2eea`): Singu/DP sao a fonte, Visao espelha por rotina. `deno.json` recuperado na PR #464 |
+| `29735db72`, `958f5290b4`, `deafad8fc`                 | `docs/contexto/**` (grafo de codigo, regras 07/10/11)  | GERADO por `scripts/inventario/gerar-repo.mjs`, presente em `main`. Copia arquivada e foto velha; regenerar quando precisar                                 |
+| `42bd5d0b9c`, `5c49f2ea77`, `a9925715cb`, `f084f800b9` | `migrate-helper`                                       | REMOVIDO por seguranca. Fica fora                                                                                                                           |
+| `47b525edb`                                            | `cron_secret_no_orchestrator_de_tiering.sql`           | JA EM `main` como `20261205140000_cron_secret_em_todas_as_edges_protegidas.sql`                                                                             |
+| `4ba4d30c2b`                                           | `VideoPlayer.tsx`                                      | OBSOLETO: removido por `9e8032eb11` (mostrava video e eventos falsos)                                                                                       |
+| `5e0fc4bfb6`                                           | `tests/load/reports/*`                                 | ARTEFATO de execucao                                                                                                                                        |
+| `6df7a60fde`                                           | `scripts/vite-env-precedence.mjs`                      | COBERTO por `check-supabase-build-env.mjs` + `check-env-contract.mjs` + `simulate-env-contract-scenarios.mjs`                                               |
+| `94eecd3006`                                           | `_shared/motionMaskGate.ts`                            | SUPERSEDIDO por `filtrarPorMascaras` em `process-frame/index.ts:62-98` + `motionMaskRedaction.ts`                                                           |
+| `13b92797eb`                                           | `.lintstagedrc*`                                       | SUBSTITUIDO por `lint-staged.config.js` (`1a78842e71`)                                                                                                      |
+| `c9b18a1e89`                                           | `audit_report.pdf`, `reports/mobile-nav/*`             | ARTEFATO gerado                                                                                                                                             |
+
+## Orfaos de UI: decisao de nao ligar (com motivo)
+
+- **N-221 — `PullToRefresh`.** `useSwipe`/`SwipeableView` ja estao vivos em `MainLayout.tsx` e
+  `MobileInteractions.tsx`. O `PullToRefresh` so teve um consumidor (`Dashboard.tsx`, morto) e funcionava
+  dentro de um container com scroll proprio (`className="h-full"`). As telas vivas rolam no documento
+  (`PageContent` nao tem `overflow`), entao monta-lo exigiria assumir o scroll vertical de todas as telas
+  mobile — risco real de quebrar rolagem — para duplicar o botao "Atualizar" que `CamerasPage` ja tem.
+  Componente fica; ligar so junto de um redesenho de scroll, se pedido.
+- **N-298 — `useFleetHealthEndpoint`.** `CameraFleetHealthPage` consulta `cameras` + `camera_health_state`
+  direto e funciona; trocar pelo endpoint agregado mudaria a fonte de verdade da tela sem ganho visivel.
+- **N-258 — `SkeletonErrorBoundary`/`withLazyLoad`.** `App.tsx:201` usa `<Suspense fallback={<PageLoader />}>`
+  e todas as rotas carregam. Substituir a cadeia e refactor sem efeito para o usuario.
+- **N-387 — Storybook `addon-themes` + decorators + `play`.** 16 stories existem, `.storybook/preview.ts` nao
+  tem `decorators` e nao ha `play:`; Storybook **nao roda em CI**. Fechar exige `@storybook/addon-themes` com
+  major divergente (addon-essentials 8 vs react-vite 10). Ferramenta de dev sem consumidor: nao vale a
+  cirurgia de dependencia.
