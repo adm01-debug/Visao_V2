@@ -257,10 +257,24 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `recognition_logs_default`, que nascem da tabela-mae particionada.
 - **51 funcoes sem `CREATE` textual**: 46 sao das extensoes `pg_trgm` e `fuzzystrmatch` (o `CREATE EXTENSION`
   cuida delas); `exec_sql` e nome antigo — em producao sao `mcp_exec`/`mcp_exec_many`, ja em
-  `20261127113000_restore_mcp_exec_functions.sql`; `handle_new_user`, `drain_default_partitions` e
-  `admission_ledger_selftest_verified` existem no historico. Restam `db_health_check`,
-  `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama — utilitarios
-  operacionais criados no painel, sem consumidor para reconstruir.
+  `20261127113000_restore_mcp_exec_functions.sql`; `drain_default_partitions` e
+  `admission_ledger_selftest_verified` existem no historico (o segundo sem consumidor — ver N-450). Restam
+  `db_health_check`, `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama —
+  utilitarios operacionais criados no painel, sem consumidor para reconstruir.
+- **Conferido de novo em 08/12/2026, objeto por objeto:** `handle_new_user` existe no ar mas **nenhum gatilho** a
+  chama — o unico gatilho de `auth.users` e o de papel (`handle_new_user_role`), e a `20260711154024_...` faz
+  `REVOKE` na funcao, prova de que o autor contava com ela ativa. Corrigido em
+  `20261208193000_bootstrap_perfil_signup.sql` (N-449): funcao recriada com `ON CONFLICT`, gatilho
+  `on_auth_user_created_profile` e backfill das linhas faltantes (`auth.users`=6 x `profiles`=1).
+- **Autoteste reprovando a propria invariante:** `admission_ledger_selftest()` compara o erro do gatilho com
+  `'admission_ledger_immutable%'`, texto antigo; o gatilho vivo desde `20260728211428_...:165` responde
+  `'admission_ledger_windows e append-only (operacao: ...)'`, entao UPDATE/DELETE recusados saiam `ok=false`
+  (15 fronteiras, 2 falsos negativos em producao). O contorno de outro agente
+  (`admission_ledger_selftest_verified`, criado no painel) nao tem consumidor nenhum no repo. Corrigido em
+  `20261208194000_admission_ledger_selftest_append_only.sql` (N-450).
+- **Triggers de `public`**: 117 vivos, 138 declarados; os 2 sem declaracao (`set_ppe_configs_updated_at`,
+  `set_ppe_zones_updated_at`) so duplicam os triggers das proprias tabelas.
+- **Views**: as 2 de `public` (`camera_bandwidth_hourly`, `camera_vault_coverage_alerts`) estao declaradas.
 - **Views**: `0` sem `CREATE`.
 - **Storage**: 10 buckets em producao, 9 declarados no repo; 40 policies em `storage.objects`, 17 sem nenhuma
   declaracao. Os 5 buckets que so existiam no painel (`camera-clips`, `camera-continuous`, `camera-snapshots`,
