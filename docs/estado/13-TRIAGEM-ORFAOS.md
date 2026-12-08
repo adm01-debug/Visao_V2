@@ -271,6 +271,16 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
   porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
   `vault.secrets`).
+- **PR #465 (fechada) x PR #418 (aberta)**: a #465 recuperava as mesmas duas migrations de
+  `20261207100000_limpa_alertas_semeados.sql` e `20261207140000_analytics_api_v1.sql`, e foi fechada como
+  duplicata da #418. Conferido arquivo por arquivo: o SQL e **identico** nas duas branches (a #465 so tem
+  comentarios a mais), entao nada de codigo se perdeu. Mas os comentarios **se contradizem**, e um deles e falso:
+  a #465 diz que o filtro preserva os 8 alertas da conta real; medido em producao, os **24.312** alertas tem
+  `camera_id IS NULL` e nome de camera da lista do `mockData.ts` (24.296 de `e2e@visao.test`, 8 de
+  `owner_migrated@visao.system`, 8 de `ti@promobrindes.com.br`), logo o `DELETE` filtrado remove **todos** - e o
+  que a #418 afirma corretamente. `rule_alert_queue` e `rule_action_log` estao vazias (0 linhas), entao as duas
+  delecoes previas sao no-op. Os 8 alertas do dono sao de 2026-08-07, com camera que nao existe (`cameras` = 0),
+  ou seja tambem semeados. A branch da #465 ficou preservada na tag `arquivo/2026-12-08/migrations-perdidas-465`.
 - **Merged x aplicado**: das 183 tabelas declaradas nas migrations, **10 nao existem em producao**. Nove sao
   planejamento antigo sem nenhum consumidor no codigo (`analysis_sessions`, `continuous_analysis_configs`,
   `rule_violations`, `camera_snapshots`, `stream_stats`, `recording_sessions`, `heatmap_data`,
