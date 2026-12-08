@@ -40,11 +40,52 @@ paths:
           }
         - { name: order, in: query, description: 'coluna ou -coluna', schema: { type: string } }
       responses: { '200': { description: OK }, '401': { description: Unauthorized } }
+    post:
+      summary: Cria camera (N-184)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, location]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+                location: { type: string, minLength: 1, maxLength: 300 }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Corpo invalido }
   /v1/cameras/{id}:
     get:
       summary: Detalhe de câmera
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: OK }, '404': { description: Not found } }
+    patch:
+      summary: Atualiza camera (N-184; version liga o controle otimista)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+                location: { type: string, minLength: 1, maxLength: 300 }
+                latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+                longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+                version: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: OK }
+        '409': { description: Camera inexistente, sem acesso ou conflito de version }
+    delete:
+      summary: Remove camera (N-184)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: '{ id, deleted }' }
+        '404': { description: Not found }
   /v1/cameras/{id}/arm:
     post:
       summary: Arma câmera
@@ -159,6 +200,26 @@ paths:
         - { name: page, in: query, schema: { type: integer } }
         - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
       responses: { '200': { description: '{data, meta}' } }
+    post:
+      summary: Registra clipe ja gravado pelo equipamento (N-184)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, file_url, start_time, end_time]
+              properties:
+                camera_id: { type: string, format: uuid }
+                file_url: { type: string, maxLength: 2048 }
+                start_time: { type: string, format: date-time }
+                end_time: { type: string, format: date-time }
+                duration: { type: integer, minimum: 0, maximum: 86400 }
+                thumbnail_url: { type: string, maxLength: 2048 }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Corpo invalido ou end_time anterior a start_time }
+        '404': { description: Camera nao acessivel }
   /v1/recordings/{id}:
     delete:
       summary: Apaga a gravacao e o objeto do bucket
@@ -184,6 +245,48 @@ paths:
                 camera_id: { type: string, format: uuid }
                 description: { type: string, maxLength: 1000 }
       responses: { '201': { description: Panic registrado } }
+  /v1/trigger-alert:
+    post:
+      summary: Dispara alerta avulso com o token do usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                camera_id: { type: string, format: uuid }
+                camera_name: { type: string, maxLength: 200 }
+                type:
+                  type: string
+                  default: security
+                  enum: [
+                      security,
+                      safety,
+                      operations,
+                      access,
+                      analytics,
+                      absence,
+                      agglomeration,
+                      anomaly,
+                      panic,
+                      arm_disarm,
+                      scene_change,
+                      camera_offline,
+                      recurrent_vehicle,
+                      qr_code_event,
+                      relay_purge_stalled,
+                      # fora do catalogo do banco: recusados pelo schema do edge (400)
+                    ]
+                severity: { type: string, enum: [low, medium, high, critical], default: medium }
+                message: { type: string, maxLength: 1000 }
+                thumbnail: { type: string, maxLength: 2048 }
+                occurred_at: { type: string, format: date-time }
+      responses:
+        '201': { description: Alerta criado }
+        '400': { description: Corpo invalido (informe camera_id ou camera_name) }
+        '404': { description: Camera nao acessivel }
   /v1/clips/{id}/url:
     get:
       summary: URL assinada para clip (TTL 60-604800s)
