@@ -19,6 +19,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { BottomNavigation } from '@/components/BottomNavigation';
+import { SystemStatusBar } from '@/components/SystemStatusBar';
 import { SwipeableView } from '@/components/SwipeableView';
 import { SectionErrorBoundary } from '@/components/layout/SectionErrorBoundary';
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
@@ -73,6 +74,13 @@ export function MainLayout({ children }: MainLayoutProps) {
             role="main"
             aria-label="Conteúdo principal"
           >
+            {/* N-244: a edge `health` existia so para Pingdom/UptimeRobot. Aqui ela
+                passa a ser visivel para quem opera o painel. Fica ACIMA do conteudo:
+                abaixo dele a barra entrava no fluxo depois dos dados assincronos e o
+                spec `cls-regression` media +0.1001 de shift em /dashboard. */}
+            <SectionErrorBoundary section="Status do sistema">
+              <SystemStatusBar />
+            </SectionErrorBoundary>
             <SectionErrorBoundary section="Conteúdo Principal">
               <PageTransition>{children}</PageTransition>
             </SectionErrorBoundary>
