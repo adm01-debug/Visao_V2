@@ -10,6 +10,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+import { SUPPORTED_LANGUAGES } from '@/constants/app';
+
 // Import translations
 import ptBR from './locales/pt-BR.json';
 import enUS from './locales/en-US.json';
@@ -27,7 +29,7 @@ i18n
     resources,
     defaultNS,
     fallbackLng: 'pt-BR',
-    supportedLngs: ['pt-BR', 'en-US'],
+    supportedLngs: [...SUPPORTED_LANGUAGES],
 
     interpolation: {
       escapeValue: false, // React already escapes
