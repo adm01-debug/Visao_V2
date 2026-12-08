@@ -280,6 +280,17 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   tinham nenhuma policy em 5 tabelas (`admission_reconcile_snapshots`, `agent_healing_runs`,
   `dry_run_report_snapshots`, `rule_action_log`, `test_mode_suppressions`) — versionadas em
   `20261208195000_policies_rls_orfas_n451.sql` (N-451).
+- **Foreign keys**: 224 em producao, 157 fora de `auth.users`. Comparadas por triplo (tabela, coluna, tabela
+  referenciada) contra `CREATE TABLE (... REFERENCES)`, `ADD COLUMN ... REFERENCES` e `ADD CONSTRAINT ...
+FOREIGN KEY`: as 33 que sobram sao as FKs de `camera_id`/`person_id` das particoes de `plate_detections` e
+  `recognition_logs`, copiadas da tabela-mae no `PARTITION OF`. Nenhuma FK de negocio orfa.
+- **Sequencias e defaults**: 4 sequencias em `public`, todas declaradas; nenhuma coluna tem `DEFAULT` que nao
+  esteja no repo (as 12 com expressao — `auth.uid()`, `gen_random_bytes(32)` — estao na `CREATE TABLE`
+  correspondente).
+- **Privilegios de tabela**: 176 tabelas com `relacl` explicito, mas o motivo nao e `GRANT` pontual: o banco de
+  producao carrega `ALTER DEFAULT PRIVILEGES` em `pg_default_acl` para `supabase_admin`/`postgres` em `public`
+  (`authenticated`, `service_role` e ate `anon` com ARWD); a `relacl` so congela esse default. Nenhuma grant de
+  negocio ficou fora do repo — o que as migrations declaram e o que o projeto concede explicitamente.
 - **RPC chamada pelo codigo**: 130 nomes distintos em `src/`/edges/scripts; todos existem em producao (os 10
   que nao existem sao fixtures de `scripts/ai-context/*` e `pg_try_advisory_lock`/`pg_advisory_unlock`).
 - **Views**: `0` sem `CREATE`.
