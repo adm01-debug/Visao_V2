@@ -271,6 +271,11 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
   porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
   `vault.secrets`).
+- **Colunas**: das 2162 colunas de `public` em producao, 3 nao existiam em nenhuma migracao - `cameras.user_id`,
+  `alerts.user_id` e `rules.user_id` (as colunas de dono das tabelas centrais, com FK `auth.users` e
+  `DEFAULT auth.uid()`). Como `20260404155606_...` cria policies `USING (auth.uid() = user_id)` nelas, o replay
+  morria com `column "user_id" does not exist`; a correcao entrou como
+  `20260404150000_fix_user_id_cameras_alerts_rules_n446.sql` (N-446), com data anterior a essa migracao.
 - **Realtime**: 23 tabelas em `supabase_realtime` em producao, 8 declaradas. As 15 restantes foram versionadas em
   `20261208190000_realtime_publication_orfos_n444.sql` (N-444). `postgres_changes` em tabela fora da publicacao nao
   falha nem avisa: a tela abre e congela, entao sem essa migracao um ambiente reconstruido perderia atualizacao ao
