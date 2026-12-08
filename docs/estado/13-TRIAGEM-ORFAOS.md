@@ -271,6 +271,16 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
   porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
   `vault.secrets`).
+- **Realtime**: 23 tabelas em `supabase_realtime` em producao, 8 declaradas. As 15 restantes foram versionadas em
+  `20261208190000_realtime_publication_orfos_n444.sql` (N-444). `postgres_changes` em tabela fora da publicacao nao
+  falha nem avisa: a tela abre e congela, entao sem essa migracao um ambiente reconstruido perderia atualizacao ao
+  vivo de agenda, grupos de monitor, mascaras, downloads do NVR, timelapse, pessoas cadastradas e eventos de zona.
+- **Indices e policies**: 491 indices e 396 policies em `public`. Descontando particoes e indices de constraint
+  (nascem da tabela-mae), 8 indices e 1 policy nao tinham declaracao - versionados em
+  `20261208192000_indices_e_policy_orfos_n445.sql` (N-445). As 4 policies `Users can * own ppe_configs`, os
+  triggers `set_ppe_*_updated_at`, `Users can view own roles` e `Users can manage their notification configs` sao
+  duplicatas em producao das policies de `20251220_ppe_heatmap_tables.sql` / `user_roles` / `notification_configs`
+  - nao foram versionadas de proposito.
 - **Cron**: 77 jobs ativos em `cron.job`, 60 com `cron.schedule` no historico. Os 21 que so existiam no banco
   foram versionados em `20261208182000_cron_jobs_orfaos_n284.sql` (N-284); `daily-retention-cleanup` ficou de
   fora por ser duplicata de `visao-daily-retention`.
