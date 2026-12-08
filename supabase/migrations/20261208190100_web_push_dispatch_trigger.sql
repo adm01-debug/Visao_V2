@@ -79,3 +79,11 @@ CREATE TRIGGER alerts_push_notify
   EXECUTE FUNCTION public.trg_alerts_push_notify();
 
 COMMIT;
+
+-- ROLLBACK:
+-- DROP TRIGGER IF EXISTS alerts_push_notify ON public.alerts;
+-- DROP FUNCTION IF EXISTS public.trg_alerts_push_notify();
+-- DROP FUNCTION IF EXISTS public.push_alert_dispatch(uuid);
+-- -- edge_function_cron_extra_headers(): restaurar o corpo anterior (remover
+-- -- 'push-notify' da lista de edges que recebem x-cron-secret); a copia de
+-- -- referencia esta em 20261206000000_webhook_event_cursor.sql

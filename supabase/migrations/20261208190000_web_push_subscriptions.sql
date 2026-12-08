@@ -75,3 +75,9 @@ REVOKE ALL ON TABLE public.push_vapid_config FROM anon;
 GRANT SELECT ON TABLE public.push_vapid_config TO authenticated;
 
 COMMIT;
+
+-- ROLLBACK:
+-- DROP TABLE IF EXISTS public.push_subscriptions;
+-- DROP TABLE IF EXISTS public.push_vapid_config;
+-- (o front deixa de oferecer a assinatura sozinho: sem as tabelas a leitura de
+--  `push_vapid_config` falha e o botao "Ativar notificacoes" fica oculto)
