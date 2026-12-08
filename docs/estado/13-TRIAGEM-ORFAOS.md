@@ -291,6 +291,16 @@ FOREIGN KEY`: as 33 que sobram sao as FKs de `camera_id`/`person_id` das partico
   producao carrega `ALTER DEFAULT PRIVILEGES` em `pg_default_acl` para `supabase_admin`/`postgres` em `public`
   (`authenticated`, `service_role` e ate `anon` com ARWD); a `relacl` so congela esse default. Nenhuma grant de
   negocio ficou fora do repo — o que as migrations declaram e o que o projeto concede explicitamente.
+- **Branches de trabalho (auditoria de 08/12/2026):** das 1.746 refs remotas, 15 sao espelhos de branches
+  reais (`all/heads/*`); as demais sao refs de arquivamento (`all/arquivo`, `all/pull`, `all/tags`) e os 2126
+  originais ja triados. Das 13 com commit proprio, **2 estao integralmente incorporadas** (`fix-limpa-cameras-recuperada`,
+  `fix-tiering-finally-500`: conteudo identico ao da `main`) e as outras 11 foram mergeadas (arquivos existem na
+  `main`, com versao igual ou mais nova). O unico arquivo que a `main` nao tem e o par
+  `20261205180000_user_feedback.sql` + `useSubmitFeedback.ts` das branches `feat-webhook-eventos-n185` e
+  `docs-edges-deno-readme`: e uma segunda implementacao do widget de feedback, **superada** por
+  `app_feedback` + `FeedbackWidget` (N-242, `20261206000000_feedback_widget.sql`), que tem todas as colunas dela
+  (`tipo`/`mensagem`/`nota`/`pagina`/`user_agent`) mais `status` de triagem e contador de atualizacao, e ja esta
+  aplicada em producao. Nada de trabalho real ficou fora da `main`.
 - **RPC chamada pelo codigo**: 130 nomes distintos em `src/`/edges/scripts; todos existem em producao (os 10
   que nao existem sao fixtures de `scripts/ai-context/*` e `pg_try_advisory_lock`/`pg_advisory_unlock`).
 - **Views**: `0` sem `CREATE`.
