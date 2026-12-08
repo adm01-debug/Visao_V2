@@ -43,7 +43,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 120 ✅ · 217 🟨 · 105 ❌
+> **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 121 ✅ · 216 🟨 · 105 ❌
 > (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
 > anterior — 441 itens — divergia da tabela) (442 linhas listadas; a linha ⚪ da seção 4
 > está contada só na seção 5).
@@ -355,7 +355,7 @@ Seed de alertas falsos: ver N-007.
 | N-164 | Docker sem root; Redis e Control API protegidos; `.dockerignore` completo | 🟨 | [F] SYSTEM_ANALYSIS (texto:169-189,517-527); [G] 05:793-795 | `Dockerfile` sem `USER`, com `bun.lockb*` e `--only=production=false` (`:13,16`); `docker-compose.yml:47,66` expõe `9997` e `6379` sem `requirepass`; `.dockerignore` (9 linhas) NÃO VERIFICADO item a item | `USER` não-root; bind 127.0.0.1; senha no Redis; conferir `.dockerignore` |
 | N-165 | MFA obrigatório para admin | 🟨 | [F] frigate:112,177 | TOTP existe e é desafiado no login, mas é opt-in; nada força AAL2 para admin | Exigir AAL2 |
 | N-166 | Capabilities / grants | 🟨 | [G] 01:91, 02:131 | — | Adoção (runtime NÃO VERIFICADO) |
-| N-167 | Rotas de dev (`/cls-report`, `/dev/loading-states`) protegidas em produção | 🟨 | [G] 01:174-175 | `App.tsx:959,967` só com `ProtectedLayoutRoute`, sem `DEV` nem `minRole` | Guardar as rotas |
+| N-167 | Rotas de dev (`/cls-report`, `/dev/loading-states`) protegidas em produção | ✅ | [G] 01:174-175 | **Estado real (08/12/2026): fechado.** As duas rotas de dev estao em `App.tsx:1009` e `:1019` dentro de `{DEV_ROUTES_ENABLED && (...)}`, e a constante (`App.tsx:132`) e `import.meta.env.DEV || import.meta.env.VITE_DEV_ROUTES === 'true'`: no build de producao `DEV` e `false` e a variavel nao existe, entao as rotas nao entram no bundle servido. O acesso continua restrito ao layout autenticado (`ProtectedLayoutRoute`), como as demais telas de admin. | Guardar as rotas |
 | N-168 | `k8s/secrets.yaml` versionado | 🟨 | [C] V19P:68, V19C:49 | Orquestrador: só placeholders `your-…`; com o repo público, o risco é o template ser preenchido e commitado | Mover para fora do repo ou documentar como template |
 | N-169 | Calendário de revisões de segurança (mensal/trimestral/semestral) | 🟨 | [E] SECURITY_REVIEW_CALENDAR.md:5-40 | Dependabot ativo; sem registro de execução; as datas já passaram | Executar ou retirar |
 
