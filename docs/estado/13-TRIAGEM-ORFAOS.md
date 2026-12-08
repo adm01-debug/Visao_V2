@@ -271,6 +271,16 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
   porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
   `vault.secrets`).
+- **Merged x aplicado**: das 183 tabelas declaradas nas migrations, **10 nao existem em producao**. Nove sao
+  planejamento antigo sem nenhum consumidor no codigo (`analysis_sessions`, `continuous_analysis_configs`,
+  `rule_violations`, `camera_snapshots`, `stream_stats`, `recording_sessions`, `heatmap_data`,
+  `notification_history`, `notification_templates`) - ficam como pendencia de produto, nao como bug.
+  A decima e um bug real: `app_feedback` (N-242) tem consumidor nos dois lados
+  (`src/components/FeedbackWidget.tsx:44` grava, `src/pages/AdminFeedbackPage.tsx:70,90` le e triagem) e a
+  tabela nunca foi criada em producao - o widget responde erro ao usuario. A migration
+  `20261206000000_feedback_widget.sql` ja esta na `main`, e idempotente (testada 2x em Postgres 16
+  descartavel: tabela + 3 policies + 3 indices + 1 trigger) e a RLS foi provada nos 4 caminhos (item N-447,
+  aguarda aprovacao do dono para rodar).
 - **Colunas**: das 2162 colunas de `public` em producao, 3 nao existiam em nenhuma migracao - `cameras.user_id`,
   `alerts.user_id` e `rules.user_id` (as colunas de dono das tabelas centrais, com FK `auth.users` e
   `DEFAULT auth.uid()`). Como `20260404155606_...` cria policies `USING (auth.uid() = user_id)` nelas, o replay
