@@ -33,3 +33,7 @@ SELECT cron.schedule(
 );
 
 COMMIT;
+
+-- ROLLBACK:
+-- SELECT cron.unschedule('send-report-email-daily');
+-- (a edge `send-report-email` pode ficar deployada: sem o job ninguem a chama)
