@@ -45,7 +45,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 > **Estado atual (08/12/2026), recalculado da tabela da secao 4:** 121 ✅ · 216 🟨 · 105 ❌
 > (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
-> anterior — 441 itens — divergia da tabela) (442 linhas listadas; a linha ⚪ da seção 4
+> anterior — 441 itens — divergia da tabela) (443 linhas listadas; a linha ⚪ da seção 4
 > está contada só na seção 5).
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
@@ -528,6 +528,7 @@ Seed de alertas falsos: ver N-007.
 | N-292 | Supabase advisors/linter com 0 achados / 0 FKs sem índice | 🟨 | [B2a] V17:18-19 | NÃO VERIFICADO (sem acesso ao banco) | Rodar os advisors no projeto oficial |
 | N-293 | Backup automático do plano Pro | 🟨 | [E] BACKUP_RECOVERY.md:9-11 | NÃO VERIFICADO: plano do projeto inacessível | Confirmar no painel |
 | N-443 | Tabelas assinadas pelo Realtime fora da publication `supabase_realtime` | ✅ | [A2] REAL-TIME.md; `src/` (22 tabelas com `postgres_changes`) | **Medido em produção em 2026-12-07**: a publication tinha 20 tabelas; faltavam `plate_detections` (ALPR/Avaliação), `zones` (editor/painel de zona) e `dwell_sessions` (painel de permanência) — nessas telas o canal abria, o evento nunca chegava e só o F5 atualizava. Migration `20261208170000_publication_realtime_tabelas_faltantes.sql` adiciona as 3 com guarda em `pg_publication_tables`, fixa `REPLICA IDENTITY FULL` nas 6 tabelas filtradas por coluna e **aborta** se alguma continuar fora. Aplicada e conferida: publication 20 → 23, `relreplident='f'` nas 6. | — |
+| N-448 | Sugestão de condições por tipo de zona no formulário de regra | ✅ | `src/lib/wizardTemplateRecommendation.ts` (Onda 4, 36 linhas, sem importador) | A Onda 4 escreveu `recommendTemplates` para dizer quais templates fazem sentido para cada tipo semântico de zona, mas nada chamava a função: o `RuleFormDialog` só listava os 15 tipos de condição crus. Agora o módulo exporta `TEMPLATE_CONDITION` (template → `CONDITION_TYPES`) e `suggestConditionsForZones`, e o diálogo mostra, ao escolher a zona, quais condições ela sugere, com botão que acrescenta só as que faltam (sem duplicar). A zona já vinha com `type` do banco (`AutomationRulesManager.tsx:39`), só não estava declarado em `RuleZoneOption`. 4 testes novos em `src/lib/__tests__/wizardTemplateRecommendation.test.ts` | — |
 
 ### 4.23 Edge/Backend
 
