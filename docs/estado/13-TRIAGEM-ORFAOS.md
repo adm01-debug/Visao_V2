@@ -262,3 +262,6 @@ agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem a
   `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama — utilitarios
   operacionais criados no painel, sem consumidor para reconstruir.
 - **Views**: `0` sem `CREATE`.
+- **Cron**: 77 jobs ativos em `cron.job`, 60 com `cron.schedule` no historico. Os 21 que so existiam no banco
+  foram versionados em `20261208182000_cron_jobs_orfaos_n284.sql` (N-284); `daily-retention-cleanup` ficou de
+  fora por ser duplicata de `visao-daily-retention`.
