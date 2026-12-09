@@ -130,14 +130,12 @@ Após configurar, os streams ficam disponíveis em:
 ### 1. Configurar URL do MediaMTX no Supabase
 
 ```sql
--- Adicionar coluna stream_url na tabela cameras
-ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stream_url TEXT;
-ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stream_type TEXT DEFAULT 'hls';
+-- A tabela cameras já tem stream_url; não existe (e nunca existiu) coluna
+-- stream_type — o protocolo do substream fica em substream_protocol.
 
 -- Exemplo de atualização
 UPDATE cameras
-SET stream_url = 'http://mediamtx.seudominio.com:8888/cam1/index.m3u8',
-    stream_type = 'hls'
+SET stream_url = 'http://mediamtx.seudominio.com:8888/cam1/index.m3u8'
 WHERE name = 'Entrada Principal';
 ```
 
