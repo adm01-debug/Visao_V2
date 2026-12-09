@@ -61,6 +61,10 @@ function buildChain() {
 }
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    // `useManagedFilters` (N-257) consulta a sessão antes de sincronizar os
+    // filtros com o banco; sem usuário ele fica só no localStorage, que é o
+    // que este teste exercita.
+    auth: { getUser: async () => ({ data: { user: null } }) },
     storage: {
       from: (b: string) => ({
         createSignedUrl: async (path: string, sec: number) => {
@@ -138,6 +142,9 @@ beforeEach(() => {
   chainState.deleteMode = false;
   chainState.inValues = [];
   chainState.cols = '';
+  // Filtros persistem entre montagens (N-257): sem limpar, a busca de um teste
+  // vaza para o próximo e a lista carrega filtrada.
+  localStorage.clear();
 });
 
 describe('RecordingsPage · clips', () => {
