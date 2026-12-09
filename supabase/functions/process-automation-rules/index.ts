@@ -138,7 +138,8 @@ function hasDeliverableChannel(config: NotifConfig, severity: string): string[] 
   // tabela `alerts`; chamar a edge não entrega nada e só consome invocação.
   return channels.filter((c) => {
     if (c === 'email') return (config.email_recipients ?? []).length > 0;
-    if (c === 'whatsapp') return (config.phone_recipients ?? []).length > 0;
+    // 'sms' e o valor gravado pela UI (rotulo "SMS/WhatsApp") — entrega por WhatsApp.
+    if (c === 'whatsapp' || c === 'sms') return (config.phone_recipients ?? []).length > 0;
     if (c === 'webhook') return (config.webhook_urls ?? []).length > 0;
     return false;
   });

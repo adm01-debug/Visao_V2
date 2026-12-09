@@ -223,7 +223,8 @@ serve(async (req) => {
       }
 
       // WHATSAPP
-      if (notification.channels.includes('whatsapp')) {
+      // 'sms' e o valor exposto na UI (rotulo "SMS/WhatsApp"); a entrega real e por WhatsApp.
+      if (notification.channels.includes('whatsapp') || notification.channels.includes('sms')) {
         const WHATSAPP_API_URL = Deno.env.get('WHATSAPP_API_URL');
         const WHATSAPP_API_KEY = Deno.env.get('WHATSAPP_API_KEY');
         const WHATSAPP_INSTANCE = Deno.env.get('WHATSAPP_INSTANCE');

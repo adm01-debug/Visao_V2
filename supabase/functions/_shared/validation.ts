@@ -153,7 +153,7 @@ export const sendAlertNotificationSchema = z.object({
   cameraName: z.string().min(1).max(255),
   timestamp: z.string(),
   snapshotUrl: z.string().url().optional(),
-  channels: z.array(z.enum(['email', 'telegram', 'whatsapp', 'webhook', 'push'])).min(1),
+  channels: z.array(z.enum(['email', 'telegram', 'whatsapp', 'sms', 'webhook', 'push'])).min(1),
   recipients: z
     .object({
       emails: z.array(z.string().email()).optional(),
