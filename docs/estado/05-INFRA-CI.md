@@ -430,6 +430,11 @@ arquivos de roteamento. Quatro incompatibilidades de rótulo medidas:
 | 3   | `severity="info"` → `ticket-jira` (`visao-routing.yml:68-71`)                                                         | Nenhuma regra emite `severity: info` — só `critical` e `warning`                                                                                                           | Rota morta.                                                                                                                                                                                                                                                                                                                      |
 | 4   | `group_by: [alertname, slo, region]` (`visao-routing.yml:27`) e `equal: [alertname, slo, region]` (`:133`)            | Nenhuma regra emite o rótulo `region`                                                                                                                                      | O agrupamento e a inibição por `region` operam sempre sobre `region=""`.                                                                                                                                                                                                                                                         |
 
+> **Corrigido em 2026-12-09 (N-323):** o item 1 desta tabela foi resolvido — as 6 referências a
+> `burn_rate_window` em `observability/alertmanager/visao-routing.yml` (linha 93 e 124-128) passaram a
+> `burn_window`, alinhando com as 8 ocorrências de `visao-slo.rules.yml`. As duas inibições de
+> burn-rate agora casam e o fast burn suprime medium/slow do mesmo SLO. Itens 2, 3 e 4 seguem abertos.
+
 Agravante: existem **duas configurações de Alertmanager concorrentes e divergentes** no
 repositório — `observability/alertmanager/visao-routing.yml` (receivers `telegram-oncall`,
 `pagerduty-oncall`, `slack-warnings`, `slack-storage`, `slack-backend`, `ticket-jira`) e
