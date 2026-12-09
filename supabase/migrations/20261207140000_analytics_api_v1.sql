@@ -1,5 +1,10 @@
 -- N-201 — Series agregadas para /v1/analytics/{alerts,recognition}
 --
+-- Procedência: recuperada em 2026-12-08 do ref arquivado `91d61c225` (PR #396, fechada
+-- sem merge). O `public-api` em `main` chama os dois RPCs (`index.ts:1035,1067`) e esta
+-- migration era o único lugar onde as funções existiam: sem o arquivo, o schema de
+-- produção tinha função que o repositório não sabia criar. Nenhum comando mudou.
+--
 -- Contexto: `public-api` ja expunha /v1/events/{summary,count}, mas o guia
 -- promete /v1/analytics/dashboard, /v1/analytics/alerts e
 -- /v1/analytics/recognition. Nao existia nenhuma funcao de agregacao: o edge
