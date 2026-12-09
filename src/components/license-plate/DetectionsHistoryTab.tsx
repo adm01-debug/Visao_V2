@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Search, Download, AlertTriangle } from 'lucide-react';
+import { Search, Download, AlertTriangle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import { useManagedFilters } from '@/hooks/useManagedFilters';
 import type { PlateDetection } from './useLicensePlateData';
 
 interface Props {
@@ -22,9 +22,22 @@ interface Props {
   onSearch: (query: string) => void;
 }
 
+interface PlateHistoryFilters {
+  search: string;
+  [key: string]: unknown;
+}
+
+const defaultPlateHistoryFilters: PlateHistoryFilters = { search: '' };
+
 export function DetectionsHistoryTab({ detections, onSearch }: Props) {
   const { toast } = useToast();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { filters, setFilters, clearFilters, hasActiveFilters } =
+    useManagedFilters<PlateHistoryFilters>({
+      scope: 'license-plate-history',
+      defaults: defaultPlateHistoryFilters,
+      labels: { search: 'busca' },
+      onAfterClear: () => onSearch(''),
+    });
 
   const exportCSV = () => {
     if (!detections.length) return;
@@ -56,14 +69,20 @@ export function DetectionsHistoryTab({ detections, onSearch }: Props) {
         <div className="flex gap-4 mb-6">
           <Input
             placeholder="Buscar placa..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={filters.search}
+            onChange={(e) => setFilters({ search: e.target.value })}
             className="max-w-sm border-border/40 bg-card/60"
           />
-          <Button onClick={() => onSearch(searchQuery)}>
+          <Button onClick={() => onSearch(filters.search)}>
             <Search className="h-4 w-4 mr-2" />
             Buscar
           </Button>
+          {hasActiveFilters && (
+            <Button variant="ghost" onClick={clearFilters}>
+              <X className="h-4 w-4 mr-2" />
+              Limpar
+            </Button>
+          )}
           <Button variant="outline" onClick={exportCSV}>
             <Download className="h-4 w-4 mr-2" />
             Exportar CSV
