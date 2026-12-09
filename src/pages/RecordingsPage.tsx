@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCameras } from '@/hooks/useCameras';
+import { useManagedFilters } from '@/hooks/useManagedFilters';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -74,13 +75,32 @@ import {
 type ViewMode = 'grid' | 'list' | 'timeline';
 type DateFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
 
+interface RecordingFilters {
+  searchQuery: string;
+  cameraFilter: string;
+  dateFilter: DateFilter;
+  [key: string]: unknown;
+}
+
+const defaultRecordingFilters: RecordingFilters = {
+  searchQuery: '',
+  cameraFilter: 'all',
+  dateFilter: 'week',
+};
+
 export function RecordingsPage() {
   const [clips, setClips] = useState<VideoClipWithCamera[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [cameraFilter, setCameraFilter] = useState<string>('all');
-  const [dateFilter, setDateFilter] = useState<DateFilter>('week');
+  const { filters, setFilters, clearFilters, hasActiveFilters } =
+    useManagedFilters<RecordingFilters>({
+      scope: 'recordings',
+      defaults: defaultRecordingFilters,
+      labels: { searchQuery: 'busca', cameraFilter: 'câmera', dateFilter: 'período' },
+    });
+  const searchQuery = filters.searchQuery;
+  const cameraFilter = filters.cameraFilter;
+  const dateFilter = filters.dateFilter;
   const [selectedClips, setSelectedClips] = useState<Set<string>>(new Set());
   const [playingClip, setPlayingClip] = useState<VideoClipWithCamera | null>(null);
   // Paths já re-assinados nesta montagem da página (anti-loop: createSignedUrl
@@ -415,7 +435,7 @@ export function RecordingsPage() {
             <Input
               placeholder="Buscar por câmera..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
               className="pl-9 border-border/40 bg-card/60"
             />
             {searchQuery && (
@@ -423,14 +443,17 @@ export function RecordingsPage() {
                 variant="ghost"
                 size="icon"
                 className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
-                onClick={() => setSearchQuery('')}
+                onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
                 aria-label="Limpar busca"
               >
                 <X className="w-3 h-3" />
               </Button>
             )}
           </div>
-          <Select value={cameraFilter} onValueChange={setCameraFilter}>
+          <Select
+            value={cameraFilter}
+            onValueChange={(v) => setFilters((prev) => ({ ...prev, cameraFilter: v }))}
+          >
             <SelectTrigger className="w-[180px] border-border/40 bg-card/60">
               <Camera className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Câmera" />
@@ -444,7 +467,10 @@ export function RecordingsPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as DateFilter)}>
+          <Select
+            value={dateFilter}
+            onValueChange={(v) => setFilters((prev) => ({ ...prev, dateFilter: v as DateFilter }))}
+          >
             <SelectTrigger className="w-[150px] border-border/40 bg-card/60">
               <Calendar className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Período" />
@@ -457,6 +483,17 @@ export function RecordingsPage() {
               <SelectItem value="all">Todos</SelectItem>
             </SelectContent>
           </Select>
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={clearFilters}
+            >
+              <X className="w-3 h-3 mr-1" />
+              Limpar filtros
+            </Button>
+          )}
           <div className="flex items-center border border-border/40 rounded-lg p-1 ml-auto bg-card/60">
             <Button
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
