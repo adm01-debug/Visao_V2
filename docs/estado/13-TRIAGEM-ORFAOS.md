@@ -245,3 +245,122 @@ que nunca foi ligado a nada e não deve ser usado como referência.
 trabalho parcial real (`RequireCapability`, cadeia de episódios) estão bloqueadas por decisão de doutrina ou
 por dependência externa, e as demais são duplicatas da implementação viva ou infraestrutura à espera de
 integração.
+
+## Esquema de producao x migrations (auditoria 08/12/2026)
+
+Comparacao do banco `pmzxbffnbenkmzpnbehb` com o historico do repo, para achar trabalho de outro
+agente que existe no banco e nunca chegou a uma migracao (o inverso da triagem acima):
+
+- `public`: 176 tabelas, 2 views, 407 funcoes. Migrations no repo: 407 arquivos.
+- **5 tabelas sem `CREATE TABLE`**: `profiles`, `query_telemetry`, `behavior_analyses` (fechadas na
+  `20261208180000_baseline_profiles_telemetria_behavior.sql`) e as particoes `plate_detections_default` /
+  `recognition_logs_default`, que nascem da tabela-mae particionada.
+- **51 funcoes sem `CREATE` textual**: 46 sao das extensoes `pg_trgm` e `fuzzystrmatch` (o `CREATE EXTENSION`
+  cuida delas); `exec_sql` e nome antigo — em producao sao `mcp_exec`/`mcp_exec_many`, ja em
+  `20261127113000_restore_mcp_exec_functions.sql`; `drain_default_partitions` e
+  `admission_ledger_selftest_verified` existem no historico (o segundo sem consumidor — ver N-450). Restam
+  `db_health_check`, `fix_cron_jobs_to_correct_project` e `rls_auto_enable`, que nenhum arquivo do repo chama —
+  utilitarios operacionais criados no painel, sem consumidor para reconstruir.
+- **Conferido de novo em 08/12/2026, objeto por objeto:** `handle_new_user` existe no ar mas **nenhum gatilho** a
+  chama — o unico gatilho de `auth.users` e o de papel (`handle_new_user_role`), e a `20260711154024_...` faz
+  `REVOKE` na funcao, prova de que o autor contava com ela ativa. Corrigido em
+  `20261208193000_bootstrap_perfil_signup.sql` (N-449): funcao recriada com `ON CONFLICT`, gatilho
+  `on_auth_user_created_profile` e backfill das linhas faltantes (`auth.users`=6 x `profiles`=1).
+- **Autoteste reprovando a propria invariante:** `admission_ledger_selftest()` compara o erro do gatilho com
+  `'admission_ledger_immutable%'`, texto antigo; o gatilho vivo desde `20260728211428_...:165` responde
+  `'admission_ledger_windows e append-only (operacao: ...)'`, entao UPDATE/DELETE recusados saiam `ok=false`
+  (15 fronteiras, 2 falsos negativos em producao). O contorno de outro agente
+  (`admission_ledger_selftest_verified`, criado no painel) nao tem consumidor nenhum no repo. Corrigido em
+  `20261208194000_admission_ledger_selftest_append_only.sql` (N-450).
+- **Triggers de `public`**: 117 vivos, 138 declarados; os 2 sem declaracao (`set_ppe_configs_updated_at`,
+  `set_ppe_zones_updated_at`) so duplicam os triggers das proprias tabelas.
+- **Views**: as 2 de `public` (`camera_bandwidth_hourly`, `camera_vault_coverage_alerts`) estao declaradas.
+- **Policies de `public`**: 399 vivas; 38 sem `CREATE POLICY` no repo. 19 sao particoes (o laco versionado de
+  `20260726155453_...:47` cria `_user_isolation` em toda particao nova), 12 sao duplicata declarada e 7 nao
+  tinham nenhuma policy em 5 tabelas (`admission_reconcile_snapshots`, `agent_healing_runs`,
+  `dry_run_report_snapshots`, `rule_action_log`, `test_mode_suppressions`) — versionadas em
+  `20261208195000_policies_rls_orfas_n451.sql` (N-451).
+- **Foreign keys**: 224 em producao, 157 fora de `auth.users`. Comparadas por triplo (tabela, coluna, tabela
+  referenciada) contra `CREATE TABLE (... REFERENCES)`, `ADD COLUMN ... REFERENCES` e `ADD CONSTRAINT ...
+FOREIGN KEY`: as 33 que sobram sao as FKs de `camera_id`/`person_id` das particoes de `plate_detections` e
+  `recognition_logs`, copiadas da tabela-mae no `PARTITION OF`. Nenhuma FK de negocio orfa.
+- **Sequencias e defaults**: 4 sequencias em `public`, todas declaradas; nenhuma coluna tem `DEFAULT` que nao
+  esteja no repo (as 12 com expressao — `auth.uid()`, `gen_random_bytes(32)` — estao na `CREATE TABLE`
+  correspondente).
+- **Privilegios de tabela**: 176 tabelas com `relacl` explicito, mas o motivo nao e `GRANT` pontual: o banco de
+  producao carrega `ALTER DEFAULT PRIVILEGES` em `pg_default_acl` para `supabase_admin`/`postgres` em `public`
+  (`authenticated`, `service_role` e ate `anon` com ARWD); a `relacl` so congela esse default. Nenhuma grant de
+  negocio ficou fora do repo — o que as migrations declaram e o que o projeto concede explicitamente.
+- **Branches de trabalho (auditoria de 08/12/2026):** das 1.746 refs remotas, 15 sao espelhos de branches
+  reais (`all/heads/*`); as demais sao refs de arquivamento (`all/arquivo`, `all/pull`, `all/tags`) e os 2126
+  originais ja triados. Das 13 com commit proprio, **2 estao integralmente incorporadas** (`fix-limpa-cameras-recuperada`,
+  `fix-tiering-finally-500`: conteudo identico ao da `main`) e as outras 11 foram mergeadas (arquivos existem na
+  `main`, com versao igual ou mais nova). O unico arquivo que a `main` nao tem e o par
+  `20261205180000_user_feedback.sql` + `useSubmitFeedback.ts` das branches `feat-webhook-eventos-n185` e
+  `docs-edges-deno-readme`: e uma segunda implementacao do widget de feedback, **superada** por
+  `app_feedback` + `FeedbackWidget` (N-242, `20261206000000_feedback_widget.sql`), que tem todas as colunas dela
+  (`tipo`/`mensagem`/`nota`/`pagina`/`user_agent`) mais `status` de triagem e contador de atualizacao, e ja esta
+  aplicada em producao. Nada de trabalho real ficou fora da `main`.
+- **RPC chamada pelo codigo**: 130 nomes distintos em `src/`/edges/scripts; todos existem em producao (os 10
+  que nao existem sao fixtures de `scripts/ai-context/*` e `pg_try_advisory_lock`/`pg_advisory_unlock`).
+- **Views**: `0` sem `CREATE`.
+- **Storage**: 10 buckets em producao, 9 declarados no repo; 40 policies em `storage.objects`, 17 sem nenhuma
+  declaracao. Os 5 buckets que so existiam no painel (`camera-clips`, `camera-continuous`, `camera-snapshots`,
+  `nvr-recordings`, `site-plans`) e as 17 policies foram versionados em
+  `20261208184000_storage_buckets_orfos_n286.sql` (N-274/N-286). Todos tem consumidor no codigo, entao sem essa
+  migracao um ambiente reconstruido perderia upload e leitura de midia.
+- **Extensoes**: 9 em producao (`pg_cron`, `pg_net`, `pgcrypto`, `pg_trgm`, `fuzzystrmatch`, `pg_stat_statements`,
+  `supabase_vault`, `uuid-ossp`, `plpgsql`); so `pg_cron`, `pg_net` e `pgcrypto` precisam de `CREATE EXTENSION`,
+  porque as demais nao tem nenhum uso nas migrations (sem `gin_trgm_ops`, `soundex`, `uuid_generate_v4` ou
+  `vault.secrets`).
+- **PR #465 (fechada) x PR #418 (aberta)**: a #465 recuperava as mesmas duas migrations de
+  `20261207100000_limpa_alertas_semeados.sql` e `20261207140000_analytics_api_v1.sql`, e foi fechada como
+  duplicata da #418. Conferido arquivo por arquivo: o SQL e **identico** nas duas branches (a #465 so tem
+  comentarios a mais), entao nada de codigo se perdeu. Mas os comentarios **se contradizem**, e um deles e falso:
+  a #465 diz que o filtro preserva os 8 alertas da conta real; medido em producao, os **24.312** alertas tem
+  `camera_id IS NULL` e nome de camera da lista do `mockData.ts` (24.296 de `e2e@visao.test`, 8 de
+  `owner_migrated@visao.system`, 8 de `ti@promobrindes.com.br`), logo o `DELETE` filtrado remove **todos** - e o
+  que a #418 afirma corretamente. `rule_alert_queue` e `rule_action_log` estao vazias (0 linhas), entao as duas
+  delecoes previas sao no-op. Os 8 alertas do dono sao de 2026-08-07, com camera que nao existe (`cameras` = 0),
+  ou seja tambem semeados. A branch da #465 ficou preservada na tag `arquivo/2026-12-08/migrations-perdidas-465`.
+- **Merged x aplicado**: das 183 tabelas declaradas nas migrations, **10 nao existem em producao**. Nove sao
+  planejamento antigo sem nenhum consumidor no codigo (`analysis_sessions`, `continuous_analysis_configs`,
+  `rule_violations`, `camera_snapshots`, `stream_stats`, `recording_sessions`, `heatmap_data`,
+  `notification_history`, `notification_templates`) - ficam como pendencia de produto, nao como bug.
+  A decima e um bug real: `app_feedback` (N-242) tem consumidor nos dois lados
+  (`src/components/FeedbackWidget.tsx:44` grava, `src/pages/AdminFeedbackPage.tsx:70,90` le e triagem) e a
+  tabela nunca foi criada em producao - o widget responde erro ao usuario. A migration
+  `20261206000000_feedback_widget.sql` ja esta na `main`, e idempotente (testada 2x em Postgres 16
+  descartavel: tabela + 3 policies + 3 indices + 1 trigger) e a RLS foi provada nos 4 caminhos (item N-447,
+  aguarda aprovacao do dono para rodar).
+- **Colunas**: das 2162 colunas de `public` em producao, 3 nao existiam em nenhuma migracao - `cameras.user_id`,
+  `alerts.user_id` e `rules.user_id` (as colunas de dono das tabelas centrais, com FK `auth.users` e
+  `DEFAULT auth.uid()`). Como `20260404155606_...` cria policies `USING (auth.uid() = user_id)` nelas, o replay
+  morria com `column "user_id" does not exist`; a correcao entrou como
+  `20260404150000_fix_user_id_cameras_alerts_rules_n446.sql` (N-446), com data anterior a essa migracao.
+- **Realtime**: 23 tabelas em `supabase_realtime` em producao, 8 declaradas. As 15 restantes foram versionadas em
+  `20261208190000_realtime_publication_orfos_n444.sql` (N-444). `postgres_changes` em tabela fora da publicacao nao
+  falha nem avisa: a tela abre e congela, entao sem essa migracao um ambiente reconstruido perderia atualizacao ao
+  vivo de agenda, grupos de monitor, mascaras, downloads do NVR, timelapse, pessoas cadastradas e eventos de zona.
+- **Indices e policies**: 491 indices e 396 policies em `public`. Descontando particoes e indices de constraint
+  (nascem da tabela-mae), 8 indices e 1 policy nao tinham declaracao - versionados em
+  `20261208192000_indices_e_policy_orfos_n445.sql` (N-445). As 4 policies `Users can * own ppe_configs`, os
+  triggers `set_ppe_*_updated_at`, `Users can view own roles` e `Users can manage their notification configs` sao
+  duplicatas em producao das policies de `20251220_ppe_heatmap_tables.sql` / `user_roles` / `notification_configs`
+  - nao foram versionadas de proposito.
+- **Cron**: 77 jobs ativos em `cron.job`, 60 com `cron.schedule` no historico. Os 21 que so existiam no banco
+  foram versionados em `20261208182000_cron_jobs_orfaos_n284.sql` (N-284); `daily-retention-cleanup` ficou de
+  fora por ser duplicata de `visao-daily-retention`.
+
+- **`app_feedback` aplicada em producao (2026-12-08)**: era a decima tabela do gap e a unica com consumidor dos dois lados (`FeedbackWidget` grava, `AdminFeedbackPage` le e triagem). Aplicada duas vezes seguidas com `psql -f` sobre o pooler (RC 0 nas duas; `create table if not exists` + `drop policy if exists`), medido depois: `tabela=1 policies=3 indices=3 triggers=1 rls=t` e `authenticated` com SELECT/INSERT/UPDATE/DELETE. O widget deixa de responder erro.
+- **PR #418 mergeada e aplicada (2026-12-08, squash `69dc5a565`)**: 5 migrations, todas executadas no pooler com `ON_ERROR_STOP=1` e conferidas depois. (a) `20261207100000_limpa_alertas_semeados` -> `alerts` 24.312 -> **0** (todas `camera_id IS NULL` com nome de camera do `mockData.ts`; backup CSV de 5,6 MB guardado em `~/projetos/_tmp/copilot/alertas_semeados_20261208.csv` antes do DELETE); (b) `20261207110000_escalonamento_regras_n080` -> `alerts.escalation_level`/`last_escalated_at` presentes, `rule_alert_escalations` criada, `escalate_stale_rule_alerts` existe e o cron **149 `escalar-alertas-de-regra`** (`5-59/15 * * * *`) esta ativo, entao a escada sobe de verdade; (c) `20261207140000_analytics_api_v1` -> `analytics_alerts_series` e `analytics_recognition_series` (`CREATE OR REPLACE`, as versoes preexistentes foram sobrescritas pela declarada no repo); (d) `20261207160000_restaura_publication_realtime` -> `supabase_realtime` com **23** tabelas e `REPLICA IDENTITY FULL` nas 6 filtradas por coluna; (e) `20261207180000_retencao_video_por_camera` -> `video_clips.storage_path`/`thumbnail_storage_path`, indice `recording_configs_camera_user_uniq` e cron **147 `video-retention-cleanup`** (`45 3 * * *`) ativo.
+- **Stashes**: os 2 stashes do clone nao tem trabalho perdido. `stash@{0}` (`useRealtimeAlerts`, +50 linhas) foi incorporado pela PR #360 e a versao da `main` e superconjunto (tem `channelSeq`, filtro de severidade e retorno `{alerts, isConnected}`); `stash@{1}` e so mudanca de modo de arquivo (`100755 -> 100644`), zero linhas.
+- **Contrato publico da API recuperado (2026-12-08)**: a PR #402 (escrita de cameras, gravacoes, zonas e SDK) foi
+  **fechada sem merge**, e o contrato ficou congelado no estado anterior — `public/openapi.yaml` declarava apenas
+  `GET` em `/v1/cameras` e `/v1/cameras/{id}` (sem `POST`/`PATCH`/`DELETE`), sem `POST /v1/recordings` e sem
+  `POST /v1/trigger-alert`, embora `supabase/functions/public-api/index.ts:406,425,452,486,738` implemente todas.
+  Recuperado em duas PRs de documentacao: **#471** (squash `7ef4efe78`) repoe as 5 operacoes no YAML com os schemas
+  de `_shared/publicApiSchemas.ts` (inclui `version` + **409** no `PATCH` e o enum dos 15 `alert_type`), e **#472**
+  (squash `d6f46ab28`) corrige `docs/API_REFERENCE.md`, que pedia `rtsp_url`/`location:{lat,lng}` no `POST /cameras`
+  (o schema real usa `location` texto + `latitude`/`longitude`) e nao documentava `POST /recordings` nem
+  `POST /trigger-alert`.
