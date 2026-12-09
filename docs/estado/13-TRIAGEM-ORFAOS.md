@@ -187,3 +187,61 @@ produção (`camera-health-monitor`, `cron-watchdog`, `cron-watchdog-escalate`, 
 `stream-health-probe`, `timelapse-capture`, `timelapse-render`, `vault-coverage-watchdog`,
 `watchdog-ack-sla-alert`, `webhook-events-dispatch`, `webhook-retry`, `connectivity-resolution-alert`)
 existem todas em `supabase/functions/<nome>/index.ts`. Rotina viva sem código versionado: **nenhuma**.
+
+## Órfãos de frontend conferidos (2026-12-08, rodada 3)
+
+Varredura por nome de arquivo em todo o `src/` (68 arquivos sem referência; os `.d.ts`, `.stories.tsx` e
+`vite-env.d.ts` são declaração/Storybook, não código de produto). Cada peça foi aberta e comparada com a
+implementação viva antes de ser classificada.
+
+**1. Duplicata de implementação viva — não religar.** `components/DetectionOverlay.tsx` não é usado porque
+o player já desenha as caixas: `components/VideoStreamPlayer.tsx:414` renderiza `VideoDetectionOverlay` e a
+linha 418 `FaceRecognitionOverlay` (com similaridade e animação). `components/ErrorFallback.tsx` é o
+fallback de `react-error-boundary`; o vivo é `RouteErrorBoundary` (`App.tsx`, `withRouteErrorBoundary`).
+`components/AlertNotification.tsx` é toast próprio; os avisos vivos são `sonner` + `lib/browserNotifications`.
+`components/Head.tsx` é um `<head>` caseiro; o SEO vivo é `components/PageMeta.tsx`.
+
+**2. API documentada sem consumidor — e aplicá-la hoje reduz acesso.** `components/permissions/RequireCapability.tsx`
+é o guarda declarativo das Ondas 150 e está documentado com exemplo em `docs/AUTHENTICATION.md:194`
+(`<RequireCapability capability="recordings.delete">`), mas nenhuma tela o importa. A permissão fina viva é
+por chamada direta: `CameraIoPanel.tsx:49` (`can('cameras.control_io')`) e `useRemoteCommand.ts:116`. O
+exemplo da própria documentação **não pode ser aplicado como está**: `recordings.delete` não está em
+`VIEWER_BASELINE`, `OPERATOR_BASELINE` nem `MANAGER_BASELINE` (`src/lib/permissions/capabilities.ts:120-142`),
+então envolver o botão de apagar gravação esconderia a ação de todo papel abaixo de `admin` — perda de
+função, não ganho. Decidir o piso de `recordings.delete` é decisão de doutrina de permissão, não de código.
+
+**3. Subsistema completo no banco, sem canal de entrada no produto.** A recorrência de alarmes em episódios
+existe inteira e **nunca recebe um evento**: `alarmAggregation.applySourceReport`/`rearmOnConnect` não têm
+chamador, `alarmEpisodeBridge`, `episodeCommandQueue` e `hooks/useAlarmRecurrenceQueue` só aparecem em teste,
+e `alarm_recurrence_episodes` está **vazia** em produção (0 linhas). O destino, porém, está ligado:
+`useChronicSeries` lê a tabela pela RPC `list_alarm_recurrence_series` e alimenta `ChronicSeriesCard`; o cron
+roda `evaluate-abandoned-episode-alerts` (19 * * * *) e `purge-alarm-recurrence-episodes` (51 3 * * *); as RPCs
+`record_alarm_episode_open`, `record_alarm_episode_close` e `reconcile_abandoned_episodes` existem. O que
+falta é a origem dos `SourceReport` — o contrato exige carimbo **do equipamento** (`alarmAggregation.ts:49-54`)
+e não há tabela nem edge que receba estado de fonte/central de alarme. Sem essa integração, ligar o dreno
+só produz fila vazia; a tela de séries crônicas continuará vazia até a central reportar.
+
+**4. Ligações que são decisão de arquitetura, não de código.** `hooks/useVisionPipeline.ts` (Onda 210) e
+`hooks/useVisionMetrics.ts` (Onda 212) ligam ao React os módulos puros de `lib/vision/` (cadência, fila de
+admissão, livro de métricas), mas nenhum consumidor os usa. Encaixá-los no `VideoStreamPlayer` mexe no
+caminho crítico de streaming (um frame por instante, sem render por frame) — arquitetura.
+
+**5. UI sem provedor por trás.** `components/ImageAnalysis.tsx` (328 linhas, upload + zoom + resultado) recebe
+`onAnalyze` por prop e **nenhum chamador fornece** a análise; `components/scanner/DetectedRisksCard.tsx` e
+`scanner/detected-risks/*` renderizam os riscos que essa análise devolveria, e não há página nem rota de
+scanner. É frente de trabalho nunca iniciada do lado servidor, não trabalho parcial a religar.
+
+**6. Restos de protótipo de shell e utilitários sem consumidor.** `components/Dock.tsx`,
+`components/FloatingAction.tsx`, `components/TourHighlight.tsx`, `components/KeyboardShortcuts.tsx`,
+`components/analytics/analyticsConstants.ts`, `components/notifications/notificationHelpers.ts`,
+`hooks/useOnScreen.ts`, `hooks/useLongPress.ts`, `hooks/useInfiniteScroll.ts`, `hooks/useLatest.ts`,
+`hooks/useFilter.ts`, `hooks/useRecording.ts` e `config/lazyRoutes.ts` não escondem fluxo quebrado: o shell
+vivo é a sidebar (`components/sidebar/config/categories.ts`), o lazy das rotas está inline em `App.tsx`, a
+persistência de filtros viva é `hooks/useManagedFilters.ts` (N-257) e não há tela de gravação manual. O único
+com conteúdo enganoso é `hooks/useCamera.ts:3` — `// Simulação - em produção seria chamada real` —, um mock
+que nunca foi ligado a nada e não deve ser usado como referência.
+
+**Resultado:** nenhuma das peças acima é trabalho concluído que ficou desligado. As duas que representam
+trabalho parcial real (`RequireCapability`, cadeia de episódios) estão bloqueadas por decisão de doutrina ou
+por dependência externa, e as demais são duplicatas da implementação viva ou infraestrutura à espera de
+integração.
