@@ -82,7 +82,9 @@ async function sendNotification(payload: {
 
     const channels: string[] =
       Array.isArray(cfg?.channels) && cfg!.channels.length > 0
-        ? cfg!.channels.filter((c: string) => ['email', 'telegram', 'webhook', 'push'].includes(c))
+        ? cfg!.channels.filter((c: string) =>
+            ['email', 'telegram', 'sms', 'webhook', 'push'].includes(c)
+          )
         : [];
 
     if (channels.length === 0) {
