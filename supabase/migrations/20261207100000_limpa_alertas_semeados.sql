@@ -1,5 +1,10 @@
 -- Limpeza dos alertas órfãos das câmeras semeadas
 --
+-- Procedência: recuperada em 2026-12-08 do ref arquivado `91d61c225` (PR #396, fechada
+-- sem merge). O texto estava só lá e nunca chegou à `main` por esse caminho;
+-- `git diff origin/main...origin/claude/chore-migrations-perdidas-261208-0920` reconfirma
+-- que os dois arquivos trazidos aqui são os mesmos. Nenhum comando mudou.
+--
 -- Contexto: `20261204200000_limpa_cameras_semeadas.sql` removeu as 47 câmeras
 -- duplicadas criadas por `mockData.ts`, mas NÃO foi aplicada pela via de
 -- migrations — a limpeza acabou feita à mão e a migration ficou pendente.
