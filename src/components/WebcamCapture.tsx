@@ -61,7 +61,12 @@ export function WebcamCapture({
         <canvas ref={canvasRef} className="hidden" />
 
         {status === 'captured' && capturedImage && (
-          <img src={capturedImage} alt="Foto capturada" className="w-full h-full object-cover" />
+          <img
+            src={capturedImage}
+            alt="Foto capturada"
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         )}
 
         {status === 'loading' && (

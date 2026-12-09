@@ -43,6 +43,7 @@ export function CamerasGridWidget() {
                 src={camera.thumbnail}
                 alt={camera.name}
                 className="w-full h-full object-cover aspect-video"
+                loading="lazy"
               />
             ) : (
               <div className="w-full aspect-video bg-muted flex items-center justify-center">

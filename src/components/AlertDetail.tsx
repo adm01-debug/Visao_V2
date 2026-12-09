@@ -114,6 +114,7 @@ function AlertDetailComponent({
               src={alert.thumbnail}
               alt="Captura do alerta"
               className="w-full h-48 object-cover"
+              loading="lazy"
             />
           </div>
         )}

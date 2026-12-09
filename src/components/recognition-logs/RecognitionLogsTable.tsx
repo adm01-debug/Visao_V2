@@ -129,6 +129,7 @@ export function RecognitionLogsTable({
                               src={selectedLog.image_url}
                               alt="Captura"
                               className="w-full h-full object-cover"
+                              loading="lazy"
                             />
                           </div>
                         )}

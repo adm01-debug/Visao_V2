@@ -53,6 +53,7 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
         src={src}
         alt={name}
         className={cn('rounded-full object-cover', sizeClasses[size], className)}
+        loading="lazy"
       />
     );
   }

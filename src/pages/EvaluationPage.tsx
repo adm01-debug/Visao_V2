@@ -363,6 +363,7 @@ export default function EvaluationPage() {
                             src={selected.thumbnail}
                             alt={selected.title}
                             className="w-full h-full object-contain"
+                            loading="lazy"
                           />
                         ) : (
                           <div className="text-muted-foreground/50 text-sm flex flex-col items-center gap-2">

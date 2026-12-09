@@ -356,6 +356,7 @@ export function VideoStreamPlayer({
             ref={mjpegRef}
             alt={`Stream MJPEG${cameraId ? ` da câmera ${cameraId}` : ''}`}
             className="absolute inset-0 w-full h-full object-contain"
+            loading="lazy"
             style={
               enableDigitalZoom
                 ? { transform: digitalZoom.transform, transformOrigin: 'center center' }

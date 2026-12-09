@@ -143,6 +143,7 @@ function PersonFormComponent({
                   src={photoPreview}
                   alt="Foto"
                   className="w-24 h-24 rounded-full object-cover border-4 border-primary/20"
+                  loading="lazy"
                 />
               ) : (
                 <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center">
