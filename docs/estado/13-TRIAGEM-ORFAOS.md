@@ -141,3 +141,49 @@ Resultado: **17 pontas** tinham arquivo ausente em `main`. Destas:
   tem `decorators` e nao ha `play:`; Storybook **nao roda em CI**. Fechar exige `@storybook/addon-themes` com
   major divergente (addon-essentials 8 vs react-vite 10). Ferramenta de dev sem consumidor: nao vale a
   cirurgia de dependencia.
+
+## Camadas de descarte conferidas (2026-12-08, rodada 2)
+
+A triagem das linhas deste arquivo cobre o que _está_ no repo sem consumidor. Esta rodada conferiu as
+quatro camadas em que trabalho de outro agente poderia ter desaparecido **sem deixar arquivo**: deleção,
+PR fechada sem merge, commit inalcançável e rotina de produção chamando edge inexistente. Resultado:
+nenhuma funcionalidade perdida.
+
+**1. Arquivos removidos do repositório.** `git log --diff-filter=D` nos últimos 80 commits, restrito a
+`src/`, `supabase/`, `scripts/` e `docs/` (o resto do histórico é `.npm-cache` e artefato de build),
+devolve **10 remoções**, todas já registradas como superadas: o grupo `RuleEditor.tsx` +
+`rule-editor/*` + `data/mockData.ts` + `data/mockRules.ts` (motor de regras vivo é `pages/RulesPage`
+com `useAutomationRules`), `VideoPlayer.tsx` (o player vivo é `components/VideoStreamPlayer.tsx`),
+`functions/migrate-helper` (removida por segurança — entregava a chave de serviço), `config/sentry.ts`
+(`@sentry/react` saiu das dependências) e `20261204200000_limpa_cameras_semeadas.sql`, substituída por
+`20261205132000_limpa_cameras_ficticias_completo.sql` no mesmo commit (#388), com o motivo medido no banco.
+
+**2. PRs fechadas sem merge.** São 42 (a #264 é bump do dependabot, fechada sem efeito). A varredura
+pegou até 8 linhas adicionadas de cada uma e procurou o texto em `main`: **33 tinham rastro direto**. Das
+restantes, 3 foram reenviadas por `merge/*` (#304 → #319 e #333; #305 → #320) e 5 foram conferidas uma a
+uma no código, não pelo título:
+`#308` → `functions/_shared/visionProvider.ts` existe em `main` com a SiliconFlow e é importado pelas 7
+edges de IA; `#309` → `tests/e2e/helpers/authSession.ts` e o skip de incidente estão em `main`;
+`#397` → `components/behavior/useBehaviorAnalysis.ts:170,265` declara a análise indisponível e não grava;
+`#403` → `scripts/generate-api-sdk.mjs` + `format-sdk.mjs` existem e `package.json:31,56,57` registra
+`gen:api-sdk`, `sdk:generate` e `sdk:check`; `#382` → mesma migration do #388 (acima, commit sem diff porque a migration foi removida
+e recriada com outro nome no mesmo merge).
+
+**3. Commits inalcançáveis.** `git fsck --unreachable --no-reflogs` lista 250 commits sem ref; 173 têm
+diff e 62 não têm nenhuma linha literal em `main`. Triados: 25 são `chore(contexto)` (documentação
+gerada, regerada a cada `main`), 5 são "foto completa" de snapshot de workspace, 10 são commits
+`WIP on <branch>` de stash (índice sem arquivo), 6 são as migrations da auditoria inversa que estão na
+PR #469 aberta (`baseline_profiles_telemetria_behavior`, `cron_jobs_orfaos_n284`,
+`storage_buckets_orfos_n286`, `realtime_publication_orfos_n444`, `indices_e_policy_orfos_n445`,
+`fix_user_id_cameras_alerts_rules_n446` — conferidos um a um na árvore da branch) e 2 são o widget de
+feedback: o hook `useSubmitFeedback` virou implementação inline em `components/FeedbackWidget.tsx:44`
+com `__tests__/FeedbackWidget.test.tsx` cobrindo envio, página de origem, recusa do banco e mensagem
+vazia. O resto é `docs(estado)` cujo texto evoluiu em commits posteriores.
+
+**4. Cron de produção chamando edge que o repo não tem.** As 19 edges acionadas por `cron.job` em
+produção (`camera-health-monitor`, `cron-watchdog`, `cron-watchdog-escalate`, `csp-anomaly-notify`,
+`frame-producer`, `glacier-stuck-monitor`, `maintenance-alerts-dispatch`, `monitoring-center-dispatch`,
+`preview-telemetry-alert`, `rtsp-revalidate-scheduler`, `storage-tiering-orchestrator`,
+`stream-health-probe`, `timelapse-capture`, `timelapse-render`, `vault-coverage-watchdog`,
+`watchdog-ack-sla-alert`, `webhook-events-dispatch`, `webhook-retry`, `connectivity-resolution-alert`)
+existem todas em `supabase/functions/<nome>/index.ts`. Rotina viva sem código versionado: **nenhuma**.
