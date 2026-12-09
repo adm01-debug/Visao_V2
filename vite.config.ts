@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
-import { componentTagger } from 'lovable-tagger';
 import { visualizer } from 'rollup-plugin-visualizer';
 // Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.
 //
@@ -46,7 +45,7 @@ const BUILD_ID = createHash('sha256')
 const BUILD_ID_TIMESTAMP = Date.now().toString();
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(async ({ mode }) => ({
   define: {
     __APP_BUILD_ID__: JSON.stringify(BUILD_ID),
     __BUILD_TIME__: BUILD_ID_TIMESTAMP,
@@ -57,7 +56,12 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === 'development' && componentTagger(),
+    // `lovable-tagger` e importado sob demanda: o pacote declara
+    // `tailwindcss/resolveConfig.js`, que nao existe no Tailwind 4. Um import
+    // estatico aqui faz qualquer ferramenta que carregue este arquivo
+    // (Storybook, por exemplo) morrer antes de compilar, mesmo com o plugin
+    // desligado em producao.
+    mode === 'development' && (await import('lovable-tagger')).componentTagger(),
     // Bundle report: só ativa quando ANALYZE=1 (ex.: `ANALYZE=1 bun run build`)
     // ou automaticamente no `bun run build:analyze`. Gera 3 artefatos em dist/stats/:
     //   - report.html (treemap interativo)
