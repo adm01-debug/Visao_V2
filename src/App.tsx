@@ -507,7 +507,10 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 element={
                                   <ProtectedLayoutRoute>
                                     <ProtectedRoute minRole="manager">
-                                      {withRouteErrorBoundary(<LazyPages.Settings />, 'Configurações')}
+                                      {withRouteErrorBoundary(
+                                        <LazyPages.Settings />,
+                                        'Configurações'
+                                      )}
                                     </ProtectedRoute>
                                   </ProtectedLayoutRoute>
                                 }
