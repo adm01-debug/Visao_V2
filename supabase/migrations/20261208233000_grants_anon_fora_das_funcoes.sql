@@ -21,6 +21,13 @@
 -- funcoes das extensoes, de `supabase_admin`), `authenticated` 369 e
 -- `service_role` 407 -- nenhuma funcao do app perdida para quem precisa dela.
 -- A migration e idempotente: reaplicar nao muda mais nada.
+--
+-- ROLLBACK:
+--   -- Devolve a `anon` (via PUBLIC) o privilegio de executar as funcoes de
+--   -- `public`, que era o estado antes desta migration.
+--   BEGIN;
+--   GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO PUBLIC; -- lint-ignore: R5 reversao ao estado anterior, nao uso novo
+--   COMMIT;
 
 BEGIN;
 
