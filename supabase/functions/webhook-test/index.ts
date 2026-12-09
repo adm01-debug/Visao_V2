@@ -11,12 +11,16 @@
 // mesmo jeito que o envio real, para aparecer no getLogs.
 //
 // Autenticacao: so admin. Um usuario comum nao decide para onde o servidor faz
-// POST.
+// POST. Esta funcao tem verify_jwt=false (precisa do preflight OPTIONS sem
+// Authorization), entao a checagem de assinatura do JWT fica inteiramente a
+// cargo do codigo abaixo — por isso usa auth.getUser() (valida a assinatura
+// contra o GoTrue) + user_roles, o mesmo padrao de admin-users/fleet-health/
+// camera-ptz-control, em vez do requireAuth/isAdmin de _shared/auth.ts, que
+// so decodifica o payload em base64 sem verificar assinatura.
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { requireAuth, isAdmin } from '../_shared/auth.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
@@ -43,15 +47,33 @@ serve(async (req) => {
     return json({ error: 'Method not allowed' }, 405, corsHeaders);
   }
 
-  let usuario;
-  try {
-    usuario = await requireAuth(req);
-  } catch {
-    return json({ error: 'Unauthorized' }, 401, corsHeaders);
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader) return json({ error: 'Unauthorized' }, 401, corsHeaders);
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !anonKey || !serviceKey) {
+    log.error('credenciais de servico ausentes');
+    return json({ error: 'server misconfigured' }, 500, corsHeaders);
   }
-  if (!isAdmin(usuario)) {
+
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const {
+    data: { user },
+  } = await userClient.auth.getUser();
+  if (!user) return json({ error: 'Unauthorized' }, 401, corsHeaders);
+
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const { data: roles } = await admin.from('user_roles').select('role').eq('user_id', user.id);
+  const souAdmin = (roles ?? []).some((r: { role: string }) => r.role === 'admin');
+  if (!souAdmin) {
     return json({ error: 'Forbidden: admin only' }, 403, corsHeaders);
   }
+
+  const usuario = { id: user.id };
 
   let corpo: { url?: unknown; event?: unknown };
   try {
