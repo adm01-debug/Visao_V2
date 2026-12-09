@@ -110,6 +110,46 @@ por `git diff origin/main...<branch>`, normalizei espaços e verifiquei presenç
 correspondente de `main`; só 8 branches passaram de 25% de linhas ausentes e foram lidas uma a uma.
 Nenhuma delas contém trabalho que `main` não tenha.
 
+## 6.1 Segunda varredura das heads locais (2026-12-09)
+
+Sobraram 17 heads locais `claude/*` depois da limpeza da secao 8. Cada uma foi conferida
+**arquivo por arquivo** contra `origin/main` (`286106b9e`): o blob do arquivo foi comparado
+com o de `main` e, quando diferente, **cada linha adicionada** pela branch foi procurada no
+conteudo de `main`. Uma branch so foi considerada incorporada quando nenhuma linha ficou de
+fora — exceto o contador vivo `> **Estado atual (dd/mm/aaaa) ... NN ok · NN parcial · NN nao`
+do `10-PLANEJADO-VS-IMPLEMENTADO.md`, que `main` ja avancou e por isso nunca coincide.
+
+| Branch local                           | Arquivos | Linhas ausentes em `main` | Situacao                 |
+| -------------------------------------- | -------- | ------------------------- | ------------------------ |
+| `chore-deno-config-n295`               | 2        | 0 (so o contador)         | incorporada — N-295 ok   |
+| `chore-inventario-n167`                | 1        | 0                         | incorporada              |
+| `chore-inventario-n295`                | 1        | 0                         | incorporada              |
+| `chore-inventario-webhooks`            | 2        | 0                         | incorporada              |
+| `chore-triagem-pendentes-supersedidos` | 1        | 0                         | incorporada              |
+| `chore-triagem-refs-arquivados`        | 1        | 0                         | incorporada              |
+| `docs-api-reference-escritas`          | 1        | 0                         | incorporada              |
+| `docs-openapi-escritas`                | 1        | 0                         | incorporada              |
+| `feat-fila-offline-220`                | 3        | 0                         | incorporada              |
+| `feat-regras-n077-recupera`            | 4        | 0                         | incorporada              |
+| `feat-resend-templates-n056`           | 3        | 0                         | incorporada              |
+| `feat-selo-exportacao-n092`            | 6        | 0                         | incorporada              |
+| `feat-status-sistema-n244`             | 7        | 0                         | incorporada              |
+| `feat-sugere-regra-por-zona`           | 4        | 0                         | incorporada              |
+| `fix-health-timeout`                   | 1        | 0                         | incorporada              |
+| `fix-idiomas-es-226`                   | 3        | 0                         | incorporada              |
+| `chore-migrations-perdidas`            | 2        | **14 (so comentarios)**   | incorporada — ver abaixo |
+| `feat-email-relatorio-n056`            | 1        | **3**                     | conteudo na **PR #457**  |
+
+`chore-migrations-perdidas` tinha 14 linhas de diferenca nas duas migrations
+(`20261207100000_limpa_alertas_semeados.sql` e `20261207140000_analytics_api_v1.sql`).
+Removendo os comentarios, o SQL das duas versoes e **identico** — a diferenca era so texto de
+cabecalho, e as afirmacoes divergentes sobre o que a migration faz foram resolvidas a favor de
+`main`, que e o historico efetivamente aplicado em producao.
+
+`feat-email-relatorio-n056` guarda `20261208200000_report_email_daily.sql`, que nao existe em
+`main` porque o trabalho segue vivo na **PR #457** (regra 8, depende de autorizacao). A branch
+fica como esta.
+
 ## 7. Estado do banco depois de tudo (2026-12-07 16:45 UTC)
 
 | Medida                                                                                 | Valor                                          |
