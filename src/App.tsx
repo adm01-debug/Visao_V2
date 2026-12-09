@@ -45,23 +45,20 @@ const CLSShiftOverlay = import.meta.env.DEV
 
 // Lazy loaded pages
 const Index = lazy(() => import('@/pages/Index'));
+// Rotas com simulacao de falha de chunk (visao:skeleton-fail) e skeleton
+// branded: LazyPages ja embrulha o import com shouldSimulateSkeletonFailure.
+import { LazyPages } from '@/lib/lazyLoad';
 const Auth = lazy(() => import('@/pages/Auth'));
 const ApiDocsPage = lazy(() => import('@/pages/ApiDocsPage'));
 const PricingPage = lazy(() => import('@/pages/PricingPage'));
-const DashboardV2 = lazy(() => import('@/pages/DashboardV2'));
-const CamerasPage = lazy(() => import('@/pages/CamerasPage'));
 const NvrsPage = lazy(() => import('@/pages/NvrsPage'));
 const NvrDetailPage = lazy(() => import('@/pages/NvrDetailPage'));
 const CameraStatusPage = lazy(() => import('@/pages/CameraStatusPage'));
 const CameraFleetHealthPage = lazy(() => import('@/pages/CameraFleetHealthPage'));
-const AlertsPage = lazy(() => import('@/pages/AlertsPage'));
-const ZonesPage = lazy(() => import('@/pages/ZonesPage'));
 const RecordingsPage = lazy(() => import('@/pages/RecordingsPage'));
 const SyncPlaybackPage = lazy(() => import('@/pages/SyncPlaybackPage'));
 const NvrDownloadsPage = lazy(() => import('@/pages/NvrDownloadsPage'));
 const NvrDownloadHistoryPage = lazy(() => import('@/pages/NvrDownloadHistoryPage'));
-const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'));
-const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 const SecurityPage = lazy(() => import('@/pages/SecurityPage'));
 const ApiUsageDashboardPage = lazy(() => import('@/pages/ApiUsageDashboardPage'));
 const CspReportsDashboardPage = lazy(() => import('@/pages/CspReportsDashboardPage'));
@@ -256,7 +253,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/dashboard"
                                 element={
                                   <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<DashboardV2 />, 'Dashboard')}
+                                    {withRouteErrorBoundary(<LazyPages.Dashboard />, 'Dashboard')}
                                   </ProtectedLayoutRoute>
                                 }
                               />
@@ -264,7 +261,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/cameras"
                                 element={
                                   <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<CamerasPage />, 'Câmeras')}
+                                    {withRouteErrorBoundary(<LazyPages.Cameras />, 'Câmeras')}
                                   </ProtectedLayoutRoute>
                                 }
                               />
@@ -350,7 +347,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/alerts"
                                 element={
                                   <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<AlertsPage />, 'Alertas')}
+                                    {withRouteErrorBoundary(<LazyPages.Alerts />, 'Alertas')}
                                   </ProtectedLayoutRoute>
                                 }
                               />
@@ -448,7 +445,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/zones"
                                 element={
                                   <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<ZonesPage />, 'Zonas')}
+                                    {withRouteErrorBoundary(<LazyPages.Zones />, 'Zonas')}
                                   </ProtectedLayoutRoute>
                                 }
                               />
@@ -501,7 +498,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 path="/analytics"
                                 element={
                                   <ProtectedLayoutRoute>
-                                    {withRouteErrorBoundary(<AnalyticsPage />, 'Analytics')}
+                                    {withRouteErrorBoundary(<LazyPages.Analytics />, 'Analytics')}
                                   </ProtectedLayoutRoute>
                                 }
                               />
@@ -510,7 +507,10 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                                 element={
                                   <ProtectedLayoutRoute>
                                     <ProtectedRoute minRole="manager">
-                                      {withRouteErrorBoundary(<SettingsPage />, 'Configurações')}
+                                      {withRouteErrorBoundary(
+                                        <LazyPages.Settings />,
+                                        'Configurações'
+                                      )}
                                     </ProtectedRoute>
                                   </ProtectedLayoutRoute>
                                 }
