@@ -41,10 +41,7 @@ import {
   type ZoneRow,
 } from '../_shared/zoneMatcher.ts';
 import { isTestModeActive } from '../_shared/testMode.ts';
-import {
-  cooldownMinutesEfetivo,
-  dentroDaJanela,
-} from '../_shared/notificationWindow.ts';
+import { cooldownMinutesEfetivo, dentroDaJanela } from '../_shared/notificationWindow.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
 import {

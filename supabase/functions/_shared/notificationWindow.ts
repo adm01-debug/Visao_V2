@@ -41,9 +41,8 @@ export function cooldownMinutesEfetivo(
   fallback = 5
 ): number {
   const bruto = config?.cooldown_minutes;
-  const raw = bruto === null || bruto === undefined || bruto === ("" as unknown)
-    ? Number.NaN
-    : Number(bruto);
+  const raw =
+    bruto === null || bruto === undefined || bruto === ('' as unknown) ? Number.NaN : Number(bruto);
   if (!Number.isFinite(raw)) {
     return Math.min(COOLDOWN_MAX_MINUTES, Math.max(COOLDOWN_MIN_MINUTES, Math.round(fallback)));
   }
@@ -63,7 +62,13 @@ export function minutosDoDia(valor: string | null | undefined): number | null {
 
 function diaSemanaIndice(nome: string): number | null {
   const mapa: Record<string, number> = {
-    Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
   };
   return mapa[nome] ?? null;
 }
@@ -87,7 +92,8 @@ function momentoNoFuso(now: Date, timeZone: string): MomentoLocal {
     const dia = diaSemanaIndice(valor('weekday')) ?? now.getUTCDay();
     const hora = Number(valor('hour')) % 24;
     const minuto = Number(valor('minute'));
-    const minutos = (Number.isFinite(hora) ? hora : 0) * 60 + (Number.isFinite(minuto) ? minuto : 0);
+    const minutos =
+      (Number.isFinite(hora) ? hora : 0) * 60 + (Number.isFinite(minuto) ? minuto : 0);
     return { dia, minutos };
   } catch {
     return { dia: now.getUTCDay(), minutos: now.getUTCHours() * 60 + now.getUTCMinutes() };

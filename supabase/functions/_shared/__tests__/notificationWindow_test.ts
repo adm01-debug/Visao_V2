@@ -78,7 +78,10 @@ Deno.test('configuracao pela metade nao silencia alerta', () => {
     true
   );
   assertEquals(
-    dentroDaJanela({ schedule_enabled: true, schedule_start_time: 'x', schedule_end_time: 'y' }, QUARTA_15H),
+    dentroDaJanela(
+      { schedule_enabled: true, schedule_start_time: 'x', schedule_end_time: 'y' },
+      QUARTA_15H
+    ),
     true
   );
 });
