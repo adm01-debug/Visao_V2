@@ -8,6 +8,10 @@ node_modules
 .pnp
 .pnp.js
 
+# Worktrees que o Claude Code cria por sessao para rodar agentes em paralelo
+# (Workflow tool, isolation: 'worktree'). Nunca e conteudo do projeto.
+.claude/worktrees/
+
 # Build outputs
 dist
 dist-ssr
