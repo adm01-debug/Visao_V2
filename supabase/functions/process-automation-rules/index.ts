@@ -41,6 +41,10 @@ import {
   type ZoneRow,
 } from '../_shared/zoneMatcher.ts';
 import { isTestModeActive } from '../_shared/testMode.ts';
+import {
+  cooldownMinutesEfetivo,
+  dentroDaJanela,
+} from '../_shared/notificationWindow.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
 import {
@@ -70,6 +74,12 @@ interface NotifConfig {
   email_recipients: string[] | null;
   phone_recipients: string[] | null;
   webhook_urls: string[] | null;
+  /** N-054: lidos da tela de agenda e aplicados aqui. */
+  cooldown_minutes: number | null;
+  schedule_enabled: boolean | null;
+  schedule_start_time: string | null;
+  schedule_end_time: string | null;
+  schedule_days: number[] | null;
 }
 
 const MAX_LOTE = 200;
@@ -145,9 +155,10 @@ function hasDeliverableChannel(config: NotifConfig, severity: string): string[] 
 async function alreadyDelivered(
   supabase: SupabaseClient,
   ruleId: string,
-  alert: AlertLike
+  alert: AlertLike,
+  cooldownMin: number = DEDUP_WINDOW_MINUTES
 ): Promise<boolean> {
-  const since = new Date(Date.now() - DEDUP_WINDOW_MINUTES * 60_000).toISOString();
+  const since = new Date(Date.now() - cooldownMin * 60_000).toISOString();
   const { data, error } = await supabase
     .from('rule_action_log')
     .select('alert_id, alerts!inner(camera_id)')
@@ -304,11 +315,20 @@ async function executeActions(
             });
             break;
           }
-          if (await alreadyDelivered(supabase, rule.id, alert)) {
+          if (!dentroDaJanela(config)) {
             results.push({
               action,
               outcome: 'skipped',
-              detail: `Já notificado para esta câmera nos últimos ${DEDUP_WINDOW_MINUTES} min`,
+              detail: 'Fora da janela de horário configurada para notificações',
+            });
+            break;
+          }
+          const cooldownMin = cooldownMinutesEfetivo(config);
+          if (await alreadyDelivered(supabase, rule.id, alert, cooldownMin)) {
+            results.push({
+              action,
+              outcome: 'skipped',
+              detail: `Já notificado para esta câmera nos últimos ${cooldownMin} min`,
             });
             break;
           }
@@ -520,7 +540,9 @@ async function getNotificationConfigCached(
   const promise = (async (): Promise<NotifConfig | null> => {
     const { data } = await supabase
       .from('notification_configs')
-      .select('channels, email_recipients, phone_recipients, webhook_urls, severity_filter')
+      .select(
+        'channels, email_recipients, phone_recipients, webhook_urls, severity_filter, cooldown_minutes, schedule_enabled, schedule_start_time, schedule_end_time, schedule_days'
+      )
       .eq('user_id', userId)
       .eq('enabled', true)
       .maybeSingle();
