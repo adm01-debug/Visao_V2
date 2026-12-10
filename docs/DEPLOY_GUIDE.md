@@ -104,7 +104,7 @@ supabase secrets set WHATSAPP_API_KEY=sua_chave
 supabase secrets set WHATSAPP_INSTANCE=sua_instancia
 
 # Configurar Mapbox (para mapas)
-supabase secrets set MAPBOX_ACCESS_TOKEN=seu_token_mapbox
+supabase secrets set MAPBOX_PUBLIC_TOKEN=seu_token_mapbox
 ```
 
 ### Verificar Functions
@@ -286,7 +286,7 @@ supabase secrets set WHATSAPP_INSTANCE=visao_producao
 | `WHATSAPP_API_URL`         | ❌          | URL da API WhatsApp                                     |
 | `WHATSAPP_API_KEY`         | ❌          | Chave da API WhatsApp                                   |
 | `WHATSAPP_INSTANCE`        | ❌          | Nome da instância WhatsApp                              |
-| `MAPBOX_ACCESS_TOKEN`      | ❌          | Token do Mapbox para mapas                              |
+| `MAPBOX_PUBLIC_TOKEN`      | ❌          | Token do Mapbox para mapas                              |
 
 ### Frontend (.env.local)
 

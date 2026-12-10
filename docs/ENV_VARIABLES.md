@@ -77,7 +77,9 @@ VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 
 # Streaming
-VITE_MEDIAMTX_URL=http://localhost:8888
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
+VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
+VITE_MEDIAMTX_RTSP_URL=rtsp://localhost:8554
 
 # Features
 VITE_ENABLE_ANALYTICS=true
