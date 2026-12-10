@@ -69,7 +69,7 @@ Achados que mais pesam:
 | `srcSet` responsivo | MOBILE_GUIDE.md:38-39; PERFORMANCE_OPTIMIZATION.md:79-80 | ❌ | `srcSet` em arquivos alcançáveis → 0 | — |
 | WebP via `<picture>` | PERFORMANCE.md:63-67; PERFORMANCE_OPTIMIZATION.md:79 | ❌ | `<picture>` → 0; `image/webp` só aparece no encode de capturas (WebcamCapture, PersonFormDialog, UploadPlanDialog) | — |
 | `useSwipe` (`@/hooks/useSwipe`) | MOBILE_GUIDE.md:45-54 | 🟨 | existe em `src/components/ui/mobile/useSwipe.ts`; o único consumidor, `components/Dashboard.tsx:10,62`, está UNREACH | Nenhuma tela viva usa |
-| `usePullToRefresh` | MOBILE_GUIDE.md:56-66 | 🟨 | o hook não existe; o componente `ui/mobile/PullToRefresh.tsx` só é usado em `Dashboard.tsx:105` (UNREACH) | Nenhuma tela viva usa |
+| `usePullToRefresh` | MOBILE_GUIDE.md:56-66 | ✅ | hook `src/hooks/usePullToRefresh.ts` (escuta `window`, só com `scrollY === 0`, sem dono de scroll) ligado em `CamerasPage` | — |
 | Service Worker com cache de assets | MOBILE_GUIDE.md:70-72; PERFORMANCE_GUIDE.md:14 | ⚪ | `public/sw.js:1-3`: "Push-only… NEVER caches app shell or API responses" — decisão consciente (proteção anti-conteúdo-velho em `lib/buildVersion.ts`) | O PERFORMANCE_GUIDE afirma "implementado": falso |
 | Fila de requisições offline | MOBILE_GUIDE.md:73 | 🟨 | `queueAction` (`hooks/useOfflineSync.ts:310-329`) + `addPendingAction` no IndexedDB existem; `grep queueAction src` fora do hook → 0 chamadores | Nenhuma mutação usa a fila |
 | Background Sync (`registration.sync.register`) | MOBILE_GUIDE.md:76-82 | ❌ | `grep "sync.register" src public` → 0 | — |
