@@ -179,12 +179,14 @@ export function AddNvrDialog({ open, onOpenChange, onCreated }: AddNvrDialogProp
         p_port: parsed.data.port,
         p_template_id: parsed.data.templateId,
         p_channels: parsed.data.channels,
-        // `stream_url` é gravado direto por esta RPC: vai sanitizado, sem
-        // usuário/senha embutidos (a credencial sobe depois, ao cofre).
+        // `stream_url` e `substream_url` são gravados direto por esta RPC: vão
+        // sanitizados, sem usuário/senha embutidos (a credencial da stream
+        // principal sobe depois, ao cofre — o cofre ainda não tem um slot
+        // dedicado para a credencial do substream).
         p_channel_urls: previewUrls.map((c) => ({
           channel: c.channel,
           url: stripUrlCredentials(c.url),
-          substream: c.substream ?? null,
+          substream: c.substream ? stripUrlCredentials(c.substream) : null,
         })),
       });
       if (error) throw error;
