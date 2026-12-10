@@ -122,7 +122,7 @@ serve(async (req) => {
 
   // Carregado tarde e com fallback: a falta do módulo vira 503 explícito.
   let buildPushMessage:
-    (typeof import('https://deno.land/x/webpush@v0.2.3/mod.ts'))['buildPushMessage'] | null = null;
+    (typeof import('https://deno.land/x/webpush@v0.2.3/mod.ts'))['buildPushMessage'] | null;
   try {
     ({ buildPushMessage } = await import('https://deno.land/x/webpush@v0.2.3/mod.ts'));
   } catch {
@@ -175,7 +175,7 @@ serve(async (req) => {
     }
 
     let status = 0;
-    let texto = '';
+    let texto: string;
     try {
       const resposta = await fetch(assinatura.endpoint, {
         method: 'POST',
