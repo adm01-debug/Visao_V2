@@ -17,7 +17,6 @@ import {
   getCachedCameras,
   cachePersons,
   getCachedPersons,
-  addPendingAction,
   getStorageStats,
   type OfflineAction,
 } from '@/lib/offlineStorage';
@@ -37,7 +36,6 @@ interface UseOfflineSyncReturn extends OfflineSyncState {
   getPersons: () => Promise<unknown[]>;
 
   // Actions
-  queueAction: (action: Omit<OfflineAction, 'id' | 'timestamp' | 'retries'>) => Promise<void>;
   syncNow: () => Promise<void>;
   refreshCache: () => Promise<void>;
 
@@ -307,28 +305,6 @@ export function useOfflineSync(): UseOfflineSyncReturn {
     return getCachedPersons();
   }, []);
 
-  const queueAction = useCallback(
-    async (action: Omit<OfflineAction, 'id' | 'timestamp' | 'retries'>): Promise<void> => {
-      if (navigator.onLine) {
-        // Execute immediately when online
-        await executeSyncAction({
-          ...action,
-          id: '',
-          timestamp: Date.now(),
-          retries: 0,
-        });
-      } else {
-        // Queue for later sync
-        await addPendingAction(action);
-        await updatePendingCount();
-        toast.info('Ação salva offline', {
-          description: 'Será sincronizada quando a conexão voltar.',
-        });
-      }
-    },
-    []
-  );
-
   const syncNow = useCallback(async () => {
     await syncPendingActions();
     await refreshCache();
@@ -343,7 +319,6 @@ export function useOfflineSync(): UseOfflineSyncReturn {
     getAlerts,
     getCameras,
     getPersons,
-    queueAction,
     syncNow,
     refreshCache,
     getStats,
