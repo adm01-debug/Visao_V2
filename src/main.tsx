@@ -4,8 +4,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
-// i18n precisa rodar antes do primeiro render (N-419: nada importava `@/i18n`).
-import '@/i18n';
 
 // Register push-only SW and start build version watcher
 import { startBuildVersionWatcher } from '@/lib/buildVersion';
