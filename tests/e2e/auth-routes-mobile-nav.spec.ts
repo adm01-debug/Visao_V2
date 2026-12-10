@@ -36,6 +36,15 @@ import { gotoAuthenticated } from './helpers/authSession';
 // dos 8s que o expect dava e o teste reprovava sem erro de produto.
 const H1_TIMEOUT_MS = 20000;
 
+// Rotas com `minRole` (ProtectedRoute.tsx) so montam depois de um SELECT a
+// user_roles via Supabase REST (useUserRole.ts:82-86) resolver — medido em CI
+// (runs 144386151268/143650509197) entre 12s e 21s, contra 1.5-2.9s nas rotas
+// sem minRole. H1_TIMEOUT_MS sozinho fica curto demais para esse round-trip
+// extra; essas 4 rotas usam um teto maior para nao reprovar por latencia de
+// infra em vez de bug de produto.
+const H1_TIMEOUT_MS_MIN_ROLE = 35000;
+const ROTAS_COM_MIN_ROLE = new Set(['/people', '/settings', '/users', '/notification-settings']);
+
 // ---------------------------------------------------------------------------
 // Catálogo de rotas autenticadas (sincronizado com docs/qa-checklist-template.md §1)
 // ---------------------------------------------------------------------------
@@ -129,8 +138,9 @@ async function assertCommonRouteHealth(
   // 2. H1 presente
   if (!route.headingOptional) {
     const h1 = page.locator('main h1').first();
+    const timeout = ROTAS_COM_MIN_ROLE.has(route.path) ? H1_TIMEOUT_MS_MIN_ROLE : H1_TIMEOUT_MS;
     await expect(h1, `H1 não encontrado em ${route.path}`).toBeVisible({
-      timeout: H1_TIMEOUT_MS,
+      timeout,
     });
     await expect(h1, `H1 não casa em ${route.path}`).toContainText(route.heading);
   }
