@@ -496,7 +496,7 @@
     "vitest": "^5.1.1",
     "workbox-window": "^7.0.0"
   },
-  "description": "Sistema de VigilÃ¢ncia Inteligente com IA - Reconhecimento Facial, DetecÃ§Ã£o de EPIs, Placas e Alertas em Tempo Real",
+  "description": "Sistema de Vigilância Inteligente com IA - Reconhecimento Facial, Detecção de EPIs, Placas e Alertas em Tempo Real",
   "author": "adm01-debug",
   "license": "MIT",
   "repository": {
