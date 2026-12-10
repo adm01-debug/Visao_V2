@@ -2,14 +2,14 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/components/navigation/bottomNavData.ts e os imports de cada pagina)",
   "resumo": {
-    "urls": 89,
-    "rotas_com_pagina": 77,
-    "redirecionamentos": 12,
-    "protegidas": 67,
-    "itens_de_menu": 22,
-    "caminhos_no_menu": 22,
-    "hooks_distintos": 128,
-    "problemas": 42
+    "urls": 93,
+    "rotas_com_pagina": 80,
+    "redirecionamentos": 13,
+    "protegidas": 69,
+    "itens_de_menu": 36,
+    "caminhos_no_menu": 36,
+    "hooks_distintos": 146,
+    "problemas": 30
   },
   "urls": [
     {
@@ -129,8 +129,15 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 36,
+      "menu": [
+        {
+          "id": "api-usage",
+          "rotulo": "API",
+          "grupo": "Config",
+          "papel_minimo": "admin"
+        }
+      ],
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -186,7 +193,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts",
         "get_api_usage_stats"
@@ -211,8 +220,15 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 36,
+      "menu": [
+        {
+          "id": "csp-reports",
+          "rotulo": "CSP",
+          "grupo": "Config",
+          "papel_minimo": "admin"
+        }
+      ],
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -268,13 +284,99 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts",
         "get_csp_report_stats"
       ],
       "tabelas": [
         "alerts",
+        "cameras",
+        "maintenance_alert_events",
+        "registered_persons",
+        "rules",
+        "test_mode_sessions",
+        "user_roles",
+        "zones"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/feedback",
+      "componente": "AdminFeedbackPage",
+      "arquivo": "src/pages/AdminFeedbackPage.tsx",
+      "titulo": "Feedback",
+      "protegida": true,
+      "papel_minimo": "admin",
+      "redireciona": null,
+      "menu": null,
+      "arquivos_lidos": 42,
+      "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCLSAlert",
+          "arquivo": "src/hooks/useCLSAlert.ts"
+        },
+        {
+          "nome": "useCollabUnreadBadge",
+          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useGlobalShortcuts",
+          "arquivo": "src/hooks/useGlobalShortcuts.ts"
+        },
+        {
+          "nome": "useMaintenanceAlertBadge",
+          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/contexts/NotificationContext.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "useRouteCLS",
+          "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useSidebarState",
+          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
+        },
+        {
+          "nome": "useSidebarStatus",
+          "arquivo": "src/hooks/useSidebarStatus.ts"
+        },
+        {
+          "nome": "useTestMode",
+          "arquivo": "src/hooks/useTestMode.ts"
+        },
+        {
+          "nome": "useTheme",
+          "arquivo": "src/contexts/ThemeProvider.tsx"
+        },
+        {
+          "nome": "useUserRole",
+          "arquivo": "src/hooks/useUserRole.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "health"
+      ],
+      "rpcs": [
+        "collab_unread_counts"
+      ],
+      "tabelas": [
+        "alerts",
+        "app_feedback",
         "cameras",
         "maintenance_alert_events",
         "registered_persons",
@@ -293,8 +395,15 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 43,
+      "menu": [
+        {
+          "id": "local-agents",
+          "rotulo": "Agentes",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        }
+      ],
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useActiveRelayAgents",
@@ -357,9 +466,11 @@
       "edges": [
         "agent-pair",
         "camera-port-probe",
+        "health",
         "onvif-autodiscover"
       ],
       "rpcs": [
+        "camera_host",
         "collab_unread_counts",
         "get_relay_agent_reliability"
       ],
@@ -397,7 +508,7 @@
     },
     {
       "caminho": "/alerts",
-      "componente": "AlertsPage",
+      "componente": "LazyPages",
       "arquivo": "src/pages/AlertsPage.tsx",
       "titulo": "Alertas",
       "protegida": true,
@@ -411,7 +522,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -495,7 +606,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -521,8 +634,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 44,
+      "menu": [
+        {
+          "id": "alerts-timeline",
+          "rotulo": "Timeline",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -594,7 +714,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -612,7 +734,7 @@
     },
     {
       "caminho": "/analytics",
-      "componente": "AnalyticsPage",
+      "componente": "LazyPages",
       "arquivo": "src/pages/AnalyticsPage.tsx",
       "titulo": "Analytics",
       "protegida": true,
@@ -626,8 +748,12 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 53,
       "hooks": [
+        {
+          "nome": "useAnalyticsRealtime",
+          "arquivo": "src/hooks/useAnalyticsRealtime.ts"
+        },
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
@@ -682,7 +808,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -690,10 +818,13 @@
         "alerts",
         "analysis_history",
         "cameras",
+        "event_alerts",
         "maintenance_alert_events",
         "plate_detections",
+        "recognition_logs",
         "registered_persons",
         "rules",
+        "stream_health_checks",
         "test_mode_sessions",
         "user_roles",
         "zones"
@@ -759,7 +890,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
@@ -798,6 +929,10 @@
           "arquivo": "src/hooks/useRouteCLS.ts"
         },
         {
+          "nome": "useRuleActionLog",
+          "arquivo": "src/hooks/useRuleActionLog.ts"
+        },
+        {
           "nome": "useRuleExecutions",
           "arquivo": "src/hooks/useRuleExecutions.ts"
         },
@@ -827,7 +962,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -836,6 +973,7 @@
         "cameras",
         "maintenance_alert_events",
         "registered_persons",
+        "rule_action_log",
         "rule_executions",
         "rules",
         "test_mode_sessions",
@@ -852,8 +990,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 37,
+      "menu": [
+        {
+          "id": "bandwidth-monitor",
+          "rotulo": "Banda",
+          "grupo": "Monitor",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
@@ -913,7 +1058,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts",
         "get_bandwidth_summary"
@@ -940,7 +1087,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -957,6 +1104,10 @@
         {
           "nome": "useCollabUnreadBadge",
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useFirstSnapshot",
+          "arquivo": "src/hooks/useFirstSnapshot.ts"
         },
         {
           "nome": "useGlobalShortcuts",
@@ -999,9 +1150,13 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
-        "detect-behavior"
+        "detect-behavior",
+        "health",
+        "upload-media"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -1028,7 +1183,7 @@
       "papel_minimo": "operator",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1093,6 +1248,7 @@
       ],
       "buckets": [],
       "edges": [
+        "health",
         "timeline-attest"
       ],
       "rpcs": [
@@ -1114,7 +1270,7 @@
     },
     {
       "caminho": "/cameras",
-      "componente": "CamerasPage",
+      "componente": "LazyPages",
       "arquivo": "src/pages/CamerasPage.tsx",
       "titulo": "Câmeras",
       "protegida": true,
@@ -1128,7 +1284,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 81,
+      "arquivos_lidos": 91,
       "hooks": [
         {
           "nome": "useActiveRelayAgents",
@@ -1183,6 +1339,10 @@
           "arquivo": "src/hooks/useManagedFilters.ts"
         },
         {
+          "nome": "useMonitorGroups",
+          "arquivo": "src/hooks/useMonitorGroups.ts"
+        },
+        {
           "nome": "useNotifications",
           "arquivo": "src/contexts/NotificationContext.tsx"
         },
@@ -1234,6 +1394,7 @@
         "camera-credentials-vault",
         "camera-port-probe",
         "firmware-fingerprint",
+        "health",
         "onvif-autodiscover",
         "ptz-onvif-discover",
         "rtsp-preview",
@@ -1254,6 +1415,8 @@
         "connectivity_resolution_telemetry",
         "local_agents",
         "maintenance_alert_events",
+        "monitor_group_cameras",
+        "monitor_groups",
         "preview_telemetry_events",
         "registered_persons",
         "rules",
@@ -1266,6 +1429,23 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/cameras/:id",
+      "componente": null,
+      "arquivo": null,
+      "titulo": null,
+      "protegida": false,
+      "papel_minimo": null,
+      "redireciona": "status",
+      "menu": null,
+      "arquivos_lidos": 0,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/cameras/:id/status",
       "componente": "CameraStatusPage",
       "arquivo": "src/pages/CameraStatusPage.tsx",
@@ -1274,7 +1454,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1334,7 +1514,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -1361,7 +1543,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAgentHealingTrail",
@@ -1427,6 +1609,7 @@
       "buckets": [],
       "edges": [
         "camera-health-monitor",
+        "health",
         "stream-health-probe"
       ],
       "rpcs": [
@@ -1466,178 +1649,22 @@
       "imports_quebrados": []
     },
     {
-      "caminho": "/cls-report",
-      "componente": "CLSReportPage",
-      "arquivo": "src/pages/CLSReportPage.tsx",
-      "titulo": "Relatório CLS",
-      "protegida": true,
-      "papel_minimo": null,
-      "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 37,
-      "hooks": [
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCLSAlert",
-          "arquivo": "src/hooks/useCLSAlert.ts"
-        },
-        {
-          "nome": "useCollabUnreadBadge",
-          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
-        },
-        {
-          "nome": "useGlobalShortcuts",
-          "arquivo": "src/hooks/useGlobalShortcuts.ts"
-        },
-        {
-          "nome": "useMaintenanceAlertBadge",
-          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
-        },
-        {
-          "nome": "useNotifications",
-          "arquivo": "src/contexts/NotificationContext.tsx"
-        },
-        {
-          "nome": "useOnlineStatus",
-          "arquivo": "src/hooks/useOnlineStatus.ts"
-        },
-        {
-          "nome": "useRouteCLS",
-          "arquivo": "src/hooks/useRouteCLS.ts"
-        },
-        {
-          "nome": "useSidebarState",
-          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
-        },
-        {
-          "nome": "useSidebarStatus",
-          "arquivo": "src/hooks/useSidebarStatus.ts"
-        },
-        {
-          "nome": "useTestMode",
-          "arquivo": "src/hooks/useTestMode.ts"
-        },
-        {
-          "nome": "useTheme",
-          "arquivo": "src/contexts/ThemeProvider.tsx"
-        },
-        {
-          "nome": "useUserRole",
-          "arquivo": "src/hooks/useUserRole.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "collab_unread_counts"
-      ],
-      "tabelas": [
-        "alerts",
-        "cameras",
-        "maintenance_alert_events",
-        "registered_persons",
-        "rules",
-        "test_mode_sessions",
-        "user_roles",
-        "zones"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "caminho": "/collaborator-flow",
-      "componente": "CollaboratorFlowMapPage",
-      "arquivo": "src/pages/CollaboratorFlowMapPage.tsx",
-      "titulo": "Fluxo de Colaboradores",
-      "protegida": true,
-      "papel_minimo": null,
-      "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 38,
-      "hooks": [
-        {
-          "nome": "useAuth",
-          "arquivo": "src/contexts/AuthContext.tsx"
-        },
-        {
-          "nome": "useCLSAlert",
-          "arquivo": "src/hooks/useCLSAlert.ts"
-        },
-        {
-          "nome": "useCollabUnreadBadge",
-          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
-        },
-        {
-          "nome": "useGlobalShortcuts",
-          "arquivo": "src/hooks/useGlobalShortcuts.ts"
-        },
-        {
-          "nome": "useMaintenanceAlertBadge",
-          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
-        },
-        {
-          "nome": "useNotifications",
-          "arquivo": "src/contexts/NotificationContext.tsx"
-        },
-        {
-          "nome": "useOnlineStatus",
-          "arquivo": "src/hooks/useOnlineStatus.ts"
-        },
-        {
-          "nome": "useRouteCLS",
-          "arquivo": "src/hooks/useRouteCLS.ts"
-        },
-        {
-          "nome": "useSidebarState",
-          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
-        },
-        {
-          "nome": "useSidebarStatus",
-          "arquivo": "src/hooks/useSidebarStatus.ts"
-        },
-        {
-          "nome": "useTestMode",
-          "arquivo": "src/hooks/useTestMode.ts"
-        },
-        {
-          "nome": "useTheme",
-          "arquivo": "src/contexts/ThemeProvider.tsx"
-        },
-        {
-          "nome": "useUserRole",
-          "arquivo": "src/hooks/useUserRole.ts"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [
-        "collab_unread_counts"
-      ],
-      "tabelas": [
-        "alerts",
-        "cameras",
-        "maintenance_alert_events",
-        "registered_persons",
-        "rules",
-        "test_mode_sessions",
-        "user_roles",
-        "zone_events",
-        "zones"
-      ],
-      "imports_quebrados": []
-    },
-    {
-      "caminho": "/conferencia-atestado",
-      "componente": "AttestationConferencePage",
-      "arquivo": "src/pages/AttestationConferencePage.tsx",
-      "titulo": "Conferência de Atestado",
+      "caminho": "/centrais-monitoramento",
+      "componente": "MonitoringCentersPage",
+      "arquivo": "src/pages/MonitoringCentersPage.tsx",
+      "titulo": "Centrais de Monitoramento",
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 41,
+      "menu": [
+        {
+          "id": "monitoring-centers",
+          "rotulo": "Centrais",
+          "grupo": "Segurança",
+          "papel_minimo": "manager"
+        }
+      ],
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1694,6 +1721,260 @@
       ],
       "buckets": [],
       "edges": [
+        "health"
+      ],
+      "rpcs": [
+        "collab_unread_counts",
+        "enqueue_monitoring_center_event"
+      ],
+      "tabelas": [
+        "alerts",
+        "cameras",
+        "maintenance_alert_events",
+        "monitoring_center_accounts",
+        "monitoring_center_dispatches",
+        "registered_persons",
+        "rules",
+        "test_mode_sessions",
+        "user_roles",
+        "zones"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/cls-report",
+      "componente": "CLSReportPage",
+      "arquivo": "src/pages/CLSReportPage.tsx",
+      "titulo": "Relatório CLS",
+      "protegida": true,
+      "papel_minimo": null,
+      "redireciona": null,
+      "menu": null,
+      "arquivos_lidos": 42,
+      "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCLSAlert",
+          "arquivo": "src/hooks/useCLSAlert.ts"
+        },
+        {
+          "nome": "useCollabUnreadBadge",
+          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useGlobalShortcuts",
+          "arquivo": "src/hooks/useGlobalShortcuts.ts"
+        },
+        {
+          "nome": "useMaintenanceAlertBadge",
+          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/contexts/NotificationContext.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "useRouteCLS",
+          "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useSidebarState",
+          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
+        },
+        {
+          "nome": "useSidebarStatus",
+          "arquivo": "src/hooks/useSidebarStatus.ts"
+        },
+        {
+          "nome": "useTestMode",
+          "arquivo": "src/hooks/useTestMode.ts"
+        },
+        {
+          "nome": "useTheme",
+          "arquivo": "src/contexts/ThemeProvider.tsx"
+        },
+        {
+          "nome": "useUserRole",
+          "arquivo": "src/hooks/useUserRole.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "health"
+      ],
+      "rpcs": [
+        "collab_unread_counts"
+      ],
+      "tabelas": [
+        "alerts",
+        "cameras",
+        "maintenance_alert_events",
+        "registered_persons",
+        "rules",
+        "test_mode_sessions",
+        "user_roles",
+        "zones"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/collaborator-flow",
+      "componente": "CollaboratorFlowMapPage",
+      "arquivo": "src/pages/CollaboratorFlowMapPage.tsx",
+      "titulo": "Fluxo de Colaboradores",
+      "protegida": true,
+      "papel_minimo": null,
+      "redireciona": null,
+      "menu": null,
+      "arquivos_lidos": 44,
+      "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCLSAlert",
+          "arquivo": "src/hooks/useCLSAlert.ts"
+        },
+        {
+          "nome": "useCollabUnreadBadge",
+          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useGlobalShortcuts",
+          "arquivo": "src/hooks/useGlobalShortcuts.ts"
+        },
+        {
+          "nome": "useMaintenanceAlertBadge",
+          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/contexts/NotificationContext.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "useRouteCLS",
+          "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useSidebarState",
+          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
+        },
+        {
+          "nome": "useSidebarStatus",
+          "arquivo": "src/hooks/useSidebarStatus.ts"
+        },
+        {
+          "nome": "useTestMode",
+          "arquivo": "src/hooks/useTestMode.ts"
+        },
+        {
+          "nome": "useTheme",
+          "arquivo": "src/contexts/ThemeProvider.tsx"
+        },
+        {
+          "nome": "useUserRole",
+          "arquivo": "src/hooks/useUserRole.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "health"
+      ],
+      "rpcs": [
+        "collab_unread_counts"
+      ],
+      "tabelas": [
+        "alerts",
+        "cameras",
+        "maintenance_alert_events",
+        "registered_persons",
+        "rules",
+        "test_mode_sessions",
+        "user_roles",
+        "zone_events",
+        "zones"
+      ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/conferencia-atestado",
+      "componente": "AttestationConferencePage",
+      "arquivo": "src/pages/AttestationConferencePage.tsx",
+      "titulo": "Conferência de Atestado",
+      "protegida": true,
+      "papel_minimo": "manager",
+      "redireciona": null,
+      "menu": null,
+      "arquivos_lidos": 46,
+      "hooks": [
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCLSAlert",
+          "arquivo": "src/hooks/useCLSAlert.ts"
+        },
+        {
+          "nome": "useCollabUnreadBadge",
+          "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useGlobalShortcuts",
+          "arquivo": "src/hooks/useGlobalShortcuts.ts"
+        },
+        {
+          "nome": "useMaintenanceAlertBadge",
+          "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
+        },
+        {
+          "nome": "useNotifications",
+          "arquivo": "src/contexts/NotificationContext.tsx"
+        },
+        {
+          "nome": "useOnlineStatus",
+          "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "useRouteCLS",
+          "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useSidebarState",
+          "arquivo": "src/components/sidebar/hooks/useSidebarState.ts"
+        },
+        {
+          "nome": "useSidebarStatus",
+          "arquivo": "src/hooks/useSidebarStatus.ts"
+        },
+        {
+          "nome": "useTestMode",
+          "arquivo": "src/hooks/useTestMode.ts"
+        },
+        {
+          "nome": "useTheme",
+          "arquivo": "src/contexts/ThemeProvider.tsx"
+        },
+        {
+          "nome": "useUserRole",
+          "arquivo": "src/hooks/useUserRole.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "health",
         "timeline-attest"
       ],
       "rpcs": [
@@ -1730,7 +2011,7 @@
     },
     {
       "caminho": "/dashboard",
-      "componente": "DashboardV2",
+      "componente": "LazyPages",
       "arquivo": "src/pages/DashboardV2.tsx",
       "titulo": "Dashboard",
       "protegida": true,
@@ -1744,7 +2025,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 130,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -1783,8 +2064,20 @@
           "arquivo": "src/hooks/useDashboardLayout.ts"
         },
         {
+          "nome": "useDashboardWidgets",
+          "arquivo": "src/hooks/useDashboardWidgets.ts"
+        },
+        {
+          "nome": "useDetectionHold",
+          "arquivo": "src/hooks/useDetectionHold.ts"
+        },
+        {
           "nome": "useDigitalZoom",
           "arquivo": "src/hooks/useDigitalZoom.ts"
+        },
+        {
+          "nome": "useFaceAPI",
+          "arquivo": "src/hooks/useFaceAPI.ts"
         },
         {
           "nome": "useFeatureReadyMark",
@@ -1811,8 +2104,16 @@
           "arquivo": "src/hooks/useMapboxToken.ts"
         },
         {
+          "nome": "useMjpegConnection",
+          "arquivo": "src/hooks/video-stream/useMjpegConnection.ts"
+        },
+        {
           "nome": "useMLModels",
           "arquivo": "src/hooks/useMLModels.ts"
+        },
+        {
+          "nome": "useMotionMasks",
+          "arquivo": "src/hooks/useMotionMasks.ts"
         },
         {
           "nome": "useNotifications",
@@ -1829,6 +2130,10 @@
         {
           "nome": "usePagination",
           "arquivo": "src/components/PaginationControls.tsx"
+        },
+        {
+          "nome": "usePictureInPicture",
+          "arquivo": "src/hooks/usePictureInPicture.ts"
         },
         {
           "nome": "useRealtimeAlerts",
@@ -1895,6 +2200,10 @@
           "arquivo": "src/hooks/useVideoStream.ts"
         },
         {
+          "nome": "useWhepConnection",
+          "arquivo": "src/hooks/video-stream/useWhepConnection.ts"
+        },
+        {
           "nome": "useZoneCRUD",
           "arquivo": "src/hooks/zone-detection/useZoneCRUD.ts"
         },
@@ -1905,14 +2214,22 @@
         {
           "nome": "useZoneEventCreator",
           "arquivo": "src/hooks/zone-detection/useZoneEventCreator.ts"
+        },
+        {
+          "nome": "useZonesById",
+          "arquivo": "src/hooks/zone-detection/matchesRuleZone.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "analyze-image",
         "compare-faces",
         "detect-faces",
-        "get-mapbox-token"
+        "get-mapbox-token",
+        "health",
+        "upload-media"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -1922,6 +2239,8 @@
         "analysis_history",
         "cameras",
         "maintenance_alert_events",
+        "motion_masks",
+        "preview_telemetry_events",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -1940,7 +2259,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1996,7 +2315,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2021,7 +2342,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2094,7 +2415,8 @@
       ],
       "buckets": [],
       "edges": [
-        "device-connect"
+        "device-connect",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts",
@@ -2144,7 +2466,7 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 58,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAdmissionCoverage",
@@ -2224,7 +2546,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2251,8 +2575,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 48,
+      "menu": [
+        {
+          "id": "evaluation",
+          "rotulo": "Avaliação",
+          "grupo": "Intel",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -2329,6 +2660,7 @@
       ],
       "buckets": [],
       "edges": [
+        "health",
         "send-alert-notification"
       ],
       "rpcs": [
@@ -2358,8 +2690,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 39,
+      "menu": [
+        {
+          "id": "event-alerts",
+          "rotulo": "Eventos",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAlarmTreatments",
@@ -2378,6 +2717,10 @@
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
         },
         {
+          "nome": "useEventReview",
+          "arquivo": "src/hooks/useEventReview.ts"
+        },
+        {
           "nome": "useGlobalShortcuts",
           "arquivo": "src/hooks/useGlobalShortcuts.ts"
         },
@@ -2394,6 +2737,10 @@
           "arquivo": "src/hooks/useOnlineStatus.ts"
         },
         {
+          "nome": "usePrimaryOrganization",
+          "arquivo": "src/hooks/useChronicSeries.ts"
+        },
+        {
           "nome": "useRouteCLS",
           "arquivo": "src/hooks/useRouteCLS.ts"
         },
@@ -2404,6 +2751,10 @@
         {
           "nome": "useSidebarStatus",
           "arquivo": "src/hooks/useSidebarStatus.ts"
+        },
+        {
+          "nome": "useSubmitEventReview",
+          "arquivo": "src/hooks/useEventReview.ts"
         },
         {
           "nome": "useTestMode",
@@ -2423,9 +2774,12 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts",
+        "list_alarm_recurrence_series",
         "treat_event_alert"
       ],
       "tabelas": [
@@ -2433,7 +2787,9 @@
         "cameras",
         "event_alert_treatments",
         "event_alerts",
+        "event_reviews",
         "maintenance_alert_events",
+        "organization_members",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -2451,7 +2807,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 36,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2507,7 +2863,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2533,7 +2891,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 36,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2589,7 +2947,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2622,7 +2982,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2695,7 +3055,8 @@
       ],
       "buckets": [],
       "edges": [
-        "compare-faces"
+        "compare-faces",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -2773,7 +3134,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2829,7 +3190,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2861,7 +3224,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2925,7 +3288,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -2953,7 +3318,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3009,7 +3374,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -3034,7 +3401,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3095,6 +3462,7 @@
       ],
       "buckets": [],
       "edges": [
+        "health",
         "send-telegram"
       ],
       "rpcs": [
@@ -3130,7 +3498,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 53,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3145,6 +3513,10 @@
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
         },
         {
+          "nome": "useFilterConfirmation",
+          "arquivo": "src/providers/FilterPersistenceProvider.tsx"
+        },
+        {
           "nome": "useGlobalShortcuts",
           "arquivo": "src/hooks/useGlobalShortcuts.ts"
         },
@@ -3155,6 +3527,10 @@
         {
           "nome": "useMaintenanceAlertBadge",
           "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
+        },
+        {
+          "nome": "useManagedFilters",
+          "arquivo": "src/hooks/useManagedFilters.ts"
         },
         {
           "nome": "useNotifications",
@@ -3200,6 +3576,7 @@
       "buckets": [],
       "edges": [
         "analyze-license-plate",
+        "health",
         "send-alert-notification"
       ],
       "rpcs": [
@@ -3214,6 +3591,7 @@
         "registered_plates",
         "rules",
         "test_mode_sessions",
+        "user_filter_preferences",
         "user_roles",
         "zones"
       ],
@@ -3269,7 +3647,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 78,
+      "arquivos_lidos": 83,
       "hooks": [
         {
           "nome": "useAdmissionOrphanTrend",
@@ -3377,7 +3755,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "acknowledge_maintenance_alert",
         "admission_ledger_reconcile",
@@ -3437,8 +3817,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 40,
+      "menu": [
+        {
+          "id": "motion-masks",
+          "rotulo": "Máscaras",
+          "grupo": "Monitor",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3502,7 +3889,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -3528,7 +3917,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 37,
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3584,7 +3973,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -3618,7 +4009,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3679,11 +4070,17 @@
         {
           "nome": "useUserRole",
           "arquivo": "src/hooks/useUserRole.ts"
+        },
+        {
+          "nome": "useWebPush",
+          "arquivo": "src/hooks/useWebPush.ts"
         }
       ],
       "buckets": [],
       "edges": [
-        "send-alert-notification"
+        "health",
+        "send-alert-notification",
+        "webhook-test"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -3693,10 +4090,13 @@
         "cameras",
         "maintenance_alert_events",
         "notification_configs",
+        "push_subscriptions",
+        "push_vapid_config",
         "registered_persons",
         "rules",
         "test_mode_sessions",
         "user_roles",
+        "webhook_deliveries",
         "zones"
       ],
       "imports_quebrados": []
@@ -3727,7 +4127,7 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3787,7 +4187,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -3813,7 +4215,7 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3873,7 +4275,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -3899,8 +4303,15 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 107,
+      "menu": [
+        {
+          "id": "operations",
+          "rotulo": "Operações",
+          "grupo": "Config",
+          "papel_minimo": "admin"
+        }
+      ],
+      "arquivos_lidos": 112,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3979,6 +4390,7 @@
         "cron-watchdog",
         "cron-watchdog-escalate",
         "forget-user-media",
+        "health",
         "metrics-prometheus",
         "stream-health-probe"
       ],
@@ -4077,7 +4489,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4141,7 +4553,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4174,7 +4588,7 @@
           "papel_minimo": "operator"
         }
       ],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4260,7 +4674,8 @@
       "buckets": [],
       "edges": [
         "detect-faces",
-        "generate-face-encoding"
+        "generate-face-encoding",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -4305,7 +4720,7 @@
       "papel_minimo": "operator",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 69,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4367,7 +4782,9 @@
       "buckets": [
         "site-plans"
       ],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4394,7 +4811,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4456,7 +4873,9 @@
       "buckets": [
         "camera-clips"
       ],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4482,7 +4901,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4543,6 +4962,7 @@
       ],
       "buckets": [],
       "edges": [
+        "health",
         "nvr-recording-convert",
         "nvr-recording-download"
       ],
@@ -4572,7 +4992,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4632,7 +5052,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4666,7 +5088,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4743,7 +5165,8 @@
       ],
       "buckets": [],
       "edges": [
-        "analyze-image"
+        "analyze-image",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -4752,6 +5175,7 @@
         "alerts",
         "cameras",
         "maintenance_alert_events",
+        "ppe_configs",
         "ppe_violations",
         "ppe_zones",
         "registered_persons",
@@ -4805,7 +5229,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 37,
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4861,7 +5285,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4886,7 +5312,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4948,7 +5374,11 @@
       "buckets": [
         "avatars"
       ],
-      "edges": [],
+      "edges": [
+        "delete-my-account",
+        "export-my-data",
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -4981,7 +5411,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5037,7 +5467,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5063,7 +5495,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5139,7 +5571,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5173,7 +5607,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5184,12 +5618,20 @@
           "arquivo": "src/hooks/useCameras.ts"
         },
         {
+          "nome": "useClipStorage",
+          "arquivo": "src/hooks/clip-recorder/useClipStorage.ts"
+        },
+        {
           "nome": "useCLSAlert",
           "arquivo": "src/hooks/useCLSAlert.ts"
         },
         {
           "nome": "useCollabUnreadBadge",
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useFilterConfirmation",
+          "arquivo": "src/providers/FilterPersistenceProvider.tsx"
         },
         {
           "nome": "useGlobalShortcuts",
@@ -5200,12 +5642,24 @@
           "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
         },
         {
+          "nome": "useManagedFilters",
+          "arquivo": "src/hooks/useManagedFilters.ts"
+        },
+        {
           "nome": "useNotifications",
           "arquivo": "src/contexts/NotificationContext.tsx"
         },
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "usePictureInPicture",
+          "arquivo": "src/hooks/usePictureInPicture.ts"
+        },
+        {
+          "nome": "useRecordingRetention",
+          "arquivo": "src/hooks/useRecordingRetention.ts"
         },
         {
           "nome": "useRouteCLS",
@@ -5235,7 +5689,9 @@
       "buckets": [
         "camera-clips"
       ],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5243,9 +5699,11 @@
         "alerts",
         "cameras",
         "maintenance_alert_events",
+        "recording_configs",
         "registered_persons",
         "rules",
         "test_mode_sessions",
+        "user_filter_preferences",
         "user_roles",
         "video_clips",
         "zones"
@@ -5268,7 +5726,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 53,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5336,7 +5794,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_clear_notification_silence",
         "collab_invite_org",
@@ -5394,11 +5854,15 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCameras",
+          "arquivo": "src/hooks/useCameras.ts"
         },
         {
           "nome": "useCLSAlert",
@@ -5411,6 +5875,10 @@
         {
           "nome": "useEvidenceExports",
           "arquivo": "src/hooks/useEvidenceExports.ts"
+        },
+        {
+          "nome": "useEvidenceSeal",
+          "arquivo": "src/hooks/useEvidenceSeal.ts"
         },
         {
           "nome": "useGlobalShortcuts",
@@ -5431,6 +5899,10 @@
         {
           "nome": "useRouteCLS",
           "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useSealCandidates",
+          "arquivo": "src/hooks/useEvidenceSeal.ts"
         },
         {
           "nome": "useSidebarState",
@@ -5455,7 +5927,9 @@
       ],
       "buckets": [],
       "edges": [
-        "evidence-seal"
+        "evidence-seal",
+        "evidence-share",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -5465,6 +5939,7 @@
         "cameras",
         "evidence_exports",
         "maintenance_alert_events",
+        "media_assets",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -5482,7 +5957,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5542,7 +6017,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5578,7 +6055,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5634,7 +6111,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5660,7 +6139,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 3,
+      "arquivos_lidos": 4,
       "hooks": [
         {
           "nome": "useToast",
@@ -5681,8 +6160,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 41,
+      "menu": [
+        {
+          "id": "schedules",
+          "rotulo": "Agenda",
+          "grupo": "Monitor",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5750,7 +6236,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5785,7 +6273,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAccessEvents",
@@ -5849,7 +6337,11 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "delete-my-account",
+        "export-my-data",
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5869,7 +6361,7 @@
     },
     {
       "caminho": "/settings",
-      "componente": "SettingsPage",
+      "componente": "LazyPages",
       "arquivo": "src/pages/SettingsPage.tsx",
       "titulo": "Configurações",
       "protegida": true,
@@ -5883,7 +6375,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 62,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5951,7 +6443,10 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health",
+        "settings-backup"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -5974,6 +6469,25 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/share/evidence/:token",
+      "componente": "EvidenceSharePage",
+      "arquivo": "src/pages/EvidenceSharePage.tsx",
+      "titulo": "Cópia compartilhada",
+      "protegida": false,
+      "papel_minimo": null,
+      "redireciona": null,
+      "menu": null,
+      "arquivos_lidos": 4,
+      "hooks": [],
+      "buckets": [],
+      "edges": [
+        "evidence-share"
+      ],
+      "rpcs": [],
+      "tabelas": [],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/stream-alert-thresholds",
       "componente": "StreamAlertThresholdsPage",
       "arquivo": "src/pages/StreamAlertThresholdsPage.tsx",
@@ -5981,8 +6495,15 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 38,
+      "menu": [
+        {
+          "id": "stream-alert-thresholds",
+          "rotulo": "Limites",
+          "grupo": "Config",
+          "papel_minimo": "manager"
+        }
+      ],
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6042,7 +6563,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -6067,8 +6590,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 38,
+      "menu": [
+        {
+          "id": "stream-health",
+          "rotulo": "Saúde",
+          "grupo": "Monitor",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6128,7 +6658,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -6162,7 +6694,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 70,
+      "arquivos_lidos": 118,
       "hooks": [
         {
           "nome": "useAnalysisExecution",
@@ -6177,8 +6709,16 @@
           "arquivo": "src/contexts/AuthContext.tsx"
         },
         {
+          "nome": "useCameraFrameTap",
+          "arquivo": "src/hooks/useCameraFrameTap.ts"
+        },
+        {
           "nome": "useCameras",
           "arquivo": "src/hooks/useCameras.ts"
+        },
+        {
+          "nome": "useCameraVault",
+          "arquivo": "src/hooks/useCameraVault.ts"
         },
         {
           "nome": "useClipStorage",
@@ -6197,8 +6737,16 @@
           "arquivo": "src/hooks/useContinuousAnalysis.ts"
         },
         {
+          "nome": "useDetectionHold",
+          "arquivo": "src/hooks/useDetectionHold.ts"
+        },
+        {
           "nome": "useDigitalZoom",
           "arquivo": "src/hooks/useDigitalZoom.ts"
+        },
+        {
+          "nome": "useFaceAPI",
+          "arquivo": "src/hooks/useFaceAPI.ts"
         },
         {
           "nome": "useFrameBuffer",
@@ -6221,8 +6769,16 @@
           "arquivo": "src/hooks/useMediaMTX.ts"
         },
         {
+          "nome": "useMjpegConnection",
+          "arquivo": "src/hooks/video-stream/useMjpegConnection.ts"
+        },
+        {
           "nome": "useMLModels",
           "arquivo": "src/hooks/useMLModels.ts"
+        },
+        {
+          "nome": "useMotionMasks",
+          "arquivo": "src/hooks/useMotionMasks.ts"
         },
         {
           "nome": "useNotifications",
@@ -6231,6 +6787,10 @@
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "usePictureInPicture",
+          "arquivo": "src/hooks/usePictureInPicture.ts"
         },
         {
           "nome": "useRouteCLS",
@@ -6287,15 +6847,35 @@
         {
           "nome": "useVideoStream",
           "arquivo": "src/hooks/useVideoStream.ts"
+        },
+        {
+          "nome": "useVisionDashboard",
+          "arquivo": "src/hooks/useVisionDashboard.ts"
+        },
+        {
+          "nome": "useVisionFleetCycles",
+          "arquivo": "src/hooks/useVisionFleetCycles.ts"
+        },
+        {
+          "nome": "useWhepConnection",
+          "arquivo": "src/hooks/video-stream/useWhepConnection.ts"
+        },
+        {
+          "nome": "useZonesById",
+          "arquivo": "src/hooks/zone-detection/matchesRuleZone.ts"
         }
       ],
       "buckets": [
-        "camera-clips"
+        "camera-clips",
+        "camera-snapshots"
       ],
       "edges": [
         "analyze-image",
+        "camera-credentials-vault",
         "compare-faces",
-        "detect-faces"
+        "detect-faces",
+        "health",
+        "upload-media"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -6305,6 +6885,8 @@
         "analysis_history",
         "cameras",
         "maintenance_alert_events",
+        "motion_masks",
+        "preview_telemetry_events",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -6330,7 +6912,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6391,7 +6973,9 @@
       ],
       "buckets": [],
       "edges": [
-        "send-telegram"
+        "health",
+        "send-telegram",
+        "telegram-bot"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -6417,7 +7001,7 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6474,6 +7058,7 @@
       ],
       "buckets": [],
       "edges": [
+        "health",
         "promote-test-executions",
         "replay-rule-execution"
       ],
@@ -6502,8 +7087,15 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
-      "arquivos_lidos": 39,
+      "menu": [
+        {
+          "id": "timelapse",
+          "rotulo": "Timelapse",
+          "grupo": "Monitor",
+          "papel_minimo": null
+        }
+      ],
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6567,7 +7159,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -6594,7 +7188,7 @@
       "papel_minimo": "admin",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6629,6 +7223,10 @@
           "arquivo": "src/hooks/useOnlineStatus.ts"
         },
         {
+          "nome": "usePresence",
+          "arquivo": "src/hooks/usePresence.ts"
+        },
+        {
           "nome": "useRouteCLS",
           "arquivo": "src/hooks/useRouteCLS.ts"
         },
@@ -6655,7 +7253,8 @@
       ],
       "buckets": [],
       "edges": [
-        "admin-users"
+        "admin-users",
+        "health"
       ],
       "rpcs": [
         "collab_unread_counts",
@@ -6666,6 +7265,7 @@
         "alerts",
         "cameras",
         "maintenance_alert_events",
+        "profiles",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -6701,7 +7301,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6769,7 +7369,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -6789,7 +7391,7 @@
     },
     {
       "caminho": "/zones",
-      "componente": "ZonesPage",
+      "componente": "LazyPages",
       "arquivo": "src/pages/ZonesPage.tsx",
       "titulo": "Zonas",
       "protegida": true,
@@ -6803,7 +7405,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 61,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6875,7 +7477,9 @@
         }
       ],
       "buckets": [],
-      "edges": [],
+      "edges": [
+        "health"
+      ],
       "rpcs": [
         "collab_unread_counts"
       ],
@@ -6903,6 +7507,13 @@
       "grupo_id": "security",
       "papel_minimo": null
     },
+    "alerts-timeline": {
+      "rotulo": "Timeline",
+      "caminho": "/alerts-timeline",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
     "analytics": {
       "rotulo": "Analytics",
       "caminho": "/analytics",
@@ -6910,12 +7521,26 @@
       "grupo_id": "intelligence",
       "papel_minimo": null
     },
+    "api-usage": {
+      "rotulo": "API",
+      "caminho": "/admin/api-usage",
+      "grupo": "Config",
+      "grupo_id": "settings",
+      "papel_minimo": "admin"
+    },
     "automation": {
       "rotulo": "Autom.",
       "caminho": "/automation-rules",
       "grupo": "Segurança",
       "grupo_id": "security",
       "papel_minimo": "manager"
+    },
+    "bandwidth-monitor": {
+      "rotulo": "Banda",
+      "caminho": "/bandwidth-monitor",
+      "grupo": "Monitor",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
     },
     "cameras": {
       "rotulo": "Câmeras",
@@ -6931,11 +7556,32 @@
       "grupo_id": "settings",
       "papel_minimo": "manager"
     },
+    "csp-reports": {
+      "rotulo": "CSP",
+      "caminho": "/admin/csp-reports",
+      "grupo": "Config",
+      "grupo_id": "settings",
+      "papel_minimo": "admin"
+    },
     "dashboard": {
       "rotulo": "Dashboard",
       "caminho": "/dashboard",
       "grupo": "Monitor",
       "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "evaluation": {
+      "rotulo": "Avaliação",
+      "caminho": "/evaluation",
+      "grupo": "Intel",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "event-alerts": {
+      "rotulo": "Eventos",
+      "caminho": "/event-alerts",
+      "grupo": "Segurança",
+      "grupo_id": "security",
       "papel_minimo": null
     },
     "face": {
@@ -6959,6 +7605,13 @@
       "grupo_id": "intelligence",
       "papel_minimo": null
     },
+    "local-agents": {
+      "rotulo": "Agentes",
+      "caminho": "/agentes-locais",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
     "maintenance": {
       "rotulo": "Manut.",
       "caminho": "/manutencao",
@@ -6966,12 +7619,33 @@
       "grupo_id": "settings",
       "papel_minimo": "admin"
     },
+    "monitoring-centers": {
+      "rotulo": "Centrais",
+      "caminho": "/centrais-monitoramento",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": "manager"
+    },
+    "motion-masks": {
+      "rotulo": "Máscaras",
+      "caminho": "/motion-masks",
+      "grupo": "Monitor",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
     "notifications": {
       "rotulo": "Notif.",
       "caminho": "/notification-settings",
       "grupo": "Config",
       "grupo_id": "settings",
       "papel_minimo": null
+    },
+    "operations": {
+      "rotulo": "Operações",
+      "caminho": "/operations",
+      "grupo": "Config",
+      "grupo_id": "settings",
+      "papel_minimo": "admin"
     },
     "panic": {
       "rotulo": "Pânico",
@@ -7029,6 +7703,27 @@
       "grupo_id": "security",
       "papel_minimo": "manager"
     },
+    "schedules": {
+      "rotulo": "Agenda",
+      "caminho": "/schedules",
+      "grupo": "Monitor",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "stream-alert-thresholds": {
+      "rotulo": "Limites",
+      "caminho": "/stream-alert-thresholds",
+      "grupo": "Config",
+      "grupo_id": "settings",
+      "papel_minimo": "manager"
+    },
+    "stream-health": {
+      "rotulo": "Saúde",
+      "caminho": "/stream-health",
+      "grupo": "Monitor",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
     "streams": {
       "rotulo": "Streams",
       "caminho": "/stream-settings",
@@ -7041,6 +7736,13 @@
       "caminho": "/telegram-settings",
       "grupo": "Config",
       "grupo_id": "settings",
+      "papel_minimo": null
+    },
+    "timelapse": {
+      "rotulo": "Timelapse",
+      "caminho": "/timelapse",
+      "grupo": "Monitor",
+      "grupo_id": "monitoring",
       "papel_minimo": null
     },
     "zones": {
@@ -7130,6 +7832,12 @@
         "/stream-settings"
       ]
     },
+    "useAnalyticsRealtime": {
+      "arquivo": "src/hooks/useAnalyticsRealtime.ts",
+      "rotas": [
+        "/analytics"
+      ]
+    },
     "useArbiterInvariants": {
       "arquivo": "src/hooks/useArbiterInvariants.ts",
       "rotas": [
@@ -7149,6 +7857,7 @@
         "/acesso-negado",
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7161,6 +7870,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7238,6 +7948,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7249,6 +7960,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7303,6 +8015,12 @@
         "/zones"
       ]
     },
+    "useCameraFrameTap": {
+      "arquivo": "src/hooks/useCameraFrameTap.ts",
+      "rotas": [
+        "/stream-settings"
+      ]
+    },
     "useCameraIngest": {
       "arquivo": "src/hooks/useCameraIngest.ts",
       "rotas": [
@@ -7319,7 +8037,8 @@
       "arquivo": "src/hooks/useCameraVault.ts",
       "rotas": [
         "/cameras",
-        "/operations"
+        "/operations",
+        "/stream-settings"
       ]
     },
     "useCameras": {
@@ -7337,6 +8056,7 @@
         "/playback/downloads/history",
         "/ppe",
         "/recordings",
+        "/registro-probatorio",
         "/schedules",
         "/stream-alert-thresholds",
         "/stream-settings",
@@ -7366,6 +8086,7 @@
     "useClipStorage": {
       "arquivo": "src/hooks/clip-recorder/useClipStorage.ts",
       "rotas": [
+        "/recordings",
         "/stream-settings"
       ]
     },
@@ -7392,6 +8113,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7403,6 +8125,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7476,10 +8199,23 @@
         "/dashboard"
       ]
     },
+    "useDashboardWidgets": {
+      "arquivo": "src/hooks/useDashboardWidgets.ts",
+      "rotas": [
+        "/dashboard"
+      ]
+    },
     "useDetachedMonitors": {
       "arquivo": "src/hooks/useDetachedMonitors.ts",
       "rotas": [
         "/visualizacoes"
+      ]
+    },
+    "useDetectionHold": {
+      "arquivo": "src/hooks/useDetectionHold.ts",
+      "rotas": [
+        "/dashboard",
+        "/stream-settings"
       ]
     },
     "useDetectionReviews": {
@@ -7532,8 +8268,20 @@
         "/manutencao"
       ]
     },
+    "useEventReview": {
+      "arquivo": "src/hooks/useEventReview.ts",
+      "rotas": [
+        "/event-alerts"
+      ]
+    },
     "useEvidenceExports": {
       "arquivo": "src/hooks/useEvidenceExports.ts",
+      "rotas": [
+        "/registro-probatorio"
+      ]
+    },
+    "useEvidenceSeal": {
+      "arquivo": "src/hooks/useEvidenceSeal.ts",
       "rotas": [
         "/registro-probatorio"
       ]
@@ -7541,8 +8289,10 @@
     "useFaceAPI": {
       "arquivo": "src/hooks/useFaceAPI.ts",
       "rotas": [
+        "/dashboard",
         "/face-recognition",
-        "/people"
+        "/people",
+        "/stream-settings"
       ]
     },
     "useFaceDetection": {
@@ -7581,8 +8331,10 @@
       "rotas": [
         "/alerts",
         "/cameras",
+        "/license-plate",
         "/people",
         "/recognition-logs",
+        "/recordings",
         "/zones"
       ]
     },
@@ -7601,6 +8353,7 @@
     "useFirstSnapshot": {
       "arquivo": "src/hooks/useFirstSnapshot.ts",
       "rotas": [
+        "/behavior-detection",
         "/cameras"
       ]
     },
@@ -7616,6 +8369,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7627,6 +8381,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7725,6 +8480,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7736,6 +8492,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7801,8 +8558,10 @@
       "rotas": [
         "/alerts",
         "/cameras",
+        "/license-plate",
         "/people",
         "/recognition-logs",
+        "/recordings",
         "/zones"
       ]
     },
@@ -7824,6 +8583,13 @@
         "/esquemas-de-alarme"
       ]
     },
+    "useMjpegConnection": {
+      "arquivo": "src/hooks/video-stream/useMjpegConnection.ts",
+      "rotas": [
+        "/dashboard",
+        "/stream-settings"
+      ]
+    },
     "useModelThresholds": {
       "arquivo": "src/hooks/useModelThresholds.ts",
       "rotas": [
@@ -7833,13 +8599,16 @@
     "useMonitorGroups": {
       "arquivo": "src/hooks/useMonitorGroups.ts",
       "rotas": [
+        "/cameras",
         "/schedules"
       ]
     },
     "useMotionMasks": {
       "arquivo": "src/hooks/useMotionMasks.ts",
       "rotas": [
-        "/motion-masks"
+        "/dashboard",
+        "/motion-masks",
+        "/stream-settings"
       ]
     },
     "useMultiCameraRecognition": {
@@ -7859,6 +8628,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7870,6 +8640,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -7941,6 +8712,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -7952,6 +8724,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8043,11 +8816,25 @@
         "/people"
       ]
     },
+    "usePictureInPicture": {
+      "arquivo": "src/hooks/usePictureInPicture.ts",
+      "rotas": [
+        "/dashboard",
+        "/recordings",
+        "/stream-settings"
+      ]
+    },
     "usePlateDetections": {
       "arquivo": "src/hooks/usePlateDetections.ts",
       "rotas": [
         "/evaluation",
         "/license-plate"
+      ]
+    },
+    "usePresence": {
+      "arquivo": "src/hooks/usePresence.ts",
+      "rotas": [
+        "/users"
       ]
     },
     "usePreviewTelemetrySummary": {
@@ -8059,6 +8846,7 @@
     "usePrimaryOrganization": {
       "arquivo": "src/hooks/useChronicSeries.ts",
       "rotas": [
+        "/event-alerts",
         "/manutencao"
       ]
     },
@@ -8101,6 +8889,12 @@
         "/recognition-logs"
       ]
     },
+    "useRecordingRetention": {
+      "arquivo": "src/hooks/useRecordingRetention.ts",
+      "rotas": [
+        "/recordings"
+      ]
+    },
     "useReferenceFaceMatch": {
       "arquivo": "src/hooks/useReferenceFaceMatch.ts",
       "rotas": [
@@ -8130,6 +8924,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8141,6 +8936,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8201,6 +8997,12 @@
         "/cameras"
       ]
     },
+    "useRuleActionLog": {
+      "arquivo": "src/hooks/useRuleActionLog.ts",
+      "rotas": [
+        "/automation-rules"
+      ]
+    },
     "useRuleEvaluation": {
       "arquivo": "src/hooks/analysis/useRuleEvaluation.ts",
       "rotas": [
@@ -8234,6 +9036,12 @@
         "/esquemas-de-alarme"
       ]
     },
+    "useSealCandidates": {
+      "arquivo": "src/hooks/useEvidenceSeal.ts",
+      "rotas": [
+        "/registro-probatorio"
+      ]
+    },
     "useSettingsData": {
       "arquivo": "src/components/settings/useSettingsData.ts",
       "rotas": [
@@ -8245,6 +9053,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8256,6 +9065,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8315,6 +9125,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8326,6 +9137,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8433,6 +9245,12 @@
         "/stream-settings"
       ]
     },
+    "useSubmitEventReview": {
+      "arquivo": "src/hooks/useEventReview.ts",
+      "rotas": [
+        "/event-alerts"
+      ]
+    },
     "useTelegramConfig": {
       "arquivo": "src/components/telegram/useTelegramConfig.ts",
       "rotas": [
@@ -8444,6 +9262,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8455,6 +9274,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8514,6 +9334,7 @@
       "rotas": [
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8525,6 +9346,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8620,6 +9442,7 @@
         "/acesso-negado",
         "/admin/api-usage",
         "/admin/csp-reports",
+        "/admin/feedback",
         "/agentes-locais",
         "/alerts",
         "/alerts-timeline",
@@ -8631,6 +9454,7 @@
         "/cameras",
         "/cameras/:id/status",
         "/cameras/frota",
+        "/centrais-monitoramento",
         "/cls-report",
         "/collaborator-flow",
         "/conferencia-atestado",
@@ -8692,10 +9516,35 @@
         "/stream-settings"
       ]
     },
+    "useVisionDashboard": {
+      "arquivo": "src/hooks/useVisionDashboard.ts",
+      "rotas": [
+        "/stream-settings"
+      ]
+    },
+    "useVisionFleetCycles": {
+      "arquivo": "src/hooks/useVisionFleetCycles.ts",
+      "rotas": [
+        "/stream-settings"
+      ]
+    },
+    "useWebPush": {
+      "arquivo": "src/hooks/useWebPush.ts",
+      "rotas": [
+        "/notification-settings"
+      ]
+    },
     "useWebcam": {
       "arquivo": "src/components/webcam/useWebcam.ts",
       "rotas": [
         "/people"
+      ]
+    },
+    "useWhepConnection": {
+      "arquivo": "src/hooks/video-stream/useWhepConnection.ts",
+      "rotas": [
+        "/dashboard",
+        "/stream-settings"
       ]
     },
     "useZoneCRUD": {
@@ -8716,6 +9565,13 @@
         "/dashboard"
       ]
     },
+    "useZonesById": {
+      "arquivo": "src/hooks/zone-detection/matchesRuleZone.ts",
+      "rotas": [
+        "/dashboard",
+        "/stream-settings"
+      ]
+    },
     "useZonesState": {
       "arquivo": "src/pages/zones/hooks/useZonesState.ts",
       "rotas": [
@@ -8726,27 +9582,7 @@
   "problemas": [
     {
       "tipo": "rota_sem_menu",
-      "id": "/admin/api-usage",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/admin/csp-reports",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/agentes-locais",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/alerts-timeline",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/bandwidth-monitor",
+      "id": "/admin/feedback",
       "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
     },
     {
@@ -8801,16 +9637,6 @@
     },
     {
       "tipo": "rota_sem_menu",
-      "id": "/evaluation",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/event-alerts",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
       "id": "/eventos/fora-de-area",
       "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
     },
@@ -8836,22 +9662,12 @@
     },
     {
       "tipo": "rota_sem_menu",
-      "id": "/motion-masks",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
       "id": "/notificacoes",
       "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
     },
     {
       "tipo": "rota_sem_menu",
       "id": "/nvrs",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/operations",
       "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
     },
     {
@@ -8901,27 +9717,7 @@
     },
     {
       "tipo": "rota_sem_menu",
-      "id": "/schedules",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/stream-alert-thresholds",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/stream-health",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
       "id": "/test-mode",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/timelapse",
       "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
     },
     {
