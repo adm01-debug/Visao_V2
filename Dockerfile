@@ -12,8 +12,8 @@ WORKDIR /app
 COPY package*.json package-lock.json ./
 
 # Instalar dependências (inclui devDependencies: o build roda tsc + vite)
-# --legacy-peer-deps: o @storybook/addon-a11y exige peer storybook ^10.6.9 que o
-# package.json nao declara; sem isso o npm ci aborta com ERESOLVE.
+# --legacy-peer-deps: mesma politica do .npmrc do projeto (legacy-peer-deps=true),
+# que nao e copiado para a imagem (so package*.json/package-lock.json acima).
 RUN npm ci --ignore-scripts --legacy-peer-deps
 
 # Copiar código fonte
