@@ -55,6 +55,9 @@ jobs:
       - name: Migration Lint (RLS + GRANT + search_path)
         run: npm run check:migrations
 
+      - name: Paridade do x-cron-secret nas edges (cron)
+        run: npm run check:cron-secret-parity
+
       - name: Beauty Check (Prettier)
         run: npm run format:check
 
