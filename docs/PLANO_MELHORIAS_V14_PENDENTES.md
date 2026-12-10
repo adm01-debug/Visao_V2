@@ -811,6 +811,5 @@ FASE 5: Documentação (6 itens)
 ---
 
 **Documento gerado via análise exaustiva do repositório GitHub**  
-**Credenciais:** github_pat_<prefixo-omitido>... | adm01-debug/vis-o  
 **Data:** 28/12/2025  
 **Versão:** 14.0

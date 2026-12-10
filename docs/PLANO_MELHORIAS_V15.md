@@ -575,6 +575,5 @@ FASE 6: Qualidade (4 itens)
 ---
 
 **Documento gerado via análise exaustiva do repositório GitHub**  
-**Credenciais:** github_pat_<prefixo-omitido>... | adm01-debug/vis-o  
 **Data:** 28/12/2025  
 **Versão:** 15.0
