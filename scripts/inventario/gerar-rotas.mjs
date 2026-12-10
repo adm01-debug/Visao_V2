@@ -4,7 +4,8 @@
  *
  * Le o codigo, nao documentacao:
  *  - URLs:  src/App.tsx (<Route path>, componente lazy, ProtectedLayoutRoute/ProtectedRoute
- *           minRole, <Navigate> e o titulo de withRouteErrorBoundary)
+ *           minRole, <Navigate> e o titulo de withRouteErrorBoundary). Pagina servida por
+ *           `<LazyPages.X />` resolve o import pelo mapa de src/lib/lazyLoad.tsx.
  *  - Menu:  src/components/navigation/bottomNavData.ts (allCategories: categoria, rotulo, path,
  *           papel minimo) -> e o que o usuario consegue abrir pela UI
  *  - Para cada pagina: segue os imports a partir do arquivo da pagina (src/hooks/, src/services/,
@@ -195,6 +196,26 @@ function fechoDaPagina(raiz, arquivoPaginaAbs) {
 }
 
 /**
+ * Mapa nome -> especificador de import das paginas servidas por `LazyPages` (src/lib/lazyLoad.tsx).
+ * O App.tsx referencia `<LazyPages.Cameras />`: o `lazy(() => import(...))` fica no mapa, entao sem
+ * este mapa a rota fica sem arquivo e o fecho (hooks/edges/tabelas) da pagina se perde.
+ */
+export const ARQUIVO_LAZY_PAGES = 'src/lib/lazyLoad.tsx';
+export function lerLazyPages(raiz) {
+  const caminho = path.join(raiz, ARQUIVO_LAZY_PAGES);
+  for (const alvo of [caminho, caminho.replace(/\.tsx$/, '.ts')])
+    if (fs.existsSync(alvo)) {
+      const t = fs.readFileSync(alvo, 'utf8');
+      return Object.fromEntries(
+        [...t.matchAll(/(\w+)\s*:\s*lazy\w*\(\s*[\s\S]{0,120}?import\(\s*['"]([^'"]+)['"]/g)].map(
+          (m) => [m[1], m[2]]
+        )
+      );
+    }
+  return {};
+}
+
+/**
  * URLs do react-router em src/App.tsx: caminho, componente, arquivo (resolvido pelo `lazy(() =>
  * import(...))` do proprio App.tsx), titulo do withRouteErrorBoundary, se exige sessao
  * (ProtectedLayoutRoute/ProtectedRoute), papel minimo (minRole) e redirecionamento (<Navigate>).
@@ -215,6 +236,7 @@ const IGNORAR_COMPONENTE = new Set([
 export function lerUrls(raiz) {
   const texto = ler(raiz, ARQUIVO_ROTAS);
   const abs = path.join(raiz, ARQUIVO_ROTAS);
+  const lazyPages = lerLazyPages(raiz);
   // Aceita tambem o lazy condicional (`const X = import.meta.env.DEV ? lazy(() => import('...'))`).
   const lazy = Object.fromEntries(
     [
@@ -242,8 +264,10 @@ export function lerUrls(raiz) {
         (pedaco.match(/withRouteErrorBoundary\([\s\S]*?,\s*['"]([^'"]+)['"]\s*\)/) || [])[1] ??
         null;
       const papelMinimo = (pedaco.match(/minRole=["']([a-z_]+)["']/) || [])[1] ?? null;
-      const alvo =
-        componente && lazy[componente] ? resolverImport(raiz, abs, lazy[componente]) : null;
+      const membro = (pedaco.match(/<LazyPages\.(\w+)/) || [])[1] ?? null;
+      const especificador =
+        (componente && lazy[componente]) || (membro && lazyPages[membro]) || null;
+      const alvo = especificador ? resolverImport(raiz, abs, especificador) : null;
       return {
         caminho,
         componente,
