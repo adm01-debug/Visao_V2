@@ -202,7 +202,7 @@ export default function PPEPage() {
             </TabsTrigger>
             <TabsTrigger value="config" className="gap-2">
               <SlidersHorizontal className="w-4 h-4" />
-              <span className="hidden sm:inline">Configura??o</span>
+              <span className="hidden sm:inline">Configuração</span>
             </TabsTrigger>
           </TabsList>
 
@@ -226,7 +226,7 @@ export default function PPEPage() {
             ) : (
               <Card>
                 <CardContent className="py-12 text-center text-muted-foreground">
-                  Selecione uma c?mera para configurar a detec??o.
+                  Selecione uma câmera para configurar a detecção.
                 </CardContent>
               </Card>
             )}

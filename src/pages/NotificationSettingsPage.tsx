@@ -34,7 +34,11 @@ export default function NotificationSettingsPage() {
           title="Configurações de Notificações"
           description="Gerencie canais e regras de notificação"
         />
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div
+          className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
+          role="status"
+          aria-label="Carregando"
+        />
       </PageContent>
     );
   }
@@ -53,7 +57,7 @@ export default function NotificationSettingsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Voltar">
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
