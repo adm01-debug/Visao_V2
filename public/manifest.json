@@ -67,35 +67,21 @@
       "short_name": "Dashboard",
       "description": "Ver painel principal",
       "url": "/dashboard",
-      "icons": [{ "src": "/icons/shortcut-dashboard.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
     },
     {
       "name": "Câmeras",
       "short_name": "Câmeras",
       "description": "Ver câmeras ao vivo",
       "url": "/cameras",
-      "icons": [{ "src": "/icons/shortcut-cameras.png", "sizes": "96x96" }]
+      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
     },
     {
       "name": "Alertas",
       "short_name": "Alertas",
       "description": "Ver alertas",
       "url": "/alerts",
-      "icons": [{ "src": "/icons/shortcut-alerts.png", "sizes": "96x96" }]
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/screenshots/dashboard.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "label": "Dashboard principal"
-    },
-    {
-      "src": "/screenshots/cameras.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "label": "Grade de câmeras"
+      "icons": [{ "src": "/icons/icon-96x96.png", "sizes": "96x96" }]
     }
   ],
   "related_applications": [],
