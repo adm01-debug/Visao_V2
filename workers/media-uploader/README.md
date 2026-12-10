@@ -1,6 +1,6 @@
 # Media Uploader Worker
 
-Container Node.js que ingere gravações contínuas do MediaMTX para o Lovable Cloud Storage via edge function `upload-media`.
+Container Node.js que ingere gravações contínuas do MediaMTX para o Supabase Storage via edge function `upload-media`. Sem dependências externas de npm — só módulos nativos do Node (`node:fs`, `node:path`, `node:crypto`).
 
 ## Deploy
 
@@ -8,6 +8,7 @@ Container Node.js que ingere gravações contínuas do MediaMTX para o Lovable C
 docker run -d \
   --name media-uploader \
   -v /var/lib/mediamtx/recordings:/recordings:ro,delegated \
+  -v "$(pwd)/workers/media-uploader:/workers/media-uploader:ro" \
   -e SUPABASE_URL=https://<project>.supabase.co \
   -e SERVICE_JWT=<jwt-do-usuario-servico> \
   -e WORKER_CONCURRENCY=4 \
@@ -41,4 +42,6 @@ Circuit breaker abre se > 50 falhas em 5 min.
 ## Retenção local
 
 - Segmentos deletados imediatamente após 2xx da edge function.
-- MediaMTX apaga segmentos > 24h como salvaguarda (`recordDeleteAfter`).
+- MediaMTX apaga segmentos > 1h como salvaguarda (`recordDeleteAfter` em
+  `docker/mediamtx-recording.yml:38` — é só um backstop para o caso de o
+  worker morrer, não a retenção real, que é imediata após o upload).
