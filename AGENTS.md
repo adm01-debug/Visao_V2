@@ -95,7 +95,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **Não existe MCP do banco do VISÃO, mas existe acesso.** Em sessão de nuvem o proxy autentica
   `api.supabase.com`, então `POST /v1/projects/pmzxbffnbenkmzpnbehb/database/query` roda SQL arbitrário
   sem senha nem MCP (e `/secrets`, `/functions` leem e publicam edge). **Use e cite a medição** em vez de
-  inferir do arquivo: 373 migrations no repo mas `schema_migrations` tem 3 linhas — migration no repo
+  inferir do arquivo: 425 migrations no repo mas `schema_migrations` tem 51 linhas (medido em
+  2026-12-10) — migration no repo
   **não** é schema aplicado. Fora da nuvem, sem MCP carregado → não invente SQL aplicado; pare e avise.
   `SUPABASE - GESTÃO DE CLIENTES` = `pgxfvjmuubtbowutlide` (CRM) e `SUPABASE - GESTÃO DE PRODUTOS` =
   `doufsxqlfjyuvxuezpln` (Catálogo) são outros produtos, **somente leitura**, nunca alvo de DDL do VISÃO.
@@ -123,7 +124,8 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 ## Stack e comandos — detalhe em `docs/agentes/mapa-repo.md`
 
 - Vite 8 + React 19 + TS strict (`src/`), Supabase (`supabase/functions/` 74 edges, 73 implantadas em produção;
-  `supabase/migrations/` 373 arquivos, dos quais só 3 constam em `schema_migrations`), Playwright + Vitest + Cypress, **npm** (`npm ci --ignore-scripts`), Node 22 no CI
+  `supabase/migrations/` 425 arquivos, dos quais 51 constam em `schema_migrations` — medido em 2026-12-10),
+  Playwright + Vitest + Cypress, **npm** (`npm ci --ignore-scripts`), Node 22 no CI
   (`.nvmrc` = 22, igual ao CI).
 - `npm run type-check:strict` · `npm run format:check` · `npx vitest run <caminho>` · `npm run test:smoke`
   · `npm run check:migrations` · `npm run check:env-contract` · `npm run qa:gates`.
