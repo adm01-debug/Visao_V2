@@ -173,6 +173,7 @@ export function CameraFocusMode({
                 src={thumbnail}
                 alt={cameraName}
                 className="max-w-full max-h-full object-contain"
+                loading="lazy"
               />
             ) : (
               <div className="w-full h-full bg-muted flex items-center justify-center">
@@ -239,7 +240,12 @@ export function CameraGridLayout({
           transition={{ delay: index * 0.05 }}
         >
           {camera.thumbnail ? (
-            <img src={camera.thumbnail} alt={camera.name} className="w-full h-full object-cover" />
+            <img
+              src={camera.thumbnail}
+              alt={camera.name}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <Camera className="w-8 h-8 text-muted-foreground/30" />

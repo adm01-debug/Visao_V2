@@ -147,6 +147,7 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
                                 src={person.photo}
                                 alt=""
                                 className="w-full h-full object-cover"
+                                loading="lazy"
                               />
                             ) : (
                               <User className="w-4 h-4 text-muted-foreground" />

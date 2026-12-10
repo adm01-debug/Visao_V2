@@ -72,6 +72,7 @@ export function AlertDetailsDialog({
                 src={alert.thumbnail}
                 alt="Snapshot do alerta"
                 className="w-full rounded-lg border"
+                loading="lazy"
               />
             </div>
           )}

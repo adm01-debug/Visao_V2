@@ -97,7 +97,12 @@ export function EnhancedCameraCard({
       {/* Thumbnail/Stream */}
       <div className={cn('relative bg-muted', isCompact ? 'aspect-video' : 'aspect-[16/10]')}>
         {camera.thumbnail ? (
-          <img src={camera.thumbnail} alt={camera.name} className="w-full h-full object-cover" />
+          <img
+            src={camera.thumbnail}
+            alt={camera.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <CameraIcon className="w-12 h-12 text-muted-foreground/30" />

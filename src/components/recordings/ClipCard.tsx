@@ -56,6 +56,7 @@ export function ClipCard({
             src={clip.thumbnail_url}
             alt={`Clip ${clip.id}`}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-muted">

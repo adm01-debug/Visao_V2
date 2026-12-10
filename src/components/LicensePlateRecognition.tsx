@@ -138,6 +138,7 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
                       src={selectedImage}
                       alt="Imagem selecionada"
                       className="w-full h-full object-contain"
+                      loading="lazy"
                     />
                     {analyzing && (
                       <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">

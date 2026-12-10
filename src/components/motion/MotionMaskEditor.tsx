@@ -96,6 +96,7 @@ export function MotionMaskEditor({ cameraId, previewSrc, onSave, onCancel }: Pro
             src={previewSrc}
             alt="Preview da câmera"
             className="absolute inset-0 size-full object-cover"
+            loading="lazy"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">

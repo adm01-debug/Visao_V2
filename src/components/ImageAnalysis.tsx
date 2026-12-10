@@ -192,6 +192,7 @@ function ImageAnalysisComponent({ onAnalyze, onSaveResult, className }: ImageAna
                   alt="Imagem para análise"
                   style={{ transform: `scale(${zoom})`, transformOrigin: 'top left' }}
                   className="transition-transform"
+                  loading="lazy"
                 />
 
                 {/* Detection overlays */}

@@ -239,6 +239,7 @@ function TimelineItem({ event, isFirst, isLast, showConnector, index }: Timeline
               src={event.metadata.imageUrl}
               alt="Event thumbnail"
               className="w-full h-full object-cover"
+              loading="lazy"
             />
           </motion.div>
         )}

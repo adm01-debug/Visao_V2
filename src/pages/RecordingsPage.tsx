@@ -613,7 +613,12 @@ export function RecordingsPage() {
                     onClick={() => setPlayingClip(clip)}
                   >
                     {clip.thumbnail_url ? (
-                      <img src={clip.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={clip.thumbnail_url}
+                        alt=""
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Video className="w-8 h-8 text-muted-foreground/40" />
