@@ -5,6 +5,15 @@
 -- ou chave literal, o header x-orchestrator e exclusivo do tiering, o job do
 -- CSP leva o x-cron-secret configurado e o coletor ONVIF fica restrito.
 --
+-- Fases dos agendamentos: as colunas abaixo sao a fase REAL declarada pelas
+-- migrations que reagendaram os jobs para nao dispararem no mesmo minuto —
+-- 20261203210000 (`job startup timeout`) e 20261208182000 (jobs orfaos). A
+-- frequencia nunca muda; so o minuto de partida. Antes desta atualizacao a
+-- suite comparava com `*/3`, `*/15` e `* * * * *`, que so valiam ate 2026-12-03.
+--
+-- Fase do monitor de cameras (`1-59/3`) e do coletor ONVIF (`search_path
+-- public`): adotada/restaurada pela 20261210140000.
+--
 -- Roda contra o banco apontado por SUPABASE_DB_URL dentro de uma transacao que
 -- termina em ROLLBACK: nada e gravado de forma permanente.
 -- Reprovada = psql sai com erro e lista as checagens que falharam.
@@ -13,20 +22,20 @@ BEGIN;
 
 CREATE TEMP TABLE _esperado (jobname text PRIMARY KEY, sched text, fn text);
 INSERT INTO _esperado VALUES
-  ('camera_health_monitor_every_3m', '*/3 * * * *', 'camera-health-monitor'),
+  ('camera_health_monitor_every_3m', '1-59/3 * * * *', 'camera-health-monitor'),
   ('connectivity-resolution-alert-hourly', '15 * * * *', 'connectivity-resolution-alert'),
   ('cron-watchdog-30m', '*/30 * * * *', 'cron-watchdog'),
   ('cron-watchdog-escalate-30m', '*/30 * * * *', 'cron-watchdog-escalate'),
   ('maintenance-alerts-dispatch-hourly', '33 * * * *', 'maintenance-alerts-dispatch'),
-  ('preview-telemetry-alert-15min', '*/15 * * * *', 'preview-telemetry-alert'),
-  ('rtsp-revalidate-scheduler-every-minute', '* * * * *', 'rtsp-revalidate-scheduler'),
-  ('stream_health_probe_every_2m', '*/2 * * * *', 'stream-health-probe'),
-  ('visao-csp-anomaly-notify', '*/20 * * * *', 'csp-anomaly-notify'),
+  ('preview-telemetry-alert-15min', '3-59/15 * * * *', 'preview-telemetry-alert'),
+  ('rtsp-revalidate-scheduler-every-minute', '7 * * * *', 'rtsp-revalidate-scheduler'),
+  ('stream_health_probe_every_2m', '1-59/2 * * * *', 'stream-health-probe'),
+  ('visao-csp-anomaly-notify', '6-59/20 * * * *', 'csp-anomaly-notify'),
   ('watchdog-ack-sla-alert-hourly', '7 * * * *', 'watchdog-ack-sla-alert'),
-  ('monitoring-center-dispatch-every-minute', '* * * * *', 'monitoring-center-dispatch'),
-  ('glacier-stuck-monitor-15min', '*/15 * * * *', 'glacier-stuck-monitor'),
-  ('storage-tiering-orchestrator-15min', '*/15 * * * *', 'storage-tiering-orchestrator'),
-  ('vault-coverage-watchdog', '*/15 * * * *', 'vault-coverage-watchdog');
+  ('monitoring-center-dispatch-every-minute', '8 * * * *', 'monitoring-center-dispatch'),
+  ('glacier-stuck-monitor-15min', '4-59/15 * * * *', 'glacier-stuck-monitor'),
+  ('storage-tiering-orchestrator-15min', '5-59/15 * * * *', 'storage-tiering-orchestrator'),
+  ('vault-coverage-watchdog', '6-59/15 * * * *', 'vault-coverage-watchdog');
 
 CREATE TEMP TABLE _resultado (n int, descricao text, detalhe text);
 
