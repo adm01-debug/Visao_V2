@@ -206,7 +206,7 @@ TELEGRAM_CHAT_ID=-100...
 RESEND_API_KEY=re_...
 
 # MediaMTX (streaming)
-VITE_MEDIAMTX_URL=http://localhost:8888
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 ```
 
 ### Supabase

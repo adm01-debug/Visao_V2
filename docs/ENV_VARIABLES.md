@@ -20,39 +20,52 @@ VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 ## 2. Streaming
 
-| Variável            | Descrição             | Default                 |
-| ------------------- | --------------------- | ----------------------- |
-| `VITE_MEDIAMTX_URL` | URL do MediaMTX       | `http://localhost:8888` |
-| `VITE_HLS_PATH`     | Path para streams HLS | `/hls`                  |
+| Variável                   | Descrição                     | Default                 |
+| -------------------------- | ----------------------------- | ----------------------- |
+| `VITE_MEDIAMTX_HLS_URL`    | URL do MediaMTX (HLS)         | `http://localhost:8888` |
+| `VITE_MEDIAMTX_WEBRTC_URL` | URL do MediaMTX (WebRTC/WHEP) | `http://localhost:8889` |
+| `VITE_MEDIAMTX_RTSP_URL`   | URL do MediaMTX (RTSP)        | `rtsp://localhost:8554` |
+
+Os tres nomes acima sao os que `src/hooks/streaming/useMediaMTX.ts` le e os que o
+gate `scripts/check-env-contract.mjs` exige.
 
 ---
 
 ## 3. Integrações
 
-| Variável                  | Descrição             |
-| ------------------------- | --------------------- |
-| `VITE_TELEGRAM_BOT_TOKEN` | Token do bot Telegram |
-| `VITE_RESEND_API_KEY`     | API key do Resend     |
-| `VITE_MAPBOX_TOKEN`       | Token do Mapbox       |
+Segredos de integracao **nao** sao variaveis `VITE_*`: tudo com esse prefixo vai para o
+bundle publico. Eles ficam no ambiente das edge functions:
+
+| Variável (servidor)   | Usada por                      | Descrição             |
+| --------------------- | ------------------------------ | --------------------- |
+| `TELEGRAM_BOT_TOKEN`  | edge `send-telegram`           | Token do bot Telegram |
+| `RESEND_API_KEY`      | edge `send-alert-notification` | API key do Resend     |
+| `MAPBOX_PUBLIC_TOKEN` | edge `get-mapbox-token`        | Token do Mapbox       |
+
+O mapa recebe o token pela edge `get-mapbox-token` (`supabase/functions/get-mapbox-token/index.ts:28`)
+e nao por `import.meta.env` — `src/hooks/useMapboxToken.ts`.
 
 ---
 
 ## 4. Feature Flags
 
-| Variável                       | Descrição             | Default |
-| ------------------------------ | --------------------- | ------- |
-| `VITE_ENABLE_PWA`              | Habilitar PWA         | `true`  |
-| `VITE_ENABLE_ANALYTICS`        | Habilitar analytics   | `true`  |
-| `VITE_ENABLE_FACE_RECOGNITION` | Reconhecimento facial | `true`  |
+| Variável                | Descrição           | Default |
+| ----------------------- | ------------------- | ------- |
+| `VITE_ENABLE_ANALYTICS` | Habilitar analytics | `true`  |
+
+`VITE_ENABLE_PWA`, `VITE_ENABLE_FACE_RECOGNITION` e `VITE_ENABLED_FEATURES` **nao
+existem** no codigo: PWA e reconhecimento facial sao ligados por rota/pagina, nao
+por flag de ambiente.
 
 ---
 
 ## 5. Desenvolvimento
 
-| Variável         | Descrição                            |
-| ---------------- | ------------------------------------ |
-| `VITE_DEBUG`     | Modo debug                           |
-| `VITE_LOG_LEVEL` | Nível de log (debug/info/warn/error) |
+| Variável       | Descrição  |
+| -------------- | ---------- |
+| `VITE_API_URL` | URL da API |
+
+`VITE_DEBUG` e `VITE_LOG_LEVEL` nao sao lidos pelo app.
 
 ---
 
@@ -64,19 +77,15 @@ VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 
 # Streaming
-VITE_MEDIAMTX_URL=http://localhost:8888
-
-# Integrações
-VITE_TELEGRAM_BOT_TOKEN=123456:ABC-DEF
-VITE_RESEND_API_KEY=re_xxx
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
+VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
+VITE_MEDIAMTX_RTSP_URL=rtsp://localhost:8554
 
 # Features
-VITE_ENABLE_PWA=true
-VITE_ENABLE_FACE_RECOGNITION=true
+VITE_ENABLE_ANALYTICS=true
 
 # Dev
-VITE_DEBUG=false
-VITE_LOG_LEVEL=info
+VITE_API_URL=http://localhost:3000
 ```
 
 ---

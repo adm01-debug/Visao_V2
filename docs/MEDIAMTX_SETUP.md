@@ -143,8 +143,9 @@ WHERE name = 'Entrada Principal';
 
 ```env
 # .env
-VITE_MEDIAMTX_URL=http://localhost:8888
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
+VITE_MEDIAMTX_RTSP_URL=rtsp://localhost:8554
 ```
 
 ### 3. Uso no Frontend
@@ -152,7 +153,7 @@ VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
 ```typescript
 // Construir URL do stream
 const getStreamUrl = (cameraPath: string, type: 'hls' | 'webrtc' = 'hls') => {
-  const baseUrl = import.meta.env.VITE_MEDIAMTX_URL || 'http://localhost:8888';
+  const baseUrl = import.meta.env.VITE_MEDIAMTX_HLS_URL || 'http://localhost:8888';
   const webrtcUrl = import.meta.env.VITE_MEDIAMTX_WEBRTC_URL || 'http://localhost:8889';
 
   if (type === 'webrtc') {

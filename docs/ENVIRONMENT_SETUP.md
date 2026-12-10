@@ -7,7 +7,7 @@
 ```env
 VITE_SUPABASE_URL=http://localhost:54321
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
-VITE_MAPBOX_TOKEN=pk.xxx
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 VITE_API_URL=http://localhost:3000
 ```
 
@@ -16,9 +16,13 @@ VITE_API_URL=http://localhost:3000
 ```env
 VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
-VITE_MAPBOX_TOKEN=pk.xxx
+VITE_MEDIAMTX_HLS_URL=https://mediamtx.exemplo.com
 VITE_API_URL=https://api.visao.app
 ```
+
+> O token do Mapbox **nao** entra no `.env` do front. Ele e segredo de servidor
+> (`MAPBOX_PUBLIC_TOKEN`) e e servido pela edge `get-mapbox-token`; o cliente
+> chama essa edge em `src/hooks/useMapboxToken.ts`.
 
 ## Supabase
 

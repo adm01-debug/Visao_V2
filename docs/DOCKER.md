@@ -164,7 +164,7 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
 # .env.docker
 VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
-VITE_MEDIAMTX_URL=http://mediamtx:8888
+VITE_MEDIAMTX_HLS_URL=http://mediamtx:8888
 ```
 
 ---
