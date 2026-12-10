@@ -435,17 +435,16 @@ arquivos de roteamento. Quatro incompatibilidades de rótulo medidas:
 > `burn_window`, alinhando com as 8 ocorrências de `visao-slo.rules.yml`. As duas inibições de
 > burn-rate agora casam e o fast burn suprime medium/slow do mesmo SLO. Itens 2, 3 e 4 seguem abertos.
 
-Agravante: existem **duas configurações de Alertmanager concorrentes e divergentes** no
-repositório — `observability/alertmanager/visao-routing.yml` (receivers `telegram-oncall`,
-`pagerduty-oncall`, `slack-warnings`, `slack-storage`, `slack-backend`, `ticket-jira`) e
-`observability/prometheus/alertmanager.yml` (receivers `ops-chat`, `pager`). O `README.md` do
-bundle (`observability/README.md:5-13`) descreve apenas uma estrutura com
-`prometheus/alertmanager.yml` e **não menciona** o diretório `alertmanager/`. Qual está em
-produção: **NAO_VERIFICADO**.
-
-Também: `observability/README.md:5-13` documenta a estrutura como contendo 2 arquivos em
-`prometheus/` e 2 em `grafana/`. A medição real: **5** arquivos em `prometheus/`, 3 em `grafana/`,
-1 em `alertmanager/`, 2 em `blackbox/`.
+**Resolvido em 2026-12-10**: existiam duas configurações de Alertmanager concorrentes e
+divergentes no repositório — `observability/alertmanager/visao-routing.yml` (receivers
+`telegram-oncall`, `pagerduty-oncall`, `slack-warnings`, `slack-storage`, `slack-backend`,
+`ticket-jira`) e `observability/prometheus/alertmanager.yml` (protótipo anterior, só `ops-chat`/
+`pager`). A segunda foi removida (nenhum deploy real consome nenhuma das duas — não há
+docker-compose/workflow que publique este bundle, ver §deploy-infra) e o `README.md` do bundle
+foi atualizado para descrever só `visao-routing.yml`, a config ativa. "Qual está em produção"
+deixa de fazer sentido como pergunta: nenhuma está — o bundle é só referência versionada, não
+provisionamento automático real (ver N-323 no backlog para o gap de labels `team`/`region` que
+ainda torna parte do roteamento de `visao-routing.yml` inalcançável mesmo se fosse implantado).
 
 ### 3.6 Gate que falha fechado sem secret — `deploy-freeze-check.yml`
 
@@ -912,10 +911,12 @@ marcados como **NAO_VERIFICADO**. Nenhuma verificação foi simulada.
    A hipótese Lovable é circunstancial (`.lovable/`, `lovable-tagger`, `ai.gateway.lovable.dev`
    no CSP). Não confirmada.
 
-7. **Qual configuração de Alertmanager está em produção** — `observability/alertmanager/visao-routing.yml`
-   ou `observability/prometheus/alertmanager.yml` (§3.5). Se for a primeira, as 4
-   incompatibilidades de rótulo estão ativas; se for a segunda, os receivers Slack/PagerDuty/Jira
-   nem existem.
+7. ~~Qual configuração de Alertmanager está em produção~~ — **Resolvido em 2026-12-10** (§3.5):
+   `observability/prometheus/alertmanager.yml` (o protótipo com só 2 receivers) foi removido;
+   `observability/alertmanager/visao-routing.yml` é a única config no repo. A pergunta "em
+   produção" não se aplica — nenhuma das duas é consumida por deploy real (ver pergunta 8). As
+   incompatibilidades de rótulo (`team=storage/backend`, `severity=info`, `region`) continuam
+   ativas em `visao-routing.yml` e ficam rastreadas no backlog como N-323.
 
 8. **Se o bundle de `observability/` está provisionado em algum Prometheus.** Nenhum workflow o
    sincroniza. Pode ser documentação de uma stack que existe fora do repositório, ou uma stack
