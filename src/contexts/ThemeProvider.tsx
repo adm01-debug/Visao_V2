@@ -58,11 +58,6 @@ interface StoredThemeState extends ThemeState {
   colorBlindMode?: boolean;
 }
 
-const defaultState: StoredThemeState = {
-  mode: 'dark',
-  variant: 'default',
-};
-
 // ============================================
 // CONTEXTO
 // ============================================
@@ -76,23 +71,29 @@ export const THEME_STORAGE_KEY = STORAGE_KEY;
 // HELPERS
 // ============================================
 
-function getStoredTheme(): StoredThemeState {
-  if (typeof window === 'undefined') return defaultState;
+/** Retorna só o que está de fato gravado — chave ausente fica `undefined`, nunca um default. */
+function getStoredTheme(): Partial<StoredThemeState> {
+  if (typeof window === 'undefined') return {};
 
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return { ...defaultState, ...JSON.parse(stored) };
+      return JSON.parse(stored);
     }
   } catch {
     // Ignore parse errors
   }
-  return defaultState;
+  return {};
 }
 
 function getSystemDarkPreference(): boolean {
   if (typeof window === 'undefined') return true;
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function getSystemContrastPreference(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-contrast: high)').matches;
 }
 
 // ============================================
@@ -114,7 +115,11 @@ export const ThemeProvider = React.forwardRef<HTMLDivElement, ThemeProviderProps
       const stored = getStoredTheme();
       return {
         mode: stored.mode || defaultTheme,
-        variant: stored.variant || defaultVariant,
+        variant:
+          stored.variant ||
+          (defaultVariant === 'default' && getSystemContrastPreference()
+            ? 'contrast'
+            : defaultVariant),
       };
     });
 
