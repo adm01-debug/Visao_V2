@@ -15,9 +15,9 @@
 
 // Mesma duplicacao do `useMonitorGroups`: a fonte unica agora e
 // `./monitorLayouts`. Reexportado para nao mexer em quem importa daqui.
-import { LAYOUT_SLOTS, type MonitorLayout } from './monitorLayouts';
-export type { MonitorLayout } from './monitorLayouts';
-export { LAYOUT_SLOTS, MONITOR_LAYOUTS } from './monitorLayouts';
+import { LAYOUT_SLOTS, type MonitorLayout } from './monitorLayouts.ts';
+export type { MonitorLayout } from './monitorLayouts.ts';
+export { LAYOUT_SLOTS, MONITOR_LAYOUTS } from './monitorLayouts.ts';
 
 /** Teto físico de `monitor_group_cameras.slot_index` (CHECK 0..31 no banco). */
 export const MAX_SLOT_INDEX = 31;
