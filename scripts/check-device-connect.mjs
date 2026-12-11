@@ -43,10 +43,7 @@ ok(!/auth\.getUser\(/.test(fn), 'G2 a porta exige sessão de usuário (gravador 
 // Aceita aspas simples ou duplas: a proibição de estilo do Deno (`fmt`) obriga
 // aspas simples e já reformatou a porta. O que o gate precisa garantir é que o
 // segredo atravessa `crypto.subtle.digest("SHA-256", ...)` — não como está citado.
-ok(
-  /crypto\.subtle\.digest\(\s*['"]SHA-256['"]/.test(fn),
-  'G3 segredo não é convertido em digest'
-);
+ok(/crypto\.subtle\.digest\(\s*['"]SHA-256['"]/.test(fn), 'G3 segredo não é convertido em digest');
 ok(!/console\.[a-z]+\([^)]*secret/i.test(fn), 'G3 segredo aparece em log');
 ok(!/JSON\.stringify\([^)]*secret/i.test(fn), 'G3 segredo pode ser serializado na resposta');
 ok(!/secret_hash:\s*presentedHash/.test(fn), 'G3 hash apresentado sendo gravado no registro');
