@@ -2936,6 +2936,22 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-cron-secret-parity",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-secret-parity.mjs"],
+      "manual": ["node", "scripts/check-cron-secret-parity.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate offline de paridade entre as edges que exigem x-cron-secret e a lista gravada por public.edge_function_cron_extra_headers. Referências literais: package.json:scripts e .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-cron-secret-parity-test",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-secret-parity.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-cron-secret-parity.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Testes do gate de paridade do x-cron-secret. Referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-drift-schema-check",
       "kind": "legacy",
       "files": ["scripts/check-schema-drift.mjs"],
