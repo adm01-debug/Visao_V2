@@ -154,8 +154,9 @@ BEGIN
   END LOOP;
 
   -- ---------------- Zonas ----------------
-  -- O CHECK zones_type_valid aceita apenas 6 rotulos e o enum zone_type cobre 9;
-  -- usar a intersecao (restricted/counting) evita 23514/22P02 e preserva a intencao.
+  -- zones.type e TEXT com CHECK zones_type_valid (6 rotulos); o enum zone_type
+  -- existe so nas migrations antigas e nao sobreviveu em producao. Gravar os
+  -- rotulos validos como texto evita 42704/22P02 e preserva a intencao.
   FOR rec IN SELECT * FROM jsonb_array_elements(zones_arr) LOOP
     BEGIN
       rec_id := NULLIF(btrim(COALESCE(rec->>'id', '')), '');
@@ -201,7 +202,7 @@ BEGIN
           UPDATE public.zones SET
             name = COALESCE(NULLIF(btrim(rec->>'name'), ''), name),
             points = COALESCE(rec->'points', points),
-            type = zone_type_txt::zone_type,
+            type = zone_type_txt,
             color = COALESCE(rec->>'color', color),
             is_active = COALESCE((rec->>'is_active')::boolean, is_active),
             updated_at = now()
@@ -225,7 +226,7 @@ BEGIN
         COALESCE(new_id, gen_random_uuid()),
         target_camera_id,
         COALESCE(NULLIF(btrim(rec->>'name'), ''), 'Zona importada'),
-        zone_type_txt::zone_type,
+        zone_type_txt,
         COALESCE(rec->'points', '[]'::jsonb),
         COALESCE(rec->>'color', 'hsl(var(--primary))'),
         COALESCE((rec->>'is_active')::boolean, true),

@@ -21,6 +21,14 @@ SELECT set_config('request.jwt.claims',
   '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 SELECT set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
 
+-- O titular tem de existir em auth.users: cameras e notification_configs
+-- apontam para ele por FK. Sem a linha, toda insercao cai no EXCEPTION da
+-- rotina e o import "grava" zero - era o que acontecia antes deste setup.
+-- Roda como owner, antes do SET ROLE, e a transacao termina em ROLLBACK.
+INSERT INTO auth.users (id, email)
+VALUES ('11111111-1111-1111-1111-111111111111', 'guardrail.settings@example.invalid')
+ON CONFLICT (id) DO NOTHING;
+
 SET LOCAL ROLE authenticated;
 
 DO $suite$
