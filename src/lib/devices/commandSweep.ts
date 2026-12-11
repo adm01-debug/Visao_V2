@@ -45,7 +45,7 @@
  * `scripts/check-command-sweep.mjs` executa os mesmos casos nos dois lados.
  */
 
-import { DELIVERY_LEASE_MS, MAX_DELIVERY_ATTEMPTS } from './remoteCommandDelivery';
+import { DELIVERY_LEASE_MS, MAX_DELIVERY_ATTEMPTS } from './remoteCommandDelivery.ts';
 
 /** Motivo pelo qual a varredura tocou (ou não) a ordem. */
 export type SweepReason =
