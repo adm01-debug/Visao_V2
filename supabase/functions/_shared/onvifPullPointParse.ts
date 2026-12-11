@@ -128,7 +128,8 @@ export function leaseFromDeviceClocks(
 
 /**
  * Remove tags XML de uma entrada vinda da rede (resposta ONVIF do aparelho).
- * legítimo e é rejeitada: devolve string vazia, que o chamador já descarta.
+ * Texto que ainda guarda `<` ou `>` depois da limpeza nao e legitimo e e rejeitado:
+ * devolve string vazia, que o chamador ja descarta.
  */
 export function stripTags(value: string): string {
   // As tags perigosas saem antes das de formato: remover so as de formato
