@@ -93,6 +93,7 @@ BEGIN
     'close_expired_test_sessions',
     'close_stale_dwell_sessions',
     'collab_effective_invite_status',
+    'collab_expire_invitations',
     'collab_effective_retention_days',
     'collab_governance_audit_immutable',
     'collab_matches_snapshot',
