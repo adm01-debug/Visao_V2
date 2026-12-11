@@ -31,7 +31,9 @@ const args = [...(conn ? [conn] : []), '-v', 'ON_ERROR_STOP=1', '-X', '-q', '-f'
 try {
   const out = execFileSync('psql', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   if (out.trim()) console.log(out.trim());
-  console.log('✅ Nenhuma tabela de public expoe TRUNCATE/TRIGGER/REFERENCES/MAINTAIN para anon ou authenticated.');
+  console.log(
+    '✅ Nenhuma tabela de public expoe TRUNCATE/TRIGGER/REFERENCES/MAINTAIN para anon ou authenticated.'
+  );
 } catch (err) {
   const stderr = err && typeof err === 'object' && 'stderr' in err ? String(err.stderr ?? '') : '';
   const stdout = err && typeof err === 'object' && 'stdout' in err ? String(err.stdout ?? '') : '';
