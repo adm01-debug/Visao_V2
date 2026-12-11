@@ -35,7 +35,8 @@
 --     public.collab_invitations, public.collab_notifications, public.collab_networks,
 --     public.collab_notification_purge_runs, public.collab_entry_purge_runs,
 --     public.device_registrations, public.device_registration_audit,
---     public.maintenance_alert_events, public.ppe_violations,
+--     public.maintenance_alert_events, public.maintenance_alert_escalations,
+--     public.maintenance_alert_dispatches, public.ppe_violations,
 --     public.evidence_exports to authenticated;
 --   grant select on public.push_vapid_config to authenticated;
 --   revoke select (public_key) on public.push_vapid_config from authenticated;
@@ -52,6 +53,8 @@ REVOKE INSERT, UPDATE, DELETE ON
   public.device_registrations,
   public.device_registration_audit,
   public.maintenance_alert_events,
+  public.maintenance_alert_escalations,
+  public.maintenance_alert_dispatches,
   public.evidence_exports
 FROM authenticated, anon;
 
