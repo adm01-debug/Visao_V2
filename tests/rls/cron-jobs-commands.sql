@@ -91,10 +91,14 @@ BEGIN
   END IF;
 
   -- 7. O tiering leva x-orchestrator (resolvido pelo helper, nao pelo comando).
+  -- Desde 20261211120000 o helper tambem entrega x-cron-secret a todas as edges,
+  -- entao a checagem compara o par chave/valor, nao a igualdade do objeto.
   IF to_regprocedure('public.edge_function_cron_extra_headers(text)') IS NULL THEN
     INSERT INTO _resultado VALUES (7, 'tiering manda x-orchestrator', 'helper edge_function_cron_extra_headers ausente');
-  ELSIF public.edge_function_cron_extra_headers('storage-tiering-orchestrator')
-        <> '{"x-orchestrator": "1"}'::jsonb THEN
+  ELSIF NOT (
+        public.edge_function_cron_extra_headers('storage-tiering-orchestrator') ? 'x-orchestrator'
+        AND public.edge_function_cron_extra_headers('storage-tiering-orchestrator')->>'x-orchestrator' = '1'
+      ) THEN
     INSERT INTO _resultado VALUES (7, 'tiering manda x-orchestrator',
       public.edge_function_cron_extra_headers('storage-tiering-orchestrator')::text);
   END IF;
