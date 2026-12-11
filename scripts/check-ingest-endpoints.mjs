@@ -20,7 +20,11 @@ import { readFileSync } from 'node:fs';
 
 const failures = [];
 const notes = [];
-const query = (sql) => execFileSync('psql', ['-tA', '-c', sql], { encoding: 'utf8' }).trim();
+// -q suprime os tags de comando (BEGIN/SET/INSERT N/ROLLBACK) que, sem isso,
+// ficam na mesma saída de -tA e quebram o parsing por "última linha" do teste
+// funcional (passo 6): sem -q, `.split('\n').pop()` pegava "ROLLBACK" em vez
+// do resultado real do string_agg.
+const query = (sql) => execFileSync('psql', ['-tAq', '-c', sql], { encoding: 'utf8' }).trim();
 const check = (label, condition, detail) => {
   if (!condition) failures.push(`${label}: ${detail}`);
 };
@@ -139,7 +143,9 @@ for (const fn of [
       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
      WHERE n.nspname='public' AND p.proname='${fn}'`);
   const [secdef, config] = meta.split('|');
-  check('ROTINA', secdef === 't', `${fn} não é SECURITY DEFINER`);
+  // `p.prosecdef || '|' || ...` força cast implícito de boolean para text, que em
+  // Postgres produz "true"/"false" (não "t"/"f" — isso só vale na coluna crua).
+  check('ROTINA', secdef === 'true', `${fn} não é SECURITY DEFINER`);
   check('ROTINA', /search_path=public/.test(config), `${fn} sem SET search_path fixo (${config})`);
 
   // Papéis expostos pela API (anon/authenticated) jamais podem executar as rotinas
@@ -208,21 +214,32 @@ if (!functional || functional === 'null') {
     parsed.malformed === 'malformed_key',
     `chave malformada devolveu "${parsed.malformed}"`
   );
-  check(
-    'FUNCIONAL',
-    parsed.mismatch === 'protocol_mismatch',
-    `protocolo divergente devolveu "${parsed.mismatch}"`
-  );
-  check(
-    'FUNCIONAL',
-    parsed.allowed === 'true',
-    `publicação válida devolveu allowed="${parsed.allowed}"`
-  );
-  check(
-    'FUNCIONAL',
-    parsed.revoked === 'revoked_key',
-    `chave revogada devolveu "${parsed.revoked}"`
-  );
+  // Os 3 passos abaixo dependem de uma câmera real (CTE `cam`) para inserir a
+  // endpoint de teste; se o banco de destino não tem nenhuma câmera cadastrada
+  // (ex.: ambiente recém-criado), eles ficam de fora do INSERT e não devem
+  // reprovar o gate — viram nota informativa, igual ao caso `functional` vazio.
+  const hasCamera = query('SELECT EXISTS (SELECT 1 FROM public.cameras)') === 't';
+  if (hasCamera) {
+    check(
+      'FUNCIONAL',
+      parsed.mismatch === 'protocol_mismatch',
+      `protocolo divergente devolveu "${parsed.mismatch}"`
+    );
+    check(
+      'FUNCIONAL',
+      parsed.allowed === 'true',
+      `publicação válida devolveu allowed="${parsed.allowed}"`
+    );
+    check(
+      'FUNCIONAL',
+      parsed.revoked === 'revoked_key',
+      `chave revogada devolveu "${parsed.revoked}"`
+    );
+  } else {
+    notes.push(
+      'TESTE FUNCIONAL (mismatch/allowed/revoked) pulado: nenhuma câmera cadastrada no banco de destino'
+    );
+  }
 }
 
 // --- 7) Dados vivos -----------------------------------------------------------
