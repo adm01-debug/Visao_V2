@@ -52,7 +52,10 @@ for (const [needle, message] of required) {
 if (/isSystemCall|service\s*\)\s*;[\s\S]*insert\(/.test(fn) && fn.includes('isSystemCall')) {
   problems.push('evidence-seal: atalho de service role no caminho de selagem.');
 }
-if (!fn.includes('.from("evidence_exports")') || !fn.includes('userClient')) {
+if (
+  (!fn.includes('.from("evidence_exports")') && !fn.includes(".from('evidence_exports')")) ||
+  !fn.includes('userClient')
+) {
   problems.push('evidence-seal: gravação precisa ocorrer sob a RLS do chamador.');
 }
 
