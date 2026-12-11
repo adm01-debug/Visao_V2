@@ -18,9 +18,13 @@
 -- As funcoes sao IMMUTABLE, sem efeito colateral e sem acesso a tabela: expor o
 -- EXECUTE nao amplia superficie de ataque, apenas permite a validacao.
 
+BEGIN;
+
 GRANT EXECUTE ON FUNCTION public.array_days_valid(integer[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admission_counts_sum(jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admission_counts_valid(jsonb) TO authenticated;
+
+COMMIT;
 
 -- rollback:
 --   REVOKE EXECUTE ON FUNCTION public.array_days_valid(integer[]) FROM authenticated;
