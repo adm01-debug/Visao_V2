@@ -65,7 +65,7 @@ check(
 // G4 — servidor é dono da procedência
 check(
   'G4 verbo dossier',
-  /action === "dossier"/.test(edge),
+  /action === ["']dossier["']/.test(edge),
   'a edge function precisa expor o verbo dossier'
 );
 check(
@@ -76,7 +76,7 @@ check(
 );
 check(
   'G4 recusa selo quebrado',
-  edge.includes('"seal_broken"'),
+  /["']seal_broken["']/.test(edge),
   'emitir cópia portátil de selo quebrado distribuiria prova falsa com cara de documento'
 );
 
