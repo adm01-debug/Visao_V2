@@ -276,17 +276,19 @@ export default function MonitoringCentersPage() {
   const enviarTeste = async () => {
     if (!contaSelecionada) return;
     setEnviandoTeste(true);
-    const { data, error } = await supabase.rpc('enqueue_monitoring_center_event', {
-      _account_id: contaSelecionada.id,
-      _event_kind: eventoTeste,
-      _payload: { origem: 'teste_manual' },
+    const { data, error } = await supabase.functions.invoke('monitoring-center-test-event', {
+      body: {
+        account_id: contaSelecionada.id,
+        event_kind: eventoTeste,
+        payload: { origem: 'teste_manual' },
+      },
     });
     setEnviandoTeste(false);
     if (error) {
       toast.error('Falha ao enfileirar o teste', { description: error.message });
       return;
     }
-    const veredito = interpretarEnfileiramento(data);
+    const veredito = interpretarEnfileiramento((data as { data?: unknown } | null)?.data);
     if (veredito.enfileirado) {
       toast.success('Evento de teste na fila', { description: veredito.mensagem });
     } else {
