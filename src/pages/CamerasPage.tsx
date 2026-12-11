@@ -18,6 +18,7 @@ import {
   HardDrive,
 } from 'lucide-react';
 import { useCameras } from '@/hooks/useCameras';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useRules } from '@/hooks/useRules';
 import { CameraCard, CameraDetailView, GRID_CLASSES } from '@/components/cameras';
 import { AddCameraDialog } from '@/components/cameras/AddCameraDialog';
@@ -128,6 +129,13 @@ export function CamerasPage() {
   };
 
   const { cameras, loading, refetch } = useCameras();
+  // N-221: puxar para atualizar no celular, sem container de scroll proprio.
+  const { progress: pullProgress, isRefreshing: pulling } = usePullToRefresh({
+    onRefresh: async () => {
+      await refetch();
+    },
+    disabled: loading,
+  });
   const {
     groups,
     slotsByGroup,
@@ -238,7 +246,18 @@ export function CamerasPage() {
   };
 
   return (
-    <PageContent className="space-y-4 sm:space-y-6">
+    <PageContent className="relative space-y-4 sm:space-y-6">
+      {(pullProgress > 0 || pulling) && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2"
+          style={{ opacity: pulling ? 1 : pullProgress }}
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 shadow-sm">
+            <RefreshCw className={cn('w-5 h-5 text-primary', pulling && 'animate-spin')} />
+          </div>
+        </div>
+      )}
       <PageMeta
         title="Câmeras"
         description="Gerencie e monitore suas câmeras de vigilância em tempo real"
