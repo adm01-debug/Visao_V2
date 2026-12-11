@@ -40,7 +40,10 @@ const fn = readFileSync('supabase/functions/device-connect/index.ts', 'utf8');
 ok(!/SUPABASE_ANON_KEY/.test(fn), 'G2 a porta usa chave anônima; deve usar apenas service role');
 ok(/authenticateDevice\(/.test(fn), 'G2 a porta não usa a regra única da Onda 190');
 ok(!/auth\.getUser\(/.test(fn), 'G2 a porta exige sessão de usuário (gravador não tem)');
-ok(/crypto\.subtle\.digest\("SHA-256"/.test(fn), 'G3 segredo não é convertido em digest');
+// Aceita aspas simples ou duplas: a proibição de estilo do Deno (`fmt`) obriga
+// aspas simples e já reformatou a porta. O que o gate precisa garantir é que o
+// segredo atravessa `crypto.subtle.digest("SHA-256", ...)` — não como está citado.
+ok(/crypto\.subtle\.digest\(\s*['"]SHA-256['"]/.test(fn), 'G3 segredo não é convertido em digest');
 ok(!/console\.[a-z]+\([^)]*secret/i.test(fn), 'G3 segredo aparece em log');
 ok(!/JSON\.stringify\([^)]*secret/i.test(fn), 'G3 segredo pode ser serializado na resposta');
 ok(!/secret_hash:\s*presentedHash/.test(fn), 'G3 hash apresentado sendo gravado no registro');
