@@ -440,6 +440,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-grants-tabelas-20261211",
+      "kind": "legacy",
+      "files": ["scripts/check-grants-tabelas.mjs"],
+      "manual": ["node", "scripts/check-grants-tabelas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-10e4142646bb6baa",
       "kind": "legacy",
       "files": ["scripts/check-delete-account-lgpd.mjs"],
