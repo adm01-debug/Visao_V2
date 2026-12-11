@@ -261,7 +261,14 @@ try {
     `SELECT active::text || '|' || schedule FROM cron.job WHERE jobname = 'evaluate-blame-alerts'`
   );
   if (!job) fail('job evaluate-blame-alerts não agendado — a avaliação nunca roda');
-  else if (job !== 't|*/10 * * * *') fail(`agendamento inesperado: '${job}'`);
+  // A fase do agendamento pode ser deslocada de proposito por
+  // 20261203210000_espalha_crons_startup_timeout.sql (espalha os disparos para
+  // derrubar o `job startup timeout`, mantendo a frequencia). Producao roda
+  // `1-59/10`, entao aceita tanto o minuto cheio quanto a fase deslocada —
+  // exigindo sempre 10 minutos entre execucoes.
+  const campoMinuto = (job.match(/^(?:t|true)\|(\S+) \* \* \* \*$/) || [])[1];
+  const aCadaDezMinutos = campoMinuto === '*/10' || /^\d{1,2}-59\/10$/.test(campoMinuto ?? '');
+  if (!aCadaDezMinutos) fail(`agendamento inesperado: '${job}' (esperado a cada 10 min)`);
 } catch {
   console.warn('⚠️  Sem permissão para ler cron.job — verificação de agendamento pulada.');
 }
