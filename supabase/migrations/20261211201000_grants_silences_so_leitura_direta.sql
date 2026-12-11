@@ -10,8 +10,12 @@
 -- `collab_purge_notifications` (cron) e `delete_user_data` (LGPD). O front
 -- (src/hooks/useCollabSilence.ts) so faz SELECT direto.
 
+BEGIN;
+
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public.collab_notification_silences FROM authenticated;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public.collab_notification_silences FROM anon;
+
+COMMIT;
 
 -- rollback:
 --   GRANT INSERT, UPDATE, DELETE ON TABLE public.collab_notification_silences TO authenticated;
