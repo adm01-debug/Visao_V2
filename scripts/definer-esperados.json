@@ -175,7 +175,6 @@
   "monitoring_center_policy",
   "my_capabilities",
   "owns_plan_and_camera",
-  "point_triggers_motion",
   "preview_success_alert",
   "prune_connectivity_resolution_telemetry",
   "prune_cron_watchdog_escalations",
