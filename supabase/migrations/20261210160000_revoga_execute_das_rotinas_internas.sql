@@ -177,6 +177,7 @@ BEGIN
     'reconcile_retention_selftest',
     'record_admission_reconcile_snapshot',
     'record_dwell_observation',
+    'record_onvif_event',
     'relay_lease_policy',
     'resolve_schedule_cameras',
     'retention_debut_selftest',
