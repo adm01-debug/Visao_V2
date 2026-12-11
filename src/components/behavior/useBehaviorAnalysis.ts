@@ -59,7 +59,7 @@ export function useBehaviorAnalysis() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cameras')
-        .select('id, name, status, thumbnail, substream_url')
+        .select('id, name, status, thumbnail, stream_url, substream_url')
         .order('name');
       if (error) throw error;
       return data || [];
@@ -129,6 +129,7 @@ export function useBehaviorAnalysis() {
         const resultado = await capturarSnapshot({
           cameraId,
           hlsUrl: cam?.substream_url ?? null,
+          fallbackHlsUrl: cam?.stream_url ?? null,
         });
         if (resultado.status === 'done' && resultado.publicUrl) {
           finalImageUrl = resultado.publicUrl;
