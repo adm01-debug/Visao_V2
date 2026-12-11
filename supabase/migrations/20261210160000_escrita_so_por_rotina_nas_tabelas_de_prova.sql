@@ -37,7 +37,11 @@
 --     public.device_registrations, public.device_registration_audit,
 --     public.maintenance_alert_events, public.maintenance_alert_escalations,
 --     public.maintenance_alert_dispatches, public.ppe_violations,
---     public.evidence_exports to authenticated;
+--     public.evidence_exports, public.collab_networks, public.collab_memberships,
+--     public.collab_entries, public.collab_matches to authenticated;
+--   create policy collab_network_secrets_admin_select on public.collab_network_secrets
+--     for select to authenticated using (has_role(auth.uid(), 'admin'::app_role));
+--     (nao recomendado — reexpoe a chave HMAC da rede ao Data API)
 --   grant select on public.push_vapid_config to authenticated;
 --   revoke select (public_key) on public.push_vapid_config from authenticated;
 --   commit;
@@ -55,8 +59,18 @@ REVOKE INSERT, UPDATE, DELETE ON
   public.maintenance_alert_events,
   public.maintenance_alert_escalations,
   public.maintenance_alert_dispatches,
-  public.evidence_exports
+  public.evidence_exports,
+  public.collab_networks,
+  public.collab_memberships,
+  public.collab_entries,
+  public.collab_matches
 FROM authenticated, anon;
+
+-- collab_network_secrets guarda a chave HMAC da rede colaborativa. A politica
+-- "collab_network_secrets_admin_select" expunha a chave a qualquer admin via
+-- Data API; a doutrina (Onda 127) exige ZERO politicas — a chave so pode ser
+-- lida por rotina SECURITY DEFINER interna.
+DROP POLICY IF EXISTS collab_network_secrets_admin_select ON public.collab_network_secrets;
 
 REVOKE DELETE ON public.ppe_violations FROM authenticated;
 REVOKE INSERT, UPDATE, DELETE ON public.ppe_violations FROM anon;
