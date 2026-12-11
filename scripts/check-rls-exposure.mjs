@@ -25,12 +25,22 @@ const DBA_FUNCTIONS = [
   'get_slow_queries',
 ];
 
+/**
+ * Excecao auditada: `push_vapid_config` guarda so a chave PUBLICA VAPID, e o
+ * navegador precisa dela para se inscrever no Web Push. `authenticated` tem
+ * SELECT apenas na coluna `public_key` (migration
+ * 20261210160000_escrita_so_por_rotina_nas_tabelas_de_prova.sql) e nenhuma
+ * escrita, entao a policy de leitura e intencionalmente irrestrita.
+ */
+const READ_ONLY_PUBLIC_CONFIG = ['push_vapid_config'];
+
 const SQL_UNRESTRICTED = `
 SELECT format('%s.%s :: %s (%s) roles=%s', schemaname, tablename, policyname, cmd, roles)
 FROM pg_policies
 WHERE schemaname = 'public'
   AND (qual = 'true' OR with_check = 'true')
   AND NOT (roles::text[] <@ ARRAY['service_role'])
+  AND NOT (cmd = 'SELECT' AND tablename = ANY(ARRAY[${READ_ONLY_PUBLIC_CONFIG.map((t) => `'${t}'`).join(', ')}]))
 ORDER BY 1;`;
 
 const SQL_PUBLIC_ROLE = `
