@@ -156,26 +156,25 @@ BEGIN
     RAISE EXCEPTION 'estoque conciliado não pode emitir: %', v_res;
   END IF;
 
-  -- 2) Janela vencida (2 anos) sem execução legível: aviso no_run.
+  -- 2) Sem execução legível: a regra pura tem de dizer no_run, severidade
+  -- warning. A condição não pode ser montada na arena: a purga roda de hora em
+  -- hora, a tabela de execuções é append-only por gatilho e
+  -- session_replication_role exige superuser.
+  IF public.admission_reconcile_classify(true, false, false, 1, 0, 0) <> 'no_run' THEN
+    RAISE EXCEPTION 'sem execução legível deveria classificar no_run';
+  END IF;
+  IF public.admission_reconcile_severity('no_run', NULL) <> 'warning' THEN
+    RAISE EXCEPTION 'no_run deveria ter severidade warning';
+  END IF;
+
+  -- 3) Janela vencida (2 anos) sem dono + execução válida declarando passivo
+  -- ZERO: o estoque vencido fica órfão e o aviso sai crítico.
   INSERT INTO public.admission_ledger_windows
     (user_id, source_id, window_start, window_end, counts, total, admitted)
   VALUES (v_user, 'gate-orphan',
           v_now - interval '730 days', v_now - interval '730 days' + interval '1 hour',
           '{"admitted":1}'::jsonb, 1, 1);
 
-  v_res := public.evaluate_admission_reconcile_alerts(v_now);
-  IF v_res->>'verdict' <> 'no_run' OR v_res->>'severity' <> 'warning'
-     OR (v_res->>'emitted')::int <> 1 THEN
-    RAISE EXCEPTION 'sem execução legível deveria emitir aviso no_run: %', v_res;
-  END IF;
-
-  -- 3) Reexecução imediata: o cooldown segura a segunda emissão.
-  v_res := public.evaluate_admission_reconcile_alerts(v_now);
-  IF (v_res->>'emitted')::int <> 0 THEN
-    RAISE EXCEPTION 'cooldown não segurou a reemissão: %', v_res;
-  END IF;
-
-  -- 4) Execução válida declarando passivo ZERO: a janela vencida vira órfã.
   INSERT INTO public.admission_ledger_purge_runs
     (executed_at, cutoff_at, retention_days, batch_cap, deleted_count, deferred_count,
      quarantined_count, capped, duration_ms)
@@ -194,6 +193,12 @@ BEGIN
      AND (detail->>'cooldown_minutes')::int = 720;
   IF v_cnt <> 1 THEN
     RAISE EXCEPTION 'detalhe do crítico não carrega órfão/cooldown medidos (n=%)', v_cnt;
+  END IF;
+
+  -- 4) Reexecução imediata: o cooldown de 720 min segura a segunda emissão.
+  v_res := public.evaluate_admission_reconcile_alerts(v_now);
+  IF (v_res->>'emitted')::int <> 0 THEN
+    RAISE EXCEPTION 'cooldown não segurou a reemissão: %', v_res;
   END IF;
 
   INSERT INTO gate_result VALUES ('DYNAMIC-OK');
