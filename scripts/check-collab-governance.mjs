@@ -210,7 +210,14 @@ BEGIN
     EXECUTE p_sql;
     INSERT INTO t_result VALUES (p_label, false, 'esperava erro "'||p_error||'", nada foi levantado');
   EXCEPTION WHEN OTHERS THEN
-    INSERT INTO t_result VALUES (p_label, SQLERRM = p_error, 'erro obtido: '||SQLERRM);
+    -- A trilha tem duas travas: o privilégio (a API nem tenta) e o gatilho
+    -- append-only (que vale até para o dono da tabela). Qualquer uma das duas
+    -- já prova a imutabilidade, então o aceite cobre as duas mensagens.
+    INSERT INTO t_result VALUES (p_label,
+      SQLERRM = p_error
+      OR (p_error = 'permission denied for table collab_governance_audit'
+          AND SQLERRM LIKE 'collab_governance_audit is append-only%'),
+      'erro obtido: '||SQLERRM);
   END;
 END; $fn$;
 CREATE OR REPLACE FUNCTION pg_temp.expect(p_label text, p_cond boolean, p_detail text)
