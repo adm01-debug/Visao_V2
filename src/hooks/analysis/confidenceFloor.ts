@@ -38,7 +38,9 @@ export function applyConfidenceFloor(result: AnalysisResult, floor: number): Ana
   // pessoa; se o modelo contou mais gente do que devolveu, a contagem segue
   // "desconhecida" como veio do servidor.
   const people_count =
-    typeof reportedPeople === 'number' && reportedPeople === originalPeople ? keptPeople : reportedPeople;
+    typeof reportedPeople === 'number' && reportedPeople === originalPeople
+      ? keptPeople
+      : reportedPeople;
 
   return { ...result, detections: kept, people_count } as AnalysisResult;
 }

@@ -85,7 +85,10 @@ export function useAnalysisExecution(
 
         // Regras e limiares veem só as detecções acima da confiança mínima do
         // usuário; tela, histórico e estatísticas seguem com o resultado original.
-        const gateable = applyConfidenceFloor(result, deps.minConfidenceFloorFor?.(analysisType) ?? 0);
+        const gateable = applyConfidenceFloor(
+          result,
+          deps.minConfidenceFloorFor?.(analysisType) ?? 0
+        );
 
         const ruleEvaluations = deps.evaluateRules(gateable, analysisType);
         const violatedRules = ruleEvaluations
