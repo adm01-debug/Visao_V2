@@ -233,6 +233,29 @@ const IGNORAR_COMPONENTE = new Set([
   'PageLoader',
   'Fragment',
 ]);
+/**
+ * Faixas (inicio, fim) das rotas declaradas sob uma condicao `X && (...)` no JSX: so existem
+ * em certos ambientes/experimentos e nao devem cobrar item de menu.
+ */
+function faixasCondicionaisRotas(corpo) {
+  const faixas = [];
+  for (const m of corpo.matchAll(/\{\s*[A-Z]\w*\s*&&\s*\(/g)) {
+    let nivel = 0;
+    const abre = m.index + m[0].lastIndexOf('(');
+    for (let i = abre; i < corpo.length; i += 1) {
+      if (corpo[i] === '(') nivel += 1;
+      else if (corpo[i] === ')') {
+        nivel -= 1;
+        if (nivel === 0) {
+          faixas.push([m.index, i]);
+          break;
+        }
+      }
+    }
+  }
+  return faixas;
+}
+
 export function lerUrls(raiz) {
   const texto = ler(raiz, ARQUIVO_ROTAS);
   const abs = path.join(raiz, ARQUIVO_ROTAS);
@@ -249,10 +272,16 @@ export function lerUrls(raiz) {
   // Tira comentário JSX ({/* ... */}) antes de dividir: um <Route> morto, comentado pra
   // desativar uma tela, não pode entrar no inventário como rota viva.
   const corpo = corpoCru.replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, '');
-  return corpo
-    .split(/<Route\b/)
-    .slice(1)
-    .map((pedaco) => {
+  // Rotas sob `CONDICAO && (...)` so existem em certos ambientes: exigir item de menu
+  // para elas gerava alerta falso.
+  const faixasCondicionais = faixasCondicionaisRotas(corpo);
+  const pedacos = [];
+  for (const m of corpo.matchAll(/<Route\b/g)) pedacos.push(m.index);
+  pedacos.push(corpo.length);
+  return pedacos
+    .slice(0, -1)
+    .map((pos, i) => {
+      const pedaco = corpo.slice(pos, pedacos[i + 1]);
       const caminho = (pedaco.match(/path(?:=|:\s*)["']([^"']+)["']/) || [])[1];
       const redireciona = (pedaco.match(/<Navigate\s+to=["']([^"']+)["']/) || [])[1] ?? null;
       const componente =
@@ -270,6 +299,8 @@ export function lerUrls(raiz) {
       const alvo = especificador ? resolverImport(raiz, abs, especificador) : null;
       return {
         caminho,
+        // So aparece quando verdadeiro para nao inflar o inventario com 93 `false`.
+        ...(faixasCondicionais.some(([a, b]) => pos > a && pos <= b) ? { condicional: true } : {}),
         componente,
         arquivo: alvo ? rel(raiz, alvo) : null,
         titulo,
@@ -287,19 +318,26 @@ export function lerUrls(raiz) {
  * id -> { rotulo, grupo, caminho, papel_minimo }. E a entrada do usuario na UI.
  */
 export const ARQUIVO_MENU = 'src/components/navigation/bottomNavData.ts';
-export function lerMenu(raiz) {
-  const texto = ler(raiz, ARQUIVO_MENU);
-  const inicio = texto.indexOf('allCategories');
+/**
+ * Sidebar do desktop: mesmos campos do menu inferior (id/label/icon/path), organizada em
+ * categorias proprias. Ignorar este arquivo marcava como "rota sem menu" telas que o
+ * usuario abre normalmente pela lateral.
+ */
+export const ARQUIVO_MENU_LATERAL = 'src/components/sidebar/config/categories.ts';
+
+function lerMenuDoArquivo(raiz, arquivo, marcador) {
+  const texto = ler(raiz, arquivo);
+  const inicio = marcador ? texto.indexOf(marcador) : -1;
   const corpo = inicio >= 0 ? texto.slice(inicio) : texto;
   // Cada categoria abre com id/label/icon/defaultPath; os items vem depois, ate a proxima categoria.
   const categorias = [
     ...corpo.matchAll(
-      /\{\s*\n?\s*id:\s*'([^']+)',\s*\n?\s*label:\s*'([^']+)',\s*\n?\s*icon:\s*\w+,\s*\n?\s*defaultPath:\s*'([^']+)'/g
+      /\{\s*(?:\/\/[^\n]*\n\s*)*\n?\s*id:\s*'([^']+)',\s*\n?\s*label:\s*'([^']+)',\s*\n?\s*icon:\s*\w+,\s*\n?\s*(?:defaultPath|items):/g
     ),
-  ].map((m) => ({ id: m[1], label: m[2], defaultPath: m[3], pos: m.index }));
+  ].map((m) => ({ id: m[1], label: m[2], defaultPath: m[3] ?? null, pos: m.index }));
   const menu = {};
   for (const m of corpo.matchAll(
-    /\{\s*id:\s*'([^']+)',\s*label:\s*'([^']+)',\s*icon:\s*\w+,\s*path:\s*'([^']+)'([^}]*)\}/g
+    /\{\s*(?:\/\/[^\n]*\n\s*)*id:\s*'([^']+)',\s*label:\s*'([^']+)',\s*icon:\s*\w+,\s*path:\s*'([^']+)'([^}]*)\}/g
   )) {
     const categoria = categorias.filter((c) => c.pos < m.index).pop() ?? null;
     menu[m[1]] = {
@@ -311,6 +349,48 @@ export function lerMenu(raiz) {
     };
   }
   return menu;
+}
+
+/** Itens de navegacao das duas fontes de menu: inferior (mobile) e lateral (desktop). */
+export function lerMenu(raiz) {
+  const lateral = lerMenuDoArquivo(raiz, ARQUIVO_MENU_LATERAL, null);
+  const inferior = lerMenuDoArquivo(raiz, ARQUIVO_MENU, 'allCategories');
+  const menu = {};
+  for (const [id, item] of Object.entries(lateral)) menu[`lateral:${id}`] = item;
+  // Ids iguais nos dois arquivos apontam para o mesmo destino; o menu inferior e a entrada
+  // principal do usuario, entao ele prevalece.
+  Object.assign(menu, inferior);
+  return menu;
+}
+
+/**
+ * Caminhos de rota que alguma tela alcanca por `<Link to="/x">` ou `navigate('/x')`. Uma rota
+ * assim tem entrada na UI mesmo sem item de menu: o usuario chega por um botao, nao pela URL.
+ */
+export function rotasComLinkInterno(raiz) {
+  const alvos = new Set();
+  const ignorar = new Set(['__tests__', 'node_modules', 'dist']);
+  const caminhar = (dir) => {
+    let entradas;
+    try {
+      entradas = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entradas) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (!ignorar.has(e.name)) caminhar(p);
+        continue;
+      }
+      if (!/\.(tsx?|jsx?)$/.test(e.name)) continue;
+      const texto = fs.readFileSync(p, 'utf8');
+      for (const m of texto.matchAll(/(?:to=|navigate\(|href=)\s*["'`](\/[\w\-/]*)["'`]/g))
+        alvos.add(m[1]);
+    }
+  };
+  caminhar(path.join(raiz, 'src'));
+  return alvos;
 }
 
 /** Monta o inventario inteiro a partir de uma raiz de repo. */
@@ -347,6 +427,7 @@ function gerarRotas(raiz = RAIZ_PADRAO) {
     }
 
   const caminhosDeRota = new Set(urls.map((u) => u.caminho));
+  const caminhosComLink = rotasComLinkInterno(raiz);
   const problemas = [
     ...Object.entries(menu)
       .filter(([, i]) => !caminhosDeRota.has(i.caminho))
@@ -357,11 +438,19 @@ function gerarRotas(raiz = RAIZ_PADRAO) {
         detalhe: `item "${i.rotulo}" aponta para ${i.caminho}, que nao tem <Route> em ${ARQUIVO_ROTAS}`,
       })),
     ...urls
-      .filter((u) => u.protegida && !u.menu && !u.redireciona && !u.caminho.includes(':'))
+      .filter(
+        (u) =>
+          u.protegida &&
+          !u.menu &&
+          !u.redireciona &&
+          !u.condicional &&
+          !caminhosComLink.has(u.caminho) &&
+          !u.caminho.includes(':')
+      )
       .map((u) => ({
         tipo: 'rota_sem_menu',
         id: u.caminho,
-        detalhe: 'rota protegida sem item em bottomNavData: so chega quem digita a URL',
+        detalhe: `rota protegida sem item em ${ARQUIVO_MENU} nem em ${ARQUIVO_MENU_LATERAL} e sem link de outra tela: so chega quem digita a URL`,
       })),
     ...urls
       .filter((u) => u.componente && !u.arquivo && !u.redireciona)
@@ -377,7 +466,7 @@ function gerarRotas(raiz = RAIZ_PADRAO) {
 
   return {
     format_version: 1,
-    fonte: `scripts/inventario/gerar-rotas.mjs (le ${ARQUIVO_ROTAS}, ${ARQUIVO_MENU} e os imports de cada pagina)`,
+    fonte: `scripts/inventario/gerar-rotas.mjs (le ${ARQUIVO_ROTAS}, ${ARQUIVO_MENU}, ${ARQUIVO_MENU_LATERAL} e os imports de cada pagina)`,
     resumo: {
       urls: urls.length,
       rotas_com_pagina: urls.filter((u) => u.arquivo).length,

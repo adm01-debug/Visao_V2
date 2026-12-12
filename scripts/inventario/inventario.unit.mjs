@@ -25,8 +25,10 @@ import {
   resolverImport,
   lerUrls,
   lerMenu,
+  rotasComLinkInterno,
   ARQUIVO_ROTAS,
   ARQUIVO_MENU,
+  ARQUIVO_MENU_LATERAL,
 } from './gerar-rotas.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..', '..');
@@ -369,6 +371,26 @@ test('lerUrls e lerMenu leem o App.tsx e o bottomNavData deste repo', () => {
   assert.equal(menu.rules.papel_minimo, 'manager');
   assert.ok(Object.keys(menu).length > 10);
   assert.ok(fs.existsSync(path.join(RAIZ, ARQUIVO_MENU)));
+});
+
+test('lerMenu soma a sidebar lateral e nao so o menu inferior', () => {
+  const menu = lerMenu(RAIZ);
+  assert.ok(fs.existsSync(path.join(RAIZ, ARQUIVO_MENU_LATERAL)));
+  // /planta-baixa so existe na sidebar e o item tem comentario entre `{` e `id`.
+  assert.equal(menu['lateral:site-plan'].caminho, '/planta-baixa');
+  assert.equal(menu['lateral:site-plan'].grupo, 'Gestão');
+});
+
+test('rotasComLinkInterno ve destino de <Link> e rotas condicionais ficam fora do menu', () => {
+  const comLink = rotasComLinkInterno(RAIZ);
+  assert.ok(comLink.has('/playback'), 'NvrDownloadsPage linka /playback');
+  const urls = lerUrls(RAIZ);
+  assert.equal(
+    urls.find((u) => u.caminho === '/dev/loading-states').condicional,
+    true,
+    'rota sob DEV_ROUTES_ENABLED nao cobra item de menu'
+  );
+  assert.equal(urls.find((u) => u.caminho === '/dashboard').condicional, undefined);
 });
 
 test('lerUrls resolve lazy condicional em fixture isolada', () => {

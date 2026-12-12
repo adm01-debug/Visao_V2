@@ -1,15 +1,15 @@
 {
   "format_version": 1,
-  "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/components/navigation/bottomNavData.ts e os imports de cada pagina)",
+  "fonte": "scripts/inventario/gerar-rotas.mjs (le src/App.tsx, src/components/navigation/bottomNavData.ts, src/components/sidebar/config/categories.ts e os imports de cada pagina)",
   "resumo": {
     "urls": 93,
     "rotas_com_pagina": 80,
     "redirecionamentos": 13,
     "protegidas": 69,
-    "itens_de_menu": 36,
-    "caminhos_no_menu": 36,
-    "hooks_distintos": 146,
-    "problemas": 30
+    "itens_de_menu": 95,
+    "caminhos_no_menu": 59,
+    "hooks_distintos": 147,
+    "problemas": 0
   },
   "urls": [
     {
@@ -53,6 +53,7 @@
     },
     {
       "caminho": "/__test/live-preview",
+      "condicional": true,
       "componente": "LivePreviewHarnessPage",
       "arquivo": "src/pages/dev/LivePreviewHarnessPage.tsx",
       "titulo": "Live Preview Harness",
@@ -74,6 +75,7 @@
     },
     {
       "caminho": "/__test/ptz-calibration",
+      "condicional": true,
       "componente": "PtzCalibrationHarnessPage",
       "arquivo": "src/pages/dev/PtzCalibrationHarnessPage.tsx",
       "titulo": "PTZ Calibration Harness",
@@ -130,6 +132,12 @@
       "papel_minimo": "admin",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:api-usage",
+          "rotulo": "Uso da API",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        },
         {
           "id": "api-usage",
           "rotulo": "API",
@@ -222,6 +230,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:csp-reports",
+          "rotulo": "Relatórios CSP",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        },
+        {
           "id": "csp-reports",
           "rotulo": "CSP",
           "grupo": "Config",
@@ -311,7 +325,14 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:feedback",
+          "rotulo": "Feedback",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        }
+      ],
       "arquivos_lidos": 42,
       "hooks": [
         {
@@ -396,6 +417,12 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:local-agents",
+          "rotulo": "Agentes Locais",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        },
         {
           "id": "local-agents",
           "rotulo": "Agentes",
@@ -515,6 +542,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:alerts",
+          "rotulo": "Alertas",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        },
         {
           "id": "alerts",
           "rotulo": "Alertas",
@@ -636,6 +669,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:alerts-timeline",
+          "rotulo": "Timeline de Alertas",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        },
+        {
           "id": "alerts-timeline",
           "rotulo": "Timeline",
           "grupo": "Segurança",
@@ -741,6 +780,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:analytics",
+          "rotulo": "Analytics",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "analytics",
           "rotulo": "Analytics",
@@ -884,6 +929,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:automation-rules",
+          "rotulo": "Automação",
+          "grupo": "Segurança",
+          "papel_minimo": "manager"
+        },
+        {
           "id": "automation",
           "rotulo": "Autom.",
           "grupo": "Segurança",
@@ -992,6 +1043,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:bandwidth-monitor",
+          "rotulo": "Consumo de Banda",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
+        {
           "id": "bandwidth-monitor",
           "rotulo": "Banda",
           "grupo": "Monitor",
@@ -1086,7 +1143,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:behavior-detection",
+          "rotulo": "Comportamento",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 48,
       "hooks": [
         {
@@ -1182,7 +1246,14 @@
       "protegida": true,
       "papel_minimo": "operator",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:face-search",
+          "rotulo": "Busca de Faces",
+          "grupo": "Inteligência",
+          "papel_minimo": "operator"
+        }
+      ],
       "arquivos_lidos": 59,
       "hooks": [
         {
@@ -1278,13 +1349,19 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:cameras",
+          "rotulo": "Câmeras",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
+        {
           "id": "cameras",
           "rotulo": "Câmeras",
           "grupo": "Monitor",
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 91,
+      "arquivos_lidos": 92,
       "hooks": [
         {
           "nome": "useActiveRelayAgents",
@@ -1349,6 +1426,10 @@
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "usePullToRefresh",
+          "arquivo": "src/hooks/usePullToRefresh.ts"
         },
         {
           "nome": "useRelayAgentHealth",
@@ -1542,7 +1623,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:fleet-health",
+          "rotulo": "Saúde da Frota",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 48,
       "hooks": [
         {
@@ -1658,6 +1746,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:monitoring-centers",
+          "rotulo": "Centrais",
+          "grupo": "Segurança",
+          "papel_minimo": "manager"
+        },
+        {
           "id": "monitoring-centers",
           "rotulo": "Centrais",
           "grupo": "Segurança",
@@ -1721,11 +1815,11 @@
       ],
       "buckets": [],
       "edges": [
-        "health"
+        "health",
+        "monitoring-center-test-event"
       ],
       "rpcs": [
-        "collab_unread_counts",
-        "enqueue_monitoring_center_event"
+        "collab_unread_counts"
       ],
       "tabelas": [
         "alerts",
@@ -1743,6 +1837,7 @@
     },
     {
       "caminho": "/cls-report",
+      "condicional": true,
       "componente": "CLSReportPage",
       "arquivo": "src/pages/CLSReportPage.tsx",
       "titulo": "Relatório CLS",
@@ -1832,7 +1927,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:collaborator-flow",
+          "rotulo": "Fluxo",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 44,
       "hooks": [
         {
@@ -1916,7 +2018,14 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:attestation-conference",
+          "rotulo": "Conferência de Atestado",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        }
+      ],
       "arquivos_lidos": 46,
       "hooks": [
         {
@@ -2000,7 +2109,14 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:coverage",
+          "rotulo": "Cobertura",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        }
+      ],
       "arquivos_lidos": 8,
       "hooks": [],
       "buckets": [],
@@ -2018,6 +2134,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:dashboard",
+          "rotulo": "Dashboard",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
         {
           "id": "dashboard",
           "rotulo": "Dashboard",
@@ -2252,6 +2374,7 @@
     },
     {
       "caminho": "/dev/loading-states",
+      "condicional": true,
       "componente": "LoadingStatesChecklistPage",
       "arquivo": "src/pages/LoadingStatesChecklistPage.tsx",
       "titulo": "Loading States Checklist",
@@ -2341,7 +2464,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:device-registrations",
+          "rotulo": "Conexão por Registro",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 51,
       "hooks": [
         {
@@ -2465,7 +2595,14 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:alarm-schemes",
+          "rotulo": "Esquemas de alarme",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 63,
       "hooks": [
         {
@@ -2576,6 +2713,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:evaluation",
+          "rotulo": "Avaliação de Detecções",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "evaluation",
           "rotulo": "Avaliação",
@@ -2692,6 +2835,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:event-alerts",
+          "rotulo": "Alertas de Evento",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        },
+        {
           "id": "event-alerts",
           "rotulo": "Eventos",
           "grupo": "Segurança",
@@ -2806,7 +2955,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:out-of-area",
+          "rotulo": "Fora da Área",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 41,
       "hooks": [
         {
@@ -2890,7 +3046,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:night-events",
+          "rotulo": "Alertas Noturnos",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 41,
       "hooks": [
         {
@@ -2975,6 +3138,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:face-recognition",
+          "rotulo": "Reconhecimento",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "face",
           "rotulo": "Facial",
@@ -3133,7 +3302,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:goals-alerts",
+          "rotulo": "Metas & KPIs",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 45,
       "hooks": [
         {
@@ -3217,6 +3393,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:heatmap",
+          "rotulo": "Mapa de Calor",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "heatmap",
           "rotulo": "Calor",
@@ -3400,7 +3582,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:journey-reports",
+          "rotulo": "Jornada",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 45,
       "hooks": [
         {
@@ -3491,6 +3680,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:license-plate",
+          "rotulo": "Placas",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "plates",
           "rotulo": "Placas",
@@ -3640,6 +3835,12 @@
       "papel_minimo": "admin",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:maintenance-console",
+          "rotulo": "Manutenção",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        },
         {
           "id": "maintenance",
           "rotulo": "Manut.",
@@ -3819,6 +4020,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:motion-masks",
+          "rotulo": "Máscaras de Movimento",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
+        {
           "id": "motion-masks",
           "rotulo": "Máscaras",
           "grupo": "Monitor",
@@ -3916,7 +4123,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:incident-notifications",
+          "rotulo": "Notificações",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 42,
       "hooks": [
         {
@@ -4002,6 +4216,12 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:notifications",
+          "rotulo": "Notificações",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        },
         {
           "id": "notifications",
           "rotulo": "Notif.",
@@ -4126,7 +4346,14 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:nvrs",
+          "rotulo": "NVRs",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 43,
       "hooks": [
         {
@@ -4304,6 +4531,12 @@
       "papel_minimo": "admin",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:operations",
+          "rotulo": "Operações",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        },
         {
           "id": "operations",
           "rotulo": "Operações",
@@ -4483,6 +4716,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:panic-events",
+          "rotulo": "Pânico",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        },
+        {
           "id": "panic",
           "rotulo": "Pânico",
           "grupo": "Segurança",
@@ -4581,6 +4820,12 @@
       "papel_minimo": "operator",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:people",
+          "rotulo": "Colaboradores",
+          "grupo": "Gestão",
+          "papel_minimo": "operator"
+        },
         {
           "id": "people",
           "rotulo": "Pessoas",
@@ -4719,7 +4964,14 @@
       "protegida": true,
       "papel_minimo": "operator",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:site-plan",
+          "rotulo": "Planta Baixa",
+          "grupo": "Gestão",
+          "papel_minimo": "operator"
+        }
+      ],
       "arquivos_lidos": 69,
       "hooks": [
         {
@@ -5082,6 +5334,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:ppe",
+          "rotulo": "EPIs",
+          "grupo": "Segurança",
+          "papel_minimo": null
+        },
+        {
           "id": "ppe",
           "rotulo": "EPIs",
           "grupo": "Segurança",
@@ -5228,7 +5486,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:productivity",
+          "rotulo": "Produtividade",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 42,
       "hooks": [
         {
@@ -5405,6 +5670,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:recognition-analytics",
+          "rotulo": "Reconhec. Analytics",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
+        {
           "id": "recognition-analytics",
           "rotulo": "Rec. IA",
           "grupo": "Intel",
@@ -5494,7 +5765,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:recognition-logs",
+          "rotulo": "Logs Reconhec.",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 49,
       "hooks": [
         {
@@ -5600,6 +5878,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:recordings",
+          "rotulo": "Gravações",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
         {
           "id": "recordings",
           "rotulo": "Gravações",
@@ -5719,6 +6003,12 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:collab-network",
+          "rotulo": "Rede Colaborativa",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        },
         {
           "id": "collab",
           "rotulo": "Rede",
@@ -5853,7 +6143,14 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:evidence-exports",
+          "rotulo": "Registro Probatório",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        }
+      ],
       "arquivos_lidos": 55,
       "hooks": [
         {
@@ -5956,7 +6253,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:weekly-report",
+          "rotulo": "Relatório Semanal",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 47,
       "hooks": [
         {
@@ -6048,6 +6352,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:reports",
+          "rotulo": "Relatórios",
+          "grupo": "Inteligência",
+          "papel_minimo": null
+        },
         {
           "id": "reports",
           "rotulo": "Relat.",
@@ -6162,6 +6472,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:schedules",
+          "rotulo": "Agendamentos",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
+        {
           "id": "schedules",
           "rotulo": "Agenda",
           "grupo": "Monitor",
@@ -6267,6 +6583,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:security-rules",
+          "rotulo": "Regras",
+          "grupo": "Segurança",
+          "papel_minimo": "manager"
+        },
+        {
           "id": "rules",
           "rotulo": "Regras",
           "grupo": "Segurança",
@@ -6368,6 +6690,12 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:settings-general",
+          "rotulo": "Geral",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        },
         {
           "id": "general",
           "rotulo": "Geral",
@@ -6497,6 +6825,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:stream-alert-thresholds",
+          "rotulo": "Limites de Alerta",
+          "grupo": "Gestão",
+          "papel_minimo": "manager"
+        },
+        {
           "id": "stream-alert-thresholds",
           "rotulo": "Limites",
           "grupo": "Config",
@@ -6591,6 +6925,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:stream-health",
+          "rotulo": "Saúde dos Streams",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
         {
           "id": "stream-health",
           "rotulo": "Saúde",
@@ -6687,6 +7027,12 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:streams",
+          "rotulo": "Streams",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        },
         {
           "id": "streams",
           "rotulo": "Streams",
@@ -6906,6 +7252,12 @@
       "redireciona": null,
       "menu": [
         {
+          "id": "lateral:telegram",
+          "rotulo": "Telegram",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        },
+        {
           "id": "telegram",
           "rotulo": "Telegram",
           "grupo": "Config",
@@ -7000,7 +7352,14 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:test-mode",
+          "rotulo": "Modo Teste",
+          "grupo": "Segurança",
+          "papel_minimo": "manager"
+        }
+      ],
       "arquivos_lidos": 46,
       "hooks": [
         {
@@ -7088,6 +7447,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:timelapse",
+          "rotulo": "Timelapse",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        },
         {
           "id": "timelapse",
           "rotulo": "Timelapse",
@@ -7187,7 +7552,14 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:users",
+          "rotulo": "Usuários",
+          "grupo": "Gestão",
+          "papel_minimo": "admin"
+        }
+      ],
       "arquivos_lidos": 48,
       "hooks": [
         {
@@ -7300,7 +7672,14 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": null,
+      "menu": [
+        {
+          "id": "lateral:favorite-views",
+          "rotulo": "Visualizações",
+          "grupo": "Monitoramento",
+          "papel_minimo": null
+        }
+      ],
       "arquivos_lidos": 52,
       "hooks": [
         {
@@ -7398,6 +7777,12 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": [
+        {
+          "id": "lateral:zones",
+          "rotulo": "Zonas",
+          "grupo": "Gestão",
+          "papel_minimo": null
+        },
         {
           "id": "zones",
           "rotulo": "Zonas",
@@ -7603,6 +7988,419 @@
       "caminho": "/heatmap",
       "grupo": "Intel",
       "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:alarm-schemes": {
+      "rotulo": "Esquemas de alarme",
+      "caminho": "/esquemas-de-alarme",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:alerts": {
+      "rotulo": "Alertas",
+      "caminho": "/alerts",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:alerts-timeline": {
+      "rotulo": "Timeline de Alertas",
+      "caminho": "/alerts-timeline",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:analytics": {
+      "rotulo": "Analytics",
+      "caminho": "/analytics",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:api-usage": {
+      "rotulo": "Uso da API",
+      "caminho": "/admin/api-usage",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:attestation-conference": {
+      "rotulo": "Conferência de Atestado",
+      "caminho": "/conferencia-atestado",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
+    "lateral:automation-rules": {
+      "rotulo": "Automação",
+      "caminho": "/automation-rules",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": "manager"
+    },
+    "lateral:bandwidth-monitor": {
+      "rotulo": "Consumo de Banda",
+      "caminho": "/bandwidth-monitor",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:behavior-detection": {
+      "rotulo": "Comportamento",
+      "caminho": "/behavior-detection",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:cameras": {
+      "rotulo": "Câmeras",
+      "caminho": "/cameras",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:collab-network": {
+      "rotulo": "Rede Colaborativa",
+      "caminho": "/rede-colaborativa",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
+    "lateral:collaborator-flow": {
+      "rotulo": "Fluxo",
+      "caminho": "/collaborator-flow",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:coverage": {
+      "rotulo": "Cobertura",
+      "caminho": "/coverage",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:csp-reports": {
+      "rotulo": "Relatórios CSP",
+      "caminho": "/admin/csp-reports",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:dashboard": {
+      "rotulo": "Dashboard",
+      "caminho": "/dashboard",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:device-registrations": {
+      "rotulo": "Conexão por Registro",
+      "caminho": "/dispositivos",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:evaluation": {
+      "rotulo": "Avaliação de Detecções",
+      "caminho": "/evaluation",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:event-alerts": {
+      "rotulo": "Alertas de Evento",
+      "caminho": "/event-alerts",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:evidence-exports": {
+      "rotulo": "Registro Probatório",
+      "caminho": "/registro-probatorio",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
+    "lateral:face-recognition": {
+      "rotulo": "Reconhecimento",
+      "caminho": "/face-recognition",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:face-search": {
+      "rotulo": "Busca de Faces",
+      "caminho": "/busca-de-faces",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": "operator"
+    },
+    "lateral:favorite-views": {
+      "rotulo": "Visualizações",
+      "caminho": "/visualizacoes",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:feedback": {
+      "rotulo": "Feedback",
+      "caminho": "/admin/feedback",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:fleet-health": {
+      "rotulo": "Saúde da Frota",
+      "caminho": "/cameras/frota",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:goals-alerts": {
+      "rotulo": "Metas & KPIs",
+      "caminho": "/goals-alerts",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:heatmap": {
+      "rotulo": "Mapa de Calor",
+      "caminho": "/heatmap",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:incident-notifications": {
+      "rotulo": "Notificações",
+      "caminho": "/notificacoes",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:journey-reports": {
+      "rotulo": "Jornada",
+      "caminho": "/journey-reports",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:license-plate": {
+      "rotulo": "Placas",
+      "caminho": "/license-plate",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:local-agents": {
+      "rotulo": "Agentes Locais",
+      "caminho": "/agentes-locais",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
+    "lateral:maintenance-console": {
+      "rotulo": "Manutenção",
+      "caminho": "/manutencao",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:monitoring-centers": {
+      "rotulo": "Centrais",
+      "caminho": "/centrais-monitoramento",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": "manager"
+    },
+    "lateral:motion-masks": {
+      "rotulo": "Máscaras de Movimento",
+      "caminho": "/motion-masks",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:night-events": {
+      "rotulo": "Alertas Noturnos",
+      "caminho": "/eventos/noturnos",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:notifications": {
+      "rotulo": "Notificações",
+      "caminho": "/notification-settings",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:nvrs": {
+      "rotulo": "NVRs",
+      "caminho": "/nvrs",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:operations": {
+      "rotulo": "Operações",
+      "caminho": "/operations",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:out-of-area": {
+      "rotulo": "Fora da Área",
+      "caminho": "/eventos/fora-de-area",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:panic-events": {
+      "rotulo": "Pânico",
+      "caminho": "/panic-events",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:people": {
+      "rotulo": "Colaboradores",
+      "caminho": "/people",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "operator"
+    },
+    "lateral:ppe": {
+      "rotulo": "EPIs",
+      "caminho": "/ppe",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": null
+    },
+    "lateral:productivity": {
+      "rotulo": "Produtividade",
+      "caminho": "/productivity",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:recognition-analytics": {
+      "rotulo": "Reconhec. Analytics",
+      "caminho": "/recognition-analytics",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:recognition-logs": {
+      "rotulo": "Logs Reconhec.",
+      "caminho": "/recognition-logs",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:recordings": {
+      "rotulo": "Gravações",
+      "caminho": "/recordings",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:reports": {
+      "rotulo": "Relatórios",
+      "caminho": "/reports",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:schedules": {
+      "rotulo": "Agendamentos",
+      "caminho": "/schedules",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:security-rules": {
+      "rotulo": "Regras",
+      "caminho": "/security",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": "manager"
+    },
+    "lateral:settings-general": {
+      "rotulo": "Geral",
+      "caminho": "/settings",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:site-plan": {
+      "rotulo": "Planta Baixa",
+      "caminho": "/planta-baixa",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "operator"
+    },
+    "lateral:stream-alert-thresholds": {
+      "rotulo": "Limites de Alerta",
+      "caminho": "/stream-alert-thresholds",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "manager"
+    },
+    "lateral:stream-health": {
+      "rotulo": "Saúde dos Streams",
+      "caminho": "/stream-health",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:streams": {
+      "rotulo": "Streams",
+      "caminho": "/stream-settings",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:telegram": {
+      "rotulo": "Telegram",
+      "caminho": "/telegram-settings",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": null
+    },
+    "lateral:test-mode": {
+      "rotulo": "Modo Teste",
+      "caminho": "/test-mode",
+      "grupo": "Segurança",
+      "grupo_id": "security",
+      "papel_minimo": "manager"
+    },
+    "lateral:timelapse": {
+      "rotulo": "Timelapse",
+      "caminho": "/timelapse",
+      "grupo": "Monitoramento",
+      "grupo_id": "monitoring",
+      "papel_minimo": null
+    },
+    "lateral:users": {
+      "rotulo": "Usuários",
+      "caminho": "/users",
+      "grupo": "Gestão",
+      "grupo_id": "management",
+      "papel_minimo": "admin"
+    },
+    "lateral:weekly-report": {
+      "rotulo": "Relatório Semanal",
+      "caminho": "/relatorio-semanal",
+      "grupo": "Inteligência",
+      "grupo_id": "intelligence",
+      "papel_minimo": null
+    },
+    "lateral:zones": {
+      "rotulo": "Zonas",
+      "caminho": "/zones",
+      "grupo": "Gestão",
+      "grupo_id": "management",
       "papel_minimo": null
     },
     "local-agents": {
@@ -8856,6 +9654,12 @@
         "/relatorio-semanal"
       ]
     },
+    "usePullToRefresh": {
+      "arquivo": "src/hooks/usePullToRefresh.ts",
+      "rotas": [
+        "/cameras"
+      ]
+    },
     "useRealtimeAlertNotifications": {
       "arquivo": "src/hooks/useRealtimeAlertNotifications.ts",
       "rotas": [
@@ -9579,156 +10383,5 @@
       ]
     }
   },
-  "problemas": [
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/admin/feedback",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/behavior-detection",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/busca-de-faces",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/cameras/frota",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/cls-report",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/collaborator-flow",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/conferencia-atestado",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/coverage",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/dev/loading-states",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/dispositivos",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/esquemas-de-alarme",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/eventos/fora-de-area",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/eventos/noturnos",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/goals-alerts",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/help",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/journey-reports",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/notificacoes",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/nvrs",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/planta-baixa",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/playback",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/playback/downloads",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/playback/downloads/history",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/productivity",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/profile",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/recognition-logs",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/registro-probatorio",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/relatorio-semanal",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/test-mode",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/users",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    },
-    {
-      "tipo": "rota_sem_menu",
-      "id": "/visualizacoes",
-      "detalhe": "rota protegida sem item em bottomNavData: so chega quem digita a URL"
-    }
-  ]
+  "problemas": []
 }

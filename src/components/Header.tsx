@@ -1,5 +1,12 @@
 import React from 'react';
 import { UserAvatar } from '@/components/UserAvatar';
+import { Link } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { NotificationBell } from '@/components/NotificationBell';
 import { AnalysisHistoryPanel } from '@/components/AnalysisHistoryPanel';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -112,7 +119,25 @@ export const Header = React.forwardRef<HTMLElement, { className?: string }>(func
 
           <AnalysisHistoryPanel />
           <NotificationBell />
-          <UserAvatar />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Meu perfil e ajuda"
+                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <UserAvatar />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to="/profile">Meu perfil</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/help">Ajuda</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
