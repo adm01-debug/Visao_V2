@@ -23,16 +23,12 @@ function RecipientList({
   onAdd,
   inputType,
   placeholder,
-  testChannel: _testChannel,
-  onTest: _onTest,
 }: {
   items: string[];
   onRemove: (item: string) => void;
   onAdd: (value: string) => void;
   inputType: string;
   placeholder: string;
-  testChannel: string;
-  onTest: (channel: string) => void;
 }) {
   const [value, setValue] = useState('');
 
@@ -136,8 +132,6 @@ export function ChannelsTab({ config, onUpdate, onToggleChannel, onTest }: Chann
             items={config.email_recipients}
             inputType="email"
             placeholder="email@exemplo.com"
-            testChannel="email"
-            onTest={onTest}
             onAdd={(v) => onUpdate({ email_recipients: [...config.email_recipients, v] })}
             onRemove={(v) =>
               onUpdate({ email_recipients: config.email_recipients.filter((e) => e !== v) })
@@ -167,8 +161,6 @@ export function ChannelsTab({ config, onUpdate, onToggleChannel, onTest }: Chann
             items={config.phone_recipients}
             inputType="tel"
             placeholder="+55 11 99999-9999"
-            testChannel="whatsapp"
-            onTest={onTest}
             onAdd={(v) => onUpdate({ phone_recipients: [...config.phone_recipients, v] })}
             onRemove={(v) =>
               onUpdate({ phone_recipients: config.phone_recipients.filter((p) => p !== v) })
@@ -194,19 +186,13 @@ export function ChannelsTab({ config, onUpdate, onToggleChannel, onTest }: Chann
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <RecipientList
-              items={config.webhook_urls}
-              inputType="url"
-              placeholder="https://api.exemplo.com/webhook"
-              testChannel="webhook"
-              onTest={onTest}
-              onAdd={(v) => onUpdate({ webhook_urls: [...config.webhook_urls, v] })}
-              onRemove={(v) =>
-                onUpdate({ webhook_urls: config.webhook_urls.filter((w) => w !== v) })
-              }
-            />
-          </CardContent>
+          <RecipientList
+            items={config.webhook_urls}
+            inputType="url"
+            placeholder="https://api.exemplo.com/webhook"
+            onAdd={(v) => onUpdate({ webhook_urls: [...config.webhook_urls, v] })}
+            onRemove={(v) => onUpdate({ webhook_urls: config.webhook_urls.filter((w) => w !== v) })}
+          />
         </Card>
       )}
     </div>
