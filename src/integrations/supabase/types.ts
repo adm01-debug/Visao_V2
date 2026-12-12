@@ -991,6 +991,41 @@ export type Database = {
         }
         Relationships: []
       }
+      biometric_consent_events: {
+        Row: {
+          event: string
+          id: string
+          occurred_at: string
+          person_id: string
+          term_version: string | null
+          user_id: string
+        }
+        Insert: {
+          event: string
+          id?: string
+          occurred_at?: string
+          person_id: string
+          term_version?: string | null
+          user_id: string
+        }
+        Update: {
+          event?: string
+          id?: string
+          occurred_at?: string
+          person_id?: string
+          term_version?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'biometric_consent_events_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'registered_persons'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       behavior_analyses: {
         Row: {
           alerts: Json
@@ -7670,6 +7705,9 @@ export type Database = {
       }
       registered_persons: {
         Row: {
+          biometric_consent_at: string | null
+          biometric_consent_revoked_at: string | null
+          biometric_consent_term_version: string | null
           created_at: string
           department: string | null
           encoding_migrated_at: string | null
@@ -7686,6 +7724,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          biometric_consent_at?: string | null
+          biometric_consent_revoked_at?: string | null
+          biometric_consent_term_version?: string | null
           created_at?: string
           department?: string | null
           encoding_migrated_at?: string | null
@@ -7702,6 +7743,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          biometric_consent_at?: string | null
+          biometric_consent_revoked_at?: string | null
+          biometric_consent_term_version?: string | null
           created_at?: string
           department?: string | null
           encoding_migrated_at?: string | null

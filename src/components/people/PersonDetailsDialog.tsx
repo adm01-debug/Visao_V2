@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Edit, Trash2, ScanFace, CheckCircle, XCircle } from 'lucide-react';
+import {
+  Edit,
+  Trash2,
+  ScanFace,
+  CheckCircle,
+  XCircle,
+  ShieldCheck,
+  ShieldAlert,
+  ShieldX,
+} from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +27,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import {
+  BIOMETRIC_CONSENT_VERSION,
+  biometricConsentStatus,
+  useBiometricConsent,
+  type BiometricConsentStatus,
+} from '@/hooks/useBiometricConsent';
 import type { DbPerson, DbRecognitionLog } from './types';
 
 interface PersonDetailsDialogProps {
@@ -26,6 +41,8 @@ interface PersonDetailsDialogProps {
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** N-170: chamado depois de revogar/registrar consentimento, para recarregar a lista. */
+  onConsentChanged?: () => void;
 }
 
 export function PersonDetailsDialog({
@@ -34,9 +51,36 @@ export function PersonDetailsDialog({
   onClose,
   onEdit,
   onDelete,
+  onConsentChanged,
 }: PersonDetailsDialogProps) {
   const [recognitionLogs, setRecognitionLogs] = useState<DbRecognitionLog[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
+  // Estado local do consentimento: a prop `person` so muda quando a pagina
+  // recarrega, e a acao precisa refletir na hora.
+  const [consentStatus, setConsentStatus] = useState<BiometricConsentStatus>('missing');
+  const { saving: savingConsent, grant, revoke } = useBiometricConsent();
+
+  useEffect(() => {
+    setConsentStatus(biometricConsentStatus(person));
+  }, [person]);
+
+  const handleRevokeConsent = async () => {
+    if (!person) return;
+    const ok = await revoke(person.id, person.name);
+    if (ok) {
+      setConsentStatus('revoked');
+      onConsentChanged?.();
+    }
+  };
+
+  const handleGrantConsent = async () => {
+    if (!person) return;
+    const ok = await grant(person.id);
+    if (ok) {
+      setConsentStatus('granted');
+      onConsentChanged?.();
+    }
+  };
 
   useEffect(() => {
     if (person && isOpen) {
@@ -75,6 +119,29 @@ export function PersonDetailsDialog({
                 <Badge variant={person.is_active ? 'default' : 'secondary'} className="text-xs">
                   {person.is_active ? 'Ativo' : 'Inativo'}
                 </Badge>
+                <Badge
+                  variant={
+                    consentStatus === 'granted'
+                      ? 'default'
+                      : consentStatus === 'revoked'
+                        ? 'destructive'
+                        : 'secondary'
+                  }
+                  className="text-xs gap-1"
+                >
+                  {consentStatus === 'granted' ? (
+                    <ShieldCheck className="w-3 h-3" />
+                  ) : consentStatus === 'revoked' ? (
+                    <ShieldX className="w-3 h-3" />
+                  ) : (
+                    <ShieldAlert className="w-3 h-3" />
+                  )}
+                  {consentStatus === 'granted'
+                    ? 'Biometria consentida'
+                    : consentStatus === 'revoked'
+                      ? 'Consentimento revogado'
+                      : 'Sem consentimento'}
+                </Badge>
               </div>
             </div>
           </DialogTitle>
@@ -108,6 +175,71 @@ export function PersonDetailsDialog({
                   <p className="font-medium">
                     {format(new Date(person.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
                   </p>
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border/60 p-3 space-y-2">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-muted-foreground" />
+                  <Label className="text-muted-foreground">
+                    Consentimento biométrico (LGPD art. 11)
+                  </Label>
+                </div>
+                {consentStatus === 'granted' ? (
+                  <p className="text-sm">
+                    Concedido{' '}
+                    {person.biometric_consent_at
+                      ? formatDistanceToNow(new Date(person.biometric_consent_at), {
+                          addSuffix: true,
+                          locale: ptBR,
+                        })
+                      : ''}{' '}
+                    · termo{' '}
+                    <span className="font-mono">
+                      {person.biometric_consent_term_version || BIOMETRIC_CONSENT_VERSION}
+                    </span>
+                  </p>
+                ) : consentStatus === 'revoked' ? (
+                  <p className="text-sm text-destructive">
+                    Revogado{' '}
+                    {person.biometric_consent_revoked_at
+                      ? formatDistanceToNow(new Date(person.biometric_consent_revoked_at), {
+                          addSuffix: true,
+                          locale: ptBR,
+                        })
+                      : ''}{' '}
+                    · o template biométrico foi apagado e o reconhecimento está desligado.
+                  </p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Sem registro de consentimento. A coleta do template biométrico exige aceite no
+                    cadastro.
+                  </p>
+                )}
+                <div className="flex gap-2">
+                  {consentStatus === 'granted' ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRevokeConsent}
+                      disabled={savingConsent}
+                    >
+                      <ShieldX className="w-4 h-4 mr-2" />
+                      Revogar consentimento
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleGrantConsent}
+                      disabled={savingConsent}
+                    >
+                      <ShieldCheck className="w-4 h-4 mr-2" />
+                      {consentStatus === 'revoked'
+                        ? 'Registrar consentimento novamente'
+                        : 'Registrar consentimento'}
+                    </Button>
+                  )}
                 </div>
               </div>
             </TabsContent>
