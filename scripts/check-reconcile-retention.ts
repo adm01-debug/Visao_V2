@@ -168,7 +168,6 @@ const preexistingRows: SnapshotCandidate[] = psql(
   });
 const preexisting = preexistingRows.length;
 
-
 interface Scenario {
   readonly ages: readonly number[];
   readonly retentionDays: number;
