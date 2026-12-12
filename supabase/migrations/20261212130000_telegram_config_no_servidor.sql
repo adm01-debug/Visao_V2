@@ -12,6 +12,8 @@
 -- service_role, decifra para a rotina de envio.
 
 -- ---- Tabela do chat id -----------------------------------------------------
+BEGIN;
+
 CREATE TABLE IF NOT EXISTS public.telegram_user_settings (
   user_id    uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   chat_id    text NOT NULL CHECK (length(btrim(chat_id)) BETWEEN 1 AND 64),
@@ -265,3 +267,10 @@ BEGIN
   END IF;
 END;
 $do$;
+
+-- ROLLBACK:
+-- DROP TABLE IF EXISTS public.telegram_user_settings;
+-- DROP FUNCTION IF EXISTS public.telegram_config_selftest();
+-- A tabela guarda apenas tokens do bot por usuario: o DROP devolve a configuracao
+-- ao estado anterior (localStorage no navegador), sem perda de outro dado.
+COMMIT;
