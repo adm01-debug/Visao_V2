@@ -18,6 +18,8 @@
 --   4. cron: horario (janela de 1 h, alinhada na hora cheia) e purga diaria.
 --   5. `heatmap_snapshot_selftest()` — prova adversarial com mutacao desfeita.
 
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.zone_centroid(p_points jsonb)
 RETURNS jsonb
 LANGUAGE sql
@@ -415,3 +417,13 @@ BEGIN
   END IF;
 END;
 $do$;
+
+-- ROLLBACK:
+-- DROP FUNCTION IF EXISTS public.build_heatmap_snapshots(integer, integer);
+-- DROP FUNCTION IF EXISTS public.purge_heatmap_snapshots(integer, integer);
+-- DROP FUNCTION IF EXISTS public.heatmap_snapshot_selftest();
+-- DROP FUNCTION IF EXISTS public.zone_centroid(jsonb);
+-- SELECT cron.unschedule('build-heatmap-snapshots') WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'build-heatmap-snapshots');
+-- SELECT cron.unschedule('purge-heatmap-snapshots') WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'purge-heatmap-snapshots');
+-- A tabela heatmap_snapshots ja existia antes desta migracao: nao deve ser dropada.
+COMMIT;
