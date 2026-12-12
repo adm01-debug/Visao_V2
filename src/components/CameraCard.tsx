@@ -15,12 +15,7 @@ export interface CameraCardProps {
   searchQuery?: string;
 }
 
-function CameraCardBase({
-  camera,
-  onClick,
-  compact = false,
-  searchQuery = '',
-}: CameraCardProps) {
+function CameraCardBase({ camera, onClick, compact = false, searchQuery = '' }: CameraCardProps) {
   const hasAlerts = camera.alerts && camera.alerts > 0;
 
   if (compact) {
