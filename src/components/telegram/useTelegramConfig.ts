@@ -13,6 +13,8 @@ export interface TelegramConfig {
   alertTypes: string[];
 }
 
+const LS_KEY = 'telegram-config';
+
 export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => void) {
   const [config, setConfig] = useState<TelegramConfig>({
     enabled: false,
@@ -24,8 +26,14 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
 
+  /**
+   * A config vive em `notification_configs` (linha `Telegram`, channels com
+   * 'telegram') e não mais só no localStorage: o token sumia ao trocar de
+   * máquina e nenhuma rotina do servidor tinha como enviar. O localStorage fica
+   * apenas como espelho de leitura para abrir a tela já preenchida.
+   */
   useEffect(() => {
-    const saved = localStorage.getItem('telegram-config');
+    const saved = localStorage.getItem(LS_KEY);
     if (saved) {
       try {
         setConfig(JSON.parse(saved));
@@ -35,10 +43,68 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
     }
   }, []);
 
-  const saveConfig = () => {
-    localStorage.setItem('telegram-config', JSON.stringify(config));
+  useEffect(() => {
+    let cancelado = false;
+    void (async () => {
+      const { data: sessao } = await supabase.auth.getUser();
+      const userId = sessao.user?.id;
+      if (!userId) return;
+      const { data } = await supabase
+        .from('notification_configs')
+        .select('enabled, severity_filter')
+        .eq('user_id', userId)
+        .contains('channels', ['telegram'])
+        .maybeSingle();
+      if (cancelado || !data) return;
+      const { data: segredo } = await supabase.functions.invoke('telegram-config', {
+        method: 'GET',
+      });
+      if (cancelado) return;
+      const remoto = segredo as { chatId?: string; sendPhotos?: boolean } | null;
+      setConfig((atual) => {
+        const aplicado: TelegramConfig = {
+          ...atual,
+          enabled: data.enabled ?? atual.enabled,
+          chatId: remoto?.chatId ?? atual.chatId,
+          sendPhotos: remoto?.sendPhotos ?? atual.sendPhotos,
+          alertTypes: data.severity_filter?.length ? data.severity_filter : atual.alertTypes,
+        };
+        onConfigChange?.(aplicado);
+        return aplicado;
+      });
+    })();
+    return () => {
+      cancelado = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const saveConfig = async () => {
+    localStorage.setItem(LS_KEY, JSON.stringify(config));
     onConfigChange?.(config);
-    toast.success('Configuração do Telegram salva');
+
+    const { data: sessao } = await supabase.auth.getUser();
+    const userId = sessao.user?.id;
+    if (!userId) {
+      toast.error('Sessão expirada: entre novamente para salvar no servidor');
+      return;
+    }
+
+    const { data, error } = await supabase.functions.invoke('telegram-config', {
+      method: 'POST',
+      body: {
+        enabled: config.enabled,
+        botToken: config.botToken,
+        chatId: config.chatId,
+        sendPhotos: config.sendPhotos,
+        alertTypes: config.alertTypes,
+      },
+    });
+    if (error || (data as { ok?: boolean } | null)?.ok !== true) {
+      toast.error('Salvo só neste navegador: o servidor não confirmou a gravação da configuração');
+      return;
+    }
+    toast.success('Configuração do Telegram salva no servidor');
   };
 
   const testConnection = async () => {
