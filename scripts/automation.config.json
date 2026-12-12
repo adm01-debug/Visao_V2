@@ -656,6 +656,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-telegram-config-gate-n055",
+      "kind": "legacy",
+      "files": ["scripts/check-telegram-config.mjs"],
+      "manual": ["node", "scripts/check-telegram-config.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de banco da configuracao de Telegram no servidor (N-055); referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-f9d4224eee2f7e4d",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-dispatch.mjs"],
