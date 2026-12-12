@@ -38,6 +38,20 @@ vi.mock('@/hooks/useCameras', () => ({
 
 vi.mock('@/hooks/useRules', () => ({ useRules: () => ({ rules: [] }) }));
 
+vi.mock('@/hooks/useCameraDetectionRules', () => ({
+  useCameraDetectionRules: () => ({
+    rules: [],
+    loading: false,
+    error: null,
+    canWrite: false,
+    refetch: vi.fn(),
+    createRule: vi.fn(),
+    updateRule: vi.fn(),
+    deleteRule: vi.fn(),
+    toggleRule: vi.fn(),
+  }),
+}));
+
 vi.mock('@/hooks/useManagedFilters', () => ({
   useManagedFilters: () => ({
     filters: { searchQuery: '', statusFilter: 'all' },
