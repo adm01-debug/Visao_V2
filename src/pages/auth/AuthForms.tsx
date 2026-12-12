@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { CardTitle, CardDescription } from '@/components/ui/card';
 import { OAuthButtons } from '@/components/OAuthButtons';
 import { PasswordStrength, getPasswordStrength } from '@/components/ui/PasswordStrength';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Mail } from 'lucide-react';
 
 interface AuthFormProps {
   email: string;
@@ -21,6 +21,7 @@ interface AuthFormProps {
 interface LoginFormProps extends AuthFormProps {
   onSubmit: (e: React.FormEvent) => void;
   onForgotPassword: () => void;
+  onMagicLink: (email: string) => void;
 }
 
 export function LoginForm({
@@ -34,6 +35,7 @@ export function LoginForm({
   onTogglePassword,
   onSubmit,
   onForgotPassword,
+  onMagicLink,
 }: LoginFormProps) {
   return (
     <>
@@ -96,6 +98,16 @@ export function LoginForm({
           )}
         </Button>
         <OAuthButtons disabled={isLoading} />
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => onMagicLink(email)}
+        >
+          <Mail className="h-4 w-4 mr-2" />
+          Entrar por link mágico
+        </Button>
         <Button type="button" variant="link" className="w-full text-sm" onClick={onForgotPassword}>
           Esqueceu a senha?
         </Button>

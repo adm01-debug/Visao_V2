@@ -152,6 +152,36 @@ export default function Auth() {
       toast({ title: 'Conta criada com sucesso!', description: 'Você já pode acessar o sistema.' });
   };
 
+  const handleMagicLink = async (linkEmail: string) => {
+    const parsed = emailSchema.safeParse(linkEmail);
+    if (!parsed.success) {
+      setErrors({ email: 'Digite seu email para receber o link' });
+      return;
+    }
+    setErrors({});
+    setIsLoading(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: linkEmail,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    setIsLoading(false);
+    if (error) {
+      toast({
+        title: 'Não foi possível enviar o link',
+        description: error.message,
+        variant: 'destructive',
+      });
+      return;
+    }
+    toast({
+      title: 'Link enviado',
+      description: `Verifique a caixa de entrada de ${linkEmail} e abra o link para entrar.`,
+    });
+  };
+
   const handleForgotPassword = async () => {
     if (!email) {
       setErrors({ email: 'Digite seu email' });
@@ -279,6 +309,7 @@ export default function Auth() {
                       {...formProps}
                       onSubmit={handleSignIn}
                       onForgotPassword={() => setShowForgotPassword(true)}
+                      onMagicLink={handleMagicLink}
                     />
                   </TabsContent>
                   <TabsContent value="register" className="mt-0">
