@@ -22,3 +22,14 @@ export function assertCronSecret(
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
+
+/**
+ * Versão booleana da mesma checagem, para edges que precisam decidir o fluxo
+ * (ex.: `public-api`, que responde a ping de cron sem exigir API Key) em vez
+ * de recusar a requisição.
+ */
+export function cronSecretValido(req: Request): boolean {
+  const secret = Deno.env.get('RETENTION_SECRET') ?? '';
+  if (!secret) return false;
+  return req.headers.get('x-cron-secret') === secret;
+}
