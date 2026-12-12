@@ -5,9 +5,12 @@
 -- `ancora_ampla_nao_apaga`, `teto_lote_apaga_um` e `recusa_nao_apaga` — o gate
 -- db:check:reconcile-retention ficou vermelho desde a primeira coleta diaria.
 --
--- Correcao: os fixtures passam a viver em 2000 (passado), entao as fotos reais
--- ficam sempre a frente de `v_now` e dentro do prazo; contagens e limpeza do
--- teste passam a usar a janela fechada [v_base, v_now].
+-- Correcao: o experimento passa a viver inteiro no passado (base 2023-06-01,
+-- agora 2026-01-01), entao as fotos reais de producao caem SEMPRE acima de
+-- `v_now` e nunca entram no lote, no teto nem no DELETE final. As contagens
+-- usam a janela fechada [v_base, v_now] e a ancora ampla passa a ser medida
+-- na tabela (14 fixtures + fotos reais acima da base), mantendo o sentido de
+-- "ancora cobre a serie inteira" sem depender do volume de producao.
 --
 -- ROLLBACK: reaplicar a definicao anterior da funcao (migration
 -- 20260728222929_afc0c8d1-9b1f-4ad7-80b1-18cb1c187ee4.sql). Nao ha DDL de
@@ -22,10 +25,11 @@ CREATE OR REPLACE FUNCTION public.reconcile_retention_selftest()
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_base timestamptz := timestamptz '2000-01-01 00:00:00+00';
-  v_now  timestamptz := timestamptz '2099-01-01 00:00:00+00' + interval '2000 days';
+  v_base timestamptz := timestamptz '2023-06-01 00:00:00+00';
+  v_now  timestamptz := timestamptz '2026-01-01 00:00:00+00';
   v_res  jsonb;
   v_left bigint;
+  v_anchor_wide int;
   i      int;
 BEGIN
   FOR i IN 1..12 LOOP
@@ -64,7 +68,9 @@ BEGIN
 
   -- N4: âncora ampla (14) cobre a série inteira — nada pode ser apagado, e o
   -- que estava vencido aparece declarado como `anchored`, nunca escondido.
-  v_res := public.purge_admission_reconcile_snapshots(730, 1000, 14, v_now);
+  SELECT count(*) INTO v_anchor_wide FROM public.admission_reconcile_snapshots
+   WHERE observed_at >= v_base;
+  v_res := public.purge_admission_reconcile_snapshots(730, 1000, v_anchor_wide, v_now);
   RETURN QUERY SELECT 'ancora_ampla_nao_apaga',
     (v_res->>'deleted')::bigint = 0 AND (v_res->>'anchored')::bigint = 12
     AND (v_res->>'capped')::boolean IS FALSE, v_res::text;
@@ -137,6 +143,6 @@ BEGIN
    WHERE cutoff_at = v_now - interval '730 days';
   ALTER TABLE public.admission_reconcile_purge_runs ENABLE TRIGGER reconcile_purge_runs_immutable;
 END;
-$function$
+$function$;
 
 COMMIT;
