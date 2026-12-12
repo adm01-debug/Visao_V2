@@ -38,7 +38,6 @@ import { Activity, Loader2 } from 'lucide-react';
 import type { CameraData, ViewMode } from '@/components/cameras';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
-import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { Input } from '@/components/ui/input';
 import { CameraSkeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
@@ -304,18 +303,16 @@ export function CamerasPage() {
             <HardDrive className="w-4 h-4 sm:mr-2" />
             <span className="hidden sm:inline">Cadastrar NVR</span>
           </Button>
-          <RequireCapability capability="cameras.manage" fallback={null}>
-            <Button
-              size="sm"
-              disabled={loading}
-              onClick={() => openAdd(cameras.length === 0 ? 'guided' : 'quick')}
-              aria-label="Adicionar câmera"
-              className="text-xs sm:text-sm"
-            >
-              <Plus className="w-4 h-4 sm:mr-2" />
-              <span className="hidden sm:inline">Adicionar</span>
-            </Button>
-          </RequireCapability>
+          <Button
+            size="sm"
+            disabled={loading}
+            onClick={() => openAdd(cameras.length === 0 ? 'guided' : 'quick')}
+            aria-label="Adicionar câmera"
+            className="text-xs sm:text-sm"
+          >
+            <Plus className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Adicionar</span>
+          </Button>
         </div>
       </div>
 
