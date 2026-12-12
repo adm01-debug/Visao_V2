@@ -125,7 +125,7 @@ export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfi
           </div>
 
           <div className="flex gap-3">
-            <Button onClick={saveConfig} className="flex-1">
+            <Button onClick={() => void saveConfig()} className="flex-1">
               Salvar Configuração
             </Button>
             <Button
