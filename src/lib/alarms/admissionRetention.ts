@@ -156,8 +156,10 @@ export function planAdmissionPurge(
 
     const start = readInstant(row.windowStart);
     const end = readInstant(row.windowEnd);
-    // G4: janela ilegível ou invertida nunca é apagada.
-    if (end === null || (start !== null && end <= start)) {
+    // G4: janela ilegível ou invertida nunca é apagada. `window_start` ausente
+    // conta como ilegível: o espelho SQL usa `window_start IS NOT NULL` como
+    // pre-condicao de expurgo, entao aceitar aqui divergiria do banco.
+    if (end === null || start === null || end <= start) {
       staged.push({ id, outcome: 'quarantine', reason: 'unreadable_window', windowEndAt: end });
       continue;
     }
