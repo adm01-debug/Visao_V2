@@ -4,6 +4,7 @@ import { format, subHours } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { AlertTriangle, Camera as CameraIcon, Filter, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,6 +21,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageContent } from '@/components/layout/MainLayout';
 import { AlarmTreatmentDialog } from '@/components/alarms/AlarmTreatmentDialog';
+import { DetectedRisksCard } from '@/components/scanner/DetectedRisksCard';
+import { detectedRisksFromAlerts } from '@/components/scanner/detected-risks/fromAlerts';
+import { useInView } from '@/hooks/usePerformance';
 
 type Severity = 'low' | 'medium' | 'high' | 'critical';
 type Status = 'open' | 'acknowledged' | 'resolved' | 'dismissed';
@@ -67,6 +71,7 @@ type RangeKey = keyof typeof RANGES;
 
 export default function EventAlertsDashboardPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [rangeKey, setRangeKey] = useState<RangeKey>('24h');
   const [severity, setSeverity] = useState<Severity | 'all'>('all');
   const [cameraId, setCameraId] = useState<string>('all');
@@ -100,6 +105,9 @@ export default function EventAlertsDashboardPage() {
   });
 
   const alerts = data ?? [];
+  const detectedRisks = useMemo(() => detectedRisksFromAlerts(alerts), [alerts]);
+  // O gráfico é o trecho mais caro da tela: só monta quando entra na viewport.
+  const [chartRef, chartInView] = useInView<HTMLDivElement>();
 
   const bySeverity = useMemo(() => {
     const counts: Record<Severity, number> = { critical: 0, high: 0, medium: 0, low: 0 };
@@ -258,6 +266,20 @@ export default function EventAlertsDashboardPage() {
         ))}
       </div>
 
+      {detectedRisks.length > 0 && (
+        <DetectedRisksCard
+          risks={detectedRisks}
+          onViewDetails={(risco) => {
+            const alvo = alerts.find((a) => a.id === risco.id);
+            if (alvo) setTreating(alvo);
+          }}
+          onViewCamera={(risco) => {
+            const alvo = alerts.find((a) => a.id === risco.id);
+            if (alvo?.camera_id) navigate(`/cameras/${alvo.camera_id}`);
+          }}
+        />
+      )}
+
       {/* Timeline */}
       <Card>
         <CardHeader>
@@ -267,30 +289,34 @@ export default function EventAlertsDashboardPage() {
           {isLoading ? (
             <Skeleton className="h-64 w-full" />
           ) : (
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={timeline}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                  <YAxis
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={11}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: 'hsl(var(--popover))',
-                      border: '1px solid hsl(var(--border))',
-                      color: 'hsl(var(--popover-foreground))',
-                      borderRadius: 8,
-                    }}
-                  />
-                  <Bar dataKey="critical" stackId="a" fill="hsl(var(--destructive))" />
-                  <Bar dataKey="high" stackId="a" fill="hsl(var(--warning))" />
-                  <Bar dataKey="medium" stackId="a" fill="hsl(var(--primary))" />
-                  <Bar dataKey="low" stackId="a" fill="hsl(var(--muted-foreground))" />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="h-64" ref={chartRef}>
+              {!chartInView ? (
+                <Skeleton className="h-64 w-full" />
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={timeline}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="time" stroke="hsl(var(--muted-foreground))" fontSize={11} />
+                    <YAxis
+                      stroke="hsl(var(--muted-foreground))"
+                      fontSize={11}
+                      allowDecimals={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        background: 'hsl(var(--popover))',
+                        border: '1px solid hsl(var(--border))',
+                        color: 'hsl(var(--popover-foreground))',
+                        borderRadius: 8,
+                      }}
+                    />
+                    <Bar dataKey="critical" stackId="a" fill="hsl(var(--destructive))" />
+                    <Bar dataKey="high" stackId="a" fill="hsl(var(--warning))" />
+                    <Bar dataKey="medium" stackId="a" fill="hsl(var(--primary))" />
+                    <Bar dataKey="low" stackId="a" fill="hsl(var(--muted-foreground))" />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
             </div>
           )}
         </CardContent>

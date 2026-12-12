@@ -22,6 +22,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
@@ -172,6 +173,8 @@ export function PtzCalibrationPanel({ ptz, limits, onChange, cameraId }: PtzCali
     Partial<Record<PtzAxis, { min: string; max: string }>>
   >({});
   const [savingObservedAxis, setSavingObservedAxis] = useState<PtzAxis | null>(null);
+  // Rascunho de limite observado sem salvar se perde ao sair da tela.
+  useUnsavedChanges(Object.keys(observedDraft).length > 0);
 
   // Versionamento — carregado do banco.
   const [limitsVersion, setLimitsVersion] = useState<string | null>(null);
