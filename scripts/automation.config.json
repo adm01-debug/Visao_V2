@@ -656,6 +656,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-heatmap-snapshots-gate-n109",
+      "kind": "legacy",
+      "files": ["scripts/check-heatmap-snapshots.mjs"],
+      "manual": ["node", "scripts/check-heatmap-snapshots.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de banco do produtor de heatmap_snapshots (N-109); referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-f9d4224eee2f7e4d",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-dispatch.mjs"],
