@@ -19,6 +19,11 @@ import { WebcamCapture } from '@/components/WebcamCapture';
 import { useStorage, STORAGE_BUCKETS } from '@/hooks/useStorage';
 import { useFaceDetection } from '@/hooks/useFaceDetection';
 import { validateFileSignature } from '@/lib/file-validation';
+import {
+  BIOMETRIC_CONSENT_TERM,
+  BIOMETRIC_CONSENT_VERSION,
+  biometricConsentStatus,
+} from '@/hooks/useBiometricConsent';
 import type { DbPerson, DbPersonInsert, FaceEncoding } from './types';
 
 interface PersonFormDialogProps {
@@ -49,6 +54,8 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showWebcam, setShowWebcam] = useState(false);
+  // N-170: o template biometrico so e coletado com consentimento registrado.
+  const [consentGiven, setConsentGiven] = useState(false);
 
   useEffect(() => {
     if (person) {
@@ -62,6 +69,7 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
       });
       setPhotoPreview(person.photo_url || null);
       setPhotoFile(null);
+      setConsentGiven(biometricConsentStatus(person) === 'granted');
       if (person.face_encoding) {
         setFaceEncoding(person.face_encoding as unknown as FaceEncoding);
         setFaceValidation({ valid: true, message: 'Encoding facial existente' });
@@ -82,6 +90,7 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
       setPhotoFile(null);
       setFaceEncoding(null);
       setFaceValidation(null);
+      setConsentGiven(false);
     }
     setShowWebcam(false);
     storage.clearError?.();
@@ -169,6 +178,15 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
       toast.error('Uma foto com rosto é obrigatória para novos cadastros');
       return;
     }
+    // N-170: sem consentimento registrado nao ha coleta de dado sensivel.
+    const willCollectBiometrics = Boolean(photoFile || faceEncoding);
+    const alreadyGranted = person
+      ? biometricConsentStatus(person) === 'granted' || consentGiven
+      : consentGiven;
+    if (willCollectBiometrics && !alreadyGranted) {
+      toast.error('Registre o consentimento biometrico antes de salvar a foto');
+      return;
+    }
     setIsSubmitting(true);
     try {
       let photoUrl = person?.photo_url || null;
@@ -187,10 +205,21 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
         }
         photoUrl = result.url;
       }
+      const consentPatch =
+        willCollectBiometrics &&
+        consentGiven &&
+        (!person?.biometric_consent_at || person?.biometric_consent_revoked_at)
+          ? {
+              biometric_consent_at: new Date().toISOString(),
+              biometric_consent_term_version: BIOMETRIC_CONSENT_VERSION,
+              biometric_consent_revoked_at: null,
+            }
+          : {};
       await onSave({
         ...formData,
         photo_url: photoUrl,
         face_encoding: faceEncoding ? JSON.parse(JSON.stringify(faceEncoding)) : null,
+        ...consentPatch,
       });
       onClose();
       toast.success(person ? 'Pessoa atualizada' : 'Pessoa cadastrada');
@@ -392,6 +421,42 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
                 onChange={(e) => setFormData((f) => ({ ...f, role: e.target.value }))}
                 placeholder="Ex: Analista, Gerente"
               />
+            </div>
+            <div
+              className={cn(
+                'rounded-lg border p-3 space-y-2',
+                consentGiven ? 'border-accent/40 bg-accent/5' : 'border-border/60 bg-muted/30'
+              )}
+            >
+              <div className="flex items-start gap-2">
+                <input
+                  id="biometric_consent"
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 rounded border-input"
+                  checked={consentGiven}
+                  onChange={(e) => setConsentGiven(e.target.checked)}
+                  aria-describedby="biometric_consent_term"
+                />
+                <div className="space-y-1">
+                  <Label htmlFor="biometric_consent" className="leading-snug">
+                    Consentimento biometrico (LGPD art. 11) *
+                  </Label>
+                  <p
+                    id="biometric_consent_term"
+                    className="text-xs text-muted-foreground leading-snug"
+                  >
+                    {BIOMETRIC_CONSENT_TERM}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Versao do termo: {BIOMETRIC_CONSENT_VERSION}
+                  </p>
+                </div>
+              </div>
+              {person?.biometric_consent_revoked_at && (
+                <p className="text-xs text-destructive">
+                  Consentimento revogado. Marque novamente para voltar a coletar a biometria.
+                </p>
+              )}
             </div>
             <div className="flex items-center justify-between">
               <Label htmlFor="is_active">Pessoa ativa</Label>

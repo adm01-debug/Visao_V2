@@ -288,6 +288,7 @@ export default function PeoplePage() {
           setDeleteConfirm(selectedPerson);
           setSelectedPerson(null);
         }}
+        onConsentChanged={() => void loadPeople()}
       />
 
       <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
