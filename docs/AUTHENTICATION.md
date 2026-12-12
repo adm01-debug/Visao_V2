@@ -15,6 +15,26 @@ Sistema de autenticação baseado em Supabase Auth com suporte a múltiplos mét
 | OAuth          | Google, GitHub, etc. |
 | API Key        | Para integrações     |
 
+### API Key (integrações)
+
+Implementada em **N-182**. O cliente envia a chave em `X-Api-Key` ou em
+`Authorization: Bearer` para `https://<projeto>.supabase.co/functions/v1/public-api`:
+
+```bash
+curl https://<projeto>.supabase.co/functions/v1/public-api/v1/cameras \
+  -H "X-Api-Key: vsk_..."
+```
+
+- Emissão pela tela **Admin → Uso da API** (painel _Chaves de integrador_) ou pelo
+  RPC `criar_api_key(nome, expira_em)`. A chave em claro aparece **uma única vez**;
+  o banco guarda só o SHA-256 (`api_keys.key_hash`, fora do GRANT de `authenticated`).
+- Limite de 10 chaves ativas por usuário; revogação por `revogar_api_key(id)`
+  (carimba `revoked_at`, não apaga a linha).
+- A chave não substitui a RLS: a edge troca a chave por uma sessão do dono
+  (`_shared/apiKeys.ts`) e mantém as consultas sob as policies do usuário.
+- Chave inválida, revogada ou expirada → `401`. Uso registrado em `api_usage_logs`
+  (`last_used_at` em cada `api_keys`).
+
 ---
 
 ## 2. Fluxo de Login
