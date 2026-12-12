@@ -4,12 +4,7 @@
  * `MEMORY_CACHE_MAX_ENTRIES`.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  setCache,
-  getCache,
-  clearAllMemoryCache,
-  MEMORY_CACHE_MAX_ENTRIES,
-} from '../cacheUtils';
+import { setCache, getCache, clearAllMemoryCache, MEMORY_CACHE_MAX_ENTRIES } from '../cacheUtils';
 
 describe('cacheUtils — despejo LRU', () => {
   beforeEach(() => {
