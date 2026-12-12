@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
@@ -9,34 +10,42 @@ export type DbCamera = Tables<'cameras'>;
 export type DbCameraInsert = TablesInsert<'cameras'>;
 export type DbCameraUpdate = TablesUpdate<'cameras'>;
 
-export function useCameras() {
-  const [cameras, setCameras] = useState<DbCamera[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { user } = useAuth();
+/**
+ * Lista de cameras vem do cache do React Query: o dashboard monta entre 5 e 10
+ * widgets que chamam `useCameras()` ao mesmo tempo e cada um fazia o proprio
+ * `select *` — com o cache a tabela e lida uma vez por janela de `staleTime`.
+ * As mutacoes seguem invalidando a mesma query key.
+ */
+export const camerasQueryKey = (userId?: string) => ['cameras', userId ?? 'anon'] as const;
 
-  const fetchCameras = async () => {
-    try {
-      setLoading(true);
+export function useCameras() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: camerasQueryKey(user?.id),
+    enabled: Boolean(user),
+    staleTime: 30_000,
+    queryFn: async () => {
       const { data, error } = await supabase
         .from('cameras')
         .select('*')
         .order('name', { ascending: true })
         .abortSignal(querySignal());
-
       if (error) throw error;
-      setCameras(data || []);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao carregar cÃ¢meras';
-      setError(message);
-      // rm
-    } finally {
-      setLoading(false);
-    }
-  };
+      return data ?? [];
+    },
+  });
+
+  const cameras = data ?? [];
+
+  const invalidate = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: camerasQueryKey(user?.id) }),
+    [queryClient, user?.id]
+  );
 
   const createCamera = async (camera: Omit<DbCameraInsert, 'user_id'>) => {
-    if (!user) throw new Error('UsuÃ¡rio nÃ£o autenticado');
+    if (!user) throw new Error('Usuário não autenticado');
 
     try {
       const { data, error } = await supabase
@@ -46,11 +55,11 @@ export function useCameras() {
         .single();
 
       if (error) throw error;
-      setCameras((prev) => [...prev, data]);
-      toast.success('CÃ¢mera criada com sucesso');
+      await invalidate();
+      toast.success('Câmera criada com sucesso');
       return data;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar cÃ¢mera';
+      const message = err instanceof Error ? err.message : 'Erro ao criar câmera';
       toast.error(message);
       throw err;
     }
@@ -66,10 +75,10 @@ export function useCameras() {
         .single();
 
       if (error) throw error;
-      setCameras((prev) => prev.map((c) => (c.id === id ? data : c)));
+      await invalidate();
       return data;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao atualizar cÃ¢mera';
+      const message = err instanceof Error ? err.message : 'Erro ao atualizar câmera';
       toast.error(message);
       throw err;
     }
@@ -80,27 +89,26 @@ export function useCameras() {
       const { error } = await supabase.from('cameras').delete().eq('id', id);
 
       if (error) throw error;
-      setCameras((prev) => prev.filter((c) => c.id !== id));
-      toast.success('CÃ¢mera excluÃ­da com sucesso');
+      await invalidate();
+      toast.success('Câmera excluída com sucesso');
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao excluir cÃ¢mera';
+      const message = err instanceof Error ? err.message : 'Erro ao excluir câmera';
       toast.error(message);
       throw err;
     }
   };
 
-  useEffect(() => {
-    if (user) {
-      fetchCameras();
-    }
-  }, [user]);
+  // `fetchCameras` era o nome publico do refetch e continua existindo.
+  const fetchCameras = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
 
   return {
     cameras,
-    loading,
-    error,
+    loading: Boolean(user) && isLoading,
+    error: error instanceof Error ? error.message : error ? String(error) : null,
     fetchCameras,
-    refetch: fetchCameras,
+    refetch,
     createCamera,
     updateCamera,
     deleteCamera,
