@@ -37,6 +37,17 @@ vi.mock('@/hooks/useCameras', () => ({
 }));
 
 vi.mock('@/hooks/useRules', () => ({ useRules: () => ({ rules: [] }) }));
+vi.mock('@/hooks/useCapabilities', () => ({
+  useCapabilities: () => ({
+    capabilities: new Set(['cameras.view', 'cameras.manage']),
+    loading: false,
+    error: null,
+    can: () => true,
+    canAny: () => true,
+    canAll: () => true,
+    refetch: async () => {},
+  }),
+}));
 
 vi.mock('@/hooks/useManagedFilters', () => ({
   useManagedFilters: () => ({
