@@ -7,7 +7,6 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { securityHeaders } from '../_shared/securityHeaders.ts';
-import { assertCronSecret, cronSecretValido } from '../_shared/cronGuard.ts';
 import { extrairApiKey, resolverApiKey } from '../_shared/apiKeys.ts';
 import {
   acknowledgeAlertSchema,
@@ -336,13 +335,8 @@ Deno.serve(async (req: Request) => {
   };
 
   // N-182: com `public-api` em verify_jwt=false (necessario para a API Key), o
-  // gateway deixa de ser a porta. A guarda de cron e tentada antes de tudo,
-  // para que o disparo interno (`x-cron-secret`) nao passe a exigir chave.
-  if (req.headers.get('x-cron-secret')) {
-    const negado = assertCronSecret(req, cors);
-    if (negado) return negado;
-    if (cronSecretValido(req)) return finish(json({ status: 'ok' }, 200, cors), null);
-  }
+  // gateway deixa de ser a porta; a autenticacao (JWT ou chave) roda em
+  // `authenticate()`. Nenhum cron chama esta edge — `/v1/health` e publico.
 
   // ============ Rota pública: /v1/health ============
   if (path === '/v1/health' && method === 'GET') {
