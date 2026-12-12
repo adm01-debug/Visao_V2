@@ -1,3 +1,4 @@
+import { memo, type MouseEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
   AlertTriangle,
@@ -127,14 +128,14 @@ const typeIconBg: Record<string, string> = {
   'text-muted-foreground': 'bg-muted/60',
 };
 
-export function AlertCard({ alert, onClick, searchQuery = '', onCameraClick }: AlertCardProps) {
+function AlertCardBase({ alert, onClick, searchQuery = '', onCameraClick }: AlertCardProps) {
   const config = alertTypeConfig[alert.type] || alertTypeConfig.security;
   const Icon = config.icon;
   const escalationLevel = alert.escalationLevel ?? 0;
   const SeverityIcon = severityIcons[alert.severity];
   const severityLabel = severityLabels[alert.severity];
 
-  const handleCameraClick = (e: React.MouseEvent) => {
+  const handleCameraClick = (e: MouseEvent) => {
     e.stopPropagation();
     onCameraClick?.(alert.cameraId);
   };
@@ -295,3 +296,10 @@ export function AlertCard({ alert, onClick, searchQuery = '', onCameraClick }: A
     </article>
   );
 }
+
+/**
+ * A lista de alertas do dashboard re-renderiza a cada refresh do feed; sem
+ * memo cada card (com badges, ícones e formatação de data) é reconstruído.
+ * As props são estáveis por contrato do chamador (alert é objeto do estado).
+ */
+export const AlertCard = memo(AlertCardBase);

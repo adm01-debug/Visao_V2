@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera } from '@/types/surveillance';
 import { StatusIndicator } from './StatusIndicator';
@@ -14,12 +15,7 @@ export interface CameraCardProps {
   searchQuery?: string;
 }
 
-export function CameraCard({
-  camera,
-  onClick,
-  compact = false,
-  searchQuery = '',
-}: CameraCardProps) {
+function CameraCardBase({ camera, onClick, compact = false, searchQuery = '' }: CameraCardProps) {
   const hasAlerts = camera.alerts && camera.alerts > 0;
 
   if (compact) {
@@ -147,3 +143,6 @@ export function CameraCard({
     </div>
   );
 }
+
+/** Grid de câmeras re-renderiza junto com o stream/status; o card em si só muda de props. */
+export const CameraCard = memo(CameraCardBase);
