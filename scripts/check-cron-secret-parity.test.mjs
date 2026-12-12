@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { test } from 'node:test';
 
 import {
@@ -45,6 +46,20 @@ test('nomesNaMigration le as duas formas (_function = e _function in) e ignora p
 test('nomesNaMigration devolve vazio quando o corpo nao entrega x-cron-secret', () => {
   const sql = LISTA_CURTA.replace('x-cron-secret', 'outro-header');
   assert.deepEqual(nomesNaMigration(sql), []);
+});
+
+test('migracaoVigente ignora migration que apenas usa a funcao (regressao 2026-12-12)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cron-parity-'));
+  const usa = `BEGIN;
+SELECT public.edge_function_cron_extra_headers('webhook-events-dispatch');
+COMMIT;
+`;
+  const define = LISTA_CURTA;
+  writeFileSync(join(dir, '20261201000000_agenda.sql'), usa);
+  writeFileSync(join(dir, '20261202000000_lista.sql'), define);
+  // A ultima por nome apenas cita a funcao; a vigente continua sendo a que a define.
+  writeFileSync(join(dir, '20261203000000_ajuste.sql'), usa);
+  assert.equal(migracaoVigente(dir), '20261202000000_lista.sql');
 });
 
 test('a lista curta de 2026-12-09 reprova nas edges protegidas (regressao real)', () => {
