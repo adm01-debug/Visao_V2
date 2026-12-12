@@ -25,6 +25,7 @@ import { AddCameraDialog } from '@/components/cameras/AddCameraDialog';
 import { AddNvrDialog } from '@/components/cameras/AddNvrDialog';
 import { FirstCameraEmptyState } from '@/components/cameras/FirstCameraEmptyState';
 import { CameraSetupWizard } from '@/components/cameras/CameraSetupWizard';
+import { CameraDetectionRulesManager } from '@/components/cameras/CameraDetectionRulesManager';
 import { RtspValidationPanel } from '@/components/cameras/RtspValidationPanel';
 import { useRtspValidation } from '@/hooks/useRtspValidation';
 import {
@@ -89,6 +90,7 @@ export function CamerasPage() {
   const [addMode, setAddMode] = useState<'quick' | 'guided'>('quick');
   const [addNvrOpen, setAddNvrOpen] = useState(false);
   const [setupCamera, setSetupCamera] = useState<CameraData | null>(null);
+  const [detectionRulesCamera, setDetectionRulesCamera] = useState<CameraData | null>(null);
   const [setupProfileId, setSetupProfileId] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [groupEditorOpen, setGroupEditorOpen] = useState(false);
@@ -515,6 +517,17 @@ export function CamerasPage() {
                 >
                   Zonas & Regras
                 </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    const cam = settingsCamera;
+                    setSettingsCamera(null);
+                    setDetectionRulesCamera(cam);
+                  }}
+                >
+                  Detecção visual
+                </Button>
                 <Button className="flex-1" onClick={() => setSettingsCamera(null)}>
                   Fechar
                 </Button>
@@ -523,6 +536,14 @@ export function CamerasPage() {
           )}
         </SheetContent>
       </Sheet>
+      <CameraDetectionRulesManager
+        open={!!detectionRulesCamera}
+        onOpenChange={(o) => {
+          if (!o) setDetectionRulesCamera(null);
+        }}
+        cameraId={detectionRulesCamera?.id ?? null}
+        cameraName={detectionRulesCamera?.name}
+      />
       <AddCameraDialog
         open={addOpen}
         onOpenChange={setAddOpen}
