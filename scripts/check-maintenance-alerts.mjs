@@ -94,10 +94,14 @@ if (table.length === 0) {
 /* 3) Incidentes abertos na janela ------------------------------------- */
 if (errors.length === 0) {
   try {
+    // Alerta já reconhecido está tratado: cobrar abertura depois do
+    // reconhecimento transformaria o gate num alarme perpétuo sobre passado
+    // resolvido — mesma convenção de `check-retention-alerts`.
     const rows = query(`
       SELECT severity, routine, reason, to_char(created_at, 'YYYY-MM-DD HH24:MI')
       FROM public.maintenance_alert_events
       WHERE created_at > now() - interval '${WINDOW_HOURS} hours'
+        AND acknowledged_at IS NULL
       ORDER BY created_at DESC
       LIMIT 50;
     `);
