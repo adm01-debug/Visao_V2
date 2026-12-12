@@ -231,8 +231,8 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
           </DialogTitle>
           <DialogDescription>
             {cameraName ? `${cameraName} — ` : ''}
-            cada regra decide quando uma detecção da análise de quadro vira alerta. Sem regra ativa, a
-            câmera analisa mas não alerta.
+            cada regra decide quando uma detecção da análise de quadro vira alerta. Sem regra ativa,
+            a câmera analisa mas não alerta.
           </DialogDescription>
         </DialogHeader>
 
@@ -308,7 +308,9 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="cdr-conf">Confiança mínima ({form.min_confidence.toFixed(2)})</Label>
+                <Label htmlFor="cdr-conf">
+                  Confiança mínima ({form.min_confidence.toFixed(2)})
+                </Label>
                 <input
                   id="cdr-conf"
                   type="range"
@@ -483,10 +485,17 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
                       disabled={!canWrite}
                     />
                     <span className="font-medium truncate">{rule.name}</span>
-                    <Badge variant="secondary">{SEVERITY_LABEL[rule.alert_severity as Severity]}</Badge>
+                    <Badge variant="secondary">
+                      {SEVERITY_LABEL[rule.alert_severity as Severity]}
+                    </Badge>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button size="icon" variant="ghost" onClick={() => startEdit(rule)} disabled={!canWrite}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => startEdit(rule)}
+                      disabled={!canWrite}
+                    >
                       <Pencil className="h-3 w-3" />
                     </Button>
                     <Button
@@ -503,7 +512,8 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
                 <div className="text-xs text-muted-foreground space-y-1">
                   <p>
                     Rótulos: {rule.target_labels.length ? rule.target_labels.join(', ') : '—'} ·
-                    Categorias: {rule.target_categories.length ? rule.target_categories.join(', ') : '—'}
+                    Categorias:{' '}
+                    {rule.target_categories.length ? rule.target_categories.join(', ') : '—'}
                   </p>
                   <p>
                     Confiança ≥ {rule.min_confidence} · Mínimo {rule.min_count} detecção(ões) ·
