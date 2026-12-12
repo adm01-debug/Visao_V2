@@ -112,10 +112,24 @@ const backlogVerdicts = backlogRows.map(([parent, rows, ageHours]) => {
   };
 });
 
+// `public` pode não ter nenhuma partição DEFAULT: aí lista vazia é banco
+// saudável, não coletor cego — mesma regra do avaliador SQL.
+const [defaultExists] = query(`
+  SELECT EXISTS (
+    SELECT 1
+      FROM pg_class c
+      JOIN pg_inherits i ON i.inhrelid = c.oid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public'
+       AND pg_get_expr(c.relpartbound, c.oid) = 'DEFAULT'
+  )
+`)[0] ?? ['f'];
+
 const candidates = evaluateMaintenanceSources({
   nowMs: Date.now(),
   clockSkewRun,
   backlogVerdicts,
+  backlogDefaultExists: defaultExists === 't',
 });
 
 for (const c of candidates) {
@@ -129,12 +143,17 @@ if (candidates.length === 0) {
 }
 
 // --------------------------------------------- 3) elo detector → despacho externo
+// Alerta já reconhecido está tratado: o despacho existe para provocar
+// reconhecimento, então cobrar envio depois da intervenção seria alarme
+// perpétuo sobre passado resolvido — mesma convenção de
+// `check-retention-alerts`.
 const orphaned = query(`
   SELECT e.routine, e.reason, round(extract(epoch from (now() - e.created_at)) / 3600.0, 1)
   FROM public.maintenance_alert_events e
   WHERE e.routine IN ('camera_clock_skew', 'partition_backlog_trend')
     AND e.severity = 'critical'
     AND e.created_at < now() - interval '2 hours'
+    AND e.acknowledged_at IS NULL
     AND NOT EXISTS (
       SELECT 1 FROM public.maintenance_alert_dispatches d WHERE d.alert_id = e.id
     )
