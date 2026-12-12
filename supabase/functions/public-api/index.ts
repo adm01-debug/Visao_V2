@@ -1,11 +1,14 @@
 // VISÃO — Public REST API v1
 // Ondas 43-47+49 consolidadas: read-only + controle + URLs assinadas + filtros + health/status + webhooks HMAC
-// Auth: JWT do usuário (RLS aplicada). CORS restrito. Rate-limit por IP/endpoint.
+// Auth: JWT do usuário ou API Key de integrador (N-182); a RLS vale nos dois. CORS
+// restrito. Rate-limit por IP/endpoint.
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { securityHeaders } from '../_shared/securityHeaders.ts';
+import { assertCronSecret, cronSecretValido } from '../_shared/cronGuard.ts';
+import { extrairApiKey, resolverApiKey } from '../_shared/apiKeys.ts';
 import {
   acknowledgeAlertSchema,
   armDisarmSchema,
@@ -163,6 +166,24 @@ async function authenticate(
   req: Request
 ): Promise<{ supabase: SupabaseClient; userId: string } | { error: Response }> {
   const cors = getCorsHeaders(req);
+
+  // N-182: chave de integrador (`vsk_...`) em `X-Api-Key` ou no Bearer.
+  const apiKey = extrairApiKey(req);
+  if (apiKey) {
+    const resolvida = await resolverApiKey(apiKey);
+    if (!resolvida.ok) {
+      return {
+        error: apiError('UNAUTHORIZED', `Unauthorized: ${resolvida.motivo}`, 401, cors),
+      };
+    }
+    // Cliente criado com a sessao do dono da chave: a RLS continua valendo,
+    // que e o que separa os dados de um cliente dos de outro.
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: `Bearer ${resolvida.chave.accessToken}` } },
+    });
+    return { supabase, userId: resolvida.chave.userId };
+  }
+
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
     return {
@@ -298,6 +319,7 @@ Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^.*?(\/v1\/)/, '$1');
   const method = req.method;
+
   const ipRaw = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   const ipHash = await hashIp(ipRaw);
 
@@ -312,6 +334,15 @@ Deno.serve(async (req: Request) => {
     });
     return res;
   };
+
+  // N-182: com `public-api` em verify_jwt=false (necessario para a API Key), o
+  // gateway deixa de ser a porta. A guarda de cron e tentada antes de tudo,
+  // para que o disparo interno (`x-cron-secret`) nao passe a exigir chave.
+  if (req.headers.get('x-cron-secret')) {
+    const negado = assertCronSecret(req, cors);
+    if (negado) return negado;
+    if (cronSecretValido(req)) return finish(json({ status: 'ok' }, 200, cors), null);
+  }
 
   // ============ Rota pública: /v1/health ============
   if (path === '/v1/health' && method === 'GET') {

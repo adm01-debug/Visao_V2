@@ -395,6 +395,8 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
       { id: 'alarm-schemes', label: 'Esquemas de alarme', icon: Bell, path: '/esquemas-de-alarme' },
       { id: 'streams', label: 'Streams', icon: Sliders, path: '/stream-settings' },
       { id: 'telegram', label: 'Telegram', icon: MessageSquare, path: '/telegram-settings' },
+      // N-182: chaves de integrador da API REST v1 (tela de uso da API).
+      { id: 'api-keys', label: 'Chaves de API', icon: KeyRound, path: '/admin/api-usage' },
       {
         // Onda 137: o console da Onda 136 só era alcançável digitando a URL.
         id: 'maintenance-console',

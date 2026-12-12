@@ -110,3 +110,13 @@ verify_jwt = false  # chamada pelo pg_cron; autenticacao por x-cron-secret (asse
 
 [functions.webhook-retry]
 verify_jwt = false
+
+[functions.public-api]
+# N-182: aceita JWT de usuario OU API Key de integrador (`vsk_...`).
+# verify_jwt=false porque a plataforma recusaria a chave antes da funcao rodar;
+# a autenticacao e feita dentro dela (authenticate(): JWT ou validar_api_key).
+verify_jwt = false
+
+[functions.api-keys]
+# N-182: gestao das chaves de integrador. JWT do usuario validado na funcao.
+verify_jwt = false

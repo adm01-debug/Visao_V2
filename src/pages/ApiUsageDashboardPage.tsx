@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle } from 'lucide-react';
 import { PageContent } from '@/components/layout/MainLayout';
+import { ApiKeysPanel } from '@/components/api-keys/ApiKeysPanel';
 
 interface UsageStats {
   window_days: number;
@@ -45,6 +46,10 @@ export default function ApiUsageDashboardPage() {
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-foreground">Uso da API REST v1</h1>
         <p className="text-muted-foreground">Últimos 7 dias — apenas administradores</p>
+      </div>
+
+      <div className="mb-8">
+        <ApiKeysPanel />
       </div>
 
       {isLoading && (
