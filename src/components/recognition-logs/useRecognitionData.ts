@@ -23,7 +23,7 @@ export function useRecognitionData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('registered_persons')
-        .select('id, name, photo_url')
+        .select('id, name, photo_url, list_type, department, is_active, created_at, updated_at')
         .order('name');
       if (error) throw error;
       return data ?? [];

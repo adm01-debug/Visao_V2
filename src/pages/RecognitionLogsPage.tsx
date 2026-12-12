@@ -26,6 +26,8 @@ import {
 } from '@/components/recognition-logs/useRecognitionData';
 import { RecognitionStatsCards } from '@/components/recognition-logs/RecognitionStatsCards';
 import { RecognitionLogsTable } from '@/components/recognition-logs/RecognitionLogsTable';
+import { PersonCardCompact } from '@/components/person-card/PersonCardCompact';
+import { personFromRegistered } from '@/components/person-card/personFromRegistered';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
@@ -250,6 +252,17 @@ export default function RecognitionLogsPage() {
             )}
           </CardContent>
         </Card>
+
+        {selectedPerson !== 'all' &&
+          (() => {
+            const alvo = persons.find((p) => p.id === selectedPerson);
+            if (!alvo) return null;
+            return (
+              <div className="max-w-md">
+                <PersonCardCompact person={personFromRegistered(alvo)} selected />
+              </div>
+            );
+          })()}
 
         {/* Table */}
         <Card>
