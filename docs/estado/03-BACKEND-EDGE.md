@@ -298,6 +298,17 @@ Tudo abaixo é **NAO_VERIFICADO**. Nada foi simulado ou inferido como se fosse m
 
 ## 6. **[medido 2026-12-13]** Dez funções com código no repo respondem 404 em produção
 
+> **Resolvido em 2026-12-13.** As dez funções foram deployadas no projeto `pmzxbffnbenkmzpnbehb` com
+> `supabase functions deploy --use-api` — 6 sem JWT (`send-report-email`, `storage-purge`,
+> `evidence-share`, `push-notify`, `webhook-events-dispatch`, `webhook-retry`) e 4 com JWT (`api-keys`,
+> `monitoring-center-test-event`, `telegram-config`, `webhook-test`). Probe com a chave publicável:
+> **nenhuma devolve mais 404** — todas respondem 401/400/405, que é a assinatura de função
+> deployada. O projeto passou de 78 para **88 edges**. `webhook-test` ainda subia com `503 BOOT_ERROR`
+> (`TS2451`, redeclaração de `const` no mesmo escopo); corrigido na PR #603 e reimplantado —
+> agora responde 401. A medição abaixo permanece como registro histórico do buraco, não
+> como estado atual.
+
+
 A ressalva da §2 (não haver token de gestão para listar o deploy real) foi contornada sem token: cada
 diretório de `supabase/functions/` foi chamado em produção com a chave publicável. Função inexistente
 devolve 404 com `"code":"NOT_FOUND"` no corpo; função deployada devolve 400/401/405/200 — a distinção é a
@@ -328,12 +339,16 @@ resposta seja 404 (`cron.job_run_details`: **485 execuções `succeeded`, zero f
 gate ou edge lê `net._http_response` — conferido em produção: `pg_proc` com `prosrc like '%_http_response%'`
 devolve 0 linhas, então a ponte cron → edge pode apontar para o vazio indefinidamente sem alarme.
 
-**Correção é deploy, não código:** os 10 diretórios existem em `main`. O token disponível (`sbp_` de 44
-caracteres, no arquivo de credenciais do projeto) devolve **403** em `GET /v1/projects/{ref}/functions` —
-_"Your account does not have the necessary privileges"_ — e o secret `SUPABASE_ACCESS_TOKEN` **não existe**
-no repositório (`gh api .../actions/secrets` lista 9 nomes, sem ele; o workflow
-`inventario-estado-semanal.yml` o trata como opcional e por isso nunca publicou
-`inventario/estado/banco.json`). Logo, o deploy depende de um token com `projects:write`.
+**[superado em 2026-12-13]** A cadeia original: os 10 diretorios existem em `main`, e o token
+`sbp_` do arquivo `00 - Supabase - Credenciais` devolvia **403** em
+`GET /v1/projects/{ref}/functions`, enquanto o secret `SUPABASE_ACCESS_TOKEN` **nao existe** no
+repositorio (`gh api .../actions/secrets` lista 9 nomes) - logo, sem token com `projects:write`
+nao havia deploy possivel.
+
+O arquivo de credenciais novo (`.00 - Credenciais/Visao_V2.txt`) traz um token que **enxerga** o
+projeto: `GET /v1/projects` responde 200 e lista `pmzxbffnbenkmzpnbehb`. Foi com ele que o deploy de
+2026-12-13 saiu, via Supabase CLI `--use-api` (a Management API recusa body vazio:
+`Function body cannot be empty`).
 
 **O que o usu?rio v? quando a edge falta** ? os cinco ausentes chamados pelo front **falham honestamente**,
 nenhum finge sucesso:
