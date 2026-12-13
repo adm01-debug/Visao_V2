@@ -33,6 +33,13 @@
   (`evaluate_maintenance_alerts` e `get_maintenance_alert_status`) passaram a cobrar a rotina somente quando
   existe pai particionado com `user_id` - a mesma condicao de `ensure_future_partitions` - e os eventos antigos
   do fantasma ficaram reconhecidos.
+- **A escada de escalada nao escala mais o despachante mudo** - `escalate_stale_maintenance_alerts()` subia
+  `dispatch_deliverability:maintenance_alerts_dispatch` para `critical` a cada 15 min e nenhum canal externo
+  podia entregar esse aviso (o canal e justamente o que falhou): o resultado era um `critical` ciclico de
+  `maintenance_escalation` que o proprio despachante reconhecia 15 min depois. O filtro de selecao comparava
+  `routine` com o nome exato e nunca casava o valor real, que carrega sufixo (`...:maintenance_alerts_dispatch`);
+  passou a usar prefixo e o evento pendente do despachante ficou reconhecido. As demais rotinas seguem
+  escalando: teste em producao mostrou uma rotina normal subindo de nivel 0 para 1 e o despachante parado no 0.
 
 ## [2026-11-28] - R1 aplicado e verificado em producao
 
