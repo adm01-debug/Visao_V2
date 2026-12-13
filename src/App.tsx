@@ -28,6 +28,7 @@ import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { NavigationProgress } from '@/components/ui/NavigationProgress';
 import { IdleRoutePrefetcher } from '@/components/IdleRoutePrefetcher';
 import { CronStaleWatcher } from '@/components/admin/CronStaleWatcher';
+import { SessionIdleGuard } from '@/components/SessionIdleGuard';
 import { errorReporter } from '@/lib/errorReporter';
 
 // Install global error monitoring
@@ -205,6 +206,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                           <NavigationProgress />
                           <IdleRoutePrefetcher />
                           <CronStaleWatcher />
+                          <SessionIdleGuard />
                           <Suspense fallback={<PageLoader />}>
                             <Routes>
                               <Route
