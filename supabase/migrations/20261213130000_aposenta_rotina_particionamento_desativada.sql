@@ -14,20 +14,18 @@
 --   * Resultado: `npm run db:check:maintenance-alerts` saia 1 (alerta critico
 --     aberto) e o console de manutencao mostrava um critico que ninguem podia
 --     resolver, porque a rotina nunca mais roda.
---   * Efeito colateral medido: `escalate_stale_maintenance_alerts()` passou a
---     escalar esse critico fantasma (nivel 2, perfil operational em 127 min),
---     gerando incidentes `maintenance_escalation` e ruido de plantao por causa
---     de uma rotina que nao existe mais.
+--
+-- Relacao com a #594 (mesmo dia): aquele PR resolve os dois fantasmas por
+-- condicao -- `evaluate_maintenance_alerts()` so cobra `partition_maintenance`
+-- quando existe pai particionado com `user_id`, e a escada deixa de escalar o
+-- despachante mudo (`NOT LIKE 'dispatch_deliverability%'`). Este arquivo parte
+-- daquelas mesmas versoes de funcao e acrescenta a aposentadoria explicita, de
+-- modo que a ordem de merge nao importa: a aplicacao e por data de migration
+-- (064000 -> 070000 -> 130000), entao o corpo final e sempre o daqui.
 --
 -- Correcao: aposentadoria registrada em tabela propria. O avaliador pula rotinas
--- aposentadas e reconhece (nao apaga) os incidentes abertos delas -- inclusive as
--- escaladas que nasceram delas (`detail->>'source_routine'`), que param de renovar
--- porque a origem fica reconhecida. O console passa a mostrar `none` com o motivo.
---
--- Inclui correcao de robustez em `get_maintenance_alert_status()`: a variavel OUT
--- `ran_at` colidia com a coluna `x.ran_at` e a funcao so funcionava com o default
--- do projeto (`plpgsql.variable_conflict = use_variable`). Agora declara
--- `#variable_conflict use_column`; em producao o valor retornado e o mesmo. Aposentar uma rotina viva continua gerando alerta
+-- aposentadas e reconhece (nao apaga) os incidentes abertos delas; o console passa
+-- a mostrar `none` com o motivo. Aposentar uma rotina viva continua gerando alerta
 -- no gate, que checa se a rotina aposentada teve execucao recente.
 --
 -- rollback:
@@ -71,15 +69,28 @@ AS $function$
 DECLARE
   stale_hours    constant int := 48;
   backlog_max    constant int := 10000;
+
+  particionamento_vivo boolean;
   rec            record;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'acesso restrito a administradores';
   END IF;
 
+  SELECT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_partitioned_table pt ON pt.partrelid = c.oid
+    WHERE n.nspname = 'public'
+      AND EXISTS (SELECT 1 FROM pg_attribute a
+                  WHERE a.attrelid = c.oid AND a.attname = 'user_id')
+  ) INTO particionamento_vivo;
+
   FOR rec IN
     SELECT 'partition_maintenance'::text AS r, x.ran_at, x.ok, false AS locked_out, 0::bigint AS backlog
     FROM (SELECT ran_at, ok FROM public.partition_maintenance_runs ORDER BY ran_at DESC LIMIT 1) x
+    WHERE particionamento_vivo
     UNION ALL
     SELECT 'partition_drain', x.ran_at, x.ok, x.locked_out, COALESCE(x.quarantined,0)::bigint
     FROM (SELECT ran_at, ok, locked_out, quarantined FROM public.partition_drain_runs ORDER BY ran_at DESC LIMIT 1) x
@@ -89,7 +100,6 @@ BEGIN
   LOOP
     routine := rec.r;
     ran_at  := rec.ran_at;
-
     IF EXISTS (
       SELECT 1 FROM public.maintenance_routine_retirements r WHERE r.routine = rec.r
     ) THEN
@@ -120,7 +130,7 @@ BEGIN
     RETURN NEXT;
   END LOOP;
 END;
-$function$;
+$function$;;
 
 CREATE OR REPLACE FUNCTION public.evaluate_maintenance_alerts()
  RETURNS jsonb
@@ -132,6 +142,10 @@ DECLARE
   stale_hours    constant int := 48;
   cooldown_hours constant int := 6;
   backlog_max    constant int := 10000;
+
+  -- mesma condição de `ensure_future_partitions`: só há o que manter quando
+  -- existe pai particionado em `public` com coluna `user_id`
+  particionamento_vivo boolean;
 
   rec            record;
   -- `alert_severity`, nao `severity`: o nome antigo colidia com a coluna
@@ -151,7 +165,6 @@ DECLARE
 BEGIN
   -- G6: o avaliador roda de hora em hora; nunca pode segurar o pool.
   PERFORM set_config('statement_timeout', '20s', true);
-
   -- Rotina aposentada nao pode ficar com alerta aberto para sempre: o registro
   -- em maintenance_routine_retirements encerra os incidentes pendentes dela e as
   -- escaladas que nasceram deles (`source_routine` no detalhe).
@@ -168,11 +181,22 @@ BEGIN
        )
      );
 
+  SELECT EXISTS (
+    SELECT 1
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_partitioned_table pt ON pt.partrelid = c.oid
+    WHERE n.nspname = 'public'
+      AND EXISTS (SELECT 1 FROM pg_attribute a
+                  WHERE a.attrelid = c.oid AND a.attname = 'user_id')
+  ) INTO particionamento_vivo;
+
   FOR rec IN
     SELECT 'partition_maintenance'::text AS routine, x.ran_at, x.ok,
            false AS locked_out, 0::bigint AS backlog, x.error_detail
     FROM (SELECT ran_at, ok, error_detail FROM public.partition_maintenance_runs
           ORDER BY ran_at DESC LIMIT 1) x
+    WHERE particionamento_vivo
     UNION ALL
     SELECT 'partition_drain', x.ran_at, x.ok, x.locked_out,
            COALESCE(x.quarantined, 0)::bigint, x.error_detail
@@ -247,7 +271,9 @@ BEGIN
   END LOOP;
 
   FOR rec IN
-    SELECT unnest(ARRAY['partition_maintenance','partition_drain','partition_quarantine']) AS routine
+    SELECT unnest(CASE WHEN particionamento_vivo
+                    THEN ARRAY['partition_maintenance','partition_drain','partition_quarantine']
+                    ELSE ARRAY['partition_drain','partition_quarantine'] END) AS routine
   LOOP
     IF EXISTS (
       SELECT 1 FROM public.maintenance_routine_retirements r WHERE r.routine = rec.routine
@@ -438,6 +464,6 @@ BEGIN
     'emitted', emitted, 'suppressed', suppressed, 'routines', results
   );
 END;
-$function$;
+$function$;;
 
 COMMIT;
