@@ -26,6 +26,13 @@
   SUPERSEDIDO e `usePerformance` como PENDENTE, embora a #569 (`7b937d8b3`) ja tivesse ligado os dois
   (`RecognitionLogsPage.tsx:29` e `EventAlertsDashboardPage.tsx:26,110` + `DetectedRisksCard.tsx:11,34`). Restam cinco
   orfaos sem consumidor, todos duplicatas de tela viva.
+- **Incidente fantasma de particionamento sai do ar** - `evaluate_maintenance_alerts()` cobrava o coracao de
+  `partition_maintenance` de uma rotina desativada de proposito em 2026-12-11 (nada a manter: nenhum pai
+  particionado em `public` tem coluna `user_id`). O avaliador emitia `critical` a cada 6 h e o gate
+  `npm run db:check:maintenance-alerts` reprovava todo dia por um incidente que nunca existiu. As duas funcoes
+  (`evaluate_maintenance_alerts` e `get_maintenance_alert_status`) passaram a cobrar a rotina somente quando
+  existe pai particionado com `user_id` - a mesma condicao de `ensure_future_partitions` - e os eventos antigos
+  do fantasma ficaram reconhecidos.
 
 ## [2026-11-28] - R1 aplicado e verificado em producao
 
