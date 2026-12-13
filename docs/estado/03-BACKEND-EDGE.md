@@ -303,7 +303,7 @@ diretório de `supabase/functions/` foi chamado em produção com a chave public
 devolve 404 com `"code":"NOT_FOUND"` no corpo; função deployada devolve 400/401/405/200 — a distinção é a
 resposta, não o código de status isolado.
 
-**90 funções no repo, 80 deployadas, 10 ausentes:**
+**88 fun??es no repo (89 diret?rios menos `_shared`), 78 deployadas, 10 ausentes** ? conferido por `npm run db:check:edge-deployed` e pela primeira execu??o de `scripts/check-edge-deployed.mjs` (PR #596):
 
 | Edge ausente                   | Quem chama                                                                                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
@@ -334,3 +334,20 @@ _"Your account does not have the necessary privileges"_ — e o secret `SUPABASE
 no repositório (`gh api .../actions/secrets` lista 9 nomes, sem ele; o workflow
 `inventario-estado-semanal.yml` o trata como opcional e por isso nunca publicou
 `inventario/estado/banco.json`). Logo, o deploy depende de um token com `projects:write`.
+
+**O que o usu?rio v? quando a edge falta** ? os cinco ausentes chamados pelo front **falham honestamente**,
+nenhum finge sucesso:
+
+| Chamador                                         | Comportamento com 404                                      |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `pages/EvidenceSharePage.tsx:92`                 | estado de erro na p?gina (n?o mostra dossi?)               |
+| `hooks/useEvidenceExports.ts:214` e `:263`       | `ok: false` com mensagem / `false` na revoga??o + log      |
+| `components/telegram/useTelegramConfig.ts:59,93` | toast "Salvo s? neste navegador: o servidor n?o confirmou" |
+| `hooks/useApiKeys.ts:38`                         | `throw new Error('falha (404)')` ? painel mostra erro      |
+| `pages/MonitoringCentersPage.tsx:279`            | `toast.error('Falha ao enfileirar o teste')`               |
+| `services/webhookService.ts:135`                 | `throw` com a mensagem do cliente                          |
+
+Os outros cinco (`push-notify`, `send-report-email`, `storage-purge`, `webhook-events-dispatch`,
+`webhook-retry`) **n?o t?m chamador de front**: s?o cron/back-end, e por isso o estrago deles ? silencioso
+por defini??o ? nenhuma tela quebra, s? o alerta grave n?o chega e o webhook de integra??o n?o ? entregue
+nem reentregue.
