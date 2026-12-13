@@ -6,8 +6,9 @@
 
 - **UI das regras de deteccao visual** (`camera_detection_rules`) — `CameraDetectionRulesManager.tsx` (536 l.) e
   `useCameraDetectionRules.ts` (126 l.) dentro de `CamerasPage`, com criacao, edicao, ativacao e remocao por camera.
-- **Fila offline em cameras e zonas** — `enfileirarSeOffline` passou a cobrir `useCameras.ts` (create/update/delete com
-  cache otimista) e `zone-detection/useZoneCRUD.ts` (add/update/remove). 7 casos de teste novos.
+- **Fila offline em cameras, zonas e pessoas** — `enfileirarSeOffline` passou a cobrir `useCameras.ts` (create/update/delete com
+  cache otimista), `zone-detection/useZoneCRUD.ts` (add/update/remove) e `people/usePeopleData.ts` (cadastrar/editar/excluir
+  pessoa). 11 casos de teste novos.
 
 ### Fixed
 
