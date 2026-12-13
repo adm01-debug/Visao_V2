@@ -315,6 +315,26 @@ Soma dos ⚪ de arquivo = 367: grupos abaixo (69+32+27+24+64+47+7+3 = 273) + tes
   Legítimos (não são gap): `pages/dev/LivePreviewHarnessPage.tsx` (harness de teste), `testMode/DryRunReportCard.tsx`
   e `process-automation-rules/index.ts:294` (modo teste/dry-run por desenho).
 
+### Verificação item a item desta tabela (2026-12-13) — todos fechados no código
+
+- `useCameras.ts` / `useAlerts.ts` — **zero** ocorrência de `mock|seed|simulad|fake`: o auto-seed foi removido.
+  As linhas que ele gravou continuam no banco e saem pela migration de
+  `20261213141500_remove_registros_simulados.sql` (PR #599).
+- `VideoPlayer.tsx` — **apagado**; `EventTimeline.tsx:60` documenta que o default `mockTimelineEvents` deixou de
+  existir e a timeline só mostra `events` reais de `CameraModal.tsx:178`.
+- `CameraMap.tsx:22-35` — a tabela de coordenadas inventadas por nome de local foi removida e documentada
+  ("pino em lugar errado é pior que pino nenhum").
+- `StatsCard.tsx:149-153` — `serieReal()` devolve `[]` sem série real; a senoide em cima do próprio valor não existe.
+- `useBehaviorAnalysis.ts:154-160` — a "Análise simulada" do caminho de erro foi removida e documentada.
+- `useJourneyData.ts` / `ProductivityDashboardPage.tsx` / `flowMetrics.ts` — números inventados substituídos por
+  `null` com justificativa no próprio arquivo.
+- `usePPELocalML.ts:8-30` — devolve `status: 'unknown', confidence: 0` para todo EPI: não adivinha mais por classe COCO.
+- `nvr-recording-download/index.ts:56,388-445` — o upload em blocos de 5 MiB **está implementado** (`uploadChunks`,
+  progresso gravado entre blocos); o `PENDENTE` desta tabela está obsoleto.
+
+Regra para quem vier depois: antes de "consertar" um item desta tabela, confirme o estado em `origin/main` — a lista
+descreve o código de 2026-11-28, não o de hoje.
+
 ## inventario/estado (gerado 2026-11-08)
 
 - `rotas.json problemas[]` = 42, todos `rota_sem_menu` — mas o gerador só lê `bottomNavData.ts`: **34/42 estão
