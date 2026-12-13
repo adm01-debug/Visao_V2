@@ -283,6 +283,19 @@ serve(async (req) => {
 
     const at = occurredAt ? new Date(occurredAt) : new Date();
 
+    // As caixas das detecções vão no próprio evento: hoje `event_detections.bbox`
+    // é a única cópia, e quem lê o evento não tem como desenhar a caixa sobre o
+    // snapshot sem uma segunda consulta. Gravado normalizado (0..1), como sai do
+    // `analyze-image`. Recuperado do PR #409, que ficou fechado sem merge.
+    const boxesParaEvento = detections
+      .filter((d) => d.bbox)
+      .map((d) => ({
+        label: d.label,
+        category: d.category ?? null,
+        confidence: Math.max(0, Math.min(1, d.confidence)),
+        bbox: d.bbox,
+      }));
+
     // 2) Inserir camera_event
     const { data: eventRow, error: evErr } = await admin
       .from('camera_events')
@@ -293,7 +306,10 @@ serve(async (req) => {
         occurred_at: at.toISOString(),
         source,
         snapshot_url: imageUrl ?? null,
-        metadata: { detection_count: detections.length },
+        metadata: {
+          detection_count: detections.length,
+          ...(boxesParaEvento.length > 0 ? { detection_boxes: boxesParaEvento } : {}),
+        },
         created_by: userId,
       })
       .select('id')

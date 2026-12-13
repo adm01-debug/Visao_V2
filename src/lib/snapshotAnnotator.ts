@@ -151,3 +151,55 @@ export function annotateFrame(
 
   return drawn;
 }
+
+/**
+ * Caixa como o `process-frame` grava: normalizada em 0..1.
+ * Converter para pixel é responsabilidade de `toPixelBoxes` — `annotateFrame`
+ * trabalha em pixel porque o canvas do navegador é pixel.
+ */
+export interface NormalizedBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label?: string;
+  confidence?: number;
+}
+
+const numeroFinito = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isFinite(v) ? v : null;
+
+const entreZeroEUm = (v: number): number => Math.max(0, Math.min(1, v));
+
+/** Caixa normalizada (0..1) -> caixa em pixel. Caixa inválida é descartada. */
+export function toPixelBoxes(
+  boxes: readonly (Partial<NormalizedBox> | null | undefined)[],
+  frame: FrameDims
+): DetectionBox[] {
+  if (!(frame.width > 0) || !(frame.height > 0)) return [];
+  const out: DetectionBox[] = [];
+  for (const b of boxes) {
+    if (!b) continue;
+    const x = numeroFinito(b.x);
+    const y = numeroFinito(b.y);
+    const w = numeroFinito(b.width);
+    const h = numeroFinito(b.height);
+    if (x === null || y === null || w === null || h === null) continue;
+
+    const x0 = entreZeroEUm(x);
+    const y0 = entreZeroEUm(y);
+    const w0 = Math.min(entreZeroEUm(w), 1 - x0);
+    const h0 = Math.min(entreZeroEUm(h), 1 - y0);
+    if (w0 <= 0 || h0 <= 0) continue;
+
+    out.push({
+      x: x0 * frame.width,
+      y: y0 * frame.height,
+      w: w0 * frame.width,
+      h: h0 * frame.height,
+      label: typeof b.label === 'string' ? b.label : undefined,
+      score: numeroFinito(b.confidence) ?? undefined,
+    });
+  }
+  return out;
+}
