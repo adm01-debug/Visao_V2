@@ -207,6 +207,22 @@ BEGIN
   IF v IS NOT NULL THEN
     INSERT INTO _resultado VALUES (16, 'comando dispara por net.http_post', v);
   END IF;
+
+  -- 17. Vigia nao cobra rotina cujo cron foi desativado. `20261211240000`
+  --     desligou `ensure-future-partitions-daily` (particionamento
+  --     descontinuado), mas `evaluate_maintenance_alerts()` continuava olhando
+  --     `partition_maintenance_runs` e abria alerta critico "sem execucao ha
+  --     62h" para sempre. A checagem exige que o vigia conheca o cron desligado.
+  IF NOT EXISTS (SELECT 1 FROM cron.job j WHERE j.jobname = 'ensure-future-partitions-daily')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_proc p
+        WHERE p.proname = 'evaluate_maintenance_alerts'
+          AND p.pronamespace = 'public'::regnamespace
+          AND position('ensure-future-partitions-daily' IN p.prosrc) > 0
+     ) THEN
+    INSERT INTO _resultado VALUES (17, 'vigia ignora cron desativado',
+      'evaluate_maintenance_alerts cobra partition_maintenance sem cron');
+  END IF;
 END
 $suite$;
 
