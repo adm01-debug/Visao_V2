@@ -113,7 +113,7 @@ Resultado: **17 pontas** tinham arquivo ausente em `main`. Destas:
 | Ponta                                                  | Arquivo                                                | Disposicao                                                                                                                                                  |
 | ------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `91d61c225`                                            | `migrations/20261207140000_analytics_api_v1.sql`       | **RECUPERADO** (PR #465). RPC ja existia em producao; o repo nao sabia cria-la                                                                              |
-| `91d61c225`                                            | `migrations/20261207100000_limpa_alertas_semeados.sql` | **RECUPERADO** (PR #465). Apaga 24.312 alertas sinteticos; aguarda aprovacao do dono                                                                        |
+| `91d61c225`                                            | `migrations/20261207100000_limpa_alertas_semeados.sql` | **RECUPERADO** (PR #465). Apaga 24.312 alertas sinteticos; **aplicada** — medido em 13/12: 0 alertas com `camera_id IS NULL` nesses nomes                   |
 | `19eebcdfb`, `3a39ec415`                               | catalogo/parceiros/colaboradores, `user_feedback`      | REVERTIDO pelos proprios agentes (`5f235a42a`, `06c76037f`, `e968c2eea`): Singu/DP sao a fonte, Visao espelha por rotina. `deno.json` recuperado na PR #464 |
 | `29735db72`, `958f5290b4`, `deafad8fc`                 | `docs/contexto/**` (grafo de codigo, regras 07/10/11)  | GERADO por `scripts/inventario/gerar-repo.mjs`, presente em `main`. Copia arquivada e foto velha; regenerar quando precisar                                 |
 | `42bd5d0b9c`, `5c49f2ea77`, `a9925715cb`, `f084f800b9` | `migrate-helper`                                       | REMOVIDO por seguranca. Fica fora                                                                                                                           |
@@ -332,8 +332,8 @@ FOREIGN KEY`: as 33 que sobram sao as FKs de `camera_id`/`person_id` das partico
   (`src/components/FeedbackWidget.tsx:44` grava, `src/pages/AdminFeedbackPage.tsx:70,90` le e triagem) e a
   tabela nunca foi criada em producao - o widget responde erro ao usuario. A migration
   `20261206000000_feedback_widget.sql` ja esta na `main`, e idempotente (testada 2x em Postgres 16
-  descartavel: tabela + 3 policies + 3 indices + 1 trigger) e a RLS foi provada nos 4 caminhos (item N-447,
-  aguarda aprovacao do dono para rodar).
+  descartavel: tabela + 3 policies + 3 indices + 1 trigger) e a RLS foi provada nos 4 caminhos — item N-447 **aplicado em producao**
+  (medido em 13/12: `to_regclass('public.app_feedback')` resolve para a tabela).
 - **Colunas**: das 2162 colunas de `public` em producao, 3 nao existiam em nenhuma migracao - `cameras.user_id`,
   `alerts.user_id` e `rules.user_id` (as colunas de dono das tabelas centrais, com FK `auth.users` e
   `DEFAULT auth.uid()`). Como `20260404155606_...` cria policies `USING (auth.uid() = user_id)` nelas, o replay
