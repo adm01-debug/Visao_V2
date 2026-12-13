@@ -207,6 +207,32 @@ BEGIN
   IF v IS NOT NULL THEN
     INSERT INTO _resultado VALUES (16, 'comando dispara por net.http_post', v);
   END IF;
+
+  -- 17. A rotina `webhook-retry` do tique manda o cabecalho que a edge confere.
+  --     Ate 20261213120000 ela montava o cabecalho com
+  --     `cron_internal_secret('webhook_retry')`, nome que nao existe em
+  --     `internal_cron_secrets`, entao o POST saia com `x-internal-secret` vazio
+  --     e a edge devolvia 401 em toda execucao (uma por minuto).
+  SELECT string_agg(format('%s: %s', c.nome, c.detalhe), '; ') INTO v FROM (
+    SELECT 'webhook-retry sem extra_headers' AS nome,
+           'prosrc nao chama edge_function_cron_extra_headers' AS detalhe
+     WHERE NOT EXISTS (
+       SELECT 1 FROM pg_proc p
+        WHERE p.proname = 'tique_crons_um_minuto'
+          AND p.pronamespace = 'public'::regnamespace
+          AND position('edge_function_cron_extra_headers(''webhook-retry'')' IN p.prosrc) > 0)
+    UNION ALL
+    SELECT 'webhook-retry com segredo inexistente',
+           'prosrc ainda chama cron_internal_secret(''webhook_retry'')'
+     WHERE EXISTS (
+       SELECT 1 FROM pg_proc p
+        WHERE p.proname = 'tique_crons_um_minuto'
+          AND p.pronamespace = 'public'::regnamespace
+          AND position('cron_internal_secret(''webhook_retry'')' IN p.prosrc) > 0)
+  ) c;
+  IF v IS NOT NULL THEN
+    INSERT INTO _resultado VALUES (17, 'webhook-retry com cabecalho correto', v);
+  END IF;
 END
 $suite$;
 
