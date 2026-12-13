@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
+import { enfileirarSeOffline, estaOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
 import type { DbPerson, DbPersonInsert, Filters, ViewMode } from './types';
 
 const defaultPeopleFilters: Filters = { search: '', activeOnly: false };
@@ -66,6 +67,30 @@ export function usePeopleData() {
 
   const handleSavePerson = async (data: Partial<DbPersonInsert>) => {
     if (!user) return;
+    // N-220: sem sinal o cadastro/edição não pode morrer no erro de rede. O id
+    // nasce aqui para que a linha otimista e a que a fila reenviar sejam a mesma.
+    if (estaOffline()) {
+      if (editingPerson) {
+        const atualizada = { ...editingPerson, ...data } as DbPerson;
+        await enfileirarSeOffline({
+          type: 'update',
+          table: 'registered_persons',
+          data: { id: editingPerson.id, ...data },
+        });
+        setPeople((antigas) => antigas.map((p) => (p.id === atualizada.id ? atualizada : p)));
+      } else {
+        const pendente = {
+          ...data,
+          id: crypto.randomUUID(),
+          user_id: user.id,
+        } as unknown as DbPerson;
+        await enfileirarSeOffline({ type: 'create', table: 'registered_persons', data: pendente });
+        setPeople((antigas) => [...antigas, pendente]);
+      }
+      toast.info(MENSAGEM_NA_FILA);
+      setEditingPerson(null);
+      return;
+    }
     if (editingPerson) {
       const { error } = await supabase
         .from('registered_persons')
@@ -84,6 +109,15 @@ export function usePeopleData() {
 
   const handleDeletePerson = async () => {
     if (!deleteConfirm) return;
+    if (estaOffline()) {
+      const id = deleteConfirm.id;
+      await enfileirarSeOffline({ type: 'delete', table: 'registered_persons', data: { id } });
+      setPeople((antigas) => antigas.filter((p) => p.id !== id));
+      toast.info(MENSAGEM_NA_FILA);
+      setDeleteConfirm(null);
+      setSelectedPerson(null);
+      return;
+    }
     try {
       const { error } = await supabase
         .from('registered_persons')
