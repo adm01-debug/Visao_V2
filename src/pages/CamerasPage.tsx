@@ -41,6 +41,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CameraSkeleton } from '@/components/ui/skeleton';
+import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -294,27 +295,31 @@ export function CamerasPage() {
             <RefreshCw className={cn('w-4 h-4 sm:mr-2', loading && 'animate-spin')} />
             <span className="hidden sm:inline">Atualizar</span>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loading}
-            onClick={() => setAddNvrOpen(true)}
-            aria-label="Cadastrar NVR"
-            className="text-xs sm:text-sm"
-          >
-            <HardDrive className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Cadastrar NVR</span>
-          </Button>
-          <Button
-            size="sm"
-            disabled={loading}
-            onClick={() => openAdd(cameras.length === 0 ? 'guided' : 'quick')}
-            aria-label="Adicionar câmera"
-            className="text-xs sm:text-sm"
-          >
-            <Plus className="w-4 h-4 sm:mr-2" />
-            <span className="hidden sm:inline">Adicionar</span>
-          </Button>
+          <RequireCapability capability="cameras.manage">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => setAddNvrOpen(true)}
+              aria-label="Cadastrar NVR"
+              className="text-xs sm:text-sm"
+            >
+              <HardDrive className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Cadastrar NVR</span>
+            </Button>
+          </RequireCapability>
+          <RequireCapability capability="cameras.manage">
+            <Button
+              size="sm"
+              disabled={loading}
+              onClick={() => openAdd(cameras.length === 0 ? 'guided' : 'quick')}
+              aria-label="Adicionar câmera"
+              className="text-xs sm:text-sm"
+            >
+              <Plus className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Adicionar</span>
+            </Button>
+          </RequireCapability>
         </div>
       </div>
 
