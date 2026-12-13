@@ -308,7 +308,6 @@ Tudo abaixo é **NAO_VERIFICADO**. Nada foi simulado ou inferido como se fosse m
 > agora responde 401. A medição abaixo permanece como registro histórico do buraco, não
 > como estado atual.
 
-
 A ressalva da §2 (não haver token de gestão para listar o deploy real) foi contornada sem token: cada
 diretório de `supabase/functions/` foi chamado em produção com a chave publicável. Função inexistente
 devolve 404 com `"code":"NOT_FOUND"` no corpo; função deployada devolve 400/401/405/200 — a distinção é a
