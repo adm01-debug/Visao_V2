@@ -21,7 +21,13 @@
 - **Gate `check-cron-secret-parity` nao confunde mais citacao com definicao** — a PR #583 introduziu uma migration que
   apenas _chamava_ `edge_function_cron_extra_headers`; o gate passou a ler a ultima migration que **define**
   (`AS $function$`) e voltou a aprovar as 17 edges.
-- **`evaluate_maintenance_alerts()`** segue saudavel em producao (sem regressao nesta rodada).
+- **Incidente fantasma de particionamento sai do ar** - `evaluate_maintenance_alerts()` cobrava o coracao de
+  `partition_maintenance` de uma rotina desativada de proposito em 2026-12-11 (nada a manter: nenhum pai
+  particionado em `public` tem coluna `user_id`). O avaliador emitia `critical` a cada 6 h e o gate
+  `npm run db:check:maintenance-alerts` reprovava todo dia por um incidente que nunca existiu. As duas funcoes
+  (`evaluate_maintenance_alerts` e `get_maintenance_alert_status`) passaram a cobrar a rotina somente quando
+  existe pai particionado com `user_id` - a mesma condicao de `ensure_future_partitions` - e os eventos antigos
+  do fantasma ficaram reconhecidos.
 
 ## [2026-11-28] - R1 aplicado e verificado em producao
 
