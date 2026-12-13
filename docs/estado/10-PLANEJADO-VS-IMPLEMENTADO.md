@@ -5,6 +5,12 @@
 **Reconciliação de 2026-12-06** (HEAD `887824422`): linha 🟨 marcada onde a mediação real em produção contraria o texto da
 auditoria (N-274, N-277). Os itens N-067, N-101, N-102 e N-113 passaram a ✅ com o código que entrou em produção nesta data.
 
+**Reconciliação de 2026-12-13** (`e28d32322`): a rodada de recuperação de trabalho parcial fechou quatro itens —
+N-124 (`model_thresholds` consultado, #585), N-220 (fila offline em câmeras e zonas, #587), `RequireCapability`
+ligado nos botões de cadastro de câmera (#586, item registrado em `13-TRIAGEM-ORFAOS.md`) e a UI de
+`camera_detection_rules` (#584, `CameraDetectionRulesManager.tsx` + `useCameraDetectionRules.ts`). Os totais da
+seção 2 foram recontados linha a linha nesta data.
+
 ## 1. Método e limites
 
 **Método.** Foram lidos por inteiro **230 documentos (~42 mil linhas)**: specs de produto, READMEs de módulo, guias,
@@ -43,7 +49,7 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (09/12/2026), recalculado da tabela da secao 4:** 125 ✅ · 213 🟨 · 104 ❌
+> **Estado atual (13/12/2026), recalculado da tabela da secao 4:** 184 ✅ · 172 🟨 · 98 ❌
 > (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
 > anterior — 441 itens — divergia da tabela) (446 linhas listadas; a linha ⚪ da seção 4
 > anterior — 441 itens — divergia da tabela) (443 linhas listadas; a linha ⚪ da seção 4
@@ -308,7 +314,7 @@ Seed de alertas falsos: ver N-007.
 | N-121 | Simulação de detecção com F1 = 100% / MCC = 1.000 | 🟨 | [B2a] V17:17 | `scripts/simulate-detection-scenarios.mjs:1-30` mede um detector definido no próprio script (só importa `node:fs`/`node:path`) | Medir o pipeline real contra dataset rotulado |
 | N-122 | `FrameBus` por câmera, contrato `VisionProcessor`, duas cadências (0,3 s / 2 s) | 🟨 | [F] vision-agents-teardown.md:38,133, 58,134, 82-87,132; [G] 02:135-142 | `src/lib/vision/{frameBus,pipelineCycle,pipelineFleet,processorContract,visionPipeline,inferenceCadence}.ts`, `processors/index.ts`, `useVisionPipeline`/`useVisionMetrics` — todos em `unreachable.txt` | Ligar ao player/mosaico e às 8 edges de IA |
 | N-123 | Análise comportamental sem persistir dado simulado | ✅ | [G] `useBehaviorAnalysis.ts:119-173` | **Resolvido**: `generateMockBehavior`, os 3 arrays `MOCK_*` e a imagem Unsplash saíram; no `catch` o hook mostra o motivo real (`motivoDeErroDeEdge`) e retorna antes do insert — `behavior_analyses` não recebe mais registro fabricado | Nada |
-| N-124 | Avaliação de detecções `/evaluation`, thresholds de modelo, TF.js COCO-SSD/MoveNet | 🟨 | [G] 01:120, 06:86-87 | Rota e lazy load OK; sem persistência de thresholds comprovada | Uso real (runtime NÃO VERIFICADO) |
+| N-124 | Avaliação de detecções `/evaluation`, thresholds de modelo, TF.js COCO-SSD/MoveNet | ✅ | [G] 01:120, 06:86-87 | **Fechado em 2026-12-13 (#585)**: `model_thresholds` era lida e gravada pela tela, mas não tinha consumidor — o piso de confiança do usuário era salvo e ignorado. `src/hooks/analysis/confidenceFloor.ts` (46 l.) passou a ser aplicado em `useAnalysisExecution.ts` e `useContinuousAnalysis.ts` antes de avaliar regras e limiares; a aba `/evaluation` deixou de prometer o que não fazia (`EvaluationPage.tsx`). Tela, histórico e estatísticas seguem com o resultado original da inferência. Coberto por `src/hooks/analysis/__tests__/confidenceFloor.test.ts` (45 l.) | TF.js COCO-SSD/MoveNet em si seguem em N-111/N-112 (worker e `faceExpressionNet`) |
 
 ### 4.13 Auth/RBAC/Multi-tenant/Segurança
 
@@ -429,7 +435,7 @@ Seed de alertas falsos: ver N-007.
 | N-217 | Atalhos e screenshots do manifest | ✅ | [A1] public/icons/README.md:59-75; [B2b] V10:321 | Resolvido: public/manifest.json nao referencia mais shortcut-*.png nem screenshots/*.png — os 3 shortcuts usam /icons/icon-96x96.png (arquivo existente) e a chave 'screenshots' foi removida. | — |
 | N-218 | `apple-touch-icon` | ✅ | [B1] COMPLETAS:297, V8:187; [B2b] V10:334, V12:166 | **Resolvido na PR #489**: `index.html` tem `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">`, arquivo existe em `public/icons/` | — |
 | N-219 | `maskable-icon.png` | ✅ | [B2b] V10:335 | **Medido em produção (2026-12-10):** `public/manifest.json` tem os 8 ícones com `"purpose": "maskable any"` — o propósito maskable exigido pelo PWA já está coberto pelos ícones regulares, não precisa de um arquivo dedicado. `public/icons/maskable-icon.png` existe sem referência, mas é redundante (sobra inofensiva), não uma lacuna funcional | — |
-| N-220 | Fila de requisições offline | 🟨 | [A3] MOBILE_GUIDE.md:73 | **Corrigido em 2026-12-10**: `queueAction` (`useOfflineSync.ts`) era um mecanismo morto e **substituído** — o próprio `src/lib/offlineMutations.ts` documenta no cabeçalho que nasceu porque `queueAction` tinha zero chamadores. Removido `queueAction` (dead code, 0 consumidores confirmado) em vez de "ligar" algo que já foi superado. A fila real e viva é `enfileirarSeOffline` (`offlineMutations.ts`), hoje usada só em `useAlerts.ts` | Estender `enfileirarSeOffline` para as mutações de cameras/zonas/pessoas (hooks correspondentes), não `queueAction` |
+| N-220 | Fila de requisições offline | ✅ | [A3] MOBILE_GUIDE.md:73 | **Fechado em 2026-12-13 (#587)**: `queueAction` era mecanismo morto e foi substituído — a fila viva é `enfileirarSeOffline` (`src/lib/offlineMutations.ts`, com `estaOffline()`). Em 2026-12-10 cobria só `useAlerts.ts`; a #587 estendeu para `useCameras.ts` (create/update/delete com cache otimista) e `zone-detection/useZoneCRUD.ts` (add/update/remove), com 3 + 4 casos novos de teste e 11/11 verdes na suíte dos arquivos tocados | `usePeople` ainda não enfileira (ver "Próximos passos") |
 | N-221 | Gestos `useSwipe` / `usePullToRefresh` | 🟨 | [A3] MOBILE_GUIDE.md:45-66 | Únicos consumidores em `components/Dashboard.tsx` (morto); o hook `usePullToRefresh` não existe | Uso em tela viva |
 | N-222 | Alvos de toque ≥ 44×44 px | 🟨 | [A3] MOBILE_GUIDE.md:18-21 | `.touch-target` (`index.css:554-555`) em 2 arquivos | Adoção |
 | N-223 | Imagens `loading="lazy"` | ✅ | [A3] MOBILE_GUIDE.md:27,34-41, PERFORMANCE.md:59-61 | Resolvido: 36 de 39 arquivos com <img> usam loading="lazy" hoje. O que falta e so aparente — LazyImage.tsx tem lazy loading proprio via IntersectionObserver, DigitalZoomOverlay.tsx so menciona '<img>' em comentario (sem JSX real), e o terceiro caso e arquivo de teste. | — |
