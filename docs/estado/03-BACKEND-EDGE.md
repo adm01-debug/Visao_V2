@@ -308,6 +308,17 @@ Tudo abaixo é **NAO_VERIFICADO**. Nada foi simulado ou inferido como se fosse m
 > agora responde 401. A medição abaixo permanece como registro histórico do buraco, não
 > como estado atual.
 
+> **Drift de deploy medido na mesma data.** Comparando `GET /v1/projects/pmzxbffnbenkmzpnbehb/functions`
+> (`updated_at` de cada funcao) com a data do ultimo commit que tocou o diretorio correspondente,
+> **30 das 88 edges estavam publicadas com codigo mais antigo que a `main`** — a correcao estava
+> mergeada, mas nao publicada. As 30 foram republicadas em 2026-12-13 com `--use-api`, preservando
+> `--no-verify-jwt` nas 11 que declaram `verify_jwt = false`; depois do deploy nenhuma devolve
+> 503 `BOOT_ERROR` nem 404. Casos com efeito de negocio: `admin-users` (assinatura em lote dos avatares
+> nunca chegou a producao), `timelapse-render` (+230 linhas da feature de timelapse),
+> `nvr-recording-download` (+94 linhas de clipes offline/retencao), `public-api` (+26 linhas da chave de
+> integrador), `process-frame` e `frame-producer` (pipeline de deteccao). `detect-faces` e
+> `compare-faces` estavam desatualizadas so por README e nao precisaram de deploy.
+
 A ressalva da §2 (não haver token de gestão para listar o deploy real) foi contornada sem token: cada
 diretório de `supabase/functions/` foi chamado em produção com a chave publicável. Função inexistente
 devolve 404 com `"code":"NOT_FOUND"` no corpo; função deployada devolve 400/401/405/200 — a distinção é a
