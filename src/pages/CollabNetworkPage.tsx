@@ -14,6 +14,13 @@ import {
 } from '@/components/ui/select';
 import { Network, ShieldCheck } from 'lucide-react';
 import { useCollabGovernance } from '@/hooks/useCollabGovernance';
+import {
+  useCollabEntries,
+  useCollabSightings,
+  useRevokeCollabEntry,
+  useShareCollabPlate,
+} from '@/hooks/useCollabEntries';
+import { CollabEntriesCard } from '@/components/collab/CollabEntriesCard';
 import { CollabInvitesCard } from '@/components/collab/CollabInvitesCard';
 import { CollabMembersCard } from '@/components/collab/CollabMembersCard';
 import { CollabNotificationsCard } from '@/components/collab/CollabNotificationsCard';
@@ -28,12 +35,18 @@ import { CollabNotificationsCard } from '@/components/collab/CollabNotifications
 export default function CollabNetworkPage() {
   const [networkId, setNetworkId] = useState<string | null>(null);
   const governance = useCollabGovernance(networkId);
-
-  const networks = governance.networks.data ?? [];
-  const viewerOrgIds = useMemo(
+  // Mais de uma organização do usuário pode estar na rede; a lista é a fonte.
+  const viewerOrgIdsForEntries = useMemo(
     () => governance.viewerOrgs.data ?? [],
     [governance.viewerOrgs.data]
   );
+  const collabEntries = useCollabEntries(networkId, viewerOrgIdsForEntries);
+  const collabSightings = useCollabSightings(networkId, viewerOrgIdsForEntries);
+  const sharePlate = useShareCollabPlate();
+  const revokeEntry = useRevokeCollabEntry();
+
+  const networks = governance.networks.data ?? [];
+  const viewerOrgIds = viewerOrgIdsForEntries;
 
   // Uma rede só: selecionar sozinho poupa um clique sem esconder a escolha.
   useEffect(() => {
@@ -52,6 +65,16 @@ export default function CollabNetworkPage() {
     [governance.organizations.data]
   );
 
+  const shareableOrgIds = useMemo(() => {
+    const active = new Set(
+      (governance.memberships.data ?? [])
+        .filter(
+          (membership) => membership.network_id === networkId && membership.status === 'active'
+        )
+        .map((membership) => membership.organization_id)
+    );
+    return viewerOrgIds.filter((id) => active.has(id));
+  }, [governance.memberships.data, networkId, viewerOrgIds]);
   const isBusy =
     governance.invite.isPending ||
     governance.respond.isPending ||
@@ -149,6 +172,19 @@ export default function CollabNetworkPage() {
             isBusy={isBusy}
           />
 
+          <CollabEntriesCard
+            entries={collabEntries.data ?? []}
+            sightings={collabSightings.data ?? []}
+            entriesLoading={collabEntries.isLoading}
+            sightingsLoading={collabSightings.isLoading}
+            shareableOrgIds={shareableOrgIds}
+            orgNameById={orgNameById}
+            viewerOrgIds={viewerOrgIds}
+            networkId={networkId}
+            isBusy={isBusy || sharePlate.isPending || revokeEntry.isPending}
+            onShare={(input) => sharePlate.mutate(input)}
+            onRevoke={(input) => revokeEntry.mutate(input)}
+          />
           <CollabNotificationsCard networkId={networkId} orgNameById={orgNameById} />
         </>
       )}

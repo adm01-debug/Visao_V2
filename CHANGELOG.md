@@ -4,6 +4,12 @@
 
 ### Added
 
+- **Placas finalmente saem e voltam da rede colaborativa** — `CollabEntriesCard` na `/collab-network`
+  compartilha placa com severidade, motivo e validade, lista o historico da propria organizacao com estado
+  (ativa/revogada/expirada) e revoga com confirmacao; a mesma tela mostra os cruzamentos confirmados pela rede
+  em ambas as direcoes. A escrita passa pela edge `collab-entries`, porque `share_collab_plate` e
+  `revoke_collab_entry` sao `service_role` apenas — expostas a `authenticated`, virariam oraculo de placas.
+
 - **UI das regras de deteccao visual** (`camera_detection_rules`) — `CameraDetectionRulesManager.tsx` (536 l.) e
   `useCameraDetectionRules.ts` (126 l.) dentro de `CamerasPage`, com criacao, edicao, ativacao e remocao por camera.
 - **Fila offline em cameras, zonas e pessoas** — `enfileirarSeOffline` passou a cobrir `useCameras.ts` (create/update/delete com

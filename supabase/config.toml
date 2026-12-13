@@ -16,6 +16,10 @@ verify_jwt = true
 # papel e recorte de dados validados dentro da função (RLS do chamador).
 verify_jwt = true
 
+[functions.collab-entries]
+# Escrita na rede colaborativa de placas (compartilhar/revogar). O JWT e validado
+# aqui dentro (getUser) porque a escrita usa service role apos checar a org.
+verify_jwt = false
 [functions.csp-anomaly-notify]
 verify_jwt = false
 
