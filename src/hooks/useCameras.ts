@@ -5,6 +5,7 @@ import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/type
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { querySignal } from '@/lib/queryTimeout';
+import { enfileirarSeOffline, estaOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
 
 export type DbCamera = Tables<'cameras'>;
 export type DbCameraInsert = TablesInsert<'cameras'>;
@@ -47,6 +48,20 @@ export function useCameras() {
   const createCamera = async (camera: Omit<DbCameraInsert, 'user_id'>) => {
     if (!user) throw new Error('Usuário não autenticado');
 
+    // N-220: sem sinal o cadastro não pode morrer no erro de rede. O id nasce
+    // aqui para que a linha otimista e a que a fila reenviar sejam a mesma.
+    if (estaOffline()) {
+      const id = crypto.randomUUID();
+      const pendente = { ...camera, id, user_id: user.id } as unknown as DbCamera;
+      await enfileirarSeOffline({ type: 'create', table: 'cameras', data: pendente });
+      queryClient.setQueryData<DbCamera[]>(camerasQueryKey(user.id), (antigas) => [
+        ...(antigas ?? []),
+        pendente,
+      ]);
+      toast.info(MENSAGEM_NA_FILA);
+      return pendente;
+    }
+
     try {
       const { data, error } = await supabase
         .from('cameras')
@@ -66,6 +81,15 @@ export function useCameras() {
   };
 
   const updateCamera = async (id: string, updates: DbCameraUpdate) => {
+    if (estaOffline()) {
+      await enfileirarSeOffline({ type: 'update', table: 'cameras', data: { id, ...updates } });
+      const patched = queryClient.setQueryData<DbCamera[]>(camerasQueryKey(user?.id), (antigas) =>
+        antigas?.map((cam) => (cam.id === id ? { ...cam, ...updates } : cam))
+      );
+      toast.info(MENSAGEM_NA_FILA);
+      return patched?.find((cam) => cam.id === id) ?? null;
+    }
+
     try {
       const { data, error } = await supabase
         .from('cameras')
@@ -85,6 +109,15 @@ export function useCameras() {
   };
 
   const deleteCamera = async (id: string) => {
+    if (estaOffline()) {
+      await enfileirarSeOffline({ type: 'delete', table: 'cameras', data: { id } });
+      queryClient.setQueryData<DbCamera[]>(camerasQueryKey(user?.id), (antigas) =>
+        antigas?.filter((cam) => cam.id !== id)
+      );
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
     try {
       const { error } = await supabase.from('cameras').delete().eq('id', id);
 
