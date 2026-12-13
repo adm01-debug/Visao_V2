@@ -305,22 +305,26 @@ resposta, não o código de status isolado.
 
 **90 funções no repo, 80 deployadas, 10 ausentes:**
 
-| Edge ausente                   | Quem chama                                                                    |
-| ------------------------------ | ----------------------------------------------------------------------------- |
-| `push-notify`                  | trigger `web_push_dispatch_trigger` em `alerts` → alerta no celular nunca sai |
-| `send-report-email`            | job `send-report-email-daily` (`0 11 * * *`, 3 runs em 7 dias)                |
-| `storage-purge`                | job `storage-purge-dispatch` (`*/10 * * * *`, **432 runs em 7 dias**)         |
-| `evidence-share`               | `pages/EvidenceSharePage.tsx` + `components/evidence/EvidenceShareDialog.tsx` |
-| `webhook-test`                 | `services/webhookService.ts` — testar webhook pela tela                       |
-| `api-keys`                     | `hooks/useApiKeys.ts` → `pages/ApiUsageDashboardPage.tsx` — criar/revogar     |
-| `telegram-config`              | `components/telegram/useTelegramConfig.ts` — salvar config do Telegram        |
-| `monitoring-center-test-event` | `pages/MonitoringCentersPage.tsx` — botão "testar evento"                     |
-| `webhook-events-dispatch`      | migration `20261206000000_webhook_event_cursor` (job não agendado hoje)       |
-| `webhook-retry`                | migration `20261205221000_agenda_webhook_retry` (job não agendado hoje)       |
+| Edge ausente                   | Quem chama                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `push-notify`                  | `push_alert_dispatch(_alert_id)` faz 1 POST por alerta `high`/`critical` → alerta no celular nunca sai |
+| `send-report-email`            | job `send-report-email-daily` (`0 11 * * *`, 3 runs em 7 dias)                                         |
+| `storage-purge`                | job `storage-purge-dispatch` (`*/10 * * * *`, **432 runs em 7 dias**)                                  |
+| `evidence-share`               | `pages/EvidenceSharePage.tsx` + `components/evidence/EvidenceShareDialog.tsx`                          |
+| `webhook-test`                 | `services/webhookService.ts` — testar webhook pela tela                                                |
+| `api-keys`                     | `hooks/useApiKeys.ts` → `pages/ApiUsageDashboardPage.tsx` — criar/revogar                              |
+| `telegram-config`              | `components/telegram/useTelegramConfig.ts` — salvar config do Telegram                                 |
+| `monitoring-center-test-event` | `pages/MonitoringCentersPage.tsx` — botão "testar evento"                                              |
+| `webhook-events-dispatch`      | `tique_crons_um_minuto()` (job 213, `* * * * *`) → **1 POST por minuto**                               |
+| `webhook-retry`                | `tique_crons_um_minuto()` (job 213, `* * * * *`) → **1 POST por minuto**                               |
 
-**Por que ninguém viu:** o `pg_cron` conta sucesso quando o `net.http_post` é despachado, mesmo que a
-resposta seja 404. `cron.job_run_details` mostra **0 falhas** nos dois jobs acima, enquanto
-`net._http_response` registra **756 respostas 404 em 24 h** (contra 1.969 respostas 200). Nenhuma rotina,
+**O tamanho real do estrago:** na janela observada de 6 h (12/12 23:20 → 13/12 05:19, o pg_net poda o
+histórico rápido) o `net._http_response` registrou **756 respostas 404 contra 1.969 respostas 200** →
+**126 falhas por hora**, estáveis hora a hora (126/126/126/126/126/126). A conta fecha exata com as duas
+chamadas por minuto do tique (`120/h`) mais o `storage-purge` a cada 10 min (`6/h`): **3.024 POSTs perdidos
+por dia** — webhooks de integração nunca entregues nem reentregues, e nenhuma notificação push de alerta
+grave. **Por que ninguém viu:** o `pg_cron` conta sucesso quando o `net.http_post` é despachado, mesmo que a
+resposta seja 404 (`cron.job_run_details`: **485 execuções `succeeded`, zero falhas em 60 min**). Nenhuma rotina,
 gate ou edge lê `net._http_response` — conferido em produção: `pg_proc` com `prosrc like '%_http_response%'`
 devolve 0 linhas, então a ponte cron → edge pode apontar para o vazio indefinidamente sem alarme.
 
