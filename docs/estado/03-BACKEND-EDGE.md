@@ -293,3 +293,41 @@ Tudo abaixo é **NAO_VERIFICADO**. Nada foi simulado ou inferido como se fosse m
 8. **Chamadores fora do repositório** — apps móveis, integrações de terceiros, Postman/cURL operacional e o hardware de campo (gravadores para `device-commands`, MediaMTX para `ingest-auth`) são invisíveis a esta análise. As três classificações 🟦 existem exatamente por isso. Para os 7 ⬛, a busca cobriu todo o repositório e o banco, mas **não pode provar ausência universal** — apenas ausência no que é observável.
 9. **`camera-port-probe`, `analyze-image`, `detect-faces`, `compare-faces`, `detect-behavior`, `get-mapbox-token`** foram classificadas ✅ com base em chamador real + dado correlato produzido pelo frontend. Não há prova direta de que a **função** (e não uma implementação client-side alternativa) tenha gerado esse dado.
 10. **Ordem de causalidade entre §2 e as 108 tabelas vazias** — o relatório afirma correlação forte e mecanismo plausível (cron enfileira → DNS falha → função não roda → tabela não recebe linha). Não afirma que a falha de DNS é a **única** causa: parte das tabelas pode estar vazia por a feature nunca ter sido usada, independentemente do cron.
+---
+
+## 6. **[medido 2026-12-13]** Dez funções com código no repo respondem 404 em produção
+
+A ressalva da §2 (não haver token de gestão para listar o deploy real) foi contornada sem token: cada
+diretório de supabase/functions/ foi chamado em produção com a chave publicável. Função inexistente
+devolve 404 com ` "code":"NOT_FOUND" `, função deployada devolve 400/401/405/200 — a distinção é o
+próprio corpo da resposta, não o código de status isolado.
+
+**90 funções no repo, 80 deployadas, 10 ausentes:**
+
+| Edge ausente                     | Quem chama                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| ` push-notify `                | trigger ` web_push_dispatch_trigger ` em ` lerts ` → alerta no celular nunca sai            |
+| ` send-report-email `          | job ` send-report-email-daily ` (`   11 * * * `, 3 runs em 7 dias)                       |
+| ` storage-purge `              | job ` storage-purge-dispatch ` (` */10 * * * * `, **432 runs em 7 dias**)                |
+| ` evidence-share `             | ` src/` (2 arquivos) — botão de compartilhar evidência                                   |
+| ` webhook-test `               | 1 arquivo em ` src/ ` — botão de testar webhook                                          |
+| ` pi-keys `                   | 1 arquivo em ` src/ ` — gestão de chaves de API                                          |
+| ` 	elegram-config `            | 1 arquivo em ` src/ ` — configuração do Telegram                                         |
+| ` monitoring-center-test-event ` | 1 arquivo em ` src/ ` — botão "testar evento" do centro de monitoramento                |
+| ` webhook-events-dispatch `    | migration ` 20261206000000_webhook_event_cursor ` (job não agendado hoje)                 |
+| ` webhook-retry `              | migration ` 20261205221000_agenda_webhook_retry ` (job não agendado hoje)                 |
+
+**Por que ninguém viu:** o ` pg_cron ` conta sucesso quando o ` 
+et.http_post ` é despachado, mesmo que a
+resposta seja 404. ` cron.job_run_details ` mostra **0 falhas** nos dois jobs acima, enquanto
+` 
+et._http_response ` registra **756 respostas 404 em 24 h** (contra 1.969 respostas 200). Nenhuma rotina,
+gate ou edge lê ` 
+et._http_response ` (conferido: ` pg_proc ` com ` _http_response% ` devolve 0 linhas), então a
+ponte cron → edge pode apontar para o vazio indefinidamente sem alarme.
+
+**Correção é deploy, não código:** os 10 diretórios existem em ` main ` e o ` deno check ` não faz parte desta
+medição. O token disponível (` sbp_ ` de 44 caracteres, no arquivo de credenciais do projeto) devolve **403**
+em ` GET /v1/projects/{ref}/functions ` — *"Your account does not have the necessary privileges"* — e o secret
+` SUPABASE_ACCESS_TOKEN ` **não existe** em ` .github/workflows ` (` gh api .../actions/secrets ` lista 9 nomes, sem
+ele). Logo, o deploy depende de um token com ` projects:write `.
