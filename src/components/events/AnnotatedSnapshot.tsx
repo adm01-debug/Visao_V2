@@ -75,9 +75,7 @@ export function AnnotatedSnapshot({ imageUrl, boxes, alt, className }: Annotated
       ref={canvasRef}
       className={className}
       role="img"
-      aria-label={
-        desenhadas > 0 ? `${alt} — ${desenhadas} detecção(ões) destacada(s)` : alt
-      }
+      aria-label={desenhadas > 0 ? `${alt} — ${desenhadas} detecção(ões) destacada(s)` : alt}
     />
   );
 }

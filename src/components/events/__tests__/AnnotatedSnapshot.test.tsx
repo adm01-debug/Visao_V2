@@ -66,9 +66,9 @@ describe('toPixelBoxes', () => {
   });
 
   it('devolve vazio quando o frame não tem dimensão', () => {
-    expect(toPixelBoxes([{ x: 0.1, y: 0.1, width: 0.2, height: 0.2 }], { width: 0, height: 0 })).toEqual(
-      []
-    );
+    expect(
+      toPixelBoxes([{ x: 0.1, y: 0.1, width: 0.2, height: 0.2 }], { width: 0, height: 0 })
+    ).toEqual([]);
   });
 });
 
@@ -98,7 +98,11 @@ describe('AnnotatedSnapshot', () => {
 
     await waitFor(() => expect(strokeRects).toHaveLength(1));
     expect(strokeRects[0]).toEqual([160, 90, 320, 180]);
-    expect(ctxFalso.fillText).toHaveBeenCalledWith('person 91%', expect.any(Number), expect.any(Number));
+    expect(ctxFalso.fillText).toHaveBeenCalledWith(
+      'person 91%',
+      expect.any(Number),
+      expect.any(Number)
+    );
   });
 
   it('sem caixa mostra a imagem crua, sem canvas', () => {
