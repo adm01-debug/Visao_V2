@@ -105,13 +105,24 @@ por outro PR, nao por descarte.
 | #438 | `claude/fix-realtime-publication-1208-1700`              | publication realtime com 23 tabelas (N-443)         | `10102e64`  |
 | #441 | `claude/chore-inventario-zona-realtime-1207-1430`        | inventário N-442/N-443, N-080/N-088 fechados        | `0984f654`  |
 
-## 4. O que continua pendente — e é o único item
+## 4. O que estava pendente: nao esta mais (medido em 2026-12-13)
 
-`supabase/migrations/20261207100000_limpa_alertas_semeados.sql` (PR **#418**): apaga as
-**24.312 linhas** de `public.alerts` com `camera_id IS NULL` (4 mensagens sintéticas repetidas
-6.078 vezes cada). É deleção de dado em produção — Regra 8, precisa de `APROVADO` do dono.
-Backup em CSV já exportado antes de qualquer ação. As outras 4 migrations da #418 são no-op
-conferido no banco ou já estão em `main`.
+A unica pendencia deste documento era `supabase/migrations/20261207100000_limpa_alertas_semeados.sql`
+(PR **#418**), que apagava as 24.312 linhas de `public.alerts` com `camera_id IS NULL` (4 mensagens
+sinteticas repetidas 6.078 vezes cada) e por isso caia na Regra 8.
+
+Medido em producao em 2026-12-13:
+
+```sql
+select count(*) total, count(*) filter (where camera_id is null) sem_camera from public.alerts;
+-- 0 | 0
+select count(*) from supabase_migrations.schema_migrations where name like '%limpa_alertas_semeados%';
+-- 1
+```
+
+A migration esta **registrada como aplicada** e a tabela nao tem nenhuma linha com `camera_id` nulo ?
+o item foi resolvido sem sobrar nada para o dono aprovar. As outras 4 migrations da #418 sempre foram
+no-op conferido no banco ou ja estavam em `main`.
 
 ## 5. Migrations aplicadas em produção nesta rodada
 
