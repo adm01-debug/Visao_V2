@@ -640,6 +640,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-aa8cb831ec885924",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-deployed.mjs"],
+      "manual": ["node", "scripts/check-edge-deployed.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de producao: verifica que cada edge do repo responde (nao 404) no projeto publicado. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-0c45aacba3ec0565",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-alerts.mjs"],
