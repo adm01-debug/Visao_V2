@@ -977,12 +977,13 @@ export function AddCameraDialog({
       if (shouldCapture) {
         const { data: cam } = await supabase
           .from('cameras')
-          .select('substream_url')
+          .select('substream_url, stream_url')
           .eq('id', camera.id)
           .maybeSingle();
         const result = await firstSnapshot.capture({
           cameraId: camera.id,
           hlsUrl: cam?.substream_url ?? null,
+          fallbackHlsUrl: cam?.stream_url ?? null,
         });
         if (result.status === 'done') {
           toast.success('Snapshot inicial capturado');
