@@ -345,6 +345,7 @@
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
     "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
     "db:check:api-keys": "node scripts/check-api-keys.mjs",
+    "db:check:edge-deployed": "node scripts/check-edge-deployed.mjs",
     "db:check:drift": "node scripts/check-schema-drift.mjs",
     "db:check:drift:ci": "node scripts/check-schema-drift.mjs",
     "test:drift": "node --test scripts/check-schema-drift.test.mjs"
