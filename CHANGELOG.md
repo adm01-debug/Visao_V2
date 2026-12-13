@@ -22,6 +22,10 @@
   apenas _chamava_ `edge_function_cron_extra_headers`; o gate passou a ler a ultima migration que **define**
   (`AS $function$`) e voltou a aprovar as 17 edges.
 - **`evaluate_maintenance_alerts()`** segue saudavel em producao (sem regressao nesta rodada).
+- **Triagem de orfaos de UI corrigida** — `docs/estado/13-TRIAGEM-ORFAOS.md` ainda listava `PersonCardCompact` como
+  SUPERSEDIDO e `usePerformance` como PENDENTE, embora a #569 (`7b937d8b3`) ja tivesse ligado os dois
+  (`RecognitionLogsPage.tsx:29` e `EventAlertsDashboardPage.tsx:26,110` + `DetectedRisksCard.tsx:11,34`). Restam cinco
+  orfaos sem consumidor, todos duplicatas de tela viva.
 
 ## [2026-11-28] - R1 aplicado e verificado em producao
 
