@@ -1,5 +1,27 @@
 # Changelog
 
+## [2026-12-13] - Model thresholds, regras de deteccao visual e fila offline em cameras
+
+### Added
+
+- **UI das regras de deteccao visual** (`camera_detection_rules`) — `CameraDetectionRulesManager.tsx` (536 l.) e
+  `useCameraDetectionRules.ts` (126 l.) dentro de `CamerasPage`, com criacao, edicao, ativacao e remocao por camera.
+- **Fila offline em cameras e zonas** — `enfileirarSeOffline` passou a cobrir `useCameras.ts` (create/update/delete com
+  cache otimista) e `zone-detection/useZoneCRUD.ts` (add/update/remove). 7 casos de teste novos.
+
+### Fixed
+
+- **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
+  pelos pipelines. `src/hooks/analysis/confidenceFloor.ts` passou a ser aplicado em `useAnalysisExecution.ts` e
+  `useContinuousAnalysis.ts` antes de avaliar regras e disparar alertas. Tela, historico e estatisticas seguem com o
+  resultado original da inferencia.
+- **Botoes de cadastro de camera exigem capacidade** — os quatro botoes de `CamerasPage.tsx` passaram a ficar dentro de
+  `<RequireCapability capability="cameras.manage">`; antes so checavam papel.
+- **Gate `check-cron-secret-parity` nao confunde mais citacao com definicao** — a PR #583 introduziu uma migration que
+  apenas _chamava_ `edge_function_cron_extra_headers`; o gate passou a ler a ultima migration que **define**
+  (`AS $function$`) e voltou a aprovar as 17 edges.
+- **`evaluate_maintenance_alerts()`** segue saudavel em producao (sem regressao nesta rodada).
+
 ## [2026-11-28] - R1 aplicado e verificado em producao
 
 ### Fixed
