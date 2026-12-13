@@ -1,5 +1,6 @@
 # 14 — Branches, PRs e merges: auditoria de zero perda
 
+**Reconferido em 2026-12-13** (`1ac7e8a832`): o remoto tem 2.245 refs, e 1.608 delas não estão em `main` — todas em espaços de arquivo, nenhuma é ramo vivo: `pr/` (528), `origin-pull/` (388), `all/` (935: `pull/*/head`, `tags`, `autosave`, `heads`) e `origin-arquivo/` (380: `vigia`, `bundles`, `soltos`, `copilot`, `tmp-perdidas`, `apagadas`). Sob `origin/` existem 8 refs: `main` e os ramos das 6 PRs abertas. Ou seja, **nenhum ramo de agente (`claude/`, `codex/`, `devin/`) ficou fora de `main` sem PR** — a tabela abaixo continua válida item a item, e o número de 21 branches do levantamento original mudou de forma, não de conteúdo.
 Levantamento feito em **2026-12-07** sobre `origin/main` (`0984f654`) e as 21 branches que
 ainda existem no remoto. Objetivo: nenhuma branch é apagada sem prova de que o conteúdo dela
 já está em `main` (Regra 5). O critério usado foi **existência e conteúdo** — não nome de

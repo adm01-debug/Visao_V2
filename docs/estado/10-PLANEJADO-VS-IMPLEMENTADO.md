@@ -2,7 +2,6 @@
 
 **Data:** 2026-11-28 · **HEAD:** `36b1dba` · **Repo:** `adm01-debug/Visao_V2` (somente leitura durante a auditoria)
 
-**Reconciliação de 2026-12-06** (HEAD `887824422`): linha 🟨 marcada onde a mediação real em produção contraria o texto da
 auditoria (N-274, N-277). Os itens N-067, N-101, N-102 e N-113 passaram a ✅ com o código que entrou em produção nesta data.
 
 **Reconciliação de 2026-12-13** (`e28d32322`): a rodada de recuperação de trabalho parcial fechou quatro itens —
@@ -11,6 +10,18 @@ ligado nos botões de cadastro de câmera (#586, item registrado em `13-TRIAGEM-
 `camera_detection_rules` (#584, `CameraDetectionRulesManager.tsx` + `useCameraDetectionRules.ts`). Os totais da
 seção 2 foram recontados linha a linha nesta data.
 
+**Reconciliação de 2026-12-13 (achados críticos da seção 3, reconferidos no código e no banco)**: seis dos sete achados estão fechados \
+— `migrate-helper` não existe mais no repo (`supabase/functions/migrate-helper/` ausente e `config.toml` sem entrada); o cofre casa \
+com o banco (`camera-credentials-vault/index.ts:301` envia `_camera_id`/`_url`/`_key` e produção declara \
+`set_camera_credentials(_camera_id uuid, _url text, _key text)`); o reconhecimento facial roda local (`src/lib/faces/localFaceMatch.ts`, \
+sem o vetor `Math.sin` fabricado, que hoje só aparece em comentário); o CORS libera os dois domínios Vercel \
+(`_shared/cors.ts:2-12`, mais regex `visao-v2-[a-z0-9-]+.vercel.app`); o motor de regras tem gatilho (o cron \
+`tique-crons-um-minuto`, `* * * * *`, chama `public.dispatch_pending_rule_alerts` via `tique_crons_um_minuto()`); e \
+`vercel.json` tem bloco `headers` com CSP e HSTS. O achado 1 mudou de forma: o repo segue **público** (`visibility: public`), \
+mas secret scanning e push protection agora estão **ativados**. Sobra uma pendência operacional que não é bug: \
+`camera_credentials` continua vazia (35 câmeras) porque o `migrate_batch` do cofre nunca foi executado.
+
+**Reconciliação de 2026-12-13 (achados críticos da seção 3, reconferidos no código e no banco)**: seis dos sete achados estão fechados — `migrate-helper` não existe mais no repo (`supabase/functions/migrate-helper/` ausente e `config.toml` sem entrada); o cofre casa com o banco (`camera-credentials-vault/index.ts:301` envia `_camera_id`/`_url`/`_key` e produção declara `set_camera_credentials(_camera_id uuid, _url text, _key text)`); o reconhecimento facial roda local (`src/lib/faces/localFaceMatch.ts`, sem o vetor `Math.sin` fabricado, que hoje só aparece em comentário); o CORS libera os dois domínios Vercel (`_shared/cors.ts:2-12`, mais regex `visao-v2-[a-z0-9-]+.vercel.app`); o motor de regras tem gatilho (o cron `tique-crons-um-minuto`, `* * * * *`, chama `public.dispatch_pending_rule_alerts` via `tique_crons_um_minuto()`); e `vercel.json` tem bloco `headers` com CSP e HSTS. O achado 1 mudou de forma: o repo segue **público** (`visibility: public`), mas secret scanning e push protection agora estão **ativados**. Sobra uma pendência operacional que não é bug: `camera_credentials` continua vazia (35 câmeras) porque o `migrate_batch` do cofre nunca foi executado.
 ## 1. Método e limites
 
 **Método.** Foram lidos por inteiro **230 documentos (~42 mil linhas)**: specs de produto, READMEs de módulo, guias,
