@@ -207,6 +207,25 @@ BEGIN
   IF v IS NOT NULL THEN
     INSERT INTO _resultado VALUES (16, 'comando dispara por net.http_post', v);
   END IF;
+  -- 18. O vigia nao cobra rotina que nao tem mais como agir. `20261211240000`
+  --     desligou `ensure-future-partitions-daily` (nenhum pai particionado em
+  --     `public` tem `user_id`), mas `evaluate_maintenance_alerts()` continuava
+  --     lendo `partition_maintenance_runs` e abria critico "sem execucao ha 62h"
+  --     para sempre. A checagem exige a guarda `particionamento_vivo`, que e a
+  --     mesma condicao de `ensure_future_partitions()`: quando a condicao voltar
+  --     a ser verdadeira a rotina e cobrada sozinha.
+  IF NOT (
+       EXISTS (SELECT 1 FROM cron.job j WHERE j.jobname = 'ensure-future-partitions-daily')
+       OR EXISTS (
+         SELECT 1 FROM pg_proc p
+          WHERE p.proname = 'evaluate_maintenance_alerts'
+            AND p.pronamespace = 'public'::regnamespace
+            AND position('particionamento_vivo' IN p.prosrc) > 0
+       )
+     ) THEN
+    INSERT INTO _resultado VALUES (18, 'vigia ignora rotina sem como agir',
+      'evaluate_maintenance_alerts() sem guarda de particionamento_vivo');
+  END IF;
 END
 $suite$;
 

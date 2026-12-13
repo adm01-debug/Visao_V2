@@ -37,6 +37,11 @@ Consequência prática hoje: nenhuma. 350 linhas no total. O rebuild (`ALTER TAB
 migrar dados + `ATTACH PARTITION` das mensais + recriar índices) é migration de janela de manutenção e precisa de
 aprovação do dono.
 
+- Correção em 2026-12-13 (`20261213140000`): `evaluate_maintenance_alerts()` só cobra `partition_maintenance` quando
+  existe pai particionado em `public` com `user_id` — a mesma condição de `ensure_future_partitions()`. Hoje é falso,
+  então a rotina sai do resultado do vigia e os dois críticos fantasma foram reconhecidos (histórico preservado).
+  Quando a condição voltar a ser verdadeira a rotina é cobrada sozinha, sem reaplicar nada.
+
 ## 3. Tabelas citadas por hooks da UI que não existem (7)
 
 `notification_history`, `notification_templates`, `recording_sessions`, `continuous_analysis_configs`,
