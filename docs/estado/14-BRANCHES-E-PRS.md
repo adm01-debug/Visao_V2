@@ -50,6 +50,46 @@ done
 | `claude/feat-regras-n077-recupera-1208-0700`       | 5 migrations (N-080, analytics, publication, retenção, limpeza de alertas)                         | **parcial — 1 item pendente** | ver §4 (PR #418)                                                                                                      |
 | `contexto`                                         | 10 commits do bot `chore(contexto)`, sem merge-base com `main`                                     | **obsoleto**                  | só arquivos de contexto regenerados; nenhum código                                                                    |
 
+## 2.1 Os 20 PRs de 2026-12-02 (#278-#313): fechados sem merge, conteudo inteiro em `main`
+
+O documento de passagem de 02/12 listava 20 PRs abertos (#278-#313). Conferido em 2026-12-13 (`1ac7e8a832`):
+**os 20 estao `CLOSED` e nenhum tem `mergeCommit`** ? foram fechados depois que a entrega entrou por outro
+caminho. A regra 5 manda provar conteudo, nao estado de PR, entao cada um foi comparado por **blob**:
+
+```bash
+git cat-file -e origin/main:<arquivo>   # o arquivo existe em main?
+git rev-parse origin/main:<arquivo>     # hash do blob em main
+git rev-parse <sha-do-PR>:<arquivo>     # hash do blob no PR
+```
+
+| PR   | Entrega                                                        | Veredito                   | Evidencia                                                                                   |
+| ---- | -------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| #278 | gatilho do motor de automacao (`dispatch_pending_rule_alerts`) | incorporado                | migration `20261202201000_...sql` **blob identico**                                         |
+| #293 | webhook de alerta assinado com HMAC                            | incorporado                | `_shared/webhookOutcome.ts` **blob identico**                                               |
+| #294 | exclusao de conta purga foto biometrica e 2 buckets            | incorporado                | `_shared/storagePurge.ts` **blob identico**                                                 |
+| #295 | leitura de `event_alerts` exige ser membro da organizacao      | incorporado                | `20261202180000_scope_event_alerts_select_to_org.sql` **blob identico**                     |
+| #296 | analise comportamental para de gravar dado inventado           | incorporado                | `src/lib/edgeErrorReason.ts` **blob identico**                                              |
+| #299 | quadro DC-09 da central sai assinado                           | incorporado e **superado** | `main` = PR **+3 linhas** (`assertCronSecret` no `monitoring-center-dispatch`)              |
+| #300 | guias param de mandar declarar a chave que o app nao le        | incorporado                | `VITE_SUPABASE_ANON_KEY` so sobrevive em `docs/estado/*` (auditoria), nao nos guias         |
+| #301 | streams salvam URL pelo cofre, cofre checa o dono              | incorporado e **superado** | `camera-credentials-vault` em `main` tem `store_ptz` + fix de tipagem alem do PR            |
+| #302 | troca de senha usa a politica unica                            | incorporado                | `src/lib/passwordPolicy.ts` **blob identico**                                               |
+| #303 | `AGENTS.md` e READMEs passam a dizer o que foi medido          | incorporado                | docs de `main` evoluíram a partir dele; nenhum numero foi perdido na reconciliacao de 13/12 |
+| #304 | dashboard sem curva inventada e simulador trancado             | incorporado                | `src/components/dashboard/EventSimulator.tsx` **blob identico**                             |
+| #305 | mapa de fluxo para de inventar ocupacao/rotas                  | incorporado e **superado** | `flowMetrics.ts`: `-COR_PADRAO_DE_ZONA hsl(217,...)` `+hsl(var(--primary))`                 |
+| #306 | camera sem coordenada nao aparece em posicao inventada         | incorporado                | `src/components/cameraMapPopup.ts` **blob identico**                                        |
+| #307 | presets de som Discreto/Padrao/Urgente                         | incorporado                | `src/lib/alertSoundPresets.ts` **blob identico**                                            |
+| #308 | camada de visao num seam unico (SiliconFlow)                   | incorporado                | `_shared/visionProvider.ts` **blob identico**                                               |
+| #309 | e2e nao reprova CI por incidente do backend                    | incorporado                | `tests/e2e/helpers/authSession.ts` **blob identico**                                        |
+| #310 | Picture-in-Picture nos dois players                            | incorporado                | `src/lib/pictureInPicture.ts` **blob identico**                                             |
+| #311 | KPI `Tempo de Resposta` com formula                            | incorporado                | `src/lib/analytics/responseTime.ts` **blob identico**                                       |
+| #312 | layouts Dual 2x1 e Six 3x2                                     | incorporado                | `src/lib/views/monitorLayouts.ts` **blob identico**                                         |
+| #313 | exportacao dos dados do titular (LGPD)                         | incorporado                | `supabase/functions/export-my-data/index.ts` **blob identico**                              |
+
+Resumo: **15 dos 17 arquivos-chave identicos ao byte**; os 2 restantes e o cofre evoluiram para melhor em
+`main` (guard de segredo, token de tema, acao `store_ptz`) ? nenhum conteudo perdido, nenhuma branch
+precisa ser recriada. Os 20 PRs podem continuar `CLOSED`: fecharam sem merge porque a entrega entrou antes
+por outro PR, nao por descarte.
+
 ## 3. O que foi recuperado nesta rodada
 
 | PR   | Branch                                                   | Conteúdo                                            | Merge       |
