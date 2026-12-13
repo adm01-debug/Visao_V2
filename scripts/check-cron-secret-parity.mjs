@@ -68,7 +68,12 @@ export function migracaoVigente(dirMigrations = DIR_MIGRATIONS) {
   const arquivos = readdirSync(dirMigrations)
     .filter((f) => f.endsWith('.sql'))
     .sort()
-    .filter((f) => readFileSync(join(dirMigrations, f), 'utf8').includes(FUNCAO));
+    .filter((f) => {
+      const sql = readFileSync(join(dirMigrations, f), 'utf8');
+      // Citar a funcao (chamar, comentar) nao a redefine: so quem cria o corpo
+      // com `AS $function$` descreve o estado final do banco.
+      return sql.includes(FUNCAO) && sql.includes('AS $function$');
+    });
   return arquivos.length ? arquivos[arquivos.length - 1] : null;
 }
 
