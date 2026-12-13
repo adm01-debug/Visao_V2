@@ -63,6 +63,10 @@ Numeros remedidos agora:
 A conclusao da secao 6 de `04-DADOS.md` continua valendo e agora esta quantificada: as 108 sobreviventes sao
 **vazias**, portanto a reconstrucao de particionamento nao tem dado a migrar ? o que ela exigiria e apenas
 `DROP` das sinalizadoras + recriacao com `PARTITION BY`, janela de manutencao e aprovacao do dono.
+- Correção em 2026-12-13 (`20261213140000`): `evaluate_maintenance_alerts()` só cobra `partition_maintenance` quando
+  existe pai particionado em `public` com `user_id` — a mesma condição de `ensure_future_partitions()`. Hoje é falso,
+  então a rotina sai do resultado do vigia e os dois críticos fantasma foram reconhecidos (histórico preservado).
+  Quando a condição voltar a ser verdadeira a rotina é cobrada sozinha, sem reaplicar nada.
 
 ## 3. Tabelas citadas por hooks da UI que não existem (7)
 
