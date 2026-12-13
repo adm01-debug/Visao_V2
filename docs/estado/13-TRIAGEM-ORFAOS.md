@@ -91,7 +91,7 @@ trabalho de outra sessão.
 
 - **N-441 — triagem dos órfãos do frontend: ✅** (este documento). 78 arquivos sem importador cruzados com
   os `import` de `src/` e `supabase/functions/`: 4 ESPELHO de `_shared` usado por edge, 6 SUPERSEDIDO por
-  implementação viva, 5 PENDENTE de funcionalidade exclusiva, 1 OBSOLETO, 4 duplicatas de componente e
+  implementação viva, nenhum PENDENTE de funcionalidade exclusiva hoje (as cinco foram ligadas ou reclassificadas - #569 e #586), 1 OBSOLETO, 4 duplicatas de componente e
   14 stories. Nenhum arquivo apagado.
 - **N-442 — avaliador de regras do cliente exige `zone_id`: ✅** (resolvido na PR #437). `public.rules.zone_id`
   existe em produção e a edge `process-automation-rules` já aplicava a zona (`_shared/zoneMatcher.ts`, chamado
