@@ -12,6 +12,13 @@
 
 ### Fixed
 
+- **A escada de escalada nao escala mais o despachante mudo** — `escalate_stale_maintenance_alerts()` subia
+  `dispatch_deliverability:maintenance_alerts_dispatch` para `critical` a cada 15 min e nenhum canal externo podia
+  entregar esse aviso (o canal e justamente o que falhou): o resultado era um `critical` ciclico de
+  `maintenance_escalation`. Medido em producao em 2026-12-13: **2525** escalacoes desse tipo desde 2026-09-14,
+  15 nas ultimas 24 h. O filtro comparava `routine` com o nome exato e nunca casava o valor real, que carrega sufixo;
+  passou a usar prefixo. O `warning` original continua sendo emitido e cobrado pelo gate; as demais rotinas seguem
+  escalando (teste em producao: rotina normal subiu de nivel 0 para 1, despachante parado no 0).
 - **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
   pelos pipelines. `src/hooks/analysis/confidenceFloor.ts` passou a ser aplicado em `useAnalysisExecution.ts` e
   `useContinuousAnalysis.ts` antes de avaliar regras e disparar alertas. Tela, historico e estatisticas seguem com o
