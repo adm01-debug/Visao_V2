@@ -1,9 +1,17 @@
 -- Suite de regressao dos comandos do pg_cron que chamam edge functions.
 --
--- Cobre a migration 20261126221000_cron_edge_function_url_helpers.sql: os 14
--- jobs passam a montar URL e cabecalhos por funcao, nenhum comando guarda URL
--- ou chave literal, o header x-orchestrator e exclusivo do tiering, o job do
--- CSP leva o x-cron-secret configurado e o coletor ONVIF fica restrito.
+-- Cobre a migration 20261126221000_cron_edge_function_url_helpers.sql: os jobs
+-- passam a montar URL e cabecalhos por funcao, nenhum comando guarda URL ou
+-- chave literal, o header x-orchestrator e exclusivo do tiering, o job do CSP
+-- leva o x-cron-secret configurado e o coletor ONVIF fica restrito.
+--
+-- Sao 11 jobs nomeados desde 20261213050000: `onvif-event-puller-minutely`,
+-- `rtsp-revalidate-scheduler-every-minute` e `monitoring-center-dispatch-every-minute`
+-- deixaram de ser jobs proprios e viraram rotinas 11 a 13 de
+-- `public.tique_crons_um_minuto()`, para o minuto pedir um worker em vez de
+-- quatro (`job startup timeout` com `max_worker_processes = 6`). A cobertura
+-- dessas tres nao se perdeu: a checagem 15 passou a procurar o coletor ONVIF
+-- dentro do tique e o helper de URL/cabecalho continua exercitado pelos 11 jobs.
 --
 -- Fases dos agendamentos: as colunas abaixo sao a fase REAL declarada pelas
 -- migrations que reagendaram os jobs para nao dispararem no mesmo minuto -
@@ -26,11 +34,9 @@ INSERT INTO _esperado VALUES
   ('cron-watchdog-escalate-30m', '*/30 * * * *', 'cron-watchdog-escalate'),
   ('maintenance-alerts-dispatch-hourly', '33 * * * *', 'maintenance-alerts-dispatch'),
   ('preview-telemetry-alert-15min', '3-59/15 * * * *', 'preview-telemetry-alert'),
-  ('rtsp-revalidate-scheduler-every-minute', '* * * * *', 'rtsp-revalidate-scheduler'),
   ('stream_health_probe_every_2m', '1-59/2 * * * *', 'stream-health-probe'),
   ('visao-csp-anomaly-notify', '6-59/20 * * * *', 'csp-anomaly-notify'),
   ('watchdog-ack-sla-alert-hourly', '7 * * * *', 'watchdog-ack-sla-alert'),
-  ('monitoring-center-dispatch-every-minute', '* * * * *', 'monitoring-center-dispatch'),
   ('glacier-stuck-monitor-15min', '4-59/15 * * * *', 'glacier-stuck-monitor'),
   ('storage-tiering-orchestrator-15min', '5-59/15 * * * *', 'storage-tiering-orchestrator'),
   ('vault-coverage-watchdog', '6-59/15 * * * *', 'vault-coverage-watchdog');
@@ -41,7 +47,7 @@ DO $suite$
 DECLARE
   v text;
 BEGIN
-  -- 1. Os 14 jobs existem.
+  -- 1. Os 11 jobs nomeados existem.
   SELECT string_agg(e.jobname, ', ' ORDER BY e.jobname) INTO v
     FROM _esperado e LEFT JOIN cron.job j ON j.jobname = e.jobname
    WHERE j.jobname IS NULL;
@@ -176,21 +182,25 @@ BEGIN
     INSERT INTO _resultado VALUES (14, 'helpers restritos', 'executaveis por: ' || v);
   END IF;
 
-  -- 15. O job do coletor ONVIF EXISTE e chama a funcao do coletor. Antes a
-  --     checagem so olhava jobs ja existentes: com o job ausente, passava.
-  IF NOT EXISTS (SELECT 1 FROM cron.job j WHERE j.jobname ILIKE '%onvif%') THEN
-    INSERT INTO _resultado VALUES (15, 'job do ONVIF chama invoke_onvif_event_puller()',
-      'nenhum job ONVIF agendado');
-  ELSE
-    SELECT string_agg(j.jobname, ', ') INTO v FROM cron.job j
-     WHERE j.jobname ILIKE '%onvif%'
-       AND position('invoke_onvif_event_puller' IN j.command) = 0;
-    IF v IS NOT NULL THEN
-      INSERT INTO _resultado VALUES (15, 'job do ONVIF chama invoke_onvif_event_puller()', v);
-    END IF;
+  -- 15. O coletor ONVIF continua agendado. Desde 20261213050000 ele nao e mais
+  --     um job proprio: virou a rotina 11 de `tique_crons_um_minuto()`. A
+  --     checagem aceita as duas formas e reprova quando nenhuma existe — antes
+  --     ela so olhava jobs e, com o job ausente, passava.
+  IF NOT EXISTS (
+       SELECT 1 FROM cron.job j
+        WHERE position('invoke_onvif_event_puller' IN j.command) > 0
+     ) AND NOT EXISTS (
+       SELECT 1 FROM cron.job t
+         JOIN pg_proc p ON p.proname = 'tique_crons_um_minuto'
+                       AND p.pronamespace = 'public'::regnamespace
+        WHERE t.jobname = 'tique-crons-um-minuto'
+          AND position('invoke_onvif_event_puller' IN p.prosrc) > 0
+     ) THEN
+    INSERT INTO _resultado VALUES (15, 'coletor ONVIF agendado',
+      'nem job proprio nem rotina do tique');
   END IF;
 
-  -- 16. Todo job dos 14 dispara por net.http_post.
+  -- 16. Todo job dos 11 dispara por net.http_post.
   SELECT string_agg(j.jobname, ', ' ORDER BY j.jobname) INTO v
     FROM cron.job j JOIN _esperado e ON e.jobname = j.jobname
    WHERE position('net.http_post' IN j.command) = 0;

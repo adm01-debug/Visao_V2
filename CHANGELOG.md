@@ -21,6 +21,13 @@
 - **Gate `check-cron-secret-parity` nao confunde mais citacao com definicao** — a PR #583 introduziu uma migration que
   apenas _chamava_ `edge_function_cron_extra_headers`; o gate passou a ler a ultima migration que **define**
   (`AS $function$`) e voltou a aprovar as 17 edges.
+- **O minuto passa a pedir um worker em vez de quatro.** Os tres jobs que ainda estavam em `* * * * *`
+  (`onvif-event-puller-minutely`, `rtsp-revalidate-scheduler-every-minute` e
+  `monitoring-center-dispatch-every-minute`) disputavam os mesmos 6 workers do `pg_cron` no segundo zero de
+  cada minuto, e o resultado era `job startup timeout`. As tres rotinas agora rodam dentro de
+  `tique_crons_um_minuto()`, que passa a chamar 13 rotinas; o gate de cron lista 11 jobs nomeados e aceita a
+  rotina executada pelo tique. Verificado com `BEGIN ... ROLLBACK` contra producao: `{"rotinas_ok": 13}` e
+  um unico job de minuto.
 - **`evaluate_maintenance_alerts()`** segue saudavel em producao (sem regressao nesta rodada).
 - **Triagem de orfaos de UI corrigida** — `docs/estado/13-TRIAGEM-ORFAOS.md` ainda listava `PersonCardCompact` como
   SUPERSEDIDO e `usePerformance` como PENDENTE, embora a #569 (`7b937d8b3`) ja tivesse ligado os dois

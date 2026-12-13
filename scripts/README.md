@@ -24,11 +24,11 @@ Utility scripts for VIS-O development and operations.
 Cada guard `scripts/check-*.mjs` valida um contrato do banco real (o apontado por `SUPABASE_DB_URL`) rodando
 a suite correspondente em `tests/rls/` dentro de uma transacao que termina em `ROLLBACK`.
 
-| Comando                     | O que valida                                                                                                                                              |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `db:check:cron-jobs`        | Comandos dos 14 jobs do `pg_cron`: URL e cabecalhos por helper, nenhum segredo literal no comando (o CI roda a variante `:ci`, que tolera banco atrasado) |
-| `db:check:camera-schedules` | Executor de agenda de cameras (detalhe em `docs/agentes/banco.md`)                                                                                        |
-| `db:check:all`              | Todos os gates, na ordem em que o CI (`db-guardrails`) espera                                                                                             |
+| Comando                     | O que valida                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `db:check:cron-jobs`        | Comandos dos 11 jobs nomeados do `pg_cron`: URL e cabecalhos por helper, nenhum segredo literal no comando (o CI roda a variante `:ci`, que tolera banco atrasado) |
+| `db:check:camera-schedules` | Executor de agenda de cameras (detalhe em `docs/agentes/banco.md`)                                                                                                 |
+| `db:check:all`              | Todos os gates, na ordem em que o CI (`db-guardrails`) espera                                                                                                      |
 
 Registro: todo script novo em `scripts/` precisa de uma entrada em `scripts/automation.config.json`
 (`npm run automation -- doctor --static` reprova o PR sem ela).
