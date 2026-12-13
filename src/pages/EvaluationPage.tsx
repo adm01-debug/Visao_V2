@@ -550,7 +550,7 @@ export default function EvaluationPage() {
           {thresholds.length > 0 && (
             <p className="text-xs text-muted-foreground">
               {thresholds.length} threshold(s) personalizado(s). Os pipelines de detecção consultam
-              esses valores para filtrar resultados de baixa confiança automaticamente.
+              esses valores antes de avaliar regras e disparar alertas nas análises que você inicia.
             </p>
           )}
         </TabsContent>
