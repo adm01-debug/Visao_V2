@@ -168,10 +168,10 @@ serve(async (req) => {
     duracaoMs,
   });
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (supabaseUrl && serviceKey) {
-    const admin = createClient(supabaseUrl, serviceKey);
+  const urlAdmin = Deno.env.get('SUPABASE_URL');
+  const chaveAdmin = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (urlAdmin && chaveAdmin) {
+    const admin = createClient(urlAdmin, chaveAdmin);
     await gravarEntregasDeWebhook(admin, [registro]);
   }
 
