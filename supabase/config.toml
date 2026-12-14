@@ -102,6 +102,12 @@ verify_jwt = false
 [functions.maintenance-alerts-dispatch]
 verify_jwt = false
 
+[functions.perf-metrics-sink]
+# Sink de metricas de tela (Web Vitals, chunks, features). verify_jwt=false porque a
+# metrica sai em qualquer rota, inclusive antes do login: a edge valida o formato e
+# grava com service role na public.web_vitals_events. Sempre responde 202.
+verify_jwt = false
+
 [functions.export-my-data]
 verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da funcao (auth.getUser)
 
