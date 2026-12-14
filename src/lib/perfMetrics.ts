@@ -7,9 +7,9 @@
  *   renderizar features pesadas como vendor-ml, vendor-mapbox, vendor-pdf).
  * - Sinks: console (DEV), ring-buffer em `localStorage`, e um POST para
  *   `VITE_PERF_METRICS_ENDPOINT` ou, quando `VITE_PERF_METRICS_SINK=supabase`,
- *   para a tabela `web_vitals_events` (migration 20261214140000). O envio para
- *   o Supabase e opt-in de proposito: a tabela precisa existir antes de o app
- *   comecar a bater nela, senao cada visita gera 404 no console.
+ *   um INSERT em `web_vitals_events` (migration 20261214140000) pelo cliente do
+ *   app, so quando ha sessao: a policy e `to authenticated` e um POST anonimo
+ *   volta 401 e suja o console. O envio para o Supabase e opt-in de proposito.
  * - `window.__perf.dump()` imprime tabela agregada em qualquer ambiente.
  *
  * Uso: chame `startPerfMetrics()` uma vez no bootstrap (main.tsx).
@@ -52,19 +52,12 @@ const isBrowser = typeof window !== 'undefined';
 const isDev = import.meta.env.DEV;
 const endpoint = (import.meta.env.VITE_PERF_METRICS_ENDPOINT as string | undefined) ?? '';
 
-// `navigator.sendBeacon` nao consegue mandar cabecalho, e o PostgREST aceita a
-// chave na query string: sem endpoint explicito o destino padrao e a tabela
-// `web_vitals_events`, que aceita INSERT de usuario logado e libera SELECT so a admin.
-function resolveSink(): string {
-  if (endpoint) return endpoint;
-  if ((import.meta.env.VITE_PERF_METRICS_SINK as string | undefined) !== 'supabase') return '';
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-  if (!url || !key) return '';
-  return `${url.replace(/\/+$/, '')}/rest/v1/web_vitals_events?apikey=${encodeURIComponent(key)}`;
-}
-
-const sinkUrl = resolveSink();
+// Sem endpoint explicito o destino padrao e a tabela `web_vitals_events`, cuja
+// policy de INSERT e `to authenticated`: um POST solto com a chave anonima (sem
+// `Authorization`) volta 401 e suja o console de quem nao esta logado. Por isso o
+// caminho do Supabase passa pelo cliente do app, que carrega o JWT da sessao e
+// ignora o envio quando nao ha sessao.
+const sinkSupabase = !endpoint && import.meta.env.VITE_PERF_METRICS_SINK === 'supabase';
 
 const buffer: PerfMetric[] = [];
 let started = false;
@@ -87,17 +80,37 @@ function persist(m: PerfMetric): void {
  * descarregamento da pagina e, com `credentials: 'omit'`, e aceito.
  */
 function send(m: PerfMetric): void {
-  if (!sinkUrl || !isBrowser) return;
+  if (!isBrowser) return;
+  if (endpoint) {
+    try {
+      void fetch(endpoint, {
+        method: 'POST',
+        keepalive: true,
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(m),
+      }).catch(() => undefined);
+    } catch {
+      /* sem rede: silencioso */
+    }
+    return;
+  }
+  if (sinkSupabase) void sendToSupabase(m);
+}
+
+async function sendToSupabase(m: PerfMetric): Promise<void> {
   try {
-    void fetch(sinkUrl, {
-      method: 'POST',
-      keepalive: true,
-      credentials: 'omit',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(m),
-    }).catch(() => undefined);
+    const { supabase } = await import('@/integrations/supabase/client');
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
+    // `types.ts` e gerado antes desta tabela existir; o cast evita regenerar o
+    // arquivo inteiro so para uma tabela de telemetria.
+    const tabela = supabase as unknown as {
+      from: (nome: string) => { insert: (valor: unknown) => Promise<unknown> };
+    };
+    await tabela.from('web_vitals_events').insert(m);
   } catch {
-    /* sem rede: silencioso */
+    /* best-effort: metrica de tela nunca derruba a aplicacao */
   }
 }
 

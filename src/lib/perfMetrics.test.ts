@@ -11,6 +11,21 @@ function espiaoFetch() {
   return fetchMock;
 }
 
+function mockarCliente(comSessao: boolean) {
+  const insertMock = vi.fn().mockResolvedValue({ error: null });
+  vi.doMock('@/integrations/supabase/client', () => ({
+    supabase: {
+      auth: {
+        getSession: vi
+          .fn()
+          .mockResolvedValue({ data: { session: comSessao ? { access_token: 'x' } : null } }),
+      },
+      from: vi.fn(() => ({ insert: insertMock })),
+    },
+  }));
+  return { insertMock };
+}
+
 describe('perfMetrics: destino das metricas', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -21,28 +36,30 @@ describe('perfMetrics: destino das metricas', () => {
     vi.unstubAllGlobals();
   });
 
-  it('envia para web_vitals_events quando VITE_PERF_METRICS_SINK=supabase', async () => {
+  it('envia para web_vitals_events pelo cliente quando ha sessao', async () => {
     vi.stubEnv('VITE_PERF_METRICS_SINK', 'supabase');
-    vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co/');
-    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_teste');
-    const fetchMock = espiaoFetch();
+    const { insertMock } = mockarCliente(true);
 
     const { markFeatureReady } = await carregarModulo();
     markFeatureReady('CameraMap', { cameraId: 7 });
+    await vi.waitFor(() => expect(insertMock).toHaveBeenCalledTimes(1));
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(
-      'https://exemplo.supabase.co/rest/v1/web_vitals_events?apikey=sb_publishable_teste'
+    expect(insertMock).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'feature', name: 'CameraMap' })
     );
+  });
 
-    // Credenciais fora: o CORS do Supabase devolve `*`, recusado com include.
-    expect(init).toMatchObject({ method: 'POST', credentials: 'omit', keepalive: true });
-    expect(JSON.parse(String(init.body))).toMatchObject({
-      kind: 'feature',
-      name: 'CameraMap',
-      detail: { cameraId: 7 },
-    });
+  it('nao envia nada quando nao ha sessao', async () => {
+    // A policy de INSERT e `to authenticated`: sem sessao o POST voltaria 401 e
+    // sujaria o console de quem nao esta logado.
+    vi.stubEnv('VITE_PERF_METRICS_SINK', 'supabase');
+    const { insertMock } = mockarCliente(false);
+
+    const { markFeatureReady } = await carregarModulo();
+    markFeatureReady('ReportExport');
+    await Promise.resolve();
+
+    expect(insertMock).not.toHaveBeenCalled();
   });
 
   it('respeita VITE_PERF_METRICS_ENDPOINT quando ele existe', async () => {
@@ -58,25 +75,14 @@ describe('perfMetrics: destino das metricas', () => {
   });
 
   it('nao envia nada para o Supabase sem a flag VITE_PERF_METRICS_SINK', async () => {
-    vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co');
-    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_teste');
     const fetchMock = espiaoFetch();
+    const { insertMock } = mockarCliente(true);
 
     const { markFeatureReady } = await carregarModulo();
     markFeatureReady('ReportExport');
+    await Promise.resolve();
 
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('nao envia nada quando a flag existe mas falta configuracao do Supabase', async () => {
-    vi.stubEnv('VITE_PERF_METRICS_SINK', 'supabase');
-    vi.stubEnv('VITE_SUPABASE_URL', '');
-    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
-    const fetchMock = espiaoFetch();
-
-    const { markFeatureReady } = await carregarModulo();
-    markFeatureReady('ReportExport');
-
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(insertMock).not.toHaveBeenCalled();
   });
 });
