@@ -52,7 +52,7 @@ const endpoint = (import.meta.env.VITE_PERF_METRICS_ENDPOINT as string | undefin
 
 // `navigator.sendBeacon` nao consegue mandar cabecalho, e o PostgREST aceita a
 // chave na query string: sem endpoint explicito o destino padrao e a tabela
-// `web_vitals_events`, que aceita INSERT de `anon` e libera SELECT so a admin.
+// `web_vitals_events`, que aceita INSERT de usuario logado e libera SELECT so a admin.
 function resolveSink(): string {
   if (endpoint) return endpoint;
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
