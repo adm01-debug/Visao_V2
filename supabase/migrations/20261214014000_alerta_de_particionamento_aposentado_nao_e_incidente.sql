@@ -25,6 +25,9 @@ LANGUAGE plpgsql
 STABLE SECURITY DEFINER
 SET search_path TO 'public'
 AS $function$
+-- x.ran_at colide com a coluna de saida `ran_at`; sem a diretiva a funcao so
+-- funciona quando a sessao define plpgsql.variable_conflict = use_variable.
+#variable_conflict use_column
 DECLARE
   stale_hours    constant int := 48;
   backlog_max    constant int := 10000;
