@@ -5,9 +5,11 @@
  * - Observa `PerformanceResourceTiming` para chunks JS/CSS (dispara em toda
  *   navegação lazy — permite detectar regressões de bundle e tempo até
  *   renderizar features pesadas como vendor-ml, vendor-mapbox, vendor-pdf).
- * - Sinks: console (DEV), ring-buffer em `localStorage`, e `navigator.sendBeacon`
- *   para `VITE_PERF_METRICS_ENDPOINT` ou, na falta dele, para a tabela
- *   `web_vitals_events` do proprio Supabase (ver migration 20261214140000).
+ * - Sinks: console (DEV), ring-buffer em `localStorage`, e um POST para
+ *   `VITE_PERF_METRICS_ENDPOINT` ou, quando `VITE_PERF_METRICS_SINK=supabase`,
+ *   para a tabela `web_vitals_events` (migration 20261214140000). O envio para
+ *   o Supabase e opt-in de proposito: a tabela precisa existir antes de o app
+ *   comecar a bater nela, senao cada visita gera 404 no console.
  * - `window.__perf.dump()` imprime tabela agregada em qualquer ambiente.
  *
  * Uso: chame `startPerfMetrics()` uma vez no bootstrap (main.tsx).
@@ -55,6 +57,7 @@ const endpoint = (import.meta.env.VITE_PERF_METRICS_ENDPOINT as string | undefin
 // `web_vitals_events`, que aceita INSERT de usuario logado e libera SELECT so a admin.
 function resolveSink(): string {
   if (endpoint) return endpoint;
+  if ((import.meta.env.VITE_PERF_METRICS_SINK as string | undefined) !== 'supabase') return '';
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
   if (!url || !key) return '';
@@ -77,19 +80,30 @@ function persist(m: PerfMetric): void {
   }
 }
 
-function beacon(m: PerfMetric): void {
-  if (!sinkUrl || !isBrowser || !('sendBeacon' in navigator)) return;
+/**
+ * `sendBeacon` manda a requisicao com credenciais e o CORS do Supabase devolve
+ * `Access-Control-Allow-Origin: *`, que o navegador recusa nesse modo -- o envio
+ * falhava sempre e sujava o console. `fetch` com `keepalive` sobrevive ao
+ * descarregamento da pagina e, com `credentials: 'omit'`, e aceito.
+ */
+function send(m: PerfMetric): void {
+  if (!sinkUrl || !isBrowser) return;
   try {
-    const blob = new Blob([JSON.stringify(m)], { type: 'application/json' });
-    navigator.sendBeacon(sinkUrl, blob);
+    void fetch(sinkUrl, {
+      method: 'POST',
+      keepalive: true,
+      credentials: 'omit',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(m),
+    }).catch(() => undefined);
   } catch {
-    /* rede — silencioso */
+    /* sem rede: silencioso */
   }
 }
 
 function report(m: PerfMetric): void {
   persist(m);
-  beacon(m);
+  send(m);
   if (isDev) {
     const v =
       m.kind === 'web-vital' && m.name === 'CLS' ? m.value.toFixed(3) : `${m.value.toFixed(0)}ms`;

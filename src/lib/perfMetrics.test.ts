@@ -5,6 +5,12 @@ async function carregarModulo() {
   return import('@/lib/perfMetrics');
 }
 
+function espiaoFetch() {
+  const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
 describe('perfMetrics: destino das metricas', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -12,50 +18,65 @@ describe('perfMetrics: destino das metricas', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('usa a tabela web_vitals_events quando nao ha endpoint explicito', async () => {
+  it('envia para web_vitals_events quando VITE_PERF_METRICS_SINK=supabase', async () => {
+    vi.stubEnv('VITE_PERF_METRICS_SINK', 'supabase');
     vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co/');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_teste');
-    const beacon = vi.fn().mockReturnValue(true);
-    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    const fetchMock = espiaoFetch();
 
     const { markFeatureReady } = await carregarModulo();
     markFeatureReady('CameraMap', { cameraId: 7 });
 
-    expect(beacon).toHaveBeenCalledTimes(1);
-    const [url, blob] = beacon.mock.calls[0] as [string, Blob];
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(
       'https://exemplo.supabase.co/rest/v1/web_vitals_events?apikey=sb_publishable_teste'
     );
-    expect(blob.type).toBe('application/json');
-    const enviado = JSON.parse(await blob.text());
-    expect(enviado).toMatchObject({ kind: 'feature', name: 'CameraMap', detail: { cameraId: 7 } });
+
+    // Credenciais fora: o CORS do Supabase devolve `*`, recusado com include.
+    expect(init).toMatchObject({ method: 'POST', credentials: 'omit', keepalive: true });
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      kind: 'feature',
+      name: 'CameraMap',
+      detail: { cameraId: 7 },
+    });
   });
 
   it('respeita VITE_PERF_METRICS_ENDPOINT quando ele existe', async () => {
     vi.stubEnv('VITE_PERF_METRICS_ENDPOINT', 'https://coletor.interno/vitals');
     vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_teste');
-    const beacon = vi.fn().mockReturnValue(true);
-    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    const fetchMock = espiaoFetch();
 
     const { markFeatureReady } = await carregarModulo();
     markFeatureReady('FaceRecognition');
 
-    expect(beacon.mock.calls[0][0]).toBe('https://coletor.interno/vitals');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://coletor.interno/vitals');
   });
 
-  it('nao envia nada quando falta configuracao do Supabase', async () => {
-    vi.stubEnv('VITE_SUPABASE_URL', '');
-    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
-    const beacon = vi.fn().mockReturnValue(true);
-    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+  it('nao envia nada para o Supabase sem a flag VITE_PERF_METRICS_SINK', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://exemplo.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_teste');
+    const fetchMock = espiaoFetch();
 
     const { markFeatureReady } = await carregarModulo();
     markFeatureReady('ReportExport');
 
-    expect(beacon).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('nao envia nada quando a flag existe mas falta configuracao do Supabase', async () => {
+    vi.stubEnv('VITE_PERF_METRICS_SINK', 'supabase');
+    vi.stubEnv('VITE_SUPABASE_URL', '');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
+    const fetchMock = espiaoFetch();
+
+    const { markFeatureReady } = await carregarModulo();
+    markFeatureReady('ReportExport');
+
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
