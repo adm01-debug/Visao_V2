@@ -27,6 +27,10 @@
   reprova quando uma rotina marcada como desativada em `maintenance_routine_retirements` executou dentro da
   janela de 48h ? aposentar so e valido para rotina que parou de fato; se ela rodou, o alerta esta sendo
   silenciado em vez de investigado. Recuperado do trabalho parcial da PR #597 (fechada sem merge).
+- **`docker-compose.yml` deixa de expor admin do MediaMTX e Redis sem senha** ? a Control API (`9997`) e o Redis
+  (`6379`) passam a bindar em `127.0.0.1` (as portas de midia continuam publicas) e o Redis exige
+  `REDIS_PASSWORD` sem default, falhando de proposito se faltar. Recuperado do trabalho parcial da PR #513,
+  que ficou parada por conflito no `.env.example`.
 
 - **A escada de escalada nao escala mais o despachante mudo** — `escalate_stale_maintenance_alerts()` subia
   `dispatch_deliverability:maintenance_alerts_dispatch` para `critical` a cada 15 min e nenhum canal externo podia

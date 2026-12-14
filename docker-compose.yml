@@ -44,7 +44,7 @@ services:
       - '1935:1935' # RTMP
       - '8888:8888' # HLS
       - '8889:8889' # WebRTC
-      - '9997:9997' # API
+      - '127.0.0.1:9997:9997' # API — admin, nunca exposta à rede pública
     volumes:
       - ./docker/mediamtx.yml:/mediamtx.yml:ro
       - mediamtx-recordings:/recordings
@@ -63,15 +63,17 @@ services:
     image: redis:7-alpine
     container_name: visao-redis
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379' # só o host local; outros containers usam a rede interna
     volumes:
       - redis-data:/data
-    command: redis-server --appendonly yes
+    # REDIS_PASSWORD é obrigatório (sem default): Redis sem auth na rede do compose é
+    # vazamento de dado assim que outro container compartilhar a mesma rede docker.
+    command: redis-server --appendonly yes --requirepass "${REDIS_PASSWORD:?defina REDIS_PASSWORD no .env antes de subir}"
     networks:
       - visao-network
     restart: unless-stopped
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ['CMD', 'redis-cli', '-a', '${REDIS_PASSWORD:?}', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
