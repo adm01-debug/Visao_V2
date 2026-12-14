@@ -3,7 +3,9 @@
  * Captura client-side do primeiro frame de uma câmera recém-cadastrada.
  *
  * Estratégia:
- *  - Requer uma URL HLS pública (stream_url ou substream_url).
+ *  - Requer uma URL HLS PUBLICA e sem credencial (`substream_url`).
+ *    `stream_url` e service_role only: o gate `check-no-plain-rtsp` barra a
+ *    leitura no browser, entao passar `stream_url` aqui quebra o build.
  *  - Cria <video> off-DOM com hls.js (lazy), aguarda `loadeddata`, desenha
  *    no <canvas> e envia JPEG para a Edge Function `upload-media`.
  *  - Atualiza `public.cameras.thumbnail` com a URL pública do bucket.
@@ -22,6 +24,7 @@ export type SnapshotStatus = 'idle' | 'capturing' | 'done' | 'failed' | 'pending
 export interface CaptureArgs {
   cameraId: string;
   hlsUrl?: string | null;
+  /** Outro HLS publico (ex.: URL assinada). NUNCA `cameras.stream_url`. */
   fallbackHlsUrl?: string | null;
   timeoutMs?: number;
 }
