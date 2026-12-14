@@ -29,10 +29,17 @@ import { PageMeta } from '@/components/PageMeta';
 import { supabase } from '@/integrations/supabase/client';
 import { LoginForm, RegisterForm } from './auth/AuthForms';
 
-import { getPasswordStrength } from '@/components/ui/PasswordStrength';
+import { getPasswordStrength, SENHA_MINIMA } from '@/lib/passwordPolicy';
 
 const emailSchema = z.string().email('Email inválido').max(255);
-const passwordSchema = z.string().min(6, 'Senha deve ter no mínimo 6 caracteres').max(72);
+// Cadastro usa o mínimo da política única (`src/lib/passwordPolicy.ts`).
+const passwordSchema = z
+  .string()
+  .min(SENHA_MINIMA, `Senha deve ter no mínimo ${SENHA_MINIMA} caracteres`)
+  .max(72);
+// Entrada só exige senha preenchida: conta antiga ou criada pelo painel pode
+// ter senha curta e não pode ficar trancada fora do sistema.
+const loginPasswordSchema = z.string().min(1, 'Digite sua senha').max(72);
 const nameSchema = z.string().max(100).optional();
 
 export default function Auth() {
@@ -70,7 +77,7 @@ export default function Auth() {
     const e: Record<string, string> = {};
     const er = emailSchema.safeParse(email);
     if (!er.success) e.email = er.error.issues[0]?.message ?? 'Email inválido';
-    const pr = passwordSchema.safeParse(password);
+    const pr = (isSignUp ? passwordSchema : loginPasswordSchema).safeParse(password);
     if (!pr.success) e.password = pr.error.issues[0]?.message ?? 'Senha inválida';
     if (isSignUp && fullName) {
       const nr = nameSchema.safeParse(fullName);
