@@ -977,16 +977,39 @@ export function AddCameraDialog({
       if (shouldCapture) {
         const { data: cam } = await supabase
           .from('cameras')
-          .select('substream_url, stream_url')
+          .select('substream_url')
           .eq('id', camera.id)
           .maybeSingle();
-        const result = await firstSnapshot.capture({
-          cameraId: camera.id,
-          hlsUrl: cam?.substream_url ?? null,
-          // O primeiro snapshot tambem cai no stream principal: camera recem
-          // cadastrada costuma ter substream vazio.
-          fallbackHlsUrl: cam?.stream_url ?? null,
-        });
+        // C?mera rec?m cadastrada costuma ter substream vazio. Sem ele, a captura
+        // usa o stream principal por uma sess?o ef?mera do `rtsp-preview`: a URL
+        // do cofre n?o desce ao browser (`cameras.stream_url` em tela ? barrada
+        // pelo gate `check-no-plain-rtsp`).
+        let fallbackHlsUrl: string | null = null;
+        let previewSessionId: string | null = null;
+        if (!cam?.substream_url) {
+          const { data: preview } = await supabase.functions.invoke('rtsp-preview', {
+            body: { action: 'start', rtspUrl: finalUrl },
+          });
+          const sessao = preview as { sessionId?: string; hlsUrl?: string } | null;
+          if (sessao?.sessionId && sessao.hlsUrl) {
+            previewSessionId = sessao.sessionId;
+            fallbackHlsUrl = sessao.hlsUrl;
+          }
+        }
+        let result: Awaited<ReturnType<typeof firstSnapshot.capture>>;
+        try {
+          result = await firstSnapshot.capture({
+            cameraId: camera.id,
+            hlsUrl: cam?.substream_url ?? null,
+            fallbackHlsUrl,
+          });
+        } finally {
+          if (previewSessionId) {
+            void supabase.functions.invoke('rtsp-preview', {
+              body: { action: 'stop', sessionId: previewSessionId },
+            });
+          }
+        }
         if (result.status === 'done') {
           toast.success('Snapshot inicial capturado');
           await refetch();
