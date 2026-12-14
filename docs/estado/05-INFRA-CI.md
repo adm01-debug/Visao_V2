@@ -515,7 +515,7 @@ Treze workflows compartilham o mesmo corpo de 25 linhas, byte a byte, exceto o `
 ```
 
 `accessibility.yml`, `bundle-size.yml`, `cd.yml`, `chromatic.yml`, `dependency-audit.yml`,
-`e2e-coverage.yml`, `feature-flags.yml`, `lighthouse.yml`, `performance.yml`,
+`e2e-coverage.yml`, `feature-flags.yml`, `performance.yml`,
 `security-scan.yml`, `semantic-release.yml`, `size.yml`, `visual-regression.yml`.
 
 Cada um tem **três camadas** de anulação: `|| true` no shell, `continue-on-error: true` no step,
@@ -527,7 +527,7 @@ O que cada um **alega** fazer vs. o que faz:
 | -------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chromatic.yml`                              | Visual testing (Chromatic) | build; nenhuma referência a Chromatic, `CHROMATIC_PROJECT_TOKEN` ou `chromaui/action`                                                                                       |
 | `visual-regression.yml`                      | Regressão visual           | build; nenhum screenshot, nenhuma comparação                                                                                                                                |
-| `lighthouse.yml`                             | Lighthouse CI              | build; **`lighthouse-budgets.json` existe na raiz e nunca é lido por nada**                                                                                                 |
+| `lighthouse.yml`                             | Lighthouse CI              | **corrigido**: builda, serve o `dist`, roda Lighthouse de verdade e compara o relatório com `lighthouse-budgets.json` via `scripts/check-lighthouse-budget.mjs`                                                                              |
 | `bundle-size.yml` / `size.yml`               | Tamanho do bundle          | build; o gate real de bundle está em `ci.yml:78` (`npm run check:bundle-size`)                                                                                              |
 | `security-scan.yml` / `dependency-audit.yml` | Vulnerability scanning     | `npm audit --audit-level=none \|\| true` (`security-scan.yml:29`, `dependency-audit.yml:27`) — `--audit-level=none` **desliga o critério de falha** e ainda tem `\|\| true` |
 | `semantic-release.yml`                       | Semantic Release           | build; nunca invoca `semantic-release` (o script `release` existe em `package.json` e nunca é chamado)                                                                      |
@@ -640,6 +640,12 @@ on: workflow_dispatch      # terraform.yml:2-3
 |    28 | `preview.yml`                                                                                                                                                                                         | `[pull_request]`                               | build + `echo`; sem URL de preview                                                                       | ⬛     |
 |    29 | `stress-test.yml`                                                                                                                                                                                     | dispatch, cron `0 3 * * 0`                     | build + `echo "ready for stress testing"` (`:31-37`); nenhum stress                                      | ⬛     |
 | 30–42 | `accessibility`, `bundle-size`, `cd`, `chromatic`, `dependency-audit`, `e2e-coverage`, `feature-flags`, `lighthouse`, `performance`, `security-scan`, `semantic-release`, `size`, `visual-regression` | push main + dispatch                           | Template idêntico de 25 linhas com tripla anulação (§3.8)                                                | ⬛ ×13 |
+
+> **Atualização — `lighthouse.yml` não é mais template.** Passou a buildar, servir o `dist` com
+> `vite preview`, rodar `lighthouse@12` contra `http://127.0.0.1:4173/` e comparar o relatório com
+> `lighthouse-budgets.json` por `scripts/check-lighthouse-budget.mjs` (8 testes em
+> `scripts/check-lighthouse-budget.test.mjs`). A linha de `lighthouse.yml` acima fica como registro
+> histórico da auditoria; a lista de templates passa a ser de 12 workflows.
 
 **Filtro de caminho:** apenas **3 de 45** workflows declaram `paths:` (`docker-security.yml:6,9`
 e `qa-console-full.yml:12-17`); **nenhum** declara `paths-ignore:`. Os outros **40 (95%)**
@@ -855,7 +861,7 @@ Como o encadeamento é `&&` sequencial, o primeiro `db:check:*` que falhar abort
 | `turbo.json`                              | pipeline com 8 tasks; usa a chave **`pipeline`** (`:5`), renomeada para `tasks` no Turborepo 2.x | Nenhum workflow, `package.json` ou `Makefile` invoca `turbo`. `pnpm-workspace.yaml` existe, mas o CI usa npm e bun. ⬛                                                                                                                                           |
 | `nx.json`                                 | `npmScope: visao`, cache de `build/lint/test/e2e`, generators `@nx/react`                        | Nenhuma invocação de `nx` em lugar nenhum. `nx.json:26` referencia `.eslintrc.json` — o repositório usa `eslint.config.js` (flat config) + `.eslintrc.cjs`. ⬛                                                                                                   |
 | `Makefile`                                | 6 alvos (`dev`, `build`, `test`, `lint`, `install`, `clean`) que só encapsulam `npm run`         | Nenhum workflow invoca `make`. 🟦                                                                                                                                                                                                                                |
-| `lighthouse-budgets.json`                 | Orçamentos LCP 2500ms, TTI 3500ms, CLS 0.1, script 350 KB                                        | Nenhum consumidor: `lighthouse.yml` só faz build (§3.8); nenhum `lighthouserc`, nenhum `@lhci/cli`. ⬛                                                                                                                                                           |
+| `lighthouse-budgets.json`                 | Orçamentos LCP 2500ms, TTI 3500ms, CLS 0.1, script 350 KB                                        | **Consumido**: `.github/workflows/lighthouse.yml` roda Lighthouse com este orçamento e `scripts/check-lighthouse-budget.mjs` compara o relatório (calibração: `LIGHTHOUSE_ENFORCE=false`). 🟦                                                                                        |
 | `quality-gates.config.json`               | Perfis `dev` e `ci` (`lint.maxWarnings`, `typecheck.config`, `vitest.minPassRate`)               | Referenciado por `scripts/quality-gates.mjs` (alcançável), mas o perfil `ci` declara `lint.maxWarnings: 0` — contradiz `lint.yml:35` e `pr-verify.yml:76`, onde o lint é `continue-on-error`. Configuração viva descrevendo uma política que o CI não aplica. 🟨 |
 | `knip.json`                               | Config real do Knip, consumida por `scripts/audit-deadcode.mjs` via `knip.yml` e `ci.yml:50`     | Único config de tooling da raiz que é efetivamente usado. ✅                                                                                                                                                                                                     |
 | `renovate.json` + `.github/renovate.json` | **Dois** configs de Renovate                                                                     | Coexistem com `.github/dependabot.yml`. Três configuradores de atualização de dependência. Qual está ativo: **NAO_VERIFICADO**. 🟦                                                                                                                               |

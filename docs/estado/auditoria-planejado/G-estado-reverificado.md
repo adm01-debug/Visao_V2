@@ -244,7 +244,7 @@ fabricava dado). As features dormentes seguem dormentes, e nenhum dado novo do b
 | `Dockerfile` sem `USER`, `bun.lockb*`, `--only=production=false` | 05:793-795 | 🟨 | `Dockerfile:13,16`; `grep ^USER` → 0 | corrigir |
 | `nginx.conf` da raiz nunca usado; `docker/nginx.conf` sem CSP/HSTS | 05:797-798 | ⬛/🟨 | `Dockerfile:38` copia `docker/nginx.conf` | — |
 | compose.prod, `docker/` MediaMTX, `agent/Dockerfile`, `k8s/` | 05:799-804 | 🟦 | nenhum workflow os usa | — |
-| turbo/nx/lighthouse-budgets mortos; Makefile; renovate duplicado | 05:812-818 | ⬛/🟦 | arquivos presentes; 0 invocações | podar |
+| turbo/nx/lighthouse-budgets mortos; Makefile; renovate duplicado | 05:812-818 | ⬛/🟦 | arquivos presentes; 0 invocações (**lighthouse-budgets agora consumido por `lighthouse.yml`**); podar o resto |
 | Bundle de observabilidade sem implantação | 05:876-878; 06:123-127 | 🟦 | grep `prometheus` em compose/k8s → 0; scrape já aponta para pmzxbffn (1b85fe3) | — |
 
 ### Observabilidade
