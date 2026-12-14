@@ -3014,6 +3014,38 @@
       "manual": ["node", "scripts/check-supabase-build-env.mjs"],
       "triggers": ["manual"],
       "reason": "Gate de build que barra bundle sem VITE_SUPABASE_*; referencias literais: package.json:scripts (encadeado em build). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-8765f48a49e7b7f3",
+      "kind": "legacy",
+      "files": ["scripts/run-lighthouse.mjs"],
+      "manual": ["node", "scripts/run-lighthouse.mjs"],
+      "triggers": ["manual"],
+      "reason": "Mede o build local e serve o preview para o Lighthouse; referencias literais: package.json:scripts.lighthouse. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-da800122708a6786",
+      "kind": "legacy",
+      "files": ["scripts/run-lighthouse.test.mjs"],
+      "manual": ["node", "--test", "scripts/run-lighthouse.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste das flags do Chrome usadas pelo run-lighthouse.mjs; executado por node --test. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-f78505c2c9bcb786",
+      "kind": "legacy",
+      "files": ["scripts/check-lighthouse-budget.mjs"],
+      "manual": ["node", "scripts/check-lighthouse-budget.mjs"],
+      "triggers": ["manual"],
+      "reason": "Compara o relatorio do Lighthouse com lighthouse-budgets.json; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-6077f62a93a68c2f",
+      "kind": "legacy",
+      "files": ["scripts/check-lighthouse-budget.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do comparador de orcamento do Lighthouse; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

@@ -73,6 +73,7 @@
     "precommit": "lint-staged",
     "prepare": "husky install",
     "preview": "vite preview",
+    "lighthouse": "node scripts/run-lighthouse.mjs",
     "release": "semantic-release",
     "security-audit": "npm audit --audit-level=high",
     "size-limit": "size-limit",
