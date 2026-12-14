@@ -11,6 +11,7 @@
 
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import { useFaceAPI } from './useFaceAPI';
 
 // ============================================
@@ -163,7 +164,7 @@ export function useFaceDetection(options: UseFaceDetectionOptions = {}) {
         const base64 = canvas.toDataURL('image/jpeg', 0.8);
         return await detectFacesRemote(base64.split(',')[1] ?? '');
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unknown error');
+        setError(await motivoDeErroDeEdge(err));
         return [];
       } finally {
         setIsProcessing(false);
@@ -186,7 +187,7 @@ export function useFaceDetection(options: UseFaceDetectionOptions = {}) {
         if (fnError) throw fnError;
         return data?.encoding || null;
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Unknown error');
+        setError(await motivoDeErroDeEdge(err));
         return null;
       } finally {
         setIsProcessing(false);

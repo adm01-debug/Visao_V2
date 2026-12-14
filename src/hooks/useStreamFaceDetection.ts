@@ -14,6 +14,7 @@ import {
 } from '@/lib/faces/localFaceMatch';
 import { toast } from 'sonner';
 import { playAlertSound } from '@/lib/alertSounds';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import type {
   FaceDetectionResult,
   UseStreamFaceDetectionOptions,
@@ -223,7 +224,7 @@ export function useStreamFaceDetection({
         onFaceDetected?.(detectedFaces);
         return detectedFaces;
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erro desconhecido');
+        setError(await motivoDeErroDeEdge(err));
         return [];
       } finally {
         setIsProcessing(false);

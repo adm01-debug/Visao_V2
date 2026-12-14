@@ -11,6 +11,7 @@ import {
   RuleEvaluation,
 } from '@/types/continuousAnalysis';
 import { AnalysisType, AnalysisResult, AnalysisAlert } from '@/hooks/useImageAnalysis';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import { applyConfidenceFloor } from '@/hooks/analysis/confidenceFloor';
 
 interface ExecutionCallbacks {
@@ -56,7 +57,7 @@ export function useAnalysisExecution(
       const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: { imageBase64: base64, analysisType },
       });
-      if (error) throw error;
+      if (error) throw new Error(await motivoDeErroDeEdge(error));
       if (!data.success) throw new Error(data.error);
       return data.analysis as AnalysisResult;
     },
