@@ -60,11 +60,9 @@ de 2026** (ex.: `c171dbb33`, `8331ab268`, `9be293d3a`, `928de7ac5`, `ab7401526`,
 
 ## 2. Totais por lote
 
-> **Estado atual (13/12/2026), recalculado da tabela da secao 4:** 184 ✅ · 172 🟨 · 98 ❌
-> (N-037 e N-057 fechados; a contagem linha a linha foi refeita em 2026-12-07 e o total
-> anterior — 441 itens — divergia da tabela) (446 linhas listadas; a linha ⚪ da seção 4
-> anterior — 441 itens — divergia da tabela) (443 linhas listadas; a linha ⚪ da seção 4
-> está contada só na seção 5).
+> **Estado atual (13/12/2026), recalculado da tabela da secao 4 linha a linha:** 183 ✅ · 169 🟨 · 96 ❌ · 3 ⚪ (451 linhas listadas).
+> A contagem anterior (184 ✅ · 172 🟨 · 98 ❌) estava defasada: a coluna ✅ cresceu com as correcoes
+> de dezembro e as linhas ⚪ da secao 4 nao entravam no total. Os ⚪ seguem tambem resumidos na secao 5.
 > A tabela abaixo é do momento da coleta por documento e mostra quantos itens cada lote **gerou**;
 > os totais da coluna ✅ crescem a cada correção e nem todo ✅ por lote já foi reconciliado linha a linha.
 
@@ -818,41 +816,41 @@ nos anexos.
 
 ## 7. Contagem final por módulo (listagem consolidada)
 
-| Módulo | ✅ | 🟨 | ❌ | Total |
-| --- | ---: | ---: | ---: | ---: |
-| Câmeras | 8 | 12 | 5 | 25 |
-| Streaming/MediaMTX | 2 | 12 | 2 | 16 |
-| Alertas | 5 | 2 | 0 | 7 |
-| Notificações | 0 | 7 | 2 | 9 |
-| Facial/Biometria | 2 | 5 | 1 | 8 |
-| ALPR | 2 | 1 | 1 | 4 |
-| EPI | 0 | 3 | 0 | 3 |
-| Zonas | 2 | 0 | 0 | 2 |
-| Regras/Automação | 7 | 0 | 1 | 8 |
-| Gravações/Evidências | 4 | 9 | 0 | 13 |
-| Analytics/Relatórios | 7 | 6 | 2 | 15 |
-| IA/ML | 3 | 6 | 5 | 14 |
-| Auth/RBAC/Multi-tenant/Segurança | 8 | 31 | 6 | 45 |
-| LGPD | 1 | 2 | 2 | 5 |
-| API/SDK/Webhooks | 21 | 2 | 8 | 31 |
-| Integrações externas | 1 | 1 | 5 | 7 |
-| Mobile/PWA/Offline | 2 | 8 | 2 | 12 |
-| i18n | 0 | 2 | 3 | 5 |
-| Acessibilidade | 3 | 6 | 0 | 9 |
-| UX/Componentes | 5 | 14 | 4 | 23 |
-| Performance | 2 | 2 | 7 | 11 |
-| Dados/Banco | 1 | 16 | 5 | 22 |
-| Edge/Backend | 1 | 6 | 1 | 8 |
-| Infra/Deploy | 1 | 8 | 4 | 13 |
-| Observabilidade | 0 | 17 | 7 | 24 |
-| CI/CD | 1 | 18 | 9 | 28 |
-| Testes | 1 | 15 | 23 | 39 |
-| Agente/Workers | 0 | 3 | 0 | 3 |
-| Documentação | 5 | 3 | 3 | 11 |
-| Outros | 8 | 9 | 4 | 21 |
-| **Total** | **103** | **226** | **112** | **441** |
+| Módulo | ✅ | 🟨 | ❌ | ⚪ | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Câmeras | 12 | 9 | 4 | 1 | 26 |
+| Streaming/MediaMTX | 7 | 7 | 2 | 0 | 16 |
+| Alertas | 6 | 1 | 0 | 0 | 7 |
+| Notificações | 3 | 6 | 0 | 0 | 9 |
+| Facial/Biometria | 2 | 5 | 1 | 0 | 8 |
+| ALPR | 2 | 1 | 1 | 0 | 4 |
+| EPI | 0 | 3 | 0 | 0 | 3 |
+| Zonas | 2 | 0 | 0 | 0 | 2 |
+| Regras/Automação | 7 | 0 | 0 | 1 | 8 |
+| Gravações/Evidências | 6 | 7 | 0 | 0 | 13 |
+| Analytics/Relatórios | 9 | 4 | 2 | 0 | 15 |
+| IA/ML | 5 | 5 | 5 | 0 | 15 |
+| Auth/RBAC/Multi-tenant/Segurança | 14 | 25 | 5 | 1 | 45 |
+| LGPD | 4 | 0 | 1 | 0 | 5 |
+| API/SDK/Webhooks | 26 | 2 | 3 | 0 | 31 |
+| Integrações externas | 1 | 1 | 5 | 0 | 7 |
+| Mobile/PWA/Offline | 8 | 2 | 2 | 0 | 12 |
+| i18n | 2 | 0 | 3 | 0 | 5 |
+| Acessibilidade | 7 | 2 | 0 | 0 | 9 |
+| UX/Componentes | 17 | 3 | 3 | 0 | 23 |
+| Performance | 4 | 3 | 4 | 0 | 11 |
+| Dados/Banco | 14 | 11 | 5 | 0 | 30 |
+| Edge/Backend | 2 | 6 | 0 | 0 | 8 |
+| Infra/Deploy | 2 | 7 | 4 | 0 | 13 |
+| Observabilidade | 1 | 16 | 7 | 0 | 24 |
+| CI/CD | 2 | 17 | 9 | 0 | 28 |
+| Testes | 3 | 13 | 23 | 0 | 39 |
+| Agente/Workers | 1 | 2 | 0 | 0 | 3 |
+| Documentação | 5 | 3 | 3 | 0 | 11 |
+| Outros | 9 | 8 | 4 | 0 | 21 |
+| **Total** | **183** | **169** | **96** | **3** | **451** |
 
-Leitura: as 441 linhas listam **todas** as linhas da seção 4 (os ✅ já corrigidos, os 🟨 e os ❌); os ⚪ ficam na seção 5.
+Leitura: as 451 linhas listam **todas** as linhas da seção 4 (os ✅ já corrigidos, os 🟨, os ❌ e os ⚪); a seção 5 resume os ⚪ em prosa.
 
 - **Nada sai do sistema:** notificação (N-053), motor de regras (N-077), cofre (N-013), reconhecimento facial (N-059).
 - **Exposição:** `migrate-helper` (N-125), repo público (N-138), CORS (N-140), headers (N-141).
