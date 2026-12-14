@@ -388,6 +388,24 @@ export function renderMessage(alert: MaintenanceAlert): RenderedMessage {
   return { subject, text, html };
 }
 
+export type RuntimeTelegramCredential = { chatId: string; botToken: string };
+
+/**
+ * A credencial do Telegram tem duas origens: o ambiente (instalação única) e o
+ * vault, onde a tela `/telegram-settings` guarda o token de cada usuário
+ * (N-055). Antes só o ambiente era consultado e o despachante ficava mudo em
+ * produção, onde nenhuma dessas variáveis existe. O ambiente continua com
+ * prioridade: quem já usa env não muda de comportamento.
+ */
+export function withRuntimeCredentials(
+  env: Record<string, string | undefined>,
+  credential?: RuntimeTelegramCredential | null
+): Record<string, string | undefined> {
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) return env;
+  if (!credential?.botToken?.trim() || !credential.chatId?.trim()) return env;
+  return { ...env, TELEGRAM_BOT_TOKEN: credential.botToken, TELEGRAM_CHAT_ID: credential.chatId };
+}
+
 /** Resolve a configuração efetiva a partir do ambiente e do corpo da requisição. */
 export function resolveConfig(
   env: Record<string, string | undefined>,
