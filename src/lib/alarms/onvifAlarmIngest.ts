@@ -285,7 +285,8 @@ const SKIP_CODES: readonly IngestSkipCode[] = [
 
 const norm = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-const isClock = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const isClock = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
 
 const ruleFromScheme = (scheme: IngestScheme): AlarmRule => ({
   id: scheme.id,
@@ -319,7 +320,8 @@ export function ingestAlarmDeliveries(input: IngestInput): IngestResult {
   const states: Record<string, EpisodeState> = { ...(input.state?.states ?? {}) };
   const ledgers: Record<string, RecurrenceLedger> = { ...(input.state?.ledgers ?? {}) };
 
-  const initialWatermark = input.watermark !== undefined ? input.watermark : input.state?.watermark ?? null;
+  const initialWatermark =
+    input.watermark !== undefined ? input.watermark : (input.state?.watermark ?? null);
   let watermark: number | null = isClock(initialWatermark) ? initialWatermark : null;
 
   // Sem catálogo não há o que admitir: o lote inteiro fica para depois e o
@@ -333,7 +335,13 @@ export function ingestAlarmDeliveries(input: IngestInput): IngestResult {
         deliveries: 0,
         accepted: 0,
         commands: 0,
-        byReason: { unmapped_topic: 0, unknown_state: 0, bad_stamp: 0, no_source: 0, not_admitted: 0 },
+        byReason: {
+          unmapped_topic: 0,
+          unknown_state: 0,
+          bad_stamp: 0,
+          no_source: 0,
+          not_admitted: 0,
+        },
         byIgnoreReason: {},
       },
     };
@@ -363,7 +371,10 @@ export function ingestAlarmDeliveries(input: IngestInput): IngestResult {
 
     watermark = delivery.receivedAt;
 
-    const skip = (reason: IngestSkipCode, eventType: AlarmEventType | null = null): DeliveryOutcome => {
+    const skip = (
+      reason: IngestSkipCode,
+      eventType: AlarmEventType | null = null
+    ): DeliveryOutcome => {
       byReason[reason] += 1;
       return {
         deliveryId: delivery.id,
@@ -460,7 +471,13 @@ export function ingestAlarmDeliveries(input: IngestInput): IngestResult {
     commands,
     state: { states, ledgers, watermark },
     outcomes,
-    summary: { deliveries: outcomes.length, accepted, commands: commands.length, byReason, byIgnoreReason },
+    summary: {
+      deliveries: outcomes.length,
+      accepted,
+      commands: commands.length,
+      byReason,
+      byIgnoreReason,
+    },
   };
 }
 

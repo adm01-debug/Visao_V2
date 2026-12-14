@@ -1,17 +1,15 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 import type { UseAlarmEpisodeIngestResult } from '@/hooks/useAlarmEpisodeIngest';
-import { INGEST_SKIP_CODES, ingestSkipLabel, type IngestSkipCode } from '@/lib/alarms/onvifAlarmIngest';
+import {
+  INGEST_SKIP_CODES,
+  ingestSkipLabel,
+  type IngestSkipCode,
+} from '@/lib/alarms/onvifAlarmIngest';
 
 interface AlarmIngressCardProps {
   readonly model: UseAlarmEpisodeIngestResult;

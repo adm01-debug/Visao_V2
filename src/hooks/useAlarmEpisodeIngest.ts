@@ -66,8 +66,7 @@ const toDelivery = (row: DeliveryRow): IngestDelivery | null => {
   };
 };
 
-const storageKeyFor = (organizationId: string): string =>
-  `${INGEST_STORAGE_KEY}.${organizationId}`;
+const storageKeyFor = (organizationId: string): string => `${INGEST_STORAGE_KEY}.${organizationId}`;
 
 const readStored = (organizationId: string): IngestState | null => {
   try {
@@ -79,7 +78,10 @@ const readStored = (organizationId: string): IngestState | null => {
 
 const writeStored = (organizationId: string, state: IngestState): void => {
   try {
-    window.localStorage.setItem(storageKeyFor(organizationId), serializeIngestState(state, Date.now()));
+    window.localStorage.setItem(
+      storageKeyFor(organizationId),
+      serializeIngestState(state, Date.now())
+    );
   } catch {
     /* persistência indisponível é degradação, não erro fatal */
   }

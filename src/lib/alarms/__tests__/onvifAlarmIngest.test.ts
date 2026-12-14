@@ -22,9 +22,9 @@ const delivery = (over: Partial<IngestDelivery> = {}): IngestDelivery => ({
   id: 'id' in over ? (over.id as string) : 'd1',
   cameraId: 'cameraId' in over ? (over.cameraId ?? null) : CAM,
   topic: 'topic' in over ? (over.topic ?? null) : 'tns1:RuleEngine/CellMotionDetector/Motion',
-  propertyOperation:
-    'propertyOperation' in over ? (over.propertyOperation ?? null) : 'Changed',
-  deviceUtcTime: 'deviceUtcTime' in over ? (over.deviceUtcTime ?? null) : '2026-12-14T12:00:05.000Z',
+  propertyOperation: 'propertyOperation' in over ? (over.propertyOperation ?? null) : 'Changed',
+  deviceUtcTime:
+    'deviceUtcTime' in over ? (over.deviceUtcTime ?? null) : '2026-12-14T12:00:05.000Z',
   data: 'data' in over ? (over.data ?? null) : { IsMotion: 'true' },
   receivedAt: over.receivedAt ?? T1,
 });
@@ -58,8 +58,7 @@ describe('normalizeOnvifTopic', () => {
   });
 
   it('casa a URI completa com seletor e recusa a forma truncada', () => {
-    const full =
-      'tns1:RuleEngine/CellMotionDetector/Motion[/VideoSourceConfigurationToken="v1"]';
+    const full = 'tns1:RuleEngine/CellMotionDetector/Motion[/VideoSourceConfigurationToken="v1"]';
     expect(onvifTopicToEventType(full)).toBe('motion_detection');
     // Tópico truncado é ambíguo: o catálogo não adivinha o ramo ausente.
     expect(onvifTopicToEventType('CellMotionDetector/Motion')).toBeNull();
@@ -67,9 +66,7 @@ describe('normalizeOnvifTopic', () => {
 
   it('mapeia os tópicos de perda de vídeo, disco e face', () => {
     expect(onvifTopicToEventType('tns1:VideoSource/SignalLoss')).toBe('video_loss');
-    expect(onvifTopicToEventType('tns1:Device/HardwareFailure/StorageFailure')).toBe(
-      'disk_error'
-    );
+    expect(onvifTopicToEventType('tns1:Device/HardwareFailure/StorageFailure')).toBe('disk_error');
     expect(onvifTopicToEventType('tns1:RuleEngine/FaceDetector/FaceDetected')).toBe(
       'face_detected'
     );
