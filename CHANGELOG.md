@@ -23,6 +23,11 @@
 
 ### Fixed
 
+- **`docker-compose.yml` deixa de expor admin do MediaMTX e Redis sem senha** ? a Control API (`9997`) e o Redis
+  (`6379`) passam a bindar em `127.0.0.1` (as portas de midia continuam publicas) e o Redis exige
+  `REDIS_PASSWORD` sem default, falhando de proposito se faltar. Recuperado do trabalho parcial da PR #513,
+  que ficou parada por conflito no `.env.example`.
+
 - **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
   pelos pipelines. `src/hooks/analysis/confidenceFloor.ts` passou a ser aplicado em `useAnalysisExecution.ts` e
   `useContinuousAnalysis.ts` antes de avaliar regras e disparar alertas. Tela, historico e estatisticas seguem com o
