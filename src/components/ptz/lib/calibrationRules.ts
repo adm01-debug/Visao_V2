@@ -1,9 +1,10 @@
 /**
  * Regras puras da calibração PTZ.
  *
- * Extraídas de `PtzCalibrationPanel` para permitir testes unitários
- * sem montar a árvore React. Mantêm a mesma semântica utilizada no
- * componente: qualquer alteração aqui deve ser refletida lá.
+ * Fonte única: `PtzCalibrationPanel` importa daqui o limiar de recaptura, a
+ * decisão por eixo e a validação de range observado. Extraídas do componente
+ * para permitir testes unitários sem montar a árvore React — mantêm a mesma
+ * semântica usada na tela.
  */
 
 export type PtzAxis = 'pan' | 'tilt' | 'zoom';

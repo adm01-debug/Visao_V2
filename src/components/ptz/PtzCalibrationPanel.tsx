@@ -55,6 +55,12 @@ import { PtzMultiAxisPreflightDialog } from './PtzMultiAxisPreflightDialog';
 import { PtzPreflightHistory } from './PtzPreflightHistory';
 import { PtzAxisRangeVisualizer } from './PtzAxisRangeVisualizer';
 import { formatHistorySummary, type LimitsHistoryItem } from './lib/limitsHistory';
+import {
+  computeRecaptureRequired,
+  hasAnyRecaptureRequired,
+  RECAPTURE_THRESHOLD_PCT,
+  validateObservedRange,
+} from './lib/calibrationRules';
 import { PtzLiveStatusPanel } from './PtzLiveStatusPanel';
 
 /**
@@ -77,8 +83,10 @@ const STALL_CONFIRM_SAMPLES = 3;
  * Desvio (em % do range) reportado pela revalidação a partir do qual as
  * capturas de min/max daquele eixo são invalidadas automaticamente e o
  * operador é obrigado a executar a recaptura guiada antes de prosseguir.
+ *
+ * O limiar e as regras puras vivem em `lib/calibrationRules.ts`, compartilhados
+ * com os testes unitários daquele módulo.
  */
-const RECAPTURE_THRESHOLD_PCT = 10;
 
 export type PtzAxis = 'pan' | 'tilt' | 'zoom';
 export type PtzLimits = Record<PtzAxis, { min: number; max: number }>;
@@ -725,16 +733,12 @@ export function PtzCalibrationPanel({ ptz, limits, onChange, cameraId }: PtzCali
    * revalidação. Enquanto esse conjunto for não-vazio, os avanços
    * (pré-voo individual e multi-eixos) ficam bloqueados até nova captura.
    */
-  const recaptureRequired = useMemo<Record<PtzAxis, boolean>>(() => {
-    const pick = (a: PtzAxis) => {
-      const v = validation[a];
-      return !!v && v.error_pct > RECAPTURE_THRESHOLD_PCT;
-    };
-    return { pan: pick('pan'), tilt: pick('tilt'), zoom: pick('zoom') };
-  }, [validation]);
+  const recaptureRequired = useMemo<Record<PtzAxis, boolean>>(
+    () => computeRecaptureRequired(validation),
+    [validation]
+  );
 
-  const hasRecaptureRequired =
-    recaptureRequired.pan || recaptureRequired.tilt || recaptureRequired.zoom;
+  const hasRecaptureRequired = hasAnyRecaptureRequired(recaptureRequired);
 
   // Ao detectar desvio acima do limiar, invalida as capturas frescas do eixo
   // — o pré-voo passa a exigir novo min/max antes de qualquer avanço.
@@ -941,16 +945,14 @@ export function PtzCalibrationPanel({ ptz, limits, onChange, cameraId }: PtzCali
       const [lo, hi] = AXIS_BOUNDS[axis];
       const minN = Number(draft.min);
       const maxN = Number(draft.max);
-      if (!Number.isFinite(minN) || !Number.isFinite(maxN)) {
-        toast.error('Valores inválidos: use números decimais.');
-        return;
-      }
-      if (minN < lo || maxN > hi) {
-        toast.error(`Fora do intervalo permitido [${lo}, ${hi}].`);
-        return;
-      }
-      if (minN >= maxN) {
-        toast.error('Mínimo precisa ser menor que o máximo.');
+      const resultado = validateObservedRange(minN, maxN, [lo, hi]);
+      if (!resultado.ok) {
+        const mensagem: Record<string, string> = {
+          not_finite: 'Valores inválidos: use números decimais.',
+          out_of_bounds: `Fora do intervalo permitido [${lo}, ${hi}].`,
+          min_ge_max: 'Mínimo precisa ser menor que o máximo.',
+        };
+        toast.error(mensagem[resultado.error!] ?? 'Range inválido.');
         return;
       }
       const existing = calibration[axis];
