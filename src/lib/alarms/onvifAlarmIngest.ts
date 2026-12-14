@@ -86,8 +86,8 @@ export const ONVIF_TOPIC_RULES: readonly OnvifTopicRule[] = [
  * Reduz o tópico à sua cauda canônica.
  *
  * Fabricantes mandam a mesma coisa de três formas: `tns1:VideoSource/MotionAlarm`
- * (dialeto ConcreteSet), a URI completa
- * `http://www.onvif.org/ver10/topics/topicns/VideoSource/MotionAlarm` e com
+ * (dialeto ConcreteSet), a URI completa do spec ONVIF
+ * (`ver10/topics/topicns/VideoSource/MotionAlarm`) e com
  * seletor de instância `RuleEngine/CellMotionDetector[Motion]/Motion`. As três
  * precisam casar com a mesma regra.
  */
