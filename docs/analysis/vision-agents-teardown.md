@@ -126,13 +126,15 @@ O README lista, com honestidade rara:
 
 ## 5. Backlog derivado (ordenado por razão valor/risco)
 
-| #   | Item                                                                          | Origem | Impacto                           |
-| --- | ----------------------------------------------------------------------------- | ------ | --------------------------------- |
-| 1   | **Procedência da leitura** (`sensor`/`modelo`/`llm`) propagada até o atestado | §3     | Probatório — fecha buraco real    |
-| 2   | **Gate de custo com duas cadências** (rastrear 0.3s / identificar 2s)         | §2.2   | Custo + ruído                     |
-| 3   | **`FrameBus` por câmera**, latest-wins, FPS por consumidor                    | §1.1   | Performance em mosaico            |
-| 4   | **Contrato `VisionProcessor`** unificando as 8 funções de IA                  | §1.4   | Manutenção + medição              |
-| 5   | **Warmup declarado** com estado na UI                                         | §1.2   | UX + latência do 1º evento        |
-| 6   | **Métrica por estágio** (TTFT vs total)                                       | §1.5   | Diagnóstico                       |
-| 7   | **Overlay com hold + idade visível**                                          | §1.3   | UX honesta                        |
-| 8   | Presença correlacionada a evento, rotulada como `candidate`                   | §2.3   | Investigação, com trava semântica |
+| #   | Item | Origem | Impacto | Estado medido em 2026-12-14 |
+| --- | ---- | ------ | ------- | --------------------------- |
+| 1 | **Procedencia da leitura** (`sensor`/`modelo`/`llm`) propagada ate o atestado | §3 | Probatorio — fecha buraco real | 🟩 `src/lib/provenance/readingProvenance.ts`; usado por `src/lib/vision/processorContract.ts` e `src/lib/vision/processors/index.ts` |
+| 2 | **Gate de custo com duas cadencias** (rastrear 0,3 s / identificar 2 s) | §2.2 | Custo + ruido | 🟩 `src/lib/vision/inferenceCadence.ts` (Onda 206); ligado ao ciclo por `src/lib/vision/pipelineCycle.ts:52` e `src/hooks/useVisionFleetCycles.ts:34` |
+| 3 | **`FrameBus` por camera**, latest-wins, FPS por consumidor | §1.1 | Performance em mosaico | 🟩 `src/lib/vision/frameBus.ts`; consumido por `pipelineCycle.ts`, `pipelineMetrics.ts`, `pipelineFleet.ts` e `useVisionFleetCycles.ts` |
+| 4 | **Contrato `VisionProcessor`** unificando as 8 funcoes de IA | §1.4 | Manutencao + medicao | 🟩 `src/lib/vision/processorContract.ts` + `src/lib/vision/processors/index.ts` |
+| 5 | **Warmup declarado** com estado na UI | §1.2 | UX + latencia do 1o evento | 🟩 `src/lib/vision/warmup.ts`; UI em `src/components/vision/ModelWarmupBadge.tsx` |
+| 6 | **Metrica por estagio** (TTFT vs total) | §1.5 | Diagnostico | 🟩 `src/lib/vision/pipelineMetrics.ts:242-259` — tres digests separados: `queueLatency` (espera), `executionLatency` (modelo) e `totalLatency` (captura ate a baixa), preenchidos a partir de `CycleExecution.queueLatencyMs/executionMs/totalLatencyMs` (`pipelineCycle.ts:73-95`) |
+| 7 | **Overlay com hold + idade visivel** | §1.3 | UX honesta | 🟩 `src/lib/vision/detectionHold.ts`; UI em `src/components/video-player/VideoDetectionOverlay.tsx` + `src/hooks/useDetectionHold.ts` |
+| 8 | Presenca correlacionada a evento, rotulada como `candidate` | §2.3 | Investigacao, com trava semantica | ⬛ **ABERTO** — nenhuma ocorrencia de correlacao presenca x evento em `src/` nem em `supabase/functions/`; e pesquisa, nao regressao |
+
+> Estado conferido em 2026-12-14 com grep em `src/` + `supabase/functions/` e leitura dos modulos citados. Sete dos oito itens **ja estao implementados e ligados**: antes de reimplementar qualquer linha 🟩, abra o arquivo indicado — esta tabela chegou a ser tratada como pendencia por engano.
