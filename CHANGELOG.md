@@ -36,7 +36,6 @@
   passou a usar prefixo. O `warning` original continua sendo emitido e cobrado pelo gate; as demais rotinas seguem
   escalando (teste em producao: rotina normal subiu de nivel 0 para 1, despachante parado no 0).
 - **Alert de particionamento aposentado deixa de ser incidente** ? quando o particionamento foi aposentado, `partition_maintenance_runs` para de receber linha e `get_maintenance_alert_status()` reportava `critical` 'sem execucao na janela de 48h' para uma rotina que nao existe mais. A rotina `partition_maintenance` agora so entra no relatorio se ainda houver tabela particionada em `public` com coluna `user_id`; `partition_drain` e `partition_quarantine` continuam sempre reportadas, porque precisam drenar o que sobrou.
->>>>>>> 34e3aae9a (fix(alerta): rotina de particionamento aposentada deixa de gerar alerta critico fantasma)
 - **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
   pelos pipelines. `src/hooks/analysis/confidenceFloor.ts` passou a ser aplicado em `useAnalysisExecution.ts` e
   `useContinuousAnalysis.ts` antes de avaliar regras e disparar alertas. Tela, historico e estatisticas seguem com o
