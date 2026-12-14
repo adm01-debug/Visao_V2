@@ -1,3 +1,5 @@
+BEGIN;
+
 -- 20261214140000_web_vitals_events.sql
 -- Sink real das metricas de performance que o front coleta desde a N-331.
 -- Ate aqui `src/lib/perfMetrics.ts` media CLS/LCP/INP/FCP/TTFB, chunks e
@@ -40,3 +42,8 @@ create policy "wve_insert_autenticado" on public.web_vitals_events
 drop policy if exists "wve_select_admin" on public.web_vitals_events;
 create policy "wve_select_admin" on public.web_vitals_events
   for select to authenticated using (public.has_role(auth.uid(), 'admin'::public.app_role));
+
+-- ROLLBACK: apaga a tabela de metricas de tela e os indices/policies dela.
+-- drop table if exists public.web_vitals_events;
+
+COMMIT;
