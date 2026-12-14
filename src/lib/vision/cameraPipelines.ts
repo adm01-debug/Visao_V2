@@ -17,6 +17,7 @@
  */
 
 import { supabase } from '@/integrations/supabase/client';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import {
   BackendUnavailableError,
   type Box,
@@ -130,7 +131,10 @@ export function criarFaceBackend(): FaceBackend {
         body: { imageBase64 },
       });
       if (error)
-        throw new BackendUnavailableError('detect-faces', `detect-faces: ${error.message}`);
+        throw new BackendUnavailableError(
+          'detect-faces',
+          `detect-faces: ${await motivoDeErroDeEdge(error)}`
+        );
       if (signal.aborted)
         throw new BackendUnavailableError('detect-faces', 'frame abortado durante o envio');
       return interpretarDeteccoes(data);

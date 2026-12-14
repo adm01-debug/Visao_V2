@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePlateDetections } from '@/hooks/usePlateDetections';
 import { Car, Upload, Search, RefreshCw, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import { PlateDetectionList } from './license-plate/PlateDetectionList';
 import { PlateRegistrationForm } from './license-plate/PlateRegistrationForm';
 
@@ -61,8 +62,11 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
           });
           toast.success(`Placa detectada: ${data.plate}`);
         } else toast.info('Nenhuma placa detectada na imagem');
-      } catch {
-        toast.error('Erro ao analisar imagem. Verifique a qualidade da foto e tente novamente.');
+      } catch (err) {
+        // A causa real (ex.: provedor de visão ausente) vem no corpo da resposta;
+        // culpar a foto fazia o usuário reenviar imagem para sempre.
+        const motivo = await motivoDeErroDeEdge(err);
+        toast.error(`Não foi possível ler a placa: ${motivo}`);
       } finally {
         setAnalyzing(false);
       }

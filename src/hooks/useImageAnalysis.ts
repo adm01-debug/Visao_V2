@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 
 export type AnalysisType = 'security' | 'productivity' | 'safety';
 
@@ -100,7 +101,7 @@ export function useImageAnalysis() {
     } catch (error) {
       // rm
 
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = await motivoDeErroDeEdge(error);
 
       toast({
         title: 'Erro na análise',
