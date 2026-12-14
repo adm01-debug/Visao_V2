@@ -516,7 +516,7 @@ Seed de alertas falsos: ver N-007.
 | N-269 | Imagens responsivas `srcSet` e WebP via `<picture>` | ❌ | [A3] MOBILE_GUIDE.md:38-39, PERFORMANCE.md:63-67, PERFORMANCE_OPTIMIZATION.md:79-80 | `srcSet` e `<picture>` em arquivos alcançáveis → 0 | — |
 | N-270 | Libs `SuspenseWrapper`, `codeSplitting`, `bundleAnalyzer` | ❌ | [B3] V11:336,338-339 | Nunca existiram (code splitting real: `manualChunks` + 79 `lazy()`) | — |
 | N-271 | Configuração do React Query (`retry: 1`, `cacheTime` 30 min) | 🟨 | [A1] FC:370; [A3] PERFORMANCE.md:107-117 | `App.tsx:134-140`: `retry: 3`, só `staleTime` 5 min; `gcTime` padrão | Alinhar doc ou código |
-| N-272 | Metas Lighthouse 90+/95, TTI < 2 s, FCP < 1 s, cobertura 85% (V12), "PWA/Lighthouse 100" | 🟨 | [B3] V12:391-398; [B2b] V10:414,425-428 | Medido em 2026-12-14 com Lighthouse 12.8.2 sobre o build real (#642): perf 55/100, LCP e TTI 24,8 s, CLS 0,0002, TBT 29 ms — as metas de 90+ e TTI < 2 s não são atingidas hoje; `lighthouse.yml` passou a medir e comparar com `lighthouse-budgets.json` | Baixar o LCP/TTI: é o que reprova as duas metas |
+| N-272 | Metas Lighthouse 90+/95, TTI < 2 s, FCP < 1 s, cobertura 85% (V12), "PWA/Lighthouse 100" | 🟨 | [B3] V12:391-398; [B2b] V10:414,425-428 | Primeira medição em 2026-12-14 com Lighthouse 12.8.2 (#642) sobre o build servido localmente: as metas de 90+ e TTI < 2 s não foram atingidas, mas o relatório veio de servidor local no WSL, onde os tempos inflam pelo link virtual — só os tamanhos são baseline confiável (script 3.997 KB e total 4.285 KB, acima do orçamento). `lighthouse.yml` passou a medir e comparar com `lighthouse-budgets.json` | Reconfirmar tempos no runner e atacar os 4 MB de script |
 
 ### 4.22 Dados/Banco
 
