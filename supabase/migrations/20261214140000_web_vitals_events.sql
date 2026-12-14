@@ -4,8 +4,9 @@
 -- features, mas o unico destino era o localStorage do proprio navegador:
 -- `VITE_PERF_METRICS_ENDPOINT` nunca foi definido e nao existia edge nem
 -- tabela para receber. `navigator.sendBeacon` nao consegue mandar cabecalho,
--- entao a escrita entra por PostgREST com `apikey` na query string -- por isso
--- o INSERT e aberto a `anon` e o SELECT fica restrito a admin.
+-- entao a escrita entra por PostgREST com `apikey` na query string -- e por isso
+-- a policy de INSERT e `TO authenticated` com `auth.uid() is not null`, nunca
+-- `true` para `anon` (o gate `db:check:rls` proibe as duas coisas).
 
 create table if not exists public.web_vitals_events (
   id bigserial primary key,
@@ -28,13 +29,13 @@ create index if not exists web_vitals_events_kind_name_idx
 
 alter table public.web_vitals_events enable row level security;
 
-grant insert on public.web_vitals_events to anon, authenticated;
-grant usage, select on sequence public.web_vitals_events_id_seq to anon, authenticated;
+grant insert on public.web_vitals_events to authenticated;
+grant usage, select on sequence public.web_vitals_events_id_seq to authenticated;
 grant select on public.web_vitals_events to authenticated;
 
-drop policy if exists "wve_insert_publico" on public.web_vitals_events;
-create policy "wve_insert_publico" on public.web_vitals_events
-  for insert to anon, authenticated with check (true);
+drop policy if exists "wve_insert_autenticado" on public.web_vitals_events;
+create policy "wve_insert_autenticado" on public.web_vitals_events
+  for insert to authenticated with check (auth.uid() is not null);
 
 drop policy if exists "wve_select_admin" on public.web_vitals_events;
 create policy "wve_select_admin" on public.web_vitals_events
