@@ -37,6 +37,33 @@ Consequência prática hoje: nenhuma. 350 linhas no total. O rebuild (`ALTER TAB
 migrar dados + `ATTACH PARTITION` das mensais + recriar índices) é migration de janela de manutenção e precisa de
 aprovação do dono.
 
+### 2.1 Remedido em 2026-12-13 ? o que o sweep dos 85 gates mostrou
+
+Varredura individual de todas as 85 chaves `db:check:*` contra producao (a cadeia `db:check:all` usa `&&` e mascara
+falhas): **84 verdes, 1 vermelho** ? `db:check:maintenance-alerts`. Nenhuma das "~40 falhas" de rodadas anteriores
+reaparece; elas eram artefato da execucao encadeada.
+
+O vermelho nao era de particionamento de dados, era de **alerta fantasma**: `evaluate_maintenance_alerts()` cobrava
+`partition_maintenance` pela ultima linha de `partition_maintenance_runs` (2026-12-11 03:25), mas o cron
+`ensure-future-partitions-daily` foi desligado de proposito em `20261211240000` porque `ensure_future_partitions()`
+e no-op neste banco. A rotina nunca falhou (140 linhas, todas `ok=t`) ? ela parou. O critico ficava aberto para
+sempre e `escalate_stale_maintenance_alerts()` o escalava a nivel 2 (`maintenance_escalation`, perfil operational).
+Correcao em PR #597 (`maintenance_routine_retirements` + skip no avaliador + reconhecimento das escaladas filhas),
+validada em Postgres 17.6 descartavel: 2 incidentes abertos ? 0 pendentes, e nao renascem na rodada seguinte.
+
+Numeros remedidos agora:
+
+| Metrica                                                 | Valor                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| Tabelas particionadas reais em `public` (`relkind='p'`) | **0**                                                        |
+| Tabelas `*_m20*` soltas em `public`                     | **108** (54 de `plate_detections`, 54 de `recognition_logs`) |
+| Linhas nessas 108 (estimativa `reltuples`)              | **0**                                                        |
+| Tabela particionada de verdade no banco inteiro         | apenas `realtime.messages` (7 filhos, ate `2026_12_16`)      |
+
+A conclusao da secao 6 de `04-DADOS.md` continua valendo e agora esta quantificada: as 108 sobreviventes sao
+**vazias**, portanto a reconstrucao de particionamento nao tem dado a migrar ? o que ela exigiria e apenas
+`DROP` das sinalizadoras + recriacao com `PARTITION BY`, janela de manutencao e aprovacao do dono.
+
 ## 3. Tabelas citadas por hooks da UI que não existem (7)
 
 `notification_history`, `notification_templates`, `recording_sessions`, `continuous_analysis_configs`,
