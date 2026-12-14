@@ -16,6 +16,11 @@
   cache otimista), `zone-detection/useZoneCRUD.ts` (add/update/remove) e `people/usePeopleData.ts` (cadastrar/editar/excluir
   pessoa). 11 casos de teste novos.
 
+- **Sessão expira por inatividade** — `AuthProvider` lê `VITE_SESSION_TIMEOUT` (minutos; `0` desliga) e o `SessionIdleGuard`,
+  montado no `App.tsx`, avisa 2 minutos antes com contagem regressiva, renova o prazo em qualquer atividade e encerra a
+  sessão quando o prazo passa. Antes, `sessionManager.ts` tinha sido removido sem substituto e um posto de vigilância
+  aberto ficava logado indefinidamente.
+
 ### Fixed
 
 - **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
