@@ -516,7 +516,7 @@ Seed de alertas falsos: ver N-007.
 | N-269 | Imagens responsivas `srcSet` e WebP via `<picture>` | ❌ | [A3] MOBILE_GUIDE.md:38-39, PERFORMANCE.md:63-67, PERFORMANCE_OPTIMIZATION.md:79-80 | `srcSet` e `<picture>` em arquivos alcançáveis → 0 | — |
 | N-270 | Libs `SuspenseWrapper`, `codeSplitting`, `bundleAnalyzer` | ❌ | [B3] V11:336,338-339 | Nunca existiram (code splitting real: `manualChunks` + 79 `lazy()`) | — |
 | N-271 | Configuração do React Query (`retry: 1`, `cacheTime` 30 min) | 🟨 | [A1] FC:370; [A3] PERFORMANCE.md:107-117 | `App.tsx:134-140`: `retry: 3`, só `staleTime` 5 min; `gcTime` padrão | Alinhar doc ou código |
-| N-272 | Metas Lighthouse 90+/95, TTI < 2 s, FCP < 1 s, cobertura 85% (V12), "PWA/Lighthouse 100" | 🟨 | [B3] V12:391-398; [B2b] V10:414,425-428 | Sem build/medição; `lighthouse.yml` não roda Lighthouse e `lighthouse-budgets.json` não é referenciado | Medir em build real |
+| N-272 | Metas Lighthouse 90+/95, TTI < 2 s, FCP < 1 s, cobertura 85% (V12), "PWA/Lighthouse 100" | 🟨 | [B3] V12:391-398; [B2b] V10:414,425-428 | Medido em 2026-12-14 com Lighthouse 12.8.2 sobre o build real (#642): perf 55/100, LCP e TTI 24,8 s, CLS 0,0002, TBT 29 ms — as metas de 90+ e TTI < 2 s não são atingidas hoje; `lighthouse.yml` passou a medir e comparar com `lighthouse-budgets.json` | Baixar o LCP/TTI: é o que reprova as duas metas |
 
 ### 4.22 Dados/Banco
 
@@ -618,7 +618,7 @@ Seed de alertas falsos: ver N-007.
 | # | Item planejado | Status | Fontes (doc:linha) | Evidência no código | O que falta |
 | --- | --- | --- | --- | --- | --- |
 | N-339 | CD falha quando o build falha (`cd.yml`) | ❌ | [F] SYSTEM_ANALYSIS (texto:469-484,756); [E] CI-CD.md:21-27; [B1] V8:147-156; [B3] V11:91; [D] IE27:70 | `cd.yml:20-23` `npm install … \|\| true` + `npm run build \|\| true` + `continue-on-error`: verde com build quebrado. Divergência: E, B1, B3 e D dão 🟨 | Remover `\|\| true` ou apagar |
-| N-340 | `npm run lighthouse` | ❌ | [A3] ACCESSIBILITY.md:125-126, PERFORMANCE_OPTIMIZATION.md:121 | Script ausente; `lighthouse.yml:20-25` só imprime "✅ Lighthouse CI completed" | Rodar Lighthouse de verdade |
+| N-340 | `npm run lighthouse` | 🟨 | [A3] ACCESSIBILITY.md:125-126, PERFORMANCE_OPTIMIZATION.md:121 | Script npm ainda ausente, mas o Lighthouse roda no CI desde 2026-12-14 (#642): `.github/workflows/lighthouse.yml` builda, serve `dist`, executa `lighthouse@12` com `--budget-path` e compara via `scripts/check-lighthouse-budget.mjs` | Opcional: expor `npm run lighthouse` para rodar local |
 | N-341 | `pr-title.yml` | ❌ | [B1] V8:149 | Ausente (commitlint só local) | — |
 | N-342 | Scripts npm documentados inexistentes: `docker:up`, `docker:down`, `generate:icons`, `db:reset`, `docs`, `env:check`, `db:test` | ❌ | [B1] V8:95-99; [E] ENVIRONMENT_SETUP.md:76-83 | Ausentes do `package.json` (o equivalente real de `env:check` é `check:env-contract`) | Corrigir os docs |
 | N-343 | Regras estritas de lint/TS: `no-unused-vars`, `no-explicit-any`, `no-floating-promises`, `noUnusedLocals`, `exactOptionalPropertyTypes`, `noPropertyAccessFromIndexSignature` | ❌ | [B1] V5:98-104,264, V8:33,35; [B2b] V10:34,55,57; [E] CODE_QUALITY_RULES.md:233-243 | `eslint.config.js:50,66,68` = `off`; `tsconfig.json:4,15` e `tsconfig.strict.json:12,16-17` = `false`. E dá 🟨 (o próprio doc se contradiz em §8) | Ligar gradualmente |
