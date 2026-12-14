@@ -240,22 +240,22 @@ Prova em duas camadas:
 
 ### 9.2 Onde cada candidato vive hoje
 
-| Candidato (fsck) | Assunto | Onde o trabalho está |
-| --- | --- | --- |
-| `2b7e6038a` / `3dd69effa` | widget de feedback (N-242) + mutation | `main`: `src/components/FeedbackWidget.tsx`, `src/pages/AdminFeedbackPage.tsx`, migration `20261206000000_feedback_widget.sql` (tabela `app_feedback` com RLS) |
-| `a1d296927` / `e7b3d3ed4` | barra de status (N-244/N-335) | `main`: `src/components/SystemStatusBar.tsx` montado em `MainLayout.tsx:82`, `src/lib/systemStatus.ts`, `systemStatusFetch.ts` + testes |
-| `f9266a338` | histórico/teste de webhook (N-188) | `main` tem versão **posterior**: guarda compartilhada `_shared/webhookUrlGuard.ts` e auth real por `auth.getUser()` |
-| `21ee609ab` / `3ce6932f9` / `b05c8e668` / `d42d9b4bf` | Web Push (N-051) | `main`: `20261208234000_web_push_subscriptions.sql` + `20261208234100_web_push_dispatch_trigger.sql` (timestamps renomeados) |
-| `6af42d40e` / `8ac1a64b2` / `a4204ea45` | chaves de API na sidebar (N-182) | `main`: `categories.ts:429` (`api-usage`), `bottomNavData.ts:173`, rota em `App.tsx:986` |
-| `949e20200` / `d538234f4` | `start_date`/`end_date` no contrato v1 | `main`: `public-api/index.ts:148-151,490-491` aceita os dois nomes (N-199); `openapi.yaml` documenta `from`/`to` |
-| `f52038c59` | senha do Redis no compose | **PR #619** aberta (Regra 8 — infra) |
-| `11e3bc61e` | escalada não escala despachante mudo | **PR #609** aberta (Regra 8 — DDL) |
-| `eda04541b` | alerta de particionamento fantasma | **PR #615** aberta (Regra 8 — DDL) |
-| `99d31541f` | vigia não cobra rotina sem cron | **PR #607** aberta (Regra 8 — DDL) |
-| `7e01bfbe2` | limpa câmeras semeadas | **PR #599** aberta (Regra 8 — deleção de dado) |
-| `50fcca065` | revoga `EXECUTE` das rotinas internas | já em `main` (#532/#537/#550) |
-| `5f60133a9` / `f4c20cb2e` | selftest de retenção ignora fotos reais | já em `main` (`tests/rls`, `scripts/check-*`) |
-| `580a11eb6` | centrais de monitoramento | `main`: `src/pages/MonitoringCentersPage.tsx` |
+| Candidato (fsck)                                      | Assunto                                 | Onde o trabalho está                                                                                                                                           |
+| ----------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2b7e6038a` / `3dd69effa`                             | widget de feedback (N-242) + mutation   | `main`: `src/components/FeedbackWidget.tsx`, `src/pages/AdminFeedbackPage.tsx`, migration `20261206000000_feedback_widget.sql` (tabela `app_feedback` com RLS) |
+| `a1d296927` / `e7b3d3ed4`                             | barra de status (N-244/N-335)           | `main`: `src/components/SystemStatusBar.tsx` montado em `MainLayout.tsx:82`, `src/lib/systemStatus.ts`, `systemStatusFetch.ts` + testes                        |
+| `f9266a338`                                           | histórico/teste de webhook (N-188)      | `main` tem versão **posterior**: guarda compartilhada `_shared/webhookUrlGuard.ts` e auth real por `auth.getUser()`                                            |
+| `21ee609ab` / `3ce6932f9` / `b05c8e668` / `d42d9b4bf` | Web Push (N-051)                        | `main`: `20261208234000_web_push_subscriptions.sql` + `20261208234100_web_push_dispatch_trigger.sql` (timestamps renomeados)                                   |
+| `6af42d40e` / `8ac1a64b2` / `a4204ea45`               | chaves de API na sidebar (N-182)        | `main`: `categories.ts:429` (`api-usage`), `bottomNavData.ts:173`, rota em `App.tsx:986`                                                                       |
+| `949e20200` / `d538234f4`                             | `start_date`/`end_date` no contrato v1  | `main`: `public-api/index.ts:148-151,490-491` aceita os dois nomes (N-199); `openapi.yaml` documenta `from`/`to`                                               |
+| `f52038c59`                                           | senha do Redis no compose               | **PR #619** aberta (Regra 8 — infra)                                                                                                                           |
+| `11e3bc61e`                                           | escalada não escala despachante mudo    | **PR #609** aberta (Regra 8 — DDL)                                                                                                                             |
+| `eda04541b`                                           | alerta de particionamento fantasma      | **PR #615** aberta (Regra 8 — DDL)                                                                                                                             |
+| `99d31541f`                                           | vigia não cobra rotina sem cron         | **PR #607** aberta (Regra 8 — DDL)                                                                                                                             |
+| `7e01bfbe2`                                           | limpa câmeras semeadas                  | **PR #599** aberta (Regra 8 — deleção de dado)                                                                                                                 |
+| `50fcca065`                                           | revoga `EXECUTE` das rotinas internas   | já em `main` (#532/#537/#550)                                                                                                                                  |
+| `5f60133a9` / `f4c20cb2e`                             | selftest de retenção ignora fotos reais | já em `main` (`tests/rls`, `scripts/check-*`)                                                                                                                  |
+| `580a11eb6`                                           | centrais de monitoramento               | `main`: `src/pages/MonitoringCentersPage.tsx`                                                                                                                  |
 
 ### 9.3 Conclusão
 
