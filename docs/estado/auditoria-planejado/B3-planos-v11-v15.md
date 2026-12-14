@@ -116,7 +116,7 @@ Critério de agrupamento: linhas com a mesma evidência foram fundidas (cada ite
 | Item planejado | Fonte (doc:linha) | Status | Evidência (arquivo:linha / comando → resultado) | O que falta |
 | --- | --- | --- | --- | --- |
 | src/lib/inputSanitization.ts | V11:311 | 🟨 | `src/lib/inputSanitization.ts` nunca existiu; equivalente `src/lib/sanitization.ts` existe mas está fora de reachable.txt (grep → 0 no grafo) | usar sanitização nos formulários ou apagar |
-| src/lib/sessionManager.ts | V11:313 | 🟨 | `src/lib/sessionManager.ts` removido em 8331ab268; grep `SessionTimeout\|sessionTimeout\|IdleTimeout\|inactivity` → 2 arquivos, 0 alcançáveis; `.env.development` declara `VITE_SESSION_TIMEOUT` sem uso alcançável | timeout de sessão por inatividade |
+| src/lib/sessionManager.ts | V11:313 | ✅ | `sessionManager.ts` removido em 8331ab268 e substitu?do por `src/lib/auth/sessionIdle.ts` + `SessionIdleGuard` (App.tsx:209, AuthContext.tsx:29). N?o h? mais c?digo alcan??vel com `sessionTimeout` legado | ? |
 | Credencial no rodapé: "github_pat_<prefixo-omitido>..." em doc versionado | V14:814, V15:578 | 🟨 | prefixo de PAT fine-grained (truncado) commitado em `docs/PLANO_MELHORIAS_V14_PENDENTES.md:814` e `docs/PLANO_MELHORIAS_V15.md:578`; NÃO VERIFICADO se o token ainda é válido | rotacionar o PAT de origem (regra AGENTS.md) e remover a linha |
 | src/middleware/contentSecurityPolicy.ts | V11:308 | ⚪ | `contentSecurityPolicy.ts` removido em 8331ab268; CSP checada por `npm run check:csp` (`scripts/check-csp-allowlist.mjs`) | — |
 | src/middleware/helmet.ts | V11:310 | ⚪ | `helmet.ts` nunca existiu; headers via `vercel.json`/`public/_headers` | — |
