@@ -23,6 +23,11 @@
 
 ### Fixed
 
+- **Gate de alertas de manutencao nao deixa aposentadoria esconder rotina viva** ? `db:check:maintenance-alerts`
+  reprova quando uma rotina marcada como desativada em `maintenance_routine_retirements` executou dentro da
+  janela de 48h ? aposentar so e valido para rotina que parou de fato; se ela rodou, o alerta esta sendo
+  silenciado em vez de investigado. Recuperado do trabalho parcial da PR #597 (fechada sem merge).
+
 - **`model_thresholds` finalmente filtra o que promete** — o piso de confianca gravado na aba `/evaluation` era ignorado
   pelos pipelines. `src/hooks/analysis/confidenceFloor.ts` passou a ser aplicado em `useAnalysisExecution.ts` e
   `useContinuousAnalysis.ts` antes de avaliar regras e disparar alertas. Tela, historico e estatisticas seguem com o

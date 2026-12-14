@@ -116,6 +116,45 @@ if (errors.length === 0) {
   }
 }
 
+/* 3b) Aposentadoria n?o pode esconder rotina viva ----------------------- */
+// A rotina s? pode ser aposentada se parou de rodar de verdade. Se a tabela
+// `maintenance_routine_retirements` existir (migration 20261213130000) e a
+// rotina listada tiver execu??o dentro da janela, a aposentadoria est? errada:
+// o alerta dela estaria sendo silenciado em vez de investigado.
+const RUN_TABLES = {
+  partition_maintenance: 'partition_maintenance_runs',
+  partition_drain: 'partition_drain_runs',
+  partition_quarantine: 'partition_quarantine_runs',
+};
+
+try {
+  const hasTable = query(`SELECT to_regclass('public.maintenance_routine_retirements')::text;`);
+  if (hasTable[0]?.[0] && hasTable[0][0] !== '') {
+    const retirements = query(
+      'SELECT routine FROM public.maintenance_routine_retirements ORDER BY routine;'
+    );
+    for (const [routine] of retirements) {
+      const source = RUN_TABLES[routine];
+      if (!source) continue;
+      const rows = query(
+        `SELECT to_char(max(ran_at), 'YYYY-MM-DD HH24:MI') FROM public.${source};`
+      );
+      const lastRun = rows[0]?.[0];
+      if (!lastRun) continue;
+      const fresh = query(
+        `SELECT (max(ran_at) > now() - interval '${WINDOW_HOURS} hours')::text FROM public.${source};`
+      );
+      if (isTrue(fresh[0]?.[0])) {
+        errors.push(
+          `Rotina '${routine}' est? marcada como desativada mas executou em ${lastRun} ? a aposentadoria silencia um alerta real.`
+        );
+      }
+    }
+  }
+} catch {
+  warnings.push('Tabela de rotinas desativadas n?o leg?vel ? verifica??o parcial.');
+}
+
 /* 4) Relatório --------------------------------------------------------- */
 console.log(`\n=== Gate de alertas de manutenção (janela: ${WINDOW_HOURS}h) ===\n`);
 
