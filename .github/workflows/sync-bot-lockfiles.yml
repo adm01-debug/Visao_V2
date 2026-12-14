@@ -1,0 +1,97 @@
+name: Sincronizar lockfiles de PRs de bot
+
+# O Dependabot atualiza package.json + package-lock.json e deixa bun.lock
+# para tras. Como a CI exige paridade entre os dois lockfiles
+# (scripts/check-lockfile-parity.mjs) e instala com
+# `bun install --frozen-lockfile`, toda PR do bot nasce vermelha para sempre.
+# Aqui o bun.lock e regenerado no proprio branch do bot.
+#
+# Seguranca: so roda em PR aberta por bot, do proprio repositorio, que mexa em
+# package.json, e empurra exclusivamente para o branch de origem dessa PR.
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-bot-lockfiles-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sync:
+    name: Regenerar bun.lock
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >
+      github.event.pull_request.user.type == 'Bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/')
+    permissions:
+      contents: write
+    steps:
+      - name: Confirmar que a PR mexeu em dependencias
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --paginate --jq '.[].filename')
+          if ! grep -qx 'package.json' <<< "$files"; then
+            echo '::notice::PR de bot sem alteracao em package.json; nada a sincronizar.'
+            echo 'deps=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo 'deps=true' >> "$GITHUB_OUTPUT"
+
+      - name: Checkout do branch do bot
+        if: steps.guard.outputs.deps == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Bun
+        if: steps.guard.outputs.deps == 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node
+        if: steps.guard.outputs.deps == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerar bun.lock e package-lock.json
+        if: steps.guard.outputs.deps == 'true'
+        run: |
+          bun install --ignore-scripts
+          npm install --package-lock-only --ignore-scripts --legacy-peer-deps
+          node scripts/check-lockfile-parity.mjs
+
+      - name: Empurrar somente os lockfiles
+        if: steps.guard.outputs.deps == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet -- bun.lock package-lock.json; then
+            echo '::notice::Lockfiles ja estavam em paridade.'
+            exit 0
+          fi
+          # Nunca empurrar para main/develop, mesmo que a ref venha estranha.
+          case "$HEAD_REF" in
+            main|develop|'') echo '::error::ref de destino proibida'; exit 1 ;;
+          esac
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add bun.lock package-lock.json
+          git commit -m 'chore(deps): regenera bun.lock e package-lock.json'
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${HEAD_REF}"
