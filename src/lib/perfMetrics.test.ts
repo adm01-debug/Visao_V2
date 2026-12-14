@@ -16,7 +16,9 @@ function mockarCliente(comSessao: boolean) {
   vi.doMock('@/integrations/supabase/client', () => ({
     supabase: {
       auth: {
-        getSession: vi.fn().mockResolvedValue({ data: { session: comSessao ? { access_token: 'x' } : null } }),
+        getSession: vi
+          .fn()
+          .mockResolvedValue({ data: { session: comSessao ? { access_token: 'x' } : null } }),
       },
       from: vi.fn(() => ({ insert: insertMock })),
     },
@@ -83,6 +85,4 @@ describe('perfMetrics: destino das metricas', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(insertMock).not.toHaveBeenCalled();
   });
-
-
 });

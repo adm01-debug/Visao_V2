@@ -44,14 +44,15 @@ Deno.serve(async (req) => {
   const name = typeof corpo.name === 'string' ? corpo.name.trim().slice(0, 200) : '';
   if (!KINDS.has(kind) || !name) return responder(400, req);
 
-  const value = typeof corpo.value === 'number' && Number.isFinite(corpo.value) ? corpo.value : null;
+  const value =
+    typeof corpo.value === 'number' && Number.isFinite(corpo.value) ? corpo.value : null;
   const detail = corpo.detail == null ? null : corpo.detail;
   const detailJson = detail ? JSON.stringify(detail).slice(0, 4000) : null;
 
   const admin = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    { auth: { persistSession: false } },
+    { auth: { persistSession: false } }
   );
 
   const { error } = await admin.from('web_vitals_events').insert({
