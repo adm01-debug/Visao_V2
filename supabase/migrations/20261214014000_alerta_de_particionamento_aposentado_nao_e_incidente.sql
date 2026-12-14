@@ -19,6 +19,19 @@
 -- era a unica parte sem equivalente e ficou sem PR.
 -- ============================================================================
 
+--
+-- ROLLBACK:
+--   Reinstala a definicao ANTERIOR da funcao, que esta em
+--   supabase/migrations/20260726162557_5a851bad-5f2e-4b7f-9f4b-8d0a0b7f2c11.sql
+--   (CREATE OR REPLACE de public.get_maintenance_alert_status()). Reaplique SO o
+--   CREATE OR REPLACE daquele arquivo; as demais migracoes vizinhas criam
+--   objetos que ja existem no banco migrado e abortariam a transacao.
+--   Efeito: a rotina `partition_maintenance` volta a aparecer como `critical`
+--   quando nao ha particionamento vivo (alerta fantasma).
+--
+-- ============================================================================
+
+BEGIN;
 CREATE OR REPLACE FUNCTION public.get_maintenance_alert_status()
 RETURNS TABLE(routine text, ran_at timestamptz, severity text, reason text)
 LANGUAGE plpgsql
@@ -81,3 +94,5 @@ BEGIN
   END LOOP;
 END;
 $function$;
+
+COMMIT;
