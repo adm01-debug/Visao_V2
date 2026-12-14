@@ -90,10 +90,10 @@ Critério de agrupamento: linhas com a mesma evidência foram fundidas (cada ite
 
 | Item planejado | Fonte (doc:linha) | Status | Evidência (arquivo:linha / comando → resultado) | O que falta |
 | --- | --- | --- | --- | --- |
-| excelService.ts | V12:112 | ❌ | `excelService.ts` removido em ab7401526; sem lib xlsx; `AnalyticsPage.tsx:319` oferece XLSX sem implementação | — |
-| xlsx | V11:140 | ❌ | `xlsx` ausente de package.json; e `src/pages/AnalyticsPage.tsx:245-256` (rota alcançável) mostra toast "Exportando relatório em XLSX/PDF" mas só implementa CSV — XLSX e PDF não geram arquivo | implementar export XLSX/PDF ou esconder as opções |
+| excelService.ts | V12:112 | ✅ | `AnalyticsPage.tsx:52` importa `exportToXLSX` de `@/lib/exportUtils`; `:423` gera o arquivo real. `excelService.ts` foi removido em ab7401526, mas a capacidade foi reimplementada | — |
+| xlsx | V11:140 | ✅ | `AnalyticsPage.tsx:394-423` (`exportReport`) implementa csv/xlsx/pdf; menu em `:508-518`. A célula anterior dizia que só CSV gerava arquivo — conferido no código em 2026-12-14 | — |
 | src/components/recognition/HeatmapOverlay.tsx | V11:408 | ⚪ | `heatmapoverlay/HeatmapOverlay.tsx` removido em 87600b3dc; heatmap real `src/components/HeatmapVisualization.tsx` + `src/pages/HeatmapPage.tsx` (alcançáveis) | — |
-| pdfService.ts | V12:111 | ⚪ | `pdfService.ts` removido em ab7401526; PDF via `src/lib/pdfGenerator.ts`; export PDF de AnalyticsPage.tsx:323 não implementado | — |
+| pdfService.ts | V12:111 | ✅ | `AnalyticsPage.tsx:418-420` chama `exportToPDF` de `@/lib/exportUtils`; `pdfService.ts` foi removido em ab7401526 mas o export PDF existe | — |
 | src/components/recognition/PeopleCounter.tsx | V11:407 | ⚪ | `peoplecounter/PeopleCounter.tsx` removido em 9152bd227; contagem via `PeopleCountWidget` (widgets) | — |
 | src/components/dashboard/DashboardFooter.tsx | V11:419 | ⚪ | nunca existiu | — |
 | src/components/dashboard/DashboardChart.tsx | V11:414 | ⚪ | nunca existiu nesse caminho; dashboard real em `src/components/dashboard/*` (CameraStreamCard, WidgetLayoutConfig alcançáveis) | — |

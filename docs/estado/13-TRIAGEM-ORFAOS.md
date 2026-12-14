@@ -24,7 +24,7 @@ Legenda de disposição:
 | `src/hooks/useSettings.ts`                                         | 352       | 0            | SUPERSEDIDO | `contexts/SettingsContext.tsx:39` exporta o `useSettings` vivo, dentro do `SettingsProvider`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `src/hooks/useFleetHealthEndpoint.ts`                              | 72        | 0            | SUPERSEDIDO | `CameraFleetHealthPage.tsx:25` consulta `supabase` direto; a edge `fleet-health` existe                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `src/hooks/useVisionPipeline.ts` / `useVisionMetrics.ts`           | 141 / 83  | 0            | SUPERSEDIDO | `components/vision/VisionFleetPanels.tsx:23-24` usa `lib/vision/pipelineFleet` + `lib/vision/pipelineMetrics`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `src/hooks/useAlarmRecurrenceQueue.ts`                             | 211       | 0            | SUPERSEDIDO | A camada viva é `useChronicSeries.ts` + `lib/alarms/{alarmEpisodeBridge,chronicSeriesBoard,episodeCommandQueue}.ts`, consumidos por `ChronicSeriesCard.tsx`                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `src/hooks/useAlarmRecurrenceQueue.ts`                             | 211       | 1            | LIGADO      | **Deixou de ser órfão em 2026-12-14**: `src/hooks/useAlarmEpisodeIngest.ts` importa o hook e é chamado por `pages/MaintenanceConsolePage.tsx:44` (`useAlarmEpisodeIngest({ organizationId })`), que renderiza `components/maintenance/AlarmIngressCard.tsx`. A linha anterior dizia SUPERSEDIDO porque só os módulos puros apareciam em teste — o adaptador React era justamente o elo ausente                                                                                                                                                                                                            |
 | `src/hooks/useFaceRecognition.ts`                                  | 334       | 0            | SUPERSEDIDO | O `faces` vem de `_shared/storagePurge.ts:26-28` da versao ANTERIOR do arquivo; hoje `:153` sobe para bucket existente (`person-photos`) e `:78/:101` leem `registered_persons`/`recognition_logs`, tabelas vivas. A camada viva e o dominio `lib/faces/*` + `components/faces/*` roteado em `pages/FaceSearchPage.tsx:14-20`, escrito por `lib/insightface/useInsightFace.ts:30` e `functions/insightface-migrate-batch/index.ts:99` em `face_embeddings`; o cadastro com foto e `components/people/PersonFormDialog.tsx:183`. Nenhum bucket `faces` existe em `storage.buckets` (10 buckets, conferido) |
 | `src/hooks/useAnalysisStream.ts` / `useCameraStreamUrl.ts`         | 66 / 10   | 0            | SUPERSEDIDO | `useCameraStreamUrl` nao e resolvedor: lanca de proposito (`resolve-camera-url` e service_role only — contrato da Wave Fortress 3). `useAnalysisStream` so devolve `substream_url` e ja tem equivalentes vivos: `components/behavior/useBehaviorAnalysis.ts:131` (`hlsUrl: substream_url`) e `hooks/useMultiCameraRecognition.ts`; a analise server-side usa `stream-health-probe`/`validate-rtsp-stream`                                                                                                                                                                                                 |
 | `src/lib/alarms/admissionOrphanAlert.ts` / `admissionRetention.ts` | 220 / 213 | 0 UI         | CONSUMIDO   | **Tem consumidor** fora da UI: `scripts/check-admission-orphan.ts`, `scripts/check-admission-retention.ts`, `scripts/simulate-wave230-admission-retention.ts`, `scripts/simulate-wave234-orphan-alert.ts` e `lib/alarms/__tests__/admissionOrphanAlert.test.ts`. A triagem anterior dizia “sem consumidor”; conferido em `main` em 2026-12-08 — os quatro scripts importam os dois módulos. Não é código morto, é automação de admissão                                                                                                                                                                   |
@@ -211,15 +211,20 @@ está**: `recordings.delete` não está em `VIEWER_BASELINE`, `OPERATOR_BASELINE
 todo papel abaixo de `admin` — perda de função, não ganho. Decidir o piso de `recordings.delete` segue sendo
 decisão de doutrina de permissão, não de código.
 
-**3. Subsistema completo no banco, sem canal de entrada no produto.** A recorrência de alarmes em episódios
-existe inteira e **nunca recebe um evento**: `alarmAggregation.applySourceReport`/`rearmOnConnect` não têm
-chamador, `alarmEpisodeBridge`, `episodeCommandQueue` e `hooks/useAlarmRecurrenceQueue` só aparecem em teste,
-e `alarm_recurrence_episodes` está **vazia** em produção (0 linhas). O destino, porém, está ligado:
-`useChronicSeries` lê a tabela pela RPC `list_alarm_recurrence_series` e alimenta `ChronicSeriesCard`; o cron
-roda `evaluate-abandoned-episode-alerts` (19 * * * *) e `purge-alarm-recurrence-episodes` (51 3 * * *); as RPCs
-`record_alarm_episode_open`, `record_alarm_episode_close` e `reconcile_abandoned_episodes` existem. O que
-falta é a origem dos `SourceReport` — o contrato exige carimbo **do equipamento** (`alarmAggregation.ts:49-54`)
-e não há tabela nem edge que receba estado de fonte/central de alarme. Sem essa integração, ligar o dreno
+**3. Recorrência de alarmes — o canal de entrada foi implementado (2026-12-14).** A régua
+(`alarmAggregation`), a ponte (`alarmEpisodeBridge`), a fila durável (`episodeCommandQueue`) e as RPCs
+(`record_alarm_episode_open`/`_close`, `reconcile_abandoned_episodes`) existiam sem nenhum produtor de
+`SourceReport`; `alarm_recurrence_episodes` estava vazia em produção (0 linhas). O elo que faltava é
+`onvif_event_deliveries`: `supabase/functions/onvif-event-puller/index.ts:403` chama `record_onvif_event`, que
+grava o carimbo **do equipamento** (`device_utc_time`) nessa tabela — exatamente o contrato exigido por
+`alarmAggregation.ts:49-54` — e nenhum código a lia. Agora o caminho está fechado:
+`src/lib/alarms/onvifAlarmIngest.ts` traduz entrega ONVIF → `SourceReport` → `applySourceReport` →
+`bridgeAggregation` → comandos; `src/hooks/useAlarmEpisodeIngest.ts` lê as entregas (watermark em
+`localStorage`) e enfileira; `useAlarmRecurrenceQueue` drena por RPC; e
+`components/maintenance/AlarmIngressCard.tsx` mostra na tela o que entrou, o que foi descartado e por quê.
+Sem esquema cadastrado nada é processado e o watermark **não** avança, então eventos que chegam
+antes do cadastro não somem. O sintoma residual é de dados, não de código: produção tem 0
+câmeras e 0 esquemas, então a tela mostra `not_admitted` até o primeiro cadastro.
 só produz fila vazia; a tela de séries crônicas continuará vazia até a central reportar.
 
 **4. Ligações que são decisão de arquitetura, não de código.** `hooks/useVisionPipeline.ts` (Onda 210) e
@@ -227,10 +232,11 @@ só produz fila vazia; a tela de séries crônicas continuará vazia até a cent
 admissão, livro de métricas), mas nenhum consumidor os usa. Encaixá-los no `VideoStreamPlayer` mexe no
 caminho crítico de streaming (um frame por instante, sem render por frame) — arquitetura.
 
-**5. UI sem provedor por trás.** `components/ImageAnalysis.tsx` (328 linhas, upload + zoom + resultado) recebe
-`onAnalyze` por prop e **nenhum chamador fornece** a análise; `components/scanner/DetectedRisksCard.tsx` e
-`scanner/detected-risks/*` renderizam os riscos que essa análise devolveria, e não há página nem rota de
-scanner. É frente de trabalho nunca iniciada do lado servidor, não trabalho parcial a religar.
+**5. UI sem provedor por trás.** `components/ImageAnalysis.tsx` foi **removido em `501b9f896`** (#507, poda
+de 27 componentes mortos) — o item deixou de existir. `components/scanner/DetectedRisksCard.tsx` **tem
+consumidor vivo**: `pages/EventAlertsDashboardPage.tsx:24,270`. O que continua sem existir é a análise
+server-side de risco que alimentaria um scanner; é frente nunca iniciada do lado servidor, não trabalho
+parcial a religar.
 
 **6. Restos de protótipo de shell e utilitários sem consumidor.** `components/Dock.tsx`,
 `components/FloatingAction.tsx`, `components/TourHighlight.tsx`, `components/KeyboardShortcuts.tsx`,
@@ -242,9 +248,11 @@ persistência de filtros viva é `hooks/useManagedFilters.ts` (N-257) e não há
 com conteúdo enganoso é `hooks/useCamera.ts:3` — `// Simulação - em produção seria chamada real` —, um mock
 que nunca foi ligado a nada e não deve ser usado como referência.
 
-**Resultado:** nenhuma das peças acima é trabalho concluído que ficou desligado. As duas que representam
-trabalho parcial real (`RequireCapability`, cadeia de episódios) estão bloqueadas por decisão de doutrina ou
-por dependência externa, e as demais são duplicatas da implementação viva ou infraestrutura à espera de
+**Resultado:** o único trabalho parcial real desta lista era a cadeia de episódios, bloqueada por falta
+do canal de entrada — agora implementada ponta a ponta (`onvifAlarmIngest` → `useAlarmEpisodeIngest` →
+`useAlarmRecurrenceQueue` → RPCs → `AlarmIngressCard`). `RequireCapability` segue bloqueada por doutrina
+de permissão. As demais peças são duplicatas da implementação viva ou infraestrutura à espera de
+integração.
 integração.
 
 ## Esquema de producao x migrations (auditoria 08/12/2026)

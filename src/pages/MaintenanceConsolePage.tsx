@@ -27,6 +27,8 @@ import { useDeviceSilence } from '@/hooks/useDeviceSilence';
 import { useEpisodeBridgeWatch } from '@/hooks/useEpisodeBridgeWatch';
 import { useEpisodeReconciliation } from '@/hooks/useEpisodeReconciliation';
 import { useChronicSeries, usePrimaryOrganization } from '@/hooks/useChronicSeries';
+import { useAlarmEpisodeIngest } from '@/hooks/useAlarmEpisodeIngest';
+import { AlarmIngressCard } from '@/components/maintenance/AlarmIngressCard';
 
 /**
  * Onda 136 — Console de manutenção.
@@ -39,6 +41,7 @@ export default function MaintenanceConsolePage() {
   const { alerts, retention, acknowledge, model } = useMaintenanceConsole();
   const { organizationId, isLoading: orgLoading } = usePrimaryOrganization();
   const chronic = useChronicSeries(organizationId);
+  const ingress = useAlarmEpisodeIngest({ organizationId });
   const bridge = useEpisodeBridgeWatch();
   const devices = useDeviceSilence();
   const reliability = useCommandReliability();
@@ -126,6 +129,8 @@ export default function MaintenanceConsolePage() {
         isReconciling={reconciliation.isReconciling}
         canReconcile={reconciliation.canReconcile}
       />
+
+      <AlarmIngressCard model={ingress} />
 
       <DeviceSilenceCard
         verdicts={devices.verdicts}

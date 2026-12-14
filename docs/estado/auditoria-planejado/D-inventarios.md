@@ -307,7 +307,7 @@ Soma dos ⚪ de arquivo = 367: grupos abaixo (69+32+27+24+64+47+7+3 = 273) + tes
 | `src/components/journey/useJourneyData.ts:161-210` | /journey-reports | sem dados de jornada, fabrica entradas/saídas/pontualidade a partir do nome da pessoa |
 | `src/pages/ProductivityDashboardPage.tsx:166-172` | /productivity | gráfico "atividade por hora" é curva determinística por `timeFilter`, não dado |
 | `src/hooks/ppe/usePPELocalML.ts:44-90` | /ppe | EPI por classes COCO aleatórias |
-| `supabase/functions/nvr-recording-download/index.ts:56` | /nvr-downloads | "PENDENTE: upload em blocos de 5 MiB planejado e não implementado" |
+| `supabase/functions/nvr-recording-download/index.ts:56,437-450` | /nvr-downloads | **não é gap** — upload resumable em blocos de 5 MiB: `CHUNK_SIZE = 5 * 1024 * 1024` (`:56`) e o laço `PATCH` com `Upload-Offset` (`:437-450`). A célula anterior dizia "planejado e não implementado"; conferido no código em 2026-12-14 |
 
   Em arquivos U (código morto, não afeta usuário): `RuleEditor.tsx:6,224` (mockCameras),
   `RuleEditorConstants.ts:11` (mockRules), `widgets/WidgetRenderer.tsx:64` ("Widget não implementado"),
