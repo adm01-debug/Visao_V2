@@ -48,8 +48,16 @@ O vermelho nao era de particionamento de dados, era de **alerta fantasma**: `eva
 `ensure-future-partitions-daily` foi desligado de proposito em `20261211240000` porque `ensure_future_partitions()`
 e no-op neste banco. A rotina nunca falhou (140 linhas, todas `ok=t`) ? ela parou. O critico ficava aberto para
 sempre e `escalate_stale_maintenance_alerts()` o escalava a nivel 2 (`maintenance_escalation`, perfil operational).
-Correcao em PR #597 (`maintenance_routine_retirements` + skip no avaliador + reconhecimento das escaladas filhas),
-validada em Postgres 17.6 descartavel: 2 incidentes abertos ? 0 pendentes, e nao renascem na rodada seguinte.
+A PR #597 propunha `maintenance_routine_retirements` + skip no avaliador + reconhecimento das escaladas filhas, e
+foi **fechada sem merge**. O que entrou na `main` foi outro mecanismo, mais simples e auto-reversivel: a condicao
+`particionamento_vivo` dentro de `evaluate_maintenance_alerts()` (`20261213140000`, reforcada por
+`20261214014000`), que tira `partition_maintenance` da cobranca enquanto nao houver pai particionado em `public`
+com `user_id` e volta a cobrar sozinha quando houver. Medido em producao em 2026-12-18:
+`to_regclass('public.maintenance_routine_retirements')` = **NULL** (a tabela da #597 nunca existiu aqui),
+`particionamento_vivo` = **false**, ultima execucao de `partition_maintenance_runs` em **2026-12-11 03:25**
+(fora da janela de 48h, ou seja, silenciamento correto) e **0** incidentes criticos abertos. Resta **1** aberto,
+de severidade `warning`: `dispatch_deliverability:maintenance_alerts_dispatch` - despachante sem canal externo
+configurado (decisao de configuracao do dono, nao defeito de codigo).
 
 Numeros remedidos agora:
 
