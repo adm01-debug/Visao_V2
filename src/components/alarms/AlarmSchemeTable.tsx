@@ -6,7 +6,14 @@
  * próprio, até alguém corrigir. Desabilitado é eixo separado do diagnóstico.
  */
 
-import { AlertTriangle, CircleSlash, CheckCircle2, PencilLine, PowerOff } from 'lucide-react';
+import {
+  AlertTriangle,
+  CircleSlash,
+  CheckCircle2,
+  PencilLine,
+  PowerOff,
+  Trash2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +43,13 @@ interface AlarmSchemeTableProps {
   entries: readonly AlarmSchemeEntry[];
   isLoading?: boolean;
   onEdit?: (entry: AlarmSchemeEntry) => void;
+  /**
+   * Remocao do esquema. `useDeleteAlarmScheme` existia pronto desde a Onda 217 e
+   * nunca teve botao: esquema cadastrado errado, duplicado ou de dispositivo que
+   * nao existe mais ficava na conta para sempre, so dava para editar ou
+   * desabilitar.
+   */
+  onDelete?: (entry: AlarmSchemeEntry) => void;
   /**
    * Onda 224 — vereditos já calculados pelo painel. Passar o mapa garante que
    * contador e tabela leiam a MESMA avaliação (lei R1); sem ele, a tabela
@@ -67,6 +81,7 @@ export function AlarmSchemeTable({
   entries,
   isLoading = false,
   onEdit,
+  onDelete,
   verdicts,
   emptyMessage = 'Nenhum esquema de alarme cadastrado.',
 }: AlarmSchemeTableProps) {
@@ -198,17 +213,30 @@ export function AlarmSchemeTable({
                       </div>
                     </TableCell>
                     <TableCell className="align-top">
-                      {onEdit && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Editar ${row.name || 'esquema'}`}
-                          onClick={() => onEdit(entry)}
-                        >
-                          <PencilLine className="h-4 w-4" aria-hidden="true" />
-                        </Button>
-                      )}
+                      <div className="flex items-center gap-0.5">
+                        {onEdit && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Editar ${row.name || 'esquema'}`}
+                            onClick={() => onEdit(entry)}
+                          >
+                            <PencilLine className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        )}
+                        {onDelete && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Excluir ${row.name || 'esquema'}`}
+                            onClick={() => onDelete(entry)}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

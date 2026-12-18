@@ -36,6 +36,7 @@ import {
 import { MonitorGroupSelector } from '@/components/monitor-groups/MonitorGroupSelector';
 import { MonitorGroupEditor } from '@/components/monitor-groups/MonitorGroupEditor';
 import { Activity, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import type { CameraData, ViewMode } from '@/components/cameras';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -87,6 +88,23 @@ export function CamerasPage() {
   const [selectedCamera, setSelectedCamera] = useState<string | null>(null);
   const [expandedCamera, setExpandedCamera] = useState<CameraData | null>(null);
   const [settingsCamera, setSettingsCamera] = useState<CameraData | null>(null);
+  // Nome e localizacao eram <Input defaultValue> sem value/onChange e sem botao
+  // de salvar: o usuario digitava e nada era gravado. Nao havia nenhum outro
+  // lugar no produto para renomear uma camera depois do cadastro.
+  const [identForm, setIdentForm] = useState({ name: '', location: '' });
+  const [savingIdent, setSavingIdent] = useState(false);
+
+  useEffect(() => {
+    setIdentForm({
+      name: settingsCamera?.name ?? '',
+      location: settingsCamera?.location ?? '',
+    });
+  }, [settingsCamera]);
+
+  const identAlterado =
+    !!settingsCamera &&
+    (identForm.name.trim() !== (settingsCamera.name ?? '') ||
+      identForm.location.trim() !== (settingsCamera.location ?? ''));
   const [addOpen, setAddOpen] = useState(false);
   const [addMode, setAddMode] = useState<'quick' | 'guided'>('quick');
   const [addNvrOpen, setAddNvrOpen] = useState(false);
@@ -131,7 +149,7 @@ export function CamerasPage() {
     }
   };
 
-  const { cameras, loading, refetch } = useCameras();
+  const { cameras, loading, refetch, updateCamera } = useCameras();
   // N-221: puxar para atualizar no celular, sem container de scroll proprio.
   const { progress: pullProgress, isRefreshing: pulling } = usePullToRefresh({
     onRefresh: async () => {
@@ -465,12 +483,46 @@ export function CamerasPage() {
             <div className="space-y-4 py-4">
               <div className="space-y-2">
                 <Label htmlFor="cam-name">Nome</Label>
-                <Input id="cam-name" defaultValue={settingsCamera.name} />
+                <Input
+                  id="cam-name"
+                  value={identForm.name}
+                  onChange={(e) => setIdentForm((f) => ({ ...f, name: e.target.value }))}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="cam-location">Localização</Label>
-                <Input id="cam-location" defaultValue={settingsCamera.location || ''} />
+                <Input
+                  id="cam-location"
+                  value={identForm.location}
+                  onChange={(e) => setIdentForm((f) => ({ ...f, location: e.target.value }))}
+                />
               </div>
+              <Button
+                size="sm"
+                className="w-full"
+                disabled={savingIdent || !identAlterado || identForm.name.trim().length === 0}
+                onClick={async () => {
+                  if (!settingsCamera) return;
+                  setSavingIdent(true);
+                  try {
+                    await updateCamera(settingsCamera.id, {
+                      name: identForm.name.trim(),
+                      location: identForm.location.trim() || undefined,
+                    });
+                    toast.success('Identificação da câmera salva');
+                    setSettingsCamera(null);
+                  } catch {
+                    /* erro ja reportado pelo hook */
+                  } finally {
+                    setSavingIdent(false);
+                  }
+                }}
+              >
+                {savingIdent ? (
+                  <Loader2 className="h-3 w-3 mr-1 animate-spin" aria-hidden="true" />
+                ) : null}
+                Salvar identificação
+              </Button>
 
               <div className="space-y-2 pt-2 border-t">
                 <Label>Diagnóstico do stream</Label>

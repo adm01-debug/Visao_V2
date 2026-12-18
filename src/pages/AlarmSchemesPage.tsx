@@ -26,7 +26,19 @@ import {
   type ArmedFilter,
 } from '@/lib/alarms/armedRoster';
 import { useMinuteClock } from '@/hooks/useMinuteClock';
-import { useAlarmSchemes } from '@/hooks/useAlarmSchemes';
+import { useAlarmSchemes, type AlarmSchemeEntry } from '@/hooks/useAlarmSchemes';
+import { useDeleteAlarmScheme } from '@/hooks/useSaveAlarmScheme';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { toast } from 'sonner';
 import { useAdmissionCoverage } from '@/hooks/useAdmissionCoverage';
 import { AdmissionCoverageCard } from '@/components/alarms/AdmissionCoverageCard';
 
@@ -35,6 +47,8 @@ export default function AlarmSchemesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<AlarmSchemeFormState | null>(null);
   const [filter, setFilter] = useState<ArmedFilter>('all');
+  const [paraExcluir, setParaExcluir] = useState<AlarmSchemeEntry | null>(null);
+  const remover = useDeleteAlarmScheme();
 
   // Onda 224 — uma única avaliação por tique alimenta contador, filtro e tabela.
   const now = useMinuteClock();
@@ -173,9 +187,48 @@ export default function AlarmSchemesPage() {
           setEditing(draftToForm(entry.draft));
           setDialogOpen(true);
         }}
+        onDelete={setParaExcluir}
       />
 
       <AlarmSchemeFormDialog open={dialogOpen} onOpenChange={setDialogOpen} initial={editing} />
+
+      <AlertDialog
+        open={paraExcluir !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setParaExcluir(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir esquema de alarme?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {`"${paraExcluir?.row.name || 'Sem nome'}" sai do cadastro e para de disparar. Não tem volta.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remover.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={remover.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                const alvo = paraExcluir;
+                if (!alvo) return;
+                remover.mutate(alvo.row.id, {
+                  onSuccess: () => {
+                    toast.success('Esquema de alarme excluído');
+                    setParaExcluir(null);
+                  },
+                  onError: (err) => {
+                    toast.error(err instanceof Error ? err.message : 'Falha ao excluir o esquema');
+                  },
+                });
+              }}
+            >
+              {remover.isPending ? 'Excluindo…' : 'Excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageContent>
   );
 }
