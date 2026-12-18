@@ -224,7 +224,11 @@ export default function ProductivityDashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+          <Select
+            value={departmentFilter}
+            onValueChange={setDepartmentFilter}
+            disabled={productivityData.length === 0}
+          >
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Departamento" />
             </SelectTrigger>
@@ -237,7 +241,11 @@ export default function ProductivityDashboardPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as TimeFilter)}>
+          <Select
+            value={timeFilter}
+            onValueChange={(v) => setTimeFilter(v as TimeFilter)}
+            disabled={productivityData.length === 0}
+          >
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
@@ -263,6 +271,20 @@ export default function ProductivityDashboardPage() {
             <p className="font-medium text-foreground">Nenhum colaborador cadastrado</p>
             <p className="text-sm text-muted-foreground mt-1">
               Cadastre colaboradores em Gestão → Colaboradores.
+            </p>
+          </CardContent>
+        </Card>
+      ) : filteredData.length === 0 ? (
+        // Ha colaborador cadastrado, mas nenhuma medicao de produtividade gravada.
+        // Sem este ramo a tela mostrava dois graficos em branco e uma tabela so com
+        // cabecalho, sem dizer por que.
+        <Card>
+          <CardContent className="py-16 text-center">
+            <TrendingUp className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-40" />
+            <p className="font-medium text-foreground">Produtividade ainda não medida</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              O sistema ainda não gravou horas produtivas por colaborador. A jornada individual já
+              medida está em Gestão → Jornada do Colaborador.
             </p>
           </CardContent>
         </Card>
