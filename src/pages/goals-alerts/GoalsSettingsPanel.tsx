@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Settings } from 'lucide-react';
+import { RotateCcw, Save, Settings } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { type KPIGoal } from './goalsTypes';
 
@@ -14,9 +15,27 @@ interface GoalsSettingsPanelProps {
   goals: KPIGoal[];
   onToggle: (id: string) => void;
   onUpdateTarget: (id: string, value: number) => void;
+  /** Ha edicao pendente de gravacao. */
+  alterado: boolean;
+  salvando: boolean;
+  onSalvar: () => void;
+  /** So faz sentido oferecer "restaurar" se existe ajuste gravado. */
+  podeRestaurar: boolean;
+  restaurando: boolean;
+  onRestaurar: () => void;
 }
 
-export function GoalsSettingsPanel({ goals, onToggle, onUpdateTarget }: GoalsSettingsPanelProps) {
+export function GoalsSettingsPanel({
+  goals,
+  onToggle,
+  onUpdateTarget,
+  alterado,
+  salvando,
+  onSalvar,
+  podeRestaurar,
+  restaurando,
+  onRestaurar,
+}: GoalsSettingsPanelProps) {
   return (
     <motion.div
       initial={{ opacity: 0, height: 0 }}
@@ -55,6 +74,31 @@ export function GoalsSettingsPanel({ goals, onToggle, onUpdateTarget }: GoalsSet
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/50 pt-4">
+            <Button size="sm" onClick={onSalvar} disabled={!alterado || salvando}>
+              <Save className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              {salvando ? 'Salvando…' : 'Salvar metas'}
+            </Button>
+            {podeRestaurar && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={onRestaurar}
+                disabled={salvando || restaurando}
+              >
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                {restaurando ? 'Restaurando…' : 'Restaurar padrão'}
+              </Button>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {alterado
+                ? 'Há alterações não salvas.'
+                : podeRestaurar
+                  ? 'Metas salvas nesta conta.'
+                  : 'Usando as metas padrão.'}
+            </p>
           </div>
         </CardContent>
       </Card>

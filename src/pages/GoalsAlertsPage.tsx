@@ -28,20 +28,24 @@ import {
   Cell,
 } from 'recharts';
 
-import {
-  DEFAULT_GOALS,
-  generateKPIs,
-  getScoreColor,
-  type KPIGoal,
-} from './goals-alerts/goalsTypes';
+import { generateKPIs, getScoreColor, type KPIGoal } from './goals-alerts/goalsTypes';
 import { CollaboratorKPICard } from './goals-alerts/CollaboratorKPICard';
 import { GoalsSettingsPanel } from './goals-alerts/GoalsSettingsPanel';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+import { useKpiGoals } from '@/hooks/useKpiGoals';
+import { toast } from 'sonner';
 
 export default function GoalsAlertsPage() {
   const { user: _user } = useAuth();
-  const [goals, setGoals] = useState<KPIGoal[]>(DEFAULT_GOALS);
+  // As metas vem de public.kpi_goals (por titular) aplicadas sobre o catalogo
+  // DEFAULT_GOALS. `rascunho` segura a edicao ate o gestor salvar, para o painel
+  // nao gravar a cada tecla.
+  const { goals: metasSalvas, salvar, restaurarPadrao, temAjusteSalvo } = useKpiGoals();
+  const [rascunho, setRascunho] = useState<KPIGoal[] | null>(null);
+  const goals = rascunho ?? metasSalvas;
+  const metasAlteradas =
+    rascunho !== null && JSON.stringify(rascunho) !== JSON.stringify(metasSalvas);
   const [showSettings, setShowSettings] = useState(false);
   const [departmentFilter, setDepartmentFilter] = useState('all');
 
@@ -214,11 +218,39 @@ export default function GoalsAlertsPage() {
           <GoalsSettingsPanel
             goals={goals}
             onToggle={(id) =>
-              setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, enabled: !g.enabled } : g)))
+              setRascunho((prev) =>
+                (prev ?? metasSalvas).map((g) => (g.id === id ? { ...g, enabled: !g.enabled } : g))
+              )
             }
             onUpdateTarget={(id, value) =>
-              setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, target: value } : g)))
+              setRascunho((prev) =>
+                (prev ?? metasSalvas).map((g) => (g.id === id ? { ...g, target: value } : g))
+              )
             }
+            alterado={metasAlteradas}
+            salvando={salvar.isPending}
+            podeRestaurar={temAjusteSalvo}
+            restaurando={restaurarPadrao.isPending}
+            onSalvar={() => {
+              salvar.mutate(goals, {
+                onSuccess: () => {
+                  setRascunho(null);
+                  toast.success('Metas salvas');
+                },
+                onError: (err) =>
+                  toast.error(err instanceof Error ? err.message : 'Falha ao salvar as metas'),
+              });
+            }}
+            onRestaurar={() => {
+              restaurarPadrao.mutate(undefined, {
+                onSuccess: () => {
+                  setRascunho(null);
+                  toast.success('Metas voltaram ao padrão');
+                },
+                onError: (err) =>
+                  toast.error(err instanceof Error ? err.message : 'Falha ao restaurar as metas'),
+              });
+            }}
           />
         )}
       </AnimatePresence>
