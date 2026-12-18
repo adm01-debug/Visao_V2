@@ -88,8 +88,44 @@ rótulo honesto. Os 4 campos: `AlertsPage.tsx:428` tem `onCheckedChange` (o rege
 `length > 0`); os dois `Checkbox` de `RuleFormDialog` e o `Switch` de `MultiCameraRecognition.tsx:160`
 são decorativos — o `<div>` pai tem o `onClick` e o clique borbulha.
 
+## Integridade estrutural de produção — 5 checagens, zero achados
+
+Medido direto no catálogo, somente leitura:
+
+| checagem                                           | resultado                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| triggers desabilitados (`tgenabled = 'D'`)         | **0** — nenhuma regra de negócio silenciosamente desligada |
+| `SECURITY DEFINER` sem `search_path`               | **0**                                                      |
+| índices inválidos (`indisvalid = false`)           | **0**                                                      |
+| constraints não validadas (`convalidated = false`) | **0**                                                      |
+| tabelas sem RLS                                    | **0**                                                      |
+
+## As 427 funções fazem o que o nome diz?
+
+Medido o que dá para medir sem executá-las em produção:
+
+- **Nenhuma função cita tabela inexistente.** Busca em `pg_proc.prosrc` pelas 9 tabelas ausentes:
+  **0 funções**. Ou seja, nada em produção quebra por depender do schema que nunca foi aplicado.
+- **Nenhuma função é casca.** Das que têm corpo com menos de 40 caracteres, as 4 encontradas
+  (`retention_health_thresholds`, `device_silence_thresholds`, `relay_lease_policy`,
+  `blame_alert_thresholds`) são funções de constante de política — devolvem uma linha fixa por
+  desenho, não são stub.
+
+Não medido: se o corpo de cada função produz o resultado certo. Isso exige executá-las, e em
+produção só leitura. As funções `*_selftest` do próprio projeto existem para isso e não foram
+executadas nesta varredura.
+
+## Cobertura de teste por tela — medida, não estimada
+
+**71 de 75** páginas roteadas não têm arquivo de teste próprio. O repositório tem **299** arquivos
+de teste, mas eles cobrem hooks, libs e componentes, não páginas. As maiores sem teste próprio:
+`NvrDetailPage` (1.397 linhas), `AnalyticsPage` (766), `MonitoringCentersPage` (761),
+`OperationsPage` (584), `NvrDownloadHistoryPage` (581).
+
+Isso é dívida de teste, **não** funcionalidade perdida: as varreduras acima mostram que os caminhos
+estão ligados. Fica registrado como número, não como tarefa.
+
 ## O que NÃO foi medido aqui
 
-- Cobertura de teste por caminho de UI.
-- Se cada uma das 427 funções de produção faz o que o nome diz (só se existem e quem as chama).
+- Se o corpo de cada função produz o resultado certo (as `*_selftest` não foram executadas).
 - Views e materialized views.
