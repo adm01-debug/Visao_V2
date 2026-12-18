@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
 
   const value =
     typeof corpo.value === 'number' && Number.isFinite(corpo.value) ? corpo.value : null;
-  const detail = corpo.detail == null ? null : corpo.detail;
+  const detail = corpo.detail === null || corpo.detail === undefined ? null : corpo.detail;
   const detailJson = detail ? JSON.stringify(detail).slice(0, 4000) : null;
 
   const admin = createClient(

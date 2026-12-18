@@ -15,7 +15,7 @@ const KEK_V1 = Deno.env.get('CAMERA_VAULT_KEK_V1') ?? '';
 
 const bodySchema = z.object({
   camera_id: z.string().uuid(),
-  purpose: z.enum(['ptz', 'health', 'restart', 'bandwidth', 'recording']),
+  purpose: z.enum(['ptz', 'health', 'restart', 'bandwidth', 'recording', 'validate', 'preview']),
 });
 
 const CACHE_TTL_MS = 60_000;
