@@ -46,6 +46,7 @@ CREATE INDEX IF NOT EXISTS idx_zones_type ON public.zones(type);
 CREATE INDEX IF NOT EXISTS idx_zones_enabled ON public.zones(enabled) WHERE enabled = true;
 
 ALTER TABLE public.zones ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on zones" ON public.zones;
 CREATE POLICY "Allow all on zones" ON public.zones FOR ALL USING (true) WITH CHECK (true);
 
 -- 3. TABELA: Eventos de Zona
@@ -70,6 +71,7 @@ CREATE INDEX IF NOT EXISTS idx_zone_events_type ON public.zone_events(event_type
 CREATE INDEX IF NOT EXISTS idx_zone_events_created ON public.zone_events(created_at DESC);
 
 ALTER TABLE public.zone_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on zone_events" ON public.zone_events;
 CREATE POLICY "Allow all on zone_events" ON public.zone_events FOR ALL USING (true) WITH CHECK (true);
 
 -- 4. FUNÇÕES RPC
@@ -162,5 +164,6 @@ GROUP BY z.id, z.name, z.type, z.color, z.enabled, c.name;
 CREATE OR REPLACE FUNCTION update_zones_updated_at()
 RETURNS TRIGGER AS $$ BEGIN NEW.updated_at = now(); RETURN NEW; END; $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_zones_timestamp ON public.zones;
 CREATE TRIGGER update_zones_timestamp
 BEFORE UPDATE ON public.zones FOR EACH ROW EXECUTE FUNCTION update_zones_updated_at();

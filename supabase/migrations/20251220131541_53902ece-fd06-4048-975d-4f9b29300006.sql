@@ -1,5 +1,5 @@
 -- Create notification_configs table
-CREATE TABLE public.notification_configs (
+CREATE TABLE IF NOT EXISTS public.notification_configs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL,
   name TEXT NOT NULL DEFAULT 'Configuração Principal',
@@ -19,7 +19,7 @@ CREATE TABLE public.notification_configs (
 );
 
 -- Create face_recognition_configs table
-CREATE TABLE public.face_recognition_configs (
+CREATE TABLE IF NOT EXISTS public.face_recognition_configs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL,
   camera_id UUID REFERENCES public.cameras(id) ON DELETE CASCADE,
@@ -46,35 +46,43 @@ ALTER TABLE public.notification_configs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.face_recognition_configs ENABLE ROW LEVEL SECURITY;
 
 -- RLS policies for notification_configs
+DROP POLICY IF EXISTS "Users can view their own notification configs" ON public.notification_configs;
 CREATE POLICY "Users can view their own notification configs"
 ON public.notification_configs FOR SELECT
 USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own notification configs" ON public.notification_configs;
 CREATE POLICY "Users can insert their own notification configs"
 ON public.notification_configs FOR INSERT
 WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own notification configs" ON public.notification_configs;
 CREATE POLICY "Users can update their own notification configs"
 ON public.notification_configs FOR UPDATE
 USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete their own notification configs" ON public.notification_configs;
 CREATE POLICY "Users can delete their own notification configs"
 ON public.notification_configs FOR DELETE
 USING (auth.uid() = user_id);
 
 -- RLS policies for face_recognition_configs
+DROP POLICY IF EXISTS "Users can view their own face recognition configs" ON public.face_recognition_configs;
 CREATE POLICY "Users can view their own face recognition configs"
 ON public.face_recognition_configs FOR SELECT
 USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own face recognition configs" ON public.face_recognition_configs;
 CREATE POLICY "Users can insert their own face recognition configs"
 ON public.face_recognition_configs FOR INSERT
 WITH CHECK (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own face recognition configs" ON public.face_recognition_configs;
 CREATE POLICY "Users can update their own face recognition configs"
 ON public.face_recognition_configs FOR UPDATE
 USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can delete their own face recognition configs" ON public.face_recognition_configs;
 CREATE POLICY "Users can delete their own face recognition configs"
 ON public.face_recognition_configs FOR DELETE
 USING (auth.uid() = user_id);

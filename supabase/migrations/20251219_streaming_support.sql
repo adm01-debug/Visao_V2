@@ -9,15 +9,18 @@
 -- ============================================
 
 -- Protocolo de streaming
-CREATE TYPE public.stream_protocol AS ENUM (
+DO $$ BEGIN
+  CREATE TYPE public.stream_protocol AS ENUM (
   'hls',      -- HTTP Live Streaming (mais compatível)
   'webrtc',   -- WebRTC (menor latência)
   'rtsp',     -- RTSP via proxy
   'mjpeg'     -- Motion JPEG (legado)
 );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Status da conexão do stream
-CREATE TYPE public.stream_status AS ENUM (
+DO $$ BEGIN
+  CREATE TYPE public.stream_status AS ENUM (
   'disconnected',
   'connecting',
   'connected',
@@ -27,6 +30,7 @@ CREATE TYPE public.stream_status AS ENUM (
   'error',
   'reconnecting'
 );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ============================================
 -- 2. ADICIONAR COLUNAS DE STREAMING À TABELA CAMERAS
@@ -108,6 +112,7 @@ CREATE INDEX IF NOT EXISTS idx_recordings_trigger ON public.stream_recordings(tr
 -- RLS
 ALTER TABLE public.stream_recordings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on stream_recordings" ON public.stream_recordings;
 CREATE POLICY "Allow all operations on stream_recordings"
 ON public.stream_recordings
 FOR ALL
@@ -115,6 +120,7 @@ USING (true)
 WITH CHECK (true);
 
 -- Trigger para updated_at
+DROP TRIGGER IF EXISTS update_stream_recordings_updated_at ON public.stream_recordings;
 CREATE TRIGGER update_stream_recordings_updated_at
 BEFORE UPDATE ON public.stream_recordings
 FOR EACH ROW
@@ -159,6 +165,7 @@ ON public.stream_stats(camera_id, recorded_at DESC);
 -- RLS
 ALTER TABLE public.stream_stats ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on stream_stats" ON public.stream_stats;
 CREATE POLICY "Allow all operations on stream_stats"
 ON public.stream_stats
 FOR ALL
@@ -198,6 +205,7 @@ ON public.camera_snapshots(camera_id, created_at DESC);
 -- RLS
 ALTER TABLE public.camera_snapshots ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on camera_snapshots" ON public.camera_snapshots;
 CREATE POLICY "Allow all operations on camera_snapshots"
 ON public.camera_snapshots
 FOR ALL

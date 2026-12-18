@@ -80,6 +80,7 @@ CREATE TABLE IF NOT EXISTS public.recording_configs (
 CREATE INDEX IF NOT EXISTS idx_recording_configs_camera ON public.recording_configs(camera_id);
 
 ALTER TABLE public.recording_configs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on recording_configs" ON public.recording_configs;
 CREATE POLICY "Allow all on recording_configs" ON public.recording_configs FOR ALL USING (true) WITH CHECK (true);
 
 -- ============================================
@@ -137,6 +138,7 @@ CREATE INDEX IF NOT EXISTS idx_clips_favorite ON public.video_clips(is_favorite)
 CREATE INDEX IF NOT EXISTS idx_clips_unviewed ON public.video_clips(is_viewed) WHERE is_viewed = false;
 
 ALTER TABLE public.video_clips ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on video_clips" ON public.video_clips;
 CREATE POLICY "Allow all on video_clips" ON public.video_clips FOR ALL USING (true) WITH CHECK (true);
 
 -- ============================================
@@ -167,6 +169,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_camera ON public.recording_sessions(came
 CREATE INDEX IF NOT EXISTS idx_sessions_active ON public.recording_sessions(status) WHERE status = 'recording';
 
 ALTER TABLE public.recording_sessions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on recording_sessions" ON public.recording_sessions;
 CREATE POLICY "Allow all on recording_sessions" ON public.recording_sessions FOR ALL USING (true) WITH CHECK (true);
 
 -- ============================================
@@ -319,14 +322,17 @@ RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = now(); RETURN NEW; END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_video_clips_timestamp ON public.video_clips;
 CREATE TRIGGER update_video_clips_timestamp
 BEFORE UPDATE ON public.video_clips
 FOR EACH ROW EXECUTE FUNCTION update_clips_updated_at();
 
+DROP TRIGGER IF EXISTS update_recording_configs_timestamp ON public.recording_configs;
 CREATE TRIGGER update_recording_configs_timestamp
 BEFORE UPDATE ON public.recording_configs
 FOR EACH ROW EXECUTE FUNCTION update_clips_updated_at();
 
+DROP TRIGGER IF EXISTS update_recording_sessions_timestamp ON public.recording_sessions;
 CREATE TRIGGER update_recording_sessions_timestamp
 BEFORE UPDATE ON public.recording_sessions
 FOR EACH ROW EXECUTE FUNCTION update_clips_updated_at();

@@ -71,6 +71,7 @@ ON public.continuous_analysis_configs(enabled) WHERE enabled = true;
 -- RLS
 ALTER TABLE public.continuous_analysis_configs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on continuous_analysis_configs" ON public.continuous_analysis_configs;
 CREATE POLICY "Allow all operations on continuous_analysis_configs"
 ON public.continuous_analysis_configs
 FOR ALL
@@ -78,6 +79,7 @@ USING (true)
 WITH CHECK (true);
 
 -- Trigger updated_at
+DROP TRIGGER IF EXISTS update_continuous_analysis_configs_updated_at ON public.continuous_analysis_configs;
 CREATE TRIGGER update_continuous_analysis_configs_updated_at
 BEFORE UPDATE ON public.continuous_analysis_configs
 FOR EACH ROW
@@ -91,7 +93,8 @@ COMMENT ON TABLE public.continuous_analysis_configs IS
 -- 2. TABELA: Sessões de Análise
 -- ============================================
 
-CREATE TYPE public.analysis_session_status AS ENUM (
+DO $$ BEGIN
+  CREATE TYPE public.analysis_session_status AS ENUM (
   'idle',
   'running',
   'paused',
@@ -99,6 +102,7 @@ CREATE TYPE public.analysis_session_status AS ENUM (
   'stopped',
   'scheduled'
 );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 CREATE TABLE IF NOT EXISTS public.analysis_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -146,6 +150,7 @@ ON public.analysis_sessions(started_at DESC);
 -- RLS
 ALTER TABLE public.analysis_sessions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on analysis_sessions" ON public.analysis_sessions;
 CREATE POLICY "Allow all operations on analysis_sessions"
 ON public.analysis_sessions
 FOR ALL
@@ -153,6 +158,7 @@ USING (true)
 WITH CHECK (true);
 
 -- Trigger updated_at
+DROP TRIGGER IF EXISTS update_analysis_sessions_updated_at ON public.analysis_sessions;
 CREATE TRIGGER update_analysis_sessions_updated_at
 BEFORE UPDATE ON public.analysis_sessions
 FOR EACH ROW
@@ -213,6 +219,7 @@ WHERE success = false;
 -- RLS
 ALTER TABLE public.analysis_history ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on analysis_history" ON public.analysis_history;
 CREATE POLICY "Allow all operations on analysis_history"
 ON public.analysis_history
 FOR ALL
@@ -255,6 +262,7 @@ ON public.rule_violations(camera_id, created_at DESC);
 -- RLS
 ALTER TABLE public.rule_violations ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on rule_violations" ON public.rule_violations;
 CREATE POLICY "Allow all operations on rule_violations"
 ON public.rule_violations
 FOR ALL
@@ -454,6 +462,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+DROP TRIGGER IF EXISTS auto_alert_on_rule_violation ON public.rule_violations;
 CREATE TRIGGER auto_alert_on_rule_violation
 AFTER INSERT ON public.rule_violations
 FOR EACH ROW
