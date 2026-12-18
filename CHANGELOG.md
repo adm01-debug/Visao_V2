@@ -23,10 +23,14 @@
 
 ### Fixed
 
-- **Gate de alertas de manutencao nao deixa aposentadoria esconder rotina viva** ? `db:check:maintenance-alerts`
-  reprova quando uma rotina marcada como desativada em `maintenance_routine_retirements` executou dentro da
-  janela de 48h ? aposentar so e valido para rotina que parou de fato; se ela rodou, o alerta esta sendo
-  silenciado em vez de investigado. Recuperado do trabalho parcial da PR #597 (fechada sem merge).
+- **Gate de alertas de manutencao nao deixa silenciamento esconder rotina viva** — `db:check:maintenance-alerts`
+  reprova quando uma rotina silenciada executou dentro da janela de 48h: silenciar so e valido para rotina que
+  parou de fato; se ela rodou, o alerta esta sendo escondido em vez de investigado. Cobre os dois mecanismos —
+  a aposentadoria explicita por linha em `maintenance_routine_retirements` (tabela opcional, que **nao existe**
+  em producao, medido em 2026-12-18) e a condicao `particionamento_vivo` embutida no avaliador por
+  `20261213140000`, que e a que vale em producao. O ramo da tabela veio do trabalho parcial da PR #597 (fechada
+  sem merge); o ramo de `particionamento_vivo` foi acrescentado porque sem ele o gate nao cobria nada no banco
+  real.
 - **`docker-compose.yml` deixa de expor admin do MediaMTX e Redis sem senha** ? a Control API (`9997`) e o Redis
   (`6379`) passam a bindar em `127.0.0.1` (as portas de midia continuam publicas) e o Redis exige
   `REDIS_PASSWORD` sem default, falhando de proposito se faltar. Recuperado do trabalho parcial da PR #513,
