@@ -39,7 +39,7 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 ALTER TABLE public.cameras 
 ADD COLUMN IF NOT EXISTS stream_url TEXT,
 ADD COLUMN IF NOT EXISTS stream_protocol stream_protocol DEFAULT 'hls',
-ADD COLUMN IF NOT EXISTS stream_status stream_status DEFAULT 'disconnected',
+ADD COLUMN IF NOT EXISTS stream_status stream_status DEFAULT 'inactive',
 ADD COLUMN IF NOT EXISTS stream_credentials JSONB DEFAULT NULL,
 ADD COLUMN IF NOT EXISTS stream_config JSONB DEFAULT '{
   "preferredQuality": "auto",
@@ -73,6 +73,7 @@ COMMENT ON COLUMN public.cameras.last_snapshot_at IS 'Timestamp do último snaps
 
 CREATE TABLE IF NOT EXISTS public.stream_recordings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   
   -- Informações temporais
@@ -84,6 +85,17 @@ CREATE TABLE IF NOT EXISTS public.stream_recordings (
   file_url TEXT,
   file_size BIGINT, -- em bytes
   file_format TEXT DEFAULT 'mp4',
+  -- Colunas de producao (medidas em 2026-12-18). Esta linhagem do repo
+  -- nasceu com outros nomes (`start_time`, `file_size`, `file_format`) e sem
+  -- elas os CHECKs de `20260712214758` abortavam a reconstrucao do zero.
+  format TEXT DEFAULT 'webm',
+  quality TEXT DEFAULT 'medium',
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ended_at TIMESTAMPTZ,
+  duration_seconds INTEGER DEFAULT 0,
+  file_size_bytes BIGINT DEFAULT 0,
+  file_path TEXT,
+  stream_url TEXT,
   
   -- Status
   status TEXT NOT NULL DEFAULT 'recording' CHECK (status IN ('recording', 'processing', 'ready', 'error', 'deleted')),
@@ -305,7 +317,7 @@ SET
     ELSE 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8'
   END,
   stream_protocol = 'hls',
-  stream_status = 'disconnected'
+  stream_status = 'inactive'
 WHERE stream_url IS NULL;
 
 -- ============================================

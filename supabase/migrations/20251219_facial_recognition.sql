@@ -300,6 +300,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- ============================================
 
 -- Dashboard de reconhecimento
+-- DROP antes do CREATE: `CREATE OR REPLACE VIEW` nao renomeia coluna, e a
+-- versao criada por `20251219013705` chama a mesma coluna de `recognitions_24h`.
+DROP VIEW IF EXISTS public.face_recognition_dashboard;
 CREATE OR REPLACE VIEW public.face_recognition_dashboard AS
 SELECT 
   c.id as camera_id,
@@ -381,7 +384,8 @@ EXECUTE FUNCTION auto_alert_on_blacklist();
 -- 8. DADOS INICIAIS
 -- ============================================
 
--- Configuração global padrão
-INSERT INTO public.face_recognition_configs (camera_id, enabled)
-VALUES (NULL, true)
-ON CONFLICT DO NOTHING;
+-- Configuracao global padrao: removida de proposito.
+-- `face_recognition_configs.user_id` e `uuid NOT NULL` em producao (medido em
+-- 2026-12-18) e a tabela tem 0 linhas la: uma linha "global" sem dono nao cabe
+-- no shape real e, com RLS por titular, seria invisivel para todo mundo. O
+-- INSERT so quebrava a reconstrucao do zero.

@@ -486,7 +486,10 @@ CREATE INDEX IF NOT EXISTS idx_active_sessions
 ON public.analysis_sessions(camera_id, status)
 WHERE status IN ('running', 'paused');
 
--- Índice para histórico recente (últimas 24h)
+-- Índice para histórico recente. Sem predicado: `now()` nao e IMMUTABLE e o
+-- Postgres recusa indice parcial com ela ("functions in index predicate must be
+-- marked IMMUTABLE"), entao esta migracao sempre abortou aqui - em producao
+-- `idx_recent_history` nao existe (medido em 2026-12-18). O indice completo
+-- atende as mesmas consultas por camera e data.
 CREATE INDEX IF NOT EXISTS idx_recent_history
-ON public.analysis_history(camera_id, created_at DESC)
-WHERE created_at > now() - INTERVAL '24 hours';
+ON public.analysis_history(camera_id, created_at DESC);

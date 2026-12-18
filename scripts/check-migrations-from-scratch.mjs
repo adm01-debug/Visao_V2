@@ -51,12 +51,14 @@ try {
 
 /** Ambiente que o Supabase Cloud ja oferece antes da 1a migration do projeto. */
 const BOOTSTRAP = `
-create extension if not exists "uuid-ossp";
-create extension if not exists pgcrypto;
-create extension if not exists pg_trgm;
 create schema if not exists extensions;
+-- No Supabase Cloud pgcrypto e uuid-ossp moram em \`extensions\`, nao em \`public\`:
+-- as migrations chamam \`extensions.digest(...)\` e \`extensions.gen_random_bytes(...)\`.
+-- Criar a extensao antes em \`public\` tornava o segundo CREATE um no-op e as
+-- funcoes ficavam so em \`public\`, quebrando o replay.
 create extension if not exists pgcrypto with schema extensions;
 create extension if not exists "uuid-ossp" with schema extensions;
+create extension if not exists pg_trgm with schema extensions;
 do $$ begin create role anon nologin noinherit; exception when duplicate_object then null; end $$;
 do $$ begin create role authenticated nologin noinherit; exception when duplicate_object then null; end $$;
 do $$ begin create role service_role nologin noinherit bypassrls; exception when duplicate_object then null; end $$;
@@ -136,6 +138,27 @@ create table if not exists vault.decrypted_secrets (
   id uuid default gen_random_uuid(), name text, decrypted_secret text);
 `;
 
+/**
+ * Erros que vem do Postgres descartavel, nao do repo. Contar como defeito do
+ * repo mentiria: num Supabase Cloud de verdade estas migrations aplicam.
+ * Contadas a parte e nunca somadas no `--max-falhas`.
+ */
+const LIMITES_DE_AMBIENTE = [
+  {
+    padrao:
+      /extension "(pg_cron|pg_net|pg_graphql|pgjwt|pgsodium|supabase_vault|wrappers|vector|postgis)" is not available/,
+    motivo: 'extensao so existe no Supabase Cloud (pg_cron/pg_net e afins)',
+  },
+  {
+    padrao: /unrecognized privilege type "maintain"/,
+    motivo: 'privilegio MAINTAIN e do Postgres 17+; este Postgres e mais antigo',
+  },
+  {
+    padrao: /permission denied (for|to) (schema|create) (auth|storage|realtime|vault)/,
+    motivo: 'schema gerenciado pela plataforma, nao gravavel aqui',
+  },
+];
+
 const BANCO = `visao_scratch_${process.pid}`;
 const base = url.replace(/\/[^/]*$/, '');
 const alvo = `${base}/${BANCO}`;
@@ -175,6 +198,10 @@ if (!criou.ok) {
   process.exit(1);
 }
 
+// Supabase Cloud serve `public, extensions` no search_path: sem isso um indice
+// `gin (col gin_trgm_ops)` nao acha o opclass, porque pg_trgm mora em `extensions`.
+psql(url, ['-c', `alter database ${BANCO} set search_path to public, extensions`]);
+
 try {
   const boot = psql(alvo, ['-f', arqBootstrap]);
   if (!boot.ok) {
@@ -186,9 +213,14 @@ try {
     .filter((f) => f.endsWith('.sql'))
     .sort();
   const falhas = [];
+  const limitacoes = [];
   for (const f of arquivos) {
     const r = psql(alvo, ['-f', join(DIR, f)]);
-    if (!r.ok) falhas.push({ arquivo: f, erro: r.erro });
+    if (!r.ok) {
+      const ambiente = LIMITES_DE_AMBIENTE.find((l) => l.padrao.test(r.erro));
+      if (ambiente) limitacoes.push({ arquivo: f, erro: r.erro, motivo: ambiente.motivo });
+      else falhas.push({ arquivo: f, erro: r.erro });
+    }
   }
 
   const conta = (sql) => {
@@ -197,13 +229,15 @@ try {
   };
   const relatorio = {
     arquivos: arquivos.length,
-    aplicadas: arquivos.length - falhas.length,
+    aplicadas: arquivos.length - falhas.length - limitacoes.length,
     falharam: falhas.length,
+    limitadas: limitacoes.length,
     tabelas: conta(
       "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'"
     ),
     policies: conta("select count(*) from pg_policies where schemaname='public'"),
     falhas,
+    limitacoes,
   };
 
   if (comoJson) {
@@ -211,9 +245,11 @@ try {
   } else {
     console.log(
       `check-migrations-from-scratch: ${relatorio.aplicadas}/${relatorio.arquivos} aplicadas, ` +
-        `${relatorio.falharam} com erro — ${relatorio.tabelas} tabelas, ${relatorio.policies} policies.`
+        `${relatorio.falharam} com erro do repo e ${relatorio.limitadas} barradas pelo ambiente — ` +
+        `${relatorio.tabelas} tabelas, ${relatorio.policies} policies.`
     );
     for (const { arquivo, erro } of falhas) console.log(`  ✗ ${arquivo} — ${erro}`);
+    for (const { arquivo, motivo } of limitacoes) console.log(`  ~ ${arquivo} — ${motivo}`);
   }
 
   if (maxFalhas !== null && falhas.length > maxFalhas) {
