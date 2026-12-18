@@ -67,19 +67,9 @@ export default function GoalsAlertsPage() {
       departmentFilter === 'all'
         ? persons
         : persons.filter((p) => p.department === departmentFilter);
-    if (filteredPersons.length === 0) {
-      const demo = [
-        { id: 'd1', name: 'Carlos Silva', department: 'Produção' },
-        { id: 'd2', name: 'Ana Santos', department: 'Produção' },
-        { id: 'd3', name: 'João Oliveira', department: 'Logística' },
-        { id: 'd4', name: 'Maria Costa', department: 'Escritório' },
-        { id: 'd5', name: 'Pedro Lima', department: 'Produção' },
-        { id: 'd6', name: 'Fernanda Alves', department: 'Logística' },
-        { id: 'd7', name: 'Ricardo Souza', department: 'Produção' },
-        { id: 'd8', name: 'Juliana Ferreira', department: 'Escritório' },
-      ];
-      return demo.map((p) => generateKPIs(p.id, p.name, p.department, goals));
-    }
+    // Sem colaborador cadastrado nao ha KPI: a tela mostra estado vazio em vez de
+    // inventar gente. Os 8 nomes ficticios que ficavam aqui alimentavam os cartoes
+    // de topo e o grafico como se fossem medicao real.
     return filteredPersons.map((p) => generateKPIs(p.id, p.name, p.department, goals));
   }, [persons, goals, departmentFilter]);
 
@@ -98,6 +88,7 @@ export default function GoalsAlertsPage() {
         )
       : 0;
   const onTrackCount = collaboratorKPIs.filter((c) => c.overallScore >= 80).length;
+  const semColaboradores = !isLoading && collaboratorKPIs.length === 0;
 
   const scoreDistribution = useMemo(() => {
     const buckets = [
@@ -160,13 +151,6 @@ export default function GoalsAlertsPage() {
                   {d}
                 </SelectItem>
               ))}
-              {departments.length === 0 && (
-                <>
-                  <SelectItem value="Produção">Produção</SelectItem>
-                  <SelectItem value="Logística">Logística</SelectItem>
-                  <SelectItem value="Escritório">Escritório</SelectItem>
-                </>
-              )}
             </SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={() => setShowSettings(!showSettings)}>
@@ -176,7 +160,7 @@ export default function GoalsAlertsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4" hidden={semColaboradores}>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
@@ -240,7 +224,7 @@ export default function GoalsAlertsPage() {
       </AnimatePresence>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4" hidden={semColaboradores}>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Distribuição de Scores</CardTitle>
@@ -303,6 +287,20 @@ export default function GoalsAlertsPage() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-40 w-full" />
               ))}
+            </div>
+          ) : semColaboradores ? (
+            <div className="py-16 text-center">
+              <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-40" />
+              <p className="font-medium text-foreground">
+                {departmentFilter === 'all'
+                  ? 'Nenhum colaborador cadastrado'
+                  : 'Nenhum colaborador neste departamento'}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {departmentFilter === 'all'
+                  ? 'Cadastre colaboradores em Gestão → Colaboradores.'
+                  : 'Troque o filtro de departamento para ver os colaboradores cadastrados.'}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
