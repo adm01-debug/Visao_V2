@@ -125,7 +125,17 @@ de teste, mas eles cobrem hooks, libs e componentes, não páginas. As maiores s
 Isso é dívida de teste, **não** funcionalidade perdida: as varreduras acima mostram que os caminhos
 estão ligados. Fica registrado como número, não como tarefa.
 
+## Views — 2 em produção, ambas usadas; 7 ausentes, nenhuma usada
+
+Produção tem **2 views** e **0 materialized views**, e as duas estão vivas:
+`camera_bandwidth_hourly` (1 arquivo em `src/`) e `camera_vault_coverage_alerts`
+(2 em `src/`, 1 edge).
+
+As migrations criam **9**. As 7 que faltam — `analysis_dashboard`, `cameras_streaming_status`,
+`clips_dashboard`, `face_recognition_dashboard`, `most_seen_persons`, `notifications_dashboard`,
+`zones_dashboard` — têm **0 referência** em `src/` e em `supabase/functions/`. Mesmo padrão e mesma
+origem das 9 tabelas e das 36 funções: schema de painel da era Lovable que o sistema real nunca usou.
+
 ## O que NÃO foi medido aqui
 
 - Se o corpo de cada função produz o resultado certo (as `*_selftest` não foram executadas).
-- Views e materialized views.
