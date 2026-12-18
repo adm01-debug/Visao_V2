@@ -1088,6 +1088,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-42290f8ce8af8012",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations-from-scratch.mjs"],
+      "manual": ["node", "scripts/check-migrations-from-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Aplica as migrations do zero num Postgres descartavel (PG_SCRATCH_URL) e relata o que falha; mede se um ambiente novo consegue ser reconstruido. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-daf6c6cbb9aa58db",
       "kind": "legacy",
       "files": ["scripts/pre-commit.sh"],

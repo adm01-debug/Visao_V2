@@ -48,7 +48,8 @@ BEGIN
         JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname = 'public'
          AND c.relname = v_tabela
-         AND c.relkind = 'r'
+         -- 'p' tambem: tabela particionada entra na publication igual.
+         AND c.relkind IN ('r', 'p')
     ) AND NOT EXISTS (
       SELECT 1
         FROM pg_publication_tables t
@@ -72,10 +73,16 @@ BEGIN
     INTO v_faltando
     FROM (VALUES ('plate_detections'), ('zones'), ('dwell_sessions')) AS t(tablename)
    WHERE NOT EXISTS (
-     SELECT 1 FROM pg_publication_tables p
-      WHERE p.pubname = 'supabase_realtime'
-        AND p.schemaname = 'public'
-        AND p.tablename = t.tablename
+     -- `pg_publication_tables` expande tabela particionada nas particoes, entao
+     -- o pai nao aparece pelo nome. `pg_publication_rel` lista o pai direto.
+     SELECT 1
+       FROM pg_publication_rel pr
+       JOIN pg_publication pub ON pub.oid = pr.prpubid
+       JOIN pg_class c ON c.oid = pr.prrelid
+       JOIN pg_namespace ns ON ns.oid = c.relnamespace
+      WHERE pub.pubname = 'supabase_realtime'
+        AND ns.nspname = 'public'
+        AND c.relname = t.tablename
    );
   IF v_faltando IS NOT NULL THEN
     RAISE EXCEPTION 'publication supabase_realtime continua sem: %', v_faltando;

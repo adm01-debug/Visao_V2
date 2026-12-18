@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS public.analysis_sessions (
 -- Histórico de análises
 CREATE TABLE IF NOT EXISTS public.analysis_history (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   session_id UUID REFERENCES public.analysis_sessions(id) ON DELETE CASCADE,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   analysis_type TEXT NOT NULL,
@@ -109,6 +110,9 @@ CREATE TABLE IF NOT EXISTS public.analysis_history (
   snapshot_url TEXT,
   success BOOLEAN DEFAULT true,
   error TEXT,
+  -- `timestamp` existe em producao e e o que os indices de `20260717132226`
+  -- usam (as queries do PostgREST filtram por ela, nao por `created_at`).
+  "timestamp" TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -147,13 +151,25 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 -- Configurações de gravação
 CREATE TABLE IF NOT EXISTS public.recording_configs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   max_duration INTEGER NOT NULL DEFAULT 60,
   min_duration INTEGER NOT NULL DEFAULT 5,
   pre_event_seconds INTEGER NOT NULL DEFAULT 5,
   post_event_seconds INTEGER NOT NULL DEFAULT 10,
-  format clip_format NOT NULL DEFAULT 'mp4',
-  quality clip_quality NOT NULL DEFAULT 'high',
+  -- As colunas abaixo sao as de producao (medidas em 2026-12-18). Esta linhagem
+  -- do repo nasceu com outros nomes (`max_duration`, `pre_event_seconds`...) e
+  -- sem elas os CHECKs de `20260712214657` abortavam a reconstrucao do zero.
+  -- `format` e TEXT em producao, nao o enum `clip_format`.
+  enabled BOOLEAN NOT NULL DEFAULT true,
+  format TEXT NOT NULL DEFAULT 'webm',
+  max_duration_seconds INTEGER NOT NULL DEFAULT 3600,
+  max_file_size_mb INTEGER NOT NULL DEFAULT 500,
+  record_on_motion BOOLEAN NOT NULL DEFAULT false,
+  record_on_alert BOOLEAN NOT NULL DEFAULT true,
+  pre_buffer_seconds INTEGER NOT NULL DEFAULT 5,
+  post_buffer_seconds INTEGER NOT NULL DEFAULT 10,
+  quality TEXT NOT NULL DEFAULT 'medium',
   fps INTEGER NOT NULL DEFAULT 15,
   auto_on_alert BOOLEAN DEFAULT true,
   auto_on_motion BOOLEAN DEFAULT false,
@@ -176,14 +192,24 @@ CREATE TABLE IF NOT EXISTS public.recording_configs (
 -- Clips de vídeo
 CREATE TABLE IF NOT EXISTS public.video_clips (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   camera_name TEXT NOT NULL,
-  status clip_recording_status NOT NULL DEFAULT 'idle',
+  -- TEXT em producao (medido em 2026-12-18), nao o enum `clip_recording_status`:
+  -- o CHECK de `20260712214758` usa 'completed', que o enum nao tem.
+  status TEXT NOT NULL DEFAULT 'recording',
   trigger clip_trigger_type NOT NULL DEFAULT 'manual',
   trigger_id TEXT,
   trigger_details JSONB,
   started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   ended_at TIMESTAMPTZ,
+  -- `start_time`/`end_time`/`storage_path` sao os nomes de producao (medidos em
+  -- 2026-12-18); esta linhagem do repo usa `started_at`/`ended_at`. Sem eles o
+  -- CHECK `clips_time_order` de `20260712214758` abortava do zero.
+  start_time TIMESTAMPTZ NOT NULL DEFAULT now(),
+  end_time TIMESTAMPTZ,
+  storage_path TEXT,
+  thumbnail_storage_path TEXT,
   duration REAL NOT NULL DEFAULT 0,
   frame_count INTEGER NOT NULL DEFAULT 0,
   file_url TEXT,
@@ -228,6 +254,7 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 -- Pessoas cadastradas
 CREATE TABLE IF NOT EXISTS public.registered_persons (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   name TEXT NOT NULL,
   document TEXT,
   document_type TEXT DEFAULT 'cpf',
@@ -236,7 +263,7 @@ CREATE TABLE IF NOT EXISTS public.registered_persons (
   company TEXT,
   department TEXT,
   role TEXT,
-  list_type person_list_type NOT NULL DEFAULT 'visitor',
+  list_type TEXT NOT NULL DEFAULT 'none',
   status person_status NOT NULL DEFAULT 'active',
   photo_url TEXT,
   training_photos TEXT[] DEFAULT '{}',
@@ -263,6 +290,7 @@ CREATE INDEX IF NOT EXISTS idx_persons_company ON public.registered_persons(comp
 -- Logs de reconhecimento
 CREATE TABLE IF NOT EXISTS public.recognition_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id TEXT NOT NULL,
   camera_name TEXT NOT NULL,
   person_id UUID REFERENCES public.registered_persons(id) ON DELETE SET NULL,
@@ -277,6 +305,9 @@ CREATE TABLE IF NOT EXISTS public.recognition_logs (
   attributes JSONB,
   alert_generated BOOLEAN DEFAULT false,
   alert_id UUID REFERENCES public.alerts(id) ON DELETE SET NULL,
+  -- `timestamp` existe em producao e e o que os indices compostos de
+  -- `20260404155413` e `20260404164601` usam.
+  "timestamp" TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -287,6 +318,7 @@ CREATE INDEX IF NOT EXISTS idx_recognition_logs_created ON public.recognition_lo
 -- Configuração de reconhecimento facial
 CREATE TABLE IF NOT EXISTS public.face_recognition_configs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id TEXT,
   enabled BOOLEAN DEFAULT true,
   match_threshold REAL DEFAULT 0.6,
@@ -312,10 +344,11 @@ CREATE POLICY "Allow all on registered_persons" ON public.registered_persons FOR
 CREATE POLICY "Allow all on recognition_logs" ON public.recognition_logs FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow all on face_recognition_configs" ON public.face_recognition_configs FOR ALL USING (true) WITH CHECK (true);
 
--- Configuração global padrão
-INSERT INTO public.face_recognition_configs (camera_id, enabled)
-VALUES (NULL, true)
-ON CONFLICT DO NOTHING;
+-- Configuracao global padrao: removida de proposito.
+-- `face_recognition_configs.user_id` e `uuid NOT NULL` em producao (medido em
+-- 2026-12-18) e a tabela tem 0 linhas la: uma linha "global" sem dono nao cabe
+-- no shape real e, com RLS por titular, seria invisivel para todo mundo. O
+-- INSERT so quebrava a reconstrucao do zero.
 
 -- ============================================
 -- GAP #5: ZONAS DE INTERESSE
@@ -336,10 +369,11 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 -- Zonas de interesse
 CREATE TABLE IF NOT EXISTS public.zones (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   description TEXT,
-  type zone_type NOT NULL DEFAULT 'custom',
+  type TEXT NOT NULL DEFAULT 'restricted',
   geometry JSONB NOT NULL,
   color TEXT DEFAULT '#3B82F6',
   opacity REAL DEFAULT 0.3,
@@ -358,10 +392,20 @@ CREATE INDEX IF NOT EXISTS idx_zones_enabled ON public.zones(enabled) WHERE enab
 -- Eventos de zona
 CREATE TABLE IF NOT EXISTS public.zone_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  zone_id UUID NOT NULL REFERENCES public.zones(id) ON DELETE CASCADE,
-  zone_name TEXT NOT NULL,
-  camera_id TEXT NOT NULL,
-  event_type zone_event_type NOT NULL,
+  user_id UUID NOT NULL,
+  zone_id UUID REFERENCES public.zones(id) ON DELETE CASCADE,
+  -- `event_type` e TEXT em producao (medido em 2026-12-18), nao o enum
+  -- `zone_event_type` da era Lovable.
+  event_type TEXT NOT NULL,
+  -- `detected_objects` e `timestamp` existem em producao e sao exigidas por
+  -- `20261203190000_liga_motor_de_regras.sql` e pelos indices de
+  -- `20260717132226` e `20261208192000`, que abortavam do zero sem elas.
+  detected_objects JSONB DEFAULT '[]'::jsonb,
+  "timestamp" TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- Colunas que so existem nesta linhagem antiga do repo: ficam nulaveis para
+  -- nao exigir dado que producao nao tem.
+  zone_name TEXT,
+  camera_id TEXT,
   object_id TEXT,
   object_type TEXT,
   value REAL,

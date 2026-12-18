@@ -9,6 +9,7 @@
 
 CREATE TABLE IF NOT EXISTS public.notification_configs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   
   -- Nome da configuração
   name TEXT NOT NULL,
@@ -33,8 +34,10 @@ CREATE TABLE IF NOT EXISTS public.notification_configs (
   
   -- Horário de notificação
   schedule_enabled BOOLEAN DEFAULT false,
-  schedule_start_time TIME DEFAULT '08:00',
-  schedule_end_time TIME DEFAULT '22:00',
+  -- TEXT, nao TIME: e assim em producao (medido em 2026-12-18), e o CHECK de
+  -- `20260712214537` compara com regex, que nao existe para TIME.
+  schedule_start_time TEXT DEFAULT '08:00',
+  schedule_end_time TEXT DEFAULT '22:00',
   schedule_days INTEGER[] DEFAULT '{1,2,3,4,5}', -- Seg-Sex
   
   -- Cooldown (evitar spam)
@@ -196,7 +199,7 @@ BEGIN
     IF v_should_notify AND v_config.schedule_enabled THEN
       IF NOT (
         EXTRACT(DOW FROM now())::INTEGER = ANY(v_config.schedule_days)
-        AND now()::TIME BETWEEN v_config.schedule_start_time AND v_config.schedule_end_time
+        AND now()::TIME BETWEEN v_config.schedule_start_time::TIME AND v_config.schedule_end_time::TIME
       ) THEN
         v_should_notify := false;
       END IF;
@@ -281,24 +284,11 @@ ORDER BY nc.enabled DESC, nc.name;
 -- 7. CONFIGURAÇÃO PADRÃO DE EXEMPLO
 -- ============================================
 
-INSERT INTO public.notification_configs (
-  name,
-  description,
-  enabled,
-  channels,
-  severity_filter,
-  email_recipients,
-  cooldown_minutes
-) VALUES (
-  'Alertas Críticos',
-  'Notifica alertas de alta severidade por email',
-  false, -- Desabilitado por padrão, usuário deve configurar
-  '{"email"}',
-  '{"high", "critical"}',
-  '{}', -- Usuário deve adicionar emails
-  5
-)
-ON CONFLICT DO NOTHING;
+-- Seed de exemplo removido de proposito: `notification_configs.user_id` e
+-- `uuid NOT NULL` em producao (medido em 2026-12-18) e as 7 linhas de la tem
+-- dono. Uma linha de exemplo sem dono nao cabe no shape real e, com RLS por
+-- titular, ninguem conseguiria ver nem apagar. O INSERT so quebrava a
+-- reconstrucao do zero.
 
 -- ============================================
 -- 8. VERIFICAÇÃO

@@ -3,7 +3,7 @@
 ALTER TABLE public.cameras ADD COLUMN IF NOT EXISTS stream_url text;
 
 -- Create video_clips table
-CREATE TABLE public.video_clips (
+CREATE TABLE IF NOT EXISTS public.video_clips (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   camera_id uuid REFERENCES public.cameras(id) ON DELETE CASCADE,
   user_id uuid NOT NULL,
@@ -18,13 +18,17 @@ CREATE TABLE public.video_clips (
 
 ALTER TABLE public.video_clips ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own clips" ON public.video_clips;
 CREATE POLICY "Users can view their own clips" ON public.video_clips FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own clips" ON public.video_clips;
 CREATE POLICY "Users can insert their own clips" ON public.video_clips FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own clips" ON public.video_clips;
 CREATE POLICY "Users can update their own clips" ON public.video_clips FOR UPDATE USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own clips" ON public.video_clips;
 CREATE POLICY "Users can delete their own clips" ON public.video_clips FOR DELETE USING (auth.uid() = user_id);
 
 -- Create analysis_history table
-CREATE TABLE public.analysis_history (
+CREATE TABLE IF NOT EXISTS public.analysis_history (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   camera_id uuid REFERENCES public.cameras(id) ON DELETE CASCADE,
   user_id uuid NOT NULL,
@@ -38,12 +42,15 @@ CREATE TABLE public.analysis_history (
 
 ALTER TABLE public.analysis_history ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own analysis" ON public.analysis_history;
 CREATE POLICY "Users can view their own analysis" ON public.analysis_history FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own analysis" ON public.analysis_history;
 CREATE POLICY "Users can insert their own analysis" ON public.analysis_history FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own analysis" ON public.analysis_history;
 CREATE POLICY "Users can delete their own analysis" ON public.analysis_history FOR DELETE USING (auth.uid() = user_id);
 
 -- Create registered_persons table
-CREATE TABLE public.registered_persons (
+CREATE TABLE IF NOT EXISTS public.registered_persons (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL,
   name text NOT NULL,
@@ -58,13 +65,17 @@ CREATE TABLE public.registered_persons (
 
 ALTER TABLE public.registered_persons ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own persons" ON public.registered_persons;
 CREATE POLICY "Users can view their own persons" ON public.registered_persons FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own persons" ON public.registered_persons;
 CREATE POLICY "Users can insert their own persons" ON public.registered_persons FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own persons" ON public.registered_persons;
 CREATE POLICY "Users can update their own persons" ON public.registered_persons FOR UPDATE USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own persons" ON public.registered_persons;
 CREATE POLICY "Users can delete their own persons" ON public.registered_persons FOR DELETE USING (auth.uid() = user_id);
 
 -- Create zones table
-CREATE TABLE public.zones (
+CREATE TABLE IF NOT EXISTS public.zones (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   camera_id uuid REFERENCES public.cameras(id) ON DELETE CASCADE,
   user_id uuid NOT NULL,
@@ -79,13 +90,17 @@ CREATE TABLE public.zones (
 
 ALTER TABLE public.zones ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own zones" ON public.zones;
 CREATE POLICY "Users can view their own zones" ON public.zones FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own zones" ON public.zones;
 CREATE POLICY "Users can insert their own zones" ON public.zones FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can update their own zones" ON public.zones;
 CREATE POLICY "Users can update their own zones" ON public.zones FOR UPDATE USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own zones" ON public.zones;
 CREATE POLICY "Users can delete their own zones" ON public.zones FOR DELETE USING (auth.uid() = user_id);
 
 -- Create zone_events table
-CREATE TABLE public.zone_events (
+CREATE TABLE IF NOT EXISTS public.zone_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   zone_id uuid REFERENCES public.zones(id) ON DELETE CASCADE,
   user_id uuid NOT NULL,
@@ -97,12 +112,15 @@ CREATE TABLE public.zone_events (
 
 ALTER TABLE public.zone_events ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own zone events" ON public.zone_events;
 CREATE POLICY "Users can view their own zone events" ON public.zone_events FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own zone events" ON public.zone_events;
 CREATE POLICY "Users can insert their own zone events" ON public.zone_events FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own zone events" ON public.zone_events;
 CREATE POLICY "Users can delete their own zone events" ON public.zone_events FOR DELETE USING (auth.uid() = user_id);
 
 -- Create recognition_logs table
-CREATE TABLE public.recognition_logs (
+CREATE TABLE IF NOT EXISTS public.recognition_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   camera_id uuid REFERENCES public.cameras(id) ON DELETE CASCADE,
   person_id uuid REFERENCES public.registered_persons(id) ON DELETE SET NULL,
@@ -116,6 +134,9 @@ CREATE TABLE public.recognition_logs (
 
 ALTER TABLE public.recognition_logs ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users can view their own recognition logs" ON public.recognition_logs;
 CREATE POLICY "Users can view their own recognition logs" ON public.recognition_logs FOR SELECT USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can insert their own recognition logs" ON public.recognition_logs;
 CREATE POLICY "Users can insert their own recognition logs" ON public.recognition_logs FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can delete their own recognition logs" ON public.recognition_logs;
 CREATE POLICY "Users can delete their own recognition logs" ON public.recognition_logs FOR DELETE USING (auth.uid() = user_id);
