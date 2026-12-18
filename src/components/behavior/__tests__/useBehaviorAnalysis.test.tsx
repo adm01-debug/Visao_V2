@@ -230,9 +230,51 @@ describe('useBehaviorAnalysis — câmera sem thumbnail deixa de ser beco sem sa
     expect(capture).toHaveBeenCalledWith({
       cameraId: 'cam-1',
       hlsUrl: 'https://mtx/hls/cam1.m3u8',
+      fallbackHlsUrl: null,
     });
+    // Câmera já tem substream: não precisa de sessão efêmera do rtsp-preview.
+    expect(invoke).toHaveBeenCalledTimes(1);
     const corpo = (invoke.mock.calls[0]?.[1] as { body: Record<string, string> }).body;
     expect(corpo.imageUrl).toBe('https://bucket/cam-1.jpg');
+    expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('Análise concluída'));
+  });
+
+  it('sem substream, abre sessão efêmera do rtsp-preview e encerra depois', async () => {
+    linhasPorTabela.cameras = [
+      { id: 'cam-1', name: 'Portaria', status: 'online', thumbnail: null, substream_url: null },
+    ];
+    capture.mockResolvedValue({ status: 'done', publicUrl: 'https://bucket/cam-1.jpg' });
+    invoke.mockImplementation((nome: string, args: { body: Record<string, unknown> }) => {
+      if (nome === 'rtsp-preview' && args.body.action === 'start') {
+        return Promise.resolve({
+          data: { sessionId: 'sess-1', hlsUrl: 'https://mtx/hls/prev_xyz/index.m3u8' },
+          error: null,
+        });
+      }
+      if (nome === 'rtsp-preview' && args.body.action === 'stop') {
+        return Promise.resolve({ data: { stopped: true }, error: null });
+      }
+      return Promise.resolve({ data: { success: true, analysis: ANALISE_REAL }, error: null });
+    });
+
+    const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
+    await waitFor(() => expect(result.current.cameras).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.analyzeCamera('cam-1', 'Portaria');
+    });
+
+    expect(invoke).toHaveBeenCalledWith('rtsp-preview', {
+      body: { action: 'start', camera_id: 'cam-1' },
+    });
+    expect(capture).toHaveBeenCalledWith({
+      cameraId: 'cam-1',
+      hlsUrl: null,
+      fallbackHlsUrl: 'https://mtx/hls/prev_xyz/index.m3u8',
+    });
+    expect(invoke).toHaveBeenCalledWith('rtsp-preview', {
+      body: { action: 'stop', sessionId: 'sess-1' },
+    });
     expect(toastSuccess).toHaveBeenCalledWith(expect.stringContaining('Análise concluída'));
   });
 

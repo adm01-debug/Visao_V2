@@ -126,10 +126,36 @@ export function useBehaviorAnalysis() {
       let finalImageUrl = imageUrl;
       if (!finalImageUrl) {
         const cam = cameras.find((c) => c.id === cameraId);
-        const resultado = await capturarSnapshot({
-          cameraId,
-          hlsUrl: cam?.substream_url ?? null,
-        });
+        // Câmera recém-cadastrada costuma não ter substream ainda. Sem ele, a
+        // captura usa o stream principal por uma sessão efêmera do
+        // `rtsp-preview`: a URL do cofre não desce ao browser (gate
+        // check-no-plain-rtsp), então quem resolve é a edge, não aqui.
+        let fallbackHlsUrl: string | null = null;
+        let previewSessionId: string | null = null;
+        if (cam && !cam.substream_url) {
+          const { data: preview } = await supabase.functions.invoke('rtsp-preview', {
+            body: { action: 'start', camera_id: cameraId },
+          });
+          const sessao = preview as { sessionId?: string; hlsUrl?: string } | null;
+          if (sessao?.sessionId && sessao.hlsUrl) {
+            previewSessionId = sessao.sessionId;
+            fallbackHlsUrl = sessao.hlsUrl;
+          }
+        }
+        let resultado: Awaited<ReturnType<typeof capturarSnapshot>>;
+        try {
+          resultado = await capturarSnapshot({
+            cameraId,
+            hlsUrl: cam?.substream_url ?? null,
+            fallbackHlsUrl,
+          });
+        } finally {
+          if (previewSessionId) {
+            void supabase.functions.invoke('rtsp-preview', {
+              body: { action: 'stop', sessionId: previewSessionId },
+            });
+          }
+        }
         if (resultado.status === 'done' && resultado.publicUrl) {
           finalImageUrl = resultado.publicUrl;
           void queryClient.invalidateQueries({ queryKey: ['cameras-behavior'] });

@@ -23,7 +23,7 @@ export const IDLE_ACTIVITY_EVENTS = [
  * menor que 1 desliga a regra (devolve 0) em vez de derrubar a sessão de imediato.
  */
 export function parseIdleTimeoutMinutes(raw: string | undefined | null): number {
-  if (raw == null || raw.trim() === '') return 0;
+  if (raw === null || raw === undefined || raw.trim() === '') return 0;
   const minutes = Number(raw);
   if (!Number.isFinite(minutes) || minutes <= 0) return 0;
   return Math.min(Math.max(Math.round(minutes), 1), 24 * 60);
