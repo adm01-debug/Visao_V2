@@ -38,7 +38,9 @@ vi.mock('sonner', () => ({
   },
 }));
 vi.mock('@/components/VideoStreamPlayer', () => ({
-  VideoStreamPlayer: () => <div data-testid="player" />,
+  VideoStreamPlayer: ({ streamUrl }: { streamUrl?: string | null }) => (
+    <div data-testid="player" data-stream-url={streamUrl ?? ''} />
+  ),
 }));
 vi.mock('@/components/ZoneEditor', () => ({
   ZoneEditor: ({
@@ -125,5 +127,63 @@ describe('ZoneEditorSheet — gate de geometria', () => {
     expect(salvo.points.shape).toBe('polygon');
     // 5 pontos desenhados, 4 persistidos: o vértice repetido saiu
     expect(salvo.points.coordinates).toHaveLength(4);
+  });
+});
+
+/**
+ * A #366 tirou `cameras.stream_url` das telas (é a URL do cofre, barrada pelo gate
+ * `check-no-plain-rtsp`), mas deixou o ternário do preview com a MESMA condição nos
+ * dois ramos: `camera?.thumbnail ? <VideoStreamPlayer/> : camera?.thumbnail ? <img/>`.
+ * O `<img>` virou inalcançável e o player montava sem `streamUrl`, então
+ * `urlEfetivaDoStream` devolvia '' ("sem URL, sem vídeo") — a tela de desenhar zona
+ * ficava com retângulo vazio em vez da imagem da câmera.
+ */
+describe('ZoneEditorSheet — preview da câmera', () => {
+  it('com substream público, monta o player com essa URL', () => {
+    render(
+      <ZoneEditorSheet
+        isOpen
+        onClose={vi.fn()}
+        camera={{ ...CAMERA, substream_url: 'https://mtx/hls/cam1.m3u8', thumbnail: null }}
+        zone={null}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByTestId('player')).toHaveAttribute(
+      'data-stream-url',
+      'https://mtx/hls/cam1.m3u8'
+    );
+    expect(screen.queryByAltText('Portaria')).toBeNull();
+  });
+
+  it('sem substream mas com thumbnail, cai na imagem em vez de player vazio', () => {
+    render(
+      <ZoneEditorSheet
+        isOpen
+        onClose={vi.fn()}
+        camera={{ ...CAMERA, substream_url: null, thumbnail: 'https://bucket/cam-1.jpg' }}
+        zone={null}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByAltText('Portaria')).toHaveAttribute('src', 'https://bucket/cam-1.jpg');
+    expect(screen.queryByTestId('player')).toBeNull();
+  });
+
+  it('sem substream e sem thumbnail, não monta player nem imagem', () => {
+    render(
+      <ZoneEditorSheet
+        isOpen
+        onClose={vi.fn()}
+        camera={{ ...CAMERA, substream_url: null, thumbnail: null }}
+        zone={null}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.queryByTestId('player')).toBeNull();
+    expect(screen.queryByAltText('Portaria')).toBeNull();
   });
 });

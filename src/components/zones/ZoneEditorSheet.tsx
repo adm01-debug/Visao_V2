@@ -45,6 +45,8 @@ interface ZoneEditorSheetProps {
     id: string;
     name: string;
     stream_url?: string | null;
+    /** HLS público — o único que pode descer ao browser (gate `check-no-plain-rtsp`). */
+    substream_url?: string | null;
     stream_protocol?: string | null;
     thumbnail?: string | null;
   } | null;
@@ -205,9 +207,10 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
               </div>
             </div>
             <div className="aspect-video bg-foreground rounded-lg overflow-hidden relative border-2 border-dashed border-muted">
-              {camera?.thumbnail ? (
+              {camera?.substream_url ? (
                 <VideoStreamPlayer
                   cameraId={camera.id}
+                  streamUrl={camera.substream_url}
                   protocol={(camera.stream_protocol as StreamProtocol) || 'hls'}
                   cameraName={camera.name}
                 />
