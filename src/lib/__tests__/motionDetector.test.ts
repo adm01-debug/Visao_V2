@@ -57,7 +57,9 @@ describe('detectMotion', () => {
     const atual = pinta(referencia, 0, 0, 5, 5); // 25 pixels = 0,25%
     const r = detectMotion(atual, referencia, { step: 1, ratioThreshold: 0.05 });
     expect(r?.detected).toBe(false);
-    expect(detectMotion(atual, referencia, { step: 1, ratioThreshold: 0.001 })?.detected).toBe(true);
+    expect(detectMotion(atual, referencia, { step: 1, ratioThreshold: 0.001 })?.detected).toBe(
+      true
+    );
   });
 
   it('frames de tamanhos diferentes n?o s?o compar?veis (troca de qualidade do stream)', () => {
