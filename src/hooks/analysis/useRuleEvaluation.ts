@@ -11,10 +11,13 @@ import { matchesRuleZone, type ZoneLike } from '@/hooks/zone-detection/matchesRu
 export function useRuleEvaluation(
   cameraId: string,
   rules: DbRule[],
-  zonesById?: Map<string, ZoneLike> | null
+  zonesById?: Map<string, ZoneLike> | null,
+  /** Prova de movimento no frame atual (detector local). `null` = sem prova. */
+  motionProbe?: () => { detected: boolean } | null
 ) {
   const rulesRef = useRef<DbRule[]>(rules);
   const zonesRef = useRef<Map<string, ZoneLike> | null | undefined>(zonesById);
+  const motionProbeRef = useRef(motionProbe);
 
   useEffect(() => {
     rulesRef.current = rules;
@@ -23,6 +26,10 @@ export function useRuleEvaluation(
   useEffect(() => {
     zonesRef.current = zonesById;
   }, [zonesById]);
+
+  useEffect(() => {
+    motionProbeRef.current = motionProbe;
+  }, [motionProbe]);
 
   const evaluateRules = useCallback(
     (analysis: AnalysisResult, _analysisType: AnalysisType): RuleEvaluation[] => {
@@ -60,6 +67,13 @@ export function useRuleEvaluation(
                 actualValue = (analysis as SafetyAnalysis).ppe_compliance?.non_compliant || 0;
               }
               break;
+            case 'motion_detection': {
+              // Detector local por diferenca de frames. Sem prova (frame nao
+              // disponivel, canvas contaminado) o cliente nao afirma nada: 0.
+              const probe = motionProbeRef.current?.();
+              actualValue = probe?.detected ? 1 : 0;
+              break;
+            }
           }
 
           const expectedValue = (condition?.value as number) || 0;
