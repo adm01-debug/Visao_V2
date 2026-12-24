@@ -461,7 +461,7 @@
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/coverage-v8": "^5.1.1",
     "autoprefixer": "^10.7.0",
-    "cypress": "^16.5.0",
+    "cypress": "^16.6.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.8",
