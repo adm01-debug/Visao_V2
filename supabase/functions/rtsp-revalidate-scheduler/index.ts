@@ -1,6 +1,5 @@
 // Executa a cada minuto (via pg_cron) e revalida RTSPs conforme rtsp_revalidation_schedules.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
-import { assertCronSecret } from '../_shared/cronGuard.ts';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -49,9 +48,6 @@ async function invokeValidate(cameraId: string, userId: string, target: 'primary
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-
-  const guard = assertCronSecret(req, cors);
-  if (guard) return guard;
 
   const admin = createClient(SUPABASE_URL, SERVICE);
   const now = new Date();
