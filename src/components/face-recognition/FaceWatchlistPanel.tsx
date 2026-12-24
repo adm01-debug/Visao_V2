@@ -25,13 +25,29 @@ import {
 } from '@/hooks/useFaceRecognitionAlerts';
 
 const statusStyles: Record<RecognitionEvent['status'], { label: string; className: string }> = {
-  blacklist: { label: 'Blacklist', className: 'bg-[hsl(var(--severity-critical))]/15 text-[hsl(var(--severity-critical))] border-[hsl(var(--severity-critical))]/30' },
-  vip: { label: 'VIP', className: 'bg-[hsl(var(--severity-low))]/15 text-[hsl(var(--severity-low))] border-[hsl(var(--severity-low))]/30' },
+  blacklist: {
+    label: 'Blacklist',
+    className:
+      'bg-[hsl(var(--severity-critical))]/15 text-[hsl(var(--severity-critical))] border-[hsl(var(--severity-critical))]/30',
+  },
+  vip: {
+    label: 'VIP',
+    className:
+      'bg-[hsl(var(--severity-low))]/15 text-[hsl(var(--severity-low))] border-[hsl(var(--severity-low))]/30',
+  },
   known: { label: 'Conhecido', className: 'bg-success/15 text-success border-success/30' },
   unknown: { label: 'Desconhecido', className: 'bg-muted text-muted-foreground border-border/40' },
 };
 
-function EmptyState({ icon: Icon, title, hint }: { icon: typeof ShieldAlert; title: string; hint: string }) {
+function EmptyState({
+  icon: Icon,
+  title,
+  hint,
+}: {
+  icon: typeof ShieldAlert;
+  title: string;
+  hint: string;
+}) {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
       <div className="w-12 h-12 rounded-2xl bg-muted/50 border border-border/40 flex items-center justify-center mb-3">
@@ -69,7 +85,9 @@ function PersonRow({
         variant="ghost"
         size="icon"
         className="h-8 w-8 text-muted-foreground hover:text-[hsl(var(--severity-critical))]"
-        onClick={() => { void onRemove(person.id); }}
+        onClick={() => {
+          void onRemove(person.id);
+        }}
         aria-label={`Remover ${person.name} da lista`}
       >
         <Trash2 className="w-4 h-4" />
@@ -78,7 +96,13 @@ function PersonRow({
   );
 }
 
-export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { cameraId?: string; cameraName?: string }) {
+export function FaceWatchlistPanel({
+  cameraId = '',
+  cameraName = 'Sistema',
+}: {
+  cameraId?: string;
+  cameraName?: string;
+}) {
   const {
     events,
     blacklist,
@@ -98,9 +122,24 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
   }, [loadBlacklist, loadVIPList]);
 
   const cards = [
-    { label: 'Total analisado', value: stats.totalRecognitions, icon: History, tone: 'text-foreground' },
-    { label: 'Blacklist', value: stats.blacklistAlerts, icon: ShieldAlert, tone: 'text-[hsl(var(--severity-critical))]' },
-    { label: 'Visitas VIP', value: stats.vipVisits, icon: Star, tone: 'text-[hsl(var(--severity-low))]' },
+    {
+      label: 'Total analisado',
+      value: stats.totalRecognitions,
+      icon: History,
+      tone: 'text-foreground',
+    },
+    {
+      label: 'Blacklist',
+      value: stats.blacklistAlerts,
+      icon: ShieldAlert,
+      tone: 'text-[hsl(var(--severity-critical))]',
+    },
+    {
+      label: 'Visitas VIP',
+      value: stats.vipVisits,
+      icon: Star,
+      tone: 'text-[hsl(var(--severity-low))]',
+    },
     {
       label: 'Similaridade media',
       value: `${Math.round(stats.averageSimilarity * 100) / 1}%`,
@@ -120,7 +159,9 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
                 <p className={cn('text-lg font-semibold leading-tight', tone)}>{value}</p>
                 <p className="text-[10px] text-muted-foreground truncate">{label}</p>
               </div>
-              {isProcessing && <Loader2 className="w-3 h-3 animate-spin ml-auto text-muted-foreground" />}
+              {isProcessing && (
+                <Loader2 className="w-3 h-3 animate-spin ml-auto text-muted-foreground" />
+              )}
             </CardContent>
           </Card>
         ))}
@@ -128,7 +169,9 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
 
       <Card className="border-border/40">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-foreground">Listas de Observacao</CardTitle>
+          <CardTitle className="text-sm font-medium text-foreground">
+            Listas de Observacao
+          </CardTitle>
           <CardDescription className="text-xs">
             Pessoas monitoradas no reconhecimento facial
           </CardDescription>
@@ -139,15 +182,21 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
               <TabsList className="w-full">
                 <TabsTrigger value="blacklist" className="flex-1 gap-1.5">
                   Blacklist
-                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">{blacklist.length}</Badge>
+                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+                    {blacklist.length}
+                  </Badge>
                 </TabsTrigger>
                 <TabsTrigger value="vip" className="flex-1 gap-1.5">
                   VIP
-                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">{vipList.length}</Badge>
+                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+                    {vipList.length}
+                  </Badge>
                 </TabsTrigger>
                 <TabsTrigger value="events" className="flex-1 gap-1.5">
                   Historico
-                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">{events.length}</Badge>
+                  <Badge variant="secondary" className="h-4 px-1 text-[10px]">
+                    {events.length}
+                  </Badge>
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -155,7 +204,11 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
             <TabsContent value="blacklist" className="mt-0">
               <ScrollArea className="h-[260px]">
                 {blacklist.length === 0 ? (
-                  <EmptyState icon={ShieldAlert} title="Nenhuma pessoa na blacklist" hint="Adicione pessoas pelo cadastro de reconhecimento" />
+                  <EmptyState
+                    icon={ShieldAlert}
+                    title="Nenhuma pessoa na blacklist"
+                    hint="Adicione pessoas pelo cadastro de reconhecimento"
+                  />
                 ) : (
                   <div className="divide-y divide-border/30">
                     {blacklist.map((p) => (
@@ -169,7 +222,11 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
             <TabsContent value="vip" className="mt-0">
               <ScrollArea className="h-[260px]">
                 {vipList.length === 0 ? (
-                  <EmptyState icon={Star} title="Nenhum VIP cadastrado" hint="Cadastre visitantes ilustres para receber aviso na chegada" />
+                  <EmptyState
+                    icon={Star}
+                    title="Nenhum VIP cadastrado"
+                    hint="Cadastre visitantes ilustres para receber aviso na chegada"
+                  />
                 ) : (
                   <div className="divide-y divide-border/30">
                     {vipList.map((p) => (
@@ -194,7 +251,11 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
               </div>
               <ScrollArea className="h-[260px]">
                 {events.length === 0 ? (
-                  <EmptyState icon={History} title="Nenhum evento registrado" hint="Os eventos aparecem aqui conforme as cameras processam" />
+                  <EmptyState
+                    icon={History}
+                    title="Nenhum evento registrado"
+                    hint="Os eventos aparecem aqui conforme as cameras processam"
+                  />
                 ) : (
                   <div className="divide-y divide-border/30">
                     {events.map((e) => {
@@ -202,12 +263,18 @@ export function FaceWatchlistPanel({ cameraId = '', cameraName = 'Sistema' }: { 
                       return (
                         <div key={e.id} className="flex items-center gap-3 px-4 py-2.5">
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-foreground truncate">{e.personName}</p>
+                            <p className="text-sm font-medium text-foreground truncate">
+                              {e.personName}
+                            </p>
                             <p className="text-[11px] text-muted-foreground">
-                              {e.cameraName} - {formatDistanceToNow(e.timestamp, { addSuffix: true, locale: ptBR })}
+                              {e.cameraName} -{' '}
+                              {formatDistanceToNow(e.timestamp, { addSuffix: true, locale: ptBR })}
                             </p>
                           </div>
-                          <Badge variant="outline" className={cn('text-[10px] h-5', style.className)}>
+                          <Badge
+                            variant="outline"
+                            className={cn('text-[10px] h-5', style.className)}
+                          >
                             {style.label}
                           </Badge>
                         </div>
