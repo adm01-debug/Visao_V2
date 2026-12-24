@@ -21,7 +21,8 @@ import { LiveFaceRecognition } from '@/components/LiveFaceRecognition';
 import { FaceWatchlistPanel } from '@/components/face-recognition/FaceWatchlistPanel';
 import { MultiCameraRecognition } from '@/components/MultiCameraRecognition';
 import { RecognizedFace } from '@/hooks/useRealtimeRecognition';
-import { useFaceAPI } from '@/hooks/useFaceAPI';
+import { useFaceAPI, type FaceMatch, type FaceMatchStatus } from '@/hooks/useFaceAPI';
+import { useFaceRecognitionAlerts } from '@/hooks/useFaceRecognitionAlerts';
 import { useFeatureReadyMark } from '@/hooks/useFeatureReadyMark';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -34,9 +35,30 @@ interface RecognitionEvent {
   cameraName: string;
 }
 
+/**
+ * Converte o resultado do reconhecimento ao vivo (`RecognizedFace`) para o
+ * contrato de `useFaceRecognitionAlerts` (`FaceMatch`). Sem isso os alertas de
+ * blacklist/VIP nunca disparam: o hook espera `FaceMatch`, o realtime devolve
+ * `RecognizedFace`.
+ */
+function toFaceMatch(face: RecognizedFace): FaceMatch | null {
+  if (!face.bestMatch) return null;
+  const listType = face.bestMatch.listType as FaceMatchStatus | null;
+  const status: FaceMatchStatus =
+    listType === 'blacklist' || listType === 'vip' ? listType : 'known';
+  return {
+    personId: face.bestMatch.personId,
+    personName: face.bestMatch.personName,
+    status,
+    similarity: face.bestMatch.similarity,
+    isMatch: true,
+  };
+}
+
 export default function FaceRecognitionPage() {
   useFeatureReadyMark('FaceRecognitionPage');
   const { isLoaded: _isLoaded, loadModels: _loadModels, detectFaces: _detectFaces } = useFaceAPI();
+  const { processRecognition } = useFaceRecognitionAlerts();
   const [activeTab, setActiveTab] = useState<'webcam' | 'multicam'>('multicam');
   const [recognitionHistory, setRecognitionHistory] = useState<RecognitionEvent[]>([]);
   const [stats, setStats] = useState({
@@ -59,6 +81,9 @@ export default function FaceRecognitionPage() {
       totalToday: prev.totalToday + 1,
       knownToday: prev.knownToday + 1,
     }));
+    const match = toFaceMatch(face);
+    const match = toFaceMatch(face);
+    if (match) void fireAlert(match);
   };
 
   const handleUnknownFace = (face: RecognizedFace) => {
@@ -74,6 +99,7 @@ export default function FaceRecognitionPage() {
       totalToday: prev.totalToday + 1,
       unknownToday: prev.unknownToday + 1,
     }));
+    void fireAlert({ status: 'unknown', isMatch: false });
   };
 
   return (
