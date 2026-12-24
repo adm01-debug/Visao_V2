@@ -44,6 +44,13 @@ function luminancia(data: Uint8ClampedArray, offset: number): number {
   return 0.299 * data[offset] + 0.587 * data[offset + 1] + 0.114 * data[offset + 2];
 }
 
+/** O que o detector precisa de um frame ? `ImageData` satisfaz sem convers?o. */
+export interface FrameLike {
+  readonly width: number;
+  readonly height: number;
+  readonly data: Uint8ClampedArray;
+}
+
 /**
  * Compara dois frames de mesmo tamanho.
  *
@@ -52,8 +59,8 @@ function luminancia(data: Uint8ClampedArray, offset: number): number {
  * qualidade do stream).
  */
 export function detectMotion(
-  current: ImageData,
-  reference: ImageData,
+  current: FrameLike,
+  reference: FrameLike,
   config: MotionDetectorConfig = {}
 ): MotionAnalysis | null {
   if (current.width !== reference.width || current.height !== reference.height) return null;
