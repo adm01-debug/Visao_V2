@@ -6,6 +6,10 @@
 > adaptadores de AWS, Azure, GCP, Firebase, Stripe, MercadoPago, Twitch,
 > YouTube, Zoom, Bitrix24, Google Calendar ou MS Graph — grep = 0 em todo o repo.
 >
+> **Bitrix24 (2026-12-24):** fora do ecossistema. Nada novo deve ser construido
+> em cima dele - CRM, pipeline e automacao sao do proprio VISAO. Ver
+> `docs/estado/06-INTEGRACOES.md`.
+>
 > Integrações **reais**: Supabase (Postgres + Auth + Storage + Realtime), Telegram
 > (`notify-alert`), Resend (e-mail), MediaMTX (streaming), Mapbox
 > (`get-mapbox-token`) e NVR Dahua por CGI (`nvr-recording-download`).
@@ -51,7 +55,6 @@
 
 ### 🔧 Ferramentas
 
-- **Bitrix24** - CRM e automação
 - **Google Calendar** - Agendamento
 - **Microsoft Graph** - Office 365
 

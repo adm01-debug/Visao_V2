@@ -113,6 +113,7 @@ export function VideoStreamPlayer({
     takeSnapshot,
     toggleFullscreen,
     reconnect,
+    getCurrentFrame,
   } = useVideoStream({
     url,
     protocol,
@@ -208,6 +209,7 @@ export function VideoStreamPlayer({
     cameraId,
     cameraName,
     getFrame: getMaskedFrameForAnalysis,
+    getMotionFrame: getCurrentFrame,
     rules: analysisRules,
     zonesById,
     autoStart: false,
