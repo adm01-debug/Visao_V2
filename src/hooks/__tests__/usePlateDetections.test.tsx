@@ -10,10 +10,10 @@ function makeQuery(rows: unknown[]) {
   q.order = chain;
   q.limit = chain;
   q.eq = chain;
-  q.insert = vi.fn(() => q);
-  q.delete = chain;
+  q.delete = vi.fn(async () => ({ error: null }));
   q.single = vi.fn(async () => ({ data: insertedRow, error: null }));
-  q.then = (res: (v: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(res);
+  const resolved = Promise.resolve({ data: rows, error: null });
+  q.then = (res: (v: unknown) => unknown) => resolved.then(res);
   return q;
 }
 
@@ -33,7 +33,7 @@ vi.mock('@/integrations/supabase/client', () => ({
           created_at: '2026-01-02T00:00:00Z',
           ...payload,
         };
-        return q;
+        return { select: () => q };
       });
       return q;
     },
@@ -126,8 +126,8 @@ describe('usePlateDetections', () => {
     platesRef.current = [regPlate('XYZ9K88', 'blacklist')];
     const { result } = await mount();
 
-    await act(async () => {
-      await result.current.addDetection({
+    act(() => {
+      void result.current.addDetection({
         plate: 'xyz9k88',
         confidence: 0.95,
         camera_id: 'cam-1',
@@ -150,8 +150,8 @@ describe('usePlateDetections', () => {
     platesRef.current = [regPlate('ABC1D23', 'whitelist')];
     const { result } = await mount();
 
-    await act(async () => {
-      await result.current.addDetection({
+    act(() => {
+      void result.current.addDetection({
         plate: 'ABC1D23',
         confidence: 0.9,
         camera_id: 'cam-1',
