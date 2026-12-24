@@ -52,9 +52,9 @@ vi.mock('@/lib/offlineMutations', () => ({
 
 vi.mock('@/lib/queryTimeout', () => ({ querySignal: () => undefined }));
 
-import { useCameras } from '../useCameras';
+import { useCameras, camerasQueryKey } from '../useCameras';
 
-const testClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+let testClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 function wrapper({ children }: { children: React.ReactNode }) {
   return <QueryClientProvider client={testClient}>{children}</QueryClientProvider>;
@@ -66,7 +66,7 @@ function renderCameras() {
 
 describe('useCameras', () => {
   beforeEach(() => {
-    testClient.clear();
+    testClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     camerasRef.current = [];
     estaOffline.mockReturnValue(false);
     insertSingle.mockReset();
@@ -111,7 +111,8 @@ describe('useCameras', () => {
     );
     expect(insertSingle).not.toHaveBeenCalled();
     expect(toastInfo).toHaveBeenCalled();
-    expect(result.current.cameras.some((c) => c.name === 'Offline Cam')).toBe(true);
+    const cached = testClient.getQueryData<{ name: string }[]>(camerasQueryKey('user-1'));
+    expect(cached?.some((c) => c.name === 'Offline Cam')).toBe(true);
   });
 
   it('offline: update otimista altera o item no cache', async () => {
@@ -124,7 +125,8 @@ describe('useCameras', () => {
       await result.current.updateCamera('c1', { name: 'Nova' } as never);
     });
 
-    expect(result.current.cameras[0]).toMatchObject({ name: 'Nova' });
+    const cached = testClient.getQueryData<{ name: string }[]>(camerasQueryKey('user-1'));
+    expect(cached?.[0]).toMatchObject({ name: 'Nova' });
     expect(updateSingle).not.toHaveBeenCalled();
   });
 
@@ -138,7 +140,8 @@ describe('useCameras', () => {
       await result.current.deleteCamera('c1');
     });
 
-    expect(result.current.cameras).toHaveLength(0);
+    const cached = testClient.getQueryData<unknown[]>(camerasQueryKey('user-1'));
+    expect(cached).toHaveLength(0);
     expect(deleteEq).not.toHaveBeenCalled();
   });
 
