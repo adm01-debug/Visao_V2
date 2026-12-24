@@ -5,16 +5,19 @@
  * CONFERIR um selo depois — a prova existia no banco e era invisível.
  */
 
+import { useState } from 'react';
 import { PageContent } from '@/components/layout/MainLayout';
 import { PageMeta } from '@/components/PageMeta';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { FileCheck2, RefreshCw } from 'lucide-react';
+import { FileCheck2, Lock, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEvidenceExports } from '@/hooks/useEvidenceExports';
 import { EvidenceExportsTable } from '@/components/evidence/EvidenceExportsTable';
 import { DossierVerifierCard } from '@/components/evidence/DossierVerifierCard';
+import { EvidenceShareDialog } from '@/components/evidence/EvidenceShareDialog';
+import { EvidenceSealDialog } from '@/components/evidence/EvidenceSealDialog';
 import { toast } from '@/hooks/use-toast';
 import type { Tone } from '@/lib/evidence/exportRegistryView';
 
@@ -37,7 +40,11 @@ export default function EvidenceExportsPage() {
     isVerifyingAll,
     downloadDossier,
     downloadingId,
+    issueShareLink,
   } = useEvidenceExports();
+
+  const [shareTarget, setShareTarget] = useState<string | null>(null);
+  const [sealOpen, setSealOpen] = useState(false);
 
   return (
     <PageContent className="container mx-auto space-y-6 p-4 md:p-6">
@@ -63,6 +70,14 @@ export default function EvidenceExportsPage() {
               aria-hidden="true"
             />
             Recarregar
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => setSealOpen(true)}
+            title="Monta um selo novo a partir dos arquivos de custódia"
+          >
+            <Lock className="mr-2 h-4 w-4" aria-hidden="true" />
+            Selar exportação
           </Button>
           <Button onClick={() => void verifyAll()} disabled={isVerifyingAll || views.length === 0}>
             {isVerifyingAll ? 'Conferindo…' : 'Conferir todas'}
@@ -111,6 +126,7 @@ export default function EvidenceExportsPage() {
         views={views}
         isLoading={isLoading}
         onVerify={(id) => void verify(id)}
+        onShare={setShareTarget}
         downloadingId={downloadingId}
         onDownloadDossier={(id) => {
           void downloadDossier(id).then((r) => {
@@ -123,7 +139,28 @@ export default function EvidenceExportsPage() {
         }}
       />
 
+      <EvidenceSealDialog
+        open={sealOpen}
+        onOpenChange={setSealOpen}
+        onSealed={(sealed) => {
+          toast({
+            title: 'Exportação selada',
+            description: `Veredito: ${sealed.verdict} · cobertura ${(sealed.coverageRatio * 100).toFixed(1)}%`,
+          });
+          refetch();
+        }}
+      />
+
       <DossierVerifierCard />
+
+      <EvidenceShareDialog
+        open={shareTarget !== null}
+        exportId={shareTarget}
+        onOpenChange={(open) => {
+          if (!open) setShareTarget(null);
+        }}
+        onIssue={issueShareLink}
+      />
     </PageContent>
   );
 }

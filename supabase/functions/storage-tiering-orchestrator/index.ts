@@ -13,6 +13,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { assertCronSecret } from '../_shared/cronGuard.ts';
 
 const logger = createLogger('storage-tiering-orchestrator');
 
@@ -115,6 +116,10 @@ async function invokeTier(
         'Content-Type': 'application/json',
         Authorization: `Bearer ${SERVICE_ROLE}`,
         'x-orchestrator': '1',
+        // O tier chamado tem a mesma guarda: sem o segredo ele responde 401.
+        ...(Deno.env.get('RETENTION_SECRET')
+          ? { 'x-cron-secret': Deno.env.get('RETENTION_SECRET')! }
+          : {}),
       },
       body: JSON.stringify({ batch_size: batch, dry_run: false }),
     });
@@ -181,9 +186,16 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  // Auth: exige admin OU x-orchestrator (chamada via pg_cron com service role)
+  // Auth: o pg_cron se identifica com `x-orchestrator: 1` MAIS o segredo
+  // compartilhado. Antes bastava o header, que qualquer cliente na internet
+  // enviava - a edge ficava aberta e queimava cota. `assertCronSecret` e
+  // retrocompativel: sem RETENTION_SECRET configurado a checagem fica
+  // desligada (mesmo comportamento anterior).
   const isCron = req.headers.get('x-orchestrator') === '1';
-  if (!isCron) {
+  if (isCron) {
+    const guard = assertCronSecret(req, cors);
+    if (guard) return guard;
+  } else {
     const auth = req.headers.get('authorization') ?? '';
     const jwt = auth.replace(/^Bearer\s+/i, '');
     const { data: userData } = await admin.auth.getUser(jwt);
@@ -284,6 +296,14 @@ Deno.serve(async (req) => {
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
   } finally {
-    await admin.rpc('pg_advisory_unlock' as never, { key: ORCH_LOCK_KEY } as never).catch(() => {});
+    // `rpc()` devolve um PostgrestFilterBuilder, que tem `.then` mas NAO tem
+    // `.catch`: chamar `.catch` aqui lancava TypeError dentro do `finally` e
+    // transformava toda execucao bem-sucedida em HTTP 500 (o trabalho era
+    // concluido e gravado em storage_tiering_runs antes do erro).
+    try {
+      await admin.rpc('pg_advisory_unlock' as never, { key: ORCH_LOCK_KEY } as never);
+    } catch {
+      /* liberar o lock e best-effort: a conexao cai sozinha no fim da request */
+    }
   }
 });

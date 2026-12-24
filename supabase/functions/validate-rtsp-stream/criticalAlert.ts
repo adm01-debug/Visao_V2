@@ -105,7 +105,7 @@ export async function maybeAlertCriticalScore(
 
   const allChannels: string[] = Array.isArray(cfg?.channels)
     ? (cfg!.channels as string[]).filter((c) =>
-        ['email', 'telegram', 'webhook', 'push'].includes(c)
+        ['email', 'telegram', 'sms', 'webhook', 'push'].includes(c)
       )
     : [];
   if (allChannels.length === 0) {

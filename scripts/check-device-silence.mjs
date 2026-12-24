@@ -17,8 +17,11 @@ const ok = (cond, msg) => {
   if (!cond) failures.push(msg);
 };
 
+// O SQL deste gate carrega a matriz de 64 dispositivos (~250 KB). Passar isso em
+// `-c` estoura o limite de argv do SO (spawnSync E2BIG), entao o texto vai por stdin.
 const psql = (sql) =>
-  execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-tA', '-F', '\u0001', '-c', sql], {
+  execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-tA', '-F', '\u0001'], {
+    input: sql,
     encoding: 'utf8',
   });
 
@@ -72,8 +75,12 @@ if (job === null) {
 } else {
   ok(job !== undefined, 'G2 vigilância de silêncio de dispositivo não está agendada');
   if (job) {
-    ok(job[0] === '*/10 * * * *', `G2 cadência inesperada (${job[0]})`);
-    ok(job[1] === 't', 'G2 agendamento existe mas está inativo');
+    // A cadência é 10 min, mas o minuto de partida foi deslocado por
+    // 20261203210000_espalha_crons_startup_timeout.sql (2-59/10). Comparar com a
+    // forma literal reprovava um agendamento correto.
+    ok(/^(?:\d{1,2}-59|\*)\/10 \* \* \* \*$/.test(job[0]), `G2 cadência inesperada (${job[0]})`);
+    // `active::text` sai como 'true'/'false', não 't'/'f'.
+    ok(job[1] === 't' || job[1] === 'true', 'G2 agendamento existe mas está inativo');
   }
 }
 

@@ -94,11 +94,35 @@ const coverage = query(`
 /** psql serializa boolean como 'true'/'false' em -tA (não 't'/'f'). */
 const isTrue = (v) => v === 't' || v === 'true';
 
+/**
+ * Particionamento descontinuado é estado conhecido em produção, não erro de
+ * conexão: o dump/restore lógico da Lovable converteu os pais em tabelas heap
+ * (`docs/estado/04-DADOS.md`). O gate continua vigiando a cobertura caso o
+ * particionamento volte, e passa a acusar o resíduo que ficou para trás.
+ */
+let discontinued = false;
 if (coverage.length === 0) {
-  errors.push(
-    'Nenhum pai particionado por RANGE com `user_id` encontrado — o gate perderia o sentido. ' +
-      'Verifique a conexão ou remova o gate se o particionamento foi descontinuado.'
-  );
+  const alvo = query(`
+    SELECT c.relname, c.relkind::text
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public'
+      AND c.relname IN ('plate_detections', 'recognition_logs');
+  `);
+  const heap = alvo.filter(([, kind]) => kind === 'r').map(([name]) => name);
+  if (heap.length > 0) {
+    discontinued = true;
+    warnings.push(
+      `Particionamento descontinuado: ${heap.join(', ')} são tabelas heap. ` +
+        'Os pais particionados nunca existiram neste banco (dump/restore lógico). ' +
+        'Cobertura futura não se aplica; o gate segue aqui caso o particionamento volte.'
+    );
+  } else {
+    errors.push(
+      'Nenhum pai particionado por RANGE com `user_id` encontrado e nenhuma tabela alvo como heap — ' +
+        'verifique a conexão antes de concluir que o particionamento foi descontinuado.'
+    );
+  }
 }
 
 for (const [parent, lastBound, hasDefault, monthsAhead] of coverage) {
@@ -165,6 +189,11 @@ try {
     warnings.push('`partition_maintenance_runs` vazia — a rotina ainda não rodou neste banco.');
   } else if (!isTrue(runs[0][0])) {
     errors.push(`Última manutenção de partições falhou em ${runs[0][2]}: ${runs[0][1]}`);
+  } else if (discontinued) {
+    warnings.push(
+      `Última manutenção de partições (${runs[0][2]}) reportou sucesso sem nenhum pai ` +
+        'particionado: a rotina roda no vazio.'
+    );
   }
 } catch {
   warnings.push('Sem acesso a `partition_maintenance_runs` nesta conexão — verificação pulada.');
@@ -179,8 +208,16 @@ try {
   `);
   const active = jobs.filter((j) => isTrue(j[2]));
   if (active.length === 0) {
+    if (!discontinued) {
+      errors.push(
+        'Nenhum job pg_cron ativo chamando `ensure_future_partitions` — a cobertura vai expirar silenciosamente.'
+      );
+    }
+  } else if (discontinued) {
     errors.push(
-      'Nenhum job pg_cron ativo chamando `ensure_future_partitions` — a cobertura vai expirar silenciosamente.'
+      `Particionamento descontinuado, mas ${active.length} job(s) pg_cron ainda chamam ` +
+        `\`ensure_future_partitions\` (${active.map((j) => j[0]).join(', ')}). ` +
+        'A rotina reporta sucesso sem nada para manter: é gasto e falso verde. Desative os jobs.'
     );
   }
 } catch {

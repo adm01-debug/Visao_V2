@@ -400,6 +400,22 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-e1c1d4b146c81c19",
+      "kind": "legacy",
+      "files": ["scripts/check-camera-schedules-executor.mjs"],
+      "manual": ["node", "scripts/check-camera-schedules-executor.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-6cca2d189dfd45cb",
+      "kind": "legacy",
+      "files": ["scripts/check-camera-schedules-executor.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-camera-schedules-executor.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-fae45c9bc2b8f31e",
       "kind": "legacy",
       "files": ["scripts/check-critical-path.mjs"],
@@ -420,6 +436,22 @@
       "kind": "legacy",
       "files": ["scripts/check-dba-privileges.mjs"],
       "manual": ["node", "scripts/check-dba-privileges.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-grants-tabelas-20261211",
+      "kind": "legacy",
+      "files": ["scripts/check-grants-tabelas.mjs"],
+      "manual": ["node", "scripts/check-grants-tabelas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-10e4142646bb6baa",
+      "kind": "legacy",
+      "files": ["scripts/check-delete-account-lgpd.mjs"],
+      "manual": ["node", "scripts/check-delete-account-lgpd.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
@@ -608,6 +640,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-aa8cb831ec885924",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-deployed.mjs"],
+      "manual": ["node", "scripts/check-edge-deployed.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de producao: verifica que cada edge do repo responde (nao 404) no projeto publicado. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-0c45aacba3ec0565",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-alerts.mjs"],
@@ -622,6 +662,30 @@
       "manual": ["node", "scripts/check-maintenance-console.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-heatmap-snapshots-gate-n109",
+      "kind": "legacy",
+      "files": ["scripts/check-heatmap-snapshots.mjs"],
+      "manual": ["node", "scripts/check-heatmap-snapshots.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de banco do produtor de heatmap_snapshots (N-109); referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-telegram-config-gate-n055",
+      "kind": "legacy",
+      "files": ["scripts/check-telegram-config.mjs"],
+      "manual": ["node", "scripts/check-telegram-config.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de banco da configuracao de Telegram no servidor (N-055); referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-api-keys-gate-n182",
+      "kind": "legacy",
+      "files": ["scripts/check-api-keys.mjs"],
+      "manual": ["node", "scripts/check-api-keys.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de banco da chave de integrador (N-182); referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-f9d4224eee2f7e4d",
@@ -824,6 +888,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-adbe5368edaba9ef",
+      "kind": "legacy",
+      "files": ["scripts/check-settings-backup-import.mjs"],
+      "manual": ["node", "scripts/check-settings-backup-import.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-daacfc642446035e",
       "kind": "legacy",
       "files": ["scripts/check-single-usage.mjs"],
@@ -928,6 +1000,14 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-9b0f5f7a6e7d1c42",
+      "kind": "legacy",
+      "files": ["scripts/format-sdk.mjs"],
+      "manual": ["node", "scripts/format-sdk.mjs"],
+      "triggers": ["manual"],
+      "reason": "Chamado por scripts/generate-api-sdk.mjs (sdk:generate/sdk:check) para aplicar Prettier ao SDK gerado; sem gatilho próprio no CI. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-72cfcfdea245838e",
       "kind": "legacy",
       "files": ["scripts/generate-audit-pdf.mjs"],
@@ -950,6 +1030,22 @@
       "manual": ["sh", "scripts/generate-types.sh"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "gen-og-image",
+      "kind": "legacy",
+      "files": ["scripts/gen-og-image.mjs"],
+      "manual": ["node", "scripts/gen-og-image.mjs"],
+      "triggers": ["manual"],
+      "reason": "Regenera public/og-image.png e public/twitter-image.png a partir do HTML de src/pages; roda manualmente quando a marca ou o texto da home mudar. Nao roda no build (Playwright e devDependency)."
+    },
+    {
+      "id": "legacy-gen-types-from-db",
+      "kind": "legacy",
+      "files": ["scripts/gen-types-from-db.mjs"],
+      "manual": ["node", "scripts/gen-types-from-db.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gera/atualiza src/integrations/supabase/types.ts a partir do banco de producao via gateway MCP; exige VISAO_MCP_URL e so escreve com --write (dry-run por padrao). Complementa scripts/generate-types.sh, que usa a CLI local."
     },
     {
       "id": "legacy-bd9a28d2ea23f323",
@@ -990,6 +1086,14 @@
       "manual": ["node", "scripts/lint-migrations.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-42290f8ce8af8012",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations-from-scratch.mjs"],
+      "manual": ["node", "scripts/check-migrations-from-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Aplica as migrations do zero num Postgres descartavel (PG_SCRATCH_URL) e relata o que falha; mede se um ambiente novo consegue ser reconstruido. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
     },
     {
       "id": "legacy-daf6c6cbb9aa58db",
@@ -2862,6 +2966,94 @@
       "manual": ["python3", "scripts/wave-59-repair.py"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-6144a0cc1bbacb85",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-jobs-commands.mjs"],
+      "manual": ["node", "scripts/check-cron-jobs-commands.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-281a5624560765c1",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-jobs-commands.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-cron-jobs-commands.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-cron-secret-parity",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-secret-parity.mjs"],
+      "manual": ["node", "scripts/check-cron-secret-parity.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate offline de paridade entre as edges que exigem x-cron-secret e a lista gravada por public.edge_function_cron_extra_headers. Referências literais: package.json:scripts e .github/workflows/ci.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-cron-secret-parity-test",
+      "kind": "legacy",
+      "files": ["scripts/check-cron-secret-parity.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-cron-secret-parity.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Testes do gate de paridade do x-cron-secret. Referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-drift-schema-check",
+      "kind": "legacy",
+      "files": ["scripts/check-schema-drift.mjs"],
+      "manual": ["node", "scripts/check-schema-drift.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-drift-schema-check-test",
+      "kind": "legacy",
+      "files": ["scripts/check-schema-drift.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-schema-drift.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-9e420c5e9c609643",
+      "kind": "legacy",
+      "files": ["scripts/check-supabase-build-env.mjs"],
+      "manual": ["node", "scripts/check-supabase-build-env.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de build que barra bundle sem VITE_SUPABASE_*; referencias literais: package.json:scripts (encadeado em build). O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-8765f48a49e7b7f3",
+      "kind": "legacy",
+      "files": ["scripts/run-lighthouse.mjs"],
+      "manual": ["node", "scripts/run-lighthouse.mjs"],
+      "triggers": ["manual"],
+      "reason": "Mede o build local e serve o preview para o Lighthouse; referencias literais: package.json:scripts.lighthouse. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-da800122708a6786",
+      "kind": "legacy",
+      "files": ["scripts/run-lighthouse.test.mjs"],
+      "manual": ["node", "--test", "scripts/run-lighthouse.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste das flags do Chrome usadas pelo run-lighthouse.mjs; executado por node --test. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-f78505c2c9bcb786",
+      "kind": "legacy",
+      "files": ["scripts/check-lighthouse-budget.mjs"],
+      "manual": ["node", "scripts/check-lighthouse-budget.mjs"],
+      "triggers": ["manual"],
+      "reason": "Compara o relatorio do Lighthouse com lighthouse-budgets.json; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-6077f62a93a68c2f",
+      "kind": "legacy",
+      "files": ["scripts/check-lighthouse-budget.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Teste do comparador de orcamento do Lighthouse; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

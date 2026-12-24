@@ -55,7 +55,14 @@ export function MotionMaskEditor({ cameraId, previewSrc, onSave, onCancel }: Pro
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="mask-name">Nome</Label>
-          <Input id="mask-name" value={name} onChange={(e) => setName(e.target.value)} />
+          {/* Apara espaços iniciais antes de cortar em 80: cortar primeiro gastaria
+              um caractere do nome com um espaço que não é salvo. */}
+          <Input
+            id="mask-name"
+            value={name}
+            maxLength={80}
+            onChange={(e) => setName(e.target.value.replace(/^\s+/, '').slice(0, 80))}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="mask-mode">Modo</Label>
@@ -89,6 +96,7 @@ export function MotionMaskEditor({ cameraId, previewSrc, onSave, onCancel }: Pro
             src={previewSrc}
             alt="Preview da câmera"
             className="absolute inset-0 size-full object-cover"
+            loading="lazy"
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
@@ -146,6 +154,7 @@ export function MotionMaskEditor({ cameraId, previewSrc, onSave, onCancel }: Pro
                 mode,
                 polygon: points,
                 sensitivity,
+                // eslint-disable-next-line visao/no-hardcoded-colors -- cor da máscara é dado persistido (desenhado no canvas), não tema
                 color: mode === 'include' ? '#22c55e' : '#ef4444',
                 enabled: true,
               })

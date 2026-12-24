@@ -10,6 +10,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as faceapi from 'face-api.js';
+import { getModelUrl } from '@/config/models_config';
+import { rotuloWarmup } from '@/lib/vision/warmup';
+import type { WarmupStatus } from '@/lib/vision/warmup';
 
 // ============================================
 // TIPOS
@@ -40,6 +43,10 @@ interface UseFaceAPIReturn {
   isLoaded: boolean;
   isLoading: boolean;
   error: string | null;
+  /** Estagio de warmup do modelo — nao confundir com "nada detectado". */
+  warmupStatus: WarmupStatus;
+  warmupLabel: string;
+  warmupReadyAt: number | null;
   loadModels: () => Promise<void>;
   detectFaces: (
     input: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement
@@ -56,9 +63,11 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
   const [modelsLoaded, setModelsLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warmupStatus, setWarmupStatus] = useState<WarmupStatus>('idle');
+  const [warmupReadyAt, setWarmupReadyAt] = useState<number | null>(null);
   const loadingRef = useRef<Promise<void> | null>(null);
 
-  const modelUrl = useMemo(() => '/models', []); // public/models
+  const modelUrl = useMemo(() => getModelUrl(), []); // cdn (default) ou /models (local)
 
   const loadModels = useCallback(async () => {
     if (modelsLoaded) return;
@@ -67,6 +76,7 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
     setIsLoading(true);
     setError(null);
 
+    setWarmupStatus('warming');
     loadingRef.current = (async () => {
       try {
         // TinyFaceDetector é leve e suficiente para o overlay/preview
@@ -75,10 +85,13 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
         await faceapi.nets.faceLandmark68Net.loadFromUri(modelUrl);
         await faceapi.nets.faceRecognitionNet.loadFromUri(modelUrl);
         setModelsLoaded(true);
+        setWarmupStatus('ready');
+        setWarmupReadyAt(Date.now());
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Falha ao carregar modelos';
         setError(msg);
         setModelsLoaded(false);
+        setWarmupStatus('error');
       } finally {
         setIsLoading(false);
         loadingRef.current = null;
@@ -87,6 +100,8 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
 
     return loadingRef.current;
   }, [modelUrl, modelsLoaded]);
+
+  const warmupLabel = useMemo(() => rotuloWarmup(warmupStatus), [warmupStatus]);
 
   useEffect(() => {
     if (autoLoadModels) {
@@ -133,6 +148,9 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
     isLoaded: modelsLoaded,
     isLoading,
     error,
+    warmupStatus,
+    warmupLabel,
+    warmupReadyAt,
     loadModels,
     detectFaces,
   };

@@ -1,4 +1,4 @@
-project_id = "fsisdfdwlbfeadwfqpir"
+project_id = "pmzxbffnbenkmzpnbehb"
 
 [functions.mediamtx-proxy]
 # Proxy autenticado para a Control API do MediaMTX (plano de controle).
@@ -16,7 +16,20 @@ verify_jwt = true
 # papel e recorte de dados validados dentro da função (RLS do chamador).
 verify_jwt = true
 
+[functions.collab-entries]
+# Escrita na rede colaborativa de placas (compartilhar/revogar). O JWT e validado
+# aqui dentro (getUser) porque a escrita usa service role apos checar a org.
+verify_jwt = false
 [functions.csp-anomaly-notify]
+verify_jwt = false
+
+[functions.storage-purge]
+# Drenada pelo cron `storage-purge-dispatch`; auth por x-cron-secret.
+verify_jwt = false
+
+[functions.push-notify]
+# JWT do usuário validado dentro da função (o disparo automático usa
+# x-cron-secret). verify_jwt=false porque a plataforma recusaria o cron antes.
 verify_jwt = false
 
 [functions.camera-ptz-control]
@@ -89,5 +102,31 @@ verify_jwt = false
 [functions.maintenance-alerts-dispatch]
 verify_jwt = false
 
-[functions.migrate-helper]
+[functions.perf-metrics-sink]
+# Sink de metricas de tela (Web Vitals, chunks, features). verify_jwt=false porque a
+# metrica sai em qualquer rota, inclusive antes do login: a edge valida o formato e
+# grava com service role na public.web_vitals_events. Sempre responde 202.
+verify_jwt = false
+
+[functions.export-my-data]
+verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da funcao (auth.getUser)
+
+[functions.webhook-test]
+verify_jwt = false  # preflight OPTIONS precisa passar; admin e checado dentro da funcao (requireAuth + isAdmin)
+
+
+[functions.send-report-email]
+verify_jwt = false  # chamada pelo pg_cron; autenticacao por x-cron-secret (assertCronSecret)
+
+[functions.webhook-retry]
+verify_jwt = false
+
+[functions.public-api]
+# N-182: aceita JWT de usuario OU API Key de integrador (`vsk_...`).
+# verify_jwt=false porque a plataforma recusaria a chave antes da funcao rodar;
+# a autenticacao e feita dentro dela (authenticate(): JWT ou validar_api_key).
+verify_jwt = false
+
+[functions.api-keys]
+# N-182: gestao das chaves de integrador. JWT do usuario validado na funcao.
 verify_jwt = false

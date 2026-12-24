@@ -130,14 +130,12 @@ Após configurar, os streams ficam disponíveis em:
 ### 1. Configurar URL do MediaMTX no Supabase
 
 ```sql
--- Adicionar coluna stream_url na tabela cameras
-ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stream_url TEXT;
-ALTER TABLE cameras ADD COLUMN IF NOT EXISTS stream_type TEXT DEFAULT 'hls';
+-- A tabela cameras já tem stream_url; não existe (e nunca existiu) coluna
+-- stream_type — o protocolo do substream fica em substream_protocol.
 
 -- Exemplo de atualização
 UPDATE cameras
-SET stream_url = 'http://mediamtx.seudominio.com:8888/cam1/index.m3u8',
-    stream_type = 'hls'
+SET stream_url = 'http://mediamtx.seudominio.com:8888/cam1/index.m3u8'
 WHERE name = 'Entrada Principal';
 ```
 
@@ -145,8 +143,9 @@ WHERE name = 'Entrada Principal';
 
 ```env
 # .env
-VITE_MEDIAMTX_URL=http://localhost:8888
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
+VITE_MEDIAMTX_RTSP_URL=rtsp://localhost:8554
 ```
 
 ### 3. Uso no Frontend
@@ -154,7 +153,7 @@ VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
 ```typescript
 // Construir URL do stream
 const getStreamUrl = (cameraPath: string, type: 'hls' | 'webrtc' = 'hls') => {
-  const baseUrl = import.meta.env.VITE_MEDIAMTX_URL || 'http://localhost:8888';
+  const baseUrl = import.meta.env.VITE_MEDIAMTX_HLS_URL || 'http://localhost:8888';
   const webrtcUrl = import.meta.env.VITE_MEDIAMTX_WEBRTC_URL || 'http://localhost:8889';
 
   if (type === 'webrtc') {

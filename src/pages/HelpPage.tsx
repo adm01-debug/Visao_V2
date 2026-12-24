@@ -2,16 +2,7 @@
  * VISÃO - Help Page (Refactored)
  */
 import { useState } from 'react';
-import {
-  HelpCircle,
-  Book,
-  MessageSquare,
-  Video,
-  Search,
-  Mail,
-  Clock,
-  ExternalLink,
-} from 'lucide-react';
+import { HelpCircle, Book, MessageSquare, Video, Search, Mail, Clock } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -193,9 +184,14 @@ export default function HelpPage() {
                   <CardDescription>{tutorial.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Button variant="outline" className="w-full gap-2">
-                    <Video className="h-4 w-4" />
-                    Assistir Tutorial
+                  {/* Não existe vídeo: `tutorials` em ./help/helpData.ts só tem
+                      title, description, duration e level — nenhum href ou url.
+                      O botão era um <Button> sem onClick. Marcado como
+                      indisponível em vez de prometer um clique que não leva a
+                      nada. */}
+                  <Button variant="outline" className="w-full gap-2" disabled>
+                    <Video className="h-4 w-4" aria-hidden="true" />
+                    Tutorial em vídeo em breve
                   </Button>
                 </CardContent>
               </Card>
@@ -220,9 +216,13 @@ export default function HelpPage() {
                   Nossa equipe de suporte está disponível para ajudar com questões técnicas,
                   configurações e problemas gerais.
                 </p>
-                <Button className="w-full gap-2">
-                  <Mail className="h-4 w-4" />
-                  suporte@visao.app
+                {/* O rótulo É o endereço, então o clique tem de abrir o cliente de
+                    e-mail. Antes era um <Button> sem onClick: clicar não fazia nada. */}
+                <Button className="w-full gap-2" asChild>
+                  <a href="mailto:suporte@visao.app">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    suporte@visao.app
+                  </a>
                 </Button>
               </CardContent>
             </Card>
@@ -238,9 +238,12 @@ export default function HelpPage() {
                 <p className="text-muted-foreground">
                   Disponível de segunda a sexta, das 9h às 18h (horário de Brasília).
                 </p>
-                <Button variant="outline" className="w-full gap-2">
-                  <MessageSquare className="h-4 w-4" />
-                  Iniciar Chat
+                {/* Não há sistema de chat no projeto (grep por chat/discord/widget
+                    de atendimento em src/ → nada). O botão era inerte, e o card
+                    prometia "Fale com um especialista em tempo real". */}
+                <Button variant="outline" className="w-full gap-2" disabled>
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  Chat em breve
                 </Button>
               </CardContent>
             </Card>
@@ -253,20 +256,24 @@ export default function HelpPage() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-3">
-                  <Button variant="outline" className="h-auto py-4 flex-col gap-2">
-                    <Book className="h-6 w-6" />
+                  {/* Os 3 eram <Button> sem onClick, com ícone de link externo
+                      sugerindo que abririam algo. Nenhum destino existe: não há
+                      site de documentação, canal nem comunidade configurados em
+                      nenhum lugar do projeto. Desabilitados em vez de fingir. */}
+                  <Button variant="outline" className="h-auto flex-col gap-2 py-4" disabled>
+                    <Book className="h-6 w-6" aria-hidden="true" />
                     <span>Documentação</span>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">em breve</span>
                   </Button>
-                  <Button variant="outline" className="h-auto py-4 flex-col gap-2">
-                    <Video className="h-6 w-6" />
+                  <Button variant="outline" className="h-auto flex-col gap-2 py-4" disabled>
+                    <Video className="h-6 w-6" aria-hidden="true" />
                     <span>Canal YouTube</span>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">em breve</span>
                   </Button>
-                  <Button variant="outline" className="h-auto py-4 flex-col gap-2">
-                    <MessageSquare className="h-6 w-6" />
+                  <Button variant="outline" className="h-auto flex-col gap-2 py-4" disabled>
+                    <MessageSquare className="h-6 w-6" aria-hidden="true" />
                     <span>Comunidade</span>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">em breve</span>
                   </Button>
                 </div>
               </CardContent>

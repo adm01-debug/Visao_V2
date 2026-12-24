@@ -93,6 +93,26 @@ describe('evaluateMaintenanceSources — backlog das partições', () => {
     expect(c?.detail.blind).toBe(true);
   });
 
+  it('sem partição DEFAULT, lista vazia não é cegueira', () => {
+    const out = evaluateMaintenanceSources({
+      nowMs: NOW,
+      clockSkewRun: healthyRun(),
+      backlogVerdicts: [],
+      backlogDefaultExists: false,
+    });
+    expect(of(out, 'partition_backlog_trend')).toBeNull();
+  });
+
+  it('com partição DEFAULT, lista vazia continua crítica', () => {
+    const out = evaluateMaintenanceSources({
+      nowMs: NOW,
+      clockSkewRun: healthyRun(),
+      backlogVerdicts: [],
+      backlogDefaultExists: true,
+    });
+    expect(of(out, 'partition_backlog_trend')?.severity).toBe('critical');
+  });
+
   it('trata série obsoleta como crítica mesmo se a severidade for ok', () => {
     const c = of(run(healthyRun(), [verdict({ stale: true })]), 'partition_backlog_trend');
     expect(c?.severity).toBe('critical');

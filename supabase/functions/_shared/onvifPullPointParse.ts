@@ -126,6 +126,23 @@ export function leaseFromDeviceClocks(
   return delta > 0 ? delta : null;
 }
 
+/**
+ * Remove tags XML de uma entrada vinda da rede (resposta ONVIF do aparelho).
+ * Texto que ainda guarda `<` ou `>` depois da limpeza nao e legitimo e e rejeitado:
+ * devolve string vazia, que o chamador ja descarta.
+ */
+export function stripTags(value: string): string {
+  // As tags perigosas saem antes das de formato: remover so as de formato
+  // pode remontar uma delas (o CodeQL aponta como incomplete sanitization).
+  // Depois basta uma passada, porque `<` e `>` remanescentes zeram o texto.
+  const current = value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
+    .replace(/<[^>]*>/g, '');
+  return /[<>]/.test(current) ? '' : current;
+}
+
 /** Eventos de uma resposta de `PullMessages`. */
 export function parsePullMessages(xml: string): ParsedOnvifEvent[] {
   if (typeof xml !== 'string' || xml.length === 0) return [];
@@ -138,7 +155,7 @@ export function parsePullMessages(xml: string): ParsedOnvifEvent[] {
     const topicRaw = firstTagContent(block, 'Topic');
     if (!topicRaw) continue;
     // O tópico costuma vir com o dialeto ConcreteSet e prefixo tns1.
-    const topic = decodeEntities(topicRaw.replace(/<[^>]*>/g, '').trim());
+    const topic = decodeEntities(stripTags(topicRaw)).trim();
     if (topic.length === 0) continue;
 
     // Há DOIS elementos chamados `Message` aninhados: o envelope da notificação

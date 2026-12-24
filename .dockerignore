@@ -1,9 +1,27 @@
 node_modules
 dist
 .git
-.env
-.env.local
 *.log
 coverage
 .DS_Store
 
+# Segredos e credenciais (nao versionados). Os arquivos .env.development,
+# .env.production e .env.example sao versionados e sem segredo, e o build de
+# producao depende deles (check-env-contract).
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+.supabase
+
+# Artefatos e documentacao que nao entram na imagem
+.github
+e2e
+playwright-report
+test-results
+.pw-browsers
+docs
+*.md
+!README.md
+!audit_report.md

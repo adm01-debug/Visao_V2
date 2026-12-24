@@ -8,8 +8,17 @@ reports
 
 # Gerados automaticamente — regenerados por ferramenta, não formatar à mão
 src/integrations/supabase/types.ts
+# tipos do SDK, emitidos por openapi-typescript (scripts/generate-api-sdk.mjs)
+src/sdk/visao-api.d.ts
 graphify-out/
 .claude/skills/
 
 # inventario/estado: gerado por scripts/inventario (formato do gerador, nao do Prettier)
 inventario/estado
+
+# docs/estado/auditoria-planejado: evidência literal de auditoria. O Prettier
+# reinterpreta os marcadores de ênfase do Markdown e corrompe caminhos reais
+# citados no texto (src/hooks/__tests__ viraria **tests**, STATE_* viraria
+# STATE__). Os bytes valem como prova e ficam como foram escritos.
+docs/estado/auditoria-planejado/
+docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md

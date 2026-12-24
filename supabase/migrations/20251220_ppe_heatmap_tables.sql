@@ -166,6 +166,7 @@ CREATE POLICY "System can insert heatmap_data"
 
 CREATE TABLE IF NOT EXISTS public.heatmap_snapshots (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID REFERENCES public.cameras(id) ON DELETE CASCADE,
   data JSONB NOT NULL, -- Grid 2D comprimido
   total_detections INTEGER DEFAULT 0,

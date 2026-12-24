@@ -48,46 +48,23 @@ function buildMockClient(opts: MockOptions): { client: SupabaseClient; rec: Mock
     from(table: string) {
       return {
         select(_cols: string) {
-          const chain = {
-            eq(_k: string, _v: unknown) {
-              return {
-                maybeSingle: async () => {
-                  if (table === 'camera_health_state') {
-                    return { data: rec.currentState, error: null };
-                  }
-                  if (table === 'cameras') {
-                    return { data: opts.camera ?? null, error: null };
-                  }
-                  return { data: null, error: null };
-                },
-                eq(_k2: string, _v2: unknown) {
-                  return {
-                    limit(_n: number) {
-                      return {
-                        maybeSingle: async () => {
-                          if (table === 'notification_configs') {
-                            return { data: opts.notifCfg ?? null, error: null };
-                          }
-                          return { data: null, error: null };
-                        },
-                      };
-                    },
-                  };
-                },
-                limit(_n: number) {
-                  return {
-                    maybeSingle: async () => {
-                      if (table === 'notification_configs') {
-                        return { data: opts.notifCfg ?? null, error: null };
-                      }
-                      return { data: null, error: null };
-                    },
-                  };
-                },
-              };
-            },
+          const resolve = () => {
+            if (table === 'camera_health_state') return { data: rec.currentState, error: null };
+            if (table === 'cameras') return { data: opts.camera ?? null, error: null };
+            if (table === 'notification_configs')
+              return { data: opts.notifCfg ?? null, error: null };
+            if (table === 'stream_alert_thresholds') return { data: [], error: null };
+            return { data: null, error: null };
           };
-          return chain;
+          const q: any = {
+            eq: () => q,
+            or: () => q,
+            limit: () => q,
+            maybeSingle: async () => resolve(),
+            then: (onOk: any, onErr: any) => Promise.resolve(resolve()).then(onOk, onErr),
+            catch: (onErr: any) => Promise.resolve(resolve()).catch(onErr),
+          };
+          return q;
         },
         async upsert(row: unknown, _opts?: unknown) {
           rec.upserts.push({ table, row });
@@ -208,6 +185,28 @@ Deno.test('dispara alerta na 2ª validação crítica consecutiva (streak=2)', a
       true,
       'deve gravar histórico em alerts'
     );
+  } finally {
+    stub.restore();
+  }
+});
+
+Deno.test("trata 'sms' (rótulo SMS/WhatsApp da UI) como canal entregável", async () => {
+  const { client } = buildMockClient({
+    healthState: { consecutive_critical_scores: 1, last_critical_alert_at: null },
+    camera: { id: 'cam-1', name: 'Cam 1' },
+    notifCfg: {
+      ...FULL_CFG,
+      channels: ['sms'],
+      email_recipients: [],
+      phone_recipients: ['+5511999999999'],
+    },
+  });
+  const stub = stubFetch({ ok: true });
+  try {
+    const result = await maybeAlertCriticalScore(client, BASE_INPUT);
+    assertEquals(result.alerted, true);
+    assertEquals(result.reason, 'sent');
+    assertEquals(stub.calls.length, 1);
   } finally {
     stub.restore();
   }

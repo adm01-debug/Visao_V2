@@ -7,17 +7,11 @@
 export {
   Avatar,
   Badge,
-  DataCard,
-  Divider,
   EmptyState,
-  ErrorState,
-  Heading,
   LoadingSpinner,
-  PageHeader,
   SearchInput,
   SkipLink,
   StatusBadge,
-  Text,
   Tooltip,
 } from './common';
 
@@ -35,6 +29,3 @@ export { Sidebar } from './Sidebar';
 
 // ConfirmDialog
 export { ConfirmDialog } from './ConfirmDialog';
-
-// SeverityBadge
-export { SeverityBadge } from './SeverityBadge';

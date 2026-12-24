@@ -267,7 +267,7 @@ export function AddCameraDialog({
   }, [open]);
 
   const { createCamera, deleteCamera, refetch } = useCameras();
-  const { storeCredentials, loading: vaultLoading } = useCameraVault();
+  const { storeCredentials, storePtzPassword, loading: vaultLoading } = useCameraVault();
   const rtspValidation = useRtspValidation();
   const substreamValidation = useRtspValidation();
   const firstSnapshot = useFirstSnapshot();
@@ -662,7 +662,7 @@ export function AddCameraDialog({
       }
       const result = (payload ?? {}) as Record<string, any>;
       // Pré-preenche o formulário. Remove credenciais embutidas — cofre cuida delas.
-      const stripCreds = (url: string) => url.replace(/^(rtsps?:\/\/)[^@\/]+@/i, '$1');
+      const stripCreds = (url: string) => url.replace(/^(rtsps?:\/\/)[^@/]+@/i, '$1');
       if (result?.rtsp_primary) {
         form.setValue('rtspUrl', stripCreds(result.rtsp_primary), { shouldValidate: true });
       }
@@ -902,11 +902,17 @@ export function AddCameraDialog({
           port: values.ptzConfig.port,
           channel: values.ptzConfig.channel,
           username: values.ptzConfig.username,
-          password_encrypted: values.ptzConfig.password,
+          // A senha nao entra aqui: `store_ptz` cifra com envelope (DEK+KEK) e
+          // grava so o ciphertext. N-017.
+          password_encrypted: null,
           default_speed: values.ptzConfig.default_speed,
           capabilities: {},
         });
         if (ptzErr) throw new Error(`PTZ: ${ptzErr.message}`);
+
+        if (values.ptzConfig.password) {
+          await storePtzPassword(camera.id, values.ptzConfig.password);
+        }
 
         // Descoberta assíncrona pós-criação (importa presets se ONVIF)
         if (values.ptzConfig.protocol === 'onvif') {
@@ -971,14 +977,39 @@ export function AddCameraDialog({
       if (shouldCapture) {
         const { data: cam } = await supabase
           .from('cameras')
-          .select('stream_url, substream_url')
+          .select('substream_url')
           .eq('id', camera.id)
           .maybeSingle();
-        const result = await firstSnapshot.capture({
-          cameraId: camera.id,
-          hlsUrl: cam?.substream_url ?? null,
-          fallbackHlsUrl: cam?.stream_url ?? null,
-        });
+        // C?mera rec?m cadastrada costuma ter substream vazio. Sem ele, a captura
+        // usa o stream principal por uma sess?o ef?mera do `rtsp-preview`: a URL
+        // do cofre n?o desce ao browser (`cameras.stream_url` em tela ? barrada
+        // pelo gate `check-no-plain-rtsp`).
+        let fallbackHlsUrl: string | null = null;
+        let previewSessionId: string | null = null;
+        if (!cam?.substream_url) {
+          const { data: preview } = await supabase.functions.invoke('rtsp-preview', {
+            body: { action: 'start', rtspUrl: finalUrl },
+          });
+          const sessao = preview as { sessionId?: string; hlsUrl?: string } | null;
+          if (sessao?.sessionId && sessao.hlsUrl) {
+            previewSessionId = sessao.sessionId;
+            fallbackHlsUrl = sessao.hlsUrl;
+          }
+        }
+        let result: Awaited<ReturnType<typeof firstSnapshot.capture>>;
+        try {
+          result = await firstSnapshot.capture({
+            cameraId: camera.id,
+            hlsUrl: cam?.substream_url ?? null,
+            fallbackHlsUrl,
+          });
+        } finally {
+          if (previewSessionId) {
+            void supabase.functions.invoke('rtsp-preview', {
+              body: { action: 'stop', sessionId: previewSessionId },
+            });
+          }
+        }
         if (result.status === 'done') {
           toast.success('Snapshot inicial capturado');
           await refetch();
@@ -1309,7 +1340,7 @@ export function AddCameraDialog({
                         key={r.port}
                         className={`flex items-center justify-between rounded border px-2 py-1 text-[11px] ${
                           r.reachable
-                            ? 'border-emerald-500/40 bg-emerald-500/5 text-emerald-700 dark:text-emerald-300'
+                            ? 'border-success/40 bg-success/5 text-success'
                             : 'border-border/60 bg-muted/30 text-muted-foreground'
                         }`}
                         title={r.reason ? `motivo: ${r.reason}` : ''}

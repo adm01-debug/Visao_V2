@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 
 export type AnalysisType = 'security' | 'productivity' | 'safety';
 
@@ -11,6 +12,12 @@ export interface Detection {
   severity: 'low' | 'medium' | 'high' | 'critical';
   description: string;
   position?: { area: string };
+  /**
+   * Caixa normalizada 0..1 (x, y, largura, altura) relativa ao quadro analisado.
+   * Vem de `analyze-image` ja sanitizada: caixa invalida chega ausente.
+   * E o que permite `matchesRuleZone` decidir se a deteccao esta na zona da regra.
+   */
+  bounding_box?: { x: number; y: number; width: number; height: number } | null;
 }
 
 export interface AnalysisAlert {
@@ -94,7 +101,7 @@ export function useImageAnalysis() {
     } catch (error) {
       // rm
 
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = await motivoDeErroDeEdge(error);
 
       toast({
         title: 'Erro na análise',

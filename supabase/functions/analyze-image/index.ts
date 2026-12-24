@@ -4,6 +4,12 @@ import { analyzeImageSchema, validateInput } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
+import { sanitizeDetections } from '../_shared/detectionGeometry.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('analyze-image');
 
@@ -24,16 +30,20 @@ serve(async (req) => {
     const rawBody = await req.json();
     const validation = validateInput(analyzeImageSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
-    const { imageUrl, imageBase64, analysisType } = validation.data;
+    const { imageUrl, imageBase64, prompt } = validation.data;
+    const analysisType = validation.data.analysisType ?? 'security';
     const traceId = req.headers.get('x-request-id') || undefined;
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      log.error('LOVABLE_API_KEY not configured');
-      return new Response(JSON.stringify({ error: 'LOVABLE_API_KEY is not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) {
+      log.error(provedor.erro, { detalhe: provedor.detalhe });
+      return new Response(
+        JSON.stringify({ success: false, error: provedor.detalhe, code: 'AI_PROVIDER_MISSING' }),
+        {
+          status: 503,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
     }
 
     const imageContent = imageBase64
@@ -48,6 +58,9 @@ serve(async (req) => {
 - Safety hazards (no PPE, dangerous situations)
 - Objects of interest (bags left unattended, vehicles, weapons)
 
+The bounding_box field holds coordinates normalized to 0..1 relative to the image (0,0 = top left;
+width and height as fractions of the image). Omit the field when you cannot estimate it.
+
 Respond in JSON format:
 {
   "people_count": number,
@@ -58,7 +71,8 @@ Respond in JSON format:
       "confidence": number (0-1),
       "severity": "low" | "medium" | "high" | "critical",
       "description": string,
-      "position": { "area": string }
+      "position": { "area": string },
+      "bounding_box": { "x": number, "y": number, "width": number, "height": number }
     }
   ],
   "alerts": [
@@ -114,18 +128,17 @@ Respond in JSON format:
 }`,
     };
 
-    const systemPrompt = systemPrompts[analysisType] || systemPrompts.security;
+    const systemPrompt = prompt
+      ? `${systemPrompts.safety}\n\nInstrucao adicional do chamador:\n${prompt}`
+      : (systemPrompts[analysisType] ?? systemPrompts.security);
 
     log.info('Starting analysis', { analysisType, traceId });
 
-    const response = await fetchWithRetry('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const response = await fetchWithRetry(provedor.endpoint, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
+      headers: headersDoProvedor(provedor),
       body: JSON.stringify({
-        model: 'google/gemini-1.5-flash',
+        model: provedor.modelo,
         messages: [
           { role: 'system', content: systemPrompt },
           {
@@ -177,6 +190,12 @@ Respond in JSON format:
       analysis = { summary: content, raw: true };
     }
 
+    // Caixa normalizada 0..1 ou descartada: o avaliador de regras com zona usa
+    // `bounding_box` para provar que o objeto estava dentro do perimetro.
+    if (analysis && Array.isArray(analysis.detections)) {
+      analysis.detections = sanitizeDetections(analysis.detections);
+    }
+
     done();
     log.info('Analysis completed', { analysisType, peopleCount: analysis.people_count, traceId });
 
@@ -197,6 +216,7 @@ Respond in JSON format:
       JSON.stringify({
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
+        code: 'ANALYZE_IMAGE_FAILED',
       }),
       {
         status: 500,

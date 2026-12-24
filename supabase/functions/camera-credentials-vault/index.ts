@@ -1,7 +1,7 @@
 // Camera Credentials Vault — Onda Fortress 2 + 5 + 6
 // Ações: store | reveal | audit | migrate_batch | rotate_key | rotate_dek | rewrap_kek | backfill_envelope | stats
 // Toda ação é auditada em public.camera_vault_audit (append-only) — Onda 6.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://deno.land/x/zod@v3.23.8/mod.ts';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
@@ -19,6 +19,11 @@ const bodySchema = z.discriminatedUnion('action', [
     stream_url: z.string().min(4).max(2048),
   }),
   z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }),
+  z.object({
+    action: z.literal('store_ptz'),
+    camera_id: z.string().uuid(),
+    password: z.string().max(512),
+  }),
   z.object({ action: z.literal('audit') }),
   z.object({
     action: z.literal('migrate_batch'),
@@ -61,7 +66,9 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string,
 
 // Onda 6 — log imutável em public.camera_vault_audit
 interface VaultAuditInput {
-  admin: ReturnType<typeof createClient>;
+  // `ReturnType<typeof createClient>` colapsa GenericSchema para `never`
+  // quando o SupabaseClient vem de import remoto (Deno sem import map).
+  admin: { from: (table: string) => any };
   actor_id: string | null;
   actor_role: string | null;
   action: string;
@@ -97,6 +104,51 @@ async function logVaultAudit(input: VaultAuditInput): Promise<void> {
       action: input.action,
     });
   }
+}
+
+/**
+ * Camera com credencial embutida no stream_url, lida com service_role.
+ *
+ * Nao usa audit_cameras_embedded_credentials(): aquela funcao filtra por
+ * `user_id = auth.uid() OR has_role(auth.uid(), 'admin')`, e esta edge chama
+ * com service_role, sem JWT, logo auth.uid() e NULL e o retorno e sempre 0
+ * linha. Ela tambem devolve o stream_url MASCARADO e nao devolve user_id, que
+ * sao exatamente os dois campos de que `audit` e `migrate_batch` precisam.
+ *
+ * Com o cliente service_role o RLS e dispensado, entao a leitura direta da
+ * tabela devolve o que falta. O escopo por usuario e aplicado aqui, para quem
+ * nao e admin.
+ */
+const CREDENCIAL_NO_URL = /:\/\/[^/@]+:[^/@]*@/;
+
+function mascara(url: string): string {
+  return url.replace(/:\/\/[^/@]+@/, '://***@');
+}
+
+async function camerasComCredencialEmbutida(
+  admin: SupabaseClient,
+  opts: { escopoUserId: string | null }
+): Promise<Array<{ camera_id: string; name: string; user_id: string; stream_url: string }>> {
+  let q = admin
+    .from('cameras')
+    .select('id, name, user_id, stream_url')
+    .not('stream_url', 'is', null)
+    .like('stream_url', '%@%');
+  if (opts.escopoUserId) q = q.eq('user_id', opts.escopoUserId);
+
+  const { data, error } = await q;
+  if (error) throw error;
+
+  return (
+    (data ?? []) as Array<{
+      id: string;
+      name: string;
+      user_id: string;
+      stream_url: string;
+    }>
+  )
+    .filter((c) => CREDENCIAL_NO_URL.test(c.stream_url))
+    .map((c) => ({ camera_id: c.id, name: c.name, user_id: c.user_id, stream_url: c.stream_url }));
 }
 
 Deno.serve(async (req) => {
@@ -142,7 +194,7 @@ Deno.serve(async (req) => {
         admin,
         actor_id: null,
         actor_role: null,
-        action: body.action,
+        action: String(body.action ?? 'unknown'),
         success: false,
         error_code: 'unauthorized',
         ip,
@@ -188,24 +240,68 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case 'audit': {
-        const { data, error } = await admin.rpc('audit_cameras_embedded_credentials');
-        if (error) throw error;
-        const rows = (data ?? []) as Array<{ user_id: string }>;
-        const filtered = userRole === 'admin' ? rows : rows.filter((r) => r.user_id === userId);
+        const achadas = await camerasComCredencialEmbutida(admin, {
+          escopoUserId: userRole === 'admin' ? null : userId,
+        });
         await logVaultAudit({
           ...auditBase,
           action: 'audit',
           success: true,
-          affected_rows: filtered.length,
+          affected_rows: achadas.length,
         });
-        return j({ ok: true, cameras: filtered }, 200, cors);
+        // A credencial nunca sai daqui em texto puro.
+        return j(
+          {
+            ok: true,
+            cameras: achadas.map((c) => ({
+              camera_id: c.camera_id,
+              name: c.name,
+              user_id: c.user_id,
+              stream_url_masked: mascara(c.stream_url),
+            })),
+          },
+          200,
+          cors
+        );
       }
 
       case 'store': {
+        // A checagem de dono dentro de `set_camera_credentials` é inerte aqui: a
+        // RPC roda pelo client `service_role`, onde `auth.uid()` é NULL, então
+        // `owner <> auth.uid()` vira NULL e o RAISE nunca dispara (medido em
+        // produção). Sem esta checagem qualquer usuário autenticado podia
+        // sobrescrever a credencial e a `stream_url` da câmera de outro tenant.
+        const { data: dono, error: donoErr } = await admin
+          .from('cameras')
+          .select('user_id')
+          .eq('id', body.camera_id)
+          .maybeSingle();
+        if (donoErr) throw donoErr;
+        if (!dono) {
+          await logVaultAudit({
+            ...auditBase,
+            action: 'store',
+            success: false,
+            error_code: 'camera_not_found',
+            camera_id: body.camera_id,
+          });
+          return j({ error: 'camera_not_found' }, 404, cors);
+        }
+        if (dono.user_id !== userId && userRole !== 'admin') {
+          await logVaultAudit({
+            ...auditBase,
+            action: 'store',
+            success: false,
+            error_code: 'forbidden_not_owner',
+            camera_id: body.camera_id,
+          });
+          return j({ error: 'forbidden_not_owner' }, 403, cors);
+        }
+
         const { data, error } = await admin.rpc('set_camera_credentials', {
-          p_camera_id: body.camera_id,
-          p_stream_url: body.stream_url,
-          p_key: VAULT_KEY,
+          _camera_id: body.camera_id,
+          _url: body.stream_url,
+          _key: VAULT_KEY,
         });
         if (error) throw error;
         await logVaultAudit({
@@ -220,9 +316,10 @@ Deno.serve(async (req) => {
       case 'migrate_batch': {
         const denied = await denyAdmin('migrate_batch');
         if (denied) return denied;
-        const { data: audit, error: aerr } = await admin.rpc('audit_cameras_embedded_credentials');
-        if (aerr) throw aerr;
-        const list = ((audit ?? []) as Array<{ camera_id: string; stream_url: string }>).slice(
+        // Antes vinha de audit_cameras_embedded_credentials(), que devolvia 0
+        // linha para service_role e mascarava o stream_url: o loop abaixo
+        // cifraria '***' em vez da credencial.
+        const list = (await camerasComCredencialEmbutida(admin, { escopoUserId: null })).slice(
           0,
           body.limit
         );
@@ -230,9 +327,9 @@ Deno.serve(async (req) => {
           failed = 0;
         for (const row of list) {
           const { error } = await admin.rpc('set_camera_credentials', {
-            p_camera_id: row.camera_id,
-            p_stream_url: row.stream_url,
-            p_key: VAULT_KEY,
+            _camera_id: row.camera_id,
+            _url: row.stream_url,
+            _key: VAULT_KEY,
           });
           if (error) failed++;
           else migrated++;
@@ -278,8 +375,8 @@ Deno.serve(async (req) => {
           return j({ error: 'service_role_required' }, 403, cors);
         }
         const { data, error } = await admin.rpc('get_camera_stream_url', {
-          p_camera_id: body.camera_id,
-          p_key: VAULT_KEY,
+          _camera_id: body.camera_id,
+          _key: VAULT_KEY,
         });
         if (error) throw error;
         await logVaultAudit({
@@ -290,6 +387,30 @@ Deno.serve(async (req) => {
           camera_id: body.camera_id,
         });
         return j({ ok: true, stream_url: data }, 200, cors);
+      }
+
+      case 'store_ptz': {
+        // Senha PTZ nunca vai para `camera_ptz_config` em claro: o RPC cifra com
+        // envelope (DEK + KEK) igual ao cofre de stream. N-017.
+        if (!KEK_V1 || KEK_V1.length < 16) {
+          return j({ error: 'kek_not_configured' }, 500, cors);
+        }
+        const { error } = await admin.rpc('set_ptz_password', {
+          p_camera_id: body.camera_id,
+          p_password: body.password,
+          p_kek: KEK_V1,
+          p_kek_version: 1,
+        });
+        if (error) {
+          return j({ error: 'store_ptz_failed', detail: error.message }, 400, cors);
+        }
+        await logVaultAudit({
+          ...auditBase,
+          action: 'store_ptz',
+          success: true,
+          camera_id: body.camera_id,
+        });
+        return j({ ok: true }, 200, cors);
       }
 
       case 'stats': {
@@ -374,7 +495,7 @@ Deno.serve(async (req) => {
     const errMsg = (err as Error).message ?? 'unknown';
     await logVaultAudit({
       ...auditBase,
-      action: body.action,
+      action: String(body.action ?? 'unknown'),
       success: false,
       error_code: errMsg.slice(0, 200),
     });

@@ -15,6 +15,7 @@ import {
   contarUsoNoCodigo,
   PARECE_CREDENCIAL,
   PROJETO_OFICIAL,
+  chamarApi,
   tabelasDosTipos,
 } from './gerar-banco.mjs';
 import { semCarimbos, mudou, PADRAO } from './mudou-conteudo.mjs';
@@ -24,8 +25,10 @@ import {
   resolverImport,
   lerUrls,
   lerMenu,
+  rotasComLinkInterno,
   ARQUIVO_ROTAS,
   ARQUIVO_MENU,
+  ARQUIVO_MENU_LATERAL,
 } from './gerar-rotas.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..', '..');
@@ -370,6 +373,26 @@ test('lerUrls e lerMenu leem o App.tsx e o bottomNavData deste repo', () => {
   assert.ok(fs.existsSync(path.join(RAIZ, ARQUIVO_MENU)));
 });
 
+test('lerMenu soma a sidebar lateral e nao so o menu inferior', () => {
+  const menu = lerMenu(RAIZ);
+  assert.ok(fs.existsSync(path.join(RAIZ, ARQUIVO_MENU_LATERAL)));
+  // /planta-baixa so existe na sidebar e o item tem comentario entre `{` e `id`.
+  assert.equal(menu['lateral:site-plan'].caminho, '/planta-baixa');
+  assert.equal(menu['lateral:site-plan'].grupo, 'Gestão');
+});
+
+test('rotasComLinkInterno ve destino de <Link> e rotas condicionais ficam fora do menu', () => {
+  const comLink = rotasComLinkInterno(RAIZ);
+  assert.ok(comLink.has('/playback'), 'NvrDownloadsPage linka /playback');
+  const urls = lerUrls(RAIZ);
+  assert.equal(
+    urls.find((u) => u.caminho === '/dev/loading-states').condicional,
+    true,
+    'rota sob DEV_ROUTES_ENABLED nao cobra item de menu'
+  );
+  assert.equal(urls.find((u) => u.caminho === '/dashboard').condicional, undefined);
+});
+
 test('lerUrls resolve lazy condicional em fixture isolada', () => {
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'inv-rotas-'));
   fs.mkdirSync(path.join(raiz, 'src/pages/dev'), { recursive: true });
@@ -399,6 +422,49 @@ export default function App() {
     [['/__test/harness', 'src/pages/dev/Harness.tsx']]
   );
   fs.rmSync(raiz, { recursive: true, force: true });
+});
+
+test('chamarApi consulta o projeto oficial e recusa outro sem autorizacao', async () => {
+  const http = await import('node:http');
+  let alvo;
+  const servidor = http.createServer((req, res) => {
+    alvo = req.url;
+    res.setHeader('Content-Type', 'application/json');
+    res.end('{"ok":true}');
+  });
+  await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
+  const porta = servidor.address().port;
+  const antigaApi = process.env.SUPABASE_API_URL;
+  const antigoRef = process.env.SUPABASE_PROJECT_REF;
+  const antigoPermitir = process.env.INVENTARIO_PERMITIR_OUTRO_PROJETO;
+  try {
+    process.env.SUPABASE_API_URL = `http://127.0.0.1:${porta}`;
+    delete process.env.SUPABASE_PROJECT_REF;
+    // O ambiente pode ter autorizado outro projeto; o teste quer a recusa padrao.
+    delete process.env.INVENTARIO_PERMITIR_OUTRO_PROJETO;
+    await chamarApi('/database/query/read-only', { method: 'POST' });
+    assert.ok(
+      alvo.includes(`/v1/projects/${PROJETO_OFICIAL}/database/query/read-only`),
+      `alvo deveria ser o projeto oficial, era ${alvo}`
+    );
+    // Projeto diferente so passa com autorizacao explicita.
+    process.env.SUPABASE_PROJECT_REF = 'outro-projeto-de-teste';
+    await assert.rejects(
+      () => chamarApi('/functions'),
+      /outro-projeto-de-teste nao e o banco oficial/
+    );
+    process.env.INVENTARIO_PERMITIR_OUTRO_PROJETO = '1';
+    await chamarApi('/functions');
+    assert.ok(alvo.includes('/projects/outro-projeto-de-teste/functions'), `alvo: ${alvo}`);
+  } finally {
+    if (antigaApi === undefined) delete process.env.SUPABASE_API_URL;
+    else process.env.SUPABASE_API_URL = antigaApi;
+    if (antigoRef === undefined) delete process.env.SUPABASE_PROJECT_REF;
+    else process.env.SUPABASE_PROJECT_REF = antigoRef;
+    if (antigoPermitir === undefined) delete process.env.INVENTARIO_PERMITIR_OUTRO_PROJETO;
+    else process.env.INVENTARIO_PERMITIR_OUTRO_PROJETO = antigoPermitir;
+    servidor.close();
+  }
 });
 
 test('lerUrls ignora <Route> dentro de comentario JSX', () => {

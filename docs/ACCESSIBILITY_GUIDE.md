@@ -48,10 +48,15 @@ meetsContrastAA('#333333', '#ffffff'); // true
 </FocusTrap>
 ```
 
-### A11y Announcer
+### Anúncio de navegação para leitor de tela
+
+`<A11yAnnouncer />` **não existe** neste repositório. O componente real é
+`RouteAnnouncer`, que anuncia a troca de rota numa região `aria-live`:
 
 ```tsx
-<A11yAnnouncer />
+import { RouteAnnouncer } from '@/components/ui/RouteAnnouncer';
+
+<RouteAnnouncer />;
 ```
 
 ## Testing

@@ -4,6 +4,11 @@ import { detectFacesSchema, validateInput } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('detect-faces');
 
@@ -43,19 +48,16 @@ const detectFaces = async (
 ): Promise<DetectFacesResponse> => {
   const startTime = Date.now();
   try {
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) throw new Error('LOVABLE_API_KEY not configured');
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) throw new Error(provedor.detalhe);
 
     const response = await fetchWithTimeout(
-      'https://ai.gateway.lovable.dev/v1/chat/completions',
+      provedor.endpoint,
       {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
+        headers: headersDoProvedor(provedor),
         body: JSON.stringify({
-          model: 'google/gemini-1.5-flash',
+          model: provedor.modelo,
           messages: [
             {
               role: 'system',

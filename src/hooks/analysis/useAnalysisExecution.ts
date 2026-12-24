@@ -11,6 +11,8 @@ import {
   RuleEvaluation,
 } from '@/types/continuousAnalysis';
 import { AnalysisType, AnalysisResult, AnalysisAlert } from '@/hooks/useImageAnalysis';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
+import { applyConfidenceFloor } from '@/hooks/analysis/confidenceFloor';
 
 interface ExecutionCallbacks {
   onAnalysisStart?: (cameraId: string, type: AnalysisType) => void;
@@ -31,6 +33,11 @@ interface ExecutionDeps {
   ) => AnalysisAlert[];
   createAlertInDatabase: (alert: AnalysisAlert, result: AnalysisResult) => Promise<void>;
   saveHistoryToDatabase: (entry: AnalysisHistoryEntry) => Promise<void>;
+  /**
+   * Confiança mínima configurada pelo usuário em `model_thresholds` para o tipo
+   * de análise. Detecções abaixo dela não disparam regras nem limiares.
+   */
+  minConfidenceFloorFor?: (type: AnalysisType) => number;
 }
 
 export function useAnalysisExecution(
@@ -50,7 +57,7 @@ export function useAnalysisExecution(
       const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: { imageBase64: base64, analysisType },
       });
-      if (error) throw error;
+      if (error) throw new Error(await motivoDeErroDeEdge(error));
       if (!data.success) throw new Error(data.error);
       return data.analysis as AnalysisResult;
     },
@@ -77,14 +84,21 @@ export function useAnalysisExecution(
         const duration = Date.now() - startTime;
         analysisTimesRef.current.push(duration);
 
-        const ruleEvaluations = deps.evaluateRules(result, analysisType);
+        // Regras e limiares veem só as detecções acima da confiança mínima do
+        // usuário; tela, histórico e estatísticas seguem com o resultado original.
+        const gateable = applyConfidenceFloor(
+          result,
+          deps.minConfidenceFloorFor?.(analysisType) ?? 0
+        );
+
+        const ruleEvaluations = deps.evaluateRules(gateable, analysisType);
         const violatedRules = ruleEvaluations
           .filter((e: RuleEvaluation) => e.violated)
           .map((e: RuleEvaluation) => e.ruleId);
-        const alerts = deps.checkThresholds(result, config.alertThresholds);
+        const alerts = deps.checkThresholds(gateable, config.alertThresholds);
 
         for (const evaluation of ruleEvaluations.filter((e: RuleEvaluation) => e.violated)) {
-          callbacks.onRuleViolation?.(deps.cameraId, evaluation, result);
+          callbacks.onRuleViolation?.(deps.cameraId, evaluation, gateable);
           const ruleAlert: AnalysisAlert = {
             type: 'security',
             severity: evaluation.severity,

@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
 
   if (!rateLimit(userId)) return json(429, { error: 'rate_limited' });
 
-  let body: Record<string, unknown> = {};
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
@@ -85,7 +85,28 @@ Deno.serve(async (req) => {
   const action = String(body.action || '');
 
   if (action === 'start') {
-    const rtspUrl = String(body.rtspUrl || '');
+    let rtspUrl = String(body.rtspUrl || '');
+    const cameraId = String(body.camera_id || '');
+    // Câmera já cadastrada: o browser não tem a URL RTSP (fica só no cofre).
+    // Resolve server-side via resolve-camera-url (service_role only) — nunca
+    // ecoada ao cliente, só usada aqui para abrir a sessão efêmera.
+    if (!rtspUrl && cameraId) {
+      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+      if (!serviceKey) return json(500, { error: 'service_role_not_configured' });
+      try {
+        const resolved = await fetch(`${supabaseUrl}/functions/v1/resolve-camera-url`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${serviceKey}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ camera_id: cameraId, purpose: 'preview' }),
+        });
+        if (resolved.ok) {
+          const resolvedJson = (await resolved.json()) as { url?: string };
+          if (typeof resolvedJson.url === 'string') rtspUrl = resolvedJson.url;
+        }
+      } catch {
+        // segue para a validação abaixo, que devolve invalid_rtsp_url
+      }
+    }
     if (!rtspUrl.startsWith('rtsp://')) return json(400, { error: 'invalid_rtsp_url' });
     const pathName = `prev_${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`;
     const rtspHash = await sha256Hex(rtspUrl);

@@ -10,9 +10,30 @@ interface CacheItem<T> {
 }
 
 /**
- * Cache em memória (Volátil)
+ * Cache em memória (Volátil) com despejo LRU.
+ *
+ * O Map guarda na ordem de uso: leitura e escrita re-inserem a chave no fim,
+ * então `keys().next()` é sempre a entrada menos usada. Sem o limite o cache
+ * crescia indefinidamente numa aba aberta o dia todo (heatmap e listas usam
+ * chaves que incluem filtros e período).
  */
-const memoryCache = new Map<string, CacheItem<any>>();
+export const MEMORY_CACHE_MAX_ENTRIES = 200;
+
+const memoryCache = new Map<string, CacheItem<unknown>>();
+
+function evictLeastRecentlyUsed(): void {
+  while (memoryCache.size > MEMORY_CACHE_MAX_ENTRIES) {
+    const oldest = memoryCache.keys().next();
+    if (oldest.done) return;
+    memoryCache.delete(oldest.value);
+  }
+}
+
+/** Move a chave para o fim da fila de uso (mais recente). */
+function touch(key: string, item: CacheItem<unknown>): void {
+  memoryCache.delete(key);
+  memoryCache.set(key, item);
+}
 
 /**
  * Define um valor no cache
@@ -27,7 +48,8 @@ export function setCache<T>(
   const item: CacheItem<T> = { value, expiresAt };
 
   if (storage === 'memory') {
-    memoryCache.set(key, item);
+    touch(key, item);
+    evictLeastRecentlyUsed();
   } else {
     try {
       localStorage.setItem(key, JSON.stringify(item));
@@ -44,7 +66,9 @@ export function getCache<T>(key: string, storage: 'memory' | 'local' = 'memory')
   let item: CacheItem<T> | undefined;
 
   if (storage === 'memory') {
-    item = memoryCache.get(key);
+    const hit = memoryCache.get(key) as CacheItem<T> | undefined;
+    if (hit) touch(key, hit);
+    item = hit;
   } else {
     try {
       const saved = localStorage.getItem(key);

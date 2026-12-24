@@ -1,8 +1,40 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
-import { componentTagger } from 'lovable-tagger';
 import { visualizer } from 'rollup-plugin-visualizer';
+// Uma VITE_* vazia no ambiente nao pode vencer o valor do arquivo .env.
+//
+// O Vite da precedencia a process.env sobre os arquivos .env. Uma variavel
+// declarada no painel do Vercel SEM valor chega como string vazia, vence o
+// .env.production e o bundle sai sem configuracao. Foi assim que o site de
+// producao passou a servir tela branca em 2026-12-02: "supabaseUrl is
+// required", #root sem filhos, e a URL do projeto em 0 dos 14 chunks, com o
+// build local do mesmo commit embutindo-a 6 vezes.
+//
+// Variavel vazia nao e configuracao: e ausencia de configuracao. Removê-la de
+// process.env devolve a precedencia ao arquivo, que e o que o repo versiona de
+// proposito.
+//
+// As 6 linhas estao duplicadas em vite.config.ts e em
+// scripts/check-supabase-build-env.mjs de proposito: o contrato de
+// scripts/automation.config.json exige que todo caller de um helper seja ele
+// mesmo um arquivo registrado, e vite.config.ts nao fica em scripts/. Duplicar
+// 6 linhas transparentes custa menos que distorcer o registro. Se mexer em uma,
+// mexa na outra.
+const VITE_ENV_VAZIAS_IGNORADAS: string[] = [];
+for (const nome of Object.keys(process.env)) {
+  if (!nome.startsWith('VITE_')) continue;
+  if (String(process.env[nome] ?? '').trim() !== '') continue;
+  delete process.env[nome];
+  VITE_ENV_VAZIAS_IGNORADAS.push(nome);
+}
+if (VITE_ENV_VAZIAS_IGNORADAS.length > 0) {
+  // eslint-disable-next-line no-console
+  console.warn(
+    `[vite] ignorando ${VITE_ENV_VAZIAS_IGNORADAS.length} VITE_* vazia(s) do ambiente, ` +
+      `o arquivo .env tem precedencia: ${VITE_ENV_VAZIAS_IGNORADAS.join(', ')}`
+  );
+}
 
 // Build ID — injected at compile time for version mismatch detection
 import { createHash } from 'node:crypto';
@@ -13,7 +45,7 @@ const BUILD_ID = createHash('sha256')
 const BUILD_ID_TIMESTAMP = Date.now().toString();
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(async ({ mode }) => ({
   define: {
     __APP_BUILD_ID__: JSON.stringify(BUILD_ID),
     __BUILD_TIME__: BUILD_ID_TIMESTAMP,
@@ -24,7 +56,12 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === 'development' && componentTagger(),
+    // `lovable-tagger` e importado sob demanda: o pacote declara
+    // `tailwindcss/resolveConfig.js`, que nao existe no Tailwind 4. Um import
+    // estatico aqui faz qualquer ferramenta que carregue este arquivo
+    // (Storybook, por exemplo) morrer antes de compilar, mesmo com o plugin
+    // desligado em producao.
+    mode === 'development' && (await import('lovable-tagger')).componentTagger(),
     // Bundle report: só ativa quando ANALYZE=1 (ex.: `ANALYZE=1 bun run build`)
     // ou automaticamente no `bun run build:analyze`. Gera 3 artefatos em dist/stats/:
     //   - report.html (treemap interativo)

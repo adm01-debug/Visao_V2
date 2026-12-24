@@ -10,12 +10,27 @@ Sistema de analytics para monitoramento de métricas e KPIs de vigilância.
 
 ### KPIs Principais
 
-| KPI                   | Descrição          | Fórmula                       |
-| --------------------- | ------------------ | ----------------------------- |
-| **Alertas/Hora**      | Taxa de alertas    | `total_alertas / horas`       |
-| **Tempo de Resposta** | Média de resposta  | `sum(tempo_resposta) / count` |
-| **Detecções**         | Total de detecções | `count(detections)`           |
-| **Uptime Câmeras**    | Disponibilidade    | `(online / total) * 100`      |
+| KPI                   | Descrição          | Fórmula                                                                                   |
+| --------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| **Alertas/Hora**      | Taxa de alertas    | `total_alertas / horas`                                                                   |
+| **Tempo de Resposta** | Média de resposta  | média de `acknowledged_at - triggered_at` em `event_alerts`, **só sobre os reconhecidos** |
+| **Detecções**         | Total de detecções | `count(detections)`                                                                       |
+| **Uptime Câmeras**    | Disponibilidade    | `(online / total) * 100`                                                                  |
+
+> **Tempo de Resposta — a fórmula acima não é `soma / total`.** Implementado em
+> `src/lib/analytics/responseTime.ts` (2026-12-02), com três cuidados que
+> `sum(tempo_resposta) / count` não tem:
+>
+> 1. **alerta não reconhecido fica fora da média.** Dividir pelo total faria
+>    "ninguém respondeu" virar "respondemos rápido"; ele é contado em
+>    `pendentes`;
+> 2. **`acknowledged_at` anterior a `triggered_at` é descartado** — acontece com
+>    desvio de relógio e entraria negativo, mentindo a favor da operação;
+> 3. **a mediana sai junto da média**: um alerta reconhecido no dia seguinte
+>    distorce a média de um turno inteiro.
+>
+> Sem nenhum reconhecimento no período, o cartão mostra **travessão**, não
+> "0 min" — zero leria como resposta instantânea.
 
 ### Widgets Disponíveis
 

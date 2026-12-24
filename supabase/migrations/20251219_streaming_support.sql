@@ -9,15 +9,18 @@
 -- ============================================
 
 -- Protocolo de streaming
-CREATE TYPE public.stream_protocol AS ENUM (
+DO $$ BEGIN
+  CREATE TYPE public.stream_protocol AS ENUM (
   'hls',      -- HTTP Live Streaming (mais compatível)
   'webrtc',   -- WebRTC (menor latência)
   'rtsp',     -- RTSP via proxy
   'mjpeg'     -- Motion JPEG (legado)
 );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- Status da conexão do stream
-CREATE TYPE public.stream_status AS ENUM (
+DO $$ BEGIN
+  CREATE TYPE public.stream_status AS ENUM (
   'disconnected',
   'connecting',
   'connected',
@@ -27,6 +30,7 @@ CREATE TYPE public.stream_status AS ENUM (
   'error',
   'reconnecting'
 );
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ============================================
 -- 2. ADICIONAR COLUNAS DE STREAMING À TABELA CAMERAS
@@ -35,7 +39,7 @@ CREATE TYPE public.stream_status AS ENUM (
 ALTER TABLE public.cameras 
 ADD COLUMN IF NOT EXISTS stream_url TEXT,
 ADD COLUMN IF NOT EXISTS stream_protocol stream_protocol DEFAULT 'hls',
-ADD COLUMN IF NOT EXISTS stream_status stream_status DEFAULT 'disconnected',
+ADD COLUMN IF NOT EXISTS stream_status stream_status DEFAULT 'inactive',
 ADD COLUMN IF NOT EXISTS stream_credentials JSONB DEFAULT NULL,
 ADD COLUMN IF NOT EXISTS stream_config JSONB DEFAULT '{
   "preferredQuality": "auto",
@@ -69,6 +73,7 @@ COMMENT ON COLUMN public.cameras.last_snapshot_at IS 'Timestamp do último snaps
 
 CREATE TABLE IF NOT EXISTS public.stream_recordings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
   camera_id UUID NOT NULL REFERENCES public.cameras(id) ON DELETE CASCADE,
   
   -- Informações temporais
@@ -80,6 +85,17 @@ CREATE TABLE IF NOT EXISTS public.stream_recordings (
   file_url TEXT,
   file_size BIGINT, -- em bytes
   file_format TEXT DEFAULT 'mp4',
+  -- Colunas de producao (medidas em 2026-12-18). Esta linhagem do repo
+  -- nasceu com outros nomes (`start_time`, `file_size`, `file_format`) e sem
+  -- elas os CHECKs de `20260712214758` abortavam a reconstrucao do zero.
+  format TEXT DEFAULT 'webm',
+  quality TEXT DEFAULT 'medium',
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ended_at TIMESTAMPTZ,
+  duration_seconds INTEGER DEFAULT 0,
+  file_size_bytes BIGINT DEFAULT 0,
+  file_path TEXT,
+  stream_url TEXT,
   
   -- Status
   status TEXT NOT NULL DEFAULT 'recording' CHECK (status IN ('recording', 'processing', 'ready', 'error', 'deleted')),
@@ -108,6 +124,7 @@ CREATE INDEX IF NOT EXISTS idx_recordings_trigger ON public.stream_recordings(tr
 -- RLS
 ALTER TABLE public.stream_recordings ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on stream_recordings" ON public.stream_recordings;
 CREATE POLICY "Allow all operations on stream_recordings"
 ON public.stream_recordings
 FOR ALL
@@ -115,6 +132,7 @@ USING (true)
 WITH CHECK (true);
 
 -- Trigger para updated_at
+DROP TRIGGER IF EXISTS update_stream_recordings_updated_at ON public.stream_recordings;
 CREATE TRIGGER update_stream_recordings_updated_at
 BEFORE UPDATE ON public.stream_recordings
 FOR EACH ROW
@@ -159,6 +177,7 @@ ON public.stream_stats(camera_id, recorded_at DESC);
 -- RLS
 ALTER TABLE public.stream_stats ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on stream_stats" ON public.stream_stats;
 CREATE POLICY "Allow all operations on stream_stats"
 ON public.stream_stats
 FOR ALL
@@ -198,6 +217,7 @@ ON public.camera_snapshots(camera_id, created_at DESC);
 -- RLS
 ALTER TABLE public.camera_snapshots ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Allow all operations on camera_snapshots" ON public.camera_snapshots;
 CREATE POLICY "Allow all operations on camera_snapshots"
 ON public.camera_snapshots
 FOR ALL
@@ -297,7 +317,7 @@ SET
     ELSE 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8'
   END,
   stream_protocol = 'hls',
-  stream_status = 'disconnected'
+  stream_status = 'inactive'
 WHERE stream_url IS NULL;
 
 -- ============================================

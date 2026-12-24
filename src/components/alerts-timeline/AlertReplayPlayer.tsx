@@ -181,6 +181,7 @@ export function AlertReplayPlayer({
             alt={`Frame replay ${cameraName} ${offsetLabel}`}
             className="w-full h-full object-contain"
             draggable={false}
+            loading="lazy"
           />
         ) : null}
 

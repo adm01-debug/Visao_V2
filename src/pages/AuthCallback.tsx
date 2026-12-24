@@ -14,6 +14,19 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 
+/**
+ * Magic link / confirmação de cadastro chegam com `?code=` (PKCE). O client do
+ * supabase-js roda com `detectSessionInUrl` ativo, que tenta trocar o código
+ * sozinho; quando a troca já aconteceu o `getSession()` abaixo acha a sessão.
+ * Se ainda houver `code` e nenhuma sessão, a troca é feita aqui.
+ */
+async function exchangeCodeForSession(): Promise<void> {
+  const code = new URLSearchParams(window.location.search).get('code');
+  if (!code) return;
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw error;
+}
+
 export default function AuthCallback() {
   const navigate = useNavigate();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -23,6 +36,8 @@ export default function AuthCallback() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
+        await exchangeCodeForSession();
+
         // Get the session from URL
         const {
           data: { session },

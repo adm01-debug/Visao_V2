@@ -12,7 +12,9 @@
     --card-foreground: 220 15% 93%;
     --popover: 228 22% 13%;
     --popover-foreground: 220 15% 93%;
-    --primary: 217 91% 60%;
+    /* 64% garante AA tanto como texto sobre --card (5,58:1) quanto sobre os
+       tints /10 e /12 usados nos badges e itens de nav (4,89 e 4,74:1). */
+    --primary: 217 91% 64%;
     /* Texto escuro sobre o azul: branco em 217 91% 60% dá 3,63:1 (WCAG AA exige
        4,5:1); o tom do fundo dá 5,18:1 sem escurecer o azul, que também é usado
        como cor de texto sobre o fundo (5,18:1 hoje). */
@@ -25,7 +27,10 @@
     --muted-foreground: 220 10% 58%;
     --accent: 228 18% 18%;
     --accent-foreground: 220 15% 93%;
+    /* 51% permanece para o fundo sólido (branco sobre ele dá 4,80:1). Como cor de
+       texto sobre --card o 51% dá 3,69:1, então o texto usa --destructive-soft. */
     --destructive: 0 72% 51%;
+    --destructive-soft: 0 72% 70%;
     --destructive-foreground: 0 0% 100%;
     --success: 142 71% 45%;
     --success-foreground: 0 0% 100%;
@@ -43,7 +48,10 @@
     --surface-overlay: 228 20% 15%;
 
     /* Severity – softer, blue-harmonized scale */
+    /* 52% permanece para fundo sólido (branco = 4,74:1); como texto sobre tints
+       translúcidos usa-se --severity-critical-soft. */
     --severity-critical: 350 65% 52%;
+    --severity-critical-soft: 350 65% 68%;
     --severity-high: 20 75% 55%;
     --severity-medium: 42 80% 52%;
     --severity-low: 217 60% 60%;
@@ -96,6 +104,7 @@
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --success: 142 71% 40%;
+    --destructive-soft: 0 72% 40%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 8%;
@@ -109,6 +118,7 @@
     --surface-overlay: 0 0% 100%;
 
     --severity-critical: 350 60% 48%;
+    --severity-critical-soft: 350 60% 38%;
     --severity-high: 20 70% 50%;
     --severity-medium: 42 75% 45%;
     --severity-low: 217 55% 52%;
@@ -161,6 +171,7 @@
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 14% 17%;
+    --destructive-soft: 0 70% 70%;
     --input: 220 16% 14%;
     --ring: 142 70% 45%;
     --success: 142 70% 45%;
@@ -195,6 +206,7 @@
     --accent: 280 70% 55%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 65% 50%;
+    --destructive-soft: 0 65% 70%;
     --destructive-foreground: 0 0% 100%;
     --border: 230 16% 19%;
     --input: 230 18% 15%;
@@ -231,6 +243,7 @@
     --accent: 180 100% 50%;
     --accent-foreground: 0 0% 0%;
     --destructive: 0 100% 60%;
+    --destructive-soft: 0 100% 72%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 22%;
     --input: 0 0% 18%;
@@ -250,6 +263,28 @@
     --sidebar-border: 0 0% 18%;
   }
 
+  /* Modo daltônico (N-232) – paleta Okabe-Ito.
+     Deuteranopia (~6% dos homens) e protanopia (~1%) colapsam vermelho e verde no mesmo
+     matiz, então a escala de severidade passa a variar sobretudo em LUMINOSIDADE e no eixo
+     amarelo-azul, que permanece intacto. Ordem de percepção: vermelhão (crítico) > laranja
+     (alto) > amarelo (médio) > azul (baixo). Independente da variante de tema. */
+  .colorblind {
+    --severity-critical: 9 100% 64%;
+    --severity-critical-soft: 9 100% 78%;
+    --severity-high: 32 100% 66%;
+    --severity-medium: 50 100% 55%;
+    --severity-low: 205 100% 68%;
+
+    --destructive: 9 100% 58%;
+    --destructive-soft: 9 100% 76%;
+    --success: 200 100% 62%;
+    --warning: 50 100% 55%;
+
+    --gradient-danger: linear-gradient(135deg, hsl(9 100% 58%) 0%, hsl(32 100% 60%) 100%);
+    --gradient-warning: linear-gradient(135deg, hsl(50 100% 55%) 0%, hsl(32 100% 60%) 100%);
+    --shadow-alert: 0 0 20px hsl(9 100% 64% / 0.25);
+  }
+
   /* Warm Industrial Theme */
   .theme-industrial {
     --background: 30 12% 7%;
@@ -267,6 +302,7 @@
     --accent: 45 90% 50%;
     --accent-foreground: 30 12% 7%;
     --destructive: 0 70% 50%;
+    --destructive-soft: 0 70% 70%;
     --destructive-foreground: 0 0% 100%;
     --border: 30 8% 19%;
     --input: 30 8% 15%;
@@ -539,42 +575,6 @@
 
   .touch-target {
     @apply min-h-[44px] min-w-[44px];
-  }
-
-  /* ─────────────────────────────────────────────────────────────────────────
-     Mobile nav bottom padding — defesa em profundidade.
-
-     Estratégia (do mais específico ao mais genérico):
-       1. `.mb-mobile-nav` — classe explícita aplicada no <main> do MainLayout
-          e em wrappers customizados validados pelo script check-mobile-nav.
-       2. Fallback CSS no <main role="main"> dentro do scroll container do app.
-       3. Fallback CSS em qualquer descendente com scroll próprio
-          (`overflow-y: auto/scroll`) dentro do layout autenticado — protege
-          páginas que aninham containers de rolagem em wrappers alternativos.
-
-     Em todos os casos somamos `env(safe-area-inset-bottom)` para que iOS/Safari
-     não corte a última linha por baixo da home indicator nem do BottomNavigation.
-
-     Opt-out explícito: adicione `[data-no-mobile-nav-pad]` ao elemento. */
-  .mb-mobile-nav {
-    @apply pb-0 md:pb-0;
-  }
-  @media (max-width: 767px) {
-    /* (1) Classe explícita */
-    .mb-mobile-nav {
-      padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
-    }
-    /* (2) Fallback no <main> do scroll container raiz */
-    [data-app-scroll]
-      > main[role='main']:last-child:not(.mb-mobile-nav):not([data-no-mobile-nav-pad]) {
-      padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
-    }
-    /* (3) Fallback em qualquer descendente com scroll próprio dentro do layout
-       autenticado — cobre wrappers alternativos que aninham overflow:auto e
-       quebrariam o padding herdado do <main>. */
-    [data-app-scroll] [data-scroll-container]:not(.mb-mobile-nav):not([data-no-mobile-nav-pad]) {
-      padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
-    }
   }
 
   .text-responsive-truncate {
@@ -868,5 +868,42 @@
   textarea:focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
     z-index: 1;
+  }
+}
+
+/* NAV BLOCO FORA DE LAYER (precedencia maxima) - fix spacing mobile-nav */
+/* ─────────────────────────────────────────────────────────────────────────
+     Mobile nav bottom padding — defesa em profundidade.
+
+     Estratégia (do mais específico ao mais genérico):
+       1. `.mb-mobile-nav` — classe explícita aplicada no <main> do MainLayout
+          e em wrappers customizados validados pelo script check-mobile-nav.
+       2. Fallback CSS no <main role="main"> dentro do scroll container do app.
+       3. Fallback CSS em qualquer descendente com scroll próprio
+          (`overflow-y: auto/scroll`) dentro do layout autenticado — protege
+          páginas que aninham containers de rolagem em wrappers alternativos.
+
+     Em todos os casos somamos `env(safe-area-inset-bottom)` para que iOS/Safari
+     não corte a última linha por baixo da home indicator nem do BottomNavigation.
+
+     Opt-out explícito: adicione `[data-no-mobile-nav-pad]` ao elemento. */
+body .mb-mobile-nav {
+  @apply pb-0 md:pb-0;
+}
+@media (max-width: 767px) {
+  /* (1) Classe explícita */
+  body .mb-mobile-nav.mb-mobile-nav {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* (2) Fallback no <main> do scroll container raiz */
+  [data-app-scroll]
+    > main[role='main']:last-child:not(.mb-mobile-nav):not([data-no-mobile-nav-pad]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+  /* (3) Fallback em qualquer descendente com scroll próprio dentro do layout
+       autenticado — cobre wrappers alternativos que aninham overflow:auto e
+       quebrariam o padding herdado do <main>. */
+  [data-app-scroll] [data-scroll-container]:not(.mb-mobile-nav):not([data-no-mobile-nav-pad]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 }

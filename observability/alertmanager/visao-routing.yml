@@ -90,7 +90,7 @@ receivers:
         details:
           slo: '{{ .CommonLabels.slo }}'
           region: '{{ .CommonLabels.region }}'
-          burn_rate_window: '{{ .CommonLabels.burn_rate_window }}'
+          burn_window: '{{ .CommonLabels.burn_window }}'
   - name: slack-warnings
     slack_configs:
       - api_url_file: /etc/alertmanager/slack_webhook
@@ -121,11 +121,11 @@ receivers:
 # Fast burn (14.4x/1h) silencia medium/slow do MESMO SLO — evita triplicar page.
 # Critical silencia warning do mesmo alertname/slo/region.
 inhibit_rules:
-  - source_matchers: [burn_rate_window="fast", severity="critical"]
-    target_matchers: [burn_rate_window=~"medium|slow"]
+  - source_matchers: [burn_window="fast", severity="critical"]
+    target_matchers: [burn_window=~"medium|slow"]
     equal: [slo]
-  - source_matchers: [burn_rate_window="medium", severity="critical"]
-    target_matchers: [burn_rate_window="slow"]
+  - source_matchers: [burn_window="medium", severity="critical"]
+    target_matchers: [burn_window="slow"]
     equal: [slo]
   - source_matchers: [severity="critical"]
     target_matchers: [severity="warning"]

@@ -5,6 +5,7 @@ import { useCallback, useRef } from 'react';
 import type HlsType from 'hls.js';
 import { StreamQuality, StreamConfig } from '@/types/streaming';
 import { getHls } from '@/lib/lazyHls';
+import { qualidadesDisponiveis, rotuloDeAltura } from '@/lib/streamQuality';
 
 interface UseHLSConnectionOptions {
   url: string;
@@ -21,6 +22,8 @@ interface UseHLSConnectionOptions {
   onQualityChange?: (quality: StreamQuality) => void;
   onReconnect: () => void;
   connectionStartRef: React.MutableRefObject<number>;
+  /** Ref compartilhado para o stats/controles consumirem a mesma instancia HLS */
+  externalHlsRef?: React.MutableRefObject<HlsType | null>;
 }
 
 export function useHLSConnection(options: UseHLSConnectionOptions) {
@@ -39,9 +42,11 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
     onQualityChange,
     onReconnect,
     connectionStartRef,
+    externalHlsRef,
   } = options;
 
-  const hlsRef = useRef<HlsType | null>(null);
+  const internalHlsRef = useRef<HlsType | null>(null);
+  const hlsRef = externalHlsRef ?? internalHlsRef;
 
   const connectHLS = useCallback(async () => {
     const video = videoRef.current;
@@ -91,25 +96,16 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
     hls.on(Hls.Events.MEDIA_ATTACHED, () => {});
 
     hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-      const qualities: StreamQuality[] = ['auto'];
-      data.levels.forEach((level) => {
-        if (level.height >= 1080) qualities.push('1080p');
-        else if (level.height >= 720) qualities.push('720p');
-        else if (level.height >= 480) qualities.push('480p');
-        else if (level.height >= 360) qualities.push('360p');
-      });
-      updateState({ status: 'connected', availableQualities: [...new Set(qualities)] });
+      // N-035: rótulo pela altura real do nível (4K deixa de aparecer como 1080p).
+      const qualities = qualidadesDisponiveis(data.levels.map((level) => level.height));
+      updateState({ status: 'connected', availableQualities: qualities });
       if (autoPlay) play();
     });
 
     hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
       const level = hls.levels[data.level];
       if (level) {
-        let quality: StreamQuality = 'auto';
-        if (level.height >= 1080) quality = '1080p';
-        else if (level.height >= 720) quality = '720p';
-        else if (level.height >= 480) quality = '480p';
-        else if (level.height >= 360) quality = '360p';
+        const quality: StreamQuality = rotuloDeAltura(level.height) ?? 'auto';
         updateState({ currentQuality: quality });
         onQualityChange?.(quality);
       }

@@ -115,6 +115,7 @@ export const PlateDetectionList = memo(function PlateDetectionList({
                           src={detection.image_url}
                           alt="Veículo"
                           className="w-full h-full object-cover"
+                          loading="lazy"
                         />
                       </div>
                     )}

@@ -114,11 +114,10 @@ export function CameraDetailView({
 
             {/* Video */}
             <div className="flex-1 relative">
-              {camera.stream_url ? (
+              {camera.thumbnail ? (
                 <>
                   <VideoStreamPlayer
                     cameraId={camera.id}
-                    streamUrl={camera.stream_url}
                     protocol="hls"
                     cameraName={camera.name}
                     className="w-full h-full"

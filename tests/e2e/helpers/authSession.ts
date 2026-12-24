@@ -47,6 +47,27 @@ import { join } from 'node:path';
 
 const STORAGE_STATE_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'user.json');
 
+/**
+ * Marca gravada por `global-setup.ts` quando o Supabase do projeto nao
+ * responde. `globalSetup` roda em outro processo, entao o sinal vem por
+ * arquivo. Com ela presente, rota autenticada e PULADA com motivo em vez de
+ * reprovar: um incidente de backend nao e regressao do codigo em revisao.
+ */
+const BACKEND_FORA_PATH = join(process.cwd(), 'tests', 'e2e', '.auth', 'backend-fora.json');
+
+function motivoDeBackendFora(): string | null {
+  try {
+    if (!existsSync(BACKEND_FORA_PATH)) return null;
+    const bruto = JSON.parse(readFileSync(BACKEND_FORA_PATH, 'utf8')) as { motivo?: unknown };
+    return typeof bruto.motivo === 'string' && bruto.motivo ? bruto.motivo : 'sem detalhe';
+  } catch {
+    return null;
+  }
+}
+
+/** Margem de seguranÃ§a antes da expiraÃ§Ã£o do token para forÃ§ar re-autenticaÃ§Ã£o. */
+const TOKEN_REUSE_MARGIN_SECONDS = 5 * 60;
+
 /** Cache de token entre testes do mesmo worker para evitar logins repetidos. */
 let cachedSession: SupabaseSession | null = null;
 let cachedFailure = false;
@@ -87,12 +108,20 @@ function extractProjectRef(supabaseUrl: string): string | null {
   return m ? m[1] : null;
 }
 
+/** True se o token ainda não expirou (com margem de segurança). */
+function sessionFresh(session: SupabaseSession): boolean {
+  const expiresAt = session?.expires_at ?? 0;
+  return expiresAt > 0 && expiresAt > Date.now() / 1000 + TOKEN_REUSE_MARGIN_SECONDS;
+}
+
 /**
  * Faz login programático via REST e cacheia o resultado.
  * Retorna `null` se credenciais ausentes ou login falhou.
  */
 async function loginViaRest(): Promise<SupabaseSession | null> {
-  if (cachedSession) return cachedSession;
+  // Reusa a sessÃ£o cacheada enquanto o token ainda estÃ¡ vÃ¡lido (com margem).
+  if (cachedSession && sessionFresh(cachedSession)) return cachedSession;
+  if (cachedSession) cachedSession = null; // expirado â€” descarta e re-autentica
   if (cachedFailure) return null;
 
   const email = process.env.E2E_TEST_EMAIL;
@@ -157,10 +186,15 @@ async function injectSessionIntoContext(
 
   // initScript roda antes de qualquer script da página em cada navegação,
   // garantindo que o cliente Supabase encontre a sessão ao inicializar.
+  // O Tour de Onboarding auto-abre 1.5s apos o primeiro render (modal com
+  // overlay z-50) e intercepta todo clique no `main`. Sessao de teste ja e
+  // "usuario existente", entao o tour e marcado como concluido para nao
+  // bloquear a navegacao.
   await context.addInitScript(
     ({ key, val }) => {
       try {
         window.localStorage.setItem(key, val);
+        window.localStorage.setItem('visao-onboarding-v1', 'true');
       } catch {
         /* noop */
       }
@@ -192,12 +226,41 @@ async function tryRestoreStorageState(context: BrowserContext): Promise<boolean>
                 /* noop */
               }
             }
+            // Ver comentario em injectSessionIntoContext: o tour bloqueia cliques.
+            try {
+              window.localStorage.setItem('visao-onboarding-v1', 'true');
+            } catch {
+              /* noop */
+            }
           },
           { originUrl: origin.origin, ls: items }
         );
       }
     }
     return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lê o access_token persistido no storageState e informa se ele ainda não
+ * expirou. Sem storage state ou sem token, retorna `false`.
+ */
+async function storageStateFresh(): Promise<boolean> {
+  try {
+    if (!existsSync(STORAGE_STATE_PATH)) return false;
+    const state = JSON.parse(readFileSync(STORAGE_STATE_PATH, 'utf8'));
+    let expiresAt = 0;
+    for (const origin of state.origins ?? []) {
+      for (const item of origin.localStorage ?? []) {
+        if (typeof item.value === 'string' && item.value.includes('"expires_at"')) {
+          const match = item.value.match(/"expires_at"\s*:\s*(\d+)/);
+          if (match) expiresAt = Math.max(expiresAt, Number(match[1]));
+        }
+      }
+    }
+    return expiresAt > Date.now() / 1000 + TOKEN_REUSE_MARGIN_SECONDS;
   } catch {
     return false;
   }
@@ -211,11 +274,12 @@ async function tryRestoreStorageState(context: BrowserContext): Promise<boolean>
 export async function ensureAuthenticatedContext(
   context: BrowserContext
 ): Promise<'ready' | 'unavailable' | 'failed'> {
-  // 1. Storage state em disco
-  if (await tryRestoreStorageState(context)) {
+  // 1. Storage state em disco - so usa se o access token ainda nao expirou.
+  if ((await tryRestoreStorageState(context)) && (await storageStateFresh())) {
     lastStrategy = 'storage-state';
     return 'ready';
   }
+  // Token expirado ou sem storage state - segue para re-autenticacao via REST.
 
   // 2. Login programático
   const session = await loginViaRest();
@@ -248,9 +312,14 @@ export function getLastAuthStrategy(): AuthStrategy | null {
 export async function gotoAuthenticated(
   page: Page,
   path: string,
-  options: { waitUntil?: 'load' | 'domcontentloaded' | 'networkidle'; timeout?: number } = {}
+  options: {
+    waitUntil?: 'load' | 'domcontentloaded' | 'networkidle';
+    timeout?: number;
+    /** Gate de classe: sem `MOBILE_NAV_CLASS_AUTH_BYPASS=1`, redirect p/ /auth FALHA (contrato do gate). */
+    explicitBypassRequired?: boolean;
+  } = {}
 ): Promise<boolean> {
-  const { waitUntil = 'networkidle', timeout = 30000 } = options;
+  const { waitUntil = 'domcontentloaded', timeout = 30000 } = options;
 
   // Tenta estabelecer sessão (idempotente — usa cache)
   await ensureAuthenticatedContext(page.context());
@@ -294,6 +363,7 @@ export async function gotoAuthenticated(
   const allowSkip = process.env.MOBILE_NAV_CLASS_AUTH_BYPASS === '1';
   const required = process.env.E2E_AUTH_REQUIRED === '1';
   const escapeHatch = process.env.E2E_ALLOW_AUTH_REDIRECT_SKIP === '1';
+  const gateContract = options.explicitBypassRequired === true;
   const hasCredentials =
     !!(process.env.E2E_TEST_EMAIL && process.env.E2E_TEST_PASSWORD) ||
     existsSync(STORAGE_STATE_PATH);
@@ -306,13 +376,32 @@ export async function gotoAuthenticated(
         ? 'no-credentials'
         : 'redirect-to-auth';
 
-  const shouldFail = !escapeHatch && !allowSkip && (required || hasCredentials);
+  // Backend fora do ar tem precedencia sobre tudo: `global-setup.ts` sondou
+  // `/auth/v1/health` tres vezes e nao obteve resposta. Sem Auth, TODA rota
+  // autenticada redireciona para /auth, e reprovar aqui marcaria como
+  // regressao do codigo em revisao uma indisponibilidade do projeto — foi o que
+  // aconteceu em 2026-12-02, inclusive em PR que mexia so em `.md`.
+  const backendFora = motivoDeBackendFora();
+  if (backendFora) {
+    authLog(path, 'SKIP backend fora', backendFora);
+    test.skip(
+      true,
+      `Supabase do projeto nao respondeu (${backendFora}). E2E autenticado pulado: ` +
+        'a indisponibilidade nao e do codigo em revisao. Para reprovar nesse caso, ' +
+        'rode com E2E_FAIL_IF_BACKEND_DOWN=1.'
+    );
+    return false;
+  }
+
+  const shouldFail = !escapeHatch && !allowSkip && (required || hasCredentials || gateContract);
 
   if (shouldFail) {
     authLog(path, 'FAIL redirect', `→ ${page.url()} (reason=${reason})`);
-    const trigger = required
-      ? 'E2E_AUTH_REQUIRED=1'
-      : 'credenciais presentes (E2E_TEST_* ou storageState)';
+    const trigger = gateContract
+      ? 'gate class-presence sem MOBILE_NAV_CLASS_AUTH_BYPASS=1'
+      : required
+        ? 'E2E_AUTH_REQUIRED=1'
+        : 'credenciais presentes (E2E_TEST_* ou storageState)';
     throw new Error(
       `[authSession] Rota ${path} redirecionou para ${page.url()}.\n` +
         `Motivo detectado: ${reason}.\n` +

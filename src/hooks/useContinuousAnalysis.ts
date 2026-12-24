@@ -24,9 +24,18 @@ import {
 import { AnalysisType, AnalysisResult } from '@/hooks/useImageAnalysis';
 import { DbRule } from '@/types/rules';
 import { useRuleEvaluation } from '@/hooks/analysis/useRuleEvaluation';
+import type { ZoneLike } from '@/hooks/zone-detection/matchesRuleZone';
 import { useThresholdChecker } from '@/hooks/analysis/useThresholdChecker';
 import { useAnalysisPersistence } from '@/hooks/analysis/useAnalysisPersistence';
 import { useAnalysisExecution } from '@/hooks/analysis/useAnalysisExecution';
+import { useModelThresholds } from '@/hooks/useModelThresholds';
+
+/** Tipo de risco em `model_thresholds` que governa cada tipo de análise. */
+const RISK_TYPE_BY_ANALYSIS: Partial<Record<AnalysisType, string>> = {
+  security: 'security',
+  safety: 'ppe',
+  productivity: 'behavior',
+};
 
 interface UseContinuousAnalysisOptions extends ContinuousAnalysisEvents {
   cameraId: string;
@@ -37,6 +46,8 @@ interface UseContinuousAnalysisOptions extends ContinuousAnalysisEvents {
   autoStart?: boolean;
   createAlerts?: boolean;
   saveToDatabase?: boolean;
+  /** Zonas ativas por id — sem elas, regra com `zone_id` fica para o servidor. */
+  zonesById?: Map<string, ZoneLike> | null;
 }
 
 interface UseContinuousAnalysisReturn {
@@ -78,6 +89,7 @@ export function useContinuousAnalysis(
     autoStart = false,
     createAlerts = true,
     saveToDatabase = false,
+    zonesById,
     onAnalysisStart,
     onAnalysisComplete,
     onAnalysisError,
@@ -99,8 +111,24 @@ export function useContinuousAnalysis(
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionRef = useRef<AnalysisSession | null>(null);
 
-  const { evaluateRules } = useRuleEvaluation(cameraId, rules);
+  const { evaluateRules } = useRuleEvaluation(cameraId, rules, zonesById);
   const { checkThresholds } = useThresholdChecker();
+  const { thresholds } = useModelThresholds();
+  const thresholdsRef = useRef(thresholds);
+  thresholdsRef.current = thresholds;
+
+  /**
+   * Confiança mínima que o usuário gravou em `model_thresholds` para o tipo de
+   * risco equivalente à análise em curso. Sem linha gravada devolve 0 — o
+   * pipeline não ganha piso novo e se comporta como antes.
+   */
+  const minConfidenceFloorFor = useCallback((type: AnalysisType): number => {
+    const riskType = RISK_TYPE_BY_ANALYSIS[type];
+    if (!riskType) return 0;
+    const stored = thresholdsRef.current.find((threshold) => threshold.risk_type === riskType);
+    return stored?.min_confidence ?? 0;
+  }, []);
+
   const { createAlertInDatabase, saveHistoryToDatabase } = useAnalysisPersistence(
     cameraId,
     cameraName,
@@ -116,6 +144,7 @@ export function useContinuousAnalysis(
       checkThresholds,
       createAlertInDatabase,
       saveHistoryToDatabase,
+      minConfidenceFloorFor,
     },
     {
       onAnalysisStart,

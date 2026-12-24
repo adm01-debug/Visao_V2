@@ -163,19 +163,34 @@ if (!hasPsql) {
   const exercise = (() => {
     const sql = `
 BEGIN;
-  CREATE TEMP TABLE onvif_gate_probe(inserted_first boolean, inserted_again boolean) ON COMMIT DROP;
+  CREATE TEMP TABLE onvif_gate_probe(user_id uuid, camera_id uuid) ON COMMIT DROP;
+
+  -- Base vazia (sem câmera): a sonda cria a sua própria, revertida no ROLLBACK.
+  DO $$
+  DECLARE v_user uuid; v_cam uuid;
+  BEGIN
+    SELECT c.id, c.user_id INTO v_cam, v_user FROM public.cameras c LIMIT 1;
+    IF v_cam IS NULL THEN
+      SELECT u.id INTO v_user FROM auth.users u ORDER BY u.created_at LIMIT 1;
+      IF v_user IS NULL THEN RAISE EXCEPTION 'sem câmera e sem usuário para exercitar a trilha'; END IF;
+      v_cam := '00000000-0000-4000-8000-000000000155';
+      INSERT INTO public.cameras (id, user_id, name, location)
+      VALUES (v_cam, v_user, 'sonda do gate', 'sonda do gate');
+    END IF;
+    INSERT INTO onvif_gate_probe(user_id, camera_id) VALUES (v_user, v_cam);
+  END $$;
 
   INSERT INTO public.onvif_event_deliveries
     (user_id, camera_id, topic, device_utc_time, dedup_key)
-  SELECT '00000000-0000-4000-8000-000000000155', c.id,
+  SELECT p.user_id, p.camera_id,
          'tns1:Device/Trigger/DigitalInput', '2026-07-27T10:00:00Z', 'gate|probe|155'
-    FROM public.cameras c LIMIT 1;
+    FROM onvif_gate_probe p;
 
   DO $$
   DECLARE blocked_update boolean := false; blocked_delete boolean := false; n int;
   BEGIN
     SELECT count(*) INTO n FROM public.onvif_event_deliveries WHERE dedup_key = 'gate|probe|155';
-    IF n = 0 THEN RAISE EXCEPTION 'sem câmera para exercitar a trilha'; END IF;
+    IF n = 0 THEN RAISE EXCEPTION 'a trilha nao aceitou a entrega da sonda'; END IF;
 
     BEGIN
       UPDATE public.onvif_event_deliveries SET topic = 'x' WHERE dedup_key = 'gate|probe|155';
@@ -191,15 +206,15 @@ BEGIN;
 
   -- Idempotência: o mesmo fato reentregue não pode virar duas linhas.
   DO $$
-  DECLARE cam uuid; first_ok boolean; second_ok boolean;
+  DECLARE cam uuid; uid uuid; first_ok boolean; second_ok boolean;
   BEGIN
-    SELECT id INTO cam FROM public.cameras LIMIT 1;
+    SELECT p.camera_id, p.user_id INTO cam, uid FROM onvif_gate_probe p;
     first_ok := public.record_onvif_event(
-      '00000000-0000-4000-8000-000000000155', cam, NULL,
+      uid, cam, NULL,
       'tns1:VideoSource/MotionAlarm', 'VS_0', '2026-07-27T10:00:01Z',
       'gate|dedup|155', 'Changed', '{}'::jsonb);
     second_ok := public.record_onvif_event(
-      '00000000-0000-4000-8000-000000000155', cam, NULL,
+      uid, cam, NULL,
       'tns1:VideoSource/MotionAlarm', 'VS_0', '2026-07-27T10:00:01Z',
       'gate|dedup|155', 'Changed', '{}'::jsonb);
     IF NOT first_ok THEN RAISE EXCEPTION 'primeira ingestão não gravou'; END IF;

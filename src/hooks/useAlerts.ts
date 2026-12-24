@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Tables, TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { mockAlerts } from '@/data/mockData';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRealtimeAlerts } from './useRealtimeAlerts';
+import { querySignal } from '@/lib/queryTimeout';
+import { enfileirarSeOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
 
 export type DbAlert = Tables<'alerts'>;
 export type DbAlertInsert = TablesInsert<'alerts'>;
@@ -22,7 +23,8 @@ export function useAlerts() {
       const { data, error } = await supabase
         .from('alerts')
         .select('*')
-        .order('timestamp', { ascending: false });
+        .order('timestamp', { ascending: false })
+        .abortSignal(querySignal());
 
       if (error) throw error;
       setAlerts(data || []);
@@ -32,49 +34,6 @@ export function useAlerts() {
       // rm
     } finally {
       setLoading(false);
-    }
-  };
-
-  const seedAlerts = async () => {
-    if (!user) return;
-
-    try {
-      const { data: existingAlerts } = await supabase.from('alerts').select('id').limit(1);
-
-      if (existingAlerts && existingAlerts.length > 0) {
-        return; // Already has data
-      }
-
-      // Map old alert types to new ones
-      const mapAlertType = (type: string) => {
-        const typeMap: Record<
-          string,
-          'security' | 'safety' | 'operations' | 'access' | 'analytics'
-        > = {
-          security: 'security',
-          safety: 'safety',
-          productivity: 'operations',
-          intrusion: 'access',
-        };
-        return typeMap[type] || 'security';
-      };
-
-      const alertsToInsert: DbAlertInsert[] = mockAlerts.map((a) => ({
-        camera_name: a.cameraName,
-        type: mapAlertType(a.type),
-        severity: a.severity,
-        message: a.message,
-        timestamp: a.timestamp.toISOString(),
-        is_read: a.isRead,
-        user_id: user.id,
-      }));
-
-      const { error } = await supabase.from('alerts').insert(alertsToInsert);
-
-      if (error) throw error;
-      await fetchAlerts();
-    } catch (_err) {
-      // rm
     }
   };
 
@@ -99,6 +58,14 @@ export function useAlerts() {
   };
 
   const markAsRead = async (id: string) => {
+    if (
+      await enfileirarSeOffline({ type: 'update', table: 'alerts', data: { id, is_read: true } })
+    ) {
+      setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, is_read: true } : a)));
+      toast.info(MENSAGEM_NA_FILA);
+      return null;
+    }
+
     try {
       const { data, error } = await supabase
         .from('alerts')
@@ -118,6 +85,17 @@ export function useAlerts() {
   };
 
   const markAllAsRead = async () => {
+    const naoLidos = alerts.filter((a) => !a.is_read).map((a) => a.id);
+    if (naoLidos.length === 0) return;
+    if (navigator.onLine === false) {
+      for (const id of naoLidos) {
+        await enfileirarSeOffline({ type: 'update', table: 'alerts', data: { id, is_read: true } });
+      }
+      setAlerts((prev) => prev.map((a) => ({ ...a, is_read: true })));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
     try {
       const { error } = await supabase
         .from('alerts')
@@ -135,6 +113,12 @@ export function useAlerts() {
   };
 
   const deleteAlert = async (id: string) => {
+    if (await enfileirarSeOffline({ type: 'delete', table: 'alerts', data: { id } })) {
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
     try {
       const { error } = await supabase.from('alerts').delete().eq('id', id);
 
@@ -174,7 +158,7 @@ export function useAlerts() {
 
   useEffect(() => {
     if (user) {
-      fetchAlerts().then(() => seedAlerts());
+      fetchAlerts();
     }
   }, [user]);
 

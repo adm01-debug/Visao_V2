@@ -114,7 +114,7 @@ export class RelayWorker {
         const res = await fetch(task.request.url, {
           method: task.request.method ?? 'GET',
           headers: task.request.headers ?? {},
-          body: task.request.body_b64 ? fromB64(task.request.body_b64) : undefined,
+          body: task.request.body_b64 ? new Uint8Array(fromB64(task.request.body_b64)) : undefined,
           signal: ac.signal,
         });
         const buf = new Uint8Array(await res.arrayBuffer());

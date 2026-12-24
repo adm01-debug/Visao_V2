@@ -58,6 +58,12 @@ que ainda está em `supabase/config.toml:1` e em `.env.production`. O sistema mi
 
 **O número honesto é pior que o publicado antes:** 20,5% ✅, não 23%.
 
+> **Atualização de 2026-11-28 — o denominador mudou.** Duas linhas da tabela acima envelheceram:
+> `Workflows de CI` era 42 e hoje são **45** (o `e2e.yml` foi removido e o E2E virou um só), e o
+> `01-FRONTEND.md` passou a marcar **29** telas ✅, não 28. Recontado sobre o código de `main`
+> `fe1d82c`, com o mesmo critério da auditoria: **55 de 266 (20,7%)**. A diferença é ruído de
+> medição, não avanço de implementação — não leia como progresso.
+
 Três dimensões continuam fora da soma, **por incompatibilidade declarada, não por omissão**:
 `04-DADOS.md` redefiniu a legenda (mede integridade da medição, não grau de implementação);
 `02-LOGICA.md` classifica por arquivo, não por funcionalidade; `08-RUNTIME.md` traz achados, não
@@ -169,43 +175,47 @@ partições, todas órfãs e vazias, carregando 110 índices e 22 policies inút
 migration de rebuild `20260513180019_….sql:2-3` abre com `DROP TABLE … CASCADE` comentado como
 _"tabelas antigas (vazias)"_ — hoje isso destruiria 350 linhas reais, e o arquivo não tem `BEGIN;`.
 
-### 5. Dado fabricado gravado no banco por caminho de produção 🟨
+### 5. Dado fabricado gravado no banco por caminho de produção ✅
 
-- `src/components/LicensePlateRecognition.tsx:68-78` — no `catch`, gera placa aleatória, persiste
-  com `confidence: 0.92` e exibe _"Placa detectada"_ ao operador, sem marcar que é simulação.
-- `src/components/behavior/useBehaviorAnalysis.ts:126-128` — `generateMockBehavior()` no `catch`,
-  persistido.
-- `src/hooks/useCameras.ts:123` — `seedCameras()` insere câmeras fictícias quando o usuário não
-  enxerga nenhuma câmera.
+**Corrigido**: os três caminhos de gravação de conteúdo fabricado foram removidos do código.
 
-**Risco armado, incidente não consumado:** verifiquei que os dados atuais **não** vieram desses
-caminhos (zero linhas com `camera_name='Upload Manual'`, zero com `confidence=0.92`). Basta a Edge
-Function falhar para o operador ver ficção como detecção real.
+- `src/components/LicensePlateRecognition.tsx` — sem `generateMockPlate()` nem `confidence: 0.92`;
+  a edge devolve `confidence: null` e a UI mostra valor não medido.
+- `src/components/behavior/useBehaviorAnalysis.ts` — sem `generateMockBehavior()`; no `catch` o
+  hook mostra o motivo real e retorna antes de qualquer `insert`.
+- `src/hooks/useCameras.ts` — sem `seedCameras()`; nenhuma câmera fictícia é criada.
 
-### 6. Rotina de alertas de manutenção quebrada há 14 dias 🟨
+Os registros antigos (`plate_detections` 100, `behavior_analyses` 100, `alerts` 24.312)
+continuam no banco e dependem da limpeza aprovada pelo dono.
+**O risco não se consumou:** zero linhas em produção com `camera_name='Upload Manual'` e zero com
+`confidence=0.92`, ou seja, os caminhos existiam mas nunca chegaram a gravar.
 
-`evaluate_maintenance_alerts()` falha em **100% das execuções** desde 2026-08-02 (338 falhas /
-45 sucessos) — `column reference "severity" is ambiguous`, linha 226. A rotina que avisa é a que
-está quebrada, então o silêncio parece normalidade. **Correção de uma linha.**
+### 6. Rotina de alertas de manutenção ✅
+
+`evaluate_maintenance_alerts()` falhava em 100% das execuções (`column reference "severity" is
+ambiguous`). **Corrigido**: `cron.job_run_details` mostra 1 falha em 2026-12-04 e sucesso desde
+então — 19 execuções em 12-07, 24 em 12-06, 24 em 12-05. O erro de ambiguidade saiu da definição
+da função.
 
 ### 7. Notificação nunca sai 🟨
 
-`cron_watchdog_escalations`: 7.184 linhas, **100% com `delivery_error='telegram_not_configured'`**.
-`maintenance_dispatch_runs`: 52 linhas, **100% `outcome='muted'`, `sent=0`** — com ~~739 alertas
-críticos abertos~~. O sistema detecta e registra; ninguém é avisado.
+`cron_watchdog_escalations`: 16.202 linhas, **100% com `delivery_error='telegram_not_configured'`**.
+`maintenance_dispatch_runs`: 293 linhas, **100% `outcome='muted'`, `sent=0`**, a última em
+2026-12-07 15:33 UTC. O sistema detecta e registra; ninguém é avisado. Falta `TELEGRAM_BOT_TOKEN` /
+`TELEGRAM_CHAT_ID` no ambiente das edges.
 
-> **CORREÇÃO (validação):** o número **739 estava errado e sem lastro** — não aparecia em nenhum
-> documento de detalhe. A tabela `public.alerts` sequer tem coluna `status`; o campo é `is_read`.
-> Recalculado: **19 alertas `critical`** (15 não lidos) e **26.821 `high`, 100% não lidos**.
-> De 26.879 alertas gerados, **26.871 (99,97%) nunca foram lidos**. O achado real é mais grave que
-> o número errado sugeria: não é fila acumulada, é canal sem leitor. Ver `09-VALIDACAO.md`.
+Estado medido em `public.alerts` (2026-12-07): 24.312 linhas — 12.156 `medium` (6.078 lidos),
+6.078 `high` (**0 lidos**) e 6.078 `critical` (todos lidos). A coluna de leitura é `is_read`, não
+`status`. O achado real não é fila acumulada, é canal sem leitor. Ver `09-VALIDACAO.md`.
 
-### 8. Seis funções sem autenticação com privilégio total 🟨
+### 8. Seis funções de cron com privilégio total ✅
 
 `glacier-stuck-monitor`, `maintenance-alerts-dispatch`, `preview-telemetry-alert`,
-`stream-health-probe`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert`: `verify_jwt = false`,
-zero verificação interna, usando `service_role`. O mecanismo que resolveria isso existe —
-`_shared/webhookHmac.ts` — e tem **zero consumidores**.
+`stream-health-probe`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert` mantêm
+`verify_jwt = false` em `supabase/config.toml`, mas **todas chamam `assertCronSecret`**
+(`supabase/functions/_shared/cronGuard.ts`) na entrada: sem `x-cron-secret` igual a `CRON_SECRET`
+respondem `401`. Hoje 11 edges usam essa guarda. `_shared/webhookHmac.ts` segue sem consumidor —
+é outro mecanismo (assinatura de webhook), não esta proteção.
 
 ### 9. Documentação que afirma o oposto do medido 🟦
 
@@ -274,14 +284,14 @@ Declarado, não escondido:
 
 ### Toca produção — decisão sua, não minha
 
-| #   | Ação                                                                       | Risco                                                                                                                                          |
-| --- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | **Reapontar os 14 cron jobs para o host correto**                          | É _a_ correção de maior impacto. Cuidado: ao voltar a funcionar, 14 rotinas adormecidas passam a executar de uma vez sobre 739 alertas abertos |
-| 7   | Corrigir `evaluate_maintenance_alerts()` linha 226 (qualificar `severity`) | Uma linha; volta a emitir alertas represados                                                                                                   |
-| 8   | Configurar canal de notificação (Telegram ou outro)                        | Sem isso, itens 6 e 7 detectam e continuam sem avisar ninguém                                                                                  |
-| 9   | Alinhar `get_camera_stream_url` (nome de parâmetro `p_` × `_`)             | Restaura o fallback hoje inoperante                                                                                                            |
-| 10  | Remover os 3 caminhos que fabricam dado e gravam no banco                  | Elimina risco de ficção apresentada como detecção real                                                                                         |
-| 11  | Fechar `verify_jwt` das 6 funções com `service_role`                       | Superfície exposta                                                                                                                             |
+| #   | Ação                                                                       | Risco                                                                                                                                                                            |
+| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | **Reapontar os 14 cron jobs para o host correto**                          | É _a_ correção de maior impacto. Cuidado: ao voltar a funcionar, 14 rotinas adormecidas passam a executar de uma vez sobre 26.879 alertas abertos (19 `critical`, 26.821 `high`) |
+| 7   | Corrigir `evaluate_maintenance_alerts()` linha 226 (qualificar `severity`) | Uma linha; volta a emitir alertas represados                                                                                                                                     |
+| 8   | Configurar canal de notificação (Telegram ou outro)                        | Sem isso, itens 6 e 7 detectam e continuam sem avisar ninguém                                                                                                                    |
+| 9   | Alinhar `get_camera_stream_url` (nome de parâmetro `p_` × `_`)             | Restaura o fallback hoje inoperante                                                                                                                                              |
+| 10  | Remover os 3 caminhos que fabricam dado e gravam no banco                  | Elimina risco de ficção apresentada como detecção real                                                                                                                           |
+| 11  | Fechar `verify_jwt` das 6 funções com `service_role`                       | Superfície exposta                                                                                                                                                               |
 
 **Ordem recomendada:** 1 → 3 → 8 → 6 → 7. Destravar o CI primeiro dá rede de segurança para o
 resto; configurar notificação antes de religar o cron evita que a enxurrada de alertas volte a

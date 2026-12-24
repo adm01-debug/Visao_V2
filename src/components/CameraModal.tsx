@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { X, ExternalLink, Settings, Bell, History, MapPin, Save } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, ExternalLink, Settings, History, MapPin, Save } from 'lucide-react';
 import { Camera } from '@/types/surveillance';
-import { VideoPlayer } from './VideoPlayer';
+import { VideoStreamPlayer } from './VideoStreamPlayer';
+import { CameraPlaceholder } from './cameras/CameraPlaceholder';
 import { EventTimeline } from './EventTimeline';
 import { StatusIndicator } from './StatusIndicator';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +15,19 @@ import { Button } from '@/components/ui/button';
 interface ExtendedCamera extends Camera {
   latitude?: number | null;
   longitude?: number | null;
+  /** Vem de UICameraData, que o DashboardV2 já tem em mãos. */
+  streamUrl?: string;
+  streamProtocol?: string;
+}
+
+/** Evento real da câmera, no formato que a EventTimeline consome. */
+export interface CameraModalEvent {
+  id: string;
+  type: 'alert' | 'motion' | 'person' | 'security';
+  title: string;
+  description: string;
+  timestamp: Date;
+  thumbnail?: string;
 }
 
 interface CameraModalProps {
@@ -24,9 +39,21 @@ interface CameraModalProps {
     latitude: number | null,
     longitude: number | null
   ) => Promise<void>;
+  /**
+   * Eventos reais desta câmera. Sem isto a EventTimeline caía em
+   * `mockTimelineEvents` e a aba Eventos mostrava 3 eventos fabricados como se
+   * fossem da câmera aberta.
+   */
+  events?: CameraModalEvent[];
 }
 
-export function CameraModal({ camera, isOpen, onClose, onUpdateCoordinates }: CameraModalProps) {
+export function CameraModal({
+  camera,
+  isOpen,
+  onClose,
+  onUpdateCoordinates,
+  events = [],
+}: CameraModalProps) {
   const [latitude, setLatitude] = useState<string>(camera.latitude?.toString() || '');
   const [longitude, setLongitude] = useState<string>(camera.longitude?.toString() || '');
   const [saving, setSaving] = useState(false);
@@ -84,15 +111,23 @@ export function CameraModal({ camera, isOpen, onClose, onUpdateCoordinates }: Ca
           </div>
 
           <div className="flex items-center gap-2">
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <Bell className="w-5 h-5 text-muted-foreground" />
-            </button>
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <Settings className="w-5 h-5 text-muted-foreground" />
-            </button>
-            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
-              <ExternalLink className="w-5 h-5 text-muted-foreground" />
-            </button>
+            {/* Eram 3 <button> SEM onClick e sem aria-label: o usuario clicava e
+                nada acontecia, e o leitor de tela nao anunciava nada.
+
+                O de sino saiu: /alerts nao aceita filtro por camera
+                (AlertsPage nao le a query string), entao o botao nao tinha
+                destino honesto. O de engrenagem saiu por duplicar a aba
+                "Informacoes", que e onde as configuracoes desta camera estao.
+
+                O de link externo tinha destino real e virou link. */}
+            <Link
+              to={`/cameras/${camera.id}/status`}
+              onClick={onClose}
+              className="rounded-lg p-2 transition-colors hover:bg-secondary"
+              aria-label={`Abrir a pagina da camera ${camera.name}`}
+            >
+              <ExternalLink className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            </Link>
             <button
               onClick={onClose}
               className="p-2 rounded-lg hover:bg-secondary transition-colors ml-2"
@@ -107,11 +142,22 @@ export function CameraModal({ camera, isOpen, onClose, onUpdateCoordinates }: Ca
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Video Player */}
             <div className="lg:col-span-2">
-              <VideoPlayer
-                cameraName={camera.name}
-                cameraLocation={camera.location}
-                isLive={camera.status === 'online'}
-              />
+              {camera.status === 'online' && camera.streamUrl ? (
+                <VideoStreamPlayer
+                  cameraId={camera.id}
+                  cameraName={camera.name}
+                  location={camera.location}
+                  streamUrl={camera.streamUrl}
+                  protocol={(camera.streamProtocol as 'hls' | 'webrtc' | 'rtsp') ?? 'hls'}
+                  isLive
+                />
+              ) : (
+                // Sem stream configurado ou camera offline, a UI diz isso. Antes
+                // aparecia um feed ceneografico aqui: ver o comentario do commit.
+                <div className="aspect-video overflow-hidden rounded-xl">
+                  <CameraPlaceholder isOnline={camera.status === 'online'} />
+                </div>
+              )}
             </div>
 
             {/* Sidebar */}
@@ -129,7 +175,7 @@ export function CameraModal({ camera, isOpen, onClose, onUpdateCoordinates }: Ca
                 </TabsList>
 
                 <TabsContent value="events" className="mt-4">
-                  <EventTimeline />
+                  <EventTimeline events={events} />
                 </TabsContent>
 
                 <TabsContent value="info" className="mt-4 space-y-4">
@@ -217,24 +263,26 @@ export function CameraModal({ camera, isOpen, onClose, onUpdateCoordinates }: Ca
                   <div className="glass-card p-4 space-y-3">
                     <h4 className="font-semibold text-foreground">Análise AI</h4>
 
+                    {/* Antes este bloco afirmava "Modelo: YOLOv8", "Detecção de
+                        pessoas: Ativo", "Detecção de EPI: Ativo" e "Zonas de
+                        alerta: 2 configuradas" — os quatro cravados no JSX. O
+                        modelo que o código carrega é COCO-SSD (useMLModels.ts:125,
+                        base lite_mobilenet_v2), nunca YOLOv8. Ficou só o que é
+                        verificável a partir do código. */}
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Modelo</span>
-                        <span className="text-foreground">YOLOv8</span>
+                        <span className="text-foreground">COCO-SSD · lite_mobilenet_v2</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-muted-foreground">Detecção de pessoas</span>
-                        <Badge variant="success">Ativo</Badge>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Detecção de EPI</span>
-                        <Badge variant="success">Ativo</Badge>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Zonas de alerta</span>
-                        <span className="text-foreground">2 configuradas</span>
+                        <span className="text-muted-foreground">Execução</span>
+                        <span className="text-foreground">No navegador</span>
                       </div>
                     </div>
+                    <p className="text-xs text-muted-foreground">
+                      A análise contínua e as zonas de alerta são configuradas por câmera em
+                      Configurações.
+                    </p>
                   </div>
                 </TabsContent>
               </Tabs>

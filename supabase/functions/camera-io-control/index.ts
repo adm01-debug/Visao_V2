@@ -18,6 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { decideActuation, type IoPortConfig } from '../_shared/ioSafety.ts';
 import { extractDigitalInputs, extractRelayOutputs } from '../_shared/onvifIo.ts';
 
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -134,7 +135,12 @@ Deno.serve(async (req) => {
     // 2. capability no servidor — a UI apenas antecipa esta recusa
     let canControl = isSystemCall;
     if (user) {
-      const { data: caps } = await admin.rpc('effective_capabilities', { p_user_id: user.id });
+      const { data: caps, error: capsErr } = await admin.rpc('effective_capabilities', {
+        _user_id: user.id,
+      });
+      // Falha na consulta de capability nao pode virar lista vazia: isso negava
+      // 403 silencioso e escondeu por meses o nome de argumento errado.
+      if (capsErr) return j({ error: 'capability_lookup_failed', detail: capsErr.message }, 500);
       const capList: string[] = Array.isArray(caps) ? (caps as string[]) : [];
       canControl = capList.includes('cameras.control_io');
     }
@@ -168,7 +174,10 @@ Deno.serve(async (req) => {
     const port = Number(cfgRow.port ?? 80) || 80;
     if (!/^[a-zA-Z0-9.\-_]+$/.test(endpoint)) return j({ error: 'invalid_endpoint' }, 400);
 
-    const header = await wsseHeader(cfgRow.username ?? '', cfgRow.password_encrypted ?? '');
+    const header = await wsseHeader(
+      cfgRow.username ?? '',
+      await resolvePtzPassword(admin, camera.id, cfgRow.password_encrypted)
+    );
     const deviceUrl = `http://${endpoint}:${port}/onvif/device_service`;
     const deviceIoUrl = `http://${endpoint}:${port}/onvif/deviceIO_service`;
 

@@ -29,8 +29,13 @@ const MAX_ENTRIES = 500;
 
 function genSessionId(): string {
   const ts = new Date().toISOString().replace(/[:.]/g, '-');
-  const rand = Math.random().toString(36).slice(2, 8);
-  return `${ts}_${rand}`;
+  // Id de correlacao de log: precisa ser unico, nao imprevisivel. O
+  // crypto.randomUUID e o gerador disponivel em todo navegador suportado.
+  const uid =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : Date.now().toString(36);
+  return `${ts}_${uid}`;
 }
 
 function getOrCreateSessionId(): string {

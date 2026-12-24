@@ -16,6 +16,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Eye, EyeOff, CheckCircle, Shield } from 'lucide-react';
 import { PageMeta } from '@/components/PageMeta';
+import { PasswordStrength } from '@/components/ui/PasswordStrength';
+import { getPasswordStrength, SENHA_MINIMA } from '@/lib/passwordPolicy';
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
@@ -42,8 +44,13 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
-      setError('A senha deve ter no mínimo 6 caracteres');
+    // Esta tela aceitava 6 caracteres e nada mais: era o caminho mais curto para
+    // trocar uma senha forte por `senha1`. Passa a usar a mesma política do
+    // cadastro (`@/lib/passwordPolicy`), que já barra senha vazada, repetição,
+    // sequência e menos de 3 dos 5 requisitos.
+    const forca = getPasswordStrength(password);
+    if (forca.isBlocked) {
+      setError(forca.blockReason ?? 'Senha muito fraca');
       return;
     }
     if (password !== confirmPassword) {
@@ -119,7 +126,7 @@ export default function ResetPasswordPage() {
                     <Input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder={`Mínimo ${SENHA_MINIMA} caracteres`}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       disabled={isLoading}
@@ -135,6 +142,7 @@ export default function ResetPasswordPage() {
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </Button>
                   </div>
+                  {password.length > 0 && <PasswordStrength password={password} />}
                 </div>
 
                 <div className="space-y-2">

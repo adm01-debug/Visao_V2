@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { MonitorLayout, RestoredCell, VacancyReason } from '@/lib/views/favoriteViewRestore';
+import { gridClassDoLayout } from '@/lib/views/monitorLayouts';
 
 export interface GridCameraOption {
   id: string;
@@ -36,25 +37,6 @@ const VACANCY_TEXT: Record<Exclude<VacancyReason, 'empty'>, string> = {
   duplicate_camera: 'Câmera repetida',
 };
 
-function gridClass(layout: MonitorLayout): string {
-  switch (layout) {
-    case '1x1':
-      return 'grid grid-cols-1 gap-3';
-    case '2x2':
-      return 'grid grid-cols-1 sm:grid-cols-2 gap-3';
-    case '3x3':
-      return 'grid grid-cols-2 sm:grid-cols-3 gap-3';
-    case '4x4':
-      return 'grid grid-cols-2 sm:grid-cols-4 gap-3';
-    case '1+5':
-      return 'grid grid-cols-2 sm:grid-cols-3 gap-3';
-    case '2+8':
-      return 'grid grid-cols-2 sm:grid-cols-5 gap-3';
-    default:
-      return 'grid grid-cols-2 gap-3';
-  }
-}
-
 function FavoriteArrangementGridImpl({
   layout,
   cells,
@@ -65,7 +47,7 @@ function FavoriteArrangementGridImpl({
   const nameById = new Map(cameras.map((c) => [c.id, c.name]));
 
   return (
-    <div className={gridClass(layout)}>
+    <div className={gridClassDoLayout(layout)}>
       {cells.map((cell) => {
         const degraded = cell.vacancy !== null && cell.vacancy !== 'empty';
         return (

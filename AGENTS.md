@@ -3,6 +3,18 @@
 Regras do dono para qualquer agente de IA; vencem `docs/` (histórico). Detalhe em `docs/agentes/<tema>.md`;
 divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
+## Onde fica o código nesta máquina (regra do dono)
+
+- Clone oficial: `~/projetos/Visao_V2`. **Não trabalhe nele**: pode ser espelho da `main`, sobrescrito por rotina automática.
+- Trabalho local: **worktree em `~/projetos/_worktrees/Visao_V2/<nome-curto>`**:
+  `git -C ~/projetos/Visao_V2 worktree add ~/projetos/_worktrees/Visao_V2/<nome> -b <branch> origin/main`
+- **Proibido** criar clone ou worktree em `/tmp` (some no reboot), `~/` solto, `~/work`, `~/tmp`,
+  `~/hermes-workspaces`, `C:\`, `C:\Temp`, `D:\` ou dentro de pastas de app (`.copilot`, `.codex`).
+  Pasta fora do lugar se perde ou faz outro agente refazer o trabalho. No Claude Code um hook recusa
+  esses comandos; um vigia diário resgata para o repo oficial o que ficar fora do lugar.
+- Ao terminar: push da branch, PR e `git worktree remove <pasta>`. Não deixe commit só local.
+- Sessão de nuvem (cada sessão com o próprio clone) não usa esta máquina: branch nova basta.
+
 ## Postura
 
 - O dono não é dev: decide negócio; o agente executa a engenharia inteira via MCP. Nunca passo manual do
@@ -50,13 +62,14 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Fluxo Git — detalhe em `docs/agentes/github-ci.md`
 
-- Repo `adm01-debug/Visao_V2`, `main`, privado. Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
+- Repo `adm01-debug/Visao_V2`, `main`, hoje **público** (secret scanning e push protection ligados em
+  2026-12-02; tornar privado é decisão de custo do dono — repo privado perde Actions ilimitado). Escrita no GitHub: MCP **`GITHUB - MCP - FOREVER`**
   (`github_push_files`: `files` + `delete` num commit); `git push` só em repo autorizado na sessão.
 - Nunca commite em `main`. Só escreva em branch que **você** criou nesta sessão; branch alheia ou já
   existente é somente leitura. Antes do push, confira que o último commit é seu.
 - PR aberta nos mesmos arquivos → pare e avise o dono (liste via `github_graphql`/`list_pull_requests`).
-  Hoje há fila de PRs do Dependabot + #162 (Prettier na `main`) + #163 (segredos) — confira antes de tocar
-  `package.json`, lockfiles ou `.md` da raiz.
+  #162 e #163 estão fechadas e não há fila do Dependabot (medido em 2026-12-10: só `#513` e `#502` abertas) —
+  confira o estado antes de assumir fila velha ao tocar `package.json`, lockfiles ou `.md` da raiz.
 - Branch de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
 - Commit PT-BR, 1 atômico, `<tipo>(<escopo>): <assunto em minúsculas, ≤100 chars, sem ponto>`; tipos só os do
   `commitlint.config.js` (`feat fix docs style refactor perf test chore revert ci build` — não há `infra:`,
@@ -66,21 +79,28 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   edge, workflow, config). **Deixe aberta e chame o dono**: DDL/migration em produção; CI/workflows, segredos,
   Dockerfile, k8s, observability; deleção de dado, arquitetura ou custo; conflito com PR de outro agente.
 - Conflito: rebase em `main`; `--force-with-lease` só na sua branch.
-- Merge = produção (Vercel conectado ao repo), **mas o deploy do Vercel está falhando até na `main`**
-  (`deploy-infra.md` §1): não assuma que mergear publica. CI vermelha → leia o resumo da falha antes de qualquer patch;
-  do seu merge → `fix:` em branch nova na mesma sessão. **A `main` já está vermelha hoje** (paridade de
-  lockfile, `QA Console Full Sweep`, `Security`): não assuma que o vermelho é seu.
+- Merge = produção (Vercel conectado ao repo). O status `Vercel` na `main` está **`success`** (medido em
+  2026-12-02): o deploy publica. CI vermelha → leia o resumo da falha antes de qualquer patch;
+  do seu merge → `fix:` em branch nova na mesma sessão. Na `main` de 2026-12-02 restava **1 falha**,
+  `security` (`npm audit --audit-level=high`: 3 altas em `minimatch`, `uuid` e `ws` transitivos) —
+  paridade de lockfile e `QA Console` já passam. Confira o estado antes de assumir que o vermelho é seu.
 - Fim: link da PR + estado.
 
 ## Banco — ler `docs/agentes/banco.md` antes de SQL, migration ou deploy
 
 - Oficial: Supabase Cloud **`pmzxbffnbenkmzpnbehb`** (produção, desde a migração de 2026-07-31).
-- **`fsisdfdwlbfeadwfqpir` é o projeto Lovable ANTIGO** e continua cravado em `supabase/config.toml:1` e
-  `.env.production` — bug conhecido, é por isso que 14 rotinas agendadas falham com `Couldn't resolve host`
-  (`docs/estado/04-DADOS.md:246`). Nunca escreva nele nem o use como alvo de deploy.
-- Nesta sessão **não há MCP do banco do VISÃO**: `SUPABASE - GESTÃO DE CLIENTES` = `pgxfvjmuubtbowutlide`
-  (CRM) e `SUPABASE - GESTÃO DE PRODUTOS` = `doufsxqlfjyuvxuezpln` (Catálogo) — outros produtos, **somente
-  leitura**, nunca alvo de DDL do VISÃO. Sem MCP do VISÃO carregado → não invente SQL aplicado; pare e avise.
+- **`fsisdfdwlbfeadwfqpir` é o projeto Lovable ANTIGO** — já migrado (2026-07-31); dev/aponta para o oficial.
+  Nunca escreva no antigo nem o use como alvo de deploy. O débito dos jobs de `pg_cron` que chamavam o
+  host morto está **fechado**: medido em 2026-12-02, `0 de 70` jobs citam `fsisdfdwlbfeadwfqpir`.
+- **Existe MCP do banco do VISÃO** (`SUPABASEV_ISAO_V2 - MCP`, projeto `pmzxbffn...`) — confirme que está
+  carregado na sessão antes de assumir que falta. Sem ele, em sessão de nuvem o proxy ainda autentica
+  `api.supabase.com`, então `POST /v1/projects/pmzxbffnbenkmzpnbehb/database/query` roda SQL arbitrário
+  sem senha nem MCP (e `/secrets`, `/functions` leem e publicam edge). **Use e cite a medição** em vez de
+  inferir do arquivo: 425 migrations no repo mas `schema_migrations` tem 51 linhas (medido em
+  2026-12-10) — migration no repo
+  **não** é schema aplicado. Fora da nuvem, sem MCP carregado → não invente SQL aplicado; pare e avise.
+  `SUPABASE - GESTÃO DE CLIENTES` = `pgxfvjmuubtbowutlide` (CRM) e `SUPABASE - GESTÃO DE PRODUTOS` =
+  `doufsxqlfjyuvxuezpln` (Catálogo) são outros produtos, **somente leitura**, nunca alvo de DDL do VISÃO.
 - Diagnóstico = produção só leitura; teste = Postgres descartável. DDL só pelo fluxo de `banco.md`
   (arquivo em `supabase/migrations/` → `npm run check:migrations` → PR → merge → apply; nunca de branch aberta).
   Toda migration precisa de RLS, GRANT e `search_path` — o lint cobra. Destrutivo, segredos e rotação: só com o dono.
@@ -95,7 +115,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
   declarados (Vercel, Netlify, Cloudflare, Docker, k8s, App Engine, Procfile…) e nenhum workflow que
   publique de fato.
   Nunca segredo de servidor no front: `VITE_*` vai para o bundle público.
-- **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em workflow, hook ou gate (43 workflows, a maioria
+- **GitHub/CI** — ler `docs/agentes/github-ci.md` ao mexer em workflow, hook ou gate (45 workflows, a maioria
   não protege nada; `npm ci` depende de paridade de lockfile). Mudou o perímetro → atualize o doc na mesma PR.
 - **Observabilidade/agente** — Prometheus, Grafana, Alertmanager e Blackbox em `observability/`; agente de
   descoberta em `agent/`; uploader em `workers/media-uploader`. Ver `deploy-infra.md`.
@@ -104,9 +124,10 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 
 ## Stack e comandos — detalhe em `docs/agentes/mapa-repo.md`
 
-- Vite 8 + React 19 + TS strict (`src/`), Supabase (`supabase/functions/` 74 edges, `supabase/migrations/`
-  363 arquivos), Playwright + Vitest + Cypress, **npm** (`npm ci --ignore-scripts`), Node 22 no CI
-  (`.nvmrc` diz 20.10.0 — divergência conhecida).
+- Vite 8 + React 19 + TS strict (`src/`), Supabase (`supabase/functions/` 74 edges, 73 implantadas em produção;
+  `supabase/migrations/` 425 arquivos, dos quais 51 constam em `schema_migrations` — medido em 2026-12-10),
+  Playwright + Vitest + Cypress, **npm** (`npm ci --ignore-scripts`), Node 22 no CI
+  (`.nvmrc` = 22, igual ao CI).
 - `npm run type-check:strict` · `npm run format:check` · `npx vitest run <caminho>` · `npm run test:smoke`
   · `npm run check:migrations` · `npm run check:env-contract` · `npm run qa:gates`.
 - Antes de qualquer tarefa: `docs/estado/01..09` + `_FATOS_RUNTIME.md` (auditoria com evidência, é a verdade

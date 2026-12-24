@@ -31,6 +31,20 @@ import { devices, type Page } from '@playwright/test';
 import { test, expect } from './helpers/testFixtures';
 import { gotoAuthenticated } from './helpers/authSession';
 
+// A rota protegida so monta a pagina depois de autenticacao e papel resolverem
+// (src/components/ProtectedRoute.tsx:27-29). Com o Auth remoto lento isso passa
+// dos 8s que o expect dava e o teste reprovava sem erro de produto.
+const H1_TIMEOUT_MS = 20000;
+
+// Rotas com `minRole` (ProtectedRoute.tsx) so montam depois de um SELECT a
+// user_roles via Supabase REST (useUserRole.ts:82-86) resolver — medido em CI
+// (runs 144386151268/143650509197) entre 12s e 21s, contra 1.5-2.9s nas rotas
+// sem minRole. H1_TIMEOUT_MS sozinho fica curto demais para esse round-trip
+// extra; essas 4 rotas usam um teto maior para nao reprovar por latencia de
+// infra em vez de bug de produto.
+const H1_TIMEOUT_MS_MIN_ROLE = 35000;
+const ROTAS_COM_MIN_ROLE = new Set(['/people', '/settings', '/users', '/notification-settings']);
+
 // ---------------------------------------------------------------------------
 // Catálogo de rotas autenticadas (sincronizado com docs/qa-checklist-template.md §1)
 // ---------------------------------------------------------------------------
@@ -50,7 +64,7 @@ const AUTH_ROUTES: Array<{
   { path: '/heatmap', name: 'Heatmap', heading: /mapa de calor|heatmap/i },
   { path: '/analytics', name: 'Analytics', heading: /analytics|análise/i },
   { path: '/recordings', name: 'Recordings', heading: /gravações|recordings/i },
-  { path: '/people', name: 'People', heading: /pessoas|people/i },
+  { path: '/people', name: 'People', heading: /colaboradores|pessoas|people/i },
   { path: '/license-plate', name: 'LicensePlate', heading: /placas|license/i },
   { path: '/settings', name: 'Settings', heading: /configurações|settings/i },
   { path: '/users', name: 'Users', heading: /usuários|users/i, rbac: 'admin' },
@@ -68,6 +82,14 @@ const CONSOLE_IGNORE = [
   /Lovable/i,
   /Failed to load resource.*favicon/i,
   /ResizeObserver loop/i,
+  // A CSP de index.html restringe media-src a 'self' blob: https:; as câmeras
+  // demo usam rtsp:// e o bloqueio é proposital (mesmo filtro de
+  // smoke-pages.spec.ts e smoke-client-navigation.spec.ts).
+  // Só o rtsp:// de demonstração: a mensagem traz a URL antes da
+  // diretiva, então exigir `rtsp:` na mesma linha impede que um vídeo
+  // HTTPS bloqueado pela CSP passe silencioso pelo check de console.
+  /rtsp:\/\/.*violates the following Content Security Policy directive.*media-src/i,
+  /Loading media from .*rtsp:\/\//i,
 ];
 
 // Strip defaultBrowserType — test.use({ defaultBrowserType }) is forbidden inside
@@ -75,7 +97,7 @@ const CONSOLE_IGNORE = [
 const { defaultBrowserType: _dbt, ...iPhoneMobileNavConfig } = devices['iPhone 12'];
 
 const BOTTOM_NAV_SELECTOR = 'nav[aria-label="Navegação principal mobile"]';
-const DRAWER_PANEL_SELECTOR = 'div.fixed.bottom-16';
+const DRAWER_PANEL_SELECTOR = '[data-testid="bottom-nav-drawer"]';
 const DRAWER_BACKDROP_SELECTOR = 'div.fixed.inset-0';
 
 // ---------------------------------------------------------------------------
@@ -115,9 +137,10 @@ async function assertCommonRouteHealth(
 
   // 2. H1 presente
   if (!route.headingOptional) {
-    const h1 = page.locator('h1').first();
+    const h1 = page.locator('main h1').first();
+    const timeout = ROTAS_COM_MIN_ROLE.has(route.path) ? H1_TIMEOUT_MS_MIN_ROLE : H1_TIMEOUT_MS;
     await expect(h1, `H1 não encontrado em ${route.path}`).toBeVisible({
-      timeout: 8000,
+      timeout,
     });
     await expect(h1, `H1 não casa em ${route.path}`).toContainText(route.heading);
   }
@@ -155,7 +178,7 @@ test.describe('All Auth Routes — Desktop', () => {
       });
       if (!ready) return;
 
-      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
       await assertCommonRouteHealth(page, route, cap);
 
       // Desktop NÃO deve mostrar BottomNav (md:hidden)
@@ -180,7 +203,7 @@ test.describe('All Auth Routes — Mobile (iPhone 12)', () => {
       });
       if (!ready) return;
 
-      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+      await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
       await assertCommonRouteHealth(page, route, cap);
 
       // 6. BottomNav visível
@@ -226,16 +249,45 @@ test.describe('All Auth Routes — Mobile (iPhone 12)', () => {
         `<main> sem espaçamento inferior suficiente em ${route.path} (got ${totalSpacing}px, expected ≥56)`
       ).toBeGreaterThanOrEqual(56);
 
-      // 9. Último elemento interativo do conteúdo NÃO está sob a BottomNav
+      // 9. Último elemento interativo do conteúdo NÃO está sob a BottomNav.
+      //    Com a barra fixa, cards passam por baixo dela DURANTE o scroll — o
+      //    que precisa valer é o fim da rolagem: o padding inferior de <main>
+      //    tem de revelar o último interativo acima da barra.
+      const scrollToBottom = () =>
+        page.evaluate(() => {
+          const scroller = document.querySelector('[data-app-scroll]');
+          if (scroller) scroller.scrollTop = scroller.scrollHeight;
+        });
+      await scrollToBottom();
+      await page.waitForTimeout(300);
+      await scrollToBottom();
       const overlap = await page.evaluate((navTop) => {
+        const vh = window.innerHeight;
         const candidates = Array.from(
           document.querySelectorAll('main button, main a, main input, main [role="button"]')
         ).filter((el) => {
           const r = (el as HTMLElement).getBoundingClientRect();
-          return r.width > 0 && r.height > 0;
+          const cs = window.getComputedStyle(el);
+          return (
+            r.width > 0 &&
+            r.height > 0 &&
+            r.bottom > 0 &&
+            r.top < vh &&
+            cs.visibility !== 'hidden' &&
+            cs.display !== 'none'
+          );
         });
         if (candidates.length === 0) return null;
-        const last = candidates[candidates.length - 1] as HTMLElement;
+        // O interativo mais BAIXO visivel, nao o ultimo no DOM: com listas
+        // virtualizadas/paginadas o ultimo no do DOM fica fora do viewport e a
+        // `bottom` geometrica dele acusava overlap que ninguem enxerga.
+        const last = candidates.reduce<HTMLElement>(
+          (acc, el) =>
+            (el as HTMLElement).getBoundingClientRect().bottom > acc.getBoundingClientRect().bottom
+              ? (el as HTMLElement)
+              : acc,
+          candidates[0] as HTMLElement
+        );
         const r = last.getBoundingClientRect();
         return {
           tag: last.tagName,
@@ -270,7 +322,7 @@ test.describe('Mobile Drawer State — não regride com mudanças', () => {
       waitUntil: 'domcontentloaded',
     });
     if (!ready) return;
-    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+    await page.waitForLoadState('domcontentloaded', { timeout: 15000 }).catch(() => {});
 
     const bottomNav = page.locator(BOTTOM_NAV_SELECTOR);
     await expect(bottomNav).toBeVisible();
@@ -304,7 +356,7 @@ test.describe('Mobile Drawer State — não regride com mudanças', () => {
 
     // 12. Estado do drawer reseta ao navegar para outra rota
     await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
-    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    await page.waitForLoadState('domcontentloaded', { timeout: 10000 }).catch(() => {});
     await expect(
       page.locator(DRAWER_PANEL_SELECTOR).first(),
       'Drawer ficou aberto após navegar para /alerts'

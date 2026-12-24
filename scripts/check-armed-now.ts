@@ -24,8 +24,9 @@ import { evaluateArmedNow, type ArmedInput } from '../src/lib/alarms/armedNow';
 import { MINUTES_PER_DAY, type AlarmSchedule } from '../src/lib/alarms/alarmAggregation';
 
 const failures: string[] = [];
+// 600 sondas viram ~150 KB de SQL: `-c` estoura o limite de argumento (E2BIG), entao vai por stdin.
 const query = (sql: string) =>
-  execFileSync('psql', ['-tA', '-c', sql], { encoding: 'utf8' }).trim();
+  execFileSync('psql', ['-tA', '-f', '-'], { input: sql, encoding: 'utf8' }).trim();
 const check = (label: string, cond: boolean, detail: string) => {
   if (!cond) failures.push(`${label}: ${detail}`);
 };

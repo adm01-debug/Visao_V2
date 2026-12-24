@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          mensagem: string
+          nota: number | null
+          pagina: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mensagem: string
+          nota?: number | null
+          pagina?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mensagem?: string
+          nota?: number | null
+          pagina?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       admission_ledger_purge_runs: {
         Row: {
           batch_cap: number
@@ -714,12 +753,14 @@ export type Database = {
           camera_id: string | null
           camera_name: string
           created_at: string
+          escalation_level: number
           id: string
           is_read: boolean
           is_test: boolean
           message: string
           severity: Database["public"]["Enums"]["rule_severity"]
           thumbnail: string | null
+          last_escalated_at: string | null
           timestamp: string
           type: Database["public"]["Enums"]["alert_type"]
           user_id: string
@@ -728,12 +769,14 @@ export type Database = {
           camera_id?: string | null
           camera_name: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -742,12 +785,14 @@ export type Database = {
           camera_id?: string | null
           camera_name?: string
           created_at?: string
+          escalation_level?: number
           id?: string
           is_read?: boolean
           is_test?: boolean
           message?: string
           severity?: Database["public"]["Enums"]["rule_severity"]
           thumbnail?: string | null
+          last_escalated_at?: string | null
           timestamp?: string
           type?: Database["public"]["Enums"]["alert_type"]
           user_id?: string
@@ -945,6 +990,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      biometric_consent_events: {
+        Row: {
+          event: string
+          id: string
+          occurred_at: string
+          person_id: string
+          term_version: string | null
+          user_id: string
+        }
+        Insert: {
+          event: string
+          id?: string
+          occurred_at?: string
+          person_id: string
+          term_version?: string | null
+          user_id: string
+        }
+        Update: {
+          event?: string
+          id?: string
+          occurred_at?: string
+          person_id?: string
+          term_version?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'biometric_consent_events_person_id_fkey'
+            columns: ['person_id']
+            isOneToOne: false
+            referencedRelation: 'registered_persons'
+            referencedColumns: ['id']
+          },
+        ]
       }
       behavior_analyses: {
         Row: {
@@ -2039,6 +2119,8 @@ export type Database = {
           nvr_id: string | null
           ptz_capable: boolean
           status: Database["public"]["Enums"]["camera_status"]
+          stream_protocol: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status: Database["public"]["Enums"]["stream_status"] | null
           stream_url: string | null
           substream_enabled: boolean
           substream_protocol: string | null
@@ -2062,6 +2144,8 @@ export type Database = {
           nvr_id?: string | null
           ptz_capable?: boolean
           status?: Database["public"]["Enums"]["camera_status"]
+          stream_protocol?: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status?: Database["public"]["Enums"]["stream_status"] | null
           stream_url?: string | null
           substream_enabled?: boolean
           substream_protocol?: string | null
@@ -2085,6 +2169,8 @@ export type Database = {
           nvr_id?: string | null
           ptz_capable?: boolean
           status?: Database["public"]["Enums"]["camera_status"]
+          stream_protocol?: Database["public"]["Enums"]["stream_protocol"] | null
+          stream_status?: Database["public"]["Enums"]["stream_status"] | null
           stream_url?: string | null
           substream_enabled?: boolean
           substream_protocol?: string | null
@@ -4861,6 +4947,48 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_deliveries: {
+        Row: {
+          alert_id: string | null
+          assinado: boolean
+          created_at: string
+          duracao_ms: number | null
+          event: string
+          http_status: number | null
+          id: string
+          motivo: string | null
+          status: string
+          trace_id: string | null
+          webhook_url: string
+        }
+        Insert: {
+          alert_id?: string | null
+          assinado?: boolean
+          created_at?: string
+          duracao_ms?: number | null
+          event: string
+          http_status?: number | null
+          id?: string
+          motivo?: string | null
+          status: string
+          trace_id?: string | null
+          webhook_url: string
+        }
+        Update: {
+          alert_id?: string | null
+          assinado?: boolean
+          created_at?: string
+          duracao_ms?: number | null
+          event?: string
+          http_status?: number | null
+          id?: string
+          motivo?: string | null
+          status?: string
+          trace_id?: string | null
+          webhook_url?: string
+        }
+        Relationships: []
+      }
       notification_dispatches: {
         Row: {
           alert_id: string
@@ -7577,6 +7705,9 @@ export type Database = {
       }
       registered_persons: {
         Row: {
+          biometric_consent_at: string | null
+          biometric_consent_revoked_at: string | null
+          biometric_consent_term_version: string | null
           created_at: string
           department: string | null
           encoding_migrated_at: string | null
@@ -7593,6 +7724,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          biometric_consent_at?: string | null
+          biometric_consent_revoked_at?: string | null
+          biometric_consent_term_version?: string | null
           created_at?: string
           department?: string | null
           encoding_migrated_at?: string | null
@@ -7609,6 +7743,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          biometric_consent_at?: string | null
+          biometric_consent_revoked_at?: string | null
+          biometric_consent_term_version?: string | null
           created_at?: string
           department?: string | null
           encoding_migrated_at?: string | null
@@ -7792,6 +7929,101 @@ export type Database = {
             columns: ["camera_id"]
             isOneToOne: true
             referencedRelation: "cameras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rule_alert_escalations: {
+        Row: {
+          age_minutes: number
+          alert_id: string
+          created_at: string
+          from_level: number
+          id: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Insert: {
+          age_minutes: number
+          alert_id: string
+          created_at?: string
+          from_level: number
+          id?: string
+          reason: string
+          severity: string
+          to_level: number
+          user_id: string
+        }
+        Update: {
+          age_minutes?: number
+          alert_id?: string
+          created_at?: string
+          from_level?: number
+          id?: string
+          reason?: string
+          severity?: string
+          to_level?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_alert_escalations_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rule_action_log: {
+        Row: {
+          action: string
+          alert_id: string
+          created_at: string
+          detail: string | null
+          id: number
+          is_test: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          alert_id: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome: string
+          rule_id: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          alert_id?: string
+          created_at?: string
+          detail?: string | null
+          id?: number
+          is_test?: boolean
+          outcome?: string
+          rule_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rule_action_log_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rule_action_log_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "rules"
             referencedColumns: ["id"]
           },
         ]
@@ -8757,6 +8989,8 @@ export type Database = {
           id: string
           start_time: string
           status: string
+          storage_path: string | null
+          thumbnail_storage_path: string | null
           thumbnail_url: string | null
           user_id: string
         }
@@ -8769,6 +9003,8 @@ export type Database = {
           id?: string
           start_time: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id: string
         }
@@ -8781,6 +9017,8 @@ export type Database = {
           id?: string
           start_time?: string
           status?: string
+          storage_path?: string | null
+          thumbnail_storage_path?: string | null
           thumbnail_url?: string | null
           user_id?: string
         }
@@ -8938,6 +9176,77 @@ export type Database = {
           oldest_wrap: string | null
           severity: string | null
           total: number | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          atualizado_em: string
+          criado_em: string
+          endpoint: string
+          falhas_consecutivas: number
+          id: string
+          p256dh: string
+          ultimo_erro: string | null
+          ultimo_sucesso_em: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          atualizado_em?: string
+          criado_em?: string
+          endpoint: string
+          falhas_consecutivas?: number
+          id?: string
+          p256dh: string
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          atualizado_em?: string
+          criado_em?: string
+          endpoint?: string
+          falhas_consecutivas?: number
+          id?: string
+          p256dh?: string
+          ultimo_erro?: string | null
+          ultimo_sucesso_em?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_vapid_config: {
+        Row: {
+          atualizado_em: string
+          id: boolean
+          public_key: string
+          subject: string
+        }
+        Insert: {
+          atualizado_em?: string
+          id?: boolean
+          public_key: string
+          subject?: string
+        }
+        Update: {
+          atualizado_em?: string
+          id?: boolean
+          public_key?: string
+          subject?: string
         }
         Relationships: []
       }
@@ -9780,6 +10089,10 @@ export type Database = {
           blocking_statement: string
           blocking_user: string
         }[]
+      }
+      camera_host: {
+        Args: { _camera_id: string }
+        Returns: string
       }
       get_camera_stream_url: {
         Args: { _camera_id: string; _key: string }
@@ -10978,6 +11291,8 @@ export type Database = {
         | "analytics"
       rule_severity: "low" | "medium" | "high" | "critical"
       storage_tier: "hot" | "warm" | "cold"
+      stream_protocol: "hls" | "rtsp" | "webrtc" | "mjpeg"
+      stream_status: "active" | "inactive" | "error" | "connecting"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -11210,6 +11525,8 @@ export const Constants = {
       ],
       rule_severity: ["low", "medium", "high", "critical"],
       storage_tier: ["hot", "warm", "cold"],
+      stream_protocol: ["hls", "rtsp", "webrtc", "mjpeg"],
+      stream_status: ["active", "inactive", "error", "connecting"],
     },
   },
 } as const

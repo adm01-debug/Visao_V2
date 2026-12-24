@@ -14,10 +14,13 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCameras } from '@/hooks/useCameras';
 import { usePPEDetection } from '@/hooks/usePPEDetection';
+import { useAuth } from '@/contexts/AuthContext';
+import { Card, CardContent } from '@/components/ui/card';
 import { ComplianceCard } from '@/components/ppe/ComplianceCard';
 import { PPEZonesTab } from '@/components/ppe/PPEZonesTab';
 import { PPEViolationsTab } from '@/components/ppe/PPEViolationsTab';
 import { PPERealtimeTab } from '@/components/ppe/PPERealtimeTab';
+import { PPEConfigTab } from '@/components/ppe/PPEConfigTab';
 import {
   HardHat,
   AlertTriangle,
@@ -27,6 +30,7 @@ import {
   Shield,
   Camera,
   Settings,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageMeta } from '@/components/PageMeta';
@@ -34,14 +38,53 @@ import { PageContent } from '@/components/layout/MainLayout';
 
 export default function PPEPage() {
   const { cameras } = useCameras();
+  const { user } = useAuth();
   const [selectedCamera, setSelectedCamera] = useState('');
   const ppeDetection = usePPEDetection({
     onViolation: (v) => toast.error(`Violação PPE: ${v.zoneName}`),
+    // id fixo: o sonner substitui o toast em vez de empilhar um a cada ciclo da detecção contínua.
+    onError: (e) => toast.error(e.message, { id: 'ppe-error' }),
   });
+
+  const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     if (cameras.length > 0 && !selectedCamera) setSelectedCamera(cameras[0]!.id);
   }, [cameras]);
+
+  const cameraAtual = cameras.find((c) => c.id === selectedCamera);
+
+  // O botão "Iniciar" vivia chamando `null`: a detecção nunca começava. Agora
+  // usa o stream da câmera escolhida (o hook decodifica num <video> oculto).
+  const alternarDeteccao = async () => {
+    if (ppeDetection.isDetecting) {
+      ppeDetection.stopContinuousDetection();
+      return;
+    }
+    if (!cameraAtual) {
+      toast.error('Selecione uma câmera');
+      return;
+    }
+    // HLS público (`substream_url`), nunca a URL crua do cofre (N-015b).
+    const hls = (cameraAtual as { substream_url?: string | null }).substream_url ?? null;
+    if (!hls) {
+      toast.error('Esta câmera não tem stream público (HLS) configurado');
+      return;
+    }
+    setStarting(true);
+    try {
+      await ppeDetection.startDetectionOnCamera(cameraAtual.id, hls);
+      toast.success(`Monitorando EPI em ${cameraAtual.name}`);
+    } catch (e) {
+      toast.error(
+        e instanceof Error && e.message === 'stream_timeout'
+          ? 'O stream demorou para responder. Verifique a câmera.'
+          : 'Não foi possível abrir o stream da câmera'
+      );
+    } finally {
+      setStarting(false);
+    }
+  };
 
   return (
     <PageContent className="-m-4 md:-m-6" spacing={4}>
@@ -81,11 +124,15 @@ export default function PPEPage() {
               </Select>
               <Button
                 variant={ppeDetection.isDetecting ? 'destructive' : 'default'}
-                onClick={() =>
-                  ppeDetection.isDetecting ? ppeDetection.stopContinuousDetection() : null
-                }
+                disabled={starting}
+                onClick={() => void alternarDeteccao()}
               >
-                {ppeDetection.isDetecting ? (
+                {starting ? (
+                  <>
+                    <Activity className="w-4 h-4 mr-2 animate-pulse" />
+                    Abrindo…
+                  </>
+                ) : ppeDetection.isDetecting ? (
                   <>
                     <XCircle className="w-4 h-4 mr-2" />
                     Parar
@@ -153,6 +200,10 @@ export default function PPEPage() {
               <Activity className="w-4 h-4" />
               <span className="hidden sm:inline">Monitoramento</span>
             </TabsTrigger>
+            <TabsTrigger value="config" className="gap-2">
+              <SlidersHorizontal className="w-4 h-4" />
+              <span className="hidden sm:inline">Configuração</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="zones">
@@ -168,6 +219,17 @@ export default function PPEPage() {
               violations={ppeDetection.violations}
               acknowledgeViolation={ppeDetection.acknowledgeViolation}
             />
+          </TabsContent>
+          <TabsContent value="config">
+            {selectedCamera ? (
+              <PPEConfigTab cameraId={selectedCamera} userId={user?.id} />
+            ) : (
+              <Card>
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Selecione uma câmera para configurar a detecção.
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
           <TabsContent value="realtime">
             <PPERealtimeTab

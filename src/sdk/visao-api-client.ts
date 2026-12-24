@@ -4,7 +4,7 @@
  */
 import type { paths } from './visao-api';
 
-const DEFAULT_BASE = 'https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/public-api';
+const DEFAULT_BASE = 'https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api';
 
 export interface VisaoClientOptions {
   baseUrl?: string;
@@ -72,6 +72,102 @@ export class VisaoClient {
   clipUrl(id: string, ttl = 3600) {
     return this.request('GET', `/v1/clips/${id}/url`, undefined, { ttl });
   }
+  createCamera(input: { name: string; location: string; latitude?: number; longitude?: number }) {
+    return this.request('POST', '/v1/cameras', input);
+  }
+  updateCamera(
+    id: string,
+    input: {
+      name?: string;
+      location?: string;
+      latitude?: number | null;
+      longitude?: number | null;
+      version?: number;
+    }
+  ) {
+    return this.request('PATCH', `/v1/cameras/${id}`, input);
+  }
+  deleteCamera(id: string) {
+    return this.request('DELETE', `/v1/cameras/${id}`);
+  }
+  listZones(q: { camera_id?: string } = {}) {
+    return this.request('GET', '/v1/zones', undefined, q);
+  }
+  createZone(input: {
+    camera_id: string;
+    name: string;
+    type: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+    points: Array<{ x: number; y: number }>;
+    color?: string;
+    is_active?: boolean;
+  }) {
+    return this.request('POST', '/v1/zones', input);
+  }
+  updateZone(
+    id: string,
+    input: {
+      name?: string;
+      type?: 'intrusion' | 'loitering' | 'counting' | 'perimeter' | 'exclusion';
+      points?: Array<{ x: number; y: number }>;
+      color?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return this.request('PATCH', `/v1/zones/${id}`, input);
+  }
+  deleteZone(id: string) {
+    return this.request('DELETE', `/v1/zones/${id}`);
+  }
+  listPeople(q: { page?: number; limit?: number; filter?: string; order?: string } = {}) {
+    return this.request('GET', '/v1/people', undefined, q);
+  }
+  getPerson(id: string) {
+    return this.request('GET', `/v1/people/${id}`);
+  }
+  createPerson(input: {
+    name: string;
+    list_type?: 'none' | 'whitelist' | 'blacklist' | 'vip';
+    role?: string;
+    department?: string;
+    notes?: string;
+    photo_url?: string;
+    is_active?: boolean;
+  }) {
+    return this.request('POST', '/v1/people', input);
+  }
+  updatePerson(
+    id: string,
+    input: {
+      name?: string;
+      list_type?: 'none' | 'whitelist' | 'blacklist' | 'vip';
+      role?: string;
+      department?: string;
+      notes?: string;
+      photo_url?: string;
+      is_active?: boolean;
+    }
+  ) {
+    return this.request('PATCH', `/v1/people/${id}`, input);
+  }
+  deletePerson(id: string) {
+    return this.request('DELETE', `/v1/people/${id}`);
+  }
+  getAlert(id: string) {
+    return this.request('GET', `/v1/alerts/${id}`);
+  }
+  deleteAlert(id: string) {
+    return this.request('DELETE', `/v1/alerts/${id}`);
+  }
+  createRecording(input: {
+    camera_id: string;
+    file_url: string;
+    start_time: string;
+    end_time: string;
+    duration?: number;
+    thumbnail_url?: string;
+  }) {
+    return this.request('POST', '/v1/recordings', input);
+  }
   listEvents(
     q: { from?: string; to?: string; filter?: string; page?: number; limit?: number } = {}
   ) {
@@ -79,6 +175,50 @@ export class VisaoClient {
   }
   eventsSummary(q: { from?: string; to?: string; filter?: string } = {}) {
     return this.request('GET', '/v1/events/summary', undefined, q);
+  }
+  listRecordings(
+    q: {
+      status?: string;
+      camera_id?: string;
+      from?: string;
+      to?: string;
+      page?: number;
+      limit?: number;
+    } = {}
+  ) {
+    return this.request('GET', '/v1/recordings', undefined, q);
+  }
+  recordingUrl(id: string, ttl = 3600) {
+    return this.request('GET', `/v1/recordings/${id}/url`, undefined, { ttl });
+  }
+  deleteRecording(id: string) {
+    return this.request('DELETE', `/v1/recordings/${id}`);
+  }
+  analyticsDashboard(q: { days?: number } = {}) {
+    return this.request('GET', '/v1/analytics/dashboard', undefined, q);
+  }
+  analyticsAlerts(q: { days?: number; group_by?: 'day' | 'hour' } = {}) {
+    return this.request('GET', '/v1/analytics/alerts', undefined, q);
+  }
+  analyticsRecognition(q: { days?: number; group_by?: 'day' | 'hour' } = {}) {
+    return this.request('GET', '/v1/analytics/recognition', undefined, q);
+  }
+  identifyFace(input: {
+    image_base64?: string;
+    image_url?: string;
+    threshold?: number;
+    limit?: number;
+  }) {
+    return this.request('POST', '/v1/recognition/identify', input);
+  }
+  compareFaces(input: {
+    image1_base64?: string;
+    image2_base64?: string;
+    image1?: string;
+    image2?: string;
+    threshold?: number;
+  }) {
+    return this.request('POST', '/v1/recognition/compare', input);
   }
 }
 

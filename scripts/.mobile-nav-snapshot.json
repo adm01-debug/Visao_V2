@@ -1,9 +1,13 @@
 {
-  "generatedAt": "2026-07-28T18:38:59.996Z",
+  "generatedAt": "2026-12-07T21:51:56.225Z",
   "pages": [
     {
       "file": "AcessoNegado.tsx",
       "mode": "standalone"
+    },
+    {
+      "file": "AdminFeedbackPage.tsx",
+      "mode": "standard"
     },
     {
       "file": "AlarmSchemesPage.tsx",
@@ -54,11 +58,11 @@
       "mode": "standard"
     },
     {
-      "file": "CameraFleetHealthPage.tsx",
+      "file": "CLSReportPage.tsx",
       "mode": "standard"
     },
     {
-      "file": "CamerasPage.tsx",
+      "file": "CameraFleetHealthPage.tsx",
       "mode": "standard"
     },
     {
@@ -66,7 +70,7 @@
       "mode": "standard"
     },
     {
-      "file": "CLSReportPage.tsx",
+      "file": "CamerasPage.tsx",
       "mode": "standard"
     },
     {
@@ -91,7 +95,7 @@
     },
     {
       "file": "DetachedMonitorPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standalone"
     },
     {
       "file": "DeviceRegistrationsPage.tsx",
@@ -108,6 +112,10 @@
     {
       "file": "EvidenceExportsPage.tsx",
       "mode": "standard"
+    },
+    {
+      "file": "EvidenceSharePage.tsx",
+      "mode": "customWrapper"
     },
     {
       "file": "FaceRecognitionPage.tsx",
@@ -127,7 +135,7 @@
     },
     {
       "file": "HeatmapPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standard"
     },
     {
       "file": "HelpPage.tsx",
@@ -162,6 +170,10 @@
       "mode": "standard"
     },
     {
+      "file": "MonitoringCentersPage.tsx",
+      "mode": "standard"
+    },
+    {
       "file": "MotionMasksPage.tsx",
       "mode": "standard"
     },
@@ -175,7 +187,7 @@
     },
     {
       "file": "NotificationSettingsPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standard"
     },
     {
       "file": "NvrDetailPage.tsx",
@@ -202,16 +214,16 @@
       "mode": "standard"
     },
     {
+      "file": "PPEPage.tsx",
+      "mode": "standard"
+    },
+    {
       "file": "PanicEventsPage.tsx",
       "mode": "standard"
     },
     {
       "file": "PeoplePage.tsx",
       "mode": "standard"
-    },
-    {
-      "file": "PPEPage.tsx",
-      "mode": "customWrapper"
     },
     {
       "file": "PricingPage.tsx",
@@ -227,7 +239,7 @@
     },
     {
       "file": "RecognitionAnalyticsPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standard"
     },
     {
       "file": "RecognitionLogsPage.tsx",
@@ -271,7 +283,7 @@
     },
     {
       "file": "StreamSettingsPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standard"
     },
     {
       "file": "SyncPlaybackPage.tsx",
@@ -279,7 +291,7 @@
     },
     {
       "file": "TelegramSettingsPage.tsx",
-      "mode": "customWrapper"
+      "mode": "standard"
     },
     {
       "file": "TestModePage.tsx",

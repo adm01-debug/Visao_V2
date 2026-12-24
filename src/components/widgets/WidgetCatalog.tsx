@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Sheet,
@@ -11,8 +12,22 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { WIDGET_CATALOG, type WidgetConfig } from '@/types/widgets';
+import { WIDGET_CATALOG, type WidgetConfig, type WidgetType } from '@/types/widgets';
 import { cn } from '@/lib/utils';
+
+const CATEGORIA_POR_TIPO: Record<WidgetType, string> = {
+  'stats-overview': 'Estatísticas',
+  'cameras-grid': 'Câmeras',
+  'alerts-list': 'Alertas',
+  'activity-feed': 'Atividade',
+  'quick-actions': 'Ações',
+  'people-count': 'Pessoas',
+  'system-health': 'Sistema',
+  'alerts-chart': 'Gráficos',
+  'camera-map': 'Mapas',
+};
+
+const CATEGORIAS = Array.from(new Set(WIDGET_CATALOG.map((w) => CATEGORIA_POR_TIPO[w.type])));
 
 interface WidgetCatalogProps {
   onAddWidget: (widgetId: string) => void;
@@ -21,6 +36,20 @@ interface WidgetCatalogProps {
 
 export function WidgetCatalog({ onAddWidget, activeWidgetIds }: WidgetCatalogProps) {
   const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState('');
+  const [categoria, setCategoria] = React.useState<string | null>(null);
+
+  const visiveis = React.useMemo(() => {
+    const termo = query.trim().toLowerCase();
+    return WIDGET_CATALOG.filter((widget) => {
+      if (categoria && CATEGORIA_POR_TIPO[widget.type] !== categoria) return false;
+      if (!termo) return true;
+      return (
+        widget.title.toLowerCase().includes(termo) ||
+        widget.description.toLowerCase().includes(termo)
+      );
+    });
+  }, [query, categoria]);
 
   const handleAdd = (widgetId: string) => {
     onAddWidget(widgetId);
@@ -41,10 +70,38 @@ export function WidgetCatalog({ onAddWidget, activeWidgetIds }: WidgetCatalogPro
           <SheetDescription>Arraste ou clique para adicionar widgets ao dashboard</SheetDescription>
         </SheetHeader>
 
-        <ScrollArea className="h-[calc(100vh-120px)] mt-4">
+        <div className="mt-4 space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Buscar widget..."
+              aria-label="Buscar widget"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <CategoriaPill
+              label="Todos"
+              ativa={categoria === null}
+              onClick={() => setCategoria(null)}
+            />
+            {CATEGORIAS.map((nome) => (
+              <CategoriaPill
+                key={nome}
+                label={nome}
+                ativa={categoria === nome}
+                onClick={() => setCategoria(nome)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <ScrollArea className="h-[calc(100vh-220px)] mt-4">
           <div className="grid gap-3 pr-4">
             <AnimatePresence>
-              {WIDGET_CATALOG.map((widget, index) => {
+              {visiveis.map((widget, index) => {
                 const count = activeWidgetIds.filter((id) => id === widget.id).length;
 
                 return (
@@ -63,10 +120,39 @@ export function WidgetCatalog({ onAddWidget, activeWidgetIds }: WidgetCatalogPro
                 );
               })}
             </AnimatePresence>
+            {visiveis.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Nenhum widget encontrado para "{query}"
+              </p>
+            )}
           </div>
         </ScrollArea>
       </SheetContent>
     </Sheet>
+  );
+}
+
+interface CategoriaPillProps {
+  label: string;
+  ativa: boolean;
+  onClick: () => void;
+}
+
+function CategoriaPill({ label, ativa, onClick }: CategoriaPillProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={ativa}
+      className={cn(
+        'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+        ativa
+          ? 'bg-primary text-primary-foreground'
+          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+      )}
+    >
+      {label}
+    </button>
   );
 }
 

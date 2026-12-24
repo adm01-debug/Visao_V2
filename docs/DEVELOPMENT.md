@@ -12,7 +12,7 @@
 
 ```bash
 # Clonar o repositório
-git clone https://github.com/adm01-debug/vis-o.git
+git clone https://github.com/adm01-debug/Visao_V2.git
 cd vis-o
 
 # Instalar dependências

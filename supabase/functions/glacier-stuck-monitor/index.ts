@@ -1,6 +1,7 @@
 // Wave Storage 14 — Glacier Stuck Monitor
 // Cron-invoked edge function that finds Glacier restores stuck > 12h and alerts via Telegram.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { assertCronSecret } from '../_shared/cronGuard.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,6 +10,8 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const guard = assertCronSecret(req, corsHeaders);
+  if (guard) return guard;
 
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -78,7 +81,7 @@ Deno.serve(async (req) => {
     });
   } catch (e) {
     console.error('glacier-stuck-monitor error', e);
-    return new Response(JSON.stringify({ error: String(e) }), {
+    return new Response(JSON.stringify({ error: 'internal_error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

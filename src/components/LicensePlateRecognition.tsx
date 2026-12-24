@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePlateDetections } from '@/hooks/usePlateDetections';
 import { Car, Upload, Search, RefreshCw, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
 import { PlateDetectionList } from './license-plate/PlateDetectionList';
 import { PlateRegistrationForm } from './license-plate/PlateRegistrationForm';
 
@@ -35,13 +36,6 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
   const [searchQuery, setSearchQuery] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const generateMockPlate = (): string => {
-    const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-      N = '0123456789';
-    const r = (s: string) => s[Math.floor(Math.random() * s.length)] ?? 'A';
-    return r(L) + r(L) + r(L) + r(N) + r(L) + r(N) + r(N);
-  };
-
   const analyzeImage = useCallback(
     async (imageData: string) => {
       if (!user) {
@@ -57,7 +51,10 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
         if (data?.plate) {
           await addDetection({
             plate: data.plate,
-            confidence: data.confidence || 0.95,
+            // A edge devolve `confidence: null` quando leu a placa por regex, sem
+            // resposta estruturada da IA. Inventar 0.95 aqui fazia toda leitura
+            // de fallback parecer quase certa; 0 passa a significar "nao medido".
+            confidence: typeof data.confidence === 'number' ? data.confidence : 0,
             camera_name: 'Upload Manual',
             image_url: imageData.length < 50000 ? imageData : null,
             vehicle_type: data.vehicleType || 'unknown',
@@ -65,17 +62,11 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
           });
           toast.success(`Placa detectada: ${data.plate}`);
         } else toast.info('Nenhuma placa detectada na imagem');
-      } catch {
-        const mockPlate = generateMockPlate();
-        await addDetection({
-          plate: mockPlate,
-          confidence: 0.92,
-          camera_name: 'Upload Manual',
-          image_url: imageData.length < 50000 ? imageData : null,
-          vehicle_type: 'car',
-          status: checkPlateStatus(mockPlate),
-        });
-        toast.success(`Placa detectada: ${mockPlate}`);
+      } catch (err) {
+        // A causa real (ex.: provedor de visão ausente) vem no corpo da resposta;
+        // culpar a foto fazia o usuário reenviar imagem para sempre.
+        const motivo = await motivoDeErroDeEdge(err);
+        toast.error(`Não foi possível ler a placa: ${motivo}`);
       } finally {
         setAnalyzing(false);
       }
@@ -151,6 +142,7 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
                       src={selectedImage}
                       alt="Imagem selecionada"
                       className="w-full h-full object-contain"
+                      loading="lazy"
                     />
                     {analyzing && (
                       <div className="absolute inset-0 bg-foreground/50 flex items-center justify-center">

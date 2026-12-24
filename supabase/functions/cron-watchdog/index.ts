@@ -1,6 +1,7 @@
 // VISÃO — Watchdog de agendamentos pg_cron.
 // Verifica falhas recentes por job e dispara alerta no Telegram, com dedup em memória.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { assertCronSecret } from '../_shared/cronGuard.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -28,8 +29,39 @@ interface CronJob {
   success_count_24h: number;
 }
 
+/**
+ * Menor intervalo entre duas execucoes de uma expressao cron de 5 campos.
+ * Usado para dimensionar o limite de "sem execucao": um job semanal nao pode
+ * ser cobrado com a mesma janela de um job de dois em dois minutos.
+ */
+function cronIntervalMinutes(schedule: string): number {
+  const [minF, hourF, domF, , dowF] = schedule.trim().split(/\s+/);
+  if (!minF || !hourF || domF === undefined || dowF === undefined) return 180;
+
+  const passo = (f: string): number => {
+    // Aceita `*/5`, `5-59/5` e `7/5` — o formato `*` inicial estava de fora e
+    // fazia todo job `*/N` cair no limite de uma execucao por hora.
+    const m = f.match(/^(?:\*|\d+)(?:-\d+)?\/(\d+)$/);
+    return m ? Number(m[1]) : 1;
+  };
+  const minP = passo(minF);
+  const horaP = passo(hourF);
+  if (minP > 1) return minP;
+  if (horaP > 1) return horaP * 60;
+
+  // Campo de dia restrito a um valor => dispara no maximo uma vez por semana/mes.
+  if (domF !== '*' || dowF !== '*') return 7 * 24 * 60;
+  // Campo de hora restrito a um valor => uma vez por dia.
+  if (hourF !== '*') return 24 * 60;
+  // Minuto aberto, em lista ou em faixa dispara varias vezes por hora.
+  if (minF === '*' || minF.includes(',') || /^\d+-\d+$/.test(minF)) return 1;
+  // Minuto fixo com hora aberta: uma vez por hora.
+  return 60;
+}
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const guard = assertCronSecret(req, corsHeaders);
+  if (guard) return guard;
 
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
   const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -56,16 +88,51 @@ Deno.serve(async (req) => {
 
     for (const j of jobs) {
       if (!j.active) continue;
-      if (j.failure_count_24h >= minFailures) {
+      // Acumular falhas em 24h nao significa que o job esta quebrado agora: um
+      // incidente ja corrigido deixa o contador alto por um dia inteiro e o
+      // alerta fica repetindo um problema que nao existe mais.
+      //
+      // Um job so e problema quando:
+      //  (a) a ULTIMA execucao falhou e isso e recente — o job esta quebrado
+      //      neste momento; ou
+      //  (b) a taxa de falha em 24h e sustentada — nao e um tropeco isolado,
+      //      e o job falha em boa parte das execucoes.
+      //
+      // O item (a) tem limite de tempo de proposito: se a ultima execucao
+      // falhou ha horas, o job ja rodou de novo com sucesso e o incidente
+      // passou — continuar alertando seria ruido.
+      const ultimaFalhou = (j.last_status ?? '').toLowerCase() === 'failed';
+      const minutosDesdeUltima = j.last_run
+        ? (now - new Date(j.last_run).getTime()) / 60_000
+        : Number.POSITIVE_INFINITY;
+      const intervaloMin = cronIntervalMinutes(j.schedule);
+      const falhaAtual = ultimaFalhou && minutosDesdeUltima <= Math.max(intervaloMin * 2, 30);
+      // Job diario que falha as 3h so roda de novo no dia seguinte: entre a falha
+      // e a proxima janela ele esta quebrado e precisa continuar alertando. Sem
+      // isso, o limite de tempo de `falhaAtual` silenciava o problema por ~22h.
+      const falhaPendente = ultimaFalhou && minutosDesdeUltima < intervaloMin;
+
+      const execucoes24h = j.failure_count_24h + j.success_count_24h;
+      const taxaFalha = execucoes24h > 0 ? j.failure_count_24h / execucoes24h : 0;
+      const falhaSustentada = j.failure_count_24h >= Math.max(minFailures, 5) && taxaFalha >= 0.25;
+
+      if (falhaAtual || falhaSustentada || falhaPendente) {
         problems.push({
           job: j,
-          reason: `${j.failure_count_24h} falha(s) em 24h`,
+          reason: falhaAtual
+            ? `ultima execucao falhou ha ${Math.round(minutosDesdeUltima)}min`
+            : falhaPendente
+              ? `falhou e nao roda de novo ha ${Math.round(minutosDesdeUltima)}min`
+              : `${j.failure_count_24h} de ${execucoes24h} execucoes falharam em 24h`,
         });
         continue;
       }
       if (j.last_run) {
-        const ageMin = (now - new Date(j.last_run).getTime()) / 60_000;
-        if (ageMin > staleMinutes) {
+        const ageMin = minutosDesdeUltima;
+        // Um job diario, semanal ou mensal nao fica "sumido" so porque passou
+        // 180min: o limite nunca pode ser menor que o proprio intervalo do job.
+        const limiteMin = Math.max(staleMinutes, cronIntervalMinutes(j.schedule) * 1.5);
+        if (ageMin > limiteMin) {
           problems.push({
             job: j,
             reason: `sem execução há ${Math.round(ageMin)}min`,

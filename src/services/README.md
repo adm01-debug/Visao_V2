@@ -1,86 +1,29 @@
-# ⚙️ Serviços do VISÃO
+# Serviços do VISÃO (services/)
 
-## Estrutura
+## Estado real
 
-```
-services/
-├── index.ts          # Export central
-├── __tests__/        # 39 testes
-└── *Service.ts       # 35 serviços
-```
+`src/services/` tem **só** este README. Não há `*Service.ts`, nem `index.ts`.
+Os serviços descritos em versões antigas deste arquivo (authService, camerasService,
+alertsService, notificationService, reportsService, analyticsService, zonesService…)
+foram removidos e o acesso a dados passou para os **hooks** (`src/hooks/`), que chamam
+o Supabase diretamente, e para as **edge functions** (`supabase/functions/`).
 
-## Serviços por Categoria
+## Onde está cada coisa hoje
 
-### 🔐 Autenticação
+| Antes (services)                      | Hoje                                                            |
+| ------------------------------------- | --------------------------------------------------------------- |
+| `authService`                         | `src/contexts/AuthContext.tsx`                                  |
+| `camerasService`                      | `src/hooks/useCameras.ts`, `src/hooks/useCameraSchedules.ts`    |
+| `alertsService`                       | `src/hooks/useAlerts.ts`, `src/hooks/useRealtimeAlerts.ts`      |
+| `notificationService`                 | `src/hooks/useNotifications.ts`, edge `send-alert-notification` |
+| `zonesService`                        | `src/hooks/useZones*`, `src/components/ppe/PPEZonesTab.tsx`     |
+| `reportsService` / `analyticsService` | `src/pages/AnalyticsPage.tsx`, `src/lib/exportUtils.ts`         |
+| `streamingService`                    | `src/hooks/useMediaMTX.ts`, `supabase/functions/rtsp-preview`   |
 
-- `authService` - Login, registro, sessões
-- `permissionService` - Controle de permissões
-
-### 📹 Câmeras
-
-- `camerasService` - CRUD de câmeras
-- `streamingService` - Streaming de vídeo
-
-### 🔔 Alertas
-
-- `alertsService` - Gerenciamento de alertas
-- `notificationService` - Notificações push
-- `notificationsService` - Histórico de notificações
-
-### 🤖 IA
-
-- `aiService` - Integração com IA
-- `mlService` - Machine Learning
-- `ocrService` - OCR para placas
-
-### 📊 Analytics
-
-- `analyticsService` - Métricas e analytics
-- `reportsService` - Geração de relatórios
-
-### 💾 Storage
-
-- `storageService` - Armazenamento de arquivos
-- `cacheService` - Cache de dados
-
-### 🔧 Utilitários
-
-- `validationService` - Validações
-- `encryptionService` - Criptografia
-- `exportService` - Exportação de dados
-- `importService` - Importação de dados
-- `loggerService` - Logging
-
-### 🌐 APIs Externas
-
-- `geocodingService` - Geocodificação
-- `weatherService` - Clima
-- `calendarService` - Calendário
-- `paymentService` - Pagamentos
-
-### 🔄 Comunicação
-
-- `websocketService` - WebSocket
-- `queueService` - Fila de mensagens
-- `rateLimitService` - Rate limiting
-- `syncService` - Sincronização
-- `searchService` - Busca
-
-### 📄 Documentos
-
-- `pdfService` - Geração de PDFs
-- `excelService` - Planilhas Excel
-- `translationService` - Traduções
-
-### 🗺️ Zonas
-
-- `zonesService` - Gerenciamento de zonas
-- `recognitionService` - Reconhecimento
-
-## Cobertura de Testes
-
-**39 arquivos de teste** - Todos os serviços testados!
+**Regra da casa**: se você está criando um módulo de dados, prefira um hook em
+`src/hooks/` seguindo o padrão dos vizinhos (estado de loading/erro + realtime).
+Não recrie a camada de services sem decisão explícita de arquitetura.
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 05/12/2026_

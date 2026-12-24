@@ -220,9 +220,9 @@ function MultiCameraRecognitionComponent() {
               <DialogTitle>{cameras?.find((c) => c.id === fullscreenCamera)?.name}</DialogTitle>
             </DialogHeader>
             <div className="flex-1 bg-foreground rounded-lg overflow-hidden">
-              {cameras?.find((c) => c.id === fullscreenCamera)?.stream_url ? (
+              {cameras?.find((c) => c.id === fullscreenCamera)?.substream_url ? (
                 <video
-                  src={cameras.find((c) => c.id === fullscreenCamera)?.stream_url || ''}
+                  src={cameras.find((c) => c.id === fullscreenCamera)?.substream_url || ''}
                   autoPlay
                   muted
                   playsInline

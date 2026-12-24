@@ -45,7 +45,7 @@ xl: 1280px
 ### Swipe
 
 ```tsx
-import { useSwipe } from '@/hooks/useSwipe';
+import { useSwipe } from '@/components/ui/MobileInteractions';
 
 const { onTouchStart, onTouchMove, onTouchEnd } = useSwipe({
   onSwipeLeft: () => nextSlide(),
@@ -55,10 +55,15 @@ const { onTouchStart, onTouchMove, onTouchEnd } = useSwipe({
 
 ### Pull to Refresh
 
+O hook escuta `window` e só engata com o documento no topo (`scrollY === 0`), então
+**não** assume o scroll vertical da tela nem exige container com `overflow`. Use
+`progress` (0..1) e `isRefreshing` para desenhar o indicador. Telas que já têm
+container próprio podem usar o componente `ui/mobile/PullToRefresh`.
+
 ```tsx
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 
-usePullToRefresh({
+const { progress, isRefreshing } = usePullToRefresh({
   onRefresh: async () => {
     await refetchData();
   },

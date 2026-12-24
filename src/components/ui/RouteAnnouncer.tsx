@@ -23,6 +23,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/people': 'Pessoas',
   '/profile': 'Perfil',
   '/users': 'Gestão de Usuários',
+  '/admin/feedback': 'Feedback',
   '/panic-events': 'Eventos de Pânico',
   '/automation-rules': 'Automação',
   '/notification-settings': 'Notificações',

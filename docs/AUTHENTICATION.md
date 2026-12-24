@@ -15,6 +15,26 @@ Sistema de autenticação baseado em Supabase Auth com suporte a múltiplos mét
 | OAuth          | Google, GitHub, etc. |
 | API Key        | Para integrações     |
 
+### API Key (integrações)
+
+Implementada em **N-182**. O cliente envia a chave em `X-Api-Key` ou em
+`Authorization: Bearer` para `https://<projeto>.supabase.co/functions/v1/public-api`:
+
+```bash
+curl https://<projeto>.supabase.co/functions/v1/public-api/v1/cameras \
+  -H "X-Api-Key: vsk_..."
+```
+
+- Emissão pela tela **Admin → Uso da API** (painel _Chaves de integrador_) ou pelo
+  RPC `criar_api_key(nome, expira_em)`. A chave em claro aparece **uma única vez**;
+  o banco guarda só o SHA-256 (`api_keys.key_hash`, fora do GRANT de `authenticated`).
+- Limite de 10 chaves ativas por usuário; revogação por `revogar_api_key(id)`
+  (carimba `revoked_at`, não apaga a linha).
+- A chave não substitui a RLS: a edge troca a chave por uma sessão do dono
+  (`_shared/apiKeys.ts`) e mantém as consultas sob as policies do usuário.
+- Chave inválida, revogada ou expirada → `401`. Uso registrado em `api_usage_logs`
+  (`last_used_at` em cada `api_keys`).
+
 ---
 
 ## 2. Fluxo de Login
@@ -168,15 +188,39 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 ### Verificar Permissão
 
+`@/hooks/usePermissions` **não existe** — nunca existiu neste repositório. A
+permissão fina é por **capacidade**, não por par verbo/recurso:
+
 ```typescript
-import { usePermissions } from '@/hooks/usePermissions';
+import { useCapabilities } from '@/hooks/useCapabilities';
 
-const { can, role } = usePermissions();
+const { can, canAny, loading } = useCapabilities();
 
-if (can('delete', 'cameras')) {
-  // Pode deletar câmeras
+if (can('cameras.manage')) {
+  // Pode criar, editar e remover câmeras
 }
 ```
+
+As capacidades vêm da RPC `my_capabilities` e a lista fechada está em
+`src/lib/permissions/capabilities.ts` (21 capacidades: `cameras.view`,
+`cameras.manage`, `cameras.ptz.control`, `recordings.export`,
+`recordings.delete`, `alerts.acknowledge`, `users.grant_capability`,
+`audit.view`…).
+
+Para esconder um trecho de UI, prefira o guarda declarativo — enquanto as
+permissões carregam, nada é liberado:
+
+```tsx
+import { RequireCapability } from '@/components/permissions/RequireCapability';
+
+<RequireCapability capability="recordings.delete">
+  <BotaoApagarGravacao />
+</RequireCapability>;
+```
+
+> `RequireCapability` é ergonomia, não segurança: a autorização real está nas
+> policies de RLS e nas rotinas do banco. O gate de rota continua sendo
+> `ProtectedRoute minRole`.
 
 ---
 
@@ -223,7 +267,7 @@ const { error } = await supabase.auth.updateUser({
 
 ```env
 VITE_SUPABASE_URL=https://xxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ### JWT Settings

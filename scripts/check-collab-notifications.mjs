@@ -255,6 +255,7 @@ DECLARE
   nid uuid := gen_random_uuid();
   iid uuid := gen_random_uuid();
   n int;
+  purga jsonb;
   k text;
 BEGIN
   INSERT INTO organizations (id,name,slug,created_by) VALUES
@@ -297,10 +298,29 @@ BEGIN
   IF n <> 0 THEN RAISE EXCEPTION 'auto-notificação emitida'; END IF;
 
   -- retenção respeita o relógio injetado
-  SELECT public.collab_purge_notifications(now() + interval '89 days') INTO n;
-  IF n <> 0 THEN RAISE EXCEPTION 'limpeza apagou aviso dentro da janela de retenção'; END IF;
-  SELECT public.collab_purge_notifications(now() + interval '91 days') INTO n;
-  IF n < 4 THEN RAISE EXCEPTION 'limpeza não removeu avisos fora da retenção (%)', n; END IF;
+  -- collab_purge_notifications passou a devolver contagens (jsonb), não um total
+  purga := public.collab_purge_notifications(now() + interval '89 days');
+  IF (purga->>'deletedNotifications')::int <> 0 THEN
+    RAISE EXCEPTION 'limpeza apagou aviso dentro da janela de retenção (%)', purga;
+  END IF;
+  purga := public.collab_purge_notifications(now() + interval '91 days');
+  -- a bateria emite 4 avisos: convite (acionável, não lido), aceite e
+  -- vencimento para as duas partes. A +91 dias a purga leva os 3 não
+  -- acionáveis e preserva o convite pendente de decisão humana.
+  IF (purga->>'deletedNotifications')::int < 3 THEN
+    RAISE EXCEPTION 'limpeza não removeu avisos fora da retenção (%)', purga;
+  END IF;
+  SELECT count(*) INTO n FROM collab_notifications WHERE network_id=nid;
+  IF n <> 1 THEN RAISE EXCEPTION 'limpeza deixou % aviso(s) em vez do único acionável', n; END IF;
+  SELECT string_agg(DISTINCT kind, ',') INTO k FROM collab_notifications WHERE network_id=nid;
+  IF k <> 'invite_received' THEN
+    RAISE EXCEPTION 'o aviso preservado deveria ser o convite acionável, veio %', k;
+  END IF;
+
+  -- passado o teto duro (365 dias), nem o acionável sobrevive
+  purga := public.collab_purge_notifications(now() + interval '366 days');
+  SELECT count(*) INTO n FROM collab_notifications WHERE network_id=nid;
+  IF n <> 0 THEN RAISE EXCEPTION 'o teto de retenção não vale para aviso acionável'; END IF;
 
   RAISE NOTICE 'bateria concluída';
 END

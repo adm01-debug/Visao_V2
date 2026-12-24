@@ -141,6 +141,7 @@ export function FloorPlanCanvas({
             draggable={false}
             className="pointer-events-none absolute select-none"
             style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
+            loading="lazy"
           />
 
           <svg

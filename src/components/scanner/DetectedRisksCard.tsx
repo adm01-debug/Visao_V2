@@ -8,6 +8,7 @@ import { ShieldAlert } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { usePerformanceMonitor } from '@/hooks/usePerformance';
 import { EmptyRisks } from './detected-risks/EmptyRisks';
 import { RiskRow } from './detected-risks/RiskRow';
 import { SeverityCounters } from './detected-risks/SeverityCounters';
@@ -30,6 +31,7 @@ export function DetectedRisksCard({
   className,
   title = 'Riscos Detectados',
 }: DetectedRisksCardProps) {
+  usePerformanceMonitor('DetectedRisksCard');
   const sorted = sortRisks(risks);
   const counts = countBySeverity(risks);
 

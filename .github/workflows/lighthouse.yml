@@ -1,9 +1,19 @@
 name: Lighthouse CI
 
+# O orçamento `lighthouse-budgets.json` existia desde a V12 e nenhum workflow o
+# lia: este job fazia `npm run build || true` e imprimia "Lighthouse CI completed"
+# sem nunca rodar Lighthouse. Agora ele builda, serve o dist, roda o Lighthouse de
+# verdade e compara o relatório com o orçamento (scripts/check-lighthouse-budget.mjs).
+
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: lighthouse-${{ github.ref }}
@@ -12,14 +22,60 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Calibração: o orçamento é medido e reportado, mas ainda não derruba a
+      # esteira. Vire para 'true' quando o baseline atual couber no orçamento.
+      LIGHTHOUSE_ENFORCE: 'false'
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts || npm install --force || true
-        continue-on-error: true
-      - run: npm run build || true
-        continue-on-error: true
-      - if: always()
-        run: echo '## ✅ Lighthouse CI completed' >> $GITHUB_STEP_SUMMARY
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Servir o build
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4173/ > /dev/null; then
+              echo "dist respondendo em http://127.0.0.1:4173 (tentativa $i)"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::dist não respondeu em 30s"
+          exit 1
+
+      - name: Lighthouse contra o orçamento
+        run: |
+          npx --yes lighthouse@12 http://127.0.0.1:4173/ \
+            --budget-path=lighthouse-budgets.json \
+            --only-categories=performance \
+            --output=json \
+            --output-path=./lh-report.json \
+            --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" \
+            --quiet
+
+      - name: Conferir orçamento
+        run: node scripts/check-lighthouse-budget.mjs
+
+      - name: Testes do comparador de orçamento
+        if: always()
+        run: node --test scripts/check-lighthouse-budget.test.mjs
+
+      - name: Guardar relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: lh-report.json
+          if-no-files-found: warn
+          retention-days: 15

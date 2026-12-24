@@ -1,7 +1,7 @@
 /**
  * VISÃO - Página de Alertas (Modularizada)
  */
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
 import { useNotifications } from '@/contexts/NotificationContext';
 import {
@@ -17,8 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
+import { LiveRegion } from '@/components/LiveRegion';
 import { useCameras } from '@/hooks/useCameras';
-import { useFaceRecognitionAlerts } from '@/hooks/useFaceRecognitionAlerts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -52,7 +52,6 @@ import { defaultFilters, severityConfig } from '@/components/alerts/AlertTypes';
 import { PageContent } from '@/components/layout/MainLayout';
 
 export function AlertsPage() {
-  const { events: _recognitionEvents } = useFaceRecognitionAlerts({ cameraId: '', cameraName: '' });
   const { resetUnreadAlerts } = useNotifications();
 
   useEffect(() => {
@@ -219,9 +218,33 @@ export function AlertsPage() {
     [alerts, unreadCount, severityCounts]
   );
 
+  // Leitores de tela nao percebem a lista de alertas recarregando; o anúncio
+  // cobre a carga inicial e cada atualizacao disparada pelo botao.
+  const [anuncioAlertas, setAnuncioAlertas] = useState('');
+  const contagemAnteriorRef = useRef<{ total: number; unread: number } | null>(null);
+
+  useEffect(() => {
+    const anterior = contagemAnteriorRef.current;
+    if (!anterior) {
+      contagemAnteriorRef.current = { total: stats.total, unread: stats.unread };
+      if (stats.total > 0) {
+        setAnuncioAlertas(
+          `${stats.total} alertas, ${stats.unread} não lidos (${stats.critical} críticos)`
+        );
+      }
+      return;
+    }
+    if (anterior.total === stats.total && anterior.unread === stats.unread) return;
+    contagemAnteriorRef.current = { total: stats.total, unread: stats.unread };
+    setAnuncioAlertas(
+      `${stats.total} alertas, ${stats.unread} não lidos (${stats.critical} críticos)`
+    );
+  }, [stats.total, stats.unread, stats.critical]);
+
   return (
     <PageContent>
       <div role="main" aria-label="Central de alertas" className="space-y-6">
+        <LiveRegion message={anuncioAlertas} politeness="polite" clearAfter={0} />
         <PageMeta
           title="Alertas"
           description="Central de alertas e notificações do sistema de vigilância"
@@ -306,7 +329,7 @@ export function AlertsPage() {
               onValueChange={(v) => setFilters((f) => ({ ...f, severity: v }))}
               disabled={loading}
             >
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-32" aria-label="Filtrar por severidade">
                 <SelectValue placeholder="Severidade" />
               </SelectTrigger>
               <SelectContent>
@@ -322,7 +345,7 @@ export function AlertsPage() {
               onValueChange={(v) => setFilters((f) => ({ ...f, dateRange: v }))}
               disabled={loading}
             >
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-32" aria-label="Filtrar por período">
                 <SelectValue placeholder="Período" />
               </SelectTrigger>
               <SelectContent>
@@ -338,7 +361,7 @@ export function AlertsPage() {
               onValueChange={(v) => setSortBy(v as SortOption)}
               disabled={loading}
             >
-              <SelectTrigger className="w-36">
+              <SelectTrigger className="w-36" aria-label="Ordenar alertas">
                 <SelectValue placeholder="Ordenar" />
               </SelectTrigger>
               <SelectContent>
@@ -362,8 +385,10 @@ export function AlertsPage() {
               className="h-8 w-8"
               onClick={() => setViewMode('list')}
               disabled={loading}
+              aria-label="Visualização em lista"
+              aria-pressed={viewMode === 'list'}
             >
-              <List className="w-4 h-4" />
+              <List className="w-4 h-4" aria-hidden="true" />
             </Button>
             <Button
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
@@ -371,8 +396,10 @@ export function AlertsPage() {
               className="h-8 w-8"
               onClick={() => setViewMode('grid')}
               disabled={loading}
+              aria-label="Visualização em grade"
+              aria-pressed={viewMode === 'grid'}
             >
-              <LayoutGrid className="w-4 h-4" />
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -404,6 +431,7 @@ export function AlertsPage() {
               }
               disabled={loading}
               onCheckedChange={handleSelectAll}
+              aria-label="Selecionar todos os alertas desta página"
             />
             <span>
               {loading

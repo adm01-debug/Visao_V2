@@ -5,16 +5,19 @@
 // aplica a política pura de despacho (dedup, backoff, teto de tentativas) e
 // entrega pelos canais externos configurados, registrando tudo para auditoria.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { assertCronSecret } from '../_shared/cronGuard.ts';
 import {
   conditionKeyFor,
   planDispatch,
   renderMessage,
   resolveConfig,
+  withRuntimeCredentials,
   type ConditionNotice,
   type DispatchChannel,
   type DispatchConfig,
   type DispatchPlanItem,
   type MaintenanceAlert,
+  type RuntimeTelegramCredential,
 } from '../_shared/maintenanceDispatchPolicy.ts';
 
 /** Lookback do histórico usado pelo silêncio por condição (Onda 240). */
@@ -35,9 +38,12 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string
   console.log(JSON.stringify({ level, fn: 'maintenance-alerts-dispatch', msg, ...extra }));
 
 /** Envia pelo Telegram. Retorna `null` em sucesso ou o motivo da falha. */
-async function sendTelegram(item: DispatchPlanItem): Promise<string | null> {
-  const token = Deno.env.get('TELEGRAM_BOT_TOKEN');
-  const chatId = Deno.env.get('TELEGRAM_CHAT_ID');
+async function sendTelegram(
+  item: DispatchPlanItem,
+  env: Record<string, string | undefined>
+): Promise<string | null> {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  const chatId = env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return 'telegram_not_configured';
 
   const { html } = renderMessage(item.alert);
@@ -59,12 +65,15 @@ async function sendTelegram(item: DispatchPlanItem): Promise<string | null> {
 }
 
 /** Envia por e-mail (Resend). Retorna `null` em sucesso ou o motivo da falha. */
-async function sendEmail(item: DispatchPlanItem): Promise<string | null> {
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  const to = Deno.env.get('MAINTENANCE_ALERT_EMAIL');
+async function sendEmail(
+  item: DispatchPlanItem,
+  env: Record<string, string | undefined>
+): Promise<string | null> {
+  const apiKey = env.RESEND_API_KEY;
+  const to = env.MAINTENANCE_ALERT_EMAIL;
   if (!apiKey || !to) return 'email_not_configured';
 
-  const from = Deno.env.get('MAINTENANCE_ALERT_FROM') ?? 'VISÃO <onboarding@resend.dev>';
+  const from = env.MAINTENANCE_ALERT_FROM ?? 'VISÃO <onboarding@resend.dev>';
   const { subject, text, html } = renderMessage(item.alert);
   try {
     const resp = await fetch('https://api.resend.com/emails', {
@@ -84,13 +93,18 @@ async function sendEmail(item: DispatchPlanItem): Promise<string | null> {
   }
 }
 
-const SENDERS: Record<DispatchChannel, (item: DispatchPlanItem) => Promise<string | null>> = {
+const SENDERS: Record<
+  DispatchChannel,
+  (item: DispatchPlanItem, env: Record<string, string | undefined>) => Promise<string | null>
+> = {
   telegram: sendTelegram,
   email: sendEmail,
 };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const guard = assertCronSecret(req, corsHeaders);
+  if (guard) return guard;
 
   const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
   const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -119,10 +133,40 @@ Deno.serve(async (req) => {
     }
   }
   const { dryRun = false, ...configOverrides } = overrides;
-  const config = resolveConfig(Deno.env.toObject(), configOverrides);
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
   const nowMs = Date.now();
+
+  /** Credencial do Telegram gravada pela tela `/telegram-settings` (vault, N-055). */
+  const loadVaultTelegram = async (): Promise<RuntimeTelegramCredential | null> => {
+    const { data: settings, error } = await supabase
+      .from('telegram_user_settings')
+      .select('user_id')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      log('warn', 'telegram_settings_unreadable', { err: error.message });
+      return null;
+    }
+    if (!settings?.user_id) return null;
+
+    const { data, error: rpcError } = await supabase.rpc('telegram_credential_para_envio', {
+      p_user_id: settings.user_id,
+    });
+    if (rpcError) {
+      log('warn', 'telegram_vault_unreadable', { err: rpcError.message });
+      return null;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row?.bot_token || !row?.chat_id) return null;
+    return { botToken: row.bot_token, chatId: row.chat_id };
+  };
+
+  // O ambiente continua tendo prioridade; o vault cobre a instalacao em que a
+  // credencial foi salva pela tela e nunca existiu como variavel de ambiente.
+  const env = withRuntimeCredentials(Deno.env.toObject(), await loadVaultTelegram());
+  const config = resolveConfig(env, configOverrides);
 
   /**
    * Onda 246 — toda execução real entra no livro, inclusive (e sobretudo) a
@@ -320,7 +364,7 @@ Deno.serve(async (req) => {
     let failed = 0;
 
     for (const item of plan.items) {
-      const error = await SENDERS[item.channel](item);
+      const error = await SENDERS[item.channel](item, env);
       if (error === null) sent += 1;
       else failed += 1;
 

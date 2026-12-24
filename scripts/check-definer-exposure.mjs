@@ -24,6 +24,16 @@ FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'public' AND p.prosecdef
   AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
   AND p.prosrc !~* 'has_role' AND p.prosrc !~* 'auth\\.uid'
+  AND p.proname NOT IN (
+    -- Primitivas de autorizacao: sao chamadas DE DENTRO de policies RLS e de
+    -- outras funcoes DEFINER. Colocar guard nelas quebraria as policies (o
+    -- proprio guard precisaria delas) e nao ha privilegio a escalar - o
+    -- retorno e sempre um booleano/lista filtrado pelo uid do chamador.
+    'has_role',          -- has_role(uuid, app_role)
+    'has_org_role',      -- has_org_role(uuid, uuid, org_role[])
+    'is_org_member',     -- is_org_member(uuid, uuid)
+    'collab_user_orgs'   -- collab_user_orgs(uuid)
+  )
 ORDER BY 1;`;
 
 function query(sql) {

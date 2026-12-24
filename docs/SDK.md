@@ -1,5 +1,11 @@
 # 🔌 SDK Reference - Projeto VISÃO
 
+> **Aviso de veracidade (2026-12-02).** Não existe pacote npm publicado
+> `@visao/sdk`: nenhum `package.json` do repositório declara esse nome. O SDK
+> vive em `src/sdk/` e é consumido por caminho relativo dentro do próprio app.
+> O trecho de WebSocket nativo deste guia também é proposta — ver o aviso em
+> `docs/WEBSOCKET_GUIDE.md`.
+
 ## Visão Geral
 
 SDK para integração com o sistema VISÃO via API REST e WebSocket.
@@ -150,6 +156,10 @@ const result = await client.recognition.compare({
 });
 // result.similarity: 0.0 - 1.0
 ```
+
+Os helpers do cliente gerado são `client.identifyFace({ image_base64 | image_url, threshold, limit })`
+e `client.compareFaces({ image1_base64, image2_base64, threshold })` — mesmos campos das rotas
+`POST /v1/recognition/identify` e `POST /v1/recognition/compare`.
 
 ---
 

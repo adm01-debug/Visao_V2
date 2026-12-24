@@ -1,8 +1,8 @@
-/**
+﻿/**
  * VISÃO — process-frame
  *
  * Pipeline de detecção por câmera:
- *   frame/recorte → Lovable AI (Gemini) → camera_events + event_detections
+ *   frame/recorte → provedor de visão (seam visionProvider) → camera_events + event_detections
  *                → avalia camera_detection_rules → event_alerts (com cooldown)
  *
  * Body:
@@ -23,6 +23,11 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import { isBoxInZone, normalizeGeometry } from '../_shared/zoneMatcher.ts';
+import {
+  resolverProvedorDeVisao,
+  provedorAusente,
+  headersDoProvedor,
+} from '../_shared/visionProvider.ts';
 
 const log = createLogger('process-frame');
 
@@ -32,6 +37,57 @@ interface Detection {
   confidence: number;
   bbox?: { x: number; y: number; width: number; height: number };
   attributes?: Record<string, unknown>;
+}
+
+type MaskPolygon = [number, number][];
+
+/** Ray casting em coordenadas normalizadas 0..1 -- mesmo algoritmo da UI. */
+function pontoNoPoligono(poly: MaskPolygon, x: number, y: number): boolean {
+  if (!Array.isArray(poly) || poly.length < 3) return false;
+  let dentro = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i] ?? [0, 0];
+    const [xj, yj] = poly[j] ?? [0, 0];
+    const yiMaior = yi > y;
+    const yjMaior = yj > y;
+    const denominador = yj - yi === 0 ? Number.EPSILON : yj - yi;
+    if (yiMaior !== yjMaior && x < ((xj - xi) * (y - yi)) / denominador + xi) {
+      dentro = !dentro;
+    }
+  }
+  return dentro;
+}
+
+/**
+ * Aplica as mascaras de movimento da camera (tela `/motion-masks`).
+ *
+ * Espelha `public.point_triggers_motion`: poligono `exclude` descarta a deteccao
+ * cujo centro cai dentro; se houver algum `include`, so passa quem cai em pelo
+ * menos um deles. Sem mascara ativa, tudo passa. Antes nenhuma edge consultava a
+ * tabela e a area excluida continuava gerando alerta.
+ */
+function filtrarPorMascaras(
+  dets: Detection[],
+  masks: { mode: string; polygon: unknown }[]
+): Detection[] {
+  if (masks.length === 0) return dets;
+  const temInclude = masks.some((m) => m.mode === 'include');
+  return dets.filter((d) => {
+    const b = d.bbox;
+    const cx = b ? b.x + b.width / 2 : 0.5;
+    const cy = b ? b.y + b.height / 2 : 0.5;
+    let emExclude = false;
+    let emInclude = false;
+    for (const m of masks) {
+      const poly = (Array.isArray(m.polygon) ? m.polygon : []) as MaskPolygon;
+      if (!pontoNoPoligono(poly, cx, cy)) continue;
+      if (m.mode === 'include') emInclude = true;
+      else emExclude = true;
+    }
+    if (emExclude) return false;
+    if (temInclude) return emInclude;
+    return true;
+  });
 }
 
 interface Rule {
@@ -114,11 +170,19 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
     const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!LOVABLE_API_KEY || !SUPABASE_URL || !SERVICE_KEY) {
+    if (!SUPABASE_URL || !SERVICE_KEY) {
       return new Response(JSON.stringify({ error: 'server misconfigured' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const provedor = resolverProvedorDeVisao();
+    if (provedorAusente(provedor)) {
+      log.error(provedor.erro, { detalhe: provedor.detalhe });
+      return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -163,11 +227,11 @@ serve(async (req) => {
       ? { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
       : { type: 'image_url', image_url: { url: imageUrl } };
 
-    const aiRes = await fetchWithRetry('https://ai.gateway.lovable.dev/v1/chat/completions', {
+    const aiRes = await fetchWithRetry(provedor.endpoint, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: headersDoProvedor(provedor),
       body: JSON.stringify({
-        model: 'google/gemini-1.5-flash',
+        model: provedor.modelo,
         messages: [
           { role: 'system', content: DETECTION_PROMPT },
           { role: 'user', content: [{ type: 'text', text: 'Detect objects.' }, imageContent] },
@@ -190,11 +254,47 @@ serve(async (req) => {
     } catch {
       parsed = {};
     }
-    const detections = (parsed.detections ?? []).filter(
+    const deteccoesValidas = (parsed.detections ?? []).filter(
       (d): d is Detection => !!d && typeof d.label === 'string' && typeof d.confidence === 'number'
     );
 
+    // Mascaras de movimento: leitura tolerante -- sem tabela ou sem permissao a
+    // deteccao segue o curso normal (nao vale derrubar o frame por causa disto).
+    let mascaras: { mode: string; polygon: unknown }[] = [];
+    try {
+      const { data: rows } = await admin
+        .from('motion_masks')
+        .select('mode, polygon')
+        .eq('camera_id', cameraId)
+        .eq('enabled', true);
+      mascaras = rows ?? [];
+    } catch (err) {
+      log.warn('motion_masks_read_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+    const detections = filtrarPorMascaras(deteccoesValidas, mascaras);
+    if (mascaras.length > 0) {
+      log.info('motion_masks_applied', {
+        masks: mascaras.length,
+        descartadas: deteccoesValidas.length - detections.length,
+      });
+    }
+
     const at = occurredAt ? new Date(occurredAt) : new Date();
+
+    // As caixas das detecções vão no próprio evento: hoje `event_detections.bbox`
+    // é a única cópia, e quem lê o evento não tem como desenhar a caixa sobre o
+    // snapshot sem uma segunda consulta. Gravado normalizado (0..1), como sai do
+    // `analyze-image`. Recuperado do PR #409, que ficou fechado sem merge.
+    const boxesParaEvento = detections
+      .filter((d) => d.bbox)
+      .map((d) => ({
+        label: d.label,
+        category: d.category ?? null,
+        confidence: Math.max(0, Math.min(1, d.confidence)),
+        bbox: d.bbox,
+      }));
 
     // 2) Inserir camera_event
     const { data: eventRow, error: evErr } = await admin
@@ -206,7 +306,10 @@ serve(async (req) => {
         occurred_at: at.toISOString(),
         source,
         snapshot_url: imageUrl ?? null,
-        metadata: { detection_count: detections.length },
+        metadata: {
+          detection_count: detections.length,
+          ...(boxesParaEvento.length > 0 ? { detection_boxes: boxesParaEvento } : {}),
+        },
         created_by: userId,
       })
       .select('id')
@@ -233,7 +336,7 @@ serve(async (req) => {
           category: d.category?.toLowerCase() ?? null,
           confidence: Math.max(0, Math.min(1, d.confidence)),
           bbox: d.bbox ?? null,
-          model_name: 'google/gemini-1.5-flash',
+          model_name: provedor.modelo,
           attributes: d.attributes ?? {},
         }))
       );
@@ -329,6 +432,68 @@ serve(async (req) => {
       }
     } catch (err) {
       log.warn('out_of_area_detection_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+
+    // 3.1.1) Permanencia (dwell): alimenta public.dwell_sessions via RPC
+    //        record_dwell_observation. O cron ja fecha sessoes orfas e avalia os
+    //        alertas de permanencia; sem este produtor a tabela ficava vazia.
+    try {
+      const { data: dwellOwner } = await admin
+        .from('cameras')
+        .select('user_id')
+        .eq('id', cameraId)
+        .maybeSingle();
+      const dwellUserId = dwellOwner?.user_id as string | undefined;
+
+      const dwellPersonDets = detections.filter(
+        (d) =>
+          !!d.bbox && (d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person')
+      );
+
+      if (dwellUserId && dwellPersonDets.length > 0) {
+        // So zonas geometricas (as mesmas que o matcher sabe avaliar).
+        const { data: dwellZonesRaw } = await admin
+          .from('zones')
+          .select('id, points')
+          .eq('camera_id', cameraId)
+          .eq('is_active', true);
+        const dwellZones = (dwellZonesRaw ?? [])
+          .map((z) => ({ id: z.id as string, geometry: normalizeGeometry(z.points) }))
+          .filter((z) => z.geometry !== null);
+
+        // Chave de rastreamento: a mesma pessoa aparece em varios quadros. Como o
+        // provedor de visao atual nao devolve ID de track, usamos a celula espacial
+        // (grade 10x10 sobre o quadro). E deterministica e nao depende de estado
+        // entre invocacoes, que e o contrato da RPC. Quando o provedor passar a
+        // devolver `track_id`, ele entra aqui no lugar da celula.
+        const trackKeyOf = (
+          bbox: { x: number; y: number; width: number; height: number },
+          attributes?: Record<string, unknown>
+        ) => {
+          const explicit = attributes?.track_id;
+          if (typeof explicit === 'string' && explicit.trim().length > 0) return explicit.trim();
+          const cx = Math.max(0, Math.min(0.999, bbox.x + bbox.width / 2));
+          const cy = Math.max(0, Math.min(0.999, bbox.y + bbox.height / 2));
+          return `cell-${Math.floor(cx * 10)}-${Math.floor(cy * 10)}`;
+        };
+
+        for (const det of dwellPersonDets) {
+          const bbox = det.bbox!;
+          const zone = dwellZones.find((z) => isBoxInZone(bbox, z.geometry!));
+          await admin.rpc('record_dwell_observation', {
+            _user_id: dwellUserId,
+            _camera_id: cameraId,
+            _zone_id: zone?.id ?? null,
+            _track_key: trackKeyOf(bbox, det.attributes),
+            _confidence: Math.max(0, Math.min(1, det.confidence)),
+            _observed_at: at.toISOString(),
+          });
+        }
+      }
+    } catch (err) {
+      log.warn('dwell_observation_failed', {
         err: err instanceof Error ? err.message : String(err),
       });
     }
@@ -558,6 +723,32 @@ serve(async (req) => {
         continue;
       }
       if (alertRow?.id) alertsCreated.push(alertRow.id);
+    }
+    // 6) `cameras.detected_people` e `cameras.alerts_count` nao tinham
+    //      escritor no servidor (so o seed antigo). Sem isto o painel e o
+    //      relatorio continuavam mostrando numero zero fixo mesmo com
+    //      deteccao real acontecendo. Falha aqui nao derruba o frame.
+    try {
+      const pessoas = detections.filter(
+        (d) => d.label.toLowerCase() === 'person' || d.category?.toLowerCase() === 'person'
+      ).length;
+      const { data: camAtual } = await admin
+        .from('cameras')
+        .select('alerts_count')
+        .eq('id', cameraId)
+        .maybeSingle();
+      await admin
+        .from('cameras')
+        .update({
+          detected_people: pessoas,
+          last_activity: at.toISOString(),
+          alerts_count: (camAtual?.alerts_count ?? 0) + alertsCreated.length,
+        })
+        .eq('id', cameraId);
+    } catch (err) {
+      log.warn('camera_counters_update_failed', {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
 
     done();

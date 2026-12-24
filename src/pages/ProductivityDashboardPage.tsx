@@ -48,37 +48,27 @@ import {
 } from 'recharts';
 import { PageMeta } from '@/components/PageMeta';
 
+interface PersonProductivity {
+  id: string;
+  name: string;
+  department: string;
+  productiveHours: number;
+  idleHours: number;
+  totalHours: number;
+  productivity: number;
+  breaks: number;
+  avgBreakMin: number;
+  arrivalMin: number;
+  punctuality: 'on_time' | 'late' | 'very_late';
+  trend: number;
+}
+
+// Produtividade requer dados reais de análise de câmera.
+// Retorna array vazio até que activity_logs seja populado pelo sistema.
 function generateProductivityData(
-  persons: Array<{ id: string; name: string; department: string | null }>
-) {
-  const rand = (min: number, max: number) => Math.round(Math.random() * (max - min) + min);
-  const randF = (min: number, max: number) => +(Math.random() * (max - min) + min).toFixed(1);
-
-  return persons.map((p) => {
-    const productiveHours = randF(4, 7.5);
-    const idleHours = randF(0.5, 3);
-    const totalHours = +(productiveHours + idleHours).toFixed(1);
-    const productivity = Math.round((productiveHours / totalHours) * 100);
-    const breaks = rand(2, 6);
-    const avgBreakMin = rand(5, 25);
-    const arrivalMin = rand(-15, 30);
-    const punctuality = arrivalMin <= 5 ? 'on_time' : arrivalMin <= 15 ? 'late' : 'very_late';
-
-    return {
-      id: p.id,
-      name: p.name,
-      department: p.department || 'Geral',
-      productiveHours,
-      idleHours,
-      totalHours,
-      productivity,
-      breaks,
-      avgBreakMin,
-      arrivalMin,
-      punctuality,
-      trend: randF(-8, 12),
-    };
-  });
+  _persons: Array<{ id: string; name: string; department: string | null }>
+): PersonProductivity[] {
+  return [];
 }
 
 type TimeFilter = 'today' | 'week' | 'month';
@@ -173,15 +163,18 @@ export default function ProductivityDashboardPage() {
   );
   /* eslint-enable visao/no-hardcoded-colors */
 
-  const hourlyActivity = useMemo(() => {
-    // Curva determinística seeded por timeFilter para evitar Math.random em render.
-    const seed = Array.from(timeFilter).reduce((s, c) => s + c.charCodeAt(0), 0);
-    return Array.from({ length: 10 }, (_, i) => ({
-      hora: `${8 + i}:00`,
-      produtivo: 60 + ((seed + i * 17) % 30),
-      ocioso: 5 + ((seed + i * 11) % 25),
-    }));
-  }, [timeFilter]);
+  // Aqui havia uma curva de 10 pontos de "Produtivo %" e "Ocioso %" por hora
+  // INVENTADA a partir dos códigos das letras do filtro de período
+  // (`seed = Array.from(timeFilter).reduce((s, c) => s + c.charCodeAt(0), 0)`).
+  // O comentário dizia que era "determinística para evitar Math.random em
+  // render" — determinística, sim, mas igualmente fabricada: trocar "today"
+  // por "week" mudava o gráfico sem nenhum dado novo ter chegado.
+  //
+  // Não existe fonte para atividade por hora: a tabela `activity_logs` citada
+  // em `:67` e em `pages/goals-alerts/goalsTypes.ts:102` não existe no schema
+  // (`grep activity_logs src/integrations/supabase/types.ts` → 0). Enquanto não
+  // houver, o cartão mostra estado vazio em vez de uma curva.
+  const hourlyActivity: Array<{ hora: string; produtivo: number; ocioso: number }> = [];
 
   const departmentStats = useMemo(() => {
     const map = new Map<string, number[]>();
@@ -231,7 +224,11 @@ export default function ProductivityDashboardPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+          <Select
+            value={departmentFilter}
+            onValueChange={setDepartmentFilter}
+            disabled={productivityData.length === 0}
+          >
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Departamento" />
             </SelectTrigger>
@@ -244,7 +241,11 @@ export default function ProductivityDashboardPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as TimeFilter)}>
+          <Select
+            value={timeFilter}
+            onValueChange={(v) => setTimeFilter(v as TimeFilter)}
+            disabled={productivityData.length === 0}
+          >
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
@@ -270,6 +271,20 @@ export default function ProductivityDashboardPage() {
             <p className="font-medium text-foreground">Nenhum colaborador cadastrado</p>
             <p className="text-sm text-muted-foreground mt-1">
               Cadastre colaboradores em Gestão → Colaboradores.
+            </p>
+          </CardContent>
+        </Card>
+      ) : filteredData.length === 0 ? (
+        // Ha colaborador cadastrado, mas nenhuma medicao de produtividade gravada.
+        // Sem este ramo a tela mostrava dois graficos em branco e uma tabela so com
+        // cabecalho, sem dizer por que.
+        <Card>
+          <CardContent className="py-16 text-center">
+            <TrendingUp className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-40" />
+            <p className="font-medium text-foreground">Produtividade ainda não medida</p>
+            <p className="text-sm text-muted-foreground mt-1">
+              O sistema ainda não gravou horas produtivas por colaborador. A jornada individual já
+              medida está em Gestão → Jornada do Colaborador.
             </p>
           </CardContent>
         </Card>
@@ -388,29 +403,41 @@ export default function ProductivityDashboardPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={hourlyActivity}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                    <XAxis dataKey="hora" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} />
-                    <Tooltip />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Line
-                      type="monotone"
-                      dataKey="produtivo"
-                      stroke="hsl(var(--primary))"
-                      name="Produtivo %"
-                      strokeWidth={2}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="ocioso"
-                      stroke="hsl(var(--destructive))"
-                      name="Ocioso %"
-                      strokeWidth={2}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                {hourlyActivity.length === 0 ? (
+                  <div className="flex h-[250px] flex-col items-center justify-center gap-2 text-center text-muted-foreground">
+                    <MapPin className="h-8 w-8 opacity-40" />
+                    <p className="text-sm font-medium">Sem dado de atividade por hora</p>
+                    <p className="max-w-xs text-xs">
+                      Esta curva depende de registro de atividade por faixa de hora, que o sistema
+                      ainda não grava. Antes, o gráfico era gerado a partir do nome do filtro de
+                      período — número inventado não volta.
+                    </p>
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <LineChart data={hourlyActivity}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis dataKey="hora" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
+                      <Tooltip />
+                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Line
+                        type="monotone"
+                        dataKey="produtivo"
+                        stroke="hsl(var(--primary))"
+                        name="Produtivo %"
+                        strokeWidth={2}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="ocioso"
+                        stroke="hsl(var(--destructive))"
+                        name="Ocioso %"
+                        strokeWidth={2}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                )}
               </CardContent>
             </Card>
             {departmentStats.length > 1 && (

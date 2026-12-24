@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Check, History, ShieldAlert, Undo2, X } from 'lucide-react';
+import { Check, History, ShieldAlert, ThumbsDown, ThumbsUp, Undo2, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -24,6 +24,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAlarmTreatments, useTreatAlarm } from '@/hooks/useAlarmTreatment';
+import { usePrimaryOrganization } from '@/hooks/useChronicSeries';
+import {
+  eventReviewVerdictLabel,
+  useEventReview,
+  useSubmitEventReview,
+  type EventReviewVerdict,
+} from '@/hooks/useEventReview';
 import {
   allowedActions,
   allowedCodes,
@@ -65,6 +72,19 @@ const ACTION_ICON: Record<AlarmAction, typeof Check> = {
   reopen: Undo2,
 };
 
+const REVIEW_VERDICTS: EventReviewVerdict[] = [
+  'true_positive',
+  'false_positive',
+  'false_negative',
+  'uncertain',
+];
+const REVIEW_ICON: Record<EventReviewVerdict, typeof ThumbsUp> = {
+  true_positive: ThumbsUp,
+  false_positive: ThumbsDown,
+  false_negative: ThumbsDown,
+  uncertain: History,
+};
+
 export function AlarmTreatmentDialog({ alarm, open, onOpenChange }: AlarmTreatmentDialogProps) {
   const { user } = useAuth();
   const [action, setAction] = useState<AlarmAction | null>(null);
@@ -73,6 +93,9 @@ export function AlarmTreatmentDialog({ alarm, open, onOpenChange }: AlarmTreatme
 
   const treatments = useAlarmTreatments(open && alarm ? alarm.id : null);
   const treat = useTreatAlarm();
+  const review = useEventReview(open && alarm ? alarm.id : null);
+  const submitReview = useSubmitEventReview();
+  const { organizationId } = usePrimaryOrganization();
 
   const actions = alarm ? allowedActions(alarm.status) : [];
   const closing = action ? isClosingAction(action) : false;
@@ -215,6 +238,46 @@ export function AlarmTreatmentDialog({ alarm, open, onOpenChange }: AlarmTreatme
             <Button onClick={submit} disabled={!action || !verdict?.ok || treat.isPending}>
               Registrar tratativa
             </Button>
+          </div>
+
+          <div className="border-t pt-3 space-y-2">
+            <h4 className="text-sm font-medium flex items-center gap-2">
+              <ThumbsUp className="h-4 w-4" /> Esse alerta foi correto?
+            </h4>
+            {review.isLoading && <Skeleton className="h-9 w-full" />}
+            {!review.isLoading && review.data && (
+              <p className="text-sm text-muted-foreground">
+                Avaliado como <strong>{eventReviewVerdictLabel(review.data.verdict)}</strong> em{' '}
+                {format(new Date(review.data.reviewed_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}.
+              </p>
+            )}
+            {!review.isLoading && !review.data && (
+              <div className="flex flex-wrap gap-2">
+                {REVIEW_VERDICTS.map((v) => {
+                  const Icon = REVIEW_ICON[v];
+                  return (
+                    <Button
+                      key={v}
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={submitReview.isPending || !organizationId}
+                      onClick={() =>
+                        organizationId &&
+                        submitReview.mutate({
+                          alertId: alarm.id,
+                          organizationId,
+                          verdict: v,
+                        })
+                      }
+                    >
+                      <Icon className="h-4 w-4 mr-2" />
+                      {eventReviewVerdictLabel(v)}
+                    </Button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="border-t pt-3">

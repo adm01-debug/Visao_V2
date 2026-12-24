@@ -162,7 +162,7 @@ Legenda de "Tabela que escreve": nome + linhas em produção **[medido aqui]** v
 | cron-watchdog-escalate        | `src/components/admin/CronWatchdogEscalationCard.tsx:86`; cron jobid 76                                                                                                                                                                                                                                                                                                                        | `cron_watchdog_escalations` = **7.184**                                                                               | ✅                                                                                                                                                                                                                                                 |
 | csp-anomaly-notify            | cron jobid 85 (`*/20 * * * *`)                                                                                                                                                                                                                                                                                                                                                                 | `audit_logs[update]` = 9                                                                                              | 🟨 — cron não chega (§2)                                                                                                                                                                                                                           |
 | csp-report                    | `public/_headers:12` (`Report-To`) e `public/_headers:13` (`Reporting-Endpoints`) — navegador do usuário                                                                                                                                                                                                                                                                                       | `csp_violation_reports` = **0**                                                                                       | 🟨                                                                                                                                                                                                                                                 |
-| delete-my-account             | **nenhum**. Única menção no repo: `docs/SECURITY_REVIEW_CALENDAR.md:29`                                                                                                                                                                                                                                                                                                                        | nenhuma (RPC `delete_user_data`)                                                                                      | ⬛ — **direito ao esquecimento (LGPD) sem porta de entrada**                                                                                                                                                                                       |
+| delete-my-account             | `src/components/security/AccountDeletionCard.tsx`, montado em `src/pages/ProfilePage.tsx` (todos os papéis)                                                                                                                                                                                                                                                                                    | RPC `delete_user_data` (migrations `20261126233000` + `20261127140000`) + purge de Storage                            | ⚠️ — direito ao esquecimento (LGPD) com porta de entrada; coberto por `tests/rls/delete-account-lgpd.sql` (`npm run db:check:delete-account`), execução em produção NÃO verificada                                                                 |
 | detect-behavior               | `src/components/behavior/useBehaviorAnalysis.ts:121`, `:195`                                                                                                                                                                                                                                                                                                                                   | nenhuma (`behavior_analyses` = 100)                                                                                   | ✅                                                                                                                                                                                                                                                 |
 | detect-faces                  | `src/hooks/useFaceDetection.ts:94`; `src/hooks/useStreamFaceDetection.ts:97`                                                                                                                                                                                                                                                                                                                   | nenhuma (`recognition_logs` = 250)                                                                                    | ✅                                                                                                                                                                                                                                                 |
 | device-commands               | **nenhum no repo** — por desenho o chamador é o gravador atrás de NAT (`index.ts:1-9`)                                                                                                                                                                                                                                                                                                         | `device_registrations` = **0**; `device_remote_commands` = **0**; `device_registration_audit` = **0**                 | 🟦                                                                                                                                                                                                                                                 |
@@ -293,3 +293,86 @@ Tudo abaixo é **NAO_VERIFICADO**. Nada foi simulado ou inferido como se fosse m
 8. **Chamadores fora do repositório** — apps móveis, integrações de terceiros, Postman/cURL operacional e o hardware de campo (gravadores para `device-commands`, MediaMTX para `ingest-auth`) são invisíveis a esta análise. As três classificações 🟦 existem exatamente por isso. Para os 7 ⬛, a busca cobriu todo o repositório e o banco, mas **não pode provar ausência universal** — apenas ausência no que é observável.
 9. **`camera-port-probe`, `analyze-image`, `detect-faces`, `compare-faces`, `detect-behavior`, `get-mapbox-token`** foram classificadas ✅ com base em chamador real + dado correlato produzido pelo frontend. Não há prova direta de que a **função** (e não uma implementação client-side alternativa) tenha gerado esse dado.
 10. **Ordem de causalidade entre §2 e as 108 tabelas vazias** — o relatório afirma correlação forte e mecanismo plausível (cron enfileira → DNS falha → função não roda → tabela não recebe linha). Não afirma que a falha de DNS é a **única** causa: parte das tabelas pode estar vazia por a feature nunca ter sido usada, independentemente do cron.
+
+---
+
+## 6. **[medido 2026-12-13]** Dez funções com código no repo respondem 404 em produção
+
+> **Resolvido em 2026-12-13.** As dez funções foram deployadas no projeto `pmzxbffnbenkmzpnbehb` com
+> `supabase functions deploy --use-api` — 6 sem JWT (`send-report-email`, `storage-purge`,
+> `evidence-share`, `push-notify`, `webhook-events-dispatch`, `webhook-retry`) e 4 com JWT (`api-keys`,
+> `monitoring-center-test-event`, `telegram-config`, `webhook-test`). Probe com a chave publicável:
+> **nenhuma devolve mais 404** — todas respondem 401/400/405, que é a assinatura de função
+> deployada. O projeto passou de 78 para **88 edges**. `webhook-test` ainda subia com `503 BOOT_ERROR`
+> (`TS2451`, redeclaração de `const` no mesmo escopo); corrigido na PR #603 e reimplantado —
+> agora responde 401. A medição abaixo permanece como registro histórico do buraco, não
+> como estado atual.
+
+> **Drift de deploy medido na mesma data.** Comparando `GET /v1/projects/pmzxbffnbenkmzpnbehb/functions`
+> (`updated_at` de cada funcao) com a data do ultimo commit que tocou o diretorio correspondente,
+> **30 das 88 edges estavam publicadas com codigo mais antigo que a `main`** — a correcao estava
+> mergeada, mas nao publicada. As 30 foram republicadas em 2026-12-13 com `--use-api`, preservando
+> `--no-verify-jwt` nas 11 que declaram `verify_jwt = false`; depois do deploy nenhuma devolve
+> 503 `BOOT_ERROR` nem 404. Casos com efeito de negocio: `admin-users` (assinatura em lote dos avatares
+> nunca chegou a producao), `timelapse-render` (+230 linhas da feature de timelapse),
+> `nvr-recording-download` (+94 linhas de clipes offline/retencao), `public-api` (+26 linhas da chave de
+> integrador), `process-frame` e `frame-producer` (pipeline de deteccao). `detect-faces` e
+> `compare-faces` estavam desatualizadas so por README e nao precisaram de deploy.
+
+A ressalva da §2 (não haver token de gestão para listar o deploy real) foi contornada sem token: cada
+diretório de `supabase/functions/` foi chamado em produção com a chave publicável. Função inexistente
+devolve 404 com `"code":"NOT_FOUND"` no corpo; função deployada devolve 400/401/405/200 — a distinção é a
+resposta, não o código de status isolado.
+
+**88 fun??es no repo (89 diret?rios menos `_shared`), 78 deployadas, 10 ausentes** ? conferido por `npm run db:check:edge-deployed` e pela primeira execu??o de `scripts/check-edge-deployed.mjs` (PR #596):
+
+| Edge ausente                   | Quem chama                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `push-notify`                  | `push_alert_dispatch(_alert_id)` faz 1 POST por alerta `high`/`critical` → alerta no celular nunca sai |
+| `send-report-email`            | job `send-report-email-daily` (`0 11 * * *`, 3 runs em 7 dias)                                         |
+| `storage-purge`                | job `storage-purge-dispatch` (`*/10 * * * *`, **432 runs em 7 dias**)                                  |
+| `evidence-share`               | `pages/EvidenceSharePage.tsx` + `components/evidence/EvidenceShareDialog.tsx`                          |
+| `webhook-test`                 | `services/webhookService.ts` — testar webhook pela tela                                                |
+| `api-keys`                     | `hooks/useApiKeys.ts` → `pages/ApiUsageDashboardPage.tsx` — criar/revogar                              |
+| `telegram-config`              | `components/telegram/useTelegramConfig.ts` — salvar config do Telegram                                 |
+| `monitoring-center-test-event` | `pages/MonitoringCentersPage.tsx` — botão "testar evento"                                              |
+| `webhook-events-dispatch`      | `tique_crons_um_minuto()` (job 213, `* * * * *`) → **1 POST por minuto**                               |
+| `webhook-retry`                | `tique_crons_um_minuto()` (job 213, `* * * * *`) → **1 POST por minuto**                               |
+
+**O tamanho real do estrago:** na janela observada de 6 h (12/12 23:20 → 13/12 05:19, o pg_net poda o
+histórico rápido) o `net._http_response` registrou **756 respostas 404 contra 1.969 respostas 200** →
+**126 falhas por hora**, estáveis hora a hora (126/126/126/126/126/126). A conta fecha exata com as duas
+chamadas por minuto do tique (`120/h`) mais o `storage-purge` a cada 10 min (`6/h`): **3.024 POSTs perdidos
+por dia** — webhooks de integração nunca entregues nem reentregues, e nenhuma notificação push de alerta
+grave. **Por que ninguém viu:** o `pg_cron` conta sucesso quando o `net.http_post` é despachado, mesmo que a
+resposta seja 404 (`cron.job_run_details`: **485 execuções `succeeded`, zero falhas em 60 min**). Nenhuma rotina,
+gate ou edge lê `net._http_response` — conferido em produção: `pg_proc` com `prosrc like '%_http_response%'`
+devolve 0 linhas, então a ponte cron → edge pode apontar para o vazio indefinidamente sem alarme.
+
+**[superado em 2026-12-13]** A cadeia original: os 10 diretorios existem em `main`, e o token
+`sbp_` do arquivo `00 - Supabase - Credenciais` devolvia **403** em
+`GET /v1/projects/{ref}/functions`, enquanto o secret `SUPABASE_ACCESS_TOKEN` **nao existe** no
+repositorio (`gh api .../actions/secrets` lista 9 nomes) - logo, sem token com `projects:write`
+nao havia deploy possivel.
+
+O arquivo de credenciais novo (`.00 - Credenciais/Visao_V2.txt`) traz um token que **enxerga** o
+projeto: `GET /v1/projects` responde 200 e lista `pmzxbffnbenkmzpnbehb`. Foi com ele que o deploy de
+2026-12-13 saiu, via Supabase CLI `--use-api` (a Management API recusa body vazio:
+`Function body cannot be empty`).
+
+**O que o usu?rio v? quando a edge falta** ? os cinco ausentes chamados pelo front **falham honestamente**,
+nenhum finge sucesso:
+
+| Chamador                                         | Comportamento com 404                                      |
+| ------------------------------------------------ | ---------------------------------------------------------- |
+| `pages/EvidenceSharePage.tsx:92`                 | estado de erro na p?gina (n?o mostra dossi?)               |
+| `hooks/useEvidenceExports.ts:214` e `:263`       | `ok: false` com mensagem / `false` na revoga??o + log      |
+| `components/telegram/useTelegramConfig.ts:59,93` | toast "Salvo s? neste navegador: o servidor n?o confirmou" |
+| `hooks/useApiKeys.ts:38`                         | `throw new Error('falha (404)')` ? painel mostra erro      |
+| `pages/MonitoringCentersPage.tsx:279`            | `toast.error('Falha ao enfileirar o teste')`               |
+| `services/webhookService.ts:135`                 | `throw` com a mensagem do cliente                          |
+
+Os outros cinco (`push-notify`, `send-report-email`, `storage-purge`, `webhook-events-dispatch`,
+`webhook-retry`) **n?o t?m chamador de front**: s?o cron/back-end, e por isso o estrago deles ? silencioso
+por defini??o ? nenhuma tela quebra, s? o alerta grave n?o chega e o webhook de integra??o n?o ? entregue
+nem reentregue.

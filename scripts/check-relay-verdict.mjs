@@ -46,9 +46,12 @@ check(
   verdictSrc.includes(ABANDONED),
   `src/lib/relayVerdict.ts não declara o motivo canônico "${ABANDONED}"`
 );
+// O prettier do repo usa aspa simples (`singleQuote: true`), entao a constante
+// pode ser declarada com ' ou ". O que importa e o valor literal.
+const DECLARACAO_ABANDONED = new RegExp(`RELAY_BACKEND_ABANDONED\\s*=\\s*['"]${ABANDONED}['"]`);
 check(
   'PARIDADE',
-  windowSrc.includes(`RELAY_BACKEND_ABANDONED = "${ABANDONED}"`),
+  DECLARACAO_ABANDONED.test(windowSrc),
   `_shared/relayWindow.ts não declara o motivo canônico "${ABANDONED}"`
 );
 

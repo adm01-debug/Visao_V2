@@ -44,6 +44,7 @@ export const analyzeImageSchema = z
     imageUrl: z.string().url().optional(),
     imageBase64: imageBase64Schema.optional(),
     analysisType: z.enum(['security', 'productivity', 'safety']).default('security'),
+    prompt: z.string().max(4000).optional(),
   })
   .refine((data) => data.imageUrl || data.imageBase64, {
     message: 'Either imageUrl or imageBase64 is required',
@@ -128,6 +129,23 @@ export const sendTelegramSchema = z.object({
 // ==========================================
 
 export const sendAlertNotificationSchema = z.object({
+  // N-185: qual evento de webhook este envio representa. Ausente = alert.created,
+  // o comportamento historico — chamadores antigos seguem validos.
+  event: z
+    .enum([
+      'alert.created',
+      'alert.acknowledged',
+      'recognition.match',
+      'recognition.unknown',
+      'zone.violation',
+      'camera.status',
+      'recording.started',
+      'recording.stopped',
+    ])
+    .optional(),
+  // Carga especifica do evento (ex.: dados do reconhecimento, da zona, da camera).
+  // Vai no webhook como `data` e nao vaza para e-mail/telegram/whatsapp.
+  payload: z.record(z.unknown()).optional(),
   alertId: z.string().min(1, 'alertId is required'),
   type: z.string().min(1),
   severity: z.enum(['low', 'medium', 'high', 'critical']),
@@ -135,7 +153,7 @@ export const sendAlertNotificationSchema = z.object({
   cameraName: z.string().min(1).max(255),
   timestamp: z.string(),
   snapshotUrl: z.string().url().optional(),
-  channels: z.array(z.enum(['email', 'telegram', 'whatsapp', 'webhook', 'push'])).min(1),
+  channels: z.array(z.enum(['email', 'telegram', 'whatsapp', 'sms', 'webhook', 'push'])).min(1),
   recipients: z
     .object({
       emails: z.array(z.string().email()).optional(),

@@ -24,6 +24,7 @@ const STANDALONE_ALLOWLIST = new Set([
   'AuthCallback.tsx',
   'CoveragePage.tsx',
   'DetachedMonitorPage.tsx', // Onda 189: janela de segundo monitor (sem sidebar por definição)
+  'EvidenceSharePage.tsx', // N-084: rota pública /share/evidence/:token (link entregue a terceiros, sem sidebar)
   'Index.tsx',
   'NotFound.tsx',
   'PricingPage.tsx', // rota pública /precos (marketing com header próprio)

@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { RecognitionResult } from '@/hooks/useMultiCameraRecognition';
 
 interface CameraFeedCardProps {
-  camera: { id: string; name: string; stream_url?: string | null; thumbnail?: string | null };
+  camera: { id: string; name: string; substream_url?: string | null; thumbnail?: string | null };
   isAnalyzing: boolean;
   onVideoLoaded: (video: HTMLVideoElement) => void;
   onRemove: () => void;
@@ -67,10 +67,10 @@ function CameraFeedCardComponent({
       </CardHeader>
       <CardContent className="p-0 flex-1 relative">
         <div className="aspect-video bg-foreground">
-          {camera.stream_url ? (
+          {camera.substream_url ? (
             <video
               ref={videoRef}
-              src={camera.stream_url}
+              src={camera.substream_url}
               autoPlay
               muted
               playsInline

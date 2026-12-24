@@ -5,6 +5,7 @@ import {
   dedupKeyFor,
   renderMessage,
   resolveConfig,
+  withRuntimeCredentials,
   routineLabel,
   DEFAULT_DISPATCH_CONFIG,
   type MaintenanceAlert,
@@ -103,6 +104,30 @@ describe('maintenanceDispatchPolicy — Onda 111', () => {
     expect(resolveConfig({ TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: 'c' }).channels).toEqual([
       'telegram',
     ]);
+  });
+
+  it('usa a credencial do vault quando o ambiente nao tem Telegram', () => {
+    const env = withRuntimeCredentials({}, { botToken: 'vault-token', chatId: '42' });
+    expect(env.TELEGRAM_BOT_TOKEN).toBe('vault-token');
+    expect(env.TELEGRAM_CHAT_ID).toBe('42');
+    expect(resolveConfig(env, {}).channels).toEqual(['telegram']);
+  });
+
+  it('mantem o ambiente na frente da credencial do vault', () => {
+    const env = withRuntimeCredentials(
+      { TELEGRAM_BOT_TOKEN: 'env-token', TELEGRAM_CHAT_ID: 'env-chat' },
+      { botToken: 'vault-token', chatId: '42' }
+    );
+    expect(env.TELEGRAM_BOT_TOKEN).toBe('env-token');
+    expect(env.TELEGRAM_CHAT_ID).toBe('env-chat');
+  });
+
+  it('sem credencial do vault o despachante continua mudo, sem inventar canal', () => {
+    expect(withRuntimeCredentials({}, null).TELEGRAM_BOT_TOKEN).toBeUndefined();
+    expect(
+      withRuntimeCredentials({}, { botToken: '  ', chatId: '42' }).TELEGRAM_CHAT_ID
+    ).toBeUndefined();
+    expect(resolveConfig(withRuntimeCredentials({}, null), {}).channels).toEqual([]);
   });
 
   it('escapa HTML na mensagem e rotula rotinas', () => {

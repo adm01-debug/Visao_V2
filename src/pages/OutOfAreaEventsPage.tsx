@@ -21,6 +21,8 @@ import { Button } from '@/components/ui/button';
 import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { AnnotatedSnapshot } from '@/components/events/AnnotatedSnapshot';
+import type { NormalizedBox } from '@/lib/snapshotAnnotator';
 
 interface OccurrenceRow {
   id: string;
@@ -38,6 +40,8 @@ interface OccurrenceWithCamera extends OccurrenceRow {
   cameraName: string;
   count: number;
   topConfidence: number | null;
+  boxes: NormalizedBox[];
+  eventId: string | null;
 }
 
 const parseOccurrence = (
@@ -48,12 +52,20 @@ const parseOccurrence = (
   const first = (objs[0] ?? {}) as Record<string, unknown>;
   const cameraId = typeof first.camera_id === 'string' ? first.camera_id : null;
   const topConfidence = typeof first.confidence === 'number' ? first.confidence : null;
+  // A caixa de cada pessoa vem normalizada (0..1) do `process-frame`; quem
+  // converte para pixel é o `AnnotatedSnapshot`.
+  const boxes = objs
+    .map((o) => (o as Record<string, unknown>)?.bbox)
+    .filter((b): b is NormalizedBox => !!b && typeof b === 'object');
+  const eventId = typeof first.event_id === 'string' ? first.event_id : null;
   return {
     ...row,
     cameraId,
     cameraName: cameraId ? (cameras.get(cameraId) ?? 'Câmera desconhecida') : '—',
     count: objs.length,
     topConfidence,
+    boxes,
+    eventId,
   };
 };
 
@@ -62,6 +74,7 @@ export default function OutOfAreaEventsPage() {
   const [cameras, setCameras] = useState<CameraOption[]>([]);
   const [cameraFilter, setCameraFilter] = useState<string>('all');
   const [loading, setLoading] = useState(false);
+  const [snapshots, setSnapshots] = useState<Record<string, string>>({});
 
   const cameraMap = useMemo(() => new Map(cameras.map((c) => [c.id, c.name])), [cameras]);
 
@@ -76,7 +89,31 @@ export default function OutOfAreaEventsPage() {
       .eq('event_type', 'person_out_of_allowed_area')
       .order('timestamp', { ascending: false })
       .limit(200);
-    setRows((eventsData ?? []) as OccurrenceRow[]);
+    const linhas = (eventsData ?? []) as OccurrenceRow[];
+    setRows(linhas);
+
+    const ids = Array.from(
+      new Set(
+        linhas.flatMap((r) =>
+          Array.isArray(r.detected_objects)
+            ? r.detected_objects
+                .map((o) => (o as Record<string, unknown>)?.event_id)
+                .filter((id): id is string => typeof id === 'string')
+            : []
+        )
+      )
+    );
+    if (ids.length > 0) {
+      const { data: snaps } = await supabase
+        .from('camera_events')
+        .select('id, snapshot_url')
+        .in('id', ids);
+      const mapa: Record<string, string> = {};
+      for (const s of snaps ?? []) {
+        if (s.snapshot_url) mapa[s.id] = s.snapshot_url;
+      }
+      setSnapshots((prev) => ({ ...prev, ...mapa }));
+    }
     setLoading(false);
   };
 
@@ -211,12 +248,19 @@ export default function OutOfAreaEventsPage() {
               {filtered.map((r) => (
                 <div key={r.id} className="flex items-center justify-between py-3">
                   <div className="flex items-center gap-3">
+                    <AnnotatedSnapshot
+                      imageUrl={r.eventId ? snapshots[r.eventId] : null}
+                      boxes={r.boxes}
+                      alt={`Snapshot da ocorrencia na camera ${r.cameraName}`}
+                      className="h-16 w-24 shrink-0 rounded object-cover"
+                    />
                     <Badge variant="destructive">Fora da área</Badge>
                     <div>
                       <div className="font-medium">{r.cameraName}</div>
                       <div className="text-xs text-muted-foreground">
                         {new Date(r.timestamp).toLocaleString('pt-BR')} · {r.count} pessoa(s)
-                        {r.topConfidence != null &&
+                        {r.topConfidence !== null &&
+                          r.topConfidence !== undefined &&
                           ` · confiança ${(r.topConfidence * 100).toFixed(0)}%`}
                       </div>
                     </div>

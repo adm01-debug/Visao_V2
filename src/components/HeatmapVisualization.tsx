@@ -17,17 +17,31 @@ import { subHours, subDays } from 'date-fns';
 import { HeatmapHeader } from './heatmap/HeatmapHeader';
 import { HeatmapStatsCards } from './heatmap/HeatmapStatsCards';
 import { HeatmapMatrixTab, type ZoneActivity } from './heatmap/HeatmapMatrixTab';
+import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
+import {
+  cabecalhosDeZona,
+  linhasDeExportacaoDeZonas,
+  nomeDoArquivoDeExportacao,
+} from '@/lib/heatmapExport';
 
 interface HeatmapVisualizationProps {
   className?: string;
+  onCameraSelect?: (cameraId: string) => void;
 }
 
-export function HeatmapVisualization({ className }: HeatmapVisualizationProps) {
+export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisualizationProps) {
   const { user } = useAuth();
   const { cameras } = useCameras();
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'1h' | '6h' | '24h' | '7d'>('24h');
   const [selectedCamera, setSelectedCamera] = useState<string>('all');
+  const handleCameraChange = useCallback(
+    (id: string) => {
+      setSelectedCamera(id);
+      onCameraSelect?.(id !== 'all' ? id : '');
+    },
+    [onCameraSelect]
+  );
   const [zoneActivities, setZoneActivities] = useState<ZoneActivity[]>([]);
   const [totalDetections, setTotalDetections] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -182,16 +196,41 @@ export function HeatmapVisualization({ className }: HeatmapVisualizationProps) {
     return { totalEvents, hotZone: zoneActivities[0] };
   }, [zoneActivities]);
 
+  // O botao "Exportar" do mapa de calor nunca teve handler. Exporta as zonas
+  // como exibidas (ja ordenadas por total), no escopo de camera e periodo atuais.
+  const nomeDaCameraSelecionada =
+    selectedCamera === 'all' ? '' : (cameras.find((c) => c.id === selectedCamera)?.name ?? '');
+
+  const exportarZonas = useCallback(
+    (formato: 'csv' | 'pdf') => {
+      const linhas = linhasDeExportacaoDeZonas(zoneActivities);
+      if (linhas.length === 0) return;
+      const arquivo = nomeDoArquivoDeExportacao(period, nomeDaCameraSelecionada, new Date());
+      const titulo = nomeDaCameraSelecionada
+        ? `Mapa de Calor - ${nomeDaCameraSelecionada} (${period})`
+        : `Mapa de Calor - todas as cameras (${period})`;
+      if (formato === 'csv') {
+        exportToCSV(linhas, arquivo, cabecalhosDeZona);
+      } else {
+        exportToPDF(linhas, arquivo, titulo, cabecalhosDeZona);
+      }
+    },
+    [zoneActivities, period, nomeDaCameraSelecionada]
+  );
+
   return (
     <div className={cn('space-y-6', className)}>
       <HeatmapHeader
         cameras={cameras}
         selectedCamera={selectedCamera}
-        setSelectedCamera={setSelectedCamera}
+        setSelectedCamera={handleCameraChange}
         period={period}
         setPeriod={setPeriod}
         loading={loading}
         onRefresh={() => setRefreshKey((k) => k + 1)}
+        onExportCSV={() => exportarZonas('csv')}
+        onExportPDF={() => exportarZonas('pdf')}
+        exportDisabled={loading || zoneActivities.length === 0}
       />
       <HeatmapStatsCards
         totalEvents={stats.totalEvents}

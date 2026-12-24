@@ -7,6 +7,7 @@
  */
 
 import { useRef, useCallback, useEffect } from 'react';
+import type Hls from 'hls.js';
 import {
   StreamConfig,
   StreamState,
@@ -16,8 +17,11 @@ import {
 } from '@/types/streaming';
 import { useStreamState, initialStats } from './video-stream/useStreamState';
 import { useHLSConnection } from './video-stream/useHLSConnection';
+import { useWhepConnection } from './video-stream/useWhepConnection';
+import { useMjpegConnection } from './video-stream/useMjpegConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
+import { logPreviewEvent } from '@/lib/previewTelemetry';
 
 // ============================================
 // TIPOS DO HOOK
@@ -27,10 +31,14 @@ interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
   url: string;
   autoPlay?: boolean;
   externalVideoRef?: React.RefObject<HTMLVideoElement>;
+  /** Identifica a camera nos eventos de telemetria do player. */
+  cameraId?: string | null;
 }
 
 interface UseVideoStreamReturn {
   videoRef: React.RefObject<HTMLVideoElement | null>;
+  /** Elemento `<img>` do player MJPEG — o player o renderiza quando `protocol === 'mjpeg'`. */
+  mjpegRef: React.RefObject<HTMLImageElement | null>;
   state: StreamState;
   connect: () => Promise<void>;
   disconnect: () => void;
@@ -58,6 +66,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     bufferLength = defaultStreamConfig.bufferLength,
     autoPlay = true,
     externalVideoRef,
+    cameraId = null,
     onConnect,
     onDisconnect,
     onPlay,
@@ -74,6 +83,14 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const videoRef = externalVideoRef || internalVideoRef;
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const connectionStartRef = useRef<number>(0);
+  const sharedHlsRef = useRef<Hls | null>(null);
+  // MJPEG é renderizado em `<img>` — `<video>` não decodifica multipart/x-mixed-replace.
+  const mjpegRef = useRef<HTMLImageElement | null>(null);
+
+  // Telemetria do player (N-038): um `started` por conexao bem-sucedida e um
+  // `failed` por erro, sem repetir enquanto o estado nao mudar.
+  const inicioConexaoRef = useRef<number>(0);
+  const telemetriaRef = useRef({ started: false, failed: false });
 
   // State management
   const { state, updateState, setStatus, setError, clearError, resetState } =
@@ -104,14 +121,13 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // Stats
   const { updateStats, statsIntervalRef } = useStreamStats({
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
-    hlsRef: { current: null } as React.MutableRefObject<any>, // Will be set after HLS init
+    hlsRef: sharedHlsRef,
     connectionStartRef,
     reconnectAttempts: state.stats.reconnectAttempts,
     isPlaying: state.status === 'playing',
     updateState: updateState as (u: Record<string, unknown>) => void,
     onStatsUpdate,
   });
-
   // Indirection to break the connect <-> handleReconnect cycle.
   const connectRef = useRef<(() => Promise<void>) | undefined>(undefined);
 
@@ -148,11 +164,38 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     onQualityChange,
     onReconnect: handleReconnect,
     connectionStartRef,
+    externalHlsRef: sharedHlsRef,
+  });
+
+  // WebRTC (WHEP): usado quando `protocol === 'webrtc'`; cai no HLS se falhar.
+  const { connectMjpeg, closeMjpeg } = useMjpegConnection({
+    imageRef: mjpegRef,
+    setStatus,
+    updateState: updateState as (u: Record<string, unknown>) => void,
+    setError,
+    clearError,
+    onConnect,
+  });
+
+  const { connectWhep, closeWhep } = useWhepConnection({
+    url,
+    videoRef: videoRef as React.RefObject<HTMLVideoElement>,
+    baseWebrtc: import.meta.env.VITE_MEDIAMTX_WEBRTC_URL,
+    autoPlay,
+    setStatus: setStatus as (s: string) => void,
+    setError: setError as (c: string, d?: string, r?: boolean) => void,
+    clearError,
+    updateState: updateState as (u: Record<string, unknown>) => void,
+    play: controlsStub.play,
+    onFallback: () => {
+      void connectHLS();
+    },
   });
 
   // Stream controls (uses hlsRef from HLS connection)
   const controls = useStreamControls({
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
+    imageRef: mjpegRef,
     hlsRef,
     updateState: updateState as (u: Record<string, unknown>) => void,
     onPlay,
@@ -201,26 +244,63 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
 
   // Connect
   const connect = useCallback(async () => {
+    inicioConexaoRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    telemetriaRef.current = { started: false, failed: false };
     switch (protocol) {
       case 'hls':
         await connectHLS();
         break;
+      case 'webrtc':
+        await connectWhep();
+        break;
       case 'mjpeg':
+        await connectMjpeg(url);
+        break;
       default:
         await connectNative();
         break;
     }
     onConnect?.();
-  }, [protocol, connectHLS, connectNative, onConnect]);
+  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, onConnect, url]);
 
   useEffect(() => {
     connectRef.current = connect;
   }, [connect]);
 
+  useEffect(() => {
+    if (state.status !== 'playing' || telemetriaRef.current.started) return;
+    telemetriaRef.current.started = true;
+    const video = videoRef.current;
+    const agora = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    void logPreviewEvent({
+      eventType: 'started',
+      cameraId,
+      durationMs: inicioConexaoRef.current ? Math.round(agora - inicioConexaoRef.current) : null,
+      width: video?.videoWidth ?? null,
+      height: video?.videoHeight ?? null,
+      metadata: { origem: 'player', protocol, qualidade: state.currentQuality },
+    });
+  }, [state.status, state.currentQuality, cameraId, protocol, videoRef]);
+
+  useEffect(() => {
+    const erro = state.error;
+    if (!erro || telemetriaRef.current.failed) return;
+    telemetriaRef.current.failed = true;
+    void logPreviewEvent({
+      eventType: 'failed',
+      cameraId,
+      errorCode: erro.code,
+      reason: erro.message,
+      metadata: { origem: 'player', protocol, detalhes: erro.details ?? null },
+    });
+  }, [state.error, cameraId, protocol]);
+
   // Disconnect
   // eslint-disable-next-line react-hooks/preserve-manual-memoization -- intentional manual memoization for stream teardown
   const disconnect = useCallback(() => {
     destroyHLS();
+    closeWhep();
+    closeMjpeg();
     const video = videoRef.current;
     if (video) {
       video.pause();
@@ -231,7 +311,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     if (statsIntervalRef.current) clearInterval(statsIntervalRef.current);
     resetState();
     onDisconnect?.();
-  }, [videoRef, destroyHLS, resetState, onDisconnect, statsIntervalRef]);
+  }, [videoRef, destroyHLS, closeWhep, closeMjpeg, resetState, onDisconnect, statsIntervalRef]);
 
   // Reconnect
   const reconnect = useCallback(async () => {
@@ -257,6 +337,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
 
   return {
     videoRef,
+    mjpegRef,
     state,
     connect,
     disconnect,

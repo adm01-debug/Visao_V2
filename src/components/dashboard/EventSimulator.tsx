@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTestMode } from '@/hooks/useTestMode';
 import { toast } from 'sonner';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -79,10 +80,22 @@ function pick<T>(arr: T[]): T {
 
 function EventSimulatorComponent({ cameras }: EventSimulatorProps) {
   const { user } = useAuth();
+  const { isActive: modoTesteAtivo } = useTestMode();
   const [loading, setLoading] = useState(false);
 
   const handleSimulate = async () => {
     if (!user) return;
+    // Este botão ficava na barra do dashboard SEM NENHUM gate e gravava em
+    // `public.alerts` sem `is_test`, ou seja: qualquer usuário podia, com um
+    // clique, inserir alerta inventado no histórico de produção,
+    // indistinguível de alerta real. A tabela tem 57.462 linhas. Agora só
+    // funciona com o modo de teste ligado e o que entra vai marcado.
+    if (!modoTesteAtivo) {
+      toast.error(
+        'Ligue o modo de teste antes de simular: fora dele, o evento entraria no histórico real.'
+      );
+      return;
+    }
     if (cameras.length === 0) {
       toast.error('Cadastre ao menos uma câmera para simular eventos');
       return;
@@ -102,11 +115,14 @@ function EventSimulatorComponent({ cameras }: EventSimulatorProps) {
           message: pick(tpl.messages),
           timestamp: new Date().toISOString(),
           is_read: false,
+          // Marca de sombra: `TestModePage.tsx:90` filtra por `is_test`, e sem
+          // ela o alerta simulado se misturava ao real para sempre.
+          is_test: true,
         };
       });
       const { error } = await supabase.from('alerts').insert(rows);
       if (error) throw error;
-      toast.success(`${count} eventos simulados gerados`);
+      toast.success(`${count} eventos simulados gerados (marcados como teste)`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erro ao simular eventos');
     } finally {
@@ -122,13 +138,17 @@ function EventSimulatorComponent({ cameras }: EventSimulatorProps) {
           size="icon"
           className="h-8 w-8 rounded-lg"
           onClick={handleSimulate}
-          disabled={loading}
+          disabled={loading || !modoTesteAtivo}
           aria-label="Simular eventos"
         >
           <Zap className="h-4 w-4" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Simular eventos de risco/produtividade</TooltipContent>
+      <TooltipContent>
+        {modoTesteAtivo
+          ? 'Simular eventos de risco/produtividade (marcados como teste)'
+          : 'Disponível apenas com o modo de teste ligado'}
+      </TooltipContent>
     </Tooltip>
   );
 }

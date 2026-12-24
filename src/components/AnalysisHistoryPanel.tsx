@@ -31,6 +31,15 @@ import {
   type TypeFilter,
   type SeverityFilter,
 } from './analysis-history/AnalysisHistoryFilters';
+import { useManagedFilters } from '@/hooks/useManagedFilters';
+
+interface AnalysisHistoryFilterState {
+  type: TypeFilter;
+  severity: SeverityFilter;
+  [key: string]: unknown;
+}
+
+const defaultHistoryFilters: AnalysisHistoryFilterState = { type: 'all', severity: 'all' };
 
 const SEVERITY_STYLES: Record<string, string> = {
   low: 'bg-muted text-muted-foreground',
@@ -137,9 +146,15 @@ export const AnalysisHistoryPanel = React.forwardRef<HTMLDivElement>(
   function AnalysisHistoryPanel(_props, _ref) {
     const [open, setOpen] = useState(false);
     const { items, isLoading, clearNewFlags } = useRealtimeAnalysisHistory();
-    const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
-    const [severityFilter, setSeverityFilter] = useState<SeverityFilter>('all');
-    const hasActiveFilters = typeFilter !== 'all' || severityFilter !== 'all';
+    const { filters, setFilters, clearFilters, hasActiveFilters } =
+      useManagedFilters<AnalysisHistoryFilterState>({
+        scope: 'analysis-history',
+        defaults: defaultHistoryFilters,
+        labels: { type: 'tipo', severity: 'severidade' },
+        isActive: (_key, value) => value !== 'all',
+      });
+    const typeFilter = filters.type;
+    const severityFilter = filters.severity;
 
     const filteredItems = useMemo(() => {
       let result = items;
@@ -151,11 +166,6 @@ export const AnalysisHistoryPanel = React.forwardRef<HTMLDivElement>(
     const newCount = items.filter((i) => i.isNew).length;
     const alertCount = items.filter((i) => i.type === 'alert').length;
     const analysisCount = items.filter((i) => i.type === 'analysis').length;
-    const clearFilters = () => {
-      setTypeFilter('all');
-      setSeverityFilter('all');
-    };
-
     const handleExport = (format: 'csv' | 'pdf') => {
       const data = filteredItems.map((i) => ({
         ...i,
@@ -240,8 +250,8 @@ export const AnalysisHistoryPanel = React.forwardRef<HTMLDivElement>(
           <AnalysisHistoryFilters
             typeFilter={typeFilter}
             severityFilter={severityFilter}
-            onTypeChange={setTypeFilter}
-            onSeverityChange={setSeverityFilter}
+            onTypeChange={(v) => setFilters((prev) => ({ ...prev, type: v }))}
+            onSeverityChange={(v) => setFilters((prev) => ({ ...prev, severity: v }))}
             onClear={clearFilters}
             hasActiveFilters={hasActiveFilters}
           />

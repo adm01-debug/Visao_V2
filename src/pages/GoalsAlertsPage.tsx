@@ -28,20 +28,24 @@ import {
   Cell,
 } from 'recharts';
 
-import {
-  DEFAULT_GOALS,
-  generateKPIs,
-  getScoreColor,
-  type KPIGoal,
-} from './goals-alerts/goalsTypes';
+import { generateKPIs, getScoreColor, type KPIGoal } from './goals-alerts/goalsTypes';
 import { CollaboratorKPICard } from './goals-alerts/CollaboratorKPICard';
 import { GoalsSettingsPanel } from './goals-alerts/GoalsSettingsPanel';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+import { useKpiGoals } from '@/hooks/useKpiGoals';
+import { toast } from 'sonner';
 
 export default function GoalsAlertsPage() {
   const { user: _user } = useAuth();
-  const [goals, setGoals] = useState<KPIGoal[]>(DEFAULT_GOALS);
+  // As metas vem de public.kpi_goals (por titular) aplicadas sobre o catalogo
+  // DEFAULT_GOALS. `rascunho` segura a edicao ate o gestor salvar, para o painel
+  // nao gravar a cada tecla.
+  const { goals: metasSalvas, salvar, restaurarPadrao, temAjusteSalvo } = useKpiGoals();
+  const [rascunho, setRascunho] = useState<KPIGoal[] | null>(null);
+  const goals = rascunho ?? metasSalvas;
+  const metasAlteradas =
+    rascunho !== null && JSON.stringify(rascunho) !== JSON.stringify(metasSalvas);
   const [showSettings, setShowSettings] = useState(false);
   const [departmentFilter, setDepartmentFilter] = useState('all');
 
@@ -67,19 +71,9 @@ export default function GoalsAlertsPage() {
       departmentFilter === 'all'
         ? persons
         : persons.filter((p) => p.department === departmentFilter);
-    if (filteredPersons.length === 0) {
-      const demo = [
-        { id: 'd1', name: 'Carlos Silva', department: 'Produção' },
-        { id: 'd2', name: 'Ana Santos', department: 'Produção' },
-        { id: 'd3', name: 'João Oliveira', department: 'Logística' },
-        { id: 'd4', name: 'Maria Costa', department: 'Escritório' },
-        { id: 'd5', name: 'Pedro Lima', department: 'Produção' },
-        { id: 'd6', name: 'Fernanda Alves', department: 'Logística' },
-        { id: 'd7', name: 'Ricardo Souza', department: 'Produção' },
-        { id: 'd8', name: 'Juliana Ferreira', department: 'Escritório' },
-      ];
-      return demo.map((p) => generateKPIs(p.id, p.name, p.department, goals));
-    }
+    // Sem colaborador cadastrado nao ha KPI: a tela mostra estado vazio em vez de
+    // inventar gente. Os 8 nomes ficticios que ficavam aqui alimentavam os cartoes
+    // de topo e o grafico como se fossem medicao real.
     return filteredPersons.map((p) => generateKPIs(p.id, p.name, p.department, goals));
   }, [persons, goals, departmentFilter]);
 
@@ -98,6 +92,7 @@ export default function GoalsAlertsPage() {
         )
       : 0;
   const onTrackCount = collaboratorKPIs.filter((c) => c.overallScore >= 80).length;
+  const semColaboradores = !isLoading && collaboratorKPIs.length === 0;
 
   const scoreDistribution = useMemo(() => {
     const buckets = [
@@ -160,13 +155,6 @@ export default function GoalsAlertsPage() {
                   {d}
                 </SelectItem>
               ))}
-              {departments.length === 0 && (
-                <>
-                  <SelectItem value="Produção">Produção</SelectItem>
-                  <SelectItem value="Logística">Logística</SelectItem>
-                  <SelectItem value="Escritório">Escritório</SelectItem>
-                </>
-              )}
             </SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={() => setShowSettings(!showSettings)}>
@@ -176,7 +164,7 @@ export default function GoalsAlertsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4" hidden={semColaboradores}>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
@@ -230,17 +218,45 @@ export default function GoalsAlertsPage() {
           <GoalsSettingsPanel
             goals={goals}
             onToggle={(id) =>
-              setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, enabled: !g.enabled } : g)))
+              setRascunho((prev) =>
+                (prev ?? metasSalvas).map((g) => (g.id === id ? { ...g, enabled: !g.enabled } : g))
+              )
             }
             onUpdateTarget={(id, value) =>
-              setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, target: value } : g)))
+              setRascunho((prev) =>
+                (prev ?? metasSalvas).map((g) => (g.id === id ? { ...g, target: value } : g))
+              )
             }
+            alterado={metasAlteradas}
+            salvando={salvar.isPending}
+            podeRestaurar={temAjusteSalvo}
+            restaurando={restaurarPadrao.isPending}
+            onSalvar={() => {
+              salvar.mutate(goals, {
+                onSuccess: () => {
+                  setRascunho(null);
+                  toast.success('Metas salvas');
+                },
+                onError: (err) =>
+                  toast.error(err instanceof Error ? err.message : 'Falha ao salvar as metas'),
+              });
+            }}
+            onRestaurar={() => {
+              restaurarPadrao.mutate(undefined, {
+                onSuccess: () => {
+                  setRascunho(null);
+                  toast.success('Metas voltaram ao padrão');
+                },
+                onError: (err) =>
+                  toast.error(err instanceof Error ? err.message : 'Falha ao restaurar as metas'),
+              });
+            }}
           />
         )}
       </AnimatePresence>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4" hidden={semColaboradores}>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Distribuição de Scores</CardTitle>
@@ -303,6 +319,20 @@ export default function GoalsAlertsPage() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-40 w-full" />
               ))}
+            </div>
+          ) : semColaboradores ? (
+            <div className="py-16 text-center">
+              <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-40" />
+              <p className="font-medium text-foreground">
+                {departmentFilter === 'all'
+                  ? 'Nenhum colaborador cadastrado'
+                  : 'Nenhum colaborador neste departamento'}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                {departmentFilter === 'all'
+                  ? 'Cadastre colaboradores em Gestão → Colaboradores.'
+                  : 'Troque o filtro de departamento para ver os colaboradores cadastrados.'}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

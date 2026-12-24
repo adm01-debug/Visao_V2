@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { StreamProtocol } from '@/types/streaming';
 import type { Json } from '@/integrations/supabase/types';
-import { Camera, Check } from 'lucide-react';
+import { AlertTriangle, Camera, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
 import { ZoneEditor } from '@/components/ZoneEditor';
+import { validatePolygon } from '@/lib/zoneGeometry';
 import { TablesInsert, TablesUpdate } from '@/integrations/supabase/types';
 import {
   zoneTypeConfig,
@@ -44,7 +45,9 @@ interface ZoneEditorSheetProps {
     id: string;
     name: string;
     stream_url?: string | null;
-    stream_protocol?: string;
+    /** HLS público — o único que pode descer ao browser (gate `check-no-plain-rtsp`). */
+    substream_url?: string | null;
+    stream_protocol?: string | null;
     thumbnail?: string | null;
   } | null;
   zone?: DbZone | null;
@@ -62,6 +65,7 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [drawingMode, setDrawingMode] = useState<'rectangle' | 'polygon' | 'line'>('rectangle');
+  const [geometryErrors, setGeometryErrors] = useState<string[]>([]);
   const [opacity, setOpacity] = useState(0.3);
 
   useEffect(() => {
@@ -75,6 +79,11 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
         pointsData,
       });
       setOpacity(pointsData?.opacity || 0.3);
+      // Zona legada pode ter polígono degenerado gravado antes deste gate existir:
+      // mostra o motivo ao abrir, em vez de só barrar no salvar.
+      setGeometryErrors(
+        pointsData?.shape === 'polygon' ? validatePolygon(pointsData.coordinates).errors : []
+      );
     } else {
       setFormData({
         name: '',
@@ -84,6 +93,7 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
         pointsData: null,
       });
       setOpacity(0.3);
+      setGeometryErrors([]);
     }
   }, [zone, isOpen]);
 
@@ -91,6 +101,25 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
     (points: { x: number; y: number }[]) => {
       const shape =
         drawingMode === 'line' ? 'line' : drawingMode === 'rectangle' ? 'rectangle' : 'polygon';
+      // Polígono degenerado (auto-cruzado, vértice repetido, área ~0) dá resultado
+      // indefinido no ponto-em-polígono que a edge aplica depois
+      // (supabase/functions/_shared/zoneMatcher.ts), então é rejeitado antes de persistir.
+      if (shape === 'polygon') {
+        const validation = validatePolygon(points);
+        setGeometryErrors(validation.errors);
+        if (!validation.ok) {
+          setFormData((f) => ({ ...f, pointsData: { shape, coordinates: points, opacity } }));
+          toast.error(validation.errors[0] ?? 'Polígono inválido');
+          return;
+        }
+        setFormData((f) => ({
+          ...f,
+          pointsData: { shape, coordinates: validation.cleaned, opacity },
+        }));
+        toast.success(`Zona desenhada com ${validation.cleaned.length} pontos`);
+        return;
+      }
+      setGeometryErrors([]);
       setFormData((f) => ({ ...f, pointsData: { shape, coordinates: points, opacity } }));
       toast.success(`Zona desenhada com ${points.length} pontos`);
     },
@@ -105,6 +134,14 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
     if (!formData.pointsData || formData.pointsData.coordinates.length < 2) {
       toast.error('Desenhe a zona no vídeo');
       return;
+    }
+    if (formData.pointsData.shape === 'polygon') {
+      const validation = validatePolygon(formData.pointsData.coordinates);
+      setGeometryErrors(validation.errors);
+      if (!validation.ok) {
+        toast.error(validation.errors.join(' · '));
+        return;
+      }
     }
     if (!user?.id) {
       toast.error('Usuário não autenticado');
@@ -170,10 +207,10 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
               </div>
             </div>
             <div className="aspect-video bg-foreground rounded-lg overflow-hidden relative border-2 border-dashed border-muted">
-              {camera?.stream_url ? (
+              {camera?.substream_url ? (
                 <VideoStreamPlayer
                   cameraId={camera.id}
-                  streamUrl={camera.stream_url}
+                  streamUrl={camera.substream_url}
                   protocol={(camera.stream_protocol as StreamProtocol) || 'hls'}
                   cameraName={camera.name}
                 />
@@ -213,7 +250,20 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
                 />
               </div>
             </div>
-            {formData.pointsData && (
+            {geometryErrors.length > 0 && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 text-sm text-destructive bg-destructive/10 p-2 rounded"
+              >
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>
+                  {geometryErrors.length === 1
+                    ? geometryErrors[0]
+                    : `Desenho inválido: ${geometryErrors.join(' · ')}`}
+                </span>
+              </div>
+            )}
+            {formData.pointsData && geometryErrors.length === 0 && (
               <div className="flex items-center gap-2 text-sm text-success bg-success/10 p-2 rounded">
                 <Check className="w-4 h-4" />
                 Zona desenhada: {formData.pointsData.shape} com{' '}
@@ -222,7 +272,10 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
                   variant="ghost"
                   size="sm"
                   className="ml-auto h-6 text-xs"
-                  onClick={() => setFormData((f) => ({ ...f, pointsData: null }))}
+                  onClick={() => {
+                    setFormData((f) => ({ ...f, pointsData: null }));
+                    setGeometryErrors([]);
+                  }}
                 >
                   Limpar
                 </Button>
@@ -329,7 +382,7 @@ export function ZoneEditorSheet({ isOpen, onClose, camera, zone, onSave }: ZoneE
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={isSubmitting || !formData.pointsData}
+              disabled={isSubmitting || !formData.pointsData || geometryErrors.length > 0}
               className="flex-1"
             >
               {isSubmitting ? 'Salvando...' : zone ? 'Atualizar' : 'Criar Zona'}

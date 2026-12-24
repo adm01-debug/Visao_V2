@@ -105,10 +105,13 @@ if (!hasPsql) {
 
   // A regra vive em TypeScript; `jiti` a carrega sem passo de build, para o
   // gate comparar exatamente o mesmo código que a aplicação executa.
-  const { createJiti } = await import('jiti');
-  const { buildCustodyChain } = await createJiti(import.meta.url).import(
-    '../src/lib/evidence/custodyManifest.ts'
-  );
+  // `jiti` 1.x (o que o projeto instala) expõe factory, não `createJiti`.
+  const { createRequire } = await import('node:module');
+  const jiti = createRequire(import.meta.url)('jiti')(import.meta.url, {
+    interopDefault: true,
+    esmResolve: true,
+  });
+  const { buildCustodyChain } = jiti('../src/lib/evidence/custodyManifest.ts');
   const expected = await buildCustodyChain(SEGMENTS);
 
   const literal = (value) => `$vec$${JSON.stringify(value)}$vec$::jsonb`;

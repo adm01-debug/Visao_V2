@@ -9,8 +9,10 @@
  *  - a tabela `public.maintenance_alert_dispatches` não existe ou está sem RLS;
  *  - falta a restrição de unicidade (alert_id, channel) — sem ela o dedup cai;
  *  - `anon` consegue ler a tabela;
- *  - existe alerta `critical` com mais de DISPATCH_SLA_MINUTES minutos sem
- *    nenhum despacho entregue (`sent`) e sem tentativas esgotadas.
+ *  - existe alerta `critical` ainda sem reconhecimento com mais de
+ *    DISPATCH_SLA_MINUTES minutos sem nenhum despacho entregue (`sent`) e sem
+ *    tentativas esgotadas (alerta reconhecido já foi tratado no console —
+ *    mesma convenção de `check-retention-alerts`).
  *
  * Avisa (sem falhar) quando há despachos em estado `failed`.
  *
@@ -83,6 +85,7 @@ try {
       SELECT count(*)::text
       FROM public.maintenance_alert_events e
       WHERE e.severity = 'critical'
+        AND e.acknowledged_at IS NULL
         AND e.created_at < now() - interval '${SLA_MINUTES} minutes'
         AND e.created_at > now() - interval '24 hours'
         AND NOT EXISTS (

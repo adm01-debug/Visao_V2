@@ -1,71 +1,28 @@
-# 📚 Bibliotecas do VISÃO (lib/)
+# Bibliotecas do VISÃO (lib/)
 
-## Estrutura
+## Estado real
 
-```
-lib/
-├── index.ts          # Export central
-├── __tests__/        # 84 testes
-└── *.ts              # 87 utilitários
-```
+`src/lib/` é a camada de código puro do app: **79 módulos `.ts` na raiz** e
+**19 subpastas por domínio**. Não existe `lib/index.ts` — cada consumidor
+importa o módulo específico (`@/lib/<nome>`), o que mantém o bundle pequeno.
 
-## Utilitários por Categoria
+### Subpastas por domínio
 
-### 🔐 Segurança
+`agents`, `alarms`, `analytics`, `collab`, `devices`, `emap`, `evidence`, `faces`, `ingest`, `insightface`, `integrations`, `maintenance`, `navigation`, `permissions`, `provenance`, `retention`, `testMode`, `views`, `vision`
 
-- `encryption.ts` - Criptografia AES
-- `csrf.ts` - Proteção CSRF
-- `xss.ts` - Sanitização XSS
-- `passwordPolicy.ts` - Políticas de senha
-- `tokenBlacklist.ts` - Blacklist de tokens
-- `twoFactorAuth.ts` - 2FA
-- `biometricAuth.ts` - Autenticação biométrica
-- `sessionManager.ts` - Gerenciamento de sessão
-- `secureSession.ts` - Sessões seguras
-- `contentSecurityPolicy.ts` - CSP
+### Módulos da raiz (por assunto)
 
-### ⚡ Performance
+- **Dados e exportação**: `exportUtils`, `pdfGenerator`, `heatmapExport`, `dateUtils`, `dateGrouping`
+- **Rede e resiliência**: `fetcher`, `resilience`, `queryTimeout`, `cacheUtils`, `offlineStorage`, `errorReporter`, `errorTracking`, `logger`, `edgeErrorReason`, `edgeFunctionErrors`
+- **Streaming**: `lazyHls`, `livePreviewErrors`, `rtspTemplates`, `rtspVariantBenchmark`, `streamQualityReport`, `previewTelemetry`, `frameCapture`, `vision`
+- **Segurança e privacidade**: `sanitization`, `passwordPolicy`, `file-validation`, `schemas`, `motionMaskRedaction`, `motionMaskEditSchema`
+- **Câmeras e dispositivos**: `devices/`, `onvifProfiles`, `ipUtils`, `firmwareDetector`, `firmwareFingerprints`, `clockSkew`, `zoneGeometry`
+- **Alertas e som**: `alertSounds`, `alertSoundPresets`, `alertSoundAssets`, `escalationProfiles`, `maintenanceEscalation`, `maintenanceSourceAlerts`
+- **UI/UX**: `haptics`, `lazyLoad`, `navigation`, `navigationCLSLog`, `mobileNavGuard`, `pictureInPicture`, `clsMonitor`, `accessibility`, `browserNotifications`, `browserInfo`
+- **Operação**: `agentHealing`, `agentRestartBudget`, `relayHealingArbiter`, `relayLease`, `relayRedeliveryHealth`, `retention/`, `provenance/`, `evidence/`
 
-- `memoize.ts` - Memoização com LRU
-- `throttle.ts` - Throttling
-- `batch.ts` - Processamento em lote
-- `compression.ts` - Compressão de dados
-- `pool.ts` - Connection pooling
-
-### 📊 Monitoramento
-
-- `sentry.ts` - Error tracking
-- `prometheus.ts` - Métricas
-- `grafana.ts` - Dashboards
-- `jaeger.ts` - Tracing
-- `opentelemetry.ts` - Telemetria
-- `webVitals.ts` - Core Web Vitals
-
-### 💾 Storage
-
-- `indexedDB.ts` - IndexedDB wrapper
-- `offlineStorage.ts` - Storage offline
-- `cache.ts` - Cache em memória
-- `encryptedStorage.ts` - Storage criptografado
-
-### 📄 Exportação
-
-- `pdfGenerator.ts` - Geração de PDFs
-- `exportUtils.ts` - Utilitários de exportação
-
-### 🔧 Sistema
-
-- `logger.ts` - Logging
-- `errorTracking.ts` - Rastreamento de erros
-- `healthCheck.ts` - Health checks
-- `scheduler.ts` - Agendamento
-- `retry.ts` - Retry com backoff
-- `circuit-breaker.ts` - Circuit breaker
-
-## Cobertura de Testes
-
-**84 arquivos de teste** - Todos os utilitários testados!
+Para a lista exata, rode `ls src/lib`. Este README é visão de conjunto, não índice.
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 05/12/2026_

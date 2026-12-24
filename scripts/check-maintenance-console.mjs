@@ -115,6 +115,7 @@ for (const table of TABLES) {
 // --- 4) Reconhecer congela a escada --------------------------------------------
 const freeze = query(`
   SELECT p.prosrc ILIKE '%acknowledged_at IS NULL%'
+     OR p.prosrc ILIKE '%escalation_ack_frozen%'
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname = 'public' AND p.proname = 'escalate_stale_maintenance_alerts'`);
 check(

@@ -36,6 +36,8 @@ import { useTestMode } from '@/hooks/useTestMode';
 import { TestModeDialog } from '@/components/testMode/TestModeDialog';
 import { TestModeCountdown } from '@/components/testMode/TestModeCountdown';
 import { DryRunReportCard } from '@/components/testMode/DryRunReportCard';
+import { EventSimulator } from '@/components/dashboard/EventSimulator';
+import { useCameras } from '@/hooks/useCameras';
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -69,7 +71,15 @@ function toCsvCell(value: unknown): string {
 
 export default function TestModePage() {
   const { activeSession, stop, refetch: refetchSession } = useTestMode();
+  const { cameras, loading: camerasLoading } = useCameras();
   const qc = useQueryClient();
+
+  // O simulador so precisa de id e nome; a lista completa de cameras vem do
+  // mesmo cache que a tela de cameras usa (useCameras), entao nao ha query nova.
+  const simulatorCameras = useMemo(
+    () => cameras.map((c) => ({ id: c.id, name: c.name })),
+    [cameras]
+  );
 
   const [cameraFilter, setCameraFilter] = useState<string>(ALL);
   const [ruleFilter, setRuleFilter] = useState<string>(ALL);
@@ -430,6 +440,10 @@ export default function TestModePage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Atualizar
           </Button>
+          {/* O simulador so grava com a sessao de teste ligada e marca is_test=true
+              (EventSimulator.tsx:91-121). Sem ele a tela armava o dry-run e lia o
+              relatorio de sombra, mas nao havia como produzir o evento. */}
+          {!camerasLoading && <EventSimulator cameras={simulatorCameras} />}
           {!activeSession && <TestModeDialog />}
         </div>
       </div>

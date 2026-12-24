@@ -69,8 +69,15 @@ export interface MaintenanceSourceInput {
   readonly nowMs: number;
   /** `null` quando a tabela de execuções está vazia (detector nunca rodou). */
   readonly clockSkewRun: ClockSkewRunSnapshot | null;
-  /** Vereditos por pai particionado. Vazio == coletor cego. */
+  /** Vereditos por pai particionado. Vazio == coletor cego (ver flag abaixo). */
   readonly backlogVerdicts: readonly BacklogVerdictLike[];
+  /**
+   * `public` tem alguma partição DEFAULT a medir? Sem DEFAULT, lista vazia é
+   * banco saudável, não cegueira — mesma regra do avaliador SQL
+   * (`evaluate_maintenance_alerts`, correção de 2026-12-12).
+   * `undefined` mantém o comportamento estrito anterior: lista vazia é crítica.
+   */
+  readonly backlogDefaultExists?: boolean;
   readonly thresholds?: MaintenanceSourceThresholds;
 }
 
@@ -184,6 +191,10 @@ function evaluateBacklog(
 ): MaintenanceAlertCandidate | null {
   const routine: MaintenanceSourceRoutine = 'partition_backlog_trend';
   const verdicts = input.backlogVerdicts;
+
+  if (verdicts.length === 0 && input.backlogDefaultExists === false) {
+    return null;
+  }
 
   if (verdicts.length === 0) {
     return {

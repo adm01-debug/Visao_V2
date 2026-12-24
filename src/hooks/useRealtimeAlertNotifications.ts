@@ -16,6 +16,7 @@ import {
   setBrowserNotificationsEnabled,
   type NotificationPermissionStatus,
 } from '@/lib/browserNotifications';
+import { SONS_DE_ALERTA, VOLUME_PADRAO } from '@/lib/alertSoundAssets';
 
 interface AlertPayload {
   id: string;
@@ -50,8 +51,11 @@ interface RealtimeAlertReturn {
   sendTestSound: () => void;
 }
 
-const NOTIFICATION_SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3';
-const CRITICAL_SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2870/2870-preview.mp3';
+// Os sons vinham de https://assets.mixkit.co: num produto de vigilancia o
+// alarme ficava mudo quando aquele host caia ou o firewall do cliente o
+// bloqueava. Agora saem de public/sounds/, versionado no repo.
+const NOTIFICATION_SOUND_URL = SONS_DE_ALERTA.notificacao;
+const CRITICAL_SOUND_URL = SONS_DE_ALERTA.critico;
 
 export function useRealtimeAlertNotifications(
   options: RealtimeAlertOptions = {}
@@ -79,10 +83,10 @@ export function useRealtimeAlertNotifications(
   // Initialize audio
   useEffect(() => {
     audioRef.current = new Audio(NOTIFICATION_SOUND_URL);
-    audioRef.current.volume = 0.5;
+    audioRef.current.volume = VOLUME_PADRAO.notificacao;
 
     criticalAudioRef.current = new Audio(CRITICAL_SOUND_URL);
-    criticalAudioRef.current.volume = 0.7;
+    criticalAudioRef.current.volume = VOLUME_PADRAO.critico;
 
     // Check localStorage for sound preference
     const soundPref = localStorage.getItem('alert-sound-enabled');

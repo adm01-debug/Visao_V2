@@ -293,9 +293,6 @@ await supabase.functions.invoke('analyze-image', {
 ## 🔧 Variáveis de Ambiente (Edge Functions)
 
 ```env
-# OpenAI
-OPENAI_API_KEY=sk-...
-
 # Telegram
 TELEGRAM_BOT_TOKEN=123456789:ABC...
 TELEGRAM_CHAT_ID=-100...

@@ -9,6 +9,7 @@ import { useNotificationConfig } from '@/components/notification-settings/useNot
 import { ChannelsTab } from '@/components/notification-settings/ChannelsTab';
 import { ScheduleTab } from '@/components/notification-settings/ScheduleTab';
 import { FiltersTab } from '@/components/notification-settings/FiltersTab';
+import { WebhooksTab } from '@/components/notification-settings/WebhooksTab';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
@@ -33,7 +34,11 @@ export default function NotificationSettingsPage() {
           title="Configurações de Notificações"
           description="Gerencie canais e regras de notificação"
         />
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div
+          className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
+          role="status"
+          aria-label="Carregando"
+        />
       </PageContent>
     );
   }
@@ -52,7 +57,7 @@ export default function NotificationSettingsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Voltar">
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div>
@@ -88,9 +93,10 @@ export default function NotificationSettingsPage() {
         </Card>
 
         <Tabs defaultValue="realtime" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="realtime">Tempo Real</TabsTrigger>
             <TabsTrigger value="channels">Canais</TabsTrigger>
+            <TabsTrigger value="webhooks">Webhooks</TabsTrigger>
             <TabsTrigger value="schedule">Horários</TabsTrigger>
             <TabsTrigger value="filters">Filtros</TabsTrigger>
           </TabsList>
@@ -106,6 +112,10 @@ export default function NotificationSettingsPage() {
               onToggleChannel={toggleChannel}
               onTest={testNotification}
             />
+          </TabsContent>
+
+          <TabsContent value="webhooks" className="space-y-6">
+            <WebhooksTab config={config} />
           </TabsContent>
 
           <TabsContent value="schedule" className="space-y-6">

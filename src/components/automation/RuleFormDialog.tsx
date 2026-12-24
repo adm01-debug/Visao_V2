@@ -33,6 +33,11 @@ import {
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import {
+  TEMPLATE_BY_ZONE_TYPE,
+  suggestConditionsForZones,
+} from '@/lib/wizardTemplateRecommendation';
+import type { ZoneType } from '@/types/zones/types';
+import {
   CATEGORIES,
   SEVERITIES,
   CONDITION_TYPES,
@@ -45,6 +50,7 @@ interface RuleZoneOption {
   id: string;
   name: string;
   camera_id: string | null;
+  type?: string | null;
 }
 
 interface RuleFormDialogProps {
@@ -68,6 +74,24 @@ export function RuleFormDialog({
   cameras,
   zones = [],
 }: RuleFormDialogProps) {
+  const selectedZoneType = zones.find((z) => z.id === formData.zone_id)?.type;
+  const zoneSuggestionTypes: string[] =
+    selectedZoneType && selectedZoneType in TEMPLATE_BY_ZONE_TYPE
+      ? suggestConditionsForZones([selectedZoneType as ZoneType])
+      : [];
+  const missingZoneConditions = zoneSuggestionTypes.filter(
+    (t) => !formData.conditions.some((c) => c.type === t)
+  );
+  const applyZoneSuggestion = () => {
+    setFormData((prev) => {
+      const existing = new Set(prev.conditions.map((c) => c.type));
+      const novas = zoneSuggestionTypes
+        .filter((t) => !existing.has(t))
+        .map((t) => ({ type: t, operator: 'equals', value: 'true' }));
+      return novas.length === 0 ? prev : { ...prev, conditions: [...prev.conditions, ...novas] };
+    });
+  };
+
   const addCondition = () => {
     setFormData((prev) => ({
       ...prev,
@@ -358,6 +382,20 @@ export function RuleFormDialog({
                         </Select>
                       );
                     })()}
+                    {missingZoneConditions.length > 0 && (
+                      <div className="space-y-2 rounded-lg border border-dashed p-2">
+                        <p className="text-xs text-muted-foreground">
+                          Esta zona sugere:{' '}
+                          {missingZoneConditions
+                            .map((t) => CONDITION_TYPES.find((c) => c.value === t)?.label ?? t)
+                            .join(', ')}
+                        </p>
+                        <Button variant="outline" size="sm" onClick={applyZoneSuggestion}>
+                          <Plus className="mr-1 h-3 w-3" />
+                          Aplicar sugestão
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </AccordionContent>
               </AccordionItem>

@@ -6,13 +6,14 @@
  * reconhecimento facial, análise contínua e gravação de clips.
  */
 
-import { memo, useState, useRef, useEffect, useCallback } from 'react';
+import { memo, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Play,
   Pause,
   Volume2,
   VolumeX,
   Maximize,
+  PictureInPicture2,
   Minimize,
   Camera as CameraIcon,
   RefreshCw,
@@ -25,16 +26,20 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { usePictureInPicture } from '@/hooks/usePictureInPicture';
 import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useVideoStream } from '@/hooks/useVideoStream';
 import { useMLModels } from '@/hooks/useMLModels';
-import { testStreamUrls } from '@/types/streaming';
+import { urlEfetivaDoStream } from '@/lib/streamUrl';
+import { persistirSnapshot } from '@/lib/snapshotPersist';
+import { useToast } from '@/hooks/use-toast';
 import { FaceRecognitionOverlay } from './FaceRecognitionOverlay';
 import { useStreamFaceDetection } from '@/hooks/useStreamFaceDetection';
 import { ClipRecorderControls } from './ClipRecorderControls';
 import { AnalysisResultsOverlay } from './AnalysisResultsOverlay';
 import { useContinuousAnalysis } from '@/hooks/useContinuousAnalysis';
+import { useZonesById } from '@/hooks/zone-detection/matchesRuleZone';
 import { useFrameBuffer } from '@/hooks/useFrameBuffer';
 import {
   VideoStatusBadge,
@@ -45,6 +50,10 @@ import {
 import type { VideoStreamPlayerProps } from './video-player';
 import { useDigitalZoom } from '@/hooks/useDigitalZoom';
 import { DigitalZoomOverlay } from './DigitalZoomOverlay';
+import { useMotionMasks } from '@/hooks/useMotionMasks';
+import { buildFrameMaskPlan } from '@/lib/motionMaskRedaction';
+import { captureFrameToDataUrl, type FramePurpose } from '@/lib/frameCapture';
+import { useDetectionHold } from '@/hooks/useDetectionHold';
 
 export function VideoStreamPlayer({
   cameraId,
@@ -71,7 +80,12 @@ export function VideoStreamPlayer({
   onAnalysisResult,
   enableDigitalZoom = false,
   persistDigitalZoom = false,
+  onFrameCaptured,
 }: VideoStreamPlayerProps) {
+  // Hold da ultima deteccao com idade (N-114): o overlay nao pisca quando a
+  // inferencia atrasa, mas a idade fica visivel para nao virar leitura fantasma.
+  const { toast } = useToast();
+  const deteccoesSustentadas = useDetectionHold(detections, true);
   const [showStatsOverlay, setShowStatsOverlay] = useState(showStats);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [faceDetectionActive, setFaceDetectionActive] = useState(enableFaceDetection);
@@ -81,10 +95,16 @@ export function VideoStreamPlayer({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const url = streamUrl || testStreamUrls.hls.bigBuckBunny;
+  // Sem URL configurada o player fica vazio de propósito (N-032): substituto
+  // de stream de teste dava câmera falsa em painel de produção.
+  const url = urlEfetivaDoStream(streamUrl);
+
+  // N-032: MJPEG (`multipart/x-mixed-replace`) não carrega em `<video>` — só em `<img>`.
+  const ehMjpeg = protocol === 'mjpeg';
 
   const {
     videoRef,
+    mjpegRef,
     state,
     togglePlay,
     toggleMute,
@@ -96,11 +116,17 @@ export function VideoStreamPlayer({
   } = useVideoStream({
     url,
     protocol,
+    cameraId,
     autoPlay: true,
     enableAudio: false,
     onError: (error) => onError?.(error.message),
     onSnapshot: (data) => onSnapshot?.(data),
   });
+
+  // N-029: `docs/VIDEO_STREAMING.md:148-158` documentava Picture-in-Picture e
+  // nada no codigo implementava. A decisao de o que o botao faz agora vive em
+  // `@/lib/pictureInPicture`, testada; aqui so o DOM.
+  const pip = usePictureInPicture(videoRef);
 
   // Onda Shinobi 2 — Digital Zoom (client-side, não afeta stream para IA)
   const digitalZoom = useDigitalZoom({
@@ -110,19 +136,50 @@ export function VideoStreamPlayer({
     persist: persistDigitalZoom,
   });
 
-  // Frame capture for continuous analysis
-  const getFrameForAnalysis = useCallback((): string | null => {
-    const video = videoRef.current;
-    if (!video || video.readyState < 2) return null;
-    if (!canvasRef.current) canvasRef.current = document.createElement('canvas');
-    const canvas = canvasRef.current;
-    canvas.width = Math.min(video.videoWidth, 640);
-    canvas.height = Math.min(video.videoHeight, 480);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.7);
-  }, [videoRef]);
+  // Onda Shinobi 6 — as máscaras de movimento redigem o quadro enviado à IA
+  // (`analyze-image`). O buffer de replay continua recebendo o quadro original:
+  // a máscara filtra a análise, não a evidência do alerta.
+  const { masks: motionMasks } = useMotionMasks(cameraId, {
+    enabled: continuousAnalysisActive,
+  });
+  const motionMaskPlan = useMemo(() => buildFrameMaskPlan(motionMasks), [motionMasks]);
+
+  // Captura do quadro atual: `analysis` sai com as máscaras redigidas (vai para a
+  // IA), `replay` sai sem redação (vai para o buffer de evidência de alertas).
+  const captureFrame = useCallback(
+    (purpose: FramePurpose): string | null => {
+      const video = videoRef.current;
+      if (!canvasRef.current) canvasRef.current = document.createElement('canvas');
+      return captureFrameToDataUrl(video, canvasRef.current, motionMaskPlan, purpose);
+    },
+    [videoRef, motionMaskPlan]
+  );
+
+  const getReplayFrame = useCallback((): string | null => captureFrame('replay'), [captureFrame]);
+  const getMaskedFrameForAnalysis = useCallback(
+    (): string | null => captureFrame('analysis'),
+    [captureFrame]
+  );
+
+  // Onda 216 — o quadro redigido também alimenta o pipeline de visão. Sem este
+  // repasse, o painel de pipelines nunca veria um pixel e diria "sem leitura".
+  const onFrameCapturedRef = useRef(onFrameCaptured);
+  onFrameCapturedRef.current = onFrameCaptured;
+  useEffect(() => {
+    if (state.status !== 'playing' || !onFrameCapturedRef.current) return undefined;
+    const id = window.setInterval(() => {
+      const video = videoRef.current;
+      if (!video) return;
+      const imagem = getMaskedFrameForAnalysis();
+      if (!imagem) return;
+      onFrameCapturedRef.current?.({
+        imageData: imagem,
+        width: video.videoWidth,
+        height: video.videoHeight,
+      });
+    }, 1_000);
+    return () => window.clearInterval(id);
+  }, [state.status, getMaskedFrameForAnalysis, videoRef]);
 
   // Alimenta o buffer circular de frames (para replay curto de alertas).
   // Captura ~2 fps enquanto o vídeo está em playback ativo.
@@ -130,11 +187,15 @@ export function VideoStreamPlayer({
   useEffect(() => {
     if (state.status !== 'playing') return undefined;
     const id = window.setInterval(() => {
-      const snap = getFrameForAnalysis();
+      const snap = getReplayFrame();
       if (snap) pushFrameToBuffer(snap);
     }, 500);
     return () => window.clearInterval(id);
-  }, [state.status, getFrameForAnalysis, pushFrameToBuffer]);
+  }, [state.status, getReplayFrame, pushFrameToBuffer]);
+
+  // Zonas da regra: so busca quando alguma regra da camera depende de zona.
+  const hasZoneRules = analysisRules.some((analysisRule) => !!analysisRule.zone_id);
+  const { data: zonesById } = useZonesById({ enabled: hasZoneRules });
 
   // Continuous analysis hook
   const {
@@ -146,8 +207,9 @@ export function VideoStreamPlayer({
   } = useContinuousAnalysis({
     cameraId,
     cameraName,
-    getFrame: getFrameForAnalysis,
+    getFrame: getMaskedFrameForAnalysis,
     rules: analysisRules,
+    zonesById,
     autoStart: false,
     createAlerts: true,
     saveToDatabase: saveAnalysisHistory,
@@ -218,14 +280,39 @@ export function VideoStreamPlayer({
     };
   }, []);
 
+  // N-037: o snapshot precisa persistir no cofre de mídia, não só baixar o
+  // arquivo. O download continua acontecendo (comportamento anterior) e o
+  // envio para `upload-media` roda em paralelo, sem travar a UI.
   const handleSnapshot = () => {
     const data = takeSnapshot();
-    if (data) {
-      const link = document.createElement('a');
-      link.href = data;
-      link.download = `snapshot_${cameraId}_${Date.now()}.jpg`;
-      link.click();
+    if (!data) {
+      toast({
+        title: 'Não foi possível capturar',
+        description: 'A imagem desta fonte não permite captura no navegador.',
+        variant: 'destructive',
+      });
+      return;
     }
+
+    const link = document.createElement('a');
+    link.href = data;
+    link.download = `snapshot_${cameraId}_${Date.now()}.jpg`;
+    link.click();
+
+    void persistirSnapshot(cameraId, data).then((resultado) => {
+      if (resultado.status === 'salvo') {
+        toast({
+          title: 'Imagem salva',
+          description: 'A captura foi guardada no histórico da câmera.',
+        });
+      } else {
+        toast({
+          title: 'Imagem baixada, mas não salva no histórico',
+          description: resultado.motivo,
+          variant: 'destructive',
+        });
+      }
+    });
   };
 
   return (
@@ -253,7 +340,7 @@ export function VideoStreamPlayer({
         {/* Video element */}
         <video
           ref={videoRef}
-          className="w-full h-full object-cover will-change-transform"
+          className={ehMjpeg ? 'hidden' : 'w-full h-full object-cover will-change-transform'}
           playsInline
           muted={state.isMuted}
           style={
@@ -263,6 +350,21 @@ export function VideoStreamPlayer({
           }
         />
 
+        {/* MJPEG: `<video>` não decodifica multipart/x-mixed-replace */}
+        {ehMjpeg && url && (
+          <img
+            ref={mjpegRef}
+            alt={`Stream MJPEG${cameraId ? ` da câmera ${cameraId}` : ''}`}
+            className="absolute inset-0 w-full h-full object-contain"
+            loading="lazy"
+            style={
+              enableDigitalZoom
+                ? { transform: digitalZoom.transform, transformOrigin: 'center center' }
+                : undefined
+            }
+          />
+        )}
+
         {/* Onda Shinobi 2 — Toolbar de zoom digital */}
         {enableDigitalZoom && state.status === 'playing' && (
           <DigitalZoomOverlay zoom={digitalZoom} />
@@ -271,9 +373,16 @@ export function VideoStreamPlayer({
         {/* Disconnected placeholder */}
         {state.status === 'disconnected' && (
           <div className="absolute inset-0 flex items-center justify-center bg-secondary">
-            <div className="text-center">
+            <div className="text-center px-4">
               <CameraIcon className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-              <p className="text-muted-foreground">Câmera desconectada</p>
+              <p className="text-muted-foreground">
+                {url ? 'Câmera desconectada' : 'Sem URL de stream configurada'}
+              </p>
+              {!url && (
+                <p className="text-xs text-muted-foreground/70 mt-1">
+                  Configure o endereço do vídeo em Configurações → Stream.
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -303,7 +412,9 @@ export function VideoStreamPlayer({
         )}
 
         {/* Overlays */}
-        {detections.length > 0 && <VideoDetectionOverlay detections={detections} />}
+        {(deteccoesSustentadas.length > 0 || detections.length > 0) && (
+          <VideoDetectionOverlay detections={detections} sustentadas={deteccoesSustentadas} />
+        )}
         {faceDetectionActive && detectedFaces.length > 0 && (
           <FaceRecognitionOverlay faces={detectedFaces} showLabels showSimilarity animateBoxes />
         )}
@@ -408,6 +519,14 @@ export function VideoStreamPlayer({
               <Brain className={cn('w-4 h-4', isAnalysisRunning && 'animate-pulse')} />
             </ControlButton>
             <ControlButton
+              tooltip={pip.rotulo}
+              onClick={() => void pip.alternar()}
+              active={pip.ativo}
+              disabled={pip.desabilitado}
+            >
+              <PictureInPicture2 className="w-4 h-4" />
+            </ControlButton>
+            <ControlButton
               tooltip="Estatísticas"
               onClick={() => setShowStatsOverlay((p) => !p)}
               active={showStatsOverlay}
@@ -435,7 +554,16 @@ export function VideoStreamPlayer({
             </div>
             <ControlButton
               tooltip={state.isFullscreen ? 'Sair de tela cheia' : 'Tela cheia'}
-              onClick={toggleFullscreen}
+              onClick={async () => {
+                if (!ehMjpeg) {
+                  await toggleFullscreen();
+                  return;
+                }
+                const container = containerRef.current;
+                if (!container) return;
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await container.requestFullscreen();
+              }}
             >
               {state.isFullscreen ? (
                 <Minimize className="w-4 h-4" />
@@ -455,11 +583,13 @@ function ControlButton({
   tooltip,
   onClick,
   active,
+  disabled,
   children,
 }: {
   tooltip: string;
   onClick: () => void;
   active?: boolean;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -472,10 +602,12 @@ function ControlButton({
             'h-9 w-9 p-0 text-foreground hover:bg-background/20',
             active && 'bg-primary/40'
           )}
+          disabled={disabled}
           onClick={(e) => {
             e.stopPropagation();
             onClick();
           }}
+          aria-label={tooltip}
         >
           {children}
         </Button>

@@ -1,0 +1,83 @@
+-- Guarda de cron na edge maintenance-alerts-dispatch
+--
+-- Contexto: a migration 20261204160000 protegeu 5 edges que estavam expostas
+-- sem credencial. Uma varredura da API de projetos mostrou uma setima:
+-- maintenance-alerts-dispatch respondia 200 para qualquer requisicao da
+-- internet, sem header e sem JWT, disparando o despacho de alertas por
+-- Telegram/Resend e gravando em maintenance_alerts.
+--
+-- A funcao ja tem cron ativo (jobid 110, "33 * * * *"). Esta migration
+-- inclui a edge no helper de headers extras e religa o cron com o header.
+
+BEGIN;
+
+CREATE OR REPLACE FUNCTION public.edge_function_cron_extra_headers(_function text)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $fn$
+  SELECT CASE
+    WHEN _function = 'storage-tiering-orchestrator' THEN '{"x-orchestrator":"1"}'::jsonb
+    WHEN _function IN (
+      'csp-anomaly-notify',
+      'glacier-stuck-monitor',
+      'monitoring-center-dispatch',
+      'preview-telemetry-alert',
+      'vault-coverage-watchdog',
+      'watchdog-ack-sla-alert',
+      'maintenance-alerts-dispatch'
+    ) THEN coalesce(
+      (SELECT jsonb_build_object('x-cron-secret', secret)
+         FROM public.internal_cron_secrets WHERE name = 'retention_secret'),
+      '{}'::jsonb
+    )
+    ELSE '{}'::jsonb
+  END;
+$fn$;
+
+DO $$
+DECLARE
+  r RECORD;
+  novo_command text;
+  fn_name text;
+BEGIN
+  FOR r IN
+    SELECT jobid, command
+      FROM cron.job
+     WHERE command LIKE '%edge_function_cron_headers()%'
+       AND command NOT LIKE '%edge_function_cron_extra_headers%'
+       AND command LIKE '%maintenance-alerts-dispatch%'
+  LOOP
+    fn_name := substring(r.command from 'edge_function_url\(\s*''([a-z0-9-]+)''');
+    IF fn_name IS NULL THEN
+      CONTINUE;
+    END IF;
+    novo_command := replace(
+      r.command,
+      'public.edge_function_cron_headers()',
+      'public.edge_function_cron_headers() || public.edge_function_cron_extra_headers(' ||
+        quote_literal(fn_name) || ')'
+    );
+    PERFORM cron.alter_job(job_id => r.jobid, command => novo_command);
+    RAISE NOTICE 'cron % religado com x-cron-secret', r.jobid;
+  END LOOP;
+END $$;
+
+COMMIT;
+
+-- ROLLBACK:
+-- BEGIN;
+-- CREATE OR REPLACE FUNCTION public.edge_function_cron_extra_headers(_function text)
+-- RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO 'public'
+-- AS $fn$
+--   SELECT CASE
+--     WHEN _function = 'storage-tiering-orchestrator' THEN '{"x-orchestrator":"1"}'::jsonb
+--     WHEN _function IN ('csp-anomaly-notify','glacier-stuck-monitor','monitoring-center-dispatch',
+--                        'preview-telemetry-alert','vault-coverage-watchdog','watchdog-ack-sla-alert')
+--       THEN coalesce((SELECT jsonb_build_object('x-cron-secret', secret)
+--                        FROM public.internal_cron_secrets WHERE name = 'retention_secret'), '{}'::jsonb)
+--     ELSE '{}'::jsonb
+--   END;
+-- $fn$;
+-- COMMIT;

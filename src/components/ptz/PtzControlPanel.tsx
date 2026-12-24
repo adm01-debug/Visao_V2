@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { PtzJoystick } from './PtzJoystick';
 import { PtzSetupWizard } from './PtzSetupWizard';
+import { PtzPatrolsPanel } from './PtzPatrolsPanel';
 import { RelayAgentSelector } from './RelayAgentSelector';
 import { RelayHealthWatchdog } from './RelayHealthWatchdog';
 import { usePtzControl } from '@/hooks/usePtzControl';
@@ -337,8 +338,12 @@ export function PtzControlPanel({ cameraId, cameraName }: PtzControlPanelProps) 
         <Tabs defaultValue="presets">
           <TabsList>
             <TabsTrigger value="presets">Presets</TabsTrigger>
+            <TabsTrigger value="patrols">Patrulhas</TabsTrigger>
             <TabsTrigger value="shortcuts">Atalhos</TabsTrigger>
           </TabsList>
+          <TabsContent value="patrols" className="pt-3">
+            <PtzPatrolsPanel cameraId={cameraId} ptz={ptz} />
+          </TabsContent>
           <TabsContent value="presets" className="pt-3">
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
               {Array.from({ length: 16 }, (_, i) => i + 1).map((n) => {

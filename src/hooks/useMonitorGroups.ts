@@ -8,17 +8,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import type { MonitorLayout } from '@/lib/views/monitorLayouts';
 
-export type MonitorLayout = '1x1' | '2x2' | '3x3' | '4x4' | '1+5' | '2+8';
-
-export const LAYOUT_SLOTS: Record<MonitorLayout, number> = {
-  '1x1': 1,
-  '2x2': 4,
-  '3x3': 9,
-  '4x4': 16,
-  '1+5': 6,
-  '2+8': 10,
-};
+// O tipo e o mapa de celulas viviam duplicados aqui e em
+// `src/lib/views/favoriteViewRestore.ts`. Agora ha uma fonte so,
+// `src/lib/views/monitorLayouts.ts`; estes reexports mantem os importadores
+// deste caminho funcionando sem mudanca.
+export type { MonitorLayout } from '@/lib/views/monitorLayouts';
+export { LAYOUT_SLOTS } from '@/lib/views/monitorLayouts';
 
 export interface MonitorGroup {
   id: string;

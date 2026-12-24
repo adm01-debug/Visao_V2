@@ -30,7 +30,9 @@ interface CameraData {
   id: string;
   name: string;
   stream_url?: string | null;
-  stream_protocol?: string;
+  /** HLS público — o único que pode descer ao browser (gate `check-no-plain-rtsp`). */
+  substream_url?: string | null;
+  stream_protocol?: string | null;
   thumbnail?: string | null;
 }
 
@@ -89,10 +91,10 @@ export function ZoneViewDialog({
           <ScrollArea className="flex-1 mt-4">
             <TabsContent value="preview" className="m-0">
               <div className="aspect-video bg-foreground rounded-lg overflow-hidden relative">
-                {camera?.stream_url ? (
+                {camera?.substream_url ? (
                   <VideoStreamPlayer
                     cameraId={camera.id}
-                    streamUrl={camera.stream_url}
+                    streamUrl={camera.substream_url}
                     protocol={
                       (camera.stream_protocol || 'hls') as 'hls' | 'webrtc' | 'mjpeg' | 'rtsp'
                     }

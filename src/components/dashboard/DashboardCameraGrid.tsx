@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { Link } from 'react-router-dom';
 import { AlertTriangle, Activity, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ExportMenu } from '@/components/ExportMenu';
@@ -110,7 +111,9 @@ function DashboardCameraGridComponent({
             <Activity className="w-5 h-5 text-primary" />
             <h2 className="text-lg font-semibold text-foreground">Todas as Câmeras</h2>
           </div>
-          <button className="text-sm text-primary hover:underline">Ver todas</button>
+          <Link to="/cameras" className="text-sm text-primary hover:underline">
+            Ver todas
+          </Link>
         </div>
         <div className={gridClass}>
           {normalCameras.slice(0, cameraLayout === '3x3' ? 9 : 6).map((camera) => (

@@ -1,5 +1,13 @@
 # ⚡ Real-Time Guide - Projeto VISÃO
 
+> **Aviso de veracidade (2026-12-02).** O endpoint `wss://api.visao.app/ws`, o
+> protocolo `auth`/`subscribe`/`heartbeat` e a fila offline descritos abaixo
+> **não existem** neste repositório: `grep "new WebSocket(" src` → 0 ocorrências.
+> O tempo real que o sistema usa de fato é o **Supabase Realtime**
+> (`supabase.channel(...)`), visível em `src/hooks/useRealtimeAlertNotifications.ts`,
+> `src/pages/NightSuspiciousEventsPage.tsx:103` e `src/pages/TestModePage.tsx:117`.
+> Trate o que segue como **proposta**, não como API disponível.
+
 ## Visão Geral
 
 Comunicação em tempo real com WebSocket e Supabase Realtime.
@@ -121,6 +129,17 @@ ws.onmessage = (event) => {
 | `recognition`  | Matches faciais   |
 | `zones:{id}`   | Eventos de zona   |
 | `system`       | Status do sistema |
+
+> **Pré-requisito no banco:** `postgres_changes` só entrega evento para tabela
+> que esteja na publication `supabase_realtime`. Tabela cujo hook filtra por
+> coluna (`filter: user_id=eq...`, `filter: camera_id=eq...`) precisa também de
+> `REPLICA IDENTITY FULL`. A lista vigente vive em
+> `supabase/migrations/20261207160000_restaura_publication_realtime.sql`;
+> tabela nova que o front vá escutar precisa entrar nela.
+>
+> Canais são implementados sobre `postgres_changes`, não sobre canais nomeados
+> do servidor: `zones:{id}` ≙ `zone_events` filtrado por `user_id`/`zone_id`,
+> `cameras:{id}` ≙ `cameras`/`camera_events`.
 
 ---
 

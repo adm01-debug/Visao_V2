@@ -18,8 +18,10 @@
  *   7. Falha listando os 5 piores overlaps com tolerância de 4px
  */
 import { test, expect } from './helpers/testFixtures';
+import { EFFECTIVE_RECT_SRC } from './helpers/visibleClip';
 import { gotoAuthenticated } from './helpers/authSession';
 import { measureBottomNav } from './helpers/measureBottomNav';
+import { waitForLayoutStable } from './helpers/waitLayoutStable';
 
 const ROUTES = [
   '/dashboard',
@@ -56,36 +58,94 @@ test.describe('mobile-nav-scroll-positions — overlap em topo/meio/fim', () => 
   for (const route of ROUTES) {
     for (const pos of POSITIONS) {
       test(`${route} @ scroll=${pos} — sem overlap com BottomNav`, async ({ page }) => {
-        const ok = await gotoAuthenticated(page, route, { waitUntil: 'networkidle' });
+        const ok = await gotoAuthenticated(page, route, { waitUntil: 'domcontentloaded' });
         if (!ok) return;
 
-        // Estabilização inicial (render + lazy chunks).
-        await page.waitForTimeout(300);
+        // Estabilização inicial: cards crescem quando os dados chegam, e medir
+        // antes disso captura geometria intermediaria (conteudo em bottom=539
+        // ou botao fixed fora da viewport) que nao existe no estado final.
+        await waitForLayoutStable(page);
 
         // Posiciona o scroll no offset alvo e captura métricas.
-        const metrics = await page.evaluate((position: ScrollPosition): ScrollMetrics => {
-          const container = document.querySelector<HTMLElement>('[data-app-scroll]');
-          const vh = window.innerHeight;
+        // Lazy lists/graficos crescem DEPOIS da primeira rolagem (scrollHeight
+        // mudou de 1246 para mais enquanto mediamos), entao o alvo precisa ser
+        // reaplicado ate o scrollTop convergir. Sem isso, `bottom` ficava em
+        // 459/1246 e acusava conteudo em fluxo que ainda era alcancavel.
+        const applyScroll = (position: ScrollPosition): Promise<ScrollMetrics> =>
+          page.evaluate((position: ScrollPosition): ScrollMetrics => {
+            const container = document.querySelector<HTMLElement>('[data-app-scroll]');
+            const vh = window.innerHeight;
 
-          if (container) {
-            const sh = container.scrollHeight;
+            if (container) {
+              const sh = container.scrollHeight;
+              // O viewport útil do container é o próprio clientHeight: usar
+              // window.innerHeight subestimava o maxTop (header e safe-area), então
+              // a posição `bottom` nunca alcançava o fim real do conteúdo.
+              const maxTop = Math.max(0, sh - container.clientHeight);
+              const target =
+                position === 'top' ? 0 : position === 'middle' ? Math.floor(maxTop / 2) : maxTop;
+              container.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+              return { scrollTop: container.scrollTop, scrollHeight: sh, viewportHeight: vh };
+            }
+
+            const sh = document.documentElement.scrollHeight;
             const maxTop = Math.max(0, sh - vh);
             const target =
               position === 'top' ? 0 : position === 'middle' ? Math.floor(maxTop / 2) : maxTop;
-            container.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
-            return { scrollTop: container.scrollTop, scrollHeight: sh, viewportHeight: vh };
-          }
+            window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
+            return { scrollTop: window.scrollY, scrollHeight: sh, viewportHeight: vh };
+          }, position);
 
-          const sh = document.documentElement.scrollHeight;
-          const maxTop = Math.max(0, sh - vh);
-          const target =
-            position === 'top' ? 0 : position === 'middle' ? Math.floor(maxTop / 2) : maxTop;
-          window.scrollTo({ top: target, behavior: 'instant' as ScrollBehavior });
-          return { scrollTop: window.scrollY, scrollHeight: sh, viewportHeight: vh };
-        }, pos);
+        let metrics = await applyScroll(pos);
+        let converged = false;
+        // Virtual lists/lazy renders/animações podem crescer com o scroll. O
+        // /analytics monta KPIs e graficos por blocos e reflui a grade varias
+        // vezes; com 3 tentativas mediamos o topo enquanto ainda faltavam ~800px
+        // de conteudo abaixo e acusavamos overlap de fluxo que o usuario revela
+        // rolando. Agora: mais tentativas + exige scrollTop E scrollHeight
+        // estaveis em duas leituras seguidas.
+        for (let attempt = 0; attempt < 10; attempt += 1) {
+          await waitForLayoutStable(page, { timeout: 2000 });
+          const retry = await applyScroll(pos);
+          converged =
+            Math.abs(retry.scrollTop - metrics.scrollTop) <= 1 &&
+            retry.scrollHeight === metrics.scrollHeight;
+          metrics = retry;
+          if (converged) break;
+        }
 
-        // Aguarda virtual lists/lazy renders/animações.
-        await page.waitForTimeout(350);
+        // Se ainda nao convergiu, falha com mensagem explicita em vez de medir
+        // geometria intermediaria e reportar sobreposicao inexistente.
+        expect(
+          converged,
+          `[mobile-nav-scroll-positions] ${route} @ ${pos} - conteudo nao ` +
+            `estabilizou (scrollTop=${metrics.scrollTop}/${metrics.scrollHeight}); ` +
+            `medicao seria instavel.`
+        ).toBe(true);
+        await waitForLayoutStable(page, { timeout: 2000 });
+
+        // `waitForLayoutStable` acima pode ver o conteudo crescer DEPOIS da
+        // convergencia (grafico termina de desenhar). Sem revalidar, a medicao
+        // roda com o scroll ja fora do fim e acusa overlap de fluxo alcancavel.
+        metrics = await applyScroll(pos);
+        const noFim =
+          Math.abs(metrics.scrollTop - metrics.scrollHeight) <= 2 ||
+          (await page.evaluate(() => {
+            const c = document.querySelector<HTMLElement>('[data-app-scroll]');
+            if (!c)
+              return (
+                Math.abs(
+                  window.scrollY - (document.documentElement.scrollHeight - window.innerHeight)
+                ) <= 2
+              );
+            return Math.abs(c.scrollTop - (c.scrollHeight - c.clientHeight)) <= 2;
+          }));
+        expect(
+          pos !== 'bottom' || noFim,
+          `[mobile-nav-scroll-positions] ${route} @ bottom - scroll nao chegou ao fim ` +
+            `(scrollTop=${metrics.scrollTop}/${metrics.scrollHeight}); ` +
+            `elementos medidos nao estao cobertos de forma permanente.`
+        ).toBe(true);
 
         const nav = await measureBottomNav(page);
         expect(
@@ -94,7 +154,21 @@ test.describe('mobile-nav-scroll-positions — overlap em topo/meio/fim', () => 
         ).toBe(true);
 
         const overlaps = await page.evaluate(
-          ({ navTop, tol }: { navTop: number; tol: number }): OverlapItem[] => {
+          ({
+            navTop,
+            tol,
+            clipSrc,
+            pos,
+          }: {
+            navTop: number;
+            tol: number;
+            clipSrc: string;
+            pos: ScrollPosition;
+          }): OverlapItem[] => {
+            const effectiveRect = new Function('return ' + clipSrc.trim())() as (
+              el: Element,
+              viewportHeight: number
+            ) => { top: number; bottom: number; height: number; width: number; visible: boolean };
             const vh = window.innerHeight;
             const selector =
               'button, a, input, textarea, select, [role="button"], h1, h2, h3, p, li, td, [role="link"]';
@@ -129,14 +203,47 @@ test.describe('mobile-nav-scroll-positions — overlap em topo/meio/fim', () => 
                 parseFloat(cs.opacity || '1') < 0.1
               )
                 continue;
-              const overlap = r.bottom - navTop;
+              // `r` é o rect bruto; o overlap precisa considerar o clipping dos
+              // ancestrais, senão itens de cards com scroll interno acusam
+              // sobreposição inexistente.
+              // Conteudo em FLUXO de scroll passa sob a nav em scroll parcial
+              // e e alcancavel rolando: nao e sobreposicao. `relative` continua
+              // sendo fluxo (apenas pinta deslocado), entao entra na exclusao.
+              // Este spec existe para sticky/fixed/absolute, FABs e banners que
+              // cobrem conteudo sem o usuario poder revelar. No fim do scroll
+              // nao ha o que rolar, entao tudo e verificado.
+              if (pos !== 'bottom' && (cs.position === 'static' || cs.position === 'relative')) {
+                continue;
+              }
+              // Overlay de hit-target: `absolute inset-0` dentro de um card em
+              // fluxo (ex.: bot?o que abre o AlertCard). Ele herda a posi??o do
+              // pai, ent?o quando o card esta sendo cortado pela nav o overlay
+              // apenas repete a geometria do card. Overlays de verdade (FABs,
+              // banners, modais) t?m pai `fixed`/`absolute` ou nenhum pai em
+              // fluxo - esses continuam sendo medidos.
+              if (cs.position === 'absolute') {
+                const pai = el.parentElement;
+                const paiCs = pai ? window.getComputedStyle(pai) : null;
+                if (
+                  !pai ||
+                  !paiCs ||
+                  paiCs.position === 'static' ||
+                  paiCs.position === 'relative'
+                ) {
+                  continue;
+                }
+              }
+
+              const eff = effectiveRect(el, vh);
+              if (!eff.visible) continue;
+              const overlap = eff.bottom - navTop;
               if (overlap > tol) {
                 const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60);
                 items.push({
                   tag: el.tagName.toLowerCase(),
                   text,
                   selector: describe(el),
-                  bottom: Math.round(r.bottom * 10) / 10,
+                  bottom: Math.round(eff.bottom * 10) / 10,
                   overlap: Math.round(overlap * 10) / 10,
                 });
               }
@@ -145,7 +252,7 @@ test.describe('mobile-nav-scroll-positions — overlap em topo/meio/fim', () => 
             items.sort((a, b) => b.overlap - a.overlap);
             return items.slice(0, 5);
           },
-          { navTop: nav.topPx, tol: OVERLAP_TOLERANCE_PX }
+          { navTop: nav.topPx, tol: OVERLAP_TOLERANCE_PX, clipSrc: EFFECTIVE_RECT_SRC, pos }
         );
 
         if (overlaps.length > 0) {

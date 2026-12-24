@@ -153,7 +153,20 @@ for (const line of selftest) {
 const DAY = 86_400_000;
 const NOW_ISO = '2099-06-01 00:00:00+00';
 const NOW = Date.parse('2099-06-01T00:00:00.000Z');
-const preexisting = Number(psql(`SELECT count(*) FROM ${SNAPS}`));
+// Fotos que já existem em produção também são candidatas da rotina real, que
+// varre a tabela inteira: o modelo TS precisa incluí-las para a paridade valer.
+const preexistingRows: SnapshotCandidate[] = psql(
+  `SELECT id || '|' || to_char(observed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') || '|' || coalesce(verdict, '')
+     FROM ${SNAPS} ORDER BY id`
+)
+  .split('\n')
+  .map((line) => line.trim())
+  .filter((line) => line !== '')
+  .map((line) => {
+    const [id, observedAt, verdict] = line.split('|');
+    return { id, observedAt, verdict } as SnapshotCandidate;
+  });
+const preexisting = preexistingRows.length;
 
 interface Scenario {
   readonly ages: readonly number[];
@@ -217,11 +230,14 @@ ROLLBACK;`;
   );
   const [, deleted, deferred, anchored, capped] = resLine.split('|');
 
-  const rows: SnapshotCandidate[] = s.ages.map((days, i) => ({
-    id: i + 1,
-    observedAt: NOW - days * DAY,
-    verdict: 'reconciled',
-  }));
+  const rows: SnapshotCandidate[] = [
+    ...s.ages.map((days, i) => ({
+      id: i + 1,
+      observedAt: NOW - days * DAY,
+      verdict: 'reconciled',
+    })),
+    ...preexistingRows,
+  ];
   const plan = planSnapshotPurge(rows, {
     now: NOW,
     retentionDays: s.retentionDays,
@@ -256,8 +272,8 @@ ROLLBACK;`;
   );
   check(
     `parity-${index}-survivors`,
-    survivors === preexisting + plan.kept + plan.anchored + plan.deferred + plan.quarantined,
-    `sobreviventes SQL ${survivors} != TS ${preexisting + plan.kept + plan.anchored + plan.deferred}`
+    survivors === plan.kept + plan.anchored + plan.deferred + plan.quarantined,
+    `sobreviventes SQL ${survivors} != TS ${plan.kept + plan.anchored + plan.deferred}`
   );
   check(`parity-${index}-balanceado`, snapshotPlanIsBalanced(plan), 'contabilidade não fechou');
 }

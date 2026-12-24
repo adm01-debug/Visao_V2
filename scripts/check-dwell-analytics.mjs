@@ -12,11 +12,17 @@
  *     idempotência, colapso de releitura e cooldown de recorrência.
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const failures = [];
 const query = (sql) => execFileSync('psql', ['-tA', '-c', sql], { encoding: 'utf8' }).trim();
+/** Como `query`, mas junta stdout+stderr: necessário para RAISE NOTICE, que o
+ * psql manda para stderr e `query()` descarta. */
+const queryWithNotices = (sql) => {
+  const r = spawnSync('psql', ['-tA', '-c', sql], { encoding: 'utf8' });
+  return `${r.stdout ?? ''}${r.stderr ?? ''}`.trim();
+};
 const check = (label, condition, detail) => {
   if (!condition) failures.push(`${label}: ${detail}`);
 };
@@ -101,22 +107,43 @@ for (const c of ['dwell_sessions_window_sane', 'dwell_sessions_end_sane']) {
 }
 
 // --- 3) Paridade das políticas -------------------------------------------------
+// Comparação numérica, não literal: `numeric` do Postgres não preserva zeros à
+// direita ("0.45"), enquanto `toFixed(4)` do lado TS sempre os adiciona
+// ("0.4500") — strings nunca batem mesmo com o valor idêntico.
+const numsEqual = (sql, expected) => {
+  const parts = sql.split('|').map(Number);
+  return parts.length === expected.length && parts.every((v, i) => v === expected[i]);
+};
+
 const dwellPol = query(`SELECT gap_seconds||'|'||min_dwell_seconds||'|'||max_open_seconds||'|'||
   min_detections||'|'||min_confidence||'|'||alert_cooldown_seconds FROM public.dwell_policy()`);
+const dwellExpected = [
+  ts.gapSeconds,
+  ts.minDwellSeconds,
+  ts.maxOpenSeconds,
+  ts.minDetections,
+  ts.minConfidence,
+  ts.alertCooldownSeconds,
+];
 check(
   'PARIDADE',
-  dwellPol ===
-    `${ts.gapSeconds}|${ts.minDwellSeconds}|${ts.maxOpenSeconds}|${ts.minDetections}|${ts.minConfidence.toFixed(4)}|${ts.alertCooldownSeconds}`,
+  numsEqual(dwellPol, dwellExpected),
   `dwell_policy() = ${dwellPol}, TS = ${JSON.stringify(ts)}`
 );
 
 const vehPol = query(`SELECT window_minutes||'|'||min_passes||'|'||same_pass_seconds||'|'||
   alert_cooldown_minutes||'|'||min_confidence FROM public.vehicle_recurrence_policy()`);
+const vehExpected = [
+  ts.windowMinutes,
+  ts.minPasses,
+  ts.samePassSeconds,
+  ts.alertCooldownMinutes,
+  ts.vehicleMinConfidence,
+];
 check(
   'PARIDADE',
-  vehPol ===
-    `${ts.windowMinutes}|${ts.minPasses}|${ts.samePassSeconds}|${ts.alertCooldownMinutes}|${ts.vehicleMinConfidence.toFixed(4)}`,
-  `vehicle_recurrence_policy() = ${vehPol}`
+  numsEqual(vehPol, vehExpected),
+  `vehicle_recurrence_policy() = ${vehPol}, TS = ${JSON.stringify(vehExpected)}`
 );
 
 // --- 4) Rotinas ------------------------------------------------------------------
@@ -130,7 +157,13 @@ for (const fn of [
     SELECT p.prosecdef||'|'||COALESCE(array_to_string(p.proconfig, ','), '')
       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
      WHERE n.nspname='public' AND p.proname='${fn}'`);
-  check('ROTINA', meta.startsWith('t|'), `${fn} não é SECURITY DEFINER (${meta})`);
+  // `p.prosecdef||'|'||...` serializa o booleano como 'true'/'false' (concatenação
+  // de texto), não como 't'/'f' (saída padrão de coluna boolean do psql -tA).
+  check(
+    'ROTINA',
+    meta === 'true' || meta.startsWith('true|'),
+    `${fn} não é SECURITY DEFINER (${meta})`
+  );
   check('ROTINA', /search_path=public/.test(meta), `${fn} sem search_path fixo (${meta})`);
 
   const exposed = query(`
@@ -148,7 +181,7 @@ for (const fn of [
 }
 
 // --- 5) Teste funcional em transação revertida -------------------------------------
-const functional = query(`
+const functional = queryWithNotices(`
 BEGIN;
 DO $$
 DECLARE

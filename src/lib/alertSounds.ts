@@ -104,6 +104,13 @@ function playBeep(
   return new Promise((resolve) => {
     const ctx = getAudioContext();
 
+    // O volume global multiplica o volume por severidade. Ele era carregado do
+    // localStorage, limitado e persistido por setSoundVolume, mas nunca entrava
+    // em nenhuma reproducao: os 3 chamadores passam so config.volume, de modo
+    // que mover o controle global nao tinha efeito algum. Aplicado aqui, no
+    // ponto unico por onde todo som passa, em vez de nos 3 chamadores.
+    const volumeEfetivo = Math.max(0, Math.min(1, volume * globalVolume));
+
     // Resume context if suspended (browser autoplay policy)
     if (ctx.state === 'suspended') {
       ctx.resume();
@@ -121,7 +128,7 @@ function playBeep(
     // Envelope for smooth sound
     const now = ctx.currentTime;
     gainNode.gain.setValueAtTime(0, now);
-    gainNode.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gainNode.gain.linearRampToValueAtTime(volumeEfetivo, now + 0.01);
     gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration / 1000);
 
     oscillator.start(now);

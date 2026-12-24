@@ -59,7 +59,12 @@ Deno.serve(async (req) => {
     if (!user) return j({ error: 'unauthenticated' }, 401);
 
     // 2. capability no servidor
-    const { data: caps } = await admin.rpc('effective_capabilities', { p_user_id: user.id });
+    const { data: caps, error: capsErr } = await admin.rpc('effective_capabilities', {
+      _user_id: user.id,
+    });
+    // Falha na consulta de capability nao pode virar lista vazia: isso negava
+    // 403 silencioso e escondeu por meses o nome de argumento errado.
+    if (capsErr) return j({ error: 'capability_lookup_failed', detail: capsErr.message }, 500);
     const capList: string[] = Array.isArray(caps) ? (caps as string[]) : [];
     if (!capList.includes('recordings.export')) {
       return j({ error: 'missing_capability', capability: 'recordings.export' }, 403);

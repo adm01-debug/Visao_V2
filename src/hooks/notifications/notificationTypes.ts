@@ -1,3 +1,4 @@
+import { SONS_DE_ALERTA } from '@/lib/alertSoundAssets';
 export type NotificationChannel = 'push' | 'email' | 'whatsapp' | 'in_app' | 'sound';
 export type NotificationSeverity = 'low' | 'medium' | 'high' | 'critical';
 export type NotificationStatus = 'pending' | 'sent' | 'delivered' | 'failed' | 'read';
@@ -60,11 +61,15 @@ export const DEFAULT_NOTIFICATION_CONFIG: NotificationConfig = {
   scheduleEndTime: '22:00',
   scheduleDays: [1, 2, 3, 4, 5],
   soundEnabled: true,
-  soundUrl: '/sounds/alert.mp3',
+  soundUrl: SONS_DE_ALERTA.notificacao,
 };
 
+// `critical` apontava para '/sounds/critical.mp3', arquivo que nao existe em
+// public/sounds/: o alerta critico caia em 404 e ficava mudo. Os caminhos agora
+// saem de SONS_DE_ALERTA, cujo teste confere que cada arquivo existe em disco.
 export const ALERT_SOUNDS = {
-  default: '/sounds/alert.mp3',
-  critical: '/sounds/critical.mp3',
-  success: '/sounds/success.mp3',
+  default: SONS_DE_ALERTA.notificacao,
+  critical: SONS_DE_ALERTA.critico,
+  warning: SONS_DE_ALERTA.aviso,
+  success: SONS_DE_ALERTA.sucesso,
 };

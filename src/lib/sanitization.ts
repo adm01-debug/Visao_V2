@@ -57,10 +57,22 @@ export function sanitizeJson<T>(input: string, defaultValue: T): T {
 }
 
 /**
- * Remove tags HTML de uma string
+ * Remove tags HTML de uma string.
+ *
+ * Script, style e iframe saem inteiros antes das demais tags: remover apenas
+ * as de formato pode remontar uma delas (`<<script>x</script>`). Se sobrar
+ * `<` ou `>`, a entrada não é texto confiável e vira vazio.
  */
 export function stripHtml(input: string): string {
-  return input.replace(/<[^>]*>/g, '');
+  // As tags perigosas saem antes das de formato: remover so as de formato
+  // pode remontar uma delas (o CodeQL aponta como incomplete sanitization).
+  // Depois basta uma passada, porque `<` e `>` remanescentes zeram o texto.
+  const current = input
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
+    .replace(/<[^>]*>/g, '');
+  return /[<>]/.test(current) ? '' : current;
 }
 
 /**

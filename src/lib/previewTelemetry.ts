@@ -26,8 +26,27 @@ export interface PreviewEventInput {
 }
 
 let cachedUserId: string | null | undefined;
+let authBound = false;
+
+/**
+ * O cache de `user_id` sobreviveria a logout/login e as insercoes passariam a
+ * carregar o id antigo — a RLS recusa e a telemetria some em silencio. Uma
+ * unica assinatura de auth invalida o cache a cada troca de sessao.
+ */
+function bindAuthInvalidation(): void {
+  if (authBound) return;
+  authBound = true;
+  try {
+    supabase.auth.onAuthStateChange(() => {
+      cachedUserId = undefined;
+    });
+  } catch {
+    // sem auth disponivel: segue sem cache
+  }
+}
 
 async function getUserId(): Promise<string | null> {
+  bindAuthInvalidation();
   if (cachedUserId !== undefined) return cachedUserId;
   try {
     const { data } = await supabase.auth.getUser();
@@ -82,7 +101,8 @@ export async function logPreviewEvent(input: PreviewEventInput): Promise<void> {
   }
 }
 
-/** Reseta o cache do `user_id` — útil em testes ou após logout. */
+/** Reseta o cache do `user_id` e a assinatura de auth — útil em testes. */
 export function __resetPreviewTelemetryCache(): void {
   cachedUserId = undefined;
+  authBound = false;
 }

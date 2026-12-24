@@ -112,16 +112,17 @@ jobs:
 
 ## 5. Branch Protection
 
-```yaml
-main:
-  - Require PR review
-  - Require status checks:
-      - ci
-      - lint
-      - test
-  - Require up-to-date
-  - No force push
-```
+Estado **real** da proteção da `main`, lido pela API em 2026-12-02:
+
+| Regra                        | Real                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Review obrigatório           | **não** (`required_pull_request_reviews` ausente)                              |
+| Checks obrigatórios          | **2**: `Unit (ubuntu-latest)` e `Guardrails de banco (SECURITY DEFINER + RLS)` |
+| Branch atualizada (`strict`) | **false**                                                                      |
+| Force push                   | bloqueado                                                                      |
+
+Não existem os contextos `ci`, `lint` nem `test`. Quem contar com eles acha que
+está protegido e não está. Ver `docs/agentes/github-ci.md:99-106`.
 
 ---
 
@@ -149,12 +150,21 @@ main:
 
 ## 8. Matrix Testing
 
+Matrizes **reais** no repositório:
+
 ```yaml
+# .github/workflows/pr-test-suite.yml:88
 strategy:
   matrix:
-    node: [18, 20]
-    os: [ubuntu-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
+
+# .github/workflows/pr-verify.yml:23
+strategy:
+  matrix:
+    node: [22, 24]
 ```
+
+Não há Node 18/20 nem macOS em nenhum workflow. `.nvmrc` = 22.
 
 ---
 

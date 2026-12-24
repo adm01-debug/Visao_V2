@@ -111,3 +111,20 @@ export function buildRtspUrl(rawUrl: string, username?: string, password?: strin
   if (password) parsed.password = encodeURIComponent(password);
   return parsed.toString();
 }
+
+/**
+ * Remove `user:senha@` da URL, devolvendo a mesma URL sem credencial embutida.
+ * Usada antes de gravar a URL numa tabela: a credencial vai cifrada para o
+ * cofre (`camera-credentials-vault`), nunca em texto puro no banco.
+ */
+export function stripUrlCredentials(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!parsed.username && !parsed.password) return rawUrl;
+    parsed.username = '';
+    parsed.password = '';
+    return parsed.toString();
+  } catch {
+    return rawUrl;
+  }
+}

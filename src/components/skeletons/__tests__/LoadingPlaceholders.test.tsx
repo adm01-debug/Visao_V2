@@ -11,7 +11,6 @@ import { CamerasSkeleton } from '../CamerasSkeleton';
 import { AlertsSkeleton } from '../AlertsSkeleton';
 import { ZonesSkeleton } from '../ZonesSkeleton';
 import { FiltersBarSkeleton } from '../FiltersBarSkeleton';
-import { TabsSkeleton } from '../TabsSkeleton';
 
 describe('Loading placeholders permanecem renderizados durante o loading', () => {
   describe('CamerasSkeleton', () => {
@@ -108,16 +107,6 @@ describe('Loading placeholders permanecem renderizados durante o loading', () =>
       const root = container.firstElementChild as HTMLElement;
       expect(root.className).toMatch(/min-h-\[96px\]/);
       expect(root.className).toMatch(/sm:min-h-\[40px\]/);
-    });
-  });
-
-  describe('TabsSkeleton (placeholder dedicado)', () => {
-    it('renderiza N tabs com altura fixa h-10', () => {
-      const { container } = render(<TabsSkeleton tabsCount={4} />);
-      const root = container.firstElementChild as HTMLElement;
-      expect(root.className).toMatch(/h-10/);
-      // Não usamos getByRole pois Skeleton tem aria-hidden; conferimos filhos
-      expect(root.children.length).toBe(4);
     });
   });
 });

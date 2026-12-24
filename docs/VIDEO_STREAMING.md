@@ -149,13 +149,35 @@ interface Snapshot {
 
 ### Implementação
 
-```typescript
-const enablePiP = async (videoRef: HTMLVideoElement) => {
-  if (document.pictureInPictureEnabled) {
-    await videoRef.requestPictureInPicture();
-  }
-};
+Implementado em 2026-12-02. A decisão vive em `src/lib/pictureInPicture.ts`
+(pura, testada) e o hook em `src/hooks/usePictureInPicture.ts`:
+
+```tsx
+import { usePictureInPicture } from '@/hooks/usePictureInPicture';
+
+const pip = usePictureInPicture(videoRef);
+
+<Button onClick={() => void pip.alternar()} disabled={pip.desabilitado} aria-label={pip.rotulo}>
+  <PictureInPicture2 />
+</Button>;
 ```
+
+O exemplo anterior deste documento checava só `document.pictureInPictureEnabled`
+e chamava `requestPictureInPicture()` direto. Isso falha em quatro situações
+reais de um painel de vigilância, e o módulo trata as quatro:
+
+1. o elemento tem `disablePictureInPicture`;
+2. o vídeo ainda não decodificou quadro (`readyState < 2`) e o navegador recusa
+   com `InvalidStateError` — o botão fica desabilitado dizendo que aguarda o
+   vídeo, e reabilita no `loadeddata`;
+3. **outro** vídeo já está em PiP: a ação segue sendo "entrar", porque o
+   navegador troca sozinho. Tratar como "sair" fecharia a janela do vídeo
+   errado;
+4. em iframe sem `allow="picture-in-picture"` a API existe mas é negada — a
+   falha é registrada no log e não derruba o player.
+
+Ligado em `VideoStreamPlayer` (ao vivo) e em
+`components/recordings/VideoPlayerDialog` (gravações).
 
 ---
 

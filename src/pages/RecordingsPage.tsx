@@ -1,7 +1,7 @@
 /**
  * VISÃO - Página de Gravações - Design Premium
  */
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Video,
   Search,
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useCameras } from '@/hooks/useCameras';
+import { useManagedFilters } from '@/hooks/useManagedFilters';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -61,19 +62,50 @@ import { toast } from 'sonner';
 import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
+import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
+import { OfflineClipsPanel } from '@/components/recordings/OfflineClipsPanel';
+import { RetentionSettingsPanel } from '@/components/recordings/RetentionSettingsPanel';
+import {
+  downloadUrl,
+  extractStoragePath,
+  refreshClipUrls,
+  removeClipStorageFiles,
+} from '@/lib/clipStorageUrls';
 
-type ViewMode = 'grid' | 'list';
+type ViewMode = 'grid' | 'list' | 'timeline';
 type DateFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
+
+interface RecordingFilters {
+  searchQuery: string;
+  cameraFilter: string;
+  dateFilter: DateFilter;
+  [key: string]: unknown;
+}
+
+const defaultRecordingFilters: RecordingFilters = {
+  searchQuery: '',
+  cameraFilter: 'all',
+  dateFilter: 'week',
+};
 
 export function RecordingsPage() {
   const [clips, setClips] = useState<VideoClipWithCamera[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [cameraFilter, setCameraFilter] = useState<string>('all');
-  const [dateFilter, setDateFilter] = useState<DateFilter>('week');
+  const { filters, setFilters, clearFilters, hasActiveFilters } =
+    useManagedFilters<RecordingFilters>({
+      scope: 'recordings',
+      defaults: defaultRecordingFilters,
+      labels: { searchQuery: 'busca', cameraFilter: 'câmera', dateFilter: 'período' },
+    });
+  const searchQuery = filters.searchQuery;
+  const cameraFilter = filters.cameraFilter;
+  const dateFilter = filters.dateFilter;
   const [selectedClips, setSelectedClips] = useState<Set<string>>(new Set());
   const [playingClip, setPlayingClip] = useState<VideoClipWithCamera | null>(null);
+  // Paths já re-assinados nesta montagem da página (anti-loop: createSignedUrl
+  // gera token novo a cada chamada, então comparar URLs não bloqueia re-disparo).
+  const refreshedPaths = useRef<Set<string>>(new Set());
   const [deleteConfirm, setDeleteConfirm] = useState<VideoClipWithCamera | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
@@ -81,6 +113,10 @@ export function RecordingsPage() {
 
   const loadClips = useCallback(async () => {
     setLoading(true);
+    // BUG 39ca 0002: ao recarregar ('Atualizar clips'), as URLs voltam as
+    // brutas do banco. Limpar a marca anti-loop garante re-assinatura das URLs
+    // agora expiradas em vez de reusar o Set de uma montagem anterior.
+    refreshedPaths.current = new Set();
     try {
       let query = supabase
         .from('video_clips')
@@ -99,6 +135,9 @@ export function RecordingsPage() {
       if (cameraFilter !== 'all') query = query.eq('camera_id', cameraFilter);
       const { data, error } = await query;
       if (error) throw error;
+      // ANALYSIS_0003: assinar URLs de todo o período faria ~2 requisições × N
+      // clips antes de paginar. Aqui fica a URL bruta; só a página visível é
+      // assinada (ver efeito refreshPageUrls abaixo).
       setClips(
         (data || []).map((clip) => ({
           ...clip,
@@ -127,6 +166,101 @@ export function RecordingsPage() {
     currentPage * itemsPerPage
   );
 
+  const stableSignedPathsKey = useMemo(() => {
+    // Chave anti-loop do efeito: paths estáveis, não as URLs renovadas. Se a chave
+    // fossem as URLs (novas a cada createSignedUrl) `refreshPageUrls` alimentaria o
+    // próprio efeito → loop de re-assinatura (ANALYSIS f7e25ba 0001). String
+    // ordenada de paths: troca de página/filtro muda a chave; refresh não.
+    const keys: string[] = [];
+    for (const c of paginatedClips) {
+      const file = extractStoragePath(c.file_url);
+      const thumb = extractStoragePath(c.thumbnail_url);
+      if (file) keys.push(`f:${file}`);
+      if (thumb) keys.push(`t:${thumb}`);
+      if (!file && !thumb) keys.push(`b:${c.id}`);
+    }
+    return keys.sort().join('|');
+  }, [paginatedClips]);
+
+  // ANALYSIS_0003: assina apenas os clips visíveis (máx. `itemsPerPage`), não o
+  // período inteiro. As URLs salvas são públicas/temporárias e expiram em 7d;
+  // re-emitir só na página renderizada mantém play/download/delete com URLs frescas
+  // sem 200 requisições por carga.
+  const refreshPageUrls = useCallback(async (pageClips: VideoClipWithCamera[]) => {
+    // Só re-emite para paths ainda não renovados nesta montagem da página: cada
+    // createSignedUrl gera token novo, então comparação de URL re-dispararia.
+    const pending = pageClips.filter(
+      (c) =>
+        !refreshedPaths.current.has(`f:${extractStoragePath(c.file_url) ?? ''}`) &&
+        !refreshedPaths.current.has(`b:${c.id}`)
+    );
+    if (pending.length === 0) return;
+    const refreshed = await Promise.all(
+      pending.map(async (clip) => {
+        const { file_url, thumbnail_url } = await refreshClipUrls(
+          clip.file_url,
+          clip.thumbnail_url
+        );
+        if (clip.file_url === file_url && clip.thumbnail_url === thumbnail_url) return null;
+        // Marca após o sucesso: `refreshedPaths` guarda os paths já renovados
+        // nesta montagem da página (cada createSignedUrl gera token novo; a
+        // comparação de URL re-dispararia o efeito).
+        const filePath = extractStoragePath(file_url);
+        const thumbPath = extractStoragePath(thumbnail_url);
+        if (filePath) refreshedPaths.current.add(`f:${filePath}`);
+        else refreshedPaths.current.add(`b:${clip.id}`);
+        if (thumbPath) refreshedPaths.current.add(`t:${thumbPath}`);
+        return { id: clip.id, file_url, thumbnail_url };
+      })
+    );
+    const changed = refreshed.filter(Boolean) as {
+      id: string;
+      file_url: string | null;
+      thumbnail_url: string | null;
+    }[];
+    if (changed.length === 0) return;
+    setClips((prev) =>
+      prev.map((clip) => {
+        const patch = changed.find((c) => c.id === clip.id);
+        return patch ? { ...clip, ...patch } : clip;
+      })
+    );
+  }, []);
+  useEffect(() => {
+    if (loading || paginatedClips.length === 0) return;
+    // A chave estável (paths ordenados) garante nova rodada só em troca de
+    // página/filtro. A marcação anti-loop é feita no callback, após o refresh
+    // exitoso — pré-marcar aqui deixaria `pending` sempre vazio (nenhuma URL
+    // assinada nesta montagem).
+    void refreshPageUrls(paginatedClips);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chave estável anti-loop
+  }, [refreshPageUrls, stableSignedPathsKey, loading]);
+
+  // ANALYSIS f7e25ba 0004: o onPrev/onNext do player navega pela lista inteira
+  // (`filteredClips`), atravessando páginas — o refresh acima cobre só a página
+  // visível. Ao trocar o clip em reprodução, re-assina ele (mesmo fora da página).
+  useEffect(() => {
+    if (!playingClip) return;
+    const playingId = playingClip.id;
+    const filePath = extractStoragePath(playingClip.file_url);
+    const thumbPath = extractStoragePath(playingClip.thumbnail_url);
+    if (!filePath && !thumbPath) return;
+    const key = filePath ? `f:${filePath}` : `b:${playingId}`;
+    if (refreshedPaths.current.has(key)) return; // anti-loop
+    refreshedPaths.current.add(key);
+    void refreshClipUrls(playingClip.file_url, playingClip.thumbnail_url)
+      .then(({ file_url, thumbnail_url }) => {
+        setClips((prev) =>
+          prev.map((clip) => (clip.id === playingId ? { ...clip, file_url, thumbnail_url } : clip))
+        );
+        setPlayingClip({ ...playingClip, file_url, thumbnail_url });
+      })
+      .catch(() => {
+        refreshedPaths.current.delete(key); // falhou → permite tentar de novo
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chave = id do clip (paths estáveis)
+  }, [playingClip, refreshClipUrls]);
+
   const handleSelectClip = (id: string, sel: boolean) =>
     setSelectedClips((p) => {
       const s = new Set(p);
@@ -139,20 +273,23 @@ export function RecordingsPage() {
     });
   const handleSelectAll = (sel: boolean) =>
     setSelectedClips(sel ? new Set(paginatedClips.map((c) => c.id)) : new Set());
-  const handleDownloadClip = (clip: VideoClipWithCamera) => {
+  const handleDownloadClip = useCallback(async (clip: VideoClipWithCamera) => {
     if (!clip.file_url) {
       toast.error('URL não disponível');
       return;
     }
-    const a = document.createElement('a');
-    a.href = clip.file_url;
-    a.download = `clip_${clip.id}.mp4`;
-    a.click();
-    toast.success('Download iniciado');
-  };
+    const ok = await downloadUrl(clip.file_url, `clip_${clip.id}.webm`);
+    if (ok) toast.success('Download iniciado');
+    else toast.error('Não foi possível baixar o clip');
+  }, []);
   const handleDeleteClip = async () => {
     if (!deleteConfirm) return;
     try {
+      try {
+        await removeClipStorageFiles(deleteConfirm.file_url, deleteConfirm.thumbnail_url);
+      } catch {
+        // best-effort: falha de storage não bloqueia a exclusão do registro
+      }
       const { error } = await supabase.from('video_clips').delete().eq('id', deleteConfirm.id);
       if (error) throw error;
       toast.success('Clip excluído');
@@ -166,12 +303,33 @@ export function RecordingsPage() {
   const handleDeleteSelected = async () => {
     if (selectedClips.size === 0) return;
     try {
+      const ids = Array.from(selectedClips);
+      // BUG_0002: a seleção persiste quando o filtro muda, então `clips` pode
+      // não conter todos os IDs selecionados. Buscamos os registros de TODOS os
+      // IDs no banco e usamos o mesmo conjunto para remover arquivos do storage
+      // e excluir registros — nada fica órfão no bucket.
+      const { data: allTargets, error: selectError } = await supabase
+        .from('video_clips')
+        .select('id, file_url, thumbnail_url')
+        .in('id', ids);
+      if (selectError) throw selectError;
+      const targets = allTargets || [];
+      for (const clip of targets) {
+        try {
+          await removeClipStorageFiles(clip.file_url, clip.thumbnail_url);
+        } catch {
+          // best-effort: falha de storage não bloqueia a exclusão dos registros
+        }
+      }
       const { error } = await supabase
         .from('video_clips')
         .delete()
-        .in('id', Array.from(selectedClips));
+        .in(
+          'id',
+          targets.map((c) => c.id)
+        );
       if (error) throw error;
-      toast.success(`${selectedClips.size} clips excluídos`);
+      toast.success(`${targets.length} clips excluídos`);
       setSelectedClips(new Set());
       loadClips();
     } catch {
@@ -191,6 +349,13 @@ export function RecordingsPage() {
   return (
     <PageContent>
       <PageMeta title="Gravações" description="Visualize e gerencie clips de vídeo gravados" />
+
+      <OfflineClipsPanel onUploaded={loadClips} />
+
+      {/* N-088: `recording_configs.retention_days` existia no banco sem nenhum caminho de escrita na tela. */}
+      <div className="container pt-4">
+        <RetentionSettingsPanel cameras={cameras} />
+      </div>
 
       <div className="border-b border-border/40 bg-card/80 backdrop-blur-sm">
         <div className="container py-6">
@@ -270,7 +435,7 @@ export function RecordingsPage() {
             <Input
               placeholder="Buscar por câmera..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))}
               className="pl-9 border-border/40 bg-card/60"
             />
             {searchQuery && (
@@ -278,14 +443,17 @@ export function RecordingsPage() {
                 variant="ghost"
                 size="icon"
                 className="absolute right-1 top-1/2 -translate-y-1/2 h-6 w-6"
-                onClick={() => setSearchQuery('')}
+                onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
                 aria-label="Limpar busca"
               >
                 <X className="w-3 h-3" />
               </Button>
             )}
           </div>
-          <Select value={cameraFilter} onValueChange={setCameraFilter}>
+          <Select
+            value={cameraFilter}
+            onValueChange={(v) => setFilters((prev) => ({ ...prev, cameraFilter: v }))}
+          >
             <SelectTrigger className="w-[180px] border-border/40 bg-card/60">
               <Camera className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Câmera" />
@@ -299,7 +467,10 @@ export function RecordingsPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as DateFilter)}>
+          <Select
+            value={dateFilter}
+            onValueChange={(v) => setFilters((prev) => ({ ...prev, dateFilter: v as DateFilter }))}
+          >
             <SelectTrigger className="w-[150px] border-border/40 bg-card/60">
               <Calendar className="w-4 h-4 mr-2" />
               <SelectValue placeholder="Período" />
@@ -312,6 +483,17 @@ export function RecordingsPage() {
               <SelectItem value="all">Todos</SelectItem>
             </SelectContent>
           </Select>
+          {hasActiveFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={clearFilters}
+            >
+              <X className="w-3 h-3 mr-1" />
+              Limpar filtros
+            </Button>
+          )}
           <div className="flex items-center border border-border/40 rounded-lg p-1 ml-auto bg-card/60">
             <Button
               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
@@ -333,10 +515,26 @@ export function RecordingsPage() {
             >
               <List className="w-4 h-4" />
             </Button>
+            <Button
+              variant={viewMode === 'timeline' ? 'secondary' : 'ghost'}
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => setViewMode('timeline')}
+              aria-label="Visualizar na timeline"
+              aria-pressed={viewMode === 'timeline'}
+            >
+              <Clock className="w-4 h-4" />
+            </Button>
           </div>
         </div>
 
-        {paginatedClips.length > 0 && (
+        {!loading && viewMode === 'timeline' && (
+          <div className="mb-6">
+            <RecordingsTimeline clips={filteredClips} onPlayClip={setPlayingClip} />
+          </div>
+        )}
+
+        {viewMode !== 'timeline' && paginatedClips.length > 0 && (
           <div className="flex items-center gap-2 mb-4">
             <Checkbox
               checked={selectedClips.size === paginatedClips.length}
@@ -348,7 +546,7 @@ export function RecordingsPage() {
           </div>
         )}
 
-        {loading && (
+        {loading && viewMode !== 'timeline' && (
           <div
             className={cn(
               'gap-4',
@@ -366,7 +564,7 @@ export function RecordingsPage() {
           </div>
         )}
 
-        {!loading && filteredClips.length === 0 && (
+        {!loading && viewMode !== 'timeline' && filteredClips.length === 0 && (
           <div className="text-center py-16">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-muted/50 border border-border/40 flex items-center justify-center mb-4">
               <Video className="w-8 h-8 text-muted-foreground/50" />
@@ -415,7 +613,12 @@ export function RecordingsPage() {
                     onClick={() => setPlayingClip(clip)}
                   >
                     {clip.thumbnail_url ? (
-                      <img src={clip.thumbnail_url} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={clip.thumbnail_url}
+                        alt=""
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Video className="w-8 h-8 text-muted-foreground/40" />

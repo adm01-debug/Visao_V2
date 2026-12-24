@@ -39,6 +39,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/collaborator-flow': 'Fluxo de Colaboradores',
   '/goals-alerts': 'Metas e Alertas',
   '/users': 'Gestão de Usuários',
+  '/admin/feedback': 'Feedback',
   '/coverage': 'Cobertura de Testes',
 };
 
@@ -229,7 +230,7 @@ export const PageTitle = React.forwardRef<HTMLDivElement, { className?: string }
           exit={{ opacity: 0, y: 4 }}
           transition={{ duration: 0.15 }}
         >
-          <h1 className="text-lg font-semibold text-foreground leading-tight">{label}</h1>
+          <p className="text-lg font-semibold text-foreground leading-tight">{label}</p>
           {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
         </motion.div>
       </AnimatePresence>

@@ -156,6 +156,7 @@ export function FullClipControls({
               src={savedClip.thumbnail}
               alt="Thumbnail"
               className="w-full h-20 object-cover rounded"
+              loading="lazy"
             />
           )}
           <div className="text-xs text-muted-foreground space-y-1">

@@ -15,7 +15,11 @@ const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 // Regras
 const FAIL_THRESHOLD = 3; // 3 checks seguidos falhos => offline
 const RECOVERY_THRESHOLD = 2; // 2 checks seguidos ok => online
-const ALERT_COOLDOWN_MIN = 30; // não repete alerta de offline antes de 30 min
+const ALERT_COOLDOWN_MIN = 30; // primeira renotificacao de offline
+// Renotificacao com backoff: camera que nunca volta nao pode gerar um alerta a
+// cada 30 min para sempre (o cron roda a cada 3 min, entao 48/dia por camera
+// cronica). Cada reaviso dobra o intervalo ate ALERT_COOLDOWN_MAX_MIN.
+const ALERT_COOLDOWN_MAX_MIN = 24 * 60;
 const RECENT_WINDOW_MIN = 30; // olhar últimos 30 min de checks
 
 type CheckRow = {
@@ -37,6 +41,7 @@ type StateRow = {
   last_check_at: string | null;
   last_state_change_at: string;
   last_alert_at: string | null;
+  offline_alert_count?: number | null;
 };
 
 type CameraRow = { id: string; user_id: string; name: string };
@@ -77,7 +82,9 @@ async function sendNotification(payload: {
 
     const channels: string[] =
       Array.isArray(cfg?.channels) && cfg!.channels.length > 0
-        ? cfg!.channels.filter((c: string) => ['email', 'telegram', 'webhook', 'push'].includes(c))
+        ? cfg!.channels.filter((c: string) =>
+            ['email', 'telegram', 'sms', 'webhook', 'push'].includes(c)
+          )
         : [];
 
     if (channels.length === 0) {
@@ -145,6 +152,8 @@ Deno.serve(async (req) => {
     }
 
     const camIds = camList.map((c) => c.id);
+    // PENDENTE (avaliar): índice por câmera nunca usado — o laço abaixo já percorre camList e lê cam.name direto; parece redundante.
+    // eslint-disable-next-line unused-imports/no-unused-vars -- código parcial preservado (não excluir; ver PENDENTE)
     const camById = new Map(camList.map((c) => [c.id, c]));
 
     // Checks recentes (ordenados por câmera, mais novo primeiro)
@@ -229,14 +238,22 @@ Deno.serve(async (req) => {
         last_http_code: latest.http_code,
         last_message: latest.message,
         last_state_change_at: changed ? now : (prev?.last_state_change_at ?? now),
+        last_alert_at: prev?.last_alert_at ?? null,
+        offline_alert_count: prev?.offline_alert_count ?? 0,
       };
 
       // Alertas — transições relevantes
+      const avisosAnteriores = prev?.offline_alert_count ?? 0;
+      const cooldownMin = Math.min(
+        ALERT_COOLDOWN_MIN * 2 ** avisosAnteriores,
+        ALERT_COOLDOWN_MAX_MIN
+      );
+
       const shouldAlertOffline =
         nextState === 'offline' &&
         (prevState !== 'offline' ||
           !prev?.last_alert_at ||
-          Date.now() - new Date(prev.last_alert_at).getTime() >= ALERT_COOLDOWN_MIN * 60_000);
+          Date.now() - new Date(prev.last_alert_at).getTime() >= cooldownMin * 60_000);
 
       const shouldAlertRecovery = nextState === 'online' && prevState === 'offline';
 
@@ -277,6 +294,7 @@ Deno.serve(async (req) => {
             message,
           });
           (base as StateRow).last_alert_at = now;
+          (base as StateRow).offline_alert_count = type === 'offline' ? avisosAnteriores + 1 : 0;
         }
       }
 

@@ -1,5 +1,14 @@
 # 🔌 Plugins Guide - Projeto VISÃO
 
+> ⚠️ **Estado real (2026-12-07): NÃO IMPLEMENTADO.**
+> O VISÃO não possui sistema de plugins: `ls plugins` não existe, não há
+> `VisaoPlugin`, `registerPlugin`, `PluginManager` nem pacotes `@visao/plugin-*`
+> no código (grep = 0). Este documento é uma **especificação de referência**
+> herdada de um planejamento anterior — nenhuma seção abaixo descreve código
+> que exista hoje. Para automatizações reais, use o motor de regras
+> (`AutomationRulesManager`) e as Edge Functions em `docs/API.md`.
+> Enquanto isso, trate o arquivo como proposta, não como documentação de uso.
+
 ## Visão Geral
 
 Sistema de plugins para estender funcionalidades do VISÃO.

@@ -363,6 +363,7 @@ export default function EvaluationPage() {
                             src={selected.thumbnail}
                             alt={selected.title}
                             className="w-full h-full object-contain"
+                            loading="lazy"
                           />
                         ) : (
                           <div className="text-muted-foreground/50 text-sm flex flex-col items-center gap-2">
@@ -549,7 +550,7 @@ export default function EvaluationPage() {
           {thresholds.length > 0 && (
             <p className="text-xs text-muted-foreground">
               {thresholds.length} threshold(s) personalizado(s). Os pipelines de detecção consultam
-              esses valores para filtrar resultados de baixa confiança automaticamente.
+              esses valores antes de avaliar regras e disparar alertas nas análises que você inicia.
             </p>
           )}
         </TabsContent>

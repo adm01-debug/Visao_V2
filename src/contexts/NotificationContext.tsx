@@ -10,6 +10,7 @@ import React, {
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { SONS_DE_ALERTA, VOLUME_PADRAO } from '@/lib/alertSoundAssets';
 
 // ============================================
 // TIPOS
@@ -43,7 +44,9 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
-const NOTIFICATION_SOUND_URL = 'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3';
+// Vinha de https://assets.mixkit.co; ver o comentario em
+// src/lib/alertSoundAssets.ts sobre alarme dependente de CDN de terceiro.
+const NOTIFICATION_SOUND_URL = SONS_DE_ALERTA.notificacao;
 
 // ============================================
 // PROVIDER
@@ -64,7 +67,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   // Initialize audio
   useEffect(() => {
     audioRef.current = new Audio(NOTIFICATION_SOUND_URL);
-    audioRef.current.volume = 0.5;
+    audioRef.current.volume = VOLUME_PADRAO.notificacao;
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();

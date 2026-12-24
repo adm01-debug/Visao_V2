@@ -88,7 +88,7 @@ export function SecurityMFAPanel() {
               </p>
               {qrCode ? (
                 <div className="p-4 bg-card rounded-xl border">
-                  <img src={qrCode} alt="QR Code MFA" className="w-48 h-48" />
+                  <img src={qrCode} alt="QR Code MFA" className="w-48 h-48" loading="lazy" />
                 </div>
               ) : (
                 <div className="w-48 h-48 bg-muted animate-pulse rounded-xl flex items-center justify-center">

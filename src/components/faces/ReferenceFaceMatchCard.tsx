@@ -86,6 +86,7 @@ export function ReferenceFaceMatchCard() {
                 src={preview}
                 alt="Imagem de referência enviada"
                 className="h-16 w-16 rounded-md border object-cover"
+                loading="lazy"
               />
             )}
             <input

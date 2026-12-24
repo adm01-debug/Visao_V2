@@ -1,19 +1,12 @@
-![Version](https://img.shields.io/badge/version-11.0.0-purple)
-![Quality Score](https://img.shields.io/badge/quality-A+-brightgreen)
-![Tests](https://img.shields.io/badge/tests-269%20passing-brightgreen)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![Coverage](https://img.shields.io/badge/coverage-85%25-green)
-![Components](https://img.shields.io/badge/components-304-orange)
-
 # 🎥 VISÃO - Sistema de Vigilância Inteligente
 
 <div align="center">
 
 ![VISÃO](https://img.shields.io/badge/VIS%C3%83O-Sistema%20de%20Vigil%C3%A2ncia-blue?style=for-the-badge)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=flat&logo=supabase)](https://supabase.com/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind-4.3.5-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
 
 **Sistema completo de vigilância por vídeo com IA para reconhecimento facial, detecção de objetos e alertas em tempo real.**
 
@@ -126,7 +119,6 @@
 | COCO-SSD      | Detecção de objetos   |
 | MoveNet       | Detecção de poses     |
 | face-api.js   | Reconhecimento facial |
-| OpenAI GPT-4V | Análise de imagem     |
 
 ---
 
@@ -173,7 +165,7 @@
 
 ```bash
 # 1. Clonar repositório
-git clone https://github.com/adm01-debug/vis-o.git
+git clone https://github.com/adm01-debug/Visao_V2.git
 cd vis-o
 
 # 2. Instalar dependências
@@ -205,8 +197,6 @@ npm run build
 VITE_SUPABASE_URL=https://seu-projeto.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sua-anon-key
 
-# OpenAI (para análise de imagem)
-OPENAI_API_KEY=sk-...
 
 # Telegram (para notificações)
 TELEGRAM_BOT_TOKEN=123456789:ABC...
@@ -216,7 +206,7 @@ TELEGRAM_CHAT_ID=-100...
 RESEND_API_KEY=re_...
 
 # MediaMTX (streaming)
-VITE_MEDIAMTX_URL=http://localhost:8888
+VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 ```
 
 ### Supabase
@@ -311,8 +301,7 @@ vis-o/
 
 O sistema passa por auditorias regulares de segurança, performance e conformidade.
 
-- [Relatório de Auditoria (Markdown)](audit_report.md)
-- [Relatório de Auditoria (PDF)](audit_report.pdf)
+- [Relatório de Auditoria](audit_report.md)
 
 Para gerar o PDF localmente ou no CI:
 

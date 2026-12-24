@@ -87,6 +87,7 @@ WHERE face_encoding IS NOT NULL;
 
 -- RLS
 ALTER TABLE public.registered_persons ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on registered_persons" ON public.registered_persons;
 CREATE POLICY "Allow all on registered_persons" 
 ON public.registered_persons FOR ALL USING (true) WITH CHECK (true);
 
@@ -137,6 +138,7 @@ CREATE INDEX IF NOT EXISTS idx_logs_alert ON public.recognition_logs(alert_gener
 
 -- RLS
 ALTER TABLE public.recognition_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on recognition_logs" ON public.recognition_logs;
 CREATE POLICY "Allow all on recognition_logs" 
 ON public.recognition_logs FOR ALL USING (true) WITH CHECK (true);
 
@@ -177,6 +179,7 @@ CREATE TABLE IF NOT EXISTS public.face_recognition_configs (
 
 -- RLS
 ALTER TABLE public.face_recognition_configs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all on face_recognition_configs" ON public.face_recognition_configs;
 CREATE POLICY "Allow all on face_recognition_configs" 
 ON public.face_recognition_configs FOR ALL USING (true) WITH CHECK (true);
 
@@ -241,6 +244,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Estatísticas de reconhecimento
+DROP FUNCTION IF EXISTS public.get_recognition_stats(TEXT, INTEGER);
 CREATE OR REPLACE FUNCTION public.get_recognition_stats(
   p_camera_id TEXT DEFAULT NULL,
   p_hours INTEGER DEFAULT 24
@@ -296,6 +300,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- ============================================
 
 -- Dashboard de reconhecimento
+-- DROP antes do CREATE: `CREATE OR REPLACE VIEW` nao renomeia coluna, e a
+-- versao criada por `20251219013705` chama a mesma coluna de `recognitions_24h`.
+DROP VIEW IF EXISTS public.face_recognition_dashboard;
 CREATE OR REPLACE VIEW public.face_recognition_dashboard AS
 SELECT 
   c.id as camera_id,
@@ -336,10 +343,12 @@ RETURNS TRIGGER AS $$
 BEGIN NEW.updated_at = now(); RETURN NEW; END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS update_registered_persons_timestamp ON public.registered_persons;
 CREATE TRIGGER update_registered_persons_timestamp
 BEFORE UPDATE ON public.registered_persons
 FOR EACH ROW EXECUTE FUNCTION update_face_updated_at();
 
+DROP TRIGGER IF EXISTS update_face_configs_timestamp ON public.face_recognition_configs;
 CREATE TRIGGER update_face_configs_timestamp
 BEFORE UPDATE ON public.face_recognition_configs
 FOR EACH ROW EXECUTE FUNCTION update_face_updated_at();
@@ -365,6 +374,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+DROP TRIGGER IF EXISTS trigger_auto_alert_blacklist ON public.recognition_logs;
 CREATE TRIGGER trigger_auto_alert_blacklist
 BEFORE INSERT ON public.recognition_logs
 FOR EACH ROW
@@ -374,7 +384,8 @@ EXECUTE FUNCTION auto_alert_on_blacklist();
 -- 8. DADOS INICIAIS
 -- ============================================
 
--- Configuração global padrão
-INSERT INTO public.face_recognition_configs (camera_id, enabled)
-VALUES (NULL, true)
-ON CONFLICT DO NOTHING;
+-- Configuracao global padrao: removida de proposito.
+-- `face_recognition_configs.user_id` e `uuid NOT NULL` em producao (medido em
+-- 2026-12-18) e a tabela tem 0 linhas la: uma linha "global" sem dono nao cabe
+-- no shape real e, com RLS por titular, seria invisivel para todo mundo. O
+-- INSERT so quebrava a reconstrucao do zero.

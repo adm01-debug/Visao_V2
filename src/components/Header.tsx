@@ -1,5 +1,12 @@
 import React from 'react';
 import { UserAvatar } from '@/components/UserAvatar';
+import { Link } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { NotificationBell } from '@/components/NotificationBell';
 import { AnalysisHistoryPanel } from '@/components/AnalysisHistoryPanel';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
@@ -7,6 +14,7 @@ import { PageTitle } from '@/components/Breadcrumbs';
 import { BackButton } from '@/components/ui/BackButton';
 import { CronStaleBadge } from '@/components/admin/CronStaleBadge';
 import { CspAnomalyBadge } from '@/components/admin/CspAnomalyBadge';
+import { OnlineUsersBadge } from '@/components/admin/OnlineUsersBadge';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { useTheme } from '@/contexts/ThemeProvider';
@@ -34,7 +42,9 @@ export const Header = React.forwardRef<HTMLElement, { className?: string }>(func
       aria-label="Barra de ferramentas principal"
     >
       <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="min-w-0 flex-1 flex items-center gap-3">
+        {/* pl-11 no mobile: o gatilho do menu (`SidebarMobile`) é fixed em
+            16..56px e cobria o botão Voltar, que abre nessa mesma faixa. */}
+        <div className="min-w-0 flex-1 flex items-center gap-3 pl-11 md:pl-0">
           <BackButton />
           <Breadcrumbs />
           <PageTitle />
@@ -60,6 +70,7 @@ export const Header = React.forwardRef<HTMLElement, { className?: string }>(func
 
           <CronStaleBadge className="hidden md:inline-flex" />
           <CspAnomalyBadge className="hidden md:inline-flex" />
+          <OnlineUsersBadge />
 
           <Tooltip>
             <TooltipTrigger asChild>
@@ -91,6 +102,10 @@ export const Header = React.forwardRef<HTMLElement, { className?: string }>(func
                 size="icon"
                 className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
                 onClick={() => toggleAlertSound(!isAlertSoundEnabled)}
+                aria-label={
+                  isAlertSoundEnabled ? 'Desativar som de alertas' : 'Ativar som de alertas'
+                }
+                aria-pressed={isAlertSoundEnabled}
               >
                 {isAlertSoundEnabled ? (
                   <Volume2 className="h-4 w-4" />
@@ -104,7 +119,25 @@ export const Header = React.forwardRef<HTMLElement, { className?: string }>(func
 
           <AnalysisHistoryPanel />
           <NotificationBell />
-          <UserAvatar />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Meu perfil e ajuda"
+                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <UserAvatar />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to="/profile">Meu perfil</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/help">Ajuda</Link>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>

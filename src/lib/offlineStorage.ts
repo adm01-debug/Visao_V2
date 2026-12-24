@@ -4,7 +4,7 @@
  */
 
 const DB_NAME = 'visao_offline_db';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export interface OfflineAction {
   id: string;
@@ -67,6 +67,14 @@ export const initOfflineDB = (): Promise<IDBDatabase> => {
       // Persons cache
       if (!database.objectStoreNames.contains('persons')) {
         database.createObjectStore('persons', { keyPath: 'id' });
+      }
+
+      // Clipes gravados sem nuvem (N-083): o blob fica no disco do navegador
+      // ate a subida dar certo, em vez de morrer junto com a aba.
+      if (!database.objectStoreNames.contains('offlineClips')) {
+        const clipsStore = database.createObjectStore('offlineClips', { keyPath: 'id' });
+        clipsStore.createIndex('createdAt', 'createdAt');
+        clipsStore.createIndex('cameraId', 'cameraId');
       }
     };
   });
@@ -338,6 +346,85 @@ export const clearAllOfflineData = async (): Promise<void> => {
   return new Promise((resolve, reject) => {
     const tx = database.transaction(stores, 'readwrite');
     stores.forEach((store) => tx.objectStore(store).clear());
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+};
+
+// ================== CLIPES OFFLINE (N-083) ==================
+
+export interface OfflineClip {
+  id: string;
+  cameraId: string;
+  cameraName: string;
+  userId: string;
+  startTime: string;
+  endTime: string;
+  duration: number;
+  mimeType: string;
+  blob: Blob;
+  thumbnailBlob?: Blob;
+  createdAt: number;
+  /** Ultimo erro de upload, para o usuario ver por que ainda nao subiu. */
+  lastError?: string;
+  attempts: number;
+}
+
+// O Blob vai com o registro no mesmo put (structured clone), em vez de
+// store.add(...) + store.put(value) encadeados: o put disparado dentro do
+// onsuccess do add pegava o registro sem o blob. Leitura tolera registros
+// antigos gravados sem blob.
+export const saveOfflineClip = async (clip: OfflineClip): Promise<void> => {
+  const database = await getOfflineDB();
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction('offlineClips', 'readwrite');
+    tx.objectStore('offlineClips').put(clip);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+};
+
+export const listOfflineClips = async (userId?: string): Promise<OfflineClip[]> => {
+  const database = await getOfflineDB();
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction('offlineClips', 'readonly');
+    const request = tx.objectStore('offlineClips').getAll();
+    request.onsuccess = () => {
+      const all = (request.result ?? []) as OfflineClip[];
+      resolve(
+        all.filter((c) => !userId || c.userId === userId).sort((a, b) => b.createdAt - a.createdAt)
+      );
+    };
+    request.onerror = () => reject(request.error);
+  });
+};
+
+export const deleteOfflineClip = async (id: string): Promise<void> => {
+  const database = await getOfflineDB();
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction('offlineClips', 'readwrite');
+    tx.objectStore('offlineClips').delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+};
+
+export const markOfflineClipAttempt = async (id: string, error?: string): Promise<void> => {
+  const database = await getOfflineDB();
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction('offlineClips', 'readwrite');
+    const store = tx.objectStore('offlineClips');
+    const request = store.get(id);
+    request.onsuccess = () => {
+      const current = request.result as OfflineClip | undefined;
+      if (!current) return;
+      store.put({
+        ...current,
+        attempts: current.attempts + 1,
+        lastError: error,
+      });
+    };
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

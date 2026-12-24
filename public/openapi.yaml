@@ -9,7 +9,7 @@ info:
     name: VISÃO
     url: https://attentive-cam.lovable.app
 servers:
-  - url: https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/public-api
+  - url: https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api
     description: Produção
 security:
   - bearerAuth: []
@@ -40,11 +40,52 @@ paths:
           }
         - { name: order, in: query, description: 'coluna ou -coluna', schema: { type: string } }
       responses: { '200': { description: OK }, '401': { description: Unauthorized } }
+    post:
+      summary: Cria camera (N-184)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, location]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+                location: { type: string, minLength: 1, maxLength: 300 }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Corpo invalido }
   /v1/cameras/{id}:
     get:
       summary: Detalhe de câmera
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses: { '200': { description: OK }, '404': { description: Not found } }
+    patch:
+      summary: Atualiza camera (N-184; version liga o controle otimista)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+                location: { type: string, minLength: 1, maxLength: 300 }
+                latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+                longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+                version: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: OK }
+        '409': { description: Camera inexistente, sem acesso ou conflito de version }
+    delete:
+      summary: Remove camera (N-184)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: '{ id, deleted }' }
+        '404': { description: Not found }
   /v1/cameras/{id}/arm:
     post:
       summary: Arma câmera
@@ -69,6 +110,124 @@ paths:
               required: [reason]
               properties: { reason: { type: string, maxLength: 500 } }
       responses: { '200': { description: Disarmed }, '400': { description: Missing reason } }
+  /v1/zones:
+    get:
+      summary: Lista zonas (opcionalmente por camera_id)
+      parameters:
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Cria zona
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, name, type, points]
+              properties:
+                camera_id: { type: string, format: uuid }
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses:
+        '201': { description: Criada }
+        '404': { description: Câmera não acessível }
+  /v1/zones/{id}:
+    patch:
+      summary: Atualiza zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 120 }
+                type: { type: string, enum: [intrusion, loitering, counting, perimeter, exclusion] }
+                points: { $ref: '#/components/schemas/ZonePoints' }
+                color: { type: string, pattern: '^#[0-9a-fA-F]{6}$' }
+                is_active: { type: boolean }
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove zona
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
+  /v1/people:
+    get:
+      summary: Lista pessoas cadastradas (paginado) - N-178
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+        - { name: order, in: query, schema: { type: string } }
+        - { name: filter, in: query, schema: { type: string } }
+      responses: { '200': { description: '{data, meta}' } }
+    post:
+      summary: Cadastra pessoa - N-178
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonCreate' }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Payload inválido }
+  /v1/people/{id}:
+    get:
+      summary: Obtém uma pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    patch:
+      summary: Atualiza pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonUpdate' }
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove pessoa - N-178
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removida }, '404': { description: Not found } }
+  /v1/recordings:
+    get:
+      summary: Lista gravacoes (paginado) - N-200
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: camera_id, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100 } }
+      responses: { '200': { description: '{data, meta}' } }
+    post:
+      summary: Registra clipe ja gravado pelo equipamento (N-184)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [camera_id, file_url, start_time, end_time]
+              properties:
+                camera_id: { type: string, format: uuid }
+                file_url: { type: string, maxLength: 2048 }
+                start_time: { type: string, format: date-time }
+                end_time: { type: string, format: date-time }
+                duration: { type: integer, minimum: 0, maximum: 86400 }
+                thumbnail_url: { type: string, maxLength: 2048 }
+      responses:
+        '201': { description: Criada }
+        '400': { description: Corpo invalido ou end_time anterior a start_time }
+        '404': { description: Camera nao acessivel }
+  /v1/recordings/{id}:
+    delete:
+      summary: Apaga a gravacao e o objeto do bucket
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{id, deleted, storage_deleted}' }
+        '404': { description: Not found }
   /v1/alerts/{id}/acknowledge:
     post:
       summary: Reconhece alerta (idempotente)
@@ -86,6 +245,48 @@ paths:
                 camera_id: { type: string, format: uuid }
                 description: { type: string, maxLength: 1000 }
       responses: { '201': { description: Panic registrado } }
+  /v1/trigger-alert:
+    post:
+      summary: Dispara alerta avulso com o token do usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                camera_id: { type: string, format: uuid }
+                camera_name: { type: string, maxLength: 200 }
+                type:
+                  type: string
+                  default: security
+                  enum: [
+                      security,
+                      safety,
+                      operations,
+                      access,
+                      analytics,
+                      absence,
+                      agglomeration,
+                      anomaly,
+                      panic,
+                      arm_disarm,
+                      scene_change,
+                      camera_offline,
+                      recurrent_vehicle,
+                      qr_code_event,
+                      relay_purge_stalled,
+                      # fora do catalogo do banco: recusados pelo schema do edge (400)
+                    ]
+                severity: { type: string, enum: [low, medium, high, critical], default: medium }
+                message: { type: string, maxLength: 1000 }
+                thumbnail: { type: string, maxLength: 2048 }
+                occurred_at: { type: string, format: date-time }
+      responses:
+        '201': { description: Alerta criado }
+        '400': { description: Corpo invalido (informe camera_id ou camera_name) }
+        '404': { description: Camera nao acessivel }
   /v1/clips/{id}/url:
     get:
       summary: URL assinada para clip (TTL 60-604800s)
@@ -120,7 +321,167 @@ paths:
     get:
       summary: Lista alertas
       responses: { '200': { description: OK } }
+  /v1/alerts/{id}:
+    get:
+      summary: Obtém um alerta - N-177
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: OK }, '404': { description: Not found } }
+    delete:
+      summary: Remove um alerta - N-177
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { '200': { description: Removido }, '404': { description: Not found } }
+  /v1/recordings/{id}/url:
+    get:
+      summary: URL assinada para gravacao (TTL 60-604800s)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - {
+            name: ttl,
+            in: query,
+            schema: { type: integer, minimum: 60, maximum: 604800, default: 3600 },
+          }
+      responses: { '200': { description: Signed URL }, '404': { description: Not found } }
+  /v1/analytics/dashboard:
+    get:
+      summary: Contagens do painel e alertas recentes - N-201
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 7 } }
+      responses: { '200': { description: OK } }
+  /v1/analytics/alerts:
+    get:
+      summary: Serie de alertas por severidade e bucket
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 7 } }
+        - { name: group_by, in: query, schema: { type: string, enum: [day, hour], default: day } }
+      responses: { '200': { description: OK } }
+  /v1/analytics/recognition:
+    get:
+      summary: Serie de reconhecimento facial por bucket
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 7 } }
+        - { name: group_by, in: query, schema: { type: string, enum: [day, hour], default: day } }
+      responses: { '200': { description: OK } }
+
+  /v1/recognition/identify:
+    post:
+      summary: Identifica pessoa numa imagem - N-438
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecognitionIdentifyRequest' }
+      responses:
+        '200': { description: '{data: {matches, candidates_evaluated, threshold}}' }
+        '400': { description: Payload invalido }
+        '503': { description: Provedor de visao indisponivel }
+  /v1/recognition/compare:
+    post:
+      summary: Compara duas faces (1:1) - N-438
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecognitionCompareRequest' }
+      responses:
+        '200': { description: '{data: {similarity, match, confidence, threshold}}' }
+        '400': { description: Payload invalido }
+        '503': { description: Provedor de visao indisponivel }
 components:
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string, example: Invalid input }
+            details: {}
+    PersonCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        list_type: { type: string, enum: [none, whitelist, blacklist, vip] }
+        role: { type: string, maxLength: 120 }
+        department: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 2000 }
+        photo_url: { type: string, format: uri, maxLength: 2048 }
+        is_active: { type: boolean }
+      additionalProperties: false
+    PersonUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        list_type: { type: string, enum: [none, whitelist, blacklist, vip] }
+        role: { type: string, maxLength: 120 }
+        department: { type: string, maxLength: 120 }
+        notes: { type: string, maxLength: 2000 }
+        photo_url: { type: string, format: uri, maxLength: 2048 }
+        is_active: { type: boolean }
+      additionalProperties: false
+    ZonePoints:
+      type: array
+      minItems: 3
+      maxItems: 64
+      items:
+        type: object
+        required: [x, y]
+        properties:
+          x: { type: number, minimum: 0, maximum: 1 }
+          y: { type: number, minimum: 0, maximum: 1 }
+        additionalProperties: false
+    RecognitionIdentifyRequest:
+      type: object
+      properties:
+        image_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image_url: { type: string, format: uri, maxLength: 2048 }
+        threshold: { type: number, exclusiveMinimum: 0, maximum: 1, default: 0.6 }
+        limit: { type: integer, minimum: 1, maximum: 20, default: 5 }
+      additionalProperties: false
+    RecognitionMatch:
+      type: object
+      required: [person_id, name, similarity, confidence]
+      properties:
+        person_id: { type: string, format: uuid }
+        name: { type: string }
+        similarity: { type: number }
+        confidence: { type: number }
+    RecognitionIdentifyResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [matches, candidates_evaluated, threshold]
+          properties:
+            matches:
+              type: array
+              items: { $ref: '#/components/schemas/RecognitionMatch' }
+            candidates_evaluated: { type: integer }
+            threshold: { type: number }
+    RecognitionCompareRequest:
+      type: object
+      properties:
+        image1_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image2_base64: { type: string, minLength: 32, maxLength: 10000000 }
+        image1: { type: string, minLength: 32, maxLength: 10000000 }
+        image2: { type: string, minLength: 32, maxLength: 10000000 }
+        threshold: { type: number, exclusiveMinimum: 0, maximum: 1, default: 0.6 }
+      additionalProperties: false
+    RecognitionCompareResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [similarity, match, confidence, threshold]
+          properties:
+            similarity: { type: number }
+            match: { type: boolean }
+            confidence: { type: number }
+            threshold: { type: number }
   securitySchemes:
     bearerAuth:
       type: http

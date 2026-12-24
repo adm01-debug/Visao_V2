@@ -15,6 +15,7 @@ import {
   ListType,
 } from '@/components/FaceRecognitionOverlay';
 import { LiveFaceControls } from './live-face/LiveFaceControls';
+import { ModelWarmupBadge } from '@/components/vision/ModelWarmupBadge';
 
 interface LiveFaceRecognitionProps {
   cameraId?: string;
@@ -53,6 +54,8 @@ export function LiveFaceRecognition({
   const {
     isProcessing,
     isRunning,
+    warmupStatus,
+    warmupLabel,
     recognizedFaces,
     stats,
     error,
@@ -151,6 +154,11 @@ export function LiveFaceRecognition({
       <canvas ref={canvasRef} className="hidden" />
       <FaceRecognitionOverlay faces={overlayFaces} showLabels showSimilarity animateBoxes />
 
+      {isRunning && warmupStatus !== 'ready' && (
+        <div className="absolute bottom-4 left-4">
+          <ModelWarmupBadge status={warmupStatus} erro={error} title={warmupLabel} />
+        </div>
+      )}
       {isProcessing && (
         <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/90 text-primary-foreground text-sm">
           <RefreshCw className="w-4 h-4 animate-spin" />

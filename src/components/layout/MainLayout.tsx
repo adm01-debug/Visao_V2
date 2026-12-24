@@ -17,7 +17,9 @@
 import { ReactNode } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
+import { GlobalSearch } from '@/components/GlobalSearch';
 import { BottomNavigation } from '@/components/BottomNavigation';
+import { SystemStatusBar } from '@/components/SystemStatusBar';
 import { SwipeableView } from '@/components/SwipeableView';
 import { SectionErrorBoundary } from '@/components/layout/SectionErrorBoundary';
 import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
@@ -55,15 +57,30 @@ export function MainLayout({ children }: MainLayoutProps) {
         <SectionErrorBoundary section="Header">
           <Header />
         </SectionErrorBoundary>
-        <SwipeableView className="flex-1 overflow-auto" data-app-scroll>
+        {/* Busca global (câmeras, alertas, pessoas, zonas e atalhos). O atalho
+            Ctrl/Cmd+K e a tecla "/" disparam `open-search` (useGlobalShortcuts)
+            e esta era a unica peca ausente: o componente existia e ninguem o
+            montava, entao Ctrl+K nao abria nada. */}
+        <SectionErrorBoundary section="Busca global">
+          <GlobalSearch />
+        </SectionErrorBoundary>
+        <SwipeableView className="flex-1 overflow-auto" data-app-scroll tabIndex={0}>
           <PWAMigrationBanner />
           <TestModeBanner />
           <main
             id="main-content"
+            tabIndex={-1}
             className="p-4 md:p-6 mb-mobile-nav min-h-full"
             role="main"
             aria-label="Conteúdo principal"
           >
+            {/* N-244: a edge `health` existia so para Pingdom/UptimeRobot. Aqui ela
+                passa a ser visivel para quem opera o painel. Fica ACIMA do conteudo:
+                abaixo dele a barra entrava no fluxo depois dos dados assincronos e o
+                spec `cls-regression` media +0.1001 de shift em /dashboard. */}
+            <SectionErrorBoundary section="Status do sistema">
+              <SystemStatusBar />
+            </SectionErrorBoundary>
             <SectionErrorBoundary section="Conteúdo Principal">
               <PageTransition>{children}</PageTransition>
             </SectionErrorBoundary>

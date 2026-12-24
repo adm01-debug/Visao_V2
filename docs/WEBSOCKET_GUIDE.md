@@ -1,5 +1,13 @@
 # WebSocket Guide
 
+> **Aviso de veracidade (2026-12-02).** O endpoint `wss://api.visao.app/ws`, o
+> protocolo `auth`/`subscribe`/`heartbeat` e a fila offline descritos abaixo
+> **não existem** neste repositório: `grep "new WebSocket(" src` → 0 ocorrências.
+> O tempo real que o sistema usa de fato é o **Supabase Realtime**
+> (`supabase.channel(...)`), visível em `src/hooks/useRealtimeAlertNotifications.ts`,
+> `src/pages/NightSuspiciousEventsPage.tsx:103` e `src/pages/TestModePage.tsx:117`.
+> Trate o que segue como **proposta**, não como API disponível.
+
 ## Overview
 
 Real-time communication for VIS-O.

@@ -209,7 +209,7 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('Unhandled error', { message: msg });
-    return new Response(JSON.stringify({ error: 'Internal error', details: msg }), {
+    return new Response(JSON.stringify({ error: 'Internal error' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });
