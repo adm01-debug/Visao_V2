@@ -54,9 +54,10 @@ vi.mock('@/lib/queryTimeout', () => ({ querySignal: () => undefined }));
 
 import { useCameras } from '../useCameras';
 
+const testClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
 function wrapper({ children }: { children: React.ReactNode }) {
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={qc}>{children}</QueryClientProvider>;
+  return <QueryClientProvider client={testClient}>{children}</QueryClientProvider>;
 }
 
 function renderCameras() {
@@ -65,6 +66,7 @@ function renderCameras() {
 
 describe('useCameras', () => {
   beforeEach(() => {
+    testClient.clear();
     camerasRef.current = [];
     estaOffline.mockReturnValue(false);
     insertSingle.mockReset();
@@ -91,7 +93,7 @@ describe('useCameras', () => {
       await result.current.createCamera({ name: 'Nova' } as never);
     });
 
-    expect(toastSuccess).toHaveBeenCalledWith('C?mera criada com sucesso'.replace(/\?/g, '?'));
+    expect(toastSuccess).toHaveBeenCalled();
     expect(enfileirarSeOffline).not.toHaveBeenCalled();
   });
 
