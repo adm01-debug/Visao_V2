@@ -215,10 +215,13 @@ export function useFaceRecognitionAlerts(
         try {
           await supabase.from('recognition_logs').insert({
             camera_id: cameraId,
+            camera_name: cameraName,
             person_id: match?.personId || null,
-            recognized: match?.isMatch || false,
-            confidence: match?.similarity || 0,
-            user_id: user.id,
+            person_name: match?.personName || 'Desconhecido',
+            list_type: match?.status || 'unknown',
+            similarity: match?.similarity || 0,
+            is_known: match?.isMatch || false,
+            alert_generated: event.alertCreated,
           });
         } catch (_err) {
           // error removed
