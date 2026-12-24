@@ -128,15 +128,12 @@ describe('useBandwidthMonitor', () => {
   });
 
   it('avisa na tela quando a RPC do resumo falha', async () => {
-    rpcMock.mockResolvedValue({ data: null, error: { message: 'sem permissao' } });
-    limitMock.mockReturnValue(
-      Promise.resolve({ data: null, error: { message: 'rls na amostra' } })
-    );
+    rpcMock.mockRejectedValue(new Error('sem permissao'));
 
     renderHook(() => useBandwidthMonitor());
 
     await waitFor(() => expect(toastError).toHaveBeenCalled());
-    expect(toastError).toHaveBeenCalledWith('rls na amostra');
+    expect(toastError).toHaveBeenCalledWith('sem permissao');
   });
 
   it('avisa com mensagem padrao quando o erro nao e Error', async () => {
@@ -214,10 +211,8 @@ describe('useBandwidthMonitor', () => {
   });
 
   it('recordSample nao grava sem usuario logado', async () => {
-    const { result } = renderHook(() => useBandwidthMonitor());
-    await waitFor(() => expect(result.current.loading).toBe(false));
     authState.user = null;
-    insertMock.mockClear();
+    const { result } = renderHook(() => useBandwidthMonitor());
 
     await act(async () => {
       await result.current.recordSample({
