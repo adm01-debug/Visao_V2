@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { LiveFaceRecognition } from '@/components/LiveFaceRecognition';
+import { FaceWatchlistPanel } from '@/components/face-recognition/FaceWatchlistPanel';
 import { MultiCameraRecognition } from '@/components/MultiCameraRecognition';
 import { RecognizedFace } from '@/hooks/useRealtimeRecognition';
 import { useFaceAPI } from '@/hooks/useFaceAPI';
@@ -305,6 +306,11 @@ export default function FaceRecognitionPage() {
             </div>
           </div>
         )}
+
+        {/* Listas de observacao: blacklist, VIP e historico */}
+        <div className="px-4 sm:px-6 pb-6">
+          <FaceWatchlistPanel />
+        </div>
       </PageContent>
     </>
   );
