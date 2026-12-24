@@ -38,7 +38,7 @@ export function useKpiGoals() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isError, error } = useQuery({
     queryKey: ['kpi-goals', user?.id ?? null],
     enabled: Boolean(user),
     queryFn: async (): Promise<KpiGoalRow[]> => {
@@ -110,6 +110,13 @@ export function useKpiGoals() {
   return {
     goals,
     isLoading,
+    /**
+     * `true` quando a leitura de `public.kpi_goals` falhou - tabela ausente em
+     * producao, RLS sem policy ou rede. Sem isso a tela mostrava o catalogo
+     * padrao como se fosse o ajuste do gestor, e a perda so aparecia ao salvar.
+     */
+    persistenciaIndisponivel: isError,
+    erroPersistencia: error instanceof Error ? error.message : null,
     salvar,
     restaurarPadrao,
     temAjusteSalvo: rows.length > 0,
