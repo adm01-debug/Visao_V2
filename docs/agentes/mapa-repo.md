@@ -92,7 +92,7 @@ grep "Built from commit" graphify-out/GRAPH_REPORT.md
 Divergiu → o auto-sync via N8N costuma corrigir em até 15 min; para forçar,
 `graphify update . --force`. Depois de alterar código, `graphify update .` (só AST, sem custo de API).
 Em sessão de nuvem o grafo pode não existir ou estar velho — siga sem ele, não invente conteúdo dele.
-No HEAD atual o report está defasado (`Built from commit: d0dc5472`) e `graph.json` não está versionado.
+`GRAPH_REPORT.md` e `manifest.json` são versionados; `graph.json` não está versionado (regenere com `graphify update .`).
 
 Hooks locais do Claude Code (`.claude/settings.json`) chamam `graphify hook-guard` antes de
 `Bash|Grep|Read|Glob`; se o binário não existir no ambiente, o hook falha silenciosamente e você segue
