@@ -59,6 +59,21 @@ export default function FaceRecognitionPage() {
   useFeatureReadyMark('FaceRecognitionPage');
   const { isLoaded: _isLoaded, loadModels: _loadModels, detectFaces: _detectFaces } = useFaceAPI();
   const { processRecognition } = useFaceRecognitionAlerts();
+
+  /**
+   * Dispara o alerta de blacklist/VIP e registra em `recognition_logs`.
+   * `processRecognition` nao usa o `FaceDetection` (o parametro e `_detection`),
+   * so precisa de um box valido para satisfazer o contrato.
+   */
+  const fireAlert = async (match: FaceMatch) => {
+    const event = await processRecognition(
+      { box: { x: 0, y: 0, width: 0, height: 0 } },
+      match
+    );
+    if (event.alertCreated) {
+      setStats((prev) => ({ ...prev, alertsToday: prev.alertsToday + 1 }));
+    }
+  };
   const [activeTab, setActiveTab] = useState<'webcam' | 'multicam'>('multicam');
   const [recognitionHistory, setRecognitionHistory] = useState<RecognitionEvent[]>([]);
   const [stats, setStats] = useState({
