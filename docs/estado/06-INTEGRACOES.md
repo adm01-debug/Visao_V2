@@ -190,10 +190,12 @@ a única real é Supabase. O trecho de código do README **não compila**.
 
 ### 2.3 `.env.example` — variável sem consumidor
 
-> `BITRIX24_WEBHOOK_URL="https://seudominio.bitrix24.com.br/rest/1/webhook-token/"` — `.env.example:36`
+> ~~`BITRIX24_WEBHOOK_URL="https://seudominio.bitrix24.com.br/rest/1/webhook-token/"` → `.env.example:36`~~
 
-⬛ `grep -ri "bitrix" src supabase scripts agent workers` → **zero ocorrências**. Segredo documentado
-para uma integração que não existe. (`src/integrations/README.md:40` também promete Bitrix24.)
+✅ **Resolvido em 2026-12-07** e reconferido em 2026-12-24: o `.env.example` não declara mais
+`BITRIX24_WEBHOOK_URL` (nem `OPENAI_API_KEY`), e `grep -ri "bitrix" src supabase scripts agent workers`
+devolve **zero ocorrências**. A linha 36 do `.env.example` hoje é `MEDIAMTX_API_URL`.
+O Bitrix24 nunca existiu como integração viva neste sistema — a variável era resíduo de documentação.
 
 > `OPENAI_API_KEY="sk-..."` — `.env.example:31`
 
@@ -261,7 +263,8 @@ Grafana ou Blackbox aparece em `docker-compose.yml`, `docker-compose.dev.yml`,
 `TRUSTED_IPS`, `BLOCKED_IPS`, `ADMIN_IPS`, `VAULT_WATCHDOG_DEDUP_MIN`.
 
 **Inverso — variáveis declaradas em `.env.example` sem nenhum consumidor:**
-`OPENAI_API_KEY` (`.env.example:31`), `BITRIX24_WEBHOOK_URL` (`.env.example:36`).
+nenhum: as duas (`OPENAI_API_KEY`, `BITRIX24_WEBHOOK_URL`) foram removidas do
+`.env.example` em 2026-12-07 (ver 2.3).
 
 ---
 
