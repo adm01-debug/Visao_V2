@@ -19,7 +19,6 @@ import {
 import { useAlerts } from '@/hooks/useAlerts';
 import { LiveRegion } from '@/components/LiveRegion';
 import { useCameras } from '@/hooks/useCameras';
-import { useFaceRecognitionAlerts } from '@/hooks/useFaceRecognitionAlerts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -53,7 +52,6 @@ import { defaultFilters, severityConfig } from '@/components/alerts/AlertTypes';
 import { PageContent } from '@/components/layout/MainLayout';
 
 export function AlertsPage() {
-  const { events: _recognitionEvents } = useFaceRecognitionAlerts({ cameraId: '', cameraName: '' });
   const { resetUnreadAlerts } = useNotifications();
 
   useEffect(() => {
