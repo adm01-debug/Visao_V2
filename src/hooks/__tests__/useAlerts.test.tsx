@@ -143,11 +143,13 @@ describe('useAlerts', () => {
     alertsRef.current = [alert('a1')];
     enfileirarSeOffline.mockResolvedValue(true);
     const { result } = renderHook(() => useAlerts());
+    await waitFor(() => expect(result.current.loading).toBe(false));
     await waitFor(() => expect(result.current.alerts).toHaveLength(1));
 
-    await act(async () => {
-      await result.current.markAsRead('a1');
+    act(() => {
+      void result.current.markAsRead('a1');
     });
+    await waitFor(() => expect(enfileirarSeOffline).toHaveBeenCalled());
 
     expect(enfileirarSeOffline).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'update', table: 'alerts' })
@@ -173,11 +175,10 @@ describe('useAlerts', () => {
     const { result } = renderHook(() => useAlerts());
     await waitFor(() => expect(result.current.alerts).toHaveLength(2));
 
-    await act(async () => {
-      await result.current.markAllAsRead();
+    act(() => {
+      void result.current.markAllAsRead();
     });
-
-    expect(result.current.unreadCount).toBe(0);
+    await waitFor(() => expect(result.current.unreadCount).toBe(0));
     expect(toastSuccess).toHaveBeenCalled();
   });
 
