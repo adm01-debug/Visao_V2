@@ -80,10 +80,10 @@ function toComparable(frame: ImageData, maxWidth?: number): FrameLike | null {
       const sx = Math.min(frame.width - 1, Math.floor(x / scale));
       const from = (sy * frame.width + sx) * 4;
       const to = (y * width + x) * 4;
-      data[to] = frame.data[from];
-      data[to + 1] = frame.data[from + 1];
-      data[to + 2] = frame.data[from + 2];
-      data[to + 3] = frame.data[from + 3];
+      data[to] = frame.data[from] ?? 0;
+      data[to + 1] = frame.data[from + 1] ?? 0;
+      data[to + 2] = frame.data[from + 2] ?? 0;
+      data[to + 3] = frame.data[from + 3] ?? 0;
     }
   }
 

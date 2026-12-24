@@ -24,6 +24,7 @@ import {
 import { AnalysisType, AnalysisResult } from '@/hooks/useImageAnalysis';
 import { DbRule } from '@/types/rules';
 import { useRuleEvaluation } from '@/hooks/analysis/useRuleEvaluation';
+import { useMotionProbe } from './analysis/useMotionProbe';
 import type { ZoneLike } from '@/hooks/zone-detection/matchesRuleZone';
 import { useThresholdChecker } from '@/hooks/analysis/useThresholdChecker';
 import { useAnalysisPersistence } from '@/hooks/analysis/useAnalysisPersistence';
@@ -48,6 +49,11 @@ interface UseContinuousAnalysisOptions extends ContinuousAnalysisEvents {
   saveToDatabase?: boolean;
   /** Zonas ativas por id — sem elas, regra com `zone_id` fica para o servidor. */
   zonesById?: Map<string, ZoneLike> | null;
+  /**
+   * Frame cru do player para o detector local de movimento (N-003). Sem ele,
+   * regra `motion_detection` nunca prova movimento e não dispara.
+   */
+  getMotionFrame?: () => ImageData | null;
 }
 
 interface UseContinuousAnalysisReturn {
@@ -90,6 +96,7 @@ export function useContinuousAnalysis(
     createAlerts = true,
     saveToDatabase = false,
     zonesById,
+    getMotionFrame,
     onAnalysisStart,
     onAnalysisComplete,
     onAnalysisError,
@@ -111,7 +118,8 @@ export function useContinuousAnalysis(
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const sessionRef = useRef<AnalysisSession | null>(null);
 
-  const { evaluateRules } = useRuleEvaluation(cameraId, rules, zonesById);
+  const { probe: probeMotion } = useMotionProbe(getMotionFrame);
+  const { evaluateRules } = useRuleEvaluation(cameraId, rules, zonesById, probeMotion);
   const { checkThresholds } = useThresholdChecker();
   const { thresholds } = useModelThresholds();
   const thresholdsRef = useRef(thresholds);

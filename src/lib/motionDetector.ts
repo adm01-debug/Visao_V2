@@ -41,7 +41,7 @@ export const MOTION_DEFAULTS = {
 } as const;
 
 function luminancia(data: Uint8ClampedArray, offset: number): number {
-  return 0.299 * data[offset] + 0.587 * data[offset + 1] + 0.114 * data[offset + 2];
+  return 0.299 * (data[offset] ?? 0) + 0.587 * (data[offset + 1] ?? 0) + 0.114 * (data[offset + 2] ?? 0);
 }
 
 /** O que o detector precisa de um frame ? `ImageData` satisfaz sem convers?o. */
