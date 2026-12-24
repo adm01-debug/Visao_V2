@@ -22,7 +22,9 @@ describe('useMotionProbe', () => {
   it('detecta movimento quando o frame muda', () => {
     let branco = false;
     const { result } = renderHook(() => useMotionProbe(() => frame(20, 20, branco ? 255 : 0)));
-    act(() => { result.current.probe(); });
+    act(() => {
+      result.current.probe();
+    });
     branco = true;
     const r = result.current.probe();
     expect(r?.detected).toBe(true);
@@ -30,8 +32,12 @@ describe('useMotionProbe', () => {
 
   it('reset descarta a referencia: proxima leitura volta a ser a primeira', () => {
     const { result } = renderHook(() => useMotionProbe(() => frame(20, 20, 255)));
-    act(() => { result.current.probe(); });
-    act(() => { result.current.reset(); });
+    act(() => {
+      result.current.probe();
+    });
+    act(() => {
+      result.current.reset();
+    });
     expect(result.current.probe()).toBeNull();
   });
 
