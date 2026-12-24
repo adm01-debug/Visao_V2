@@ -38,7 +38,12 @@ export function useKpiGoals() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data: rows = [], isLoading, isError, error } = useQuery({
+  const {
+    data: rows = [],
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: ['kpi-goals', user?.id ?? null],
     enabled: Boolean(user),
     queryFn: async (): Promise<KpiGoalRow[]> => {

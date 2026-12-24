@@ -41,7 +41,14 @@ export default function GoalsAlertsPage() {
   // As metas vem de public.kpi_goals (por titular) aplicadas sobre o catalogo
   // DEFAULT_GOALS. `rascunho` segura a edicao ate o gestor salvar, para o painel
   // nao gravar a cada tecla.
-  const { goals: metasSalvas, salvar, restaurarPadrao, temAjusteSalvo } = useKpiGoals();
+  const {
+    goals: metasSalvas,
+    salvar,
+    restaurarPadrao,
+    temAjusteSalvo,
+    persistenciaIndisponivel,
+    erroPersistencia,
+  } = useKpiGoals();
   const [rascunho, setRascunho] = useState<KPIGoal[] | null>(null);
   const goals = rascunho ?? metasSalvas;
   const metasAlteradas =
@@ -162,6 +169,23 @@ export default function GoalsAlertsPage() {
           </Button>
         </div>
       </div>
+
+      {persistenciaIndisponivel && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm"
+        >
+          <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
+          <div className="space-y-1">
+            <p className="font-medium text-destructive">As metas abaixo n?o est?o sendo salvas</p>
+            <p className="text-muted-foreground">
+              A leitura das metas gravadas falhou, ent?o a tela mostra o padr?o do sistema. O que
+              voc? ajustar aqui ser? perdido ao sair da p?gina.
+              {erroPersistencia ? ` Detalhe t?cnico: ${erroPersistencia}` : ''}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4" hidden={semColaboradores}>
