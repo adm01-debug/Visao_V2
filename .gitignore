@@ -103,7 +103,11 @@ __pycache__/
 /.tools/repo-automation/
 /.tools/graphify/local-state/
 /.tools/graphify/.venv/
-/graphify-out/
+# Graphify: só o relatório legível e o manifest vão para o Git (padrão do ecossistema).
+# graph.json/graph.html são regeneráveis: graphify update .
+graphify-out/*
+!graphify-out/GRAPH_REPORT.md
+!graphify-out/manifest.json
 
 # Reescritos a cada `npm run build` (check:mobile-nav:auto) só com um
 # generatedAt novo: rastreá-los deixava a árvore suja em toda build, para
