@@ -6,11 +6,11 @@ const getPendingActions = vi.fn(async () => actionsRef.current);
 const removePendingAction = vi.fn(async () => {});
 const updatePendingActionRetries = vi.fn(async () => {});
 const initOfflineDB = vi.fn(async () => {});
-const getOfflineStats = vi.fn(async () => ({
-  pendingActions: actionsRef.current.length,
-  cachedAlerts: 0,
-  cachedCameras: 0,
-  cachedPersons: 0,
+const getStorageStats = vi.fn(async () => ({
+  pendingActionsCount: actionsRef.current.length,
+  cachedAlertsCount: 0,
+  cachedCamerasCount: 0,
+  cachedPersonsCount: 0,
 }));
 
 vi.mock('@/lib/offlineStorage', () => ({
@@ -18,11 +18,14 @@ vi.mock('@/lib/offlineStorage', () => ({
   getPendingActions: () => getPendingActions(),
   removePendingAction: (id: string) => removePendingAction(id),
   updatePendingActionRetries: (id: string) => updatePendingActionRetries(id),
-  getOfflineStats: () => getOfflineStats(),
+  getStorageStats: () => getStorageStats(),
   addPendingAction: vi.fn(),
-  cacheData: vi.fn(),
-  getCachedData: vi.fn(async () => null),
-  OFFLINE_STORES: { ALERTS: 'alerts', CAMERAS: 'cameras', PERSONS: 'persons' },
+  cacheAlerts: vi.fn(),
+  getCachedAlerts: vi.fn(async () => []),
+  cacheCameras: vi.fn(),
+  getCachedCameras: vi.fn(async () => []),
+  cachePersons: vi.fn(),
+  getCachedPersons: vi.fn(async () => []),
 }));
 
 const insert = vi.fn(async () => ({ error: null }));
@@ -141,10 +144,12 @@ describe('useOfflineSync', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     actionsRef.current = [action()];
     const { result } = renderHook(() => useOfflineSync());
+    getPendingActions.mockClear();
     await act(async () => {
       await result.current.syncNow();
     });
     expect(getPendingActions).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it('expoe as acoes pendentes reais nos stats', async () => {
