@@ -175,9 +175,11 @@ describe('useAlerts', () => {
     const { result } = renderHook(() => useAlerts());
     await waitFor(() => expect(result.current.alerts).toHaveLength(2));
 
-    act(() => {
-      void result.current.markAllAsRead();
+    await act(async () => {
+      await result.current.markAllAsRead();
     });
+
+    expect(toastSuccess).toHaveBeenCalled();
     await waitFor(() => expect(result.current.unreadCount).toBe(0));
     expect(toastSuccess).toHaveBeenCalled();
   });
