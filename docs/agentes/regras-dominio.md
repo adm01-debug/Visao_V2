@@ -31,9 +31,9 @@ trilha de auditoria é falha de compliance, não detalhe.
 Fluxo j? implementado, com edges pr?prias ? n?o reimplemente, estenda:
 `evidence-seal` -> `evidence-share`, com `timeline-attest` e a tela `AttestationConferencePage`.
 S?o **tr?s** edges reais (`supabase/functions/evidence-seal`, `evidence-share`, `timeline-attest`);
-nomes como `evidence-custody`, `evidence-dossier` e `evidence-exports` **n?o existem** como fun??o.
-A categoria de menu `evidence-exports` (em `src/components/sidebar/config/categories.ts`) agrupa os
-selos em lote; ela e tela, **n?o** edge function.
+Nao procure uma edge com o nome das categorias de menu acima (ex.: a categoria que agrupa os selos em
+lote): ela e **tela**, e o dado vem das tr?s edges listadas. Fonte: `ls -d supabase/functions/evidence-*`
+e `supabase/functions/timeline-attest`.
 
 Reten??o: a passagem de quente para frio ? feita por `archive-warm-to-cold`; reten??o tem registro pr?prio
 (`db:check:retention-registry`, `db:check:retention-alerts`).
