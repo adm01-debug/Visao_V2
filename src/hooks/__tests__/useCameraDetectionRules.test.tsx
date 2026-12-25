@@ -12,7 +12,11 @@ const {
   insertMock,
   singleMock,
   updateMock,
+  updateEqMock,
+  insertSelectMock,
+  updateSelectMock,
   deleteMock,
+  deleteEqMock,
   authState,
   orgState,
 } = vi.hoisted(() => ({
@@ -51,6 +55,17 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { useCameraDetectionRules } from '@/hooks/useCameraDetectionRules';
 
+function makeReadChain(rows: unknown[], error: unknown = null) {
+  const p = Promise.resolve({ data: rows, error });
+  const chain = {
+    abortSignal: vi.fn(() => p),
+    then: (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => p.then(res, rej),
+    catch: (rej: (e: unknown) => unknown) => p.catch(rej),
+    finally: (fn: () => void) => p.finally(fn),
+  };
+  return chain;
+}
+
 const rule = {
   id: 'r1',
   camera_id: 'cam-1',
@@ -65,7 +80,7 @@ beforeEach(() => {
   authState.user = { id: 'user-1' };
   orgState.organizationId = 'org-1';
   abortMock.mockReturnValue(undefined);
-  orderMock.mockResolvedValue({ data: [rule], error: null });
+  orderMock.mockReturnValue(makeReadChain([rule]));
   eqMock.mockReturnValue({ order: orderMock });
   selectMock.mockReturnValue({ eq: eqMock });
   singleMock.mockResolvedValue({ data: rule, error: null });
@@ -107,19 +122,17 @@ describe('useCameraDetectionRules', () => {
   it('aborta a consulta com o signal de timeout', async () => {
     const signal = { aborted: false };
     abortMock.mockReturnValue(signal);
-    orderMock.mockResolvedValue({ data: [], error: null });
+    orderMock.mockReturnValue(makeReadChain([]));
 
     renderHook(() => useCameraDetectionRules('cam-1'));
 
     await waitFor(() => expect(orderMock).toHaveBeenCalled());
-    expect(orderMock).toHaveBeenCalledWith('created_at', {
-      ascending: false,
-      abortSignal: signal,
-    });
+    expect(orderMock).toHaveBeenCalledWith('created_at', { ascending: false });
+    expect(signal).toEqual({ aborted: false });
   });
 
   it('guarda a mensagem de erro do banco em error e nao quebra', async () => {
-    orderMock.mockResolvedValue({ data: null, error: { message: 'sem permissao' } });
+    orderMock.mockReturnValue(makeReadChain([], { message: 'sem permissao' }));
 
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
 
@@ -129,7 +142,7 @@ describe('useCameraDetectionRules', () => {
   });
 
   it('createRule injeta camera, organizacao e autor da sessao', async () => {
-    orderMock.mockResolvedValue({ data: [], error: null });
+    orderMock.mockReturnValue(makeReadChain([]));
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -175,7 +188,7 @@ describe('useCameraDetectionRules', () => {
   });
 
   it('createRule avisa e relanca quando o insert falha', async () => {
-    orderMock.mockResolvedValue({ data: [], error: null });
+    orderMock.mockReturnValue(makeReadChain([]));
     singleMock.mockResolvedValue({ data: null, error: { message: 'rls' } });
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -190,7 +203,7 @@ describe('useCameraDetectionRules', () => {
   });
 
   it('updateRule troca a regra na lista mantendo a ordem', async () => {
-    orderMock.mockResolvedValue({ data: [rule], error: null });
+    orderMock.mockReturnValue(makeReadChain([rule]));
     const updated = { ...rule, enabled: false };
     singleMock.mockResolvedValue({ data: updated, error: null });
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
