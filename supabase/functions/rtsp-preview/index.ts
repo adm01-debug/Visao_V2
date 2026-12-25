@@ -48,11 +48,17 @@ async function sha256Hex(input: string): Promise<string> {
     .join('');
 }
 
-function buildHlsUrl(pathName: string): string {
-  const base = (Deno.env.get('MEDIAMTX_HLS_BASE') || 'https://mediamtx.example.com').replace(
-    /\/$/,
-    ''
-  );
+/**
+ * Base HLS do MediaMTX. `null` quando o servidor de video nao foi configurado
+ * neste ambiente -- nesse caso nao existe previa HLS para entregar e nenhuma
+ * URL deve ser inventada.
+ */
+function hlsBase(): string | null {
+  const base = (Deno.env.get('MEDIAMTX_HLS_BASE') || '').trim().replace(/\/$/, '');
+  return base || null;
+}
+
+function buildHlsUrl(base: string, pathName: string): string {
   return `${base}/${pathName}/index.m3u8`;
 }
 
@@ -85,6 +91,10 @@ Deno.serve(async (req) => {
   const action = String(body.action || '');
 
   if (action === 'start') {
+    // Falha antes de criar sessao: sem servidor de video a sessao nasceria
+    // orfa e o cliente receberia um HLS quebrado.
+    const base = hlsBase();
+    if (!base) return json(503, { error: 'media_server_not_configured' });
     let rtspUrl = String(body.rtspUrl || '');
     const cameraId = String(body.camera_id || '');
     // Câmera já cadastrada: o browser não tem a URL RTSP (fica só no cofre).
@@ -124,7 +134,7 @@ Deno.serve(async (req) => {
     if (error) return json(500, { error: 'session_create_failed' });
     return json(200, {
       sessionId: data.id,
-      hlsUrl: buildHlsUrl(pathName),
+      hlsUrl: buildHlsUrl(base, pathName),
       expiresAt,
     });
   }

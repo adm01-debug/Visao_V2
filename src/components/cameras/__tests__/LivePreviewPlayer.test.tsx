@@ -66,6 +66,25 @@ describe('LivePreviewPlayer', () => {
     expect(screen.getByTestId('live-preview-player').getAttribute('data-status')).toBe('playing');
   });
 
+  it('servidor de video ausente vira mensagem clara e nao permite insistir', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { fn, calls } = makeInvoke({
+      start: async () => ({ error: 'media_server_not_configured' }),
+    });
+    render(<LivePreviewPlayer rtspUrl={RTSP} invoke={fn} />);
+
+    await user.click(screen.getByTestId('live-preview-start'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByTestId('live-preview-player').getAttribute('data-status')).toBe('error');
+    expect(screen.getByText(/Servidor de v.deo n.o configurado/i, { exact: false })).toBeTruthy();
+    // Configuracao ausente nao melhora ao clicar de novo: botao escondido.
+    expect(screen.getByTestId('live-preview-start').hasAttribute('hidden')).toBe(true);
+    expect(calls.filter((c) => c.action === 'start')).toHaveLength(1);
+  });
+
   it("estende +60s ao clicar em 'Estender +60s' e chama a Edge Function", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { fn, calls } = makeInvoke();
