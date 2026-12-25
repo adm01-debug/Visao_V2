@@ -1,7 +1,7 @@
 /**
  * VISÃO - Stream Config Tab
  */
-import { Settings, Play, AlertCircle, CheckCircle2, RefreshCw, Zap } from 'lucide-react';
+import { Settings, Play, AlertCircle, CheckCircle2, RefreshCw, Zap, HelpCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,7 +33,8 @@ interface StreamConfigTabProps {
   };
   setConfig: (updates: Record<string, unknown>) => void;
   testing: boolean;
-  testResult: 'success' | 'error' | null;
+  /** `unknown` = o navegador nao conseguiu concluir o teste; nunca vira sucesso (N-040). */
+  testResult: 'success' | 'unknown' | 'error' | null;
   onTest: () => void;
   onSave: () => void;
   getExampleUrl: () => string;
@@ -102,6 +103,8 @@ export function StreamConfigTab({
                         <RefreshCw className="h-4 w-4 animate-spin" />
                       ) : testResult === 'success' ? (
                         <CheckCircle2 className="h-4 w-4 text-success" />
+                      ) : testResult === 'unknown' ? (
+                        <HelpCircle className="h-4 w-4 text-warning" aria-label="Nao verificado" />
                       ) : testResult === 'error' ? (
                         <AlertCircle className="h-4 w-4 text-destructive" />
                       ) : (
