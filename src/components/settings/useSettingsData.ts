@@ -173,7 +173,17 @@ export function useSettingsData() {
       if (notificationSettings.emailEnabled) channels.push('email');
       if (notificationSettings.whatsappEnabled) channels.push('whatsapp');
       if (notificationSettings.webhookEnabled) channels.push('webhook');
-      await supabase.from('notification_configs').upsert({
+      // Sem id nem onConflict o upsert virava INSERT: cada "Salvar" criava outra
+      // linha e a leitura pegava a mais antiga. Agora atualiza a existente.
+      const { data: cfgExistente } = await supabase
+        .from('notification_configs')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const { error: erroNotif } = await supabase.from('notification_configs').upsert({
+        ...(cfgExistente?.id ? { id: cfgExistente.id } : {}),
         user_id: user.id,
         name: 'Configuração Principal',
         enabled: channels.length > 0,
@@ -188,7 +198,17 @@ export function useSettingsData() {
         schedule_end_time: notificationSettings.scheduleEnd,
         schedule_days: notificationSettings.scheduleDays,
       });
-      await supabase.from('face_recognition_configs').upsert({
+      if (erroNotif) throw erroNotif;
+      const { data: faceExistente } = await supabase
+        .from('face_recognition_configs')
+        .select('id')
+        .eq('user_id', user.id)
+        .is('camera_id', null)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const { error: erroFace } = await supabase.from('face_recognition_configs').upsert({
+        ...(faceExistente?.id ? { id: faceExistente.id } : {}),
         user_id: user.id,
         camera_id: null,
         enabled: faceSettings.enabled,
@@ -201,6 +221,7 @@ export function useSettingsData() {
         save_unknown_faces: faceSettings.saveUnknownFaces,
         alert_cooldown: faceSettings.alertCooldown,
       });
+      if (erroFace) throw erroFace;
       localStorage.setItem('visao-general-settings', JSON.stringify(generalSettings));
       localStorage.setItem('visao-analysis-settings', JSON.stringify(analysisSettings));
       toast.success('Configurações salvas com sucesso!');
