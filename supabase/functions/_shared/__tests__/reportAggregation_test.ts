@@ -1,12 +1,18 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  CONTAGEM_INDISPONIVEL,
+  contagemIndisponivel,
   destaquesDoRelatorio,
   normalizarJanela,
   resumirAlertas,
   resumirCameras,
   resumirEntregas,
+  rotuloContagem,
   rotuloPeriodo,
+  totalDasContagens,
+  valorContagem,
 } from '../reportAggregation.ts';
+import { renderReportEmail } from '../emailTemplates.ts';
 
 Deno.test('normalizarJanela usa 24h quando o valor nao existe', () => {
   assertEquals(normalizarJanela(undefined), 24);
@@ -67,4 +73,63 @@ Deno.test('destaquesDoRelatorio so lista o que esta fora do normal', () => {
       '1 evento(s) de central ainda na fila',
     ]
   );
+});
+
+Deno.test('contagem com erro fica indisponivel e nunca vira zero', () => {
+  const falha = contagemIndisponivel('timeout');
+  assertEquals(falha.disponivel, false);
+  assertEquals(valorContagem(falha), null);
+  assertEquals(rotuloContagem(falha), CONTAGEM_INDISPONIVEL);
+  assertEquals(rotuloContagem({ disponivel: true, valor: 0 }), '0');
+});
+
+Deno.test('total exato acima de 1000 aparece inteiro', () => {
+  const total = totalDasContagens([
+    { disponivel: true, valor: 4800 },
+    { disponivel: true, valor: 1250 },
+  ]);
+  assertEquals(total, { disponivel: true, valor: 6050 });
+  assertEquals(rotuloContagem(total), '6050');
+});
+
+Deno.test('total com qualquer grupo falho fica indisponivel', () => {
+  const total = totalDasContagens([
+    { disponivel: true, valor: 10 },
+    contagemIndisponivel('permission denied'),
+  ]);
+  assertEquals(total.disponivel, false);
+  if (!total.disponivel) assertEquals(total.erro, 'permission denied');
+});
+
+Deno.test('e-mail escreve "nao foi possivel ler" no lugar do numero quando a contagem falha', () => {
+  const email = renderReportEmail({
+    periodLabel: 'ultimas 24 horas',
+    generatedAt: '2026-12-25T11:00:00.000Z',
+    camerasTotal: null,
+    camerasOnline: 3,
+    camerasOffline: null,
+    alertsTotal: null,
+    alertsBySeverity: { critical: null, high: 2 },
+    deliveries: { sent: null, failed: 1, pending: null },
+  });
+  assertEquals(email.html.includes('nao foi possivel ler'), true);
+  assertEquals(email.text.includes('Alertas: nao foi possivel ler'), true);
+  // o que abriu continua com o numero real
+  assertEquals(email.text.includes('ALTA: 2'), true);
+  assertEquals(email.text.includes('camerasOnline: 0'), false);
+});
+
+Deno.test('e-mail soma exata acima de 1000 aparece inteira', () => {
+  const email = renderReportEmail({
+    periodLabel: 'ultimas 24 horas',
+    generatedAt: '2026-12-25T11:00:00.000Z',
+    camerasTotal: 120,
+    camerasOnline: 118,
+    camerasOffline: 2,
+    alertsTotal: 6050,
+    alertsBySeverity: { critical: 50 },
+    deliveries: { sent: 900, failed: 0, pending: 0 },
+  });
+  assertEquals(email.text.includes('Alertas: 6050'), true);
+  assertEquals(email.html.includes('<strong>6050</strong>'), true);
 });

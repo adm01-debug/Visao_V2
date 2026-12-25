@@ -15,13 +15,15 @@ import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supa
 import { assertCronSecret } from '../_shared/cronGuard.ts';
 import { renderReportEmail } from '../_shared/emailTemplates.ts';
 import {
+  contagemIndisponivel,
+  type Contagem,
   destaquesDoRelatorio,
   normalizarJanela,
-  resumirAlertas,
-  resumirCameras,
-  resumirEntregas,
   rotuloPeriodo,
+  totalDasContagens,
+  valorContagem,
 } from '../_shared/reportAggregation.ts';
+import { SEVERITY_LABELS } from '../_shared/emailTemplates.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -185,12 +187,18 @@ Deno.serve(async (req) => {
   const email = renderReportEmail({
     periodLabel,
     generatedAt: agora.toISOString(),
-    camerasTotal: cameras.total,
-    camerasOnline: cameras.online,
-    camerasOffline: cameras.offline,
-    alertsTotal: alertas.total,
-    alertsBySeverity: alertas.bySeverity,
-    deliveries: entregas,
+    camerasTotal: valorContagem(cameras.total),
+    camerasOnline: valorContagem(cameras.online),
+    camerasOffline: valorContagem(cameras.offline),
+    alertsTotal: valorContagem(alertas.total),
+    alertsBySeverity: Object.fromEntries(
+      Object.entries(alertas.bySeverity).map(([sev, c]) => [sev, valorContagem(c as Contagem)])
+    ),
+    deliveries: {
+      sent: valorContagem(entregas.sent),
+      failed: valorContagem(entregas.failed),
+      pending: valorContagem(entregas.pending),
+    },
     highlights: destaques,
   });
 
@@ -200,6 +208,20 @@ Deno.serve(async (req) => {
     cameras,
     alerts: { total: alertas.total, bySeverity: alertas.bySeverity },
     deliveries: entregas,
+    contagensIndisponiveis: [
+      ['cameras.total', cameras.total],
+      ['cameras.online', cameras.online],
+      ['cameras.offline', cameras.offline],
+      ['alerts.total', alertas.total],
+      ...Object.entries(alertas.bySeverity).map(
+        ([sev, c]) => [`alerts.${sev}`, c as Contagem] as const
+      ),
+      ['deliveries.sent', entregas.sent],
+      ['deliveries.failed', entregas.failed],
+      ['deliveries.pending', entregas.pending],
+    ]
+      .filter(([, c]) => !(c as Contagem).disponivel)
+      .map(([nome]) => nome),
   };
 
   if (dryRun) {
