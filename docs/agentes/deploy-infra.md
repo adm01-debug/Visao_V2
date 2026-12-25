@@ -30,6 +30,14 @@ Isso nao vale mais. Se voltar a acontecer, o sintoma e HTTP 5xx ou erro de build
 cheque antes de assumir, e nunca escreva "deploy confirmado" sem uma requisicao real (o `AGENTS.md` exige
 prova, nao inferencia).
 
+**Enderecos `.vercel.app` pedem login.** O dominio `vis-o.app` nao resolve e `visao.app` nao e do dono,
+entao `https://visao-v2-kappa.vercel.app` e o endereco publico. Variacoes com o nome do time
+(`visao-v2-promo-brindes-2027.vercel.app`) respondem **302** para `vercel.com/sso-api` (Vercel Authentication
+ligada) ? 302 para SSO **nao** e deploy quebrado, e deploy protegido. Medido em 2026-12-24 com `curl -sI`.
+
+Porta do container: o `Dockerfile` e `nginx-unprivileged` e escuta em **8080** (`EXPOSE 8080`,
+`docker/nginx.conf`), nao em 80.
+
 **Dominios mortos:** `vis-o.app` nao resolve (DNS sem registro) e `visao.app` nao e do dono. Nao cite
 nenhum dos dois como endereco do sistema.
 

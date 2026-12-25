@@ -472,12 +472,15 @@
 
 ---
 
-> **Status: documento historico. Nao use como veredito de prontidao.**
+> **Status: documento historico ? nao use como veredito de prontidao.** As tabelas abaixo sao o catalogo
+> de telas e tabelas levantado no inicio do projeto; varias delas (deteccao de zona, eventos de camera)
+> existem no banco mas estao **vazias** e a tela mostra dado simulado. O veredito atual esta em
+> `ESTADO_ATUAL.md` e `docs/estado/09-VALIDACAO.md`.
 
 > **AVISO: este documento e um inventario historico, nao o veredito do sistema.**
 >
 > Ele foi escrito quando o catalogo de tabelas e telas foi levantado, e a frase antiga
-> "~95-100% do escopo viavel implementado" **nao vale mais** -- ela conta o que foi _desenhado_, nao o
+> Uma frase antiga de percentual de escopo implementado **nao vale mais** -- ela conta o que foi desenhado, nao o
 > que funciona em producao. Medicao de 2026-12-25 (`docs/estado/BANCO-ESTADO-REAL.md`): as tabelas
 > de deteccao existem, mas `zones`, `zone_events`, `camera_events`, `event_detections` e
 > `camera_detection_rules` estao **zeradas**, e todo dado de deteccao que aparece na tela e mock.
