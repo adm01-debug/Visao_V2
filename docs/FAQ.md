@@ -32,12 +32,10 @@ A:
 
 **Q: O sistema funciona offline?**
 
-A: Sim, o VISÃO possui modo PWA com:
-
-- Cache de interface
-- Gravações locais
-- Sincronização ao reconectar
-- Alertas offline
+A: N?o. O VIS?O precisa de internet para abrir: n?o h? cache de tela nem leitura de grava??o sem conex?o
+(mostrar tela velha faria o operador decidir com dado errado). O PWA serve apenas para receber aviso push.
+Se a conex?o cair com a tela j? aberta, o que voc? fizer entra numa fila local e ? enviado quando a
+internet volta.
 
 ---
 
@@ -77,7 +75,8 @@ A:
 - HLS
 - WebRTC
 - MJPEG
-- Câmeras USB locais
+
+C?mera USB ligada direto no computador n?o ? suportada: a c?mera precisa estar na rede (RTSP ou ONVIF).
 
 ---
 
@@ -85,11 +84,9 @@ A:
 
 **Q: Qual a precisão do reconhecimento facial?**
 
-A: Com condições ideais:
-
-- Detecção: 99%+
-- Reconhecimento: 95%+ (threshold 0.6)
-- Falsos positivos: < 1%
+A: Ainda n?o medido neste sistema. N?o temos taxa de acerto publicada nem teste com base real de
+imagens; os percentuais que apareciam aqui eram de laborat?rio de terceiros. O limiar de compara??o usado
+hoje ? 0.6, e a qualidade cai com pouca luz ou rosto de lado.
 
 Fatores que afetam:
 
@@ -186,10 +183,10 @@ A:
 
 A: Sim:
 
-- HTTPS em todas comunicações
-- Face encodings criptografados
-- Backup criptografado opcional
-- RLS no database
+- HTTPS em todas comunica??es
+- Face encodings protegidos por RLS (cada empresa s? v? o pr?prio dado) e consentimento registrado.
+  N?o h? cifra pr?pria do vetor facial hoje al?m do disco do banco.
+- Backup: o c?dado pelo provedor do banco; n?o h? backup pr?prio criptografado.
 
 ---
 

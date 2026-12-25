@@ -259,7 +259,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A) agora, porque com a comparação no navegador a cifra extra protege pouco; rever (C) quando houver clientes externos. ⚠ confirmar com quem cuida da LGPD.
 - **Etapas bloqueadas:** E026
 - **Sem resposta:** Corrigir só os documentos e não prometer criptografia do rosto.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a recomenda??o **(A)** em E026 (25/12/2026): os documentos (FAQ, SECURITY, AI_MODELS, FUNCIONALIDADES, MOBILE_GUIDE) deixam de prometer cifra do vetor facial, uso offline, c?mera USB, percentuais de precis?o e OCR por Tesseract. Nenhum c?digo mudou.
 
 ## D23 — Quando uma câmera está desarmada, o que deve parar?
 

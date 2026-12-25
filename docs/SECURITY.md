@@ -38,7 +38,7 @@ USING (auth.uid() = user_id);
 | Dado           | Método                                            |
 | -------------- | ------------------------------------------------- |
 | Senhas         | bcrypt                                            |
-| Face encodings | AES-256                                           |
+| Face encodings | RLS por empresa + consentimento registrado (sem cifra pr?pria do vetor) |
 | API keys       | SHA-256 (`api_keys.key_hash`, nunca sai do banco) |
 
 ---
