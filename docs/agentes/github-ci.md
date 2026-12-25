@@ -122,8 +122,9 @@ Exemplo: `fix(db): aponta config.toml para o projeto oficial`
 ## 6. Fluxo de branch
 
 1. Antes de começar: liste PRs abertas (`list_pull_requests`). PR aberta tocando os mesmos arquivos →
-   pare e avise o dono. Hoje a fila tem 10 PRs do Dependabot, `#162` (Prettier na `main`, toca `CLAUDE.md`
-   e `ESTADO_ATUAL.md`) e `#163` (segredos hardcoded).
+   pare e avise o dono. Medido em 2026-12-25: **2 PRs abertas**, nenhuma do Dependabot (a fila de 10
+   do Dependabot e a `#162`/`#163` citadas antes ja foram resolvidas). Confira com `gh pr list` antes de
+   confiar neste numero.
 2. Branch a partir de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
    Uma tarefa = uma branch = uma PR.
 3. Antes de cada push: `git log -1 --format='%an %s'` — se o último commit não é seu, pare.

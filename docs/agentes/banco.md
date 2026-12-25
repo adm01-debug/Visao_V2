@@ -15,25 +15,36 @@ Regras curtas em `AGENTS.md` (seção **Banco**); aqui fica o detalhe.
 `qnjozykmaeifjqpicaue` aparece só em fixture de teste de edge function
 (`supabase/functions/health/index.test.ts`) — não é banco real, não use.
 
-### O bug que isso causa hoje (não conserte de passagem — é tarefa própria)
+### O bug que isso causa hoje (resolvido em 2026-12-06)
 
-o tooling de dev já aponta para o projeto oficial (corrigido em 2026-11-22, PR #214).
+o tooling de dev ja aponta para o projeto oficial (corrigido em 2026-11-22, PR #214).
 
-Débito restante: os 14 jobs de `pg_cron` no banco que chamam edge functions ainda resolvem para o host
-morto — as chamadas HTTP falham com `Couldn't resolve host name`, e o `pg_cron` registra como **sucesso**
-porque `net.http_post()` mede o enfileiramento, não a entrega (`ESTADO_ATUAL.md:17-18`,
-`docs/estado/04-DADOS.md:246-249`). Correção é PR própria (`fix(db):`), com o dono avisado.
+Os 14 jobs de `pg_cron` que chamavam o host morto **foram corrigidos**: medido em 2026-12-25, os **70
+jobs ativos** resolvem por `public.edge_function_url(...)` e executam com sucesso (`cron.job_run_details`
+com `status=succeeded` em execucao seguida). A licao que fica: `net.http_post()` mede o **enfileiramento**,
+nao a entrega -- sucesso no `pg_cron` nao prova que a edge respondeu. Para provar entrega, olhe
+`net._http_response` e o `status_code` de cada resposta.
 
-## 2. MCP de banco nesta sessão
+## 2. Acesso ao banco nesta sessao
 
-Não existe MCP apontado para `pmzxbffnbenkmzpnbehb`. Os dois MCPs Supabase carregados são de **outros
-produtos** (CRM e Catálogo) — confira antes de usar qualquer um (`get_project_url`), porque os nomes são
-parecidos e um `execute_sql` no MCP errado escreve no banco de outro produto.
+Existe o conector **`SUPABASE_VISAO_V2_MCP`**, apontado para `pmzxbffnbenkmzpnbehb`, com
+`supabase_db_query` (SQL), `supabase_functions_invoke`/`ping` e inspecao de schemas. Ele expoe **90
+ferramentas**, incluindo escrita -- use com o cuidado do `AGENTS.md`.
 
-Sem MCP do VISÃO:
+Se ele nao estiver carregado na sessao, o mesmo conector responde por HTTP em JSON-RPC: o endereco esta em
+`mcp-config.json` na entrada `SUPABASE_VISAO_V2_MCP`. Duas armadilhas medidas em 2026-12-25:
 
-- Leitura/diagnóstico: Supabase CLI com `--project-ref pmzxbffnbenkmzpnbehb` (token do dono) ou o painel.
-- **Nunca** declare SQL "aplicado" sem saída de comando. Sem acesso → reporte e pare (`AGENTS.md` → Postura).
+- o servidor devolve **403** para `User-Agent` padrao de script (Python `urllib`, `curl`) -- mande um
+  `User-Agent` proprio;
+- `supabase_db_query` executa **um** statement por chamada; um `select` com varias colunas agrupadas numa
+  linha so funciona, mas varios `select` separados por `;` devolvem `statements: 0`.
+
+Os MCPs de **outros produtos** (CRM, Catalogo) continuam carregados na mesma sessao -- confira o projeto
+antes de usar qualquer um, porque os nomes sao parecidos e um `execute_sql` no MCP errado escreve no banco
+de outro produto.
+
+Leitura sem MCP: Supabase CLI com `--project-ref pmzxbffnbenkmzpnbehb` (token do dono) ou o painel.
+**Nunca** declare SQL "aplicado" sem saida de comando. Sem acesso e reporte e pare (`AGENTS.md` -- Postura).
 
 ## 3. Fluxo de DDL (obrigatório)
 
