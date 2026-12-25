@@ -42,11 +42,10 @@ export function CameraIngestPushCard({ cameraId, mediaHost }: CameraIngestPushCa
   const envHost = import.meta.env.VITE_MEDIA_INGEST_HOST;
   // Sem host configurado a URL de publicacao seria inventada; nesse caso o
   // cartao so informa que o servidor de video ainda nao existe.
-  const host =
-    mediaHost ?? (typeof envHost === 'string' && envHost.trim() ? envHost.trim() : null);
+  const host = mediaHost ?? (typeof envHost === 'string' && envHost.trim() ? envHost.trim() : null);
 
   const publish = useMemo(() => {
-    if (!endpoint) return null;
+    if (!endpoint || !host) return null;
     return buildPublishUrl(endpoint.protocol as IngestProtocol, host, endpoint.stream_key);
   }, [endpoint, host]);
 
