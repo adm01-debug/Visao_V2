@@ -36,6 +36,18 @@ import { PageContent } from '@/components/layout/MainLayout';
 import { useKpiGoals } from '@/hooks/useKpiGoals';
 import { toast } from 'sonner';
 
+/** Grafico so existe com medicao real: sem nota, a tela diz o motivo. */
+function EmptyChart() {
+  return (
+    <div className="h-[200px] flex flex-col items-center justify-center gap-1 text-center">
+      <p className="text-sm text-muted-foreground">Sem medição</p>
+      <p className="text-[11px] text-muted-foreground/70">
+        Nenhuma meta tem valor apurado até agora
+      </p>
+    </div>
+  );
+}
+
 export default function GoalsAlertsPage() {
   const { user: _user } = useAuth();
   // As metas vem de public.kpi_goals (por titular) aplicadas sobre o catalogo
@@ -97,9 +109,7 @@ export default function GoalsAlertsPage() {
   const comNota = collaboratorKPIs.filter((c) => c.overallScore !== null);
   const avgScore =
     comNota.length > 0
-      ? Math.round(
-          comNota.reduce((s, c) => s + (c.overallScore as number), 0) / comNota.length
-        )
+      ? Math.round(comNota.reduce((s, c) => s + (c.overallScore as number), 0) / comNota.length)
       : null;
   const onTrackCount = comNota.filter((c) => (c.overallScore as number) >= 80).length;
   const semMedicao = comNota.length === 0;
@@ -299,19 +309,27 @@ export default function GoalsAlertsPage() {
             <CardTitle className="text-sm">Distribuição de Scores</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={scoreDistribution}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
-                <XAxis dataKey="range" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                <Tooltip />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                  {scoreDistribution.map((entry, i) => (
-                    <Cell key={i} fill={entry.fill} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            {semMedicao ? (
+              <EmptyChart />
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={scoreDistribution}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                  <XAxis
+                    dataKey="range"
+                    tick={{ fontSize: 11 }}
+                    className="fill-muted-foreground"
+                  />
+                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" />
+                  <Tooltip />
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                    {scoreDistribution.map((entry, i) => (
+                      <Cell key={i} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -319,26 +337,30 @@ export default function GoalsAlertsPage() {
             <CardTitle className="text-sm">Performance por Meta</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={goalPerformance} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
-                <XAxis type="number" tick={{ fontSize: 10 }} className="fill-muted-foreground" />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  tick={{ fontSize: 9 }}
-                  width={120}
-                  className="fill-muted-foreground"
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="onTarget"
-                  name="No alvo"
-                  fill="hsl(var(--chart-1))"
-                  radius={[0, 4, 4, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {semMedicao ? (
+              <EmptyChart />
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={goalPerformance} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                  <XAxis type="number" tick={{ fontSize: 10 }} className="fill-muted-foreground" />
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    tick={{ fontSize: 9 }}
+                    width={120}
+                    className="fill-muted-foreground"
+                  />
+                  <Tooltip />
+                  <Bar
+                    dataKey="onTarget"
+                    name="No alvo"
+                    fill="hsl(var(--chart-1))"
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>
