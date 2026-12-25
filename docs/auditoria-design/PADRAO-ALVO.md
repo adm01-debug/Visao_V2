@@ -188,13 +188,13 @@ Escudo azul 40 px no menu lateral e 48 px no login. Botão de pânico vermelho, 
 
 ## Parte C — Migração: valor atual → token
 
-As contagens são de `src/` (1.081 arquivos, sem testes) no commit `38e80f1`; até o `c6034bc` nenhuma linha mudou mais que 6 usos.
+As contagens são de `src/` (1.085 arquivos, sem testes) no commit `c6034bc`.
 
 ### C1. Texto
 
 | Hoje                                                           | Usos     | Vira                                             |
 | -------------------------------------------------------------- | -------- | ------------------------------------------------ |
-| `text-[8px]`, `text-[9px]`, `text-[10px]`, `text-[11px]`       | 390      | `text-caption` (12 px)                           |
+| `text-[8px]`, `text-[9px]`, `text-[10px]`, `text-[11px]`       | 396      | `text-caption` (12 px)                           |
 | `text-[…rem]`                                                  | 3        | papel mais próximo, nunca abaixo de 12 px        |
 | `fontSize` 9 a 11 em gráfico                                   | 32 de 42 | 12                                               |
 | `CardTitle` sem tamanho (24 px por herança)                    | 115      | `text-card-title`, no próprio componente         |
@@ -208,13 +208,13 @@ As contagens são de `src/` (1.081 arquivos, sem testes) no commit `38e80f1`; at
 
 | Hoje                                                   | Usos      | Vira                                                   |
 | ------------------------------------------------------ | --------- | ------------------------------------------------------ |
-| passo `1.5` (6 px)                                     | 252       | `2` (8 px); em badge, `1`                              |
-| passo `2.5` (10 px)                                    | 59        | `3` (12 px)                                            |
+| passo `1.5` (6 px)                                     | 258       | `2` (8 px); em badge, `1`                              |
+| passo `2.5` (10 px)                                    | 60        | `3` (12 px)                                            |
 | passo `3.5` (14 px)                                    | 4         | `4` (16 px)                                            |
 | passo `5` (20 px)                                      | 20        | `6` (24 px); dentro de card, `4`                       |
-| passo `9` e `10`                                       | 34        | `8` ou `12`; recuo de ícone em campo continua `pl-9`   |
+| passo `9` e `10`                                       | 35        | `8` ou `12`; recuo de ícone em campo continua `pl-9`   |
 | `rounded` (4 px)                                       | 158       | `rounded-sm`                                           |
-| `rounded-xl`, `rounded-2xl`, `rounded-3xl`             | 75        | `rounded-lg`                                           |
+| `rounded-xl`, `rounded-2xl`, `rounded-3xl`             | 76        | `rounded-lg`                                           |
 | `z-50`                                                 | 38        | `z-modal`; no que não é janela, `z-header` ou `z-base` |
 | `z-[60]`, `z-[100]`, `z-[200]`, `z-[9998]`, `z-[9999]` | 9         | `z-toast`; nas ferramentas de depuração pode ficar     |
 | `duration-300`, `500`, `700`                           | 46, 8 e 1 | `duration-200`; gaveta, 250 ms                         |
@@ -228,7 +228,7 @@ As contagens são de `src/` (1.081 arquivos, sem testes) no commit `38e80f1`; at
 | `h-9` avulso em `Button` ou campo       | 9           | `size="sm"`                                                  |
 | `<button>` nativo com visual próprio    | 70          | `Button`, salvo onde o elemento é o próprio card ou marcador |
 | `<table>` nativa                        | 26          | `@/components/ui/table`                                      |
-| ícone de 14 px (`3.5`)                  | 152         | 16 px                                                        |
+| ícone de 14 px (`3.5`)                  | 154         | 16 px                                                        |
 | ícone de 10 px (`2.5`)                  | 14          | 12 px, só em badge                                           |
 | ícone de 28 px (`7`)                    | 13          | 24 px                                                        |
 | ícone de 40 px (`10`) em estado vazio   | parte de 47 | 48 px                                                        |
