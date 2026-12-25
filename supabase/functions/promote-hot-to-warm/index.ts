@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const rl = checkRateLimit(req, RATE_LIMITS.strict, 'promote-hot-to-warm', cors);
+  const rl = checkRateLimit(req, RATE_LIMITS.sensitive, 'promote-hot-to-warm', cors);
   if (!rl.allowed) return rl.response;
 
   const done = logger.time('promote-hot-to-warm');

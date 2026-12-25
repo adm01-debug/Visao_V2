@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const rl = checkRateLimit(req, RATE_LIMITS.strict, 'archive-warm-to-cold', cors);
+  const rl = checkRateLimit(req, RATE_LIMITS.sensitive, 'archive-warm-to-cold', cors);
   if (!rl.allowed) return rl.response;
 
   const done = logger.time('archive-warm-to-cold');

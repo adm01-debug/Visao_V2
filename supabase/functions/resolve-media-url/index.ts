@@ -136,13 +136,8 @@ Deno.serve(async (req) => {
     });
   }
 
-  const rl = await checkRateLimit(user.id, RATE_LIMITS.default);
-  if (!rl.allowed) {
-    return new Response(JSON.stringify({ error: 'rate_limited' }), {
-      status: 429,
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
-  }
+  const rl = checkRateLimit(req, RATE_LIMITS.standard, 'resolve-media-url', cors);
+  if (!rl.allowed) return rl.response;
 
   let body: { asset_id?: string; restore_tier?: 'Bulk' | 'Expedited' };
   try {
