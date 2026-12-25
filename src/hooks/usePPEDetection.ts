@@ -1,5 +1,5 @@
 /**
- * VISÃƒO - usePPEDetection (Refactored)
+ * VISÃO - usePPEDetection (Refactored)
  * Composing from sub-hooks: usePPEVisionAI, usePPELocalML
  */
 
