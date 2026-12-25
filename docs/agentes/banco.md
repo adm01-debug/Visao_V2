@@ -15,7 +15,7 @@ Regras curtas em `AGENTS.md` (seção **Banco**); aqui fica o detalhe.
 `qnjozykmaeifjqpicaue` aparece só em fixture de teste de edge function
 (`supabase/functions/health/index.test.ts`) — não é banco real, não use.
 
-### O bug que isso causa hoje (resolvido em 2026-12-06)
+### O bug que isso causava (corrigido, medido em 2026-12-25)
 
 o tooling de dev ja aponta para o projeto oficial (corrigido em 2026-11-22, PR #214).
 
@@ -24,6 +24,14 @@ jobs ativos** resolvem por `public.edge_function_url(...)` e executam com sucess
 com `status=succeeded` em execucao seguida). A licao que fica: `net.http_post()` mede o **enfileiramento**,
 nao a entrega -- sucesso no `pg_cron` nao prova que a edge respondeu. Para provar entrega, olhe
 `net._http_response` e o `status_code` de cada resposta.
+
+**Seguranca dos crons:** das 70 edges de cron, **68** recebem o segredo por
+`public.edge_function_cron_extra_headers(nome)` e **2** por `public.cron_internal_secret()`. Teste anonimo
+com a chave publica devolve **401** em `cron-watchdog`, `monitoring-center-dispatch`,
+`maintenance-alerts-dispatch`, `vault-coverage-watchdog`, `stream-health-probe` e `webhook-retry`. A regra
+que sustenta isso e a migration `20261211120000_crons_entregam_segredo_a_todas_as_edges.sql`, que tem um
+bloco `DO $prova$` que aborta se alguma edge de cron ficar sem segredo. Cron novo **sem** segredo quebra esse
+contrato -- a edge passa a ser acionavel por qualquer um na internet.
 
 ## 2. Acesso ao banco nesta sessao
 
