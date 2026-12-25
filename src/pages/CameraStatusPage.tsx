@@ -109,7 +109,6 @@ export default function CameraStatusPage() {
     restarts,
     loading: healthLoading,
     reload,
-    triggerManualRestart,
   } = useStreamHealth();
   const [camera, setCamera] = useState<CameraRow | null>(null);
   const [loadingCamera, setLoadingCamera] = useState(true);
@@ -195,8 +194,8 @@ export default function CameraStatusPage() {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => void triggerManualRestart(id)}
-              disabled={healthLoading}
+              title="Reinicio automatico ainda nao disponivel: o sistema so registra o pedido, nada executa"
+              disabled
             >
               <RotateCcw className="mr-1 h-4 w-4" /> Reiniciar stream
             </Button>
