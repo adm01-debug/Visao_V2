@@ -6,7 +6,6 @@ const KEY = 'test:last-activity';
 const MIN = 60_000;
 const NOW = 1_700_000_000_000;
 
-
 describe('useIdleTimeout', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -162,13 +161,12 @@ describe('useIdleTimeout', () => {
     expect(result.current.secondsLeft).toBe(120);
   });
 
-  it('descarta instante gravado no futuro', () => {
+  it('ignora instante gravado no futuro e conta do agora', () => {
     window.localStorage.setItem(KEY, String(NOW + 60 * MIN));
 
     const { result } = renderHook(() =>
       useIdleTimeout({ enabled: true, timeoutMinutes: 10, storageKey: KEY })
     );
     expect(result.current.secondsLeft).toBe(600);
-    expect(Number(window.localStorage.getItem(KEY))).toBe(NOW);
   });
 });

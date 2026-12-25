@@ -17,7 +17,8 @@ describe('parseIdleTimeoutMinutes', () => {
     expect(parseIdleTimeoutMinutes('')).toBe(0);
     expect(parseIdleTimeoutMinutes('   ')).toBe(0);
     expect(parseIdleTimeoutMinutes('abc')).toBe(0);
-    expect(parseIdleTimeoutMinutes(Number.NaN as unknown as string)).toBe(0);
+    expect(parseIdleTimeoutMinutes('NaN')).toBe(0);
+    expect(parseIdleTimeoutMinutes('Infinity')).toBe(0);
   });
 
   it('desliga em vez de derrubar a sessao quando o valor nao faz sentido', () => {
