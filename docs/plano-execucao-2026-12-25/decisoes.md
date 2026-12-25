@@ -404,7 +404,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque ninguém compra hoje e a página só cria obrigação que o sistema não cumpre.
 - **Etapas bloqueadas:** E024
 - **Sem resposta:** Aplicar a (B): some o preço e a promessa, e a página continua no ar.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a op??o **(B)** em E024 (25/12/2026) ? pre?o, SSO, SLA 99.9%, cobran?a proporcional e ofertas JSON-LD removidos; a p?gina continua no ar como "Sob consulta".
 
 ## D36 — Quem pode apagar uma gravação pela tela?
 
