@@ -6,13 +6,29 @@ const toastSuccess = vi.fn();
 const toastError = vi.fn();
 const toastInfo = vi.fn();
 
-// Com user nulo o mount do hook nem toca no banco; o `from` vazio garante que,
-// se algum dia tocar, o teste falha alto em vez de passar por engano (o encadeamento
-// assincrono do mock antigo corria em ordem diferente no Windows e derrubava a suite).
+// Mock tolerante a qualquer encadeamento do client: o carregamento/mount do hook faz
+// select().eq().order().limit() e insert().select(), e nada disso e o objeto do teste.
+function chain(): unknown {
+  const node: Record<string, unknown> = {};
+  for (const metodo of [
+    'select',
+    'eq',
+    'order',
+    'limit',
+    'insert',
+    'update',
+    'single',
+    'maybeSingle',
+  ]) {
+    node[metodo] = async () => node;
+  }
+  return node;
+}
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invoke(...args) },
-    from: () => ({}),
+    from: () => chain(),
   },
 }));
 
