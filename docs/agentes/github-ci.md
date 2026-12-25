@@ -5,7 +5,7 @@ Regras curtas em `AGENTS.md` (seção **Fluxo Git**).
 
 ## 1. Repo
 
-- `adm01-debug/Visao_V2`, privado, branch padrão `main`. CODEOWNERS = `@adm01-debug` em tudo
+- `adm01-debug/Visao_V2`, **publico**, branch padrão `main`. CODEOWNERS = `@adm01-debug` em tudo
   (`.github/CODEOWNERS`).
 - Escrita: MCP **`GITHUB - MCP - FOREVER`**. O MCP padrão do GitHub devolve 403 em write neste org —
   use-o só para leitura (`list_pull_requests`, `get_file_contents`).
@@ -44,7 +44,7 @@ Consequências práticas:
   bloqueando. O comando manual `db:check:cron-jobs` é estrito e sai 3 em banco atrasado.
 - Mudou o perímetro (checks, proteção, workflow) → atualize este arquivo na mesma PR.
 
-## 3. Workflows (43 arquivos em `.github/workflows/`)
+## 3. Workflows (48 arquivos em `.github/workflows/`)
 
 Medição da auditoria (`docs/estado/05-INFRA-CI.md`): **0 workflows protegem algo hoje**, 18 executariam um
 gate real se a instalação de dependências funcionasse, 24 não protegeriam nada nem assim. Não confira
