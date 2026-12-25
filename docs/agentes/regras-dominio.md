@@ -29,9 +29,9 @@ trilha de auditoria é falha de compliance, não detalhe.
 ## 3. Evidência e cadeia de custódia
 
 Fluxo já implementado, com edges próprias — não reimplemente, estenda:
-`evidence-custody` → `evidence-seal` → `evidence-dossier` → `evidence-exports`, com
-`timeline-attestation` e a tela `AttestationConferencePage`. Selo e atestação são a prova jurídica do
-clipe: nunca gere, reescreva ou apague registro de custódia "para testar". Gravação envelhecida vai de
+`evidence-seal` -> `evidence-share`, com `timeline-attest` e a tela `AttestationConferencePage`.
+A categoria de menu `evidence-exports` (em `src/components/sidebar/config/categories.ts`) agrupa os
+selos em lote; ela e tela, **nao** edge function -- nao procure por uma edge com esse nome.
 quente para frio por `archive-warm-to-cold`; retenção tem registro próprio
 (`db:check:retention-registry`, `db:check:retention-alerts`).
 
@@ -70,7 +70,7 @@ Regra: antes de escrever verificação nova de domínio, liste os `db:check:*` e
 - Rota nova = `lazy()` em `src/App.tsx` + entrada na navegação. Sem entrada na UI não é entregue.
 - Estados de erro, loading e vazio são obrigatórios; skeleton tem gate anti-CLS
   (`npm run check:skeletons`).
-- São 83 páginas e ~645 componentes: procure o componente equivalente antes de criar outro.
+  São 76 rotas registradas em `src/App.tsx` (`lazy(`) e 549 componentes em `src/components`. Procure o equivalente antes de criar outro.
 
 ## 7. Centrais de monitoramento e colaboração
 
