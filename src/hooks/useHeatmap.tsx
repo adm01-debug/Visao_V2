@@ -224,7 +224,14 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
           .order('period_start', { ascending: true })
           .limit(500);
 
-        const { data } = await query;
+        const { data, error: erroConsulta } = await query;
+        if (erroConsulta) {
+          // Antes o erro era descartado e a tela ficava igual a "sem movimento".
+          setErroHistorico(erroConsulta.message);
+          setPoints([]);
+          return;
+        }
+        setErroHistorico(null);
         if (!data || data.length === 0) {
           setPoints([]);
           return;
@@ -242,18 +249,13 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
               timestamp: snap.period_start ? new Date(snap.period_start) : new Date(),
             }));
           }
-          // Snapshot sem pontos detalhados: centraliza no grid
-          return [
-            {
-              x: width / 2,
-              y: height / 2,
-              value: snap.avg_intensity,
-              timestamp: snap.period_start ? new Date(snap.period_start) : new Date(),
-            },
-          ];
+          // Snapshot sem coordenadas nao gera ponto: desenhar no centro criava uma
+          // mancha de calor que nunca existiu.
+          return [];
         });
         setPoints(points);
-      } catch {
+      } catch (err) {
+        setErroHistorico(err instanceof Error ? err.message : 'Falha ao carregar o historico');
         setPoints([]);
       }
     },
@@ -266,10 +268,10 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
   }, []);
 
   // Nome mantido por compatibilidade de assinatura; a semantica e exportar a
-  // imagem renderizada, nao persistir snapshot no banco. `heatmap_snapshots`
-  // nao tem escritor: a visualizacao calcula tudo de `zone_events` +
-  // `recognition_logs` em tempo real, e `loadHistory` le a tabela quando
-  // existirem linhas gravadas por outro componente no futuro.
+  // imagem renderizada, nao persistir snapshot no banco. A visualizacao calcula
+  // tudo de `zone_events` + `recognition_logs` em tempo real; a tabela
+  // `heatmap_snapshots` existe desde a migration 20261212120000 e `loadHistory`
+  // le o que estiver gravado nela.
   const saveSnapshot = useCallback(
     async (): Promise<string | null> => getImageData(),
     [getImageData]
