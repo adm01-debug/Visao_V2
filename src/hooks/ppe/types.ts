@@ -9,7 +9,8 @@ export type PPEStatus = 'detected' | 'missing' | 'unknown';
 export interface PPEItem {
   type: PPEType;
   status: PPEStatus;
-  confidence: number;
+  /** null = a IA nao informou confianca; nunca inventar um valor. */
+  confidence: number | null;
   detectionMethod: 'vision-ai' | 'local-ml' | 'heuristic';
 }
 

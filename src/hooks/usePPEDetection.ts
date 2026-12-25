@@ -64,6 +64,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const trackingCache = useRef<Map<string, { lastSeen: number; trackingId: string }>>(new Map());
   const loadTriggered = useRef(false);
+  const erroVisionRef = useRef<string | null>(null);
 
   const {
     detectObjects,
@@ -81,7 +82,16 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     if (mlError)
       onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecÃ§Ã£o: ${mlError}`));
   }, [mlError]);
-  const { detectWithVisionAI } = usePPEVisionAI();
+  const { detectWithVisionAI } = usePPEVisionAI({
+    onError: (mensagem) => {
+      // Um aviso por motivo: mostra que a analise visual caiu em vez de exibir
+      // "todos sem EPI".
+      if (erroVisionRef.current !== mensagem) {
+        erroVisionRef.current = mensagem;
+        toast.warning(`Analise visual falhou: ${mensagem}`);
+      }
+    },
+  });
   const { detectWithLocalML } = usePPELocalML();
 
   // `ppe_configs` e por camera (N-073). A aba de configuracao ja gravava nela,
@@ -215,6 +225,12 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
           }
 
           const missingItems = items.filter((i) => i.status === 'missing').map((i) => i.type);
+          // Menor confianca entre os itens que faltaram (null = IA nao soube dizer).
+          // Antes gravava o LIMIAR, como se a deteccao tivesse essa certeza exata.
+          const confiancas = items
+            .filter((i) => i.status === 'missing' && i.confidence != null)
+            .map((i) => i.confidence as number);
+          const confiancaViolacao = confiancas.length > 0 ? Math.min(...confiancas) : null;
           const isCompliant =
             missingItems.length === 0 &&
             items.filter((i) => i.status === 'detected').length >= requiredPPE.length * 0.5;
@@ -263,7 +279,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
                   zone_id: zonaReal ?? null,
                   camera_id: zoneConfig.cameraId,
                   missing_items: missingItems,
-                  confidence: Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
+                  confidence:
+                    confiancaViolacao ??
+                    Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
                   acknowledged: false,
                   metadata: { tracking_id: trackingId, origin: 'browser' },
                 })
@@ -490,7 +508,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       const { data, error } = await supabase
         .from('ppe_violations')
         .select(
-          'id, zone_id, camera_id, missing_items, acknowledged, metadata, created_at, ppe_zones!inner(name)'
+          // Juncao opcional: com !inner, violacao sem zona (ou com zona removida da
+          // FK) desaparecia do historico -- o operador nao via a propria ocorrencia.
+          'id, zone_id, camera_id, missing_items, acknowledged, metadata, created_at, ppe_zones(name)'
         )
         .order('created_at', { ascending: false })
         .limit(_limit);
@@ -518,7 +538,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
             id: row.id,
             personId: meta.tracking_id ?? '',
             zoneId: row.zone_id,
-            zoneName: zn ?? '',
+            zoneName: zn ?? 'Sem zona',
             cameraId: row.camera_id,
             missingItems: (row.missing_items ?? []) as PPEType[],
             timestamp: new Date(row.created_at),
