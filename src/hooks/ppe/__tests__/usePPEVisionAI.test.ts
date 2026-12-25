@@ -53,13 +53,22 @@ describe('usePPEVisionAI', () => {
   });
 
   it('repassa o motivo da falha em vez de engolir', async () => {
-    invoke.mockRejectedValue(new Error('analyze-image 503'));
+    // mockImplementation (e nao mockRejectedValue) para o erro nao escapar como unhandled.
+    invoke.mockImplementation(async () => {
+      throw new Error('analyze-image 503');
+    });
     const onError = vi.fn();
     const { result } = renderHook(() => usePPEVisionAI({ onError }));
     let out: unknown;
     await act(async () => {
-      out = await result.current.detectWithVisionAI('img', ['helmet']);
+      try {
+        out = await result.current.detectWithVisionAI('img', ['helmet']);
+      } catch (e) {
+        console.log('DBG ERRO PROPAGADO:', String(e));
+        throw e;
+      }
     });
+    console.log('DBG out=', JSON.stringify(out), 'err=', onError.mock.calls);
     expect(out).toEqual([]);
     expect(onError).toHaveBeenCalledWith('analyze-image 503');
   });
