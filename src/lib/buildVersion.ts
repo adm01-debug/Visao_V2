@@ -37,6 +37,7 @@ async function purgeCaches(): Promise<void> {
 }
 
 export async function forceBundleRefresh(reason: string): Promise<void> {
+  if (typeof window === 'undefined') return;
   const alreadyReloaded = sessionStorage.getItem(RELOAD_FLAG) === '1';
   await purgeCaches();
   if (alreadyReloaded) {
@@ -58,7 +59,8 @@ export async function forceBundleRefresh(reason: string): Promise<void> {
   }
 }
 
-async function checkVersion(): Promise<void> {
+/** Exportada para teste: compara /version.json com o id embutido no bundle. */
+export async function checkVersion(): Promise<void> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10_000);
   try {
@@ -70,7 +72,9 @@ async function checkVersion(): Promise<void> {
     if (!res.ok) return;
     const payload = (await res.json()) as { buildId?: string } | null;
     const remote = payload?.buildId;
-    if (!remote || remote === CURRENT_BUILD_ID) {
+    // "unknown"/vazio e build de versao.json antigo: recarregar por isso
+    // deixava a aba presa em loop de refresh sem versao nova publicada.
+    if (!remote || remote === 'unknown' || remote === CURRENT_BUILD_ID) {
       if (remote === CURRENT_BUILD_ID) {
         try {
           sessionStorage.removeItem(RELOAD_FLAG);

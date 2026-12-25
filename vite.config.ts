@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -44,6 +44,25 @@ const BUILD_ID = createHash('sha256')
   .slice(0, 12);
 const BUILD_ID_TIMESTAMP = Date.now().toString();
 
+/**
+ * Grava `dist/version.json` com o mesmo BUILD_ID injetado no bundle. Antes,
+ * o arquivo era extraido do JS depois do build e saia como "unknown", e o
+ * vigia de versao recarregava a aba de quem ja estava na versao certa.
+ */
+function versionJsonPlugin(): Plugin {
+  return {
+    name: 'visao-version-json',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ buildId: BUILD_ID, timestamp: Date.now() }),
+      });
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode }) => ({
   define: {
@@ -56,6 +75,7 @@ export default defineConfig(async ({ mode }) => ({
   },
   plugins: [
     react(),
+    versionJsonPlugin(),
     // `lovable-tagger` e importado sob demanda: o pacote declara
     // `tailwindcss/resolveConfig.js`, que nao existe no Tailwind 4. Um import
     // estatico aqui faz qualquer ferramenta que carregue este arquivo
