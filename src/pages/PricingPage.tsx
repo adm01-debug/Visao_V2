@@ -26,7 +26,7 @@ const TIERS: Tier[] = [
     id: 'free',
     name: 'Free',
     price: 'R$ 0',
-    period: '/mês',
+    period: '',
     description: 'Para começar a testar visão computacional',
     features: [
       'Até 2 câmeras',
@@ -40,7 +40,7 @@ const TIERS: Tier[] = [
   {
     id: 'pro',
     name: 'Pro',
-    price: 'R$ 149',
+    price: 'Sob consulta',
     period: '/mês',
     description: 'Operações profissionais com IA avançada',
     features: [
@@ -51,8 +51,8 @@ const TIERS: Tier[] = [
       'ALPR (leitura de placas)',
       'Suporte prioritário',
     ],
-    cta: 'Assinar Pro',
-    href: '/auth?plan=pro',
+    cta: 'Falar com vendas',
+    href: 'mailto:vendas@visao.app',
     featured: true,
   },
   {
@@ -63,10 +63,10 @@ const TIERS: Tier[] = [
     description: 'Escala corporativa com SLA garantido',
     features: [
       'Câmeras ilimitadas',
-      'SSO SAML + multi-tenant',
+      'Multi-empresa com dados isolados',
       'Retenção customizável',
       'API REST v1 + SDK TypeScript',
-      'SLA 99.9% + suporte dedicado',
+      'Suporte dedicado',
       'On-premise disponível',
     ],
     cta: 'Falar com vendas',
@@ -77,7 +77,7 @@ const TIERS: Tier[] = [
 const FAQ = [
   {
     q: 'Posso mudar de plano depois?',
-    a: 'Sim, upgrade/downgrade a qualquer momento com cobrança proporcional.',
+    a: 'Fale com vendas: a mudanca de plano e combinada caso a caso. Nao existe cobranca automatica hoje.',
   },
   {
     q: 'Preciso de cartão para o plano Free?',
@@ -98,27 +98,20 @@ export default function PricingPage() {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'VISÃO — Vigilância com IA',
-    description: 'SaaS de vigilância inteligente com IA Gemini. 3 planos: Free, Pro, Enterprise.',
-    offers: TIERS.map((t) => ({
-      '@type': 'Offer',
-      name: t.name,
-      price: t.price.replace(/\D/g, '') || '0',
-      priceCurrency: 'BRL',
-      description: t.description,
-    })),
+    description: 'SaaS de vigilancia inteligente com IA Gemini. Planos sob consulta.',
   };
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Preços VISÃO — Vigilância IA a partir de R$ 0/mês</title>
+        <title>Planos VISAO</title>
         <meta
           name="description"
-          content="Planos VISÃO: Free (2 câmeras), Pro (R$ 149/mês, 20 câmeras + ALPR), Enterprise (ilimitado, SSO, SLA 99.9%). Sem cartão no Free."
+          content="Planos VISAO sob consulta. Comece gratis e fale com vendas para ampliar."
         />
         <link rel="canonical" href="/precos" />
         <meta property="og:title" content="Preços VISÃO — Vigilância IA" />
-        <meta property="og:description" content="3 planos flexíveis. Comece grátis." />
+        <meta property="og:description" content="Planos sob consulta. Comece gratis." />
         <meta property="og:type" content="website" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
