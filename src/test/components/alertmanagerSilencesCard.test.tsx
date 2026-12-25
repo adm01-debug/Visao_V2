@@ -13,6 +13,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
 }));
 
+const log: unknown[] = [];
 function renderCard() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -66,6 +67,6 @@ describe('AlertmanagerSilencesCard', () => {
       expect(screen.queryByText(/Nenhum silence ativo/)).not.toBeInTheDocument();
     });
     expect(screen.queryByText(/Falha ao listar/)).not.toBeInTheDocument();
-    throw new Error('DOMTAIL=' + document.body.innerHTML.slice(-1500));
+    expect({ calls: invoke.mock.calls.length, args: invoke.mock.calls[0] }).toEqual('X');
   });
 });
