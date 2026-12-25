@@ -10,11 +10,9 @@ const toastInfo = vi.fn();
 // select().eq().order().limit() e insert().select(), e nada disso e o objeto do teste.
 function chain(): unknown {
   const node: Record<string, unknown> = {};
-  const result = Promise.resolve({ data: [], error: null });
   for (const metodo of ['select', 'eq', 'order', 'limit', 'insert', 'update', 'single', 'maybeSingle']) {
-    node[metodo] = () => node;
+    node[metodo] = async () => node;
   }
-  node.then = (ok: never, fail: never) => result.then(ok, fail);
   return node;
 }
 
@@ -25,8 +23,9 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+// Sem usuario, o mount do hook retorna cedo e o teste mede so o testNotification.
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'user-1' } }),
+  useAuth: () => ({ user: null }),
 }));
 
 vi.mock('sonner', () => ({
