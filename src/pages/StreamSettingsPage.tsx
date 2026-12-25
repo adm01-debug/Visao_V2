@@ -43,7 +43,7 @@ function protocoloValido(valor: unknown): valor is DbCameraUpdate['stream_protoc
  * consegue concluir (RTSP sem servidor de midia, CORS fechado). Antes disso,
  * qualquer rtsp:// e qualquer .m3u8 viravam "conectado" (N-040).
  */
-export type StreamTestState = 'testing' | 'connected' | 'unknown' | 'error';
+export type StreamTestState = 'connected' | 'unknown' | 'error';
 
 export default function StreamSettingsPage() {
   const { refresh: _refreshPaths } = useMediaMTX({ autoRefresh: false });
