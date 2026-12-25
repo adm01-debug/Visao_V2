@@ -19,9 +19,7 @@ import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
 export default function StreamHealthPage() {
-  // triggerManualRestart desativado a pedido da etapa E009: nao existe executor do reinicio
-  // (o hook so grava em stream_restart_events). Volta em E146. N-041.
-  const { summaries, restarts, loading, reload } = useStreamHealth();
+  const { summaries, restarts, loading, reload, triggerManualRestart } = useStreamHealth();
 
   return (
     <PageContent>
@@ -86,8 +84,7 @@ export default function StreamHealthPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        title="Reinicio automatico ainda nao disponivel: o sistema so registra o pedido, nada executa"
-                        disabled
+                        onClick={() => void triggerManualRestart(s.camera_id)}
                       >
                         <RotateCcw className="h-3 w-3 mr-1" />
                         Restart
