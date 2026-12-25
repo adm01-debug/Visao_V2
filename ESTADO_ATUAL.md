@@ -15,9 +15,9 @@ Mas há um cabo desligado entre a nuvem e o produto, e ele explica quase tudo o 
 
 > [!NOTE]
 > **Corrigido em 2026-12-25.** Este relatório é de 2026-08-16 e fica como registro histórico.
-> O host morto foi eliminado: supabase/config.toml:1 já é pmzxbffnbenkmzpnbehb, a migration
-> 20261126221000_cron_edge_function_url_helpers.sql (#232) passou as 14 rotinas a montar a URL de
-> edge_function_url() (GUC → internal_cron_secrets), e .env.production está limpo.
+> O host morto foi eliminado: `supabase/config.toml:1` já é `pmzxbffnbenkmzpnbehb`, a migration
+> `20261126221000_cron_edge_function_url_helpers.sql` (#232) passou as 14 rotinas a montar a URL de
+> `edge_function_url()` (GUC → `internal_cron_secrets`), e `.env.production` está limpo.
 > Nenhum texto abaixo sobre esse host descreve o sistema hoje.
 
 > **As 14 rotinas agendadas que chamam Edge Functions apontam para um host que não existe mais.
