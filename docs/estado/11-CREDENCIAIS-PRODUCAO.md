@@ -117,14 +117,14 @@ Cruzamento de `Deno.env.get()` em `supabase/functions/` com os segredos presente
 O conector `SUPABASE_VISAO_V2_MCP` foi reaberto nesta data e o estado acima foi **medido de novo**, agora
 com resposta real de cada edge em vez de leitura de código.
 
-| Acesso                        | Resultado medido                                                                         |
-| ----------------------------- | ---------------------------------------------------------------------------------------- |
-| Banco (SQL)                   | **OK** — PostgreSQL 17.6, projeto `pmzxbffnbenkmzpnbehb`, `select 1` respondendo           |
-| Edge publicada                | **OK** — `detect-behavior`, `detect-faces`, `analyze-license-plate` respondem validação     |
-| Edge que exige segredo        | **OK** — `frame-producer` devolve `401 unauthorized` sem o header de cron                  |
-| Migrations aplicadas          | **53** registradas; 470 no repositório (ver §5.2)                                          |
-| Vercel                        | site publicado em `visao-v2-kappa.vercel.app`; sem acesso ao painel pela automação         |
-| GitHub (escrita)              | **OK** — branch e push desta sessão                                                        |
+| Acesso                 | Resultado medido                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| Banco (SQL)            | **OK** — PostgreSQL 17.6, projeto `pmzxbffnbenkmzpnbehb`, `select 1` respondendo        |
+| Edge publicada         | **OK** — `detect-behavior`, `detect-faces`, `analyze-license-plate` respondem validação |
+| Edge que exige segredo | **OK** — `frame-producer` devolve `401 unauthorized` sem o header de cron               |
+| Migrations aplicadas   | **53** registradas; 470 no repositório (ver §5.2)                                       |
+| Vercel                 | site publicado em `visao-v2-kappa.vercel.app`; sem acesso ao painel pela automação      |
+| GitHub (escrita)       | **OK** — branch e push desta sessão                                                     |
 
 ### Segredos: confirmado com resposta real, não com leitura de código
 
