@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
+import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const {
   fromMock,
@@ -63,6 +65,8 @@ const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedVal
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   createElement(QueryClientProvider, { client: queryClient }, children);
+
+import { useCameraPatrols, useCreatePatrol, useDeletePatrol } from '../useCameraPatrols';
 
 const patrolRow = (over: Record<string, unknown> = {}) => ({
   id: 'p1',
