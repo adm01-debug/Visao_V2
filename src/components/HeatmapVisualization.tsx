@@ -246,6 +246,15 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
         </TabsList>
 
+        {heatmap.erroHistorico && (
+          <div
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            Nao foi possivel carregar o historico do mapa de calor: {heatmap.erroHistorico}
+          </div>
+        )}
+
         <TabsContent value="matrix">
           <HeatmapMatrixTab zoneActivities={zoneActivities} loading={loading} />
         </TabsContent>
