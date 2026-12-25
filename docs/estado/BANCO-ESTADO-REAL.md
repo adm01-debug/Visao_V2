@@ -160,3 +160,106 @@ e nenhuma falha de cron nas 2 h seguintes à aplicação.
 
 Ainda **não** aplicada por decisão (apaga dado): `20261207100000_limpa_alertas_semeados` (24.312 alertas
 sintéticos). Backup completo em `_tmp/visao-backup-20261208/alerts.csv` antes de qualquer exclusão.
+
+---
+
+# Preparação do plano de 200 etapas — medidas de 2026-12-25 (E001 a E005)
+
+Medido com SQL real no projeto `pmzxbffnbenkmzpnbehb` (PostgreSQL 17.6) e com chamada HTTP real às edge
+functions publicadas. Tudo o que está aqui foi **observado**, não deduzido de código.
+
+## E001 — a `main` não divergiu do plano
+
+Base do plano: `0c13374`. Até 2026-12-25 a `main` andou **2 commits** (`#734`, que é o próprio plano, e o
+grafo do Graphify em `#733`), tocando **28 arquivos, todos dentro de `docs/plano-execucao-2026-12-25/`**.
+Nenhuma etapa cita arquivo alterado desde a base, então **nenhuma etapa ficou obsoleta**.
+
+## E003 — migrations: aplicado de verdade ≠ registrado no histórico
+
+**470** migrations no repositório, **53** no registro `schema_migrations`. A diferença são 416 migrations
+antigas aplicadas por fora do CLI, sem registro — histórico não instrumentado, **não** funcionalidade
+faltando.
+
+Prova por resultado: as migrations de 13–24/12 criam 28 tabelas e **9 não existem no banco**. Essas 9 têm
+**uso zero** no código (`git grep` em `src/` e `supabase/functions/` retorna 0 arquivos para cada):
+
+| Tabela da migration que não existe | Uso no código |
+| ---------------------------------- | ------------- |
+| `analysis_sessions`                | 0             |
+| `camera_snapshots`                 | 0             |
+| `continuous_analysis_configs`      | 0             |
+| `heatmap_data`                     | 0             |
+| `notification_history`             | 0             |
+| `notification_templates`           | 0             |
+| `recording_sessions`               | 0             |
+| `rule_violations`                  | 0             |
+| `stream_stats`                     | 0             |
+
+As demais **existem e são usadas**: `zones`, `zone_events`, `registered_persons`, `recognition_logs`,
+`stream_recordings`, `video_clips`, `ppe_zones`, `recording_configs`.
+
+**Regra prática:** neste repositório, "migration aplicada" se prova **pelo objeto existir**, nunca pela
+linha do registro. Um `supabase db push` contra produção tentaria reexecutar 416 migrations antigas.
+
+## E004 — as rotinas chegam às edges; o que falta é dado para processar
+
+Os 70 jobs ativos **executam com sucesso** (`frame-producer-tick`: 6 execuções seguidas `succeeded`) e as
+edges respondem **HTTP 200**. O problema não está no caminho banco → edge.
+
+O que as respostas mostram é **volume zero**:
+
+```
+{"ok":true,"enviados":{"recognition_logs":0,"zone_events":0,"camera_events":0,"video_clips":0}}
+{"ok":true,"processed":0,"captured":0,"skipped":0,"failed":0,"reasons":{}}
+{"ok":true,"processed":0,"reason":"no_onvif_cameras"}
+{"probed":2,"failed":2}
+```
+
+Contagens reais de produção:
+
+| Tabela                   | Linhas | Leitura                                       |
+| ------------------------ | -----: | --------------------------------------------- |
+| `cameras`                |      2 | ambas `status=online`, `stream_url` **vazio** |
+| `camera_events`          |  **0** | nada capturado                                |
+| `zone_events`            |  **0** | detecção de zona nunca disparou               |
+| `zones`                  |  **0** | nenhuma zona cadastrada                       |
+| `event_detections`       |  **0** | —                                             |
+| `event_alerts`           |  **0** | —                                             |
+| `camera_detection_rules` |  **0** | nenhuma regra de detecção cadastrada          |
+| `plate_detections`       |    100 | **100% mock** (ver abaixo)                    |
+| `behavior_analyses`      |    100 | **100% mock** (todas `camera_id IS NULL`)     |
+
+As duas câmeras são **dados de exemplo**: IDs sequenciais `d0a1b2c3-0000-4000-8000-00000000000{1,2}`,
+`stream_url` vazio, `last_activity` nulo — e ainda assim marcadas `online`. É por isso que
+`stream-health-probe` devolve `probed:2, failed:2`.
+
+**Nenhum stream real foi processado.** O pipeline tem câmera cadastrada, não câmera conectada.
+
+## E005 — IA de visão: código pronto, provedor ausente
+
+`POST /functions/v1/detect-behavior` com payload válido devolve, literalmente:
+
+```
+{"error":"Nenhum provedor de vis?o configurado: defina SILICONFLOW_API_KEY
+ (ou, no modo antigo, LOVABLE_API_KEY) nos segredos das edge functions."}
+```
+
+`analyze-license-plate` e `detect-faces` **validam entrada** (400 com detalhe de campo), ou seja, estão
+publicadas e corretas. O bloqueio é o segredo, não o código. São **7 edges** no mesmo ponto.
+
+## Segurança de cron — já resolvida (verificado, não presumido)
+
+Chamada anônima com a chave pública devolve **401** em `cron-watchdog`, `monitoring-center-dispatch`,
+`maintenance-alerts-dispatch`, `vault-coverage-watchdog`, `stream-health-probe` e `webhook-retry`.
+`frame-producer` também devolve 401. A proteção vem de `edge_function_cron_extra_headers` +
+`internal_cron_secrets`. **Nenhum dos 70 jobs está exposto.**
+
+## O que destrava o sistema de visão (decisão do dono)
+
+O código está inteiro e publicado. Falta, em ordem de custo:
+
+1. **Conta no provedor de visão** (SiliconFlow ou Lovable) → destrava as 7 edges de IA com **uma** chave.
+2. **Câmera real** com `stream_url` publicado no MediaMTX → destrava captura, zona, permanência e contagem.
+   Sem isso, mesmo com provedor, o `process-frame` não tem imagem para analisar.
+3. **Cadastrar zonas e regras de detecção** (`zones` e `camera_detection_rules` estão zeradas) → sem
+   nenhuma regra, não há alerta a gerar.
