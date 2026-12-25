@@ -48,6 +48,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Etapas bloqueadas:** E023, E155
 - **Sem resposta:** Seguir com o motor local e esconder o cartão do InsightFace, sem apagar o código dele.
 - **Resposta:** (quem, quando)
+- **Aplicado em E023 (25/12/2026, sessao claude):** caminho seguro da decisao -- o cartao `InsightFaceMigrationBanner` nao anuncia mais "ArcFace ativo" (so aparece quando ha pendencia real de migracao), some em banco vazio e em erro de consulta, e perdeu a frase de 99,8% de precisao. `src/lib/insightface` e as edges `insightface-*` permanecem, como manda a etapa.
 
 ## D05 — Onde vai rodar o servidor que recebe o vídeo das câmeras?
 
