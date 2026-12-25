@@ -26,7 +26,8 @@ interface StreamConfigPanelProps {
   cameraName?: string;
   initialStreamUrl?: string;
   onSave?: (config: Partial<StreamSource>) => void;
-  onTest?: (url: string) => Promise<boolean>;
+  /** `connected` so quando algo confirmou a conexao; `unknown` quando nao ha como provar. */
+  onTest?: (url: string) => Promise<'connected' | 'unknown' | 'error'>;
   className?: string;
 }
 
@@ -48,7 +49,7 @@ export function StreamConfigPanel({
     transcodingPreset: 'veryfast',
   });
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
+  const [testResult, setTestResult] = useState<'success' | 'unknown' | 'error' | null>(null);
 
   const updateConfig = (updates: Record<string, unknown>) =>
     setConfig((prev) => ({ ...prev, ...updates }));
@@ -83,13 +84,14 @@ export function StreamConfigPanel({
     setTesting(true);
     setTestResult(null);
     try {
-      if (onTest) {
-        const success = await onTest(config.url);
-        setTestResult(success ? 'success' : 'error');
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        setTestResult(config.url.includes('http') ? 'success' : 'error');
+      if (!onTest) {
+        // Sem verificador, o teste nao foi feito. Antes, qualquer URL contendo "http"
+        // virava `success` sem nenhum contato com o servidor (N-040).
+        setTestResult('unknown');
+        return;
       }
+      const estado = await onTest(config.url);
+      setTestResult(estado === 'connected' ? 'success' : estado);
     } catch {
       setTestResult('error');
     } finally {
@@ -99,11 +101,12 @@ export function StreamConfigPanel({
 
   const handleSave = () => {
     if (!config.url) {
-      toast.error('URL do stream é obrigatória');
+      toast.error('URL do stream \u00e9 obrigat\u00f3ria'.replace(/\\u00e9/g,'\u00e9').replace(/\\u00f3/g,'\u00f3'));
       return;
     }
+    // N-041: quem salva de verdade (`handleSaveConfig` na pagina) e avisa. Avisar aqui
+    // tambem fazia a tela dizer "salvo" antes da gravacao -- e de novo quando ela falhava.
     onSave?.(config);
-    toast.success('Configuração salva');
   };
 
   const copyToClipboard = (text: string) => {
