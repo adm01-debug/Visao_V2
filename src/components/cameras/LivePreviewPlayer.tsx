@@ -414,7 +414,14 @@ export function LivePreviewPlayer({
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {status === 'idle' || status === 'ended' || status === 'error' ? (
-          <Button type="button" size="sm" onClick={start} data-testid="live-preview-start">
+          <Button
+            type="button"
+            size="sm"
+            onClick={start}
+            data-testid="live-preview-start"
+            // Erro de configuracao nao melhora ao insistir: o botao some.
+            hidden={!!errorCode && !resolveLivePreviewError(errorCode).info.retryable}
+          >
             <PlayCircle className="mr-1 h-4 w-4" />
             {status === 'ended' || status === 'error' ? 'Reiniciar prévia' : 'Iniciar prévia'}
           </Button>
