@@ -21,23 +21,27 @@ Servem de contexto, **não** de evidência. Divergiu da realidade → corrija no
 ## 2. Estrutura
 
 ```
-src/              78 páginas (src/pages), 549 componentes, 130 hooks, 347 arquivos em lib/
+src/              78 paginas (src/pages), 552 componentes, 176 hooks (.ts), 349 arquivos em lib/
                   + contexts, providers, stores, services, sdk, middleware, i18n, types
-supabase/         functions/ (91 edges + _shared) · migrations/ (470 .sql) · seeds
-scripts/          396 arquivos (~37% órfãos) · scripts/ci/ · scripts/sql/
-tests/            e2e/ (Playwright) · load/ (k6) · rls/
-cypress/          suíte legada de e2e
-e2e via Playwright: playwright.config.ts · unit: vitest.config.ts
+supabase/         functions/ (90 edges + _shared) ? migrations/ (471 .sql) ? seeds
+scripts/          396 arquivos ? scripts/ci/ ? scripts/sql/
+tests/            e2e/ (Playwright) ? load/ (k6) ? rls/
+cypress/          suite legada de e2e
+e2e via Playwright: playwright.config.ts ? unit: vitest.config.ts
 docker/           stack do MediaMTX (ver mediamtx-streaming.md)
 k8s/ observability/ agent/ workers/   (ver deploy-infra.md)
 eslint-rules/     regras customizadas
-reports/          saída de gates: bundle, deadcode, mobile-nav, qa-runs, quality-gates, simulations
+reports/          saida de gates: bundle, deadcode, mobile-nav, qa-runs, quality-gates, simulations
 ```
+
+Contagens medidas em 2026-12-25. Para refazer: `ls src/pages/*.tsx | wc -l`,
+`find src/components -name "*.tsx" | wc -l`, `git ls-files "src/hooks/**" | grep -c "\.ts$"`,
+`ls -d supabase/functions/*/ | grep -v _shared | wc -l`, `ls supabase/migrations/*.sql | wc -l`.
 
 ## 3. Comandos
 
-Gerente de pacote: **npm** (`npm ci --ignore-scripts`). `package-lock.json` e `bun.lock` coexistem e hoje
-estão **fora de paridade** — ver `github-ci.md` §3.
+Gerente de pacote: **npm** (`npm ci --ignore-scripts`). `package.json` e `bun.lock` estao **em paridade**
+(medido em 2026-12-25: `node scripts/check-lockfile-parity.mjs` ? exit 0) ? ver `github-ci.md` ?3.
 
 ```sh
 npm run type-check:strict          # gate do CI e dos hooks (tsconfig.strict.json)
@@ -64,8 +68,8 @@ Para refazer a medicao: `cat .nvmrc .node-version` e `grep -rn "node-version" .g
 ## 4. Automação nova
 
 Script novo vai em `scripts/` (ou `scripts/ci/` se for gate), com entrada no `scripts/README.md`.
-Nunca em `src/` nem em `supabase/`. Antes de criar, procure: sãsão 396 arquivos, 74 `db:check:*` e
-101 `simulate:*` — a chance de já existir equivalente é alta:
+Nunca em `src/` nem em `supabase/`. Antes de criar, procure: s?o 396 arquivos, 87 `db:check:*`, 98
+`simulate:*` e 347 entradas em `package.json.scripts` ? a chance de j? existir equivalente ? alta:
 
 ```sh
 node -e 'const s=require("./package.json").scripts;console.log(Object.keys(s).join("\n"))' | grep <tema>

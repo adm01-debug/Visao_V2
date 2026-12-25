@@ -26,14 +26,21 @@ Toda `action` da vault precisa de `logVaultAudit(...)` **no mesmo case block** �
 `npm run check:vault-audit-coverage` (`scripts/check-vault-audit-coverage.mjs`). Acesso a credencial sem
 trilha de auditoria é falha de compliance, não detalhe.
 
-## 3. Evidência e cadeia de custódia
+## 3. Evid?ncia e cadeia de cust?dia
 
-Fluxo já implementado, com edges próprias — não reimplemente, estenda:
+Fluxo j? implementado, com edges pr?prias ? n?o reimplemente, estenda:
 `evidence-seal` -> `evidence-share`, com `timeline-attest` e a tela `AttestationConferencePage`.
+S?o **tr?s** edges reais (`supabase/functions/evidence-seal`, `evidence-share`, `timeline-attest`);
+nomes como `evidence-custody`, `evidence-dossier` e `evidence-exports` **n?o existem** como fun??o.
 A categoria de menu `evidence-exports` (em `src/components/sidebar/config/categories.ts`) agrupa os
-selos em lote; ela e tela, **nao** edge function -- nao procure por uma edge com esse nome.
-quente para frio por `archive-warm-to-cold`; retenção tem registro próprio
+selos em lote; ela e tela, **n?o** edge function.
+
+Reten??o: a passagem de quente para frio ? feita por `archive-warm-to-cold`; reten??o tem registro pr?prio
 (`db:check:retention-registry`, `db:check:retention-alerts`).
+
+M?tricas do centro de monitoramento ficam em `monitoring_center_accounts`, lida pelas edges
+`monitoring-center-dispatch` e `monitoring-center-*`; n?o crie tabela paralela para o mesmo dado.
+
 
 ## 4. Biometria e dados sensíveis (LGPD)
 

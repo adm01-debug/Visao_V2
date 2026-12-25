@@ -472,7 +472,10 @@
 
 ---
 
-> **Status: documento historico. Nao use como veredito de prontidao.**
+> **Status: documento historico ? nao use como veredito de prontidao.** As tabelas abaixo sao o catalogo
+> de telas e tabelas levantado no inicio do projeto; varias delas (deteccao de zona, eventos de camera)
+> existem no banco mas estao **vazias** e a tela mostra dado simulado. O veredito atual esta em
+> `ESTADO_ATUAL.md` e `docs/estado/09-VALIDACAO.md`.
 
 > **AVISO: este documento e um inventario historico, nao o veredito do sistema.**
 >
