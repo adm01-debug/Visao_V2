@@ -3,7 +3,7 @@
  * Exibido em Settings → Face quando há pessoas com encoding legado.
  */
 import { useState } from 'react';
-import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Progress } from '@/components/ui/progress';
@@ -67,7 +67,6 @@ export function InsightFaceMigrationBanner() {
         <p className="text-muted-foreground">
           {total} pessoa{total === 1 ? '' : 's'} ainda usa{total === 1 ? '' : 'm'} o modelo legado
           face-api.js (128D). Migre para o ArcFace r100 (512D) para reconhecimento com precisão
-          superior a 99.8% (LFW benchmark).
         </p>
         {isRunning && (
           <div className="space-y-1">
