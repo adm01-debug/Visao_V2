@@ -36,6 +36,21 @@ export function useInsightFace() {
     staleTime: 60_000,
   });
 
+  // Quantas pessoas ja tem embedding ArcFace: o banner so pode dizer "ativo"
+  // quando existe pelo menos uma e nenhuma pendente.
+  const arcfaceEmbeddings = useQuery({
+    queryKey: ['face_embeddings', 'arcface_r100_v1', 'count'],
+    queryFn: async (): Promise<number> => {
+      const { count, error } = await supabase
+        .from('face_embeddings')
+        .select('id', { count: 'exact', head: true })
+        .eq('model_version', 'arcface_r100_v1');
+      if (error) throw error;
+      return count ?? 0;
+    },
+    staleTime: 60_000,
+  });
+
   const pendingMigration = useQuery({
     queryKey: ['registered_persons', 'pending_migration'],
     queryFn: async (): Promise<number> => {
@@ -83,6 +98,7 @@ export function useInsightFace() {
 
   return {
     embeddings,
+    arcfaceEmbeddings,
     pendingMigration,
     detect,
     encode,
