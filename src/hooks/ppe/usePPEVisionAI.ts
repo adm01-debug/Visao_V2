@@ -57,7 +57,7 @@ Respond in JSON format:
         return [];
       }
     },
-    []
+    [onError]
   );
 
   return { detectWithVisionAI };

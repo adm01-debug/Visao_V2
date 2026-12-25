@@ -64,6 +64,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const trackingCache = useRef<Map<string, { lastSeen: number; trackingId: string }>>(new Map());
   const loadTriggered = useRef(false);
+  const erroVisionRef = useRef<string | null>(null);
 
   const {
     detectObjects,
@@ -81,7 +82,16 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     if (mlError)
       onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecÃ§Ã£o: ${mlError}`));
   }, [mlError]);
-  const { detectWithVisionAI } = usePPEVisionAI();
+  const { detectWithVisionAI } = usePPEVisionAI({
+    onError: (mensagem) => {
+      // Um aviso por ciclo, nao por pessoa: o painel mostra o motivo real da IA
+      // cair em vez de exibir "todos sem EPI".
+      if (erroVisionRef.current !== mensagem) {
+        erroVisionRef.current = mensagem;
+        toast.warning(`Análise visual falhou: ${mensagem}`);
+      }
+    },
+  });
   const { detectWithLocalML } = usePPELocalML();
 
   // `ppe_configs` e por camera (N-073). A aba de configuracao ja gravava nela,
@@ -220,8 +230,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
           const confiancas = items
             .filter((i) => i.status === 'missing' && i.confidence != null)
             .map((i) => i.confidence as number);
-          const confiancaViolacao =
-            confiancas.length > 0 ? Math.min(...confiancas) : null;
+          const confiancaViolacao = confiancas.length > 0 ? Math.min(...confiancas) : null;
           const isCompliant =
             missingItems.length === 0 &&
             items.filter((i) => i.status === 'detected').length >= requiredPPE.length * 0.5;
@@ -271,7 +280,8 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
                   camera_id: zoneConfig.cameraId,
                   missing_items: missingItems,
                   confidence:
-                    confiancaViolacao ?? Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
+                    confiancaViolacao ??
+                    Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
                   acknowledged: false,
                   metadata: { tracking_id: trackingId, origin: 'browser' },
                 })
