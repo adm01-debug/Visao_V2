@@ -49,6 +49,10 @@ describe('useRuleActionLog', () => {
     vi.clearAllMocks();
     pending = { data: [], error: null };
     fromMock.mockReturnValue({ select: selectMock });
+    // `clearAllMocks` apaga tambem as implementacoes: restabelece a cadeia.
+    orderMock.mockImplementation(() => builder);
+    eqMock.mockImplementation(() => builder);
+    limitMock.mockImplementation(settle);
   });
 
   it('le a tabela rule_action_log com o join do nome da regra', async () => {
@@ -66,6 +70,7 @@ describe('useRuleActionLog', () => {
   it('filtra por regra quando o id e informado', async () => {
     pending = { data: [], error: null };
     const { result } = renderHook(() => useRuleActionLog('rule-9', 25), { wrapper });
+    console.log('SELS', JSON.stringify(selectMock.mock.calls), 'FROMRET', fromMock.mock.results.map((r) => Object.keys(r.value as object)));
     await waitFor(() => expect(eqMock).toHaveBeenCalledWith('rule_id', 'rule-9'));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
