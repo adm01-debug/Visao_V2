@@ -37,54 +37,79 @@ const json = (payload: unknown, status = 200) =>
 const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string, unknown> = {}) =>
   console.log(JSON.stringify({ level, fn: 'send-report-email', msg, ...extra }));
 
+/** Uma contagem exata no banco; erro vira "indisponivel", nunca zero. */
+async function contarExato(
+  supabase: SupabaseClient,
+  tabela: string,
+  coluna: string,
+  valor: string | null,
+  desdeColuna?: { coluna: string; desdeIso: string }
+): Promise<Contagem> {
+  let query = supabase.from(tabela).select(coluna, { count: 'exact', head: true });
+  if (valor !== null) query = query.eq(coluna, valor);
+  if (desdeColuna) query = query.gte(desdeColuna.coluna, desdeColuna.desdeIso);
+  const { count, error } = await query;
+  if (error) {
+    log('warn', 'falha_ao_contar', { tabela, coluna, valor, err: error.message });
+    return contagemIndisponivel(error.message);
+  }
+  if (typeof count !== 'number') return contagemIndisponivel('contagem ausente na resposta');
+  return { disponivel: true, valor: count };
+}
+
 /** Conta alertas da janela e separa por severidade. */
 async function contarAlertas(
   supabase: SupabaseClient,
   desdeIso: string
-): Promise<{ total: number; bySeverity: Record<string, number> }> {
-  const { data, error } = await supabase
-    .from('alerts')
-    .select('severity')
-    .gte('timestamp', desdeIso)
-    .limit(50000);
-
-  if (error) {
-    log('warn', 'falha_ao_contar_alertas', { err: error.message });
-    return { total: 0, bySeverity: {} };
-  }
-
-  return resumirAlertas((data ?? []).map((linha) => (linha as { severity?: unknown }).severity));
+): Promise<{ total: Contagem; bySeverity: Partial<Record<string, Contagem>> }> {
+  const janela = { coluna: 'timestamp', desdeIso };
+  const severidades = Object.keys(SEVERITY_LABELS);
+  const [total, ...porSeveridade] = await Promise.all([
+    contarExato(supabase, 'alerts', 'severity', null, janela),
+    ...severidades.map((sev) => contarExato(supabase, 'alerts', 'severity', sev, janela)),
+  ]);
+  const bySeverity: Partial<Record<string, Contagem>> = {};
+  severidades.forEach((sev, i) => {
+    bySeverity[sev] = porSeveridade[i];
+  });
+  // Total do cabecalho: o proprio count(*) da tabela; se ele falhar, a soma
+  // por severidade so vale quando todos abriram.
+  return { total: total.disponivel ? total : totalDasContagens(porSeveridade), bySeverity };
 }
 
 /** Conta cameras por estado operacional (`online` conta como disponivel). */
 async function contarCameras(supabase: SupabaseClient): Promise<{
-  total: number;
-  online: number;
-  offline: number;
+  total: Contagem;
+  online: Contagem;
+  offline: Contagem;
 }> {
-  const { data, error } = await supabase.from('cameras').select('status').limit(50000);
-  if (error) {
-    log('warn', 'falha_ao_contar_cameras', { err: error.message });
-    return { total: 0, online: 0, offline: 0 };
+  const [total, online] = await Promise.all([
+    contarExato(supabase, 'cameras', 'status', null),
+    contarExato(supabase, 'cameras', 'status', 'online'),
+  ]);
+  if (!total.disponivel || !online.disponivel) {
+    return { total, online, offline: totalDasContagens([contagemIndisponivel('total ou online')]) };
   }
-  return resumirCameras((data ?? []).map((linha) => (linha as { status?: unknown }).status));
+  const offline: Contagem = {
+    disponivel: true,
+    valor: Math.max(0, total.valor - online.valor),
+  };
+  return { total, online, offline };
 }
 
 /** Conta despachos das centrais de monitoramento na janela. */
 async function contarEntregas(
   supabase: SupabaseClient,
   desdeIso: string
-): Promise<{ sent: number; failed: number; pending: number }> {
-  const { data, error } = await supabase
-    .from('monitoring_center_dispatches')
-    .select('status')
-    .gte('created_at', desdeIso)
-    .limit(50000);
-  if (error) {
-    log('warn', 'falha_ao_contar_despachos', { err: error.message });
-    return { sent: 0, failed: 0, pending: 0 };
-  }
-  return resumirEntregas((data ?? []).map((linha) => (linha as { status?: unknown }).status));
+): Promise<{ sent: Contagem; failed: Contagem; pending: Contagem }> {
+  const janela = { coluna: 'created_at', desdeIso };
+  const [enviados, falhas, pendentes, naFila] = await Promise.all([
+    contarExato(supabase, 'monitoring_center_dispatches', 'status', 'delivered', janela),
+    contarExato(supabase, 'monitoring_center_dispatches', 'status', 'failed', janela),
+    contarExato(supabase, 'monitoring_center_dispatches', 'status', 'pending', janela),
+    contarExato(supabase, 'monitoring_center_dispatches', 'status', 'claimed', janela),
+  ]);
+  return { sent: enviados, failed: falhas, pending: totalDasContagens([pendentes, naFila]) };
 }
 
 Deno.serve(async (req) => {
@@ -144,7 +169,18 @@ Deno.serve(async (req) => {
   ]);
 
   const periodLabel = rotuloPeriodo(janelaHoras);
-  const destaques = destaquesDoRelatorio({ cameras, entregas });
+  const destaques = destaquesDoRelatorio({
+    cameras: {
+      total: valorContagem(cameras.total) ?? 0,
+      online: valorContagem(cameras.online) ?? 0,
+      offline: valorContagem(cameras.offline) ?? 0,
+    },
+    entregas: {
+      sent: valorContagem(entregas.sent) ?? 0,
+      failed: valorContagem(entregas.failed) ?? 0,
+      pending: valorContagem(entregas.pending) ?? 0,
+    },
+  });
 
   const email = renderReportEmail({
     periodLabel,
