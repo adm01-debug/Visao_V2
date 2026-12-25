@@ -132,7 +132,7 @@ describe('useCameraDetectionRules', () => {
   });
 
   it('guarda a mensagem de erro do banco em error e nao quebra', async () => {
-    orderMock.mockReturnValue(makeReadChain([], { message: 'sem permissao' }));
+    orderMock.mockReturnValue(makeReadChain([], new Error('sem permissao')));
 
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
 
@@ -161,16 +161,35 @@ describe('useCameraDetectionRules', () => {
     expect(toastSuccess).toHaveBeenCalled();
   });
 
-  it('createRule bloqueia sem usuario, sem camera ou sem organizacao', async () => {
-    const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
-    await waitFor(() => expect(result.current.loading).toBe(false));
-
+  it('createRule bloqueia sem usuario autenticado', async () => {
     authState.user = null;
-    await expect(
-      act(async () => {
+    const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
+
+    let caught: unknown;
+    await act(async () => {
+      try {
         await result.current.createRule({} as never);
-      })
-    ).rejects.toThrow();
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(result.current.canWrite).toBe(false);
+  });
+
+  it('createRule bloqueia sem camera selecionada', async () => {
+    const { result } = renderHook(() => useCameraDetectionRules(null));
+
+    let caught: unknown;
+    await act(async () => {
+      try {
+        await result.current.createRule({} as never);
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
     expect(insertMock).not.toHaveBeenCalled();
   });
 
@@ -179,11 +198,15 @@ describe('useCameraDetectionRules', () => {
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    await expect(
-      act(async () => {
+    let caught: unknown;
+    await act(async () => {
+      try {
         await result.current.createRule({} as never);
-      })
-    ).rejects.toThrow();
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
     expect(insertMock).not.toHaveBeenCalled();
   });
 
@@ -193,11 +216,15 @@ describe('useCameraDetectionRules', () => {
     const { result } = renderHook(() => useCameraDetectionRules('cam-1'));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    await expect(
-      act(async () => {
+    let caught: unknown;
+    await act(async () => {
+      try {
         await result.current.createRule({} as never);
-      })
-    ).rejects.toBeTruthy();
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
     expect(toastError).toHaveBeenCalledWith('rls');
     expect(result.current.rules).toEqual([]);
   });
@@ -222,11 +249,15 @@ describe('useCameraDetectionRules', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     singleMock.mockResolvedValue({ data: null, error: { message: 'negado' } });
 
-    await expect(
-      act(async () => {
+    let caught: unknown;
+    await act(async () => {
+      try {
         await result.current.updateRule('r1', { enabled: true });
-      })
-    ).rejects.toBeTruthy();
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
     expect(toastError).toHaveBeenCalledWith('negado');
   });
 
@@ -248,11 +279,15 @@ describe('useCameraDetectionRules', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     deleteEqMock.mockResolvedValue({ error: { message: 'fk' } });
 
-    await expect(
-      act(async () => {
+    let caught: unknown;
+    await act(async () => {
+      try {
         await result.current.deleteRule('r1');
-      })
-    ).rejects.toBeTruthy();
+      } catch (err) {
+        caught = err;
+      }
+    });
+    expect(caught).toBeTruthy();
     expect(result.current.rules).toHaveLength(1);
     expect(toastError).toHaveBeenCalledWith('fk');
   });
