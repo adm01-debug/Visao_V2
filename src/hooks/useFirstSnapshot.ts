@@ -35,8 +35,6 @@ export interface CaptureResult {
   reason?: string;
 }
 
-const BUCKET = 'camera-snapshots';
-
 function isHls(url: string | null | undefined): url is string {
   if (!url) return false;
   const u = url.toLowerCase();
@@ -144,14 +142,9 @@ async function uploadSnapshot(cameraId: string, blob: Blob): Promise<string> {
   const objectKey = (data as { object_key?: string } | null)?.object_key;
   if (!objectKey) throw new Error('no_object_key');
 
-  const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectKey);
-  if (pub?.publicUrl) return pub.publicUrl;
-
-  const { data: signed, error: signErr } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(objectKey, 60 * 60 * 24 * 7);
-  if (signErr || !signed?.signedUrl) throw new Error('url_unavailable');
-  return signed.signedUrl;
+  // O bucket e privado: qualquer endereco publico gerado aqui deixaria
+  // `cameras.thumbnail` sem abrir. Grava-se o caminho; a tela assina na leitura.
+  return objectKey;
 }
 
 export function useFirstSnapshot() {
