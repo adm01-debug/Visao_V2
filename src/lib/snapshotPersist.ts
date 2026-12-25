@@ -8,7 +8,6 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 
-const BUCKET = 'camera-snapshots';
 
 export type ResultadoPersistencia =
   { status: 'salvo'; url: string; objectKey: string } | { status: 'falhou'; motivo: string };
@@ -74,10 +73,8 @@ export async function persistirSnapshot(
     const objectKey = (data as { object_key?: string } | null)?.object_key;
     if (!objectKey) return { status: 'falhou', motivo: 'resposta sem object_key' };
 
-    const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(objectKey);
-    const url = pub?.publicUrl ?? '';
-    if (!url) return { status: 'falhou', motivo: 'URL pública indisponível' };
-    return { status: 'salvo', url, objectKey };
+    // Bucket privado: o caminho e o que se guarda; quem exibe assina a URL.
+    return { status: 'salvo', url: objectKey, objectKey };
   } catch (e) {
     return { status: 'falhou', motivo: erroDoUpload(e) };
   }
