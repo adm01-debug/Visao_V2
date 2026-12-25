@@ -23,18 +23,18 @@ curl -sG "$PROM/api/v1/query" --data-urlencode \
   'query=probe_success{job=~"visao-blackbox-https.*"}' | jq '.data.result[] | {region:.metric.region, instance:.metric.instance, up:.value[1]}'
 
 # 2) DNS por região (compare respostas)
-dig +short attentive-cam.lovable.app @1.1.1.1     # US
-dig +short attentive-cam.lovable.app @9.9.9.9     # EU
-dig +short attentive-cam.lovable.app @8.26.56.26  # SA
+dig +short visao-v2-kappa.vercel.app @1.1.1.1     # US
+dig +short visao-v2-kappa.vercel.app @9.9.9.9     # EU
+dig +short visao-v2-kappa.vercel.app @8.26.56.26  # SA
 
 # 3) TLS handshake por região
 for pop in us-east eu-west sa-east; do
   echo "=== $pop ==="
-  ssh blackbox-$pop 'openssl s_client -connect attentive-cam.lovable.app:443 -servername attentive-cam.lovable.app </dev/null 2>&1 | grep -E "Verify|subject|issuer"'
+  ssh blackbox-$pop 'openssl s_client -connect visao-v2-kappa.vercel.app:443 -servername visao-v2-kappa.vercel.app </dev/null 2>&1 | grep -E "Verify|subject|issuer"'
 done
 
 # 4) Traceroute da região afetada
-ssh blackbox-<region> mtr -r -c 20 attentive-cam.lovable.app
+ssh blackbox-<region> mtr -r -c 20 visao-v2-kappa.vercel.app
 ```
 
 ## Mitigação
@@ -48,7 +48,7 @@ ssh blackbox-<region> mtr -r -c 20 attentive-cam.lovable.app
 
 ### Global outage
 
-1. Confirmar via `curl -I https://attentive-cam.lovable.app/` do laptop do operador.
+1. Confirmar via `curl -I https://visao-v2-kappa.vercel.app/` do laptop do operador.
 2. Verificar Supabase status e Edge Functions logs.
 3. Se Edge Function `metrics-prometheus` estiver DOWN, seguir `VisaoMetricsExporterDown.md`.
 4. Acionar SRE on-call (PagerDuty) — Sev1.
