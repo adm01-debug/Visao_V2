@@ -23,6 +23,12 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 vi.mock('sonner', () => ({ toast: toastMock }));
 
+// O modulo de regra e puro: usa o real, nunca um mock (mock aqui esconderia
+// justamente a barreira que o teste precisa exercitar).
+vi.mock('@/lib/alarms/alarmTreatment', async (orig) => {
+  return await orig<typeof import('@/lib/alarms/alarmTreatment')>();
+});
+
 const { useAlarmTreatments, useTreatAlarm } = await import('../useAlarmTreatment');
 
 const wrapper = ({ children }: { children: ReactNode }) => {
