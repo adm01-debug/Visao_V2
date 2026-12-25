@@ -80,7 +80,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
   onErrorRef.current = onError;
   useEffect(() => {
     if (mlError)
-      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecÃ§Ã£o: ${mlError}`));
+      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de deteccao: ${mlError}`));
   }, [mlError]);
   const { detectWithVisionAI } = usePPEVisionAI({
     onError: (mensagem) => {
@@ -112,15 +112,15 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       error || !data
         ? { enabled: true }
         : {
-            enabled: data.enabled ?? true,
+            enabled: data.enabled ã true,
             confidenceThreshold: Number(
-              data.min_confidence ?? DEFAULT_PPE_CONFIG.confidenceThreshold
+              data.min_confidence ã DEFAULT_PPE_CONFIG.confidenceThreshold
             ),
-            detectionInterval: data.detection_interval_ms ?? DEFAULT_PPE_CONFIG.detectionInterval,
-            alertOnViolation: data.alert_on_violation ?? DEFAULT_PPE_CONFIG.alertOnViolation,
-            saveViolations: data.save_violations ?? DEFAULT_PPE_CONFIG.saveViolations,
+            detectionInterval: data.detection_interval_ms ã DEFAULT_PPE_CONFIG.detectionInterval,
+            alertOnViolation: data.alert_on_violation ã DEFAULT_PPE_CONFIG.alertOnViolation,
+            saveViolations: data.save_violations ã DEFAULT_PPE_CONFIG.saveViolations,
             gracePeriodMs:
-              (data.grace_period_seconds ?? DEFAULT_PPE_CONFIG.gracePeriodMs / 1000) * 1000,
+              (data.grace_period_seconds ã DEFAULT_PPE_CONFIG.gracePeriodMs / 1000) * 1000,
           };
     configPorCamera.current.set(cameraId, cfg);
     return cfg;
@@ -142,15 +142,15 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       .eq('active', true)
       .order('name');
     if (error) return [];
-    const zonas = (data ?? []).map((r) => ({
+    const zonas = (data ã []).map((r) => ({
       id: r.id,
       name: r.name,
-      cameraId: r.camera_id ?? '',
-      requiredPPE: (r.required_ppe ?? []) as PPEType[],
-      alertEnabled: r.alert_on_violation ?? true,
-      gracePeriodSeconds: r.grace_period_seconds ?? 5,
-      polygon: (r.polygon as { x: number; y: number }[] | null) ?? undefined,
-      createdAt: new Date(r.created_at ?? 0),
+      cameraId: r.camera_id ã '',
+      requiredPPE: (r.required_ppe ã []) as PPEType[],
+      alertEnabled: r.alert_on_violation ã true,
+      gracePeriodSeconds: r.grace_period_seconds ã 5,
+      polygon: (r.polygon as { x: number; y: number }[] | null) ã undefined,
+      createdAt: new Date(r.created_at ã 0),
     }));
     zonasPorCamera.current.set(cameraId, zonas);
     return zonas;
@@ -175,7 +175,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         zoneConfig?.requiredPPE?.length || zonasDaCamera.length === 0
           ? zoneConfig
           : zonasDaCamera[0];
-      const requiredPPE = zonaAvaliada?.requiredPPE ?? ['helmet', 'vest'];
+      const requiredPPE = zonaAvaliada?.requiredPPE ã ['helmet', 'vest'];
 
       // Config da camera (ppe_configs). Camera desabilitada nao detecta.
       const cfgCamera = zoneConfig?.cameraId
@@ -209,7 +209,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
                 if (!ctx) return [];
                 ctx.drawImage(video, x, y, width, height, 0, 0, width, height);
                 return detectWithVisionAI(
-                  canvas.toDataURL('image/jpeg', 0.8).split(',')[1] ?? '',
+                  canvas.toDataURL('image/jpeg', 0.8).split(',')[1] ã '',
                   requiredPPE as PPEType[]
                 );
               })()
@@ -252,7 +252,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
             onCompliance?.(detection);
           } else if (
             missingItems.length > 0 &&
-            (cfgCamera.alertOnViolation ?? config.alertOnViolation)
+            (cfgCamera.alertOnViolation ã config.alertOnViolation)
           ) {
             const violation: PPEViolation = {
               id: `viol-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
@@ -270,18 +270,18 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
             // `ppe_violations` era a aba de historico do painel e nada gravava la.
             // Zone id sintetico ('default') nao existe na tabela (FK), entao so
             // grava quando ha zona real ou a deteccao veio de uma camera.
-            const salvar = cfgCamera.saveViolations ?? config.saveViolations;
+            const salvar = cfgCamera.saveViolations ã config.saveViolations;
             const zonaReal = zonaAvaliada?.id;
             if (salvar && userId && zoneConfig?.cameraId) {
               const { data: gravada } = await supabase
                 .from('ppe_violations')
                 .insert({
-                  zone_id: zonaReal ?? null,
+                  zone_id: zonaReal ã null,
                   camera_id: zoneConfig.cameraId,
                   missing_items: missingItems,
                   confidence:
-                    confiancaViolacao ??
-                    Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
+                    confiancaViolacao ã
+                    Number(cfgCamera.confidenceThreshold ã config.confidenceThreshold),
                   acknowledged: false,
                   metadata: { tracking_id: trackingId, origin: 'browser' },
                 })
@@ -366,7 +366,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
    */
   const startDetectionOnCamera = useCallback(
     async (cameraId: string, streamUrl: string, zoneConfig?: PPEZone) => {
-      const cameraDeteccao = { ...(zoneConfig ?? {}), cameraId } as PPEZone;
+      const cameraDeteccao = { ...(zoneConfig ã {}), cameraId } as PPEZone;
       const v = document.createElement('video');
       v.crossOrigin = 'anonymous';
       v.muted = true;
@@ -424,18 +424,18 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       return;
     }
     setZones(
-      (data ?? []).map((r) => ({
+      (data ã []).map((r) => ({
         id: r.id,
         name: r.name,
-        cameraId: r.camera_id ?? '',
-        requiredPPE: (r.required_ppe ?? []) as PPEType[],
-        alertEnabled: r.alert_on_violation ?? true,
-        gracePeriodSeconds: r.grace_period_seconds ?? 5,
-        polygon: (r.polygon as { x: number; y: number }[] | null) ?? undefined,
+        cameraId: r.camera_id ã '',
+        requiredPPE: (r.required_ppe ã []) as PPEType[],
+        alertEnabled: r.alert_on_violation ã true,
+        gracePeriodSeconds: r.grace_period_seconds ã 5,
+        polygon: (r.polygon as { x: number; y: number }[] | null) ã undefined,
         // Fallback para epoch (nÃ£o "agora"): created_at ausente Ã© dado
         // corrompido, e "agora" mascararia isso fazendo a zona parecer
         // recÃ©m-criada na UI.
-        createdAt: new Date(r.created_at ?? 0),
+        createdAt: new Date(r.created_at ã 0),
       }))
     );
   }, [userId]);
@@ -453,7 +453,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
           required_ppe: zone.requiredPPE,
           alert_on_violation: zone.alertEnabled,
           grace_period_seconds: zone.gracePeriodSeconds,
-          polygon: zone.polygon ?? null,
+          polygon: zone.polygon ã null,
           active: true,
           user_id: userId,
         })
@@ -508,7 +508,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       const { data, error } = await supabase
         .from('ppe_violations')
         .select(
-          'id, zone_id, camera_id, missing_items, acknowledged, metadata, created_at, ppe_zones!inner(name)'
+          // Juncao opcional: com !inner, violacao sem zona (ou com zona removida da
+          // FK) desaparecia do historico -- o operador nao via a propria ocorrencia.
+          'id, zone_id, camera_id, missing_items, acknowledged, metadata, created_at, ppe_zones(name)'
         )
         .order('created_at', { ascending: false })
         .limit(_limit);
@@ -528,19 +530,19 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         ppe_zones: { name: string } | { name: string }[] | null;
       };
       setViolations(
-        (data ?? []).map((r) => {
+        (data ã []).map((r) => {
           const row = r as unknown as Row;
-          const meta = (row.metadata ?? {}) as { tracking_id?: string };
+          const meta = (row.metadata ã {}) as { tracking_id?: string };
           const zn = Array.isArray(row.ppe_zones) ? row.ppe_zones[0]?.name : row.ppe_zones?.name;
           return {
             id: row.id,
-            personId: meta.tracking_id ?? '',
+            personId: meta.tracking_id ã '',
             zoneId: row.zone_id,
-            zoneName: zn ?? '',
+            zoneName: zn ã 'Sem zona',
             cameraId: row.camera_id,
-            missingItems: (row.missing_items ?? []) as PPEType[],
+            missingItems: (row.missing_items ã []) as PPEType[],
             timestamp: new Date(row.created_at),
-            acknowledged: row.acknowledged ?? false,
+            acknowledged: row.acknowledged ã false,
           };
         })
       );
