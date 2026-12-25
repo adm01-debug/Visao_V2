@@ -62,7 +62,7 @@ Node: CI usa **22** (`pr-test-suite.yml:28`, `ci.yml`); `.nvmrc`/`.node-version`
 ## 4. Automação nova
 
 Script novo vai em `scripts/` (ou `scripts/ci/` se for gate), com entrada no `scripts/README.md`.
-Nunca em `src/` nem em `supabase/`. Antes de criar, procure: são 335 arquivos, 74 `db:check:*` e
+Nunca em `src/` nem em `supabase/`. Antes de criar, procure: sãsão 396 arquivos, 74 `db:check:*` e
 101 `simulate:*` — a chance de já existir equivalente é alta:
 
 ```sh
