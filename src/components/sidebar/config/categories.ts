@@ -29,7 +29,6 @@ import {
   Zap,
   FileText,
   PieChart,
-  TrendingUp,
   ClipboardList,
   Route,
   UserCog,
@@ -285,12 +284,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         badge: status.activeZones > 0 ? status.activeZones : undefined,
       },
       {
-        id: 'productivity',
-        label: 'Produtividade',
-        icon: TrendingUp,
-        path: '/productivity',
-      },
-      {
         id: 'journey-reports',
         label: 'Jornada',
         icon: ClipboardList,
@@ -301,12 +294,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         label: 'Fluxo',
         icon: Route,
         path: '/collaborator-flow',
-      },
-      {
-        id: 'goals-alerts',
-        label: 'Metas & KPIs',
-        icon: Target,
-        path: '/goals-alerts',
       },
       {
         id: 'collab-network',
