@@ -368,7 +368,7 @@
 - [x] Lazy loading de todas as páginas (React.lazy + Suspense)
 - [x] Code splitting por rota
 - [x] QueryClient com staleTime de 5min e retry 1
-- [x] PWA com Service Worker (`registerSW.js`, `manifest.webmanifest`)
+- [x] PWA instal?vel com aviso push (`public/sw.js`, push-only, `manifest.webmanifest`); n?o guarda tela nem dado para uso offline
 
 ### 15.7 Tratamento de Erros
 
