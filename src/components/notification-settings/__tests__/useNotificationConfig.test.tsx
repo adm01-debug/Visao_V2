@@ -10,7 +10,16 @@ const toastInfo = vi.fn();
 // select().eq().order().limit() e insert().select(), e nada disso e o objeto do teste.
 function chain(): unknown {
   const node: Record<string, unknown> = {};
-  for (const metodo of ['select', 'eq', 'order', 'limit', 'insert', 'update', 'single', 'maybeSingle']) {
+  for (const metodo of [
+    'select',
+    'eq',
+    'order',
+    'limit',
+    'insert',
+    'update',
+    'single',
+    'maybeSingle',
+  ]) {
     node[metodo] = async () => node;
   }
   return node;

@@ -169,7 +169,7 @@ export function useNotificationConfig() {
     toast.info(`Testando notificação via ${channel}...`);
     try {
       // N-053: a edge le recipients.{emails,phones,webhookUrls} (sendAlertNotificationSchema).
-      // Mandar emailRecipients/phoneRecipients soltos fazia o canal falhar com
+      // Mandar os destinatarios soltos no corpo fazia o canal falhar com
       // "No API key or recipients" e a tela dizer "enviada" mesmo assim.
       const { data, error } = await supabase.functions.invoke('send-alert-notification', {
         body: {
