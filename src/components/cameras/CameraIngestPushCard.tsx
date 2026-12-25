@@ -40,8 +40,10 @@ export function CameraIngestPushCard({ cameraId, mediaHost }: CameraIngestPushCa
   const [revealed, setRevealed] = useState(false);
 
   const envHost = import.meta.env.VITE_MEDIA_INGEST_HOST;
+  // Sem host configurado a URL de publicacao seria inventada; nesse caso o
+  // cartao so informa que o servidor de video ainda nao existe.
   const host =
-    mediaHost ?? (typeof envHost === 'string' && envHost ? envHost : 'ingest.visao.local');
+    mediaHost ?? (typeof envHost === 'string' && envHost.trim() ? envHost.trim() : null);
 
   const publish = useMemo(() => {
     if (!endpoint) return null;
@@ -92,7 +94,18 @@ export function CameraIngestPushCard({ cameraId, mediaHost }: CameraIngestPushCa
           </Alert>
         )}
 
-        {!endpoint && (
+        {!host && (
+          <div className="space-y-3">
+            <Alert>
+              <AlertDescription>
+                Servidor de v?deo ainda n?o configurado. Enquanto o VIS?O n?o tiver o servidor de
+                ingest?o, n?o existe URL para a c?mera enviar o v?deo.
+              </AlertDescription>
+            </Alert>
+          </div>
+        )}
+
+        {host && !endpoint && (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               Ative o modo de envio para gerar a URL e a chave de publicação desta câmera.
@@ -102,18 +115,11 @@ export function CameraIngestPushCard({ cameraId, mediaHost }: CameraIngestPushCa
                 {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Ativar RTMP
               </Button>
-              <Button
-                variant="outline"
-                onClick={() => void enablePush('srt_push')}
-                disabled={loading}
-              >
-                Ativar SRT
-              </Button>
             </div>
           </div>
         )}
 
-        {endpoint && publish && verdict && (
+        {host && endpoint && publish && verdict && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={HEALTH_VARIANT[verdict.health]}>

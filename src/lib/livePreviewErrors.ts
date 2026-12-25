@@ -18,6 +18,7 @@ export type LivePreviewErrorCode =
   | 'extend_failed'
   | 'mediamtx_pull_failed'
   | 'mediamtx_unreachable'
+  | 'media_server_not_configured'
   | 'hls_timeout'
   | 'connection_dropped'
   | 'unknown_action'
@@ -91,6 +92,13 @@ const MAP: Record<LivePreviewErrorCode, LivePreviewErrorInfo> = {
       'Confirme se a câmera está online, se as credenciais RTSP estão corretas e se a porta 554 está liberada no firewall.',
     severity: 'error',
     retryable: true,
+  },
+  media_server_not_configured: {
+    title: 'Servidor de v?deo n?o configurado',
+    suggestion:
+      'A pr?via ao vivo depende do servidor MediaMTX deste ambiente. Pe?a ao respons?vel t?cnico para configurar MEDIAMTX_HLS_BASE e tente novamente depois.',
+    severity: 'warning',
+    retryable: false,
   },
   mediamtx_unreachable: {
     title: 'Servidor MediaMTX indisponível',

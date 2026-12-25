@@ -172,6 +172,8 @@ export function LivePreviewPlayer({
 
   const start = useCallback(async () => {
     if (status === 'starting' || status === 'playing') return;
+    // Falha definitiva de configuracao: insistir so gasta requisicao.
+    if (errorCode && !resolveLivePreviewError(errorCode).info.retryable) return;
     endedRef.current = false;
     canPlayRef.current = false;
     dimsRef.current = { width: null, height: null };
@@ -222,7 +224,7 @@ export function LivePreviewPlayer({
       });
       onEnded?.('error');
     }
-  }, [cameraId, codecHint, failWith, invokeFn, onEnded, rtspUrl, status, stop]);
+  }, [cameraId, codecHint, errorCode, failWith, invokeFn, onEnded, rtspUrl, status, stop]);
 
   const extend = useCallback(async () => {
     if (status !== 'playing' || extensions >= LIVE_PREVIEW_MAX_EXTENSIONS) return;
