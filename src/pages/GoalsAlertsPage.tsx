@@ -204,7 +204,11 @@ export default function GoalsAlertsPage() {
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className={`text-2xl font-bold ${getScoreColor(avgScore)}`}>{avgScore}%</p>
+              <p
+                className={`text-2xl font-bold ${avgScore === null ? 'text-muted-foreground' : getScoreColor(avgScore)}`}
+              >
+                {avgScore === null ? 'Sem medição' : `${avgScore}%`}
+              </p>
               <p className="text-[11px] text-muted-foreground">Score Médio</p>
             </div>
           </CardContent>
@@ -216,7 +220,7 @@ export default function GoalsAlertsPage() {
             </div>
             <div>
               <p className="text-2xl font-bold">
-                {onTrackCount}/{collaboratorKPIs.length}
+                {semMedicao ? '—' : `${onTrackCount}/${comNota.length}`}
               </p>
               <p className="text-[11px] text-muted-foreground">Dentro da Meta</p>
             </div>
