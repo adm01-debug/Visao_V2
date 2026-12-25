@@ -5,7 +5,12 @@ import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { PPEType, PPEItem, PPEStatus } from './types';
 
-export function usePPEVisionAI() {
+export interface PPEVisionAIOptions {
+  /** Chamado uma vez por falha; antes o erro era engolido e virava "sem EPI". */
+  onError?: (mensagem: string) => void;
+}
+
+export function usePPEVisionAI({ onError }: PPEVisionAIOptions = {}) {
   const detectWithVisionAI = useCallback(
     async (imageData: string, requiredPPE: PPEType[]): Promise<PPEItem[]> => {
       try {

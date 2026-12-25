@@ -215,6 +215,13 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
           }
 
           const missingItems = items.filter((i) => i.status === 'missing').map((i) => i.type);
+          // Menor confianca entre os itens que faltaram (null = IA nao soube dizer).
+          // Antes gravava o LIMIAR, como se a deteccao tivesse essa certeza exata.
+          const confiancas = items
+            .filter((i) => i.status === 'missing' && i.confidence != null)
+            .map((i) => i.confidence as number);
+          const confiancaViolacao =
+            confiancas.length > 0 ? Math.min(...confiancas) : null;
           const isCompliant =
             missingItems.length === 0 &&
             items.filter((i) => i.status === 'detected').length >= requiredPPE.length * 0.5;
@@ -263,7 +270,8 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
                   zone_id: zonaReal ?? null,
                   camera_id: zoneConfig.cameraId,
                   missing_items: missingItems,
-                  confidence: Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
+                  confidence:
+                    confiancaViolacao ?? Number(cfgCamera.confidenceThreshold ?? config.confidenceThreshold),
                   acknowledged: false,
                   metadata: { tracking_id: trackingId, origin: 'browser' },
                 })
