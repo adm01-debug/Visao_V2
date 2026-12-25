@@ -38,7 +38,7 @@ function protocoloValido(valor: unknown): valor is DbCameraUpdate['stream_protoc
 }
 
 export default function StreamSettingsPage() {
-  const { refresh: _refreshPaths } = useMediaMTX({ autoRefresh: false });
+  const { refresh: _refreshPaths } = useMediaMTX();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { cameras, loading: camerasLoading, updateCamera, fetchCameras } = useCameras();
