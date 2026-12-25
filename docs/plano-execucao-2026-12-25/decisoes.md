@@ -12,7 +12,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque cobre site e banco sem custo; (B) só se justifica com câmeras reais em produção. Nesse caso, corrigir também a versão fixa do exporter (N-336).
 - **Etapas bloqueadas:** E025, E070, E128, E129, E189
 - **Sem resposta:** Seguir com (A) preparada em PR aberta e declarar que o stack Prometheus não está em operação.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a op??o **(A)** em E025 (25/12/2026): a edge alertmanager-silence responde 200 `{configured:false}` quando `ALERTMANAGER_URL` n?o existe, e o cart?o de Opera??es mostra "Alertmanager n?o conectado" e para de consultar a cada 30 s. Nada foi apagado: se o dono hospedar o stack, basta preencher o secret.
 
 ## D02 — O sistema vai ser publicado só pela Vercel ou você quer manter outras hospedagens preparadas?
 
