@@ -25,6 +25,38 @@ export function rotuloPeriodo(janelaHoras: number): string {
   return janelaHoras === 24 ? 'ultimas 24 horas' : `ultimas ${janelaHoras} horas`;
 }
 
+/** Resultado de uma contagem no banco: numero ou falha explicita. */
+export type Contagem = { disponivel: true; valor: number } | { disponivel: false; erro: string };
+
+export function contagemIndisponivel(motivo: string): Contagem {
+  return { disponivel: false, erro: motivo || 'erro de leitura' };
+}
+
+/** Rotulo usado no e-mail quando a contagem falhou: nunca vira zero. */
+export const CONTAGEM_INDISPONIVEL = 'nao foi possivel ler';
+
+export function rotuloContagem(contagem: Contagem): string {
+  return contagem.disponivel ? String(contagem.valor) : CONTAGEM_INDISPONIVEL;
+}
+
+export function valorContagem(contagem: Contagem): number | null {
+  return contagem.disponivel ? contagem.valor : null;
+}
+
+/**
+ * Soma contagens exatas (uma por grupo). Se qualquer grupo falhar, o total
+ * tambem fica indisponivel: somar os que abriram esconderia o pedaco que nao
+ * foi lido.
+ */
+export function totalDasContagens(contagens: readonly Contagem[]): Contagem {
+  const falha = contagens.find((c) => !c.disponivel);
+  if (falha && !falha.disponivel) return contagemIndisponivel(falha.erro);
+  return {
+    disponivel: true,
+    valor: contagens.reduce((soma, c) => soma + (c.disponivel ? c.valor : 0), 0),
+  };
+}
+
 export interface ResumoCameras {
   total: number;
   online: number;
