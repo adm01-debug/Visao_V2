@@ -1,14 +1,6 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Sistema privado de vigilancia: nada aqui deve ser indexado.
 User-agent: *
-Allow: /
+Disallow: /
+
+# O sitemap lista apenas a pagina publica de apresentacao.
+Sitemap: /sitemap.xml
