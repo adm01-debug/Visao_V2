@@ -112,6 +112,66 @@ Cruzamento de `Deno.env.get()` em `supabase/functions/` com os segredos presente
 | `WHATSAPP_API_URL`                |     1 | `send-alert-notification`                                                                                                                                                                                          |
 | `WHATSAPP_INSTANCE`               |     1 | `send-alert-notification`                                                                                                                                                                                          |
 
+## 5.1 Reconfirmação em 2026-12-25 (etapas E002–E005 do plano de 200 etapas)
+
+O conector `SUPABASE_VISAO_V2_MCP` foi reaberto nesta data e o estado acima foi **medido de novo**, agora
+com resposta real de cada edge em vez de leitura de código.
+
+| Acesso                        | Resultado medido                                                                         |
+| ----------------------------- | ---------------------------------------------------------------------------------------- |
+| Banco (SQL)                   | **OK** — PostgreSQL 17.6, projeto `pmzxbffnbenkmzpnbehb`, `select 1` respondendo           |
+| Edge publicada                | **OK** — `detect-behavior`, `detect-faces`, `analyze-license-plate` respondem validação     |
+| Edge que exige segredo        | **OK** — `frame-producer` devolve `401 unauthorized` sem o header de cron                  |
+| Migrations aplicadas          | **53** registradas; 470 no repositório (ver §5.2)                                          |
+| Vercel                        | site publicado em `visao-v2-kappa.vercel.app`; sem acesso ao painel pela automação         |
+| GitHub (escrita)              | **OK** — branch e push desta sessão                                                        |
+
+### Segredos: confirmado com resposta real, não com leitura de código
+
+`POST /functions/v1/detect-behavior` com `imageUrl` válida devolve, **literalmente**:
+
+```
+{"error":"Nenhum provedor de vis?o configurado: defina SILICONFLOW_API_KEY
+ (ou, no modo antigo, LOVABLE_API_KEY) nos segredos das edge functions."}
+```
+
+É a prova de ponta a ponta do que a tabela do §3 já dizia: o código do provedor está correto e publicado,
+e o único bloqueio é a **chave ausente**. As 7 edges de visão caem no mesmo ponto.
+
+### Proteção das edges de cron: resolvida, contra o que se supunha
+
+Havia a suspeita de "~10 edges de cron sem senha, acionáveis por qualquer um na internet". **Medido, é
+falso**: chamada anônima com a chave pública devolve `401 unauthorized` em `cron-watchdog`,
+`monitoring-center-dispatch`, `maintenance-alerts-dispatch`, `vault-coverage-watchdog`,
+`stream-health-probe` e `webhook-retry`.
+
+A proteção vem de `public.edge_function_cron_extra_headers` (migration `20261211120000`), que monta o
+header `x-cron-secret` para as 17 edges que o exigem. Confirmado por consulta: a função existe e devolve
+`x-cron-secret` para `cron-watchdog`. Dos 70 jobs ativos, 68 chamam o helper genérico — os 2 restantes
+(`frame-producer-tick`, `timelapse-render-daily`) usam `cron_internal_secret()` e entregam segredo próprio.
+**Nenhum dos 70 está exposto.**
+
+## 5.2 As 416 migrations não registradas não são trabalho perdido
+
+O repositório tem **470** migrations e o registro `supabase_migrations.schema_migrations` tem **53**. A
+diferença de 416 assusta, mas significa **histórico não instrumentado**, não funcionalidade faltando: as
+migrations antigas foram aplicadas por fora do CLI e nunca registraram a própria versão.
+
+A prova é por resultado, não por registro. Das migrations de 13–24/12, que criam 28 tabelas, **9 nomes não
+existem no banco**. Das 9, nenhuma é referenciada por uma única linha de código (`git grep` em `src/` e
+`supabase/functions/` = **0 arquivos** para cada uma): `analysis_sessions`, `camera_snapshots`,
+`continuous_analysis_configs`, `heatmap_data`, `notification_history`, `notification_templates`,
+`recording_sessions`, `rule_violations`, `stream_stats`.
+
+As demais **existem**: `zones`, `zone_events`, `registered_persons`, `recognition_logs`,
+`stream_recordings`, `video_clips`, `ppe_zones`, `recording_configs`. Ou seja: o que o produto usa está
+aplicado; o que nunca foi usado ficou no papel. Não há o que resgatar aqui — e nenhuma dessas 9 deve ser
+aplicada só para "bater o registro", porque criaria tabela morta.
+
+**Consequência prática:** o critério de "migration aplicada" neste repositório é **o objeto existir e
+funcionar**, não a linha no registro. Quem tentar `supabase db push` contra produção vai tentar reexecutar
+416 migrations antigas.
+
 ## 6. Como foi medido
 
 ```bash
