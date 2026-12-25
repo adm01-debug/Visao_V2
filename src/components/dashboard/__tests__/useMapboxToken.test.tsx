@@ -7,7 +7,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
 }));
 
-import { useMapboxToken } from '../useMapboxToken';
+import { useMapboxToken } from '@/hooks/useMapboxToken';
 
 describe('useMapboxToken', () => {
   beforeEach(() => invoke.mockReset());
