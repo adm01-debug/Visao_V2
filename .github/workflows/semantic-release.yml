@@ -12,6 +12,9 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    # Build ja e best-effort (continue-on-error); sem teto, um build travado segura o
+    # runner pelo default de 360 min e ocupa a fila de todos os outros workflows.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
