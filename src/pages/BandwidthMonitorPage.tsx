@@ -26,6 +26,7 @@ import { RefreshCw, Activity, Gauge, HardDrive } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageContent } from '@/components/layout/MainLayout';
+import { PageMeta } from '@/components/PageMeta';
 
 function formatBytes(bytes: number): string {
   if (!bytes) return '0 B';
@@ -49,6 +50,10 @@ export default function BandwidthMonitorPage() {
 
   return (
     <PageContent className="p-6">
+      <PageMeta
+        title="Monitor de Banda"
+        description="Uso de largura de banda das cameras em tempo real"
+      />
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Consumo de Banda</h1>
