@@ -1,35 +1,36 @@
 /**
- * Generate version.json — embeds __APP_BUILD_ID__ at build time
- * so startBuildVersionWatcher can detect stale bundles.
+ * Confere o `dist/version.json` gerado pelo plugin `visao-version-json` do
+ * `vite.config.ts`. O arquivo nasce do proprio BUILD_ID injetado no bundle;
+ * aqui so se valida que ele existe e nao saiu como "unknown" — antes o id era
+ * procurado dentro do JS compilado, falhava calado e a aba recarregava sozinha.
  *
  * Usage: node scripts/generate-version-json.mjs
- * Called automatically after vite build via package.json scripts.
+ * Chamado pelo `npm run build` logo depois do `vite build`.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const distDir = resolve(process.cwd(), 'dist');
-const jsDir = resolve(distDir, 'assets');
-const versionPath = resolve(distDir, 'version.json');
+const versionPath = resolve(process.cwd(), 'dist', 'version.json');
 
-// Extract build ID from compiled JS assets
-try {
-  const files = readdirSync(jsDir).filter((f) => f.endsWith('.js') && f.startsWith('index-'));
-  let buildId = 'unknown';
-
-  for (const file of files) {
-    const content = readFileSync(resolve(jsDir, file), 'utf-8');
-    // Look for the injected __APP_BUILD_ID__ value
-    const match = content.match(/"__APP_BUILD_ID__":"([a-f0-9]+)"/);
-    if (match) {
-      buildId = match[1];
-      break;
-    }
-  }
-
-  writeFileSync(versionPath, JSON.stringify({ buildId, timestamp: Date.now() }));
-  console.log(`[version.json] Generated: buildId=${buildId}`);
-} catch (err) {
-  console.warn('[version.json] Could not generate:', err.message);
-  writeFileSync(versionPath, JSON.stringify({ buildId: 'unknown', timestamp: Date.now() }));
+function falhar(motivo) {
+  console.error(`[version.json] ${motivo}`);
+  process.exit(1);
 }
+
+if (!existsSync(versionPath)) {
+  falhar('dist/version.json nao foi gerado pelo build.');
+}
+
+let payload;
+try {
+  payload = JSON.parse(readFileSync(versionPath, 'utf-8'));
+} catch (err) {
+  falhar(`dist/version.json ilegivel: ${err.message}`);
+}
+
+const buildId = typeof payload?.buildId === 'string' ? payload.buildId : '';
+if (!/^[a-f0-9]{12}$/.test(buildId)) {
+  falhar(`buildId invalido em dist/version.json: "${buildId}".`);
+}
+
+console.log(`[version.json] OK: buildId=${buildId}`);
