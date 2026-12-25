@@ -388,16 +388,18 @@ export default function LocalAgentsPage() {
               </p>
               <pre className="bg-muted rounded-md p-4 text-xs overflow-x-auto">
                 {`# Docker (host network necessário para WS-Discovery multicast)
+# imagem construida do proprio repo (pasta agent/; o build roda npm run build)
+docker build -t visao-agent ./agent
 docker run -d --restart=unless-stopped \\
   --name visao-agent --network host \\
   -e BACKEND_URL="${import.meta.env.VITE_SUPABASE_URL}" \\
   -e AGENT_TOKEN="<TOKEN_AQUI>" \\
   -e DISCOVERY_INTERVAL=300 \\
-  ghcr.io/visao/agent:latest`}
+  visao-agent`}
               </pre>
               <pre className="bg-muted rounded-md p-4 text-xs overflow-x-auto">
                 {`# Node standalone (agent/ neste repo)
-cd agent && npm ci
+cd agent && npm ci && npm run build
 BACKEND_URL="${import.meta.env.VITE_SUPABASE_URL}" \\
 AGENT_TOKEN="<TOKEN_AQUI>" \\
 node dist/index.js`}
