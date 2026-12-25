@@ -26,7 +26,11 @@ export function mapDbCameraToUI(dbCamera: DbCamera): UICameraData {
     location: dbCamera.location,
     status: dbCamera.status,
     thumbnail: dbCamera.thumbnail || undefined,
-    streamUrl: dbCamera.stream_url || undefined,
+    // `stream_url` e RTSP (nao toca no navegador) e nao pode chegar ao front.
+    // So o substream HTTP(s) (HLS) serve para o painel; sem ele, "sem video".
+    streamUrl: /^https?:\/\//i.test(dbCamera.substream_url ?? '')
+      ? (dbCamera.substream_url as string)
+      : undefined,
     lastActivity: dbCamera.last_activity || undefined,
     detectedPeople: dbCamera.detected_people || 0,
     alerts: dbCamera.alerts_count || 0,
