@@ -83,10 +83,10 @@ checagem.
 ### `npm ci` depende de paridade de lockfile
 
 `ci.yml:38` roda `node scripts/check-lockfile-parity.mjs` **antes** do install, de propósito.
-No HEAD atual ele **falha** (exit 1): `package.json` e `bun.lock` divergem em ~20 pacotes
-(`@tanstack/react-query`, `vite`, `jsdom`, `zod`, …). Enquanto isso não for corrigido, o job `build` do
-`ci.yml` morre no primeiro passo. Correção: `npm install --package-lock-only && bun install --lockfile-only`
-em PR própria (`chore(deps):`) — e avise o dono, porque mexe em lockfile com fila de Dependabot aberta.
+Medido em 2026-12-25 no HEAD da `main`: **passa** (`exit 0`, `Lockfile parity OK`). A divergencia de ~20
+pacotes (`@tanstack/react-query`, `vite`, `jsdom`, `zod`) foi corrigida. Se voltar a falhar, o job `build` do
+`ci.yml` morre no primeiro passo ? a correcao e PR propria (`chore(deps):`) com
+`npm install --package-lock-only && bun install --lockfile-only`.
 
 ### ESLint está desligado no CI
 
@@ -99,15 +99,16 @@ global sem pedido: são erros pré-existentes em ~67 arquivos legados.
 | Hook         | O que roda                                                            |
 | ------------ | --------------------------------------------------------------------- |
 | `commit-msg` | `commitlint --edit` → `commitlint.config.js`                          |
-| `pre-commit` | `lint-staged` → `type-check:strict` → `lint:ci` (último não bloqueia) |
-| `pre-push`   | `type-check:strict` → `lint:ci` (não bloqueia)                        |
+| `pre-commit` | `lint-staged` ? `type-check:strict` ? `lint:ci` ? os **tres** bloqueiam (`set -e`) |
+| `pre-push`   | `type-check:strict` (bloqueia) ? `lint:ci` (nao bloqueia: `|| echo`)              |
+
 
 `--no-verify` é saída de emergência, não rotina: o `type-check:strict` do hook é o mesmo gate do CI
 (`ci.yml:53`). Se precisar pular, diga na PR por quê.
 
-Atenção: há **três** configs de lint-staged no repo (`.lintstagedrc`, `.lintstagedrc.json`,
-`lint-staged.config.js`) com conteúdo diferente, e dois de ESLint (`.eslintrc.cjs`, `eslint.config.js`).
-Quem vence depende da ordem de resolução da ferramenta — não assuma, teste antes de confiar.
+Configs medidos em 2026-12-25: **uma** de lint-staged (`lint-staged.config.js` ? as versoes
+`.lintstagedrc` e `.lintstagedrc.json` nao existem mais) e **duas** de ESLint (`.eslintrc.cjs`,
+`eslint.config.js`). Qual das duas vence depende da versao da ferramenta ? nao assuma, teste antes de confiar.
 
 ## 5. Convenção de commit (`commitlint.config.js`)
 
@@ -122,9 +123,9 @@ Exemplo: `fix(db): aponta config.toml para o projeto oficial`
 ## 6. Fluxo de branch
 
 1. Antes de começar: liste PRs abertas (`list_pull_requests`). PR aberta tocando os mesmos arquivos →
-   pare e avise o dono. Medido em 2026-12-25: **2 PRs abertas**, nenhuma do Dependabot (a fila de 10
-   do Dependabot e a `#162`/`#163` citadas antes ja foram resolvidas). Confira com `gh pr list` antes de
-   confiar neste numero.
+   pare e avise o dono. **Nao fixe numero de PRs aqui**: a lista datada que existia neste guia ja estava
+   velha quando foi lida. Rode `gh pr list --state open` na hora.
+
 2. Branch a partir de `main` atualizado: `claude/<fix|feat|chore|ci>-<slug>-<AAMMDD-HHMM>`.
    Uma tarefa = uma branch = uma PR.
 3. Antes de cada push: `git log -1 --format='%an %s'` — se o último commit não é seu, pare.
