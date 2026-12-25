@@ -156,7 +156,7 @@ function AlertCardBase({ alert, onClick, searchQuery = '', onCameraClick }: Aler
       )}
       style={{ boxShadow: 'var(--shadow-card)' }}
     >
-      {/* Bot�o sobreposto: todo o card abre o alerta, sem aninhar controles
+      {/* Botão sobreposto: todo o card abre o alerta, sem aninhar controles
           focáveis. O botão da câmera fica acima dele e continua acessível. */}
       <button
         type="button"
