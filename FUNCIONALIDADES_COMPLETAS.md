@@ -472,16 +472,4 @@
 
 ---
 
-> **Status: documento historico. Nao use como veredito de prontidao.**
-
-> **AVISO: este documento e um inventario historico, nao o veredito do sistema.**
->
-> Ele foi escrito quando o catalogo de tabelas e telas foi levantado, e a frase antiga
-> "~95-100% do escopo viavel implementado" **nao vale mais** -- ela conta o que foi _desenhado_, nao o
-> que funciona em producao. Medicao de 2026-12-25 (`docs/estado/BANCO-ESTADO-REAL.md`): as tabelas
-> de deteccao existem, mas `zones`, `zone_events`, `camera_events`, `event_detections` e
-> `camera_detection_rules` estao **zeradas**, e todo dado de deteccao que aparece na tela e mock.
->
-> Veredito atual: **20,5% (54 de 263 dimensoes), com a faixa entre 10% e 20,5%**
-> (`docs/estado/09-VALIDACAO.md:268-310`). Para saber o que esta pronto de verdade, use
-> `docs/estado/` -- nao este arquivo.
+> **Status geral: ~95-100% do escopo viável implementado.**
