@@ -42,6 +42,8 @@ interface UseHeatmapReturn {
   getImageData: () => string | null;
   config: HeatmapConfig;
   updateConfig: (updates: Partial<HeatmapConfig>) => void;
+  /** Motivo da falha ao ler o historico; null quando deu tudo certo. */
+  erroHistorico: string | null;
 }
 
 export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
@@ -50,6 +52,8 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
   const [config, setConfig] = useState<HeatmapConfig>({ ...DEFAULT_CONFIG, ...initialConfig });
   const [isRecording, setIsRecording] = useState(false);
   const [points, setPoints] = useState<HeatmapPoint[]>([]);
+  /** Erro do historico, para a tela nao confundir "sem dados" com "falhou". */
+  const [erroHistorico, setErroHistorico] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const decayIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -362,6 +366,7 @@ export function useHeatmap(options: UseHeatmapOptions): UseHeatmapReturn {
     getImageData,
     config,
     updateConfig,
+    erroHistorico,
   };
 }
 
