@@ -22,8 +22,8 @@ As Edge Functions do backend rodam na nuvem e **não têm rota** até IPs de LAN
 A imagem nao vem de registry publico: e construida da pasta `agent/` deste repo.
 
 ```bash
-docker run -d --restart=unless-stopped \
 docker build -t visao-agent ./agent
+docker run -d --restart=unless-stopped \
   --name visao-agent --network host \
   -e BACKEND_URL="https://pmzxbffnbenkmzpnbehb.supabase.co" \
   -e AGENT_TOKEN="<cole aqui>" \
