@@ -72,7 +72,11 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A) agora, porque hoje nenhum operador sem conta na Vercel consegue usar o sistema; (B) pode vir depois sem retrabalho.
 - **Etapas bloqueadas:** E006, E127
 - **Sem resposta:** Manter fechado, só medir e registrar os endereços; o monitor externo consulta apenas a edge health.
-- **Resposta:** (quem, quando)
+- **Resposta (dono, 2026-12-25):** caminho seguro de (A), sem desligar nada na Vercel: o endereco oficial
+  fica registrado em `docs/agentes/deploy-infra.md` (`https://visao-v2-kappa.vercel.app`, HTTP 200 sem login)
+  e as variacoes com o nome do time seguem protegidas por SSO (302 para `vercel.com/sso-api`), o que mantem
+  os previews de PR fora do alcance de quem tem o link. Trocar a Deployment Protection de verdade continua
+  sendo acao do painel da Vercel, feita pelo dono.
 
 ## D07 — As telas Produtividade e Metas por colaborador devem continuar no menu, mesmo sem o sistema medir a equipe hoje?
 
