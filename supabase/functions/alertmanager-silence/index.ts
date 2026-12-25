@@ -252,6 +252,24 @@ Deno.serve(async (req) => {
 
   try {
     if (req.method === 'GET' && action === 'list') {
+      // Sem ALERTMANAGER_URL o monitoramento nao existe: responde o estado, nao erro.
+      if (!AM_URL) {
+        await audit(admin, auditCtx, {
+          action: 'list',
+          silence_id: null,
+          matchers: null,
+          duration_minutes: null,
+          comment: null,
+          justification: null,
+          status: 'ok',
+          error_message: null,
+        });
+        return jsonR(200, {
+          configured: false,
+          silences: [],
+          request_id: auditCtx.request_id,
+        });
+      }
       const res = await callAlertmanager('/api/v2/silences', { method: 'GET' });
       const body = await res.json().catch(() => []);
       await audit(admin, auditCtx, {
@@ -267,7 +285,7 @@ Deno.serve(async (req) => {
       return jsonR(
         res.ok ? 200 : 502,
         res.ok
-          ? { silences: body, request_id: auditCtx.request_id }
+          ? { configured: true, silences: body, request_id: auditCtx.request_id }
           : { error: 'am_error', details: body }
       );
     }
