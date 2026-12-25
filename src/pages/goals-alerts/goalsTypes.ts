@@ -20,14 +20,17 @@ export interface CollaboratorKPI {
   kpis: {
     goalId: string;
     goalName: string;
-    current: number;
+    /** null = nada medido para esta meta; nunca inventar zero. */
+    current: number | null;
     target: number;
     unit: string;
     direction: 'higher' | 'lower';
-    status: 'on_track' | 'warning' | 'critical';
-    deviation: number;
+    status: 'on_track' | 'warning' | 'critical' | 'sem_medicao';
+    /** null quando nao ha medicao. */
+    deviation: number | null;
   }[];
-  overallScore: number;
+  /** null quando nenhuma meta tem medicao. */
+  overallScore: number | null;
 }
 
 export const DEFAULT_GOALS: KPIGoal[] = [
@@ -99,32 +102,23 @@ export function generateKPIs(
   dept: string | null,
   goals: KPIGoal[]
 ): CollaboratorKPI {
-  // Sem dados reais de activity_logs: current = 0 para metas "higher" (nada medido = desvio máximo)
-  // e current = 0 para metas "lower" (zero pausas = dentro da meta). Isso evita falso positivo 100%.
+  // Sem fonte real de medicao (activity_logs, pausas, deteccoes): nenhuma meta
+  // recebe nota. Antes `current = 0` virava "critico" nas metas "quanto maior,
+  // melhor" e "cumprido" nas "quanto menor, melhor", avaliando a pessoa por
+  // numero inventado.
   const kpis = goals
     .filter((g) => g.enabled)
-    .map((g) => {
-      const current = 0;
-      const deviation = g.direction === 'higher' ? (g.target > 0 ? 100 : 0) : 0;
-      let status: 'on_track' | 'warning' | 'critical' = 'on_track';
-      if (deviation > g.alertThreshold) status = 'critical';
-      else if (deviation > g.alertThreshold * 0.5) status = 'warning';
-      return {
-        goalId: g.id,
-        goalName: g.name,
-        current,
-        target: g.target,
-        unit: g.unit,
-        direction: g.direction,
-        status,
-        deviation: Math.round(deviation),
-      };
-    });
-  const scores = kpis.map((k) =>
-    k.status === 'on_track' ? 100 : k.status === 'warning' ? 60 : 20
-  );
-  const overallScore =
-    scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+    .map((g) => ({
+      goalId: g.id,
+      goalName: g.name,
+      current: null,
+      target: g.target,
+      unit: g.unit,
+      direction: g.direction,
+      status: 'sem_medicao' as const,
+      deviation: null,
+    }));
+  const overallScore = null;
   return { personId: id, personName: name, department: dept, kpis, overallScore };
 }
 

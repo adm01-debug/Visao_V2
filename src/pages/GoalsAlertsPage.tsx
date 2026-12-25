@@ -36,6 +36,18 @@ import { PageContent } from '@/components/layout/MainLayout';
 import { useKpiGoals } from '@/hooks/useKpiGoals';
 import { toast } from 'sonner';
 
+/** Grafico so existe com medicao real: sem nota, a tela diz o motivo. */
+function EmptyChart() {
+  return (
+    <div className="h-[200px] flex flex-col items-center justify-center gap-1 text-center">
+      <p className="text-sm text-muted-foreground">Sem medição</p>
+      <p className="text-[11px] text-muted-foreground/70">
+        Nenhuma meta tem valor apurado até agora
+      </p>
+    </div>
+  );
+}
+
 export default function GoalsAlertsPage() {
   const { user: _user } = useAuth();
   // As metas vem de public.kpi_goals (por titular) aplicadas sobre o catalogo
@@ -92,13 +104,15 @@ export default function GoalsAlertsPage() {
     (s, c) => s + c.kpis.filter((k) => k.status === 'warning').length,
     0
   );
+  // Nenhuma nota existe enquanto nao houver medicao real: media e "dentro da meta"
+  // ficam nulas e a tela escreve "Sem medicao" em vez de 0%.
+  const comNota = collaboratorKPIs.filter((c) => c.overallScore !== null);
   const avgScore =
-    collaboratorKPIs.length > 0
-      ? Math.round(
-          collaboratorKPIs.reduce((s, c) => s + c.overallScore, 0) / collaboratorKPIs.length
-        )
-      : 0;
-  const onTrackCount = collaboratorKPIs.filter((c) => c.overallScore >= 80).length;
+    comNota.length > 0
+      ? Math.round(comNota.reduce((s, c) => s + (c.overallScore as number), 0) / comNota.length)
+      : null;
+  const onTrackCount = comNota.filter((c) => (c.overallScore as number) >= 80).length;
+  const semMedicao = comNota.length === 0;
   const semColaboradores = !isLoading && collaboratorKPIs.length === 0;
 
   const scoreDistribution = useMemo(() => {
@@ -109,6 +123,7 @@ export default function GoalsAlertsPage() {
       { range: '0-49', count: 0, fill: 'hsl(var(--chart-4))' },
     ];
     collaboratorKPIs.forEach((c) => {
+      if (c.overallScore === null) return;
       if (c.overallScore >= 90) {
         if (buckets[0]) buckets[0].count++;
       } else if (c.overallScore >= 70) {
@@ -129,7 +144,11 @@ export default function GoalsAlertsPage() {
         const onTarget = collaboratorKPIs.filter((c) =>
           c.kpis.find((k) => k.goalId === g.id && k.status === 'on_track')
         ).length;
-        return { name: g.name.substring(0, 20), onTarget, total: collaboratorKPIs.length };
+        return {
+          name: g.name.substring(0, 20),
+          onTarget,
+          total: collaboratorKPIs.filter((c) => c.kpis.some((k) => k.goalId === g.id)).length,
+        };
       });
   }, [goals, collaboratorKPIs]);
 
@@ -195,7 +214,11 @@ export default function GoalsAlertsPage() {
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className={`text-2xl font-bold ${getScoreColor(avgScore)}`}>{avgScore}%</p>
+              <p
+                className={`text-2xl font-bold ${avgScore === null ? 'text-muted-foreground' : getScoreColor(avgScore)}`}
+              >
+                {avgScore === null ? 'Sem medição' : `${avgScore}%`}
+              </p>
               <p className="text-[11px] text-muted-foreground">Score Médio</p>
             </div>
           </CardContent>
@@ -207,7 +230,7 @@ export default function GoalsAlertsPage() {
             </div>
             <div>
               <p className="text-2xl font-bold">
-                {onTrackCount}/{collaboratorKPIs.length}
+                {semMedicao ? '—' : `${onTrackCount}/${comNota.length}`}
               </p>
               <p className="text-[11px] text-muted-foreground">Dentro da Meta</p>
             </div>
@@ -286,19 +309,27 @@ export default function GoalsAlertsPage() {
             <CardTitle className="text-sm">Distribuição de Scores</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={scoreDistribution}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
-                <XAxis dataKey="range" tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" />
-                <Tooltip />
-                <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                  {scoreDistribution.map((entry, i) => (
-                    <Cell key={i} fill={entry.fill} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            {semMedicao ? (
+              <EmptyChart />
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={scoreDistribution}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                  <XAxis
+                    dataKey="range"
+                    tick={{ fontSize: 11 }}
+                    className="fill-muted-foreground"
+                  />
+                  <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" />
+                  <Tooltip />
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                    {scoreDistribution.map((entry, i) => (
+                      <Cell key={i} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -306,26 +337,30 @@ export default function GoalsAlertsPage() {
             <CardTitle className="text-sm">Performance por Meta</CardTitle>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={goalPerformance} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
-                <XAxis type="number" tick={{ fontSize: 10 }} className="fill-muted-foreground" />
-                <YAxis
-                  dataKey="name"
-                  type="category"
-                  tick={{ fontSize: 9 }}
-                  width={120}
-                  className="fill-muted-foreground"
-                />
-                <Tooltip />
-                <Bar
-                  dataKey="onTarget"
-                  name="No alvo"
-                  fill="hsl(var(--chart-1))"
-                  radius={[0, 4, 4, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {semMedicao ? (
+              <EmptyChart />
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={goalPerformance} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
+                  <XAxis type="number" tick={{ fontSize: 10 }} className="fill-muted-foreground" />
+                  <YAxis
+                    dataKey="name"
+                    type="category"
+                    tick={{ fontSize: 9 }}
+                    width={120}
+                    className="fill-muted-foreground"
+                  />
+                  <Tooltip />
+                  <Bar
+                    dataKey="onTarget"
+                    name="No alvo"
+                    fill="hsl(var(--chart-1))"
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -361,7 +396,8 @@ export default function GoalsAlertsPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[...collaboratorKPIs]
-                .sort((a, b) => a.overallScore - b.overallScore)
+                // Sem nota vai para o fim; -1 evita calcular com null.
+                .sort((a, b) => (a.overallScore ?? -1) - (b.overallScore ?? -1))
                 .map((c, idx) => (
                   <CollaboratorKPICard key={c.personId} collaborator={c} index={idx} />
                 ))}
