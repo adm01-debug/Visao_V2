@@ -36,12 +36,19 @@ Respond in JSON format:
           return response.items.map((item: Record<string, unknown>) => ({
             type: item.type as PPEType,
             status: item.status as PPEStatus,
-            confidence: (item.confidence as number) || 0.8,
+            // Confianca ausente vira null: inventar 0.8 fazia o item passar em
+            // qualquer limiar >= 0.8 como se a IA tivesse certeza.
+            confidence:
+              typeof item.confidence === 'number' && Number.isFinite(item.confidence)
+                ? Math.min(1, Math.max(0, item.confidence))
+                : null,
             detectionMethod: 'vision-ai' as const,
           }));
         }
         return [];
-      } catch {
+      } catch (err) {
+        // Silencio escondia API fora do ar: o operador via "sem EPI" em vez de erro.
+        onError?.(err instanceof Error ? err.message : String(err));
         return [];
       }
     },
