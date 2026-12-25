@@ -32,12 +32,10 @@ A:
 
 **Q: O sistema funciona offline?**
 
-A: Sim, o VISÃO possui modo PWA com:
-
-- Cache de interface
-- Gravações locais
-- Sincronização ao reconectar
-- Alertas offline
+A: N?o. O VIS?O precisa de internet para abrir: n?o h? cache de tela nem leitura de grava??o sem conex?o
+(mostrar tela velha faria o operador decidir com dado errado). O PWA serve apenas para receber aviso push.
+Se a conex?o cair com a tela j? aberta, o que voc? fizer entra numa fila local e ? enviado quando a
+internet volta.
 
 ---
 
