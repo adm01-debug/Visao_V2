@@ -121,7 +121,7 @@ webrtcICEServers2:
 
 ###############################################
 # SRT — desligado. Se ligar, lembrar que :8890 é dele.
-srt: no
+srt: yes
 srtAddress: :8890
 
 ###############################################

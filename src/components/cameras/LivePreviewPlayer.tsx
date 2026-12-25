@@ -172,6 +172,8 @@ export function LivePreviewPlayer({
 
   const start = useCallback(async () => {
     if (status === 'starting' || status === 'playing') return;
+    // Falha definitiva de configuracao: insistir so gasta requisicao.
+    if (errorCode && !resolveLivePreviewError(errorCode).info.retryable) return;
     endedRef.current = false;
     canPlayRef.current = false;
     dimsRef.current = { width: null, height: null };
@@ -222,7 +224,7 @@ export function LivePreviewPlayer({
       });
       onEnded?.('error');
     }
-  }, [cameraId, codecHint, failWith, invokeFn, onEnded, rtspUrl, status, stop]);
+  }, [cameraId, codecHint, errorCode, failWith, invokeFn, onEnded, rtspUrl, status, stop]);
 
   const extend = useCallback(async () => {
     if (status !== 'playing' || extensions >= LIVE_PREVIEW_MAX_EXTENSIONS) return;
@@ -412,7 +414,14 @@ export function LivePreviewPlayer({
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {status === 'idle' || status === 'ended' || status === 'error' ? (
-          <Button type="button" size="sm" onClick={start} data-testid="live-preview-start">
+          <Button
+            type="button"
+            size="sm"
+            onClick={start}
+            data-testid="live-preview-start"
+            // Erro de configuracao nao melhora ao insistir: o botao some.
+            hidden={!!errorCode && !resolveLivePreviewError(errorCode).info.retryable}
+          >
             <PlayCircle className="mr-1 h-4 w-4" />
             {status === 'ended' || status === 'error' ? 'Reiniciar prévia' : 'Iniciar prévia'}
           </Button>

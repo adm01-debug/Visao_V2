@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -75,6 +75,7 @@ export default defineConfig(async ({ mode }) => ({
   },
   plugins: [
     react(),
+    versionJsonPlugin(),
     // `lovable-tagger` e importado sob demanda: o pacote declara
     // `tailwindcss/resolveConfig.js`, que nao existe no Tailwind 4. Um import
     // estatico aqui faz qualquer ferramenta que carregue este arquivo
