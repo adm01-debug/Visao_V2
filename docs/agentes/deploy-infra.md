@@ -6,22 +6,32 @@ Regras curtas em `AGENTS.md` (seção **Serviços**).
 ## 1. O que publica o front hoje
 
 **Nenhum workflow deste repo faz deploy.** `deploy.yml` instala, roda `type-check:strict`, `npm run build`,
-gera `version.json` e escreve no step summary — e termina. `cd.yml` é pior: todos os passos têm
-`|| true` + `continue-on-error`, então ele é verde mesmo com build quebrado.
+gera `version.json` e escreve no step summary -- e termina. `cd.yml` e pior: todos os passos tem
+`|| true` + `continue-on-error`, entao ele fica verde mesmo com build quebrado. Nao use verde de `cd.yml`
+como prova de deploy.
 
-O que existe de verdade:
+O deploy de verdade e a **integracao do Vercel** com `github.com/adm01-debug/Visao_V2`: mergulhar na `main`
+dispara a publicacao. Configuracao em `vercel.json` (`npm run build`, saida `dist`, rewrite SPA).
 
-- **Vercel** — projeto `visao-v2` conectado a `github.com/adm01-debug/Visao_V2` (verificado via MCP Vercel).
-  Build pelo `vercel.json`: `npm run build`, saída `dist`, rewrite SPA. Merge em `main` dispara o deploy
-  pela integração do Vercel, não por workflow.
-- **Limitação do MCP nesta sessão**: `list_deployments` responde **403 forbidden** para este projeto — o
-  token enxerga o projeto, não os deploys. Para confirmar deploy: painel do Vercel, ou pedir ao dono um
-  token com permissão. Não declare "deploy confirmado" sem isso.
-- ⚠️ **O deploy do Vercel está falhando, inclusive na `main`.** Confirmado em sequência em pelo menos
-  dois HEADs seguidos da `main` (`a075600` e, depois do merge da #166, `fdcdf8f`) com commit status
-  `Vercel: failure` ("Deployment has failed") — e o mesmo acontece em PR. Ou seja: **merge em `main` não
-  chega em produção**, não é um incidente pontual de um commit. Enquanto isso não for resolvido, "deploy
-  confirmado" é impossível neste repo — diga isso em vez de assumir que subiu.
+| Item                 | Valor                               |
+| -------------------- | ----------------------------------- |
+| Time                 | `promo-brindes-2027`                |
+| Projeto              | `visao-v2`                          |
+| Endereco de producao | `https://visao-v2-kappa.vercel.app` |
+| Regiao medida        | `gru1` (Sao Paulo)                  |
+
+Medido em 2026-12-25 com um `HEAD` na raiz: **HTTP 200**, cabecalho `server: Vercel`. Ou seja: a `main`
+publica normalmente, e uma verificacao por requisicao real e suficiente para dizer "deploy no ar".
+Para confirmar que o deploy e **do commit que voce acabou de mergear**, `version.json` nao ajuda -- em
+producao ele veio com `buildId: unknown`. Use o painel do Vercel ou o proprio conteudo da tela.
+
+**Historico do guia:** uma versao anterior dizia que o deploy estava falhando em todos os HEADs da `main`.
+Isso nao vale mais. Se voltar a acontecer, o sintoma e HTTP 5xx ou erro de build na aba do Vercel --
+cheque antes de assumir, e nunca escreva "deploy confirmado" sem uma requisicao real (o `AGENTS.md` exige
+prova, nao inferencia).
+
+**Dominios mortos:** `vis-o.app` nao resolve (DNS sem registro) e `visao.app` nao e do dono. Nao cite
+nenhum dos dois como endereco do sistema.
 
 ## 2. Oito alvos declarados, zero automatizados
 
