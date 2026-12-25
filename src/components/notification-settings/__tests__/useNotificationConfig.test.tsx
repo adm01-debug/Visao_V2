@@ -122,6 +122,8 @@ describe('describeTestFailure', () => {
     expect(describeTestFailure({ success: false, error: 'boom inesperado' })).toBe(
       'boom inesperado'
     );
-    expect(describeTestFailure(undefined)).toBe('o canal não confirmou a entrega');
+    expect(describeTestFailure(undefined)).toBe(
+      'o serviço não confirmou a entrega e não informou o motivo'
+    );
   });
 });
