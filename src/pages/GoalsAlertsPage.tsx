@@ -396,7 +396,8 @@ export default function GoalsAlertsPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[...collaboratorKPIs]
-                .sort((a, b) => a.overallScore - b.overallScore)
+                // Sem nota vai para o fim; -1 evita calcular com null.
+                .sort((a, b) => (a.overallScore ?? -1) - (b.overallScore ?? -1))
                 .map((c, idx) => (
                   <CollaboratorKPICard key={c.personId} collaborator={c} index={idx} />
                 ))}
