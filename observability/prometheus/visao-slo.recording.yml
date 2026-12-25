@@ -31,25 +31,25 @@ groups:
       # ---- Availability: app público (SLO 99.5%) ----
       - record: slo:probe_success_ratio:app_5m
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[5m])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[5m])
       - record: slo:probe_success_ratio:app_30m
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[30m])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[30m])
       - record: slo:probe_success_ratio:app_1h
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[1h])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[1h])
       - record: slo:probe_success_ratio:app_6h
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[6h])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[6h])
       - record: slo:probe_success_ratio:app_1d
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[1d])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[1d])
       - record: slo:probe_success_ratio:app_3d
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[3d])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[3d])
       - record: slo:probe_success_ratio:app_30d
         expr: |
-          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://attentive-cam.*"}[30d])
+          avg_over_time(probe_success{job=~"visao-blackbox-https.*", instance=~"https://visao-v2-kappa\.vercel\.app.*"}[30d])
 
       # ---- Constantes de SLO expostas como métrica (facilita alerts/dashboards) ----
       - record: slo:target:metrics

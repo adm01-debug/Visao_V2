@@ -7,7 +7,7 @@ info:
     Auth: Bearer JWT do usuário (RLS aplicada). Rate-limit: 60 req/min (10 para endpoints sensíveis).
   contact:
     name: VISÃO
-    url: https://attentive-cam.lovable.app
+    url: https://visao-v2-kappa.vercel.app
 servers:
   - url: https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api
     description: Produção

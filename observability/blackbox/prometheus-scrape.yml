@@ -12,7 +12,7 @@ scrape_configs:
       - targets:
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/metrics-prometheus
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/health
-          - https://attentive-cam.lovable.app/
+          - https://visao-v2-kappa.vercel.app/
         labels:
           region: us-east-1
     relabel_configs:
@@ -31,7 +31,7 @@ scrape_configs:
       - targets:
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/metrics-prometheus
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/health
-          - https://attentive-cam.lovable.app/
+          - https://visao-v2-kappa.vercel.app/
         labels:
           region: eu-west-1
     relabel_configs:
@@ -50,7 +50,7 @@ scrape_configs:
       - targets:
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/metrics-prometheus
           - https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/health
-          - https://attentive-cam.lovable.app/
+          - https://visao-v2-kappa.vercel.app/
         labels:
           region: sa-east-1
     relabel_configs:

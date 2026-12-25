@@ -38,12 +38,12 @@ count by (region) (probe_success == 0)
 
 ```bash
 # 4. TLS/cert saudável?
-openssl s_client -connect fsisdfdwlbfeadwfqpir.supabase.co:443 -servername fsisdfdwlbfeadwfqpir.supabase.co </dev/null 2>/dev/null | openssl x509 -noout -dates
+openssl s_client -connect pmzxbffnbenkmzpnbehb.supabase.co:443 -servername pmzxbffnbenkmzpnbehb.supabase.co </dev/null 2>/dev/null | openssl x509 -noout -dates
 
 # 5. Edge Function respondendo?
 curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' \
   -H "Authorization: Bearer $PROMETHEUS_METRICS_BEARER_TOKEN" \
-  https://fsisdfdwlbfeadwfqpir.supabase.co/functions/v1/metrics-prometheus
+  https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/metrics-prometheus
 ```
 
 ## Mitigação

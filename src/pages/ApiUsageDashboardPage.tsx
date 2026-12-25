@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { AlertCircle } from 'lucide-react';
 import { PageContent } from '@/components/layout/MainLayout';
 import { ApiKeysPanel } from '@/components/api-keys/ApiKeysPanel';
+import { PageMeta } from '@/components/PageMeta';
 
 interface UsageStats {
   window_days: number;
@@ -40,6 +41,7 @@ export default function ApiUsageDashboardPage() {
 
   return (
     <PageContent className="p-6">
+      <PageMeta title="Uso da API" description="Consumo da API por chave e endpoint" />
       <Helmet>
         <title>API Usage — VISÃO Admin</title>
       </Helmet>

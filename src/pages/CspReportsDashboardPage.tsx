@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, ShieldAlert, RefreshCw } from 'lucide-react';
 import { PageContent } from '@/components/layout/MainLayout';
+import { PageMeta } from '@/components/PageMeta';
 
 interface CspStats {
   window_days: number;
@@ -58,6 +59,10 @@ export default function CspReportsDashboardPage() {
 
   return (
     <PageContent className="p-6">
+      <PageMeta
+        title="Relatorios CSP"
+        description="Violacoes de Content Security Policy reportadas pelos navegadores"
+      />
       <Helmet>
         <title>Relatórios CSP — VISÃO Admin</title>
       </Helmet>
