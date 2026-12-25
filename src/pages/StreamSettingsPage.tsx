@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMediaMTX } from '@/hooks/useMediaMTX';
+import { supabase } from '@/integrations/supabase/client';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
@@ -37,8 +38,15 @@ function protocoloValido(valor: unknown): valor is DbCameraUpdate['stream_protoc
   return typeof valor === 'string' && (PROTOCOLOS_DE_STREAM as readonly string[]).includes(valor);
 }
 
+/**
+ * Tres estados, nao dois: `unknown` existe porque ha teste que o navegador nao
+ * consegue concluir (RTSP sem servidor de midia, CORS fechado). Antes disso,
+ * qualquer rtsp:// e qualquer .m3u8 viravam "conectado" (N-040).
+ */
+export type StreamTestState = 'connected' | 'unknown' | 'error';
+
 export default function StreamSettingsPage() {
-  const { refresh: _refreshPaths } = useMediaMTX();
+  const { refresh: _refreshPaths } = useMediaMTX({ autoRefresh: false });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { cameras, loading: camerasLoading, updateCamera, fetchCameras } = useCameras();
@@ -54,10 +62,7 @@ export default function StreamSettingsPage() {
     lerQuadro: frameTap.ultima,
     ativo: Boolean(selectedCamera),
   });
-  const [_testingStream, setTestingStream] = useState(false);
-  const [_streamStatus, setStreamStatus] = useState<'idle' | 'testing' | 'success' | 'error'>(
-    'idle'
-  );
+  const [testingStream, setTestingStream] = useState(false);
 
   useEffect(() => {
     const cameraId = searchParams.get('camera');
@@ -117,25 +122,50 @@ export default function StreamSettingsPage() {
     }
   };
 
-  const handleTestStream = async (url: string): Promise<boolean> => {
+  /**
+   * Resultado do teste de stream. `unknown` e deliberado: sem como confirmar a
+   * conexao, o painel mostra "nao verificado" em vez de inventar sucesso (N-040).
+   */
+  const handleTestStream = async (url: string): Promise<StreamTestState> => {
+    const aplicar = (estado: StreamTestState) => estado;
     setTestingStream(true);
-    setStreamStatus('testing');
     try {
+      if (url.startsWith('rtsp://') || url.startsWith('rtsps://')) {
+        // So a edge tem credencial e rede para abrir o RTSP; o navegador nao consegue.
+        const { data, error } = await supabase.functions.invoke('validate-rtsp-stream', {
+          body: { rtsp_url: url },
+        });
+        if (error) return aplicar('error');
+        const resultado = data as { ok?: boolean; error?: string } | null;
+        if (resultado?.ok) {
+          toast.success('Conexao RTSP confirmada');
+          return aplicar('connected');
+        }
+        toast.error(`RTSP recusado: ${resultado?.error ?? 'sem resposta do validador'}`);
+        return aplicar('error');
+      }
+
       if (url.includes('.m3u8')) {
-        await fetch(url, { method: 'HEAD', mode: 'no-cors' });
-        setStreamStatus('success');
-        return true;
+        // Resposta opaca (modo cross-origin sem cabecalhos) devolve status 0: qualquer coisa parecia sucesso.
+        // Com CORS de verdade (o servidor de midia precisa permitir) lemos status e corpo.
+        const resposta = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-1023' } });
+        if (!resposta.ok) {
+          toast.error(`Playlist recusada: HTTP ${resposta.status}`);
+          return aplicar('error');
+        }
+        const corpo = await resposta.text();
+        if (!corpo.includes('#EXTM3U')) {
+          toast.error('A URL respondeu, mas nao e uma playlist HLS (#EXTM3U ausente)');
+          return aplicar('error');
+        }
+        toast.success('Playlist HLS respondida e valida');
+        return aplicar('connected');
       }
-      if (url.startsWith('rtsp://')) {
-        setStreamStatus('success');
-        toast.info('URL RTSP válida. Teste completo requer servidor de mídia.');
-        return true;
-      }
-      setStreamStatus('error');
-      return false;
+
+      return aplicar('unknown');
     } catch {
-      setStreamStatus('error');
-      return false;
+      // Bloqueio de CORS cai aqui: o servidor pode estar bom, mas o navegador nao tem como provar.
+      return aplicar('unknown');
     } finally {
       setTestingStream(false);
     }

@@ -5,6 +5,29 @@ import { useAuth } from '@/contexts/AuthContext';
 import type { NotificationConfig } from './types';
 import { logger } from '@/lib/logger';
 
+/**
+ * Traduz o motivo devolvido pela edge `send-alert-notification` para algo que o
+ * operador entende. Motivo desconhecido aparece cru, para não esconder a causa.
+ */
+export function describeTestFailure(origem: unknown): string {
+  const objeto = origem as { error?: unknown; message?: unknown; results?: unknown } | null;
+  const bruto = String(
+    objeto?.error ?? objeto?.message ?? (origem instanceof Error ? origem.message : '') ?? ''
+  );
+
+  if (/No API key or recipients/i.test(bruto)) {
+    return 'sem destinatário configurado ou sem chave do provedor de e-mail';
+  }
+  if (/No Telegram bot token/i.test(bruto)) return 'sem token do bot do Telegram configurado';
+  if (/No API configuration/i.test(bruto)) return 'sem configuração de API do provedor configurada';
+  if (/No webhook URLs configured/i.test(bruto)) return 'sem URL de webhook configurada';
+  if (/Network|fetch|Failed to send a request/i.test(bruto))
+    return 'falha de rede ao falar com o serviço';
+  if (!bruto) return 'o serviço não confirmou a entrega e não informou o motivo';
+
+  return bruto;
+}
+
 export function useNotificationConfig() {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -129,7 +152,7 @@ export function useNotificationConfig() {
   const testNotification = async (channel: string) => {
     toast.info(`Testando notificação via ${channel}...`);
     try {
-      const { error } = await supabase.functions.invoke('send-alert-notification', {
+      const { data, error } = await supabase.functions.invoke('send-alert-notification', {
         body: {
           alertId: 'test-' + Date.now(),
           type: 'security',
@@ -138,15 +161,29 @@ export function useNotificationConfig() {
           cameraName: 'Câmera de Teste',
           timestamp: new Date().toISOString(),
           channels: [channel],
-          emailRecipients: config?.email_recipients ?? [],
-          phoneRecipients: config?.phone_recipients ?? [],
-          webhookUrls: config?.webhook_urls ?? [],
+          // A edge lê recipients.{emails,phones,webhookUrls} (sendAlertNotificationSchema).
+          // Mandar os campos soltos fazia o canal cair em "No API key or recipients".
+          recipients: {
+            emails: config?.email_recipients ?? [],
+            phones: config?.phone_recipients ?? [],
+            webhookUrls: config?.webhook_urls ?? [],
+          },
         },
       });
       if (error) throw error;
+
+      // A edge responde 200 mesmo quando o canal falha; o veredito mora em
+      // results[canal].success. Olhar só `error` fazia a tela dizer "enviada" sempre.
+      const resultado = (
+        data as { results?: Record<string, { success?: boolean; error?: string }> }
+      )?.results?.[channel];
+      if (!resultado?.success) {
+        toast.error(`Teste via ${channel} não entregue: ${describeTestFailure(resultado)}`);
+        return;
+      }
       toast.success(`Notificação de teste enviada via ${channel}`);
-    } catch {
-      toast.error(`Erro ao testar notificação via ${channel}`);
+    } catch (erro) {
+      toast.error(`Teste via ${channel} recusou a conexão: ${describeTestFailure(erro)}`);
     }
   };
 
