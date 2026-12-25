@@ -9,7 +9,10 @@ export function useMapboxToken() {
   useEffect(() => {
     async function fetchToken() {
       try {
-        const { data, error } = await supabase.functions.invoke('get-mapbox-token');
+        // A funcao so aceita GET; sem o method o invoke manda POST e leva 405.
+        const { data, error } = await supabase.functions.invoke('get-mapbox-token', {
+          method: 'GET',
+        });
 
         if (error) {
           setError(error.message);
