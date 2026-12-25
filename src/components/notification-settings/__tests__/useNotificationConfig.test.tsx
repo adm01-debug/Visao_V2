@@ -6,15 +6,22 @@ const toastSuccess = vi.fn();
 const toastError = vi.fn();
 const toastInfo = vi.fn();
 
+// Mock tolerante a qualquer encadeamento do client: o carregamento/mount do hook faz
+// select().eq().order().limit() e insert().select(), e nada disso e o objeto do teste.
+function chain(): unknown {
+  const node: Record<string, unknown> = {};
+  const result = Promise.resolve({ data: [], error: null });
+  for (const metodo of ['select', 'eq', 'order', 'limit', 'insert', 'update', 'single', 'maybeSingle']) {
+    node[metodo] = () => node;
+  }
+  node.then = (ok: never, fail: never) => result.then(ok, fail);
+  return node;
+}
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invoke(...args) },
-    from: () => ({
-      select: () => ({
-        eq: () => ({ order: () => ({ limit: async () => ({ data: [], error: null }) }) }),
-      }),
-      insert: async () => ({ data: null, error: new Error('sem sessão real no teste') }),
-    }),
+    from: () => chain(),
   },
 }));
 
