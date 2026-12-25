@@ -11,21 +11,10 @@ metadata:
 spec:
   tls:
     - hosts:
-        - vis-o.app
-        - www.vis-o.app
+        - visao-v2-kappa.vercel.app
       secretName: vis-o-tls
   rules:
-    - host: vis-o.app
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: vis-o
-                port:
-                  number: 80
-    - host: www.vis-o.app
+    - host: visao-v2-kappa.vercel.app
       http:
         paths:
           - path: /
