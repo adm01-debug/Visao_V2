@@ -6,10 +6,10 @@ E004,Medir se as rotinas do banco chegam às edges e quais erros existem hoje,0,
 E005,Provar se a análise de imagem por IA responde em produção,0,N-118,verificação,R0,P,E002,,,não,concluida,copilot,#737,nao se aplica,2026-12-25
 E006,Abrir o endereço de produção sem o login da Vercel,1,N-302,infra,R3,P,E005,E008 E009 E010 E011,D06,sim,pendente,,,,
 E007,Corrigir os guias que todo agente lê antes de executar este plano,1,N-302 N-314 OBS-E-01 DIV-01 DIV-03 DIV-06 DIV-11 DIV-14 DIV-16 N-414,docs,R0,M,E005,E008 E009 E010 E011,,não,concluida,copilot,#737,,2026-12-25
-E008,Fazer o teste de canal dizer se o aviso realmente saiu,1,N-053 N-372,código-front,R1,P,E005,E006 E007 E009 E010,,não,pendente,,,,
-E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,pendente,,,,
+E008,Fazer o teste de canal dizer se o aviso realmente saiu,1,N-053 N-372,código-front,R1,P,E005,E006 E007 E009 E010,,não,concluida,claude,#739,,2026-12-25
+E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,concluida,claude,#740,,2026-12-25
 E010,"Mostrar a confiança medida, o erro real e o histórico completo na detecção de EPI",1,N-072 N-073 N-367,código-front,R1,M,E005,E008 E009 E011 E012,,não,pendente,,,,
-E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,pendente,,,,
+E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,concluida,claude,#741,,2026-12-25
 E012,Fazer Configurações salvar sem duplicar e avisar quando o banco recusa,1,N-062 N-054,código-front,R1,M,E005,E010 E011 E013 E014,,não,pendente,,,,
 E013,Parar de dar nota a colaboradores sem medição em Metas e Alertas,1,N-108,código-front,R1,M,E005,E010 E011 E012 E015,,não,pendente,,,,
 E014,Tirar Produtividade e Metas do menu até existir medição real,1,N-108,código-front,R1,P,E013,E011 E012 E015 E016,D07,não,pendente,,,,
