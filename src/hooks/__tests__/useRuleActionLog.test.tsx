@@ -23,34 +23,36 @@ const wrapper = ({ children }: { children: ReactNode }) => {
 const SELECT_FIELDS =
   'id, rule_id, alert_id, user_id, action, outcome, detail, is_test, created_at, rule:rules(name)';
 
+// O hook monta `.select().order().limit()` e, so quando ha ruleId, aplica
+// `.eq` antes do `await`. Cada etapa devolve o proprio builder para aceitar
+// os dois caminhos.
 const eqMock = vi.fn();
-const buildBuilder = () => {
-  // O hook encadeia `.order(...).limit(...)` e, so quando ha ruleId, aplica
-  // `.eq` antes. O builder devolvido precisa suportar os dois caminhos.
-  const builder: Record<string, unknown> = {};
-  builder.order = orderMock;
-  builder.limit = limitMock;
-  builder.eq = eqMock;
-  orderMock.mockReturnValue(builder);
-  eqMock.mockReturnValue(builder);
-  return builder;
-};
+const builder: Record<string, unknown> = {};
+let pending: { data: unknown; error: unknown } = { data: [], error: null };
+const settle = () => Promise.resolve(pending);
 
-const selectMock = vi.fn(() => {
-  const builder = buildBuilder();
-  return { order: orderMock, eq: eqMock } as never;
+orderMock.mockImplementation(() => builder);
+eqMock.mockImplementation(() => builder);
+limitMock.mockImplementation(settle);
+Object.assign(builder, {
+  eq: eqMock,
+  order: orderMock,
+  limit: limitMock,
+  then: (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
+    settle().then(resolve, reject),
 });
+
+const selectMock = vi.fn(() => builder);
 
 describe('useRuleActionLog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    pending = { data: [], error: null };
     fromMock.mockReturnValue({ select: selectMock });
-    selectMock.mockImplementation(() => ({ order: orderMock, eq: eqMock }) as never);
-    buildBuilder();
   });
 
   it('le a tabela rule_action_log com o join do nome da regra', async () => {
-    limitMock.mockResolvedValue({ data: [], error: null });
+    pending = { data: [], error: null };
     const { result } = renderHook(() => useRuleActionLog(), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -62,23 +64,24 @@ describe('useRuleActionLog', () => {
   });
 
   it('filtra por regra quando o id e informado', async () => {
-    limitMock.mockResolvedValue({ data: [], error: null });
+    pending = { data: [], error: null };
     const { result } = renderHook(() => useRuleActionLog('rule-9', 25), { wrapper });
+    await waitFor(() => expect(eqMock).toHaveBeenCalledWith('rule_id', 'rule-9'));
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(eqMock).toHaveBeenCalledWith('rule_id', 'rule-9');
+    expect(eqMock).toHaveBeenCalledTimes(1);
     expect(limitMock).toHaveBeenCalledWith(25);
   });
 
   it('nao filtra quando o id da regra nao vem', async () => {
-    limitMock.mockResolvedValue({ data: [], error: null });
+    pending = { data: [], error: null };
     const { result } = renderHook(() => useRuleActionLog(undefined, 10), { wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(eqMock).not.toHaveBeenCalled();
   });
 
   it('achata o join da regra mantendo o nome acessivel', async () => {
-    limitMock.mockResolvedValue({
+    pending = {
       data: [
         {
           id: 1,
@@ -94,7 +97,7 @@ describe('useRuleActionLog', () => {
         },
       ],
       error: null,
-    });
+    };
     const { result } = renderHook(() => useRuleActionLog(), { wrapper });
     await waitFor(() => expect(result.current.entries).toHaveLength(1));
 
@@ -115,7 +118,7 @@ describe('useRuleActionLog', () => {
       created_at: '2026-12-25T10:00:00Z',
       rule: null,
     });
-    limitMock.mockResolvedValue({
+    pending = {
       data: [
         row('done'),
         row('done'),
@@ -126,7 +129,7 @@ describe('useRuleActionLog', () => {
         row('failed'),
       ],
       error: null,
-    });
+    };
     const { result } = renderHook(() => useRuleActionLog(), { wrapper });
     await waitFor(() => expect(result.current.entries).toHaveLength(7));
 
@@ -134,13 +137,13 @@ describe('useRuleActionLog', () => {
   });
 
   it('nao quebra o contador quando ainda nao ha dados', () => {
-    limitMock.mockResolvedValue({ data: null, error: null });
+    pending = { data: null, error: null };
     const { result } = renderHook(() => useRuleActionLog(), { wrapper });
     expect(result.current.getStats()).toEqual({ done: 0, rejected: 0, skipped: 0, failed: 0 });
   });
 
   it('expoe o erro quando o banco recusa a leitura', async () => {
-    limitMock.mockResolvedValue({ data: null, error: new Error('sem permissao') });
+    pending = { data: null, error: new Error('sem permissao') };
     const { result } = renderHook(() => useRuleActionLog(), { wrapper });
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect((result.current.error as Error).message).toBe('sem permissao');
