@@ -8,7 +8,6 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 
-
 export type ResultadoPersistencia =
   { status: 'salvo'; url: string; objectKey: string } | { status: 'falhou'; motivo: string };
 

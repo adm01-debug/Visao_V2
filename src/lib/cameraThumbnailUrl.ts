@@ -37,7 +37,9 @@ export async function assinarUrlsDaMiniatura<T extends { thumbnail?: string | nu
 ): Promise<T[]> {
   return Promise.all(
     cameras.map(async (camera) =>
-      camera.thumbnail ? { ...camera, thumbnail: await assinarUrlDaMiniatura(camera.thumbnail) } : camera
+      camera.thumbnail
+        ? { ...camera, thumbnail: await assinarUrlDaMiniatura(camera.thumbnail) }
+        : camera
     )
   );
 }

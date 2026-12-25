@@ -35,7 +35,6 @@ export interface CaptureResult {
   reason?: string;
 }
 
-
 function isHls(url: string | null | undefined): url is string {
   if (!url) return false;
   const u = url.toLowerCase();
