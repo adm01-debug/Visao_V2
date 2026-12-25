@@ -27,7 +27,6 @@ const ALLOW_FILES = new Set([
   'src/integrations/supabase/types.ts',
   'src/lib/schemas.ts',
   'src/components/cameras/types.ts',
-  'src/components/dashboard/types.ts',
   'src/hooks/useCameraStreamUrl.ts',
 ]);
 const ALLOW_MARKERS = ['.test.', '.spec.', '/__tests__/', '/tests/'];
