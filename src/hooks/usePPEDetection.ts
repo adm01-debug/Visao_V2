@@ -1,5 +1,5 @@
 /**
- * VISÃO - usePPEDetection (Refactored)
+ * VISÃƒO - usePPEDetection (Refactored)
  * Composing from sub-hooks: usePPEVisionAI, usePPELocalML
  */
 
@@ -74,13 +74,13 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     error: mlError,
   } = useMLModels({ models: ['coco-ssd'], autoLoad: false });
 
-  // Falha ao carregar o modelo (coco-ssd) não pode ser silenciosa: repassa ao chamador pelo
-  // onError já existente, uma vez por mudança de erro (ref evita disparar a cada render).
+  // Falha ao carregar o modelo (coco-ssd) nÃ£o pode ser silenciosa: repassa ao chamador pelo
+  // onError jÃ¡ existente, uma vez por mudanÃ§a de erro (ref evita disparar a cada render).
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   useEffect(() => {
     if (mlError)
-      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecção: ${mlError}`));
+      onErrorRef.current?.(new Error(`Falha ao carregar o modelo de detecÃ§Ã£o: ${mlError}`));
   }, [mlError]);
   const { detectWithVisionAI } = usePPEVisionAI({
     onError: (mensagem) => {
@@ -161,7 +161,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
     async (video: HTMLVideoElement, zoneConfig?: PPEZone): Promise<PersonPPEDetection[]> => {
       if (!video || video.readyState < 2) return [];
 
-      // Lazy-load COCO-SSD once per session (CSP/erro = última tentativa)
+      // Lazy-load COCO-SSD once per session (CSP/erro = Ãºltima tentativa)
       if (!loadTriggered.current) {
         loadTriggered.current = true;
         void loadModel('coco-ssd');
@@ -258,7 +258,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
               id: `viol-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`,
               personId: detection.personId,
               zoneId: zonaAvaliada?.id || 'default',
-              zoneName: zonaAvaliada?.name || 'Área Geral',
+              zoneName: zonaAvaliada?.name || 'Ãrea Geral',
               cameraId: zoneConfig?.cameraId || 'unknown',
               missingItems,
               timestamp: new Date(),
@@ -432,9 +432,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         alertEnabled: r.alert_on_violation ?? true,
         gracePeriodSeconds: r.grace_period_seconds ?? 5,
         polygon: (r.polygon as { x: number; y: number }[] | null) ?? undefined,
-        // Fallback para epoch (não "agora"): created_at ausente é dado
+        // Fallback para epoch (nÃ£o "agora"): created_at ausente Ã© dado
         // corrompido, e "agora" mascararia isso fazendo a zona parecer
-        // recém-criada na UI.
+        // recÃ©m-criada na UI.
         createdAt: new Date(r.created_at ?? 0),
       }))
     );
@@ -442,7 +442,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
   const createZone = useCallback(
     async (zone: Omit<PPEZone, 'id' | 'createdAt'>) => {
       if (!userId) {
-        toast.error('Sessão expirada');
+        toast.error('SessÃ£o expirada');
         return '';
       }
       const { data, error } = await supabase
@@ -515,7 +515,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
         .order('created_at', { ascending: false })
         .limit(_limit);
       if (error) {
-        toast.error('Falha ao carregar violações', { description: error.message });
+        toast.error('Falha ao carregar violaÃ§Ãµes', { description: error.message });
         setViolations([]);
         return;
       }
@@ -555,7 +555,7 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
       .update({ acknowledged: true, acknowledged_at: new Date().toISOString() })
       .eq('id', id);
     if (error) {
-      toast.error('Falha ao confirmar violação', { description: error.message });
+      toast.error('Falha ao confirmar violaÃ§Ã£o', { description: error.message });
       return;
     }
     setViolations((prev) => prev.map((v) => (v.id === id ? { ...v, acknowledged: true } : v)));
