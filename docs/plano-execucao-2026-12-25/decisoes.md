@@ -84,7 +84,9 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque hoje não há fonte de dados e avaliar pessoas por câmera pede orientação jurídica antes
 - **Etapas bloqueadas:** E014, E123
 - **Sem resposta:** Executar só E013; não mexer no menu nem no banco
-- **Resposta:** (quem, quando)
+- **Resposta (dono, 2026-12-25):** (A) aplicada na E014. As duas telas sairam do menu lateral e do prefetch;
+  as rotas `/productivity` e `/goals-alerts` continuam existindo para quem tem o link salvo. Quando houver
+  camera real e orientacao trabalhista (opcao C), a entrada do menu volta em PR propria.
 
 ## D08 — O login com Google deve continuar existindo?
 

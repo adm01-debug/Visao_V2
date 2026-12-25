@@ -6,10 +6,10 @@
     "rotas_com_pagina": 80,
     "redirecionamentos": 13,
     "protegidas": 69,
-    "itens_de_menu": 95,
-    "caminhos_no_menu": 59,
-    "hooks_distintos": 147,
-    "problemas": 0
+    "itens_de_menu": 93,
+    "caminhos_no_menu": 57,
+    "hooks_distintos": 162,
+    "problemas": 2
   },
   "urls": [
     {
@@ -38,7 +38,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 5,
+      "arquivos_lidos": 6,
       "hooks": [
         {
           "nome": "useAuth",
@@ -83,8 +83,13 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 8,
-      "hooks": [],
+      "arquivos_lidos": 10,
+      "hooks": [
+        {
+          "nome": "useUnsavedChanges",
+          "arquivo": "src/hooks/useUnsavedChanges.ts"
+        }
+      ],
       "buckets": [],
       "edges": [],
       "rpcs": [],
@@ -104,7 +109,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 5,
+      "arquivos_lidos": 6,
       "hooks": [
         {
           "nome": "useAuth",
@@ -145,8 +150,12 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 46,
       "hooks": [
+        {
+          "nome": "useApiKeys",
+          "arquivo": "src/hooks/useApiKeys.ts"
+        },
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
@@ -196,13 +205,19 @@
           "arquivo": "src/contexts/ThemeProvider.tsx"
         },
         {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
           "nome": "useUserRole",
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
       "buckets": [],
       "edges": [
-        "health"
+        "api-keys",
+        "health",
+        "public-api"
       ],
       "rpcs": [
         "collab_unread_counts",
@@ -242,7 +257,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -333,7 +348,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -430,7 +445,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useActiveRelayAgents",
@@ -555,7 +570,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -576,10 +591,6 @@
         {
           "nome": "useCollabUnreadBadge",
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
-        },
-        {
-          "nome": "useFaceRecognitionAlerts",
-          "arquivo": "src/hooks/useFaceRecognitionAlerts.ts"
         },
         {
           "nome": "useFilterConfirmation",
@@ -638,7 +649,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -649,7 +662,6 @@
         "alerts",
         "cameras",
         "maintenance_alert_events",
-        "recognition_logs",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -681,7 +693,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -752,7 +764,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -793,7 +807,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 53,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAnalyticsRealtime",
@@ -885,7 +899,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 6,
+      "arquivos_lidos": 8,
       "hooks": [
         {
           "nome": "useAuth",
@@ -941,7 +955,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 55,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1012,7 +1026,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -1055,7 +1071,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1151,7 +1167,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1214,12 +1230,11 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [
-        "camera-snapshots"
-      ],
+      "buckets": [],
       "edges": [
         "detect-behavior",
         "health",
+        "rtsp-preview",
         "upload-media"
       ],
       "rpcs": [
@@ -1254,7 +1269,7 @@
           "papel_minimo": "operator"
         }
       ],
-      "arquivos_lidos": 59,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1361,7 +1376,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 92,
+      "arquivos_lidos": 104,
       "hooks": [
         {
           "nome": "useActiveRelayAgents",
@@ -1370,6 +1385,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCameraDetectionRules",
+          "arquivo": "src/hooks/useCameraDetectionRules.ts"
         },
         {
           "nome": "useCameraIngest",
@@ -1382,6 +1401,10 @@
         {
           "nome": "useCameraVault",
           "arquivo": "src/hooks/useCameraVault.ts"
+        },
+        {
+          "nome": "useCapabilities",
+          "arquivo": "src/hooks/useCapabilities.ts"
         },
         {
           "nome": "useCLSAlert",
@@ -1426,6 +1449,10 @@
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "usePrimaryOrganization",
+          "arquivo": "src/hooks/useChronicSeries.ts"
         },
         {
           "nome": "usePullToRefresh",
@@ -1485,11 +1512,14 @@
       ],
       "rpcs": [
         "collab_unread_counts",
-        "create_nvr_with_channels"
+        "create_nvr_with_channels",
+        "list_alarm_recurrence_series",
+        "my_capabilities"
       ],
       "tabelas": [
         "alerts",
         "camera_connectivity_preferences",
+        "camera_detection_rules",
         "camera_ingest_endpoints",
         "camera_ptz_config",
         "cameras",
@@ -1498,6 +1528,7 @@
         "maintenance_alert_events",
         "monitor_group_cameras",
         "monitor_groups",
+        "organization_members",
         "preview_telemetry_events",
         "registered_persons",
         "rules",
@@ -1535,7 +1566,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1631,7 +1662,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAgentHealingTrail",
@@ -1758,7 +1789,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1845,7 +1876,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -1935,7 +1966,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2026,7 +2057,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2147,7 +2178,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 130,
+      "arquivos_lidos": 137,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -2234,8 +2265,16 @@
           "arquivo": "src/hooks/useMLModels.ts"
         },
         {
+          "nome": "useModelThresholds",
+          "arquivo": "src/hooks/useModelThresholds.ts"
+        },
+        {
           "nome": "useMotionMasks",
           "arquivo": "src/hooks/useMotionMasks.ts"
+        },
+        {
+          "nome": "useMotionProbe",
+          "arquivo": "src/hooks/analysis/useMotionProbe.ts"
         },
         {
           "nome": "useNotifications",
@@ -2361,12 +2400,14 @@
         "analysis_history",
         "cameras",
         "maintenance_alert_events",
+        "model_thresholds",
         "motion_masks",
         "preview_telemetry_events",
         "registered_persons",
         "rules",
         "test_mode_sessions",
         "user_roles",
+        "web_vitals_events",
         "zone_events",
         "zones"
       ],
@@ -2382,7 +2423,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2472,7 +2513,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2603,7 +2644,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAdmissionCoverage",
@@ -2624,6 +2665,10 @@
         {
           "nome": "useCollabUnreadBadge",
           "arquivo": "src/hooks/useCollabUnreadBadge.ts"
+        },
+        {
+          "nome": "useDeleteAlarmScheme",
+          "arquivo": "src/hooks/useSaveAlarmScheme.ts"
         },
         {
           "nome": "useGlobalShortcuts",
@@ -2726,7 +2771,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -2847,7 +2892,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAlarmTreatments",
@@ -2874,6 +2919,10 @@
           "arquivo": "src/hooks/useGlobalShortcuts.ts"
         },
         {
+          "nome": "useInView",
+          "arquivo": "src/hooks/usePerformance.ts"
+        },
+        {
           "nome": "useMaintenanceAlertBadge",
           "arquivo": "src/hooks/useMaintenanceAlertBadge.ts"
         },
@@ -2884,6 +2933,10 @@
         {
           "nome": "useOnlineStatus",
           "arquivo": "src/hooks/useOnlineStatus.ts"
+        },
+        {
+          "nome": "usePerformanceMonitor",
+          "arquivo": "src/hooks/usePerformance.ts"
         },
         {
           "nome": "usePrimaryOrganization",
@@ -2963,7 +3016,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3027,6 +3080,7 @@
       ],
       "tabelas": [
         "alerts",
+        "camera_events",
         "cameras",
         "maintenance_alert_events",
         "registered_persons",
@@ -3054,7 +3108,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 42,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3151,7 +3205,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3168,6 +3222,10 @@
         {
           "nome": "useFaceAPI",
           "arquivo": "src/hooks/useFaceAPI.ts"
+        },
+        {
+          "nome": "useFaceRecognitionAlerts",
+          "arquivo": "src/hooks/useFaceRecognitionAlerts.ts"
         },
         {
           "nome": "useFeatureReadyMark",
@@ -3239,6 +3297,7 @@
         "rules",
         "test_mode_sessions",
         "user_roles",
+        "web_vitals_events",
         "zones"
       ],
       "imports_quebrados": []
@@ -3302,15 +3361,8 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": [
-        {
-          "id": "lateral:goals-alerts",
-          "rotulo": "Metas & KPIs",
-          "grupo": "Gestão",
-          "papel_minimo": null
-        }
-      ],
-      "arquivos_lidos": 45,
+      "menu": null,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3327,6 +3379,10 @@
         {
           "nome": "useGlobalShortcuts",
           "arquivo": "src/hooks/useGlobalShortcuts.ts"
+        },
+        {
+          "nome": "useKpiGoals",
+          "arquivo": "src/hooks/useKpiGoals.ts"
         },
         {
           "nome": "useMaintenanceAlertBadge",
@@ -3375,6 +3431,7 @@
       "tabelas": [
         "alerts",
         "cameras",
+        "kpi_goals",
         "maintenance_alert_events",
         "registered_persons",
         "rules",
@@ -3406,7 +3463,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3469,7 +3526,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -3500,7 +3559,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3590,7 +3649,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3693,7 +3752,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 59,
+      "arquivos_lidos": 61,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3848,7 +3907,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 83,
+      "arquivos_lidos": 95,
       "hooks": [
         {
           "nome": "useAdmissionOrphanTrend",
@@ -3861,6 +3920,18 @@
         {
           "nome": "useAdmissionReconcile",
           "arquivo": "src/hooks/useAdmissionReconcile.ts"
+        },
+        {
+          "nome": "useAlarmEpisodeIngest",
+          "arquivo": "src/hooks/useAlarmEpisodeIngest.ts"
+        },
+        {
+          "nome": "useAlarmRecurrenceQueue",
+          "arquivo": "src/hooks/useAlarmRecurrenceQueue.ts"
+        },
+        {
+          "nome": "useAlarmSchemes",
+          "arquivo": "src/hooks/useAlarmSchemes.ts"
         },
         {
           "nome": "useAuth",
@@ -3969,11 +4040,14 @@
         "list_alarm_recurrence_series",
         "maintenance_suppression_ledger",
         "reconcile_abandoned_episodes",
+        "record_alarm_episode_close",
+        "record_alarm_episode_open",
         "undelivered_critical_count"
       ],
       "tabelas": [
         "admission_ledger_purge_runs",
         "alarm_recurrence_purge_runs",
+        "alarm_schemes",
         "alerts",
         "cameras",
         "device_registration_audit",
@@ -3982,6 +4056,7 @@
         "maintenance_alert_dispatches",
         "maintenance_alert_events",
         "maintenance_dispatch_runs",
+        "onvif_event_deliveries",
         "organization_members",
         "registered_persons",
         "rules",
@@ -4032,7 +4107,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4095,7 +4170,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -4131,7 +4208,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4229,7 +4306,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4354,7 +4431,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4442,7 +4519,7 @@
       "papel_minimo": "manager",
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4544,7 +4621,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 112,
+      "arquivos_lidos": 113,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4728,7 +4805,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4833,11 +4910,15 @@
           "papel_minimo": "operator"
         }
       ],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 61,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useBiometricConsent",
+          "arquivo": "src/hooks/useBiometricConsent.ts"
         },
         {
           "nome": "useCLSAlert",
@@ -4972,7 +5053,7 @@
           "papel_minimo": "operator"
         }
       ],
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5063,7 +5144,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5123,7 +5204,8 @@
         }
       ],
       "buckets": [
-        "camera-clips"
+        "camera-clips",
+        "camera-snapshots"
       ],
       "edges": [
         "health"
@@ -5153,7 +5235,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5212,7 +5294,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health",
         "nvr-recording-convert",
@@ -5244,7 +5328,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5303,7 +5387,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -5346,7 +5432,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5421,7 +5507,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "analyze-image",
         "health"
@@ -5486,15 +5574,8 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
-      "menu": [
-        {
-          "id": "lateral:productivity",
-          "rotulo": "Produtividade",
-          "grupo": "Gestão",
-          "papel_minimo": null
-        }
-      ],
-      "arquivos_lidos": 42,
+      "menu": null,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5577,7 +5658,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 55,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5682,7 +5763,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5773,7 +5854,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5891,7 +5972,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5971,7 +6052,8 @@
         }
       ],
       "buckets": [
-        "camera-clips"
+        "camera-clips",
+        "camera-snapshots"
       ],
       "edges": [
         "health"
@@ -6016,7 +6098,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 53,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6027,12 +6109,20 @@
           "arquivo": "src/hooks/useCLSAlert.ts"
         },
         {
+          "nome": "useCollabEntries",
+          "arquivo": "src/hooks/useCollabEntries.ts"
+        },
+        {
           "nome": "useCollabGovernance",
           "arquivo": "src/hooks/useCollabGovernance.ts"
         },
         {
           "nome": "useCollabNotifications",
           "arquivo": "src/hooks/useCollabNotifications.ts"
+        },
+        {
+          "nome": "useCollabSightings",
+          "arquivo": "src/hooks/useCollabEntries.ts"
         },
         {
           "nome": "useCollabSilence",
@@ -6059,8 +6149,16 @@
           "arquivo": "src/hooks/useOnlineStatus.ts"
         },
         {
+          "nome": "useRevokeCollabEntry",
+          "arquivo": "src/hooks/useCollabEntries.ts"
+        },
+        {
           "nome": "useRouteCLS",
           "arquivo": "src/hooks/useRouteCLS.ts"
+        },
+        {
+          "nome": "useShareCollabPlate",
+          "arquivo": "src/hooks/useCollabEntries.ts"
         },
         {
           "nome": "useSidebarState",
@@ -6085,6 +6183,7 @@
       ],
       "buckets": [],
       "edges": [
+        "collab-entries",
         "health"
       ],
       "rpcs": [
@@ -6101,7 +6200,9 @@
       "tabelas": [
         "alerts",
         "cameras",
+        "collab_entries",
         "collab_invitations",
+        "collab_matches",
         "collab_memberships",
         "collab_networks",
         "collab_notification_reads",
@@ -6151,7 +6252,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 55,
+      "arquivos_lidos": 59,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6222,7 +6323,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "evidence-seal",
         "evidence-share",
@@ -6261,7 +6364,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6365,7 +6468,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6484,7 +6587,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6551,7 +6654,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -6595,7 +6700,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAccessEvents",
@@ -6703,7 +6808,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6837,7 +6942,7 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6896,7 +7001,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -6938,7 +7045,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7040,7 +7147,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 118,
+      "arquivos_lidos": 126,
       "hooks": [
         {
           "nome": "useAnalysisExecution",
@@ -7123,8 +7230,16 @@
           "arquivo": "src/hooks/useMLModels.ts"
         },
         {
+          "nome": "useModelThresholds",
+          "arquivo": "src/hooks/useModelThresholds.ts"
+        },
+        {
           "nome": "useMotionMasks",
           "arquivo": "src/hooks/useMotionMasks.ts"
+        },
+        {
+          "nome": "useMotionProbe",
+          "arquivo": "src/hooks/analysis/useMotionProbe.ts"
         },
         {
           "nome": "useNotifications",
@@ -7221,7 +7336,8 @@
         "compare-faces",
         "detect-faces",
         "health",
-        "upload-media"
+        "upload-media",
+        "validate-rtsp-stream"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -7231,6 +7347,7 @@
         "analysis_history",
         "cameras",
         "maintenance_alert_events",
+        "model_thresholds",
         "motion_masks",
         "preview_telemetry_events",
         "registered_persons",
@@ -7264,7 +7381,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7327,7 +7444,8 @@
       "edges": [
         "health",
         "send-telegram",
-        "telegram-bot"
+        "telegram-bot",
+        "telegram-config"
       ],
       "rpcs": [
         "collab_unread_counts"
@@ -7336,6 +7454,7 @@
         "alerts",
         "cameras",
         "maintenance_alert_events",
+        "notification_configs",
         "registered_persons",
         "rules",
         "test_mode_sessions",
@@ -7360,11 +7479,15 @@
           "papel_minimo": "manager"
         }
       ],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 53,
       "hooks": [
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCameras",
+          "arquivo": "src/hooks/useCameras.ts"
         },
         {
           "nome": "useCLSAlert",
@@ -7415,7 +7538,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health",
         "promote-test-executions",
@@ -7460,7 +7585,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7523,7 +7648,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -7560,7 +7687,7 @@
           "papel_minimo": "admin"
         }
       ],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7680,7 +7807,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7747,7 +7874,9 @@
           "arquivo": "src/hooks/useUserRole.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -7790,7 +7919,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 61,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7861,7 +7990,9 @@
           "arquivo": "src/pages/zones/hooks/useZonesState.ts"
         }
       ],
-      "buckets": [],
+      "buckets": [
+        "camera-snapshots"
+      ],
       "edges": [
         "health"
       ],
@@ -8158,13 +8289,6 @@
       "grupo_id": "monitoring",
       "papel_minimo": null
     },
-    "lateral:goals-alerts": {
-      "rotulo": "Metas & KPIs",
-      "caminho": "/goals-alerts",
-      "grupo": "Gestão",
-      "grupo_id": "management",
-      "papel_minimo": null
-    },
     "lateral:heatmap": {
       "rotulo": "Mapa de Calor",
       "caminho": "/heatmap",
@@ -8275,13 +8399,6 @@
       "caminho": "/ppe",
       "grupo": "Segurança",
       "grupo_id": "security",
-      "papel_minimo": null
-    },
-    "lateral:productivity": {
-      "rotulo": "Produtividade",
-      "caminho": "/productivity",
-      "grupo": "Gestão",
-      "grupo_id": "management",
       "papel_minimo": null
     },
     "lateral:recognition-analytics": {
@@ -8595,10 +8712,23 @@
         "/cameras/frota"
       ]
     },
+    "useAlarmEpisodeIngest": {
+      "arquivo": "src/hooks/useAlarmEpisodeIngest.ts",
+      "rotas": [
+        "/manutencao"
+      ]
+    },
+    "useAlarmRecurrenceQueue": {
+      "arquivo": "src/hooks/useAlarmRecurrenceQueue.ts",
+      "rotas": [
+        "/manutencao"
+      ]
+    },
     "useAlarmSchemes": {
       "arquivo": "src/hooks/useAlarmSchemes.ts",
       "rotas": [
-        "/esquemas-de-alarme"
+        "/esquemas-de-alarme",
+        "/manutencao"
       ]
     },
     "useAlarmTreatments": {
@@ -8634,6 +8764,12 @@
       "arquivo": "src/hooks/useAnalyticsRealtime.ts",
       "rotas": [
         "/analytics"
+      ]
+    },
+    "useApiKeys": {
+      "arquivo": "src/hooks/useApiKeys.ts",
+      "rotas": [
+        "/admin/api-usage"
       ]
     },
     "useArbiterInvariants": {
@@ -8741,6 +8877,12 @@
         "/behavior-detection"
       ]
     },
+    "useBiometricConsent": {
+      "arquivo": "src/hooks/useBiometricConsent.ts",
+      "rotas": [
+        "/people"
+      ]
+    },
     "useCLSAlert": {
       "arquivo": "src/hooks/useCLSAlert.ts",
       "rotas": [
@@ -8813,6 +8955,12 @@
         "/zones"
       ]
     },
+    "useCameraDetectionRules": {
+      "arquivo": "src/hooks/useCameraDetectionRules.ts",
+      "rotas": [
+        "/cameras"
+      ]
+    },
     "useCameraFrameTap": {
       "arquivo": "src/hooks/useCameraFrameTap.ts",
       "rotas": [
@@ -8858,6 +9006,7 @@
         "/schedules",
         "/stream-alert-thresholds",
         "/stream-settings",
+        "/test-mode",
         "/timelapse",
         "/visualizacoes",
         "/zones"
@@ -8866,6 +9015,7 @@
     "useCapabilities": {
       "arquivo": "src/hooks/useCapabilities.ts",
       "rotas": [
+        "/cameras",
         "/dispositivos"
       ]
     },
@@ -8888,6 +9038,12 @@
         "/stream-settings"
       ]
     },
+    "useCollabEntries": {
+      "arquivo": "src/hooks/useCollabEntries.ts",
+      "rotas": [
+        "/rede-colaborativa"
+      ]
+    },
     "useCollabGovernance": {
       "arquivo": "src/hooks/useCollabGovernance.ts",
       "rotas": [
@@ -8896,6 +9052,12 @@
     },
     "useCollabNotifications": {
       "arquivo": "src/hooks/useCollabNotifications.ts",
+      "rotas": [
+        "/rede-colaborativa"
+      ]
+    },
+    "useCollabSightings": {
+      "arquivo": "src/hooks/useCollabEntries.ts",
       "rotas": [
         "/rede-colaborativa"
       ]
@@ -9003,6 +9165,12 @@
         "/dashboard"
       ]
     },
+    "useDeleteAlarmScheme": {
+      "arquivo": "src/hooks/useSaveAlarmScheme.ts",
+      "rotas": [
+        "/esquemas-de-alarme"
+      ]
+    },
     "useDetachedMonitors": {
       "arquivo": "src/hooks/useDetachedMonitors.ts",
       "rotas": [
@@ -9102,7 +9270,7 @@
     "useFaceRecognitionAlerts": {
       "arquivo": "src/hooks/useFaceRecognitionAlerts.ts",
       "rotas": [
-        "/alerts"
+        "/face-recognition"
       ]
     },
     "useFaceSearch": {
@@ -9247,6 +9415,12 @@
         "/heatmap"
       ]
     },
+    "useInView": {
+      "arquivo": "src/hooks/usePerformance.ts",
+      "rotas": [
+        "/event-alerts"
+      ]
+    },
     "useInsightFace": {
       "arquivo": "src/lib/insightface/index.ts",
       "rotas": [
@@ -9257,6 +9431,12 @@
       "arquivo": "src/components/journey/useJourneyData.ts",
       "rotas": [
         "/journey-reports"
+      ]
+    },
+    "useKpiGoals": {
+      "arquivo": "src/hooks/useKpiGoals.ts",
+      "rotas": [
+        "/goals-alerts"
       ]
     },
     "useLicensePlateData": {
@@ -9391,7 +9571,9 @@
     "useModelThresholds": {
       "arquivo": "src/hooks/useModelThresholds.ts",
       "rotas": [
-        "/evaluation"
+        "/dashboard",
+        "/evaluation",
+        "/stream-settings"
       ]
     },
     "useMonitorGroups": {
@@ -9406,6 +9588,13 @@
       "rotas": [
         "/dashboard",
         "/motion-masks",
+        "/stream-settings"
+      ]
+    },
+    "useMotionProbe": {
+      "arquivo": "src/hooks/analysis/useMotionProbe.ts",
+      "rotas": [
+        "/dashboard",
         "/stream-settings"
       ]
     },
@@ -9614,6 +9803,12 @@
         "/people"
       ]
     },
+    "usePerformanceMonitor": {
+      "arquivo": "src/hooks/usePerformance.ts",
+      "rotas": [
+        "/event-alerts"
+      ]
+    },
     "usePictureInPicture": {
       "arquivo": "src/hooks/usePictureInPicture.ts",
       "rotas": [
@@ -9644,6 +9839,7 @@
     "usePrimaryOrganization": {
       "arquivo": "src/hooks/useChronicSeries.ts",
       "rotas": [
+        "/cameras",
         "/event-alerts",
         "/manutencao"
       ]
@@ -9721,6 +9917,12 @@
       "arquivo": "src/hooks/useFrameBuffer.ts",
       "rotas": [
         "/alerts-timeline"
+      ]
+    },
+    "useRevokeCollabEntry": {
+      "arquivo": "src/hooks/useCollabEntries.ts",
+      "rotas": [
+        "/rede-colaborativa"
       ]
     },
     "useRouteCLS": {
@@ -9850,6 +10052,12 @@
       "arquivo": "src/components/settings/useSettingsData.ts",
       "rotas": [
         "/settings"
+      ]
+    },
+    "useShareCollabPlate": {
+      "arquivo": "src/hooks/useCollabEntries.ts",
+      "rotas": [
+        "/rede-colaborativa"
       ]
     },
     "useSidebarState": {
@@ -10221,6 +10429,7 @@
     "useToast": {
       "arquivo": "src/hooks/use-toast.ts",
       "rotas": [
+        "/admin/api-usage",
         "/auth",
         "/dashboard",
         "/esquemas-de-alarme",
@@ -10238,6 +10447,12 @@
       "arquivo": "src/hooks/useAlarmTreatment.ts",
       "rotas": [
         "/event-alerts"
+      ]
+    },
+    "useUnsavedChanges": {
+      "arquivo": "src/hooks/useUnsavedChanges.ts",
+      "rotas": [
+        "/__test/ptz-calibration"
       ]
     },
     "useUserRole": {
@@ -10383,5 +10598,16 @@
       ]
     }
   },
-  "problemas": []
+  "problemas": [
+    {
+      "tipo": "rota_sem_menu",
+      "id": "/goals-alerts",
+      "detalhe": "rota protegida sem item em src/components/navigation/bottomNavData.ts nem em src/components/sidebar/config/categories.ts e sem link de outra tela: so chega quem digita a URL"
+    },
+    {
+      "tipo": "rota_sem_menu",
+      "id": "/productivity",
+      "detalhe": "rota protegida sem item em src/components/navigation/bottomNavData.ts nem em src/components/sidebar/config/categories.ts e sem link de outra tela: so chega quem digita a URL"
+    }
+  ]
 }
