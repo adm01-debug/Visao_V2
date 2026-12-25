@@ -875,13 +875,24 @@ export function AddCameraDialog({
       );
 
       // 1. Cria linha pública (sem stream_url em texto puro)
+      // O substream só é gravado quando o navegador consegue tocar (http/https) e
+      // sem usuário/senha na URL. Antes, digitá-lo e vê-lo descartado era silencioso.
+      const substreamInformado = values.substreamUrl?.trim() ?? '';
+      const substreamTocavel =
+        /^https?:\/\//i.test(substreamInformado) && !/@/.test(substreamInformado);
+      if (substreamInformado && !substreamTocavel) {
+        toast.warning(
+          'O substream informado não foi salvo: o painel só reproduz endereços http(s) sem usuário e senha.'
+        );
+      }
       const camera = await createCamera({
         name: values.name,
         location: values.location?.trim() || 'Sem localização',
         status: 'offline',
         ptz_capable: values.ptzEnabled,
-        substream_enabled: Boolean(values.substreamUrl),
-        substream_protocol: values.substreamUrl ? 'rtsp' : null,
+        substream_enabled: substreamTocavel,
+        substream_url: substreamTocavel ? substreamInformado : null,
+        substream_protocol: substreamTocavel ? 'hls' : null,
       });
       createdId = camera.id;
 
