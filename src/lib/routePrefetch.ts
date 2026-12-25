@@ -50,11 +50,11 @@ const ROUTES: Record<string, Importer> = {
   '/profile': () => import('@/pages/ProfilePage'),
   '/help': () => import('@/pages/HelpPage'),
   '/panic-events': () => import('@/pages/PanicEventsPage'),
-  '/productivity': () => import('@/pages/ProductivityDashboardPage'),
+  // Nao prefetch: fora do menu desde a E014 (sem medicao real). Quem tem o link baixa so ao abrir.
   '/behavior-detection': () => import('@/pages/BehaviorDetectionPage'),
   '/journey-reports': () => import('@/pages/JourneyReportsPage'),
   '/collaborator-flow-map': () => import('@/pages/CollaboratorFlowMapPage'),
-  '/goals-alerts': () => import('@/pages/GoalsAlertsPage'),
+  // Nao prefetch: fora do menu desde a E014. A rota continua, so nao baixa bundle em toda visita.
   '/users': () => import('@/pages/UserManagementPage'),
   '/alerts-timeline': () => import('@/pages/AlertsTimelinePage'),
 };
