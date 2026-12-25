@@ -13,10 +13,16 @@ test.describe('Navigation & Layout', () => {
 
   test('should have proper meta tags', async ({ page }) => {
     await page.goto('/');
+    // O <title> e a <meta name="description"> são escritos em runtime pelo PageMeta
+    // (react-helmet-async); até o React montar, o documento não tem título.
+    await expect(page).toHaveTitle(/./i);
     const title = await page.title();
     expect(title).toBeTruthy();
     expect(title.length).toBeLessThan(60);
 
+    // Deve existir exatamente uma description: o index.html estático não declara mais
+    // uma, senão o Helmet não a remove e ficam duas no DOM.
+    await expect(page.locator('meta[name="description"]')).toHaveCount(1);
     const metaDesc = page.locator('meta[name="description"]');
     if (await metaDesc.count()) {
       const content = await metaDesc.getAttribute('content');
