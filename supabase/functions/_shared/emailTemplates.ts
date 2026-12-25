@@ -28,7 +28,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: '#EF4444',
 };
 
-const SEVERITY_LABELS: Record<string, string> = {
+export const SEVERITY_LABELS: Record<string, string> = {
   low: 'BAIXA',
   medium: 'MEDIA',
   high: 'ALTA',
@@ -127,15 +127,26 @@ export function renderAlertEmail(input: AlertEmailInput): RenderedEmail {
   };
 }
 
+/** Texto do numero no e-mail; `null` avisa que a leitura falhou. */
+function rotuloNumero(valor: number | null | undefined): string {
+  return typeof valor === 'number' && Number.isFinite(valor)
+    ? String(valor)
+    : 'nao foi possivel ler';
+}
+
 export interface ReportEmailInput {
   periodLabel: string;
   generatedAt: string;
-  camerasTotal: number;
-  camerasOnline: number;
-  camerasOffline: number;
-  alertsTotal: number;
-  alertsBySeverity: Record<string, number>;
-  deliveries: { sent: number; failed: number; pending: number };
+  /**
+   * Numeros do relatorio. `null` = a contagem falhou: a linha sai com
+   * "nao foi possivel ler" em vez de 0, para nao passar dia ruim por tranquilo.
+   */
+  camerasTotal: number | null;
+  camerasOnline: number | null;
+  camerasOffline: number | null;
+  alertsTotal: number | null;
+  alertsBySeverity: Record<string, number | null>;
+  deliveries: { sent: number | null; failed: number | null; pending: number | null };
   highlights?: string[];
 }
 
@@ -154,20 +165,20 @@ export function renderReportEmail(input: ReportEmailInput): RenderedEmail {
     `    <p style="margin: 0 0 12px 0;"><strong>Gerado em:</strong> ${escapeHtml(gerado)}</p>\n` +
     `    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Cameras</h2>\n` +
     `    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
-    `      <li>Total: <strong>${Number(input.camerasTotal ?? 0)}</strong></li>\n` +
-    `      <li>Online: <strong>${Number(input.camerasOnline ?? 0)}</strong></li>\n` +
-    `      <li>Offline: <strong>${Number(input.camerasOffline ?? 0)}</strong></li>\n` +
+    `      <li>Total: <strong>${rotuloNumero(input.camerasTotal)}</strong></li>\n` +
+    `      <li>Online: <strong>${rotuloNumero(input.camerasOnline)}</strong></li>\n` +
+    `      <li>Offline: <strong>${rotuloNumero(input.camerasOffline)}</strong></li>\n` +
     `    </ul>\n` +
     `    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Alertas</h2>\n` +
     `    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
-    `      <li>Total: <strong>${Number(input.alertsTotal ?? 0)}</strong></li>\n` +
+    `      <li>Total: <strong>${rotuloNumero(input.alertsTotal)}</strong></li>\n` +
     (severidades.length ? severidades.join('\n') + '\n' : '') +
     `    </ul>\n` +
     `    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Entregas das centrais</h2>\n` +
     `    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
-    `      <li>Enviadas: <strong>${Number(input.deliveries?.sent ?? 0)}</strong></li>\n` +
-    `      <li>Falhas: <strong>${Number(input.deliveries?.failed ?? 0)}</strong></li>\n` +
-    `      <li>Na fila: <strong>${Number(input.deliveries?.pending ?? 0)}</strong></li>\n` +
+    `      <li>Enviadas: <strong>${rotuloNumero(input.deliveries?.sent)}</strong></li>\n` +
+    `      <li>Falhas: <strong>${rotuloNumero(input.deliveries?.failed)}</strong></li>\n` +
+    `      <li>Na fila: <strong>${rotuloNumero(input.deliveries?.pending)}</strong></li>\n` +
     `    </ul>` +
     ((input.highlights ?? []).length
       ? `\n    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Destaques</h2>\n    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
@@ -179,14 +190,14 @@ export function renderReportEmail(input: ReportEmailInput): RenderedEmail {
     `Relatorio VISAO - ${input.periodLabel}`,
     `Gerado em: ${gerado}`,
     '',
-    `Cameras: ${Number(input.camerasTotal ?? 0)} (online ${Number(input.camerasOnline ?? 0)}, offline ${Number(input.camerasOffline ?? 0)})`,
-    `Alertas: ${Number(input.alertsTotal ?? 0)}`,
+    `Cameras: ${rotuloNumero(input.camerasTotal)} (online ${rotuloNumero(input.camerasOnline)}, offline ${rotuloNumero(input.camerasOffline)})`,
+    `Alertas: ${rotuloNumero(input.alertsTotal)}`,
     ...Object.keys(SEVERITY_COLORS)
       .filter((chave) => Number(input.alertsBySeverity?.[chave] ?? 0) > 0)
       .map(
         (chave) => `  ${SEVERITY_LABELS[chave]}: ${Number(input.alertsBySeverity?.[chave] ?? 0)}`
       ),
-    `Centrais: ${Number(input.deliveries?.sent ?? 0)} enviadas, ${Number(input.deliveries?.failed ?? 0)} falhas, ${Number(input.deliveries?.pending ?? 0)} na fila`,
+    `Centrais: ${rotuloNumero(input.deliveries?.sent)} enviadas, ${rotuloNumero(input.deliveries?.failed)} falhas, ${rotuloNumero(input.deliveries?.pending)} na fila`,
   ].join('\n');
 
   return {
