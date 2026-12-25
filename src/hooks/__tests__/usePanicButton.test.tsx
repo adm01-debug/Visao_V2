@@ -15,7 +15,7 @@ const { fromMock, insertMock, updateMock, orderLimitMock, invalidateQueries, toa
   }));
 
 const updateEq = vi.fn();
-const update = vi.fn(() => ({ eq: updateEq }));
+const update = vi.fn((_payload: Record<string, unknown>) => ({ eq: updateEq }));
 const order = vi.fn(() => ({ limit: orderLimitMock }));
 const select = vi.fn(() => ({ order }));
 fromMock.mockImplementation(() => ({ select, insert: insertMock, update }));
@@ -181,9 +181,7 @@ describe('usePanicButton', () => {
     updateEq.mockResolvedValue({ error: { message: 'rls' } });
     const { result } = renderPanic();
     await act(async () => {
-      await expect(
-        result.current.resolvePanic.mutateAsync({ eventId: 'e1' })
-      ).rejects.toBeTruthy();
+      await expect(result.current.resolvePanic.mutateAsync({ eventId: 'e1' })).rejects.toBeTruthy();
     });
     expect(toastMock).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Erro ao resolver', variant: 'destructive' })
