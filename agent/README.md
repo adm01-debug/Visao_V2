@@ -19,7 +19,10 @@ As Edge Functions do backend rodam na nuvem e **não têm rota** até IPs de LAN
 
 ## Docker (recomendado)
 
+A imagem nao vem de registry publico: e construida da pasta `agent/` deste repo.
+
 ```bash
+docker build -t visao-agent ./agent
 docker run -d --restart=unless-stopped \
   --name visao-agent --network host \
   -e BACKEND_URL="https://pmzxbffnbenkmzpnbehb.supabase.co" \
@@ -27,7 +30,7 @@ docker run -d --restart=unless-stopped \
   -e ONVIF_USERNAME="admin" \
   -e ONVIF_PASSWORD="<senha ONVIF>" \
   -e DISCOVERY_INTERVAL=300 \
-  ghcr.io/visao/agent:latest
+  visao-agent
 ```
 
 > `--network host` é **obrigatório** — WS-Discovery usa multicast UDP que não atravessa a bridge do Docker.
