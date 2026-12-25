@@ -104,7 +104,13 @@ function qualityFrom(checks: HealthCheck[]) {
 export default function CameraStatusPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
-  const { checks, restarts, loading: healthLoading, reload } = useStreamHealth();
+  const {
+    checks,
+    restarts,
+    loading: healthLoading,
+    reload,
+    triggerManualRestart,
+  } = useStreamHealth();
   const [camera, setCamera] = useState<CameraRow | null>(null);
   const [loadingCamera, setLoadingCamera] = useState(true);
 
@@ -189,8 +195,8 @@ export default function CameraStatusPage() {
             <Button
               variant="secondary"
               size="sm"
-              title="Reinicio automatico ainda nao disponivel: o sistema so registra o pedido, nada executa"
-              disabled
+              onClick={() => void triggerManualRestart(id)}
+              disabled={healthLoading}
             >
               <RotateCcw className="mr-1 h-4 w-4" /> Reiniciar stream
             </Button>
