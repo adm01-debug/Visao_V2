@@ -92,13 +92,17 @@ export default function GoalsAlertsPage() {
     (s, c) => s + c.kpis.filter((k) => k.status === 'warning').length,
     0
   );
+  // Nenhuma nota existe enquanto nao houver medicao real: media e "dentro da meta"
+  // ficam nulas e a tela escreve "Sem medicao" em vez de 0%.
+  const comNota = collaboratorKPIs.filter((c) => c.overallScore !== null);
   const avgScore =
-    collaboratorKPIs.length > 0
+    comNota.length > 0
       ? Math.round(
-          collaboratorKPIs.reduce((s, c) => s + c.overallScore, 0) / collaboratorKPIs.length
+          comNota.reduce((s, c) => s + (c.overallScore as number), 0) / comNota.length
         )
-      : 0;
-  const onTrackCount = collaboratorKPIs.filter((c) => c.overallScore >= 80).length;
+      : null;
+  const onTrackCount = comNota.filter((c) => (c.overallScore as number) >= 80).length;
+  const semMedicao = comNota.length === 0;
   const semColaboradores = !isLoading && collaboratorKPIs.length === 0;
 
   const scoreDistribution = useMemo(() => {
@@ -109,6 +113,7 @@ export default function GoalsAlertsPage() {
       { range: '0-49', count: 0, fill: 'hsl(var(--chart-4))' },
     ];
     collaboratorKPIs.forEach((c) => {
+      if (c.overallScore === null) return;
       if (c.overallScore >= 90) {
         if (buckets[0]) buckets[0].count++;
       } else if (c.overallScore >= 70) {
@@ -129,7 +134,11 @@ export default function GoalsAlertsPage() {
         const onTarget = collaboratorKPIs.filter((c) =>
           c.kpis.find((k) => k.goalId === g.id && k.status === 'on_track')
         ).length;
-        return { name: g.name.substring(0, 20), onTarget, total: collaboratorKPIs.length };
+        return {
+          name: g.name.substring(0, 20),
+          onTarget,
+          total: collaboratorKPIs.filter((c) => c.kpis.some((k) => k.goalId === g.id)).length,
+        };
       });
   }, [goals, collaboratorKPIs]);
 
