@@ -1,6 +1,6 @@
-Contact: mailto:security@vis-o.app
+Contact: mailto:security@visao.app
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: pt-BR, en
-Canonical: https://vis-o.app/.well-known/security.txt
-Policy: https://vis-o.app/security-policy
-Acknowledgments: https://vis-o.app/security-hall-of-fame
+Canonical: https://visao.app/.well-known/security.txt
+Policy: https://visao.app/security
+Acknowledgments: https://visao.app/security
