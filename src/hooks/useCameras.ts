@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { querySignal } from '@/lib/queryTimeout';
 import { enfileirarSeOffline, estaOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
+import { assinarUrlsDaMiniatura } from '@/lib/cameraThumbnailUrl';
 
 export type DbCamera = Tables<'cameras'>;
 export type DbCameraInsert = TablesInsert<'cameras'>;
@@ -34,7 +35,9 @@ export function useCameras() {
         .order('name', { ascending: true })
         .abortSignal(querySignal());
       if (error) throw error;
-      return data ?? [];
+      // `thumbnail` guarda o caminho do objeto num bucket privado: assina aqui,
+      // em lote, para o cartao nao exibir imagem quebrada (N-286).
+      return await assinarUrlsDaMiniatura(data ?? []);
     },
   });
 
