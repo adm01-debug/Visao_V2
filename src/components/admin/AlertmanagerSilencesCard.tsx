@@ -64,10 +64,15 @@ export function AlertmanagerSilencesCard() {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['alertmanager-silences'],
     queryFn: async () => {
-      const res = await invokeSilence<{ silences?: Silence[] }>('list', undefined, 'GET');
-      return res.silences ?? [];
+      const res = await invokeSilence<{ configured?: boolean; silences?: Silence[] }>(
+        'list',
+        undefined,
+        'GET'
+      );
+      return { configured: res.configured !== false, silences: res.silences ?? [] };
     },
-    refetchInterval: 30_000,
+    // Sem Alertmanager no ar nao ha o que atualizar: para a consulta periodica.
+    refetchInterval: (query) => (query.state.data?.configured === false ? false : 30_000),
     staleTime: 15_000,
   });
 
@@ -125,9 +130,22 @@ export function AlertmanagerSilencesCard() {
     <Card>
       <CardHeader className="flex flex-row items-center gap-2 pb-2">
         <BellOff className="h-4 w-4 text-primary" />
-        <CardTitle className="text-base">Alertmanager — Silences ativos</CardTitle>
+                <CardTitle className="text-base">Alertmanager | Silences ativos</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
+
+        {data?.configured === false ? (
+          <div
+            className="flex items-start gap-2 rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground"
+            role="status"
+          >
+            <BellOff className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              Alertmanager nao conectado. Silences (silenciar alertas por um periodo) so funcionam com o monitoramento hospedado.
+            </span>
+          </div>
+        ) : (
+          <>
         {/* Formulário de criação */}
         <div className="space-y-3 rounded-md border border-border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -283,6 +301,8 @@ export function AlertmanagerSilencesCard() {
               );
             })}
           </ul>
+        )}
+          </>
         )}
       </CardContent>
     </Card>
