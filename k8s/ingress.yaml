@@ -24,13 +24,3 @@ spec:
                 name: vis-o
                 port:
                   number: 80
-    - host: visao-v2-kappa.vercel.app
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: vis-o
-                port:
-                  number: 80
