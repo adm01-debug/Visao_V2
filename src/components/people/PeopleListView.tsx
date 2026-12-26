@@ -1,7 +1,8 @@
 import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from './PersonPhoto';
 import { Card } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -48,7 +49,7 @@ export function PeopleListView({ people, onView, onEdit, onDelete }: PeopleListV
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar className="w-8 h-8">
-                    <AvatarImage src={person.photo_url || undefined} />
+                    <PersonAvatarImage photo={person.photo_url} />
                     <AvatarFallback className="text-xs">
                       {person.name
                         .split(' ')

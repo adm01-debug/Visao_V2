@@ -125,14 +125,15 @@ curl -X POST https://SEU_PROJECT.supabase.co/functions/v1/analyze-image \
 ## 3. Configurar Storage
 
 Os buckets são criados automaticamente pela migration `00002_storage_buckets.sql`.
+A leitura é sempre por link assinado (`20261226151500_imagens_por_link_assinado.sql`).
 
 ### Buckets Criados
 
 | Bucket             | Público | Tamanho Máx | Uso              |
 | ------------------ | ------- | ----------- | ---------------- |
-| `clips`            | ✅      | 100MB       | Vídeos gravados  |
-| `face-photos`      | ✅      | 10MB        | Fotos de pessoas |
-| `snapshots`        | ✅      | 5MB         | Capturas de tela |
+| `clips`            | ❌      | 100MB       | Vídeos gravados  |
+| `face-photos`      | ❌      | 10MB        | Fotos de pessoas |
+| `snapshots`        | ❌      | 5MB         | Capturas de tela |
 | `analysis-results` | ❌      | 20MB        | Resultados de IA |
 
 ### Verificar no Dashboard
