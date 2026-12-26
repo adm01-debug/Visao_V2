@@ -28,6 +28,8 @@ interface AlertPayload {
 }
 
 const SEVERIDADES_PADRAO: AlertSeverity[] = ['high', 'critical'];
+/** `onAlert` default tambem precisa ser estavel: callback inline refazia `showAlertToast` a cada render e a assinatura do canal junto. */
+const semAvisoExtra = () => {};
 
 type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
 
@@ -69,7 +71,7 @@ export function useRealtimeAlertNotifications(
     soundEnabled: initialSoundEnabled = true,
     pushEnabled: initialPushEnabled = true,
     severityFilter = SEVERIDADES_PADRAO,
-    onAlert,
+    onAlert = semAvisoExtra,
   } = options;
 
   const queryClient = useQueryClient();
@@ -160,9 +162,16 @@ export function useRealtimeAlertNotifications(
     }
   };
 
+  // Refs espelho: o efeito do canal depende de `showAlertToast`, entao qualquer
+  // estado lido dentro dele recriava o callback e reassinava o canal.
+  const pushAtivoRef = useRef(false);
+  const pushPermissaoRef = useRef<NotificationPermissionStatus>('denied');
+  pushAtivoRef.current = isPushEnabled;
+  pushPermissaoRef.current = pushPermission;
+
   const showPushNotification = useCallback(
     (alert: AlertPayload) => {
-      if (!isPushEnabled || pushPermission !== 'granted') return;
+      if (!pushAtivoRef.current || pushPermissaoRef.current !== 'granted') return;
 
       showBrowserNotification({
         title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
@@ -175,7 +184,7 @@ export function useRealtimeAlertNotifications(
         },
       });
     },
-    [isPushEnabled, pushPermission]
+    []
   );
 
   const showAlertToast = useCallback(
