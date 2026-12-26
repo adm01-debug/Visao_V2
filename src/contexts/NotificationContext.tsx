@@ -79,9 +79,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const playSound = useCallback(() => {
     if (isAlertSoundEnabled && audioRef.current) {
       audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(() => {
-        // Autoplay blocked
-      });
+      // Alguns navegadores devolvem undefined em play(): sem o guarda, o .catch
+      // estoura e derruba o handler de alerta inteiro (contador e toast junto).
+      try {
+        const reproducao = audioRef.current.play() as Promise<void> | undefined;
+        reproducao?.catch(() => {
+          // Autoplay bloqueado
+        });
+      } catch {
+        // Autoplay bloqueado de forma sincrona
+      }
     }
   }, [isAlertSoundEnabled]);
 
