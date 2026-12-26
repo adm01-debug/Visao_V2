@@ -16,11 +16,12 @@
 - **Escopo, NÃO fazer:** Não apagar nada da categoria D de docs/estado/15, o que inclui os `.d.ts` de src/types e as regras de src/lib; não apagar `sidebar/components/index.ts`, que está vivo.
 - **Arquivos/objetos:** `src/lib/cacheUtils.ts`, `src/lib/resilience.ts`, `src/lib/fetcher.ts`, `src/lib/__tests__/cacheUtils.test.ts`, `src/lib/__tests__/cacheUtilsLru.test.ts`, `src/lib/__tests__/resilience.test.ts`, `src/components/dashboard/index.ts`, `src/components/settings/index.ts`, `src/components/sidebar/index.ts`, `src/components/sidebar/config/index.ts`, `src/components/sidebar/hooks/index.ts`, `src/components/ui/index.ts`, `src/components/widgets/index.ts`, `src/data/index.ts`, `src/integrations/supabase/index.ts`, `docs/TYPES.md`, `docs/CODE_EXAMPLES.md`, `src/lib/README.md`, `src/components/widgets/README.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npm run type-check:strict` → sai 0
-  - [ ] `npx vitest run src/lib src/__tests__/lib` → todos passam
-  - [ ] `grep -rnE "lib/(cacheUtils|resilience|fetcher)" src docs/CODE_EXAMPLES.md` → 0 linhas
-  - [ ] `grep -nE "blacklist'|ppe_missing|rtsp_url" docs/TYPES.md` → 0 linhas
+  - [x] 🔄 Evidência reconfirmada na `main` de 27/12/2026: os 3 módulos e os 9 índices estavam parados, sem importador
+  - [x] `node --test scripts/ai-context/gerar.unit.mjs` → 17/17 (o fixture sintético do gerar.unit.mjs não depende de `src/components/ui/index.ts` real)
+  - [x] `npm run type-check:strict` → sai 0 (E081, 27/12/2026)
+  - [x] `npx vitest run src/lib src/__tests__/lib` → 152 arquivos, 1685/1685
+  - [x] `grep -rnE "lib/(cacheUtils|resilience|fetcher)" src docs/CODE_EXAMPLES.md` → 0 linhas
+  - [x] `grep -nE "blacklist'|ppe_missing|rtsp_url" docs/TYPES.md` → 0 linhas
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
