@@ -1,225 +1,110 @@
-# 🔄 CI/CD Guide - Projeto VISÃO
+# 🚦 CI/CD — o que trava o merge, o que só avisa
 
-## Visão Geral
+Este é o guia único de integração contínua. Ele descreve **só** o que existe em
+`.github/workflows/`. Qualquer nome de workflow, secret ou check citado aqui foi
+conferido nos arquivos.
 
-Pipeline de integração e deploy contínuo com GitHub Actions.
+## Checks obrigatórios
 
----
+A proteção da branch `main` (`strict: false`, admins incluídos) exige exatamente
+dois status checks, ambos do workflow **PR Test Suite** (`.github/workflows/pr-test-suite.yml`):
 
-## 1. Workflows
+| Check (nome exato)                             | Job             | O que roda                                                                              |
+| ---------------------------------------------- | --------------- | --------------------------------------------------------------------------------------- |
+| `Unit (ubuntu-latest)`                         | `unit-tests`    | Vitest em matriz de OS                                                                  |
+| `Guardrails de banco (SECURITY DEFINER + RLS)` | `db-guardrails` | Lint de migration: `SECURITY DEFINER` com `search_path`, GRANT e RLS na mesma migration |
 
-### CI - Integração Contínua
+Sem esses dois verdes nenhuma PR entra — nem com auto-merge ligado. Os demais
+jobs do PR Test Suite (`Tipagem & formatação`, `E2E (ubuntu-latest)`,
+`suite-gate`) **não** bloqueiam o merge.
 
-| Workflow       | Trigger       | Ação              |
-| -------------- | ------------- | ----------------- |
-| `ci.yml`       | PR, push main | Build, lint, test |
-| `lint.yml`     | PR            | ESLint, Prettier  |
-| `test.yml`     | PR, push      | Vitest            |
-| `e2e.yml`      | PR main       | Cypress           |
-| `coverage.yml` | push main     | Cobertura         |
+## Workflows que rodam em PR
 
-### CD - Deploy Contínuo
+| Workflow                           | Arquivo                                            | Bloqueia merge?                                                                                                 |
+| ---------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| PR Test Suite                      | `pr-test-suite.yml`                                | **Sim** (2 jobs, acima)                                                                                         |
+| CI                                 | `ci.yml`                                           | Não — mas é o que pega erro caro (type-check strict, lint de migration, paridade de lockfile, segredos de cron) |
+| Lint                               | `lint.yml`                                         | Não                                                                                                             |
+| PR Verify Stack & Build            | `pr-verify.yml`                                    | Não                                                                                                             |
+| E2E Playwright                     | `e2e-playwright.yml`                               | Não                                                                                                             |
+| Accessibility / a11y-axe           | `accessibility.yml`, `a11y-axe.yml`                | Não                                                                                                             |
+| Bundle size                        | `bundle-size.yml`                                  | Não                                                                                                             |
+| Lighthouse                         | `lighthouse.yml`                                   | Não                                                                                                             |
+| CodeQL / Security                  | `codeql.yml`, `security.yml`, `security-scan.yml`  | Não                                                                                                             |
+| Dependency review / audit          | `dependency-review.yml`, `dependency-audit.yml`    | Não                                                                                                             |
+| Docker security                    | `docker-security.yml`                              | Não                                                                                                             |
+| Visual regression / Chromatic      | `visual-regression.yml`, `chromatic.yml`           | Não                                                                                                             |
+| Coverage                           | `coverage.yml`, `e2e-coverage.yml`                 | Não                                                                                                             |
+| Knip (dead code)                   | `knip.yml`                                         | **Não** — roda em modo aviso, só publica resumo                                                                 |
+| Labeler / Stale / automation-local | `labeler.yml`, `stale.yml`, `automation-local.yml` | Não                                                                                                             |
+| Auto Merge                         | `auto-merge.yml`                                   | Não — só publica resumo, não faz merge                                                                          |
+| Lint autofix                       | `lint-autofix.yml`                                 | Não                                                                                                             |
+| Preview                            | `preview.yml`                                      | Não                                                                                                             |
+| Feature flags                      | `feature-flags.yml`                                | Não                                                                                                             |
 
-| Workflow       | Trigger   | Destino        |
-| -------------- | --------- | -------------- |
-| `preview.yml`  | a pedido  | Só constrói    |
-| `deploy.yml`   | push main | Production     |
-| `rollback.yml` | manual    | Rollback       |
+## Workflows que rodam em `main` ou por agenda
 
----
+| Workflow                                                                           | Quando              | Para quê                                                                                         |
+| ---------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `ci.yml`                                                                           | push em `main` e PR | gates de qualidade descritos acima                                                               |
+| `cd.yml`, `deploy.yml`                                                             | `main` / manual     | **não publicam na Vercel** — o deploy real vem da integração Git da Vercel (ver `DEPLOYMENT.md`) |
+| `deploy-freeze-check.yml`                                                          | PR / manual         | aplica a janela de congelamento de deploy                                                        |
+| `rollback.yml`                                                                     | manual              | volta uma versão                                                                                 |
+| `release.yml`, `semantic-release.yml`                                              | tag / `main`        | release e changelog                                                                              |
+| `graphify-diario.yml`, `inventario-estado-semanal.yml`, `verifica-r1-producao.yml` | agenda              | mapa de código, inventário, verificação de produção                                              |
+| `contexto.yml`, `sync-bot-lockfiles.yml`                                           | PR                  | contexto para agentes e sincronização de lockfiles de PRs de bot                                 |
+| `stress-test.yml`, `performance.yml`, `qa-console-full.yml`                        | manual / agenda     | testes pesados, fora do caminho da PR                                                            |
+| `k8s-deploy.yml`, `terraform.yml`, `blue-green.yml`, `canary-deploy.yml`           | manual              | alternativas de infra **não usadas** em produção                                                 |
 
-## 2. CI Workflow
+## Aviso de falha no CI
 
-```yaml
-# .github/workflows/ci.yml
-name: CI
+`ci-failure-alert.yml` abre **uma issue** quando o CI de `main` falha, comenta na
+issue aberta nas falhas seguintes e fecha automaticamente quando o CI volta a
+passar. Nenhum workflow notifica por chat, e-mail ou outro canal.
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+## Aviso de dead code
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+`knip.yml` roda em **modo aviso** (`--no-exit-code`): publica o resumo no Job
+Summary, mas nunca reprova a PR. Detalhes em `DEPENDENCY_AUDIT.md`.
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
+## Secrets
 
-      - name: Install
-        run: npm ci
+Só nomes — nenhum valor ou prefixo de chave em documentação.
 
-      - name: Lint
-        run: npm run lint
+| Secret                                | Onde é usado                                |
+| ------------------------------------- | ------------------------------------------- |
+| `SUPABASE_URL`                        | workflows que consultam o projeto           |
+| `SUPABASE_SERVICE_ROLE_KEY`           | seed, verificação de produção, automações   |
+| `SUPABASE_DB_URL`                     | guardrails/lint de migration contra o banco |
+| `SUPABASE_ACCESS_TOKEN`               | Supabase CLI (migrations, edge functions)   |
+| `VITE_SUPABASE_URL`                   | build/E2E com variáveis do app              |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`       | build/E2E                                   |
+| `VITE_SUPABASE_PROJECT_ID`            | build                                       |
+| `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD` | usuário de teste do Playwright              |
+| `HEALING_CI_PASSWORD`                 | usuário de teste do fluxo de healing        |
+| `PROMETHEUS_URL`, `PROMETHEUS_TOKEN`  | verificação de produção                     |
 
-      - name: Type Check
-        run: npm run typecheck
+Segredos **de runtime** (Supabase Edge Functions) são outros e não passam pelo
+GitHub — a lista de nomes está em `docs/ENVIRONMENT_SETUP.md` e nas próprias
+funções (`Deno.env.get`).
 
-      - name: Test
-        run: npm run test
-
-      - name: Build
-        run: npm run build
-```
-
----
-
-## 3. Deploy Workflow
-
-```yaml
-# .github/workflows/deploy.yml
-name: Deploy
-
-on:
-  push:
-    branches: [main]
-
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Deploy to Vercel
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod'
-```
-
----
-
-## 4. Secrets Necessários
-
-| Secret              | Uso            |
-| ------------------- | -------------- |
-| `VERCEL_TOKEN`      | Deploy Vercel  |
-| `VERCEL_ORG_ID`     | Org Vercel     |
-| `VERCEL_PROJECT_ID` | Projeto Vercel |
-| `SUPABASE_URL`      | Database       |
-| `SUPABASE_ANON_KEY` | Auth           |
-| `CODECOV_TOKEN`     | Cobertura      |
-
----
-
-## 5. Branch Protection
-
-Estado **real** da proteção da `main`, lido pela API em 2026-12-02:
-
-| Regra                        | Real                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| Review obrigatório           | **não** (`required_pull_request_reviews` ausente)                              |
-| Checks obrigatórios          | **2**: `Unit (ubuntu-latest)` e `Guardrails de banco (SECURITY DEFINER + RLS)` |
-| Branch atualizada (`strict`) | **false**                                                                      |
-| Force push                   | bloqueado                                                                      |
-
-Não existem os contextos `ci`, `lint` nem `test`. Quem contar com eles acha que
-está protegido e não está. Ver `docs/agentes/github-ci.md:99-106`.
-
----
-
-## 6. Ambientes
-
-| Ambiente   | Branch  | URL               |
-| ---------- | ------- | ----------------- |
-| Production | main    | visao.app         |
-| Staging    | staging | staging.visao.app |
-| Preview    | PR      | pr-xxx.visao.app  |
-
----
-
-## 7. Cache
-
-```yaml
-- name: Cache dependencies
-  uses: actions/cache@v4
-  with:
-    path: ~/.npm
-    key: npm-${{ hashFiles('**/package-lock.json') }}
-```
-
----
-
-## 8. Matrix Testing
-
-Matrizes **reais** no repositório:
-
-```yaml
-# .github/workflows/pr-test-suite.yml:88
-strategy:
-  matrix:
-    os: [ubuntu-latest, windows-latest]
-
-# .github/workflows/pr-verify.yml:23
-strategy:
-  matrix:
-    node: [22, 24]
-```
-
-Não há Node 18/20 nem macOS em nenhum workflow. `.nvmrc` = 22.
-
----
-
-## 9. Notificações
-
-| Evento         | Canal           |
-| -------------- | --------------- |
-| Build failed   | Slack #dev      |
-| Deploy success | Slack #releases |
-| Security alert | Email           |
-
----
-
-## 10. Comandos Úteis
+## Rodar os gates localmente antes da PR
 
 ```bash
-# Executar workflow local
-act push
-
-# Ver status
-gh run list
-
-# Ver logs
-gh run view <id> --log
+npm run type-check:strict       # mesmo TypeScript do CI
+npm run check:migrations        # guardrails de banco (SECURITY DEFINER + RLS)
+npm run check:cron-secret-parity
+npm run lint
+npm run test
+npm run build
 ```
+
+## Quando o CI falha
+
+1. Abra o resumo do run (`gh run view <id> --log-failed`).
+2. Se for o CI de `main`, a issue automática já existe — comente nela.
+3. Corrija em branch nova com `fix:`; não force-push em `main`.
 
 ---
 
-## 11. Build Gates Estritos
-
-O pipeline falha **explicitamente** em qualquer um dos 4 gates abaixo. Eles rodam ordenados por custo crescente para falhar rápido.
-
-| #   | Gate               | Comando                     | O que valida                                                                        |
-| --- | ------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
-| 1   | TypeScript estrito | `npm run type-check:strict` | Tipos em `src/` **e** `tests/` (stories/tests incluídos via `tsconfig.strict.json`) |
-| 2   | Lint zero-warnings | `npm run lint:ci`           | ESLint com `--max-warnings=0` — qualquer warning vira erro                          |
-| 3   | Build de produção  | `npm run build`             | Vite build completo (inclui `check:mobile-nav` como prebuild)                       |
-| 4   | Bundle budget      | `npm run check:bundle-size` | Chunks ≤ 600 KB raw / 200 KB gz; total ≤ 2 MB raw / 700 KB gz                       |
-
-### Reproduzir localmente
-
-```bash
-npm run type-check:strict && npm run lint:ci && npm run build && npm run check:bundle-size
-```
-
-O `.husky/pre-push` executa exatamente esses 4 gates antes de cada push, evitando que regressões cheguem ao CI.
-
-### Ajustando o orçamento de bundle
-
-Os limites em `scripts/check-bundle-size.mjs` (constante `LIMITS`) refletem o estado atual + ~15% de margem. Quando uma feature legítima exigir mais espaço:
-
-1. Confirme que o crescimento é justificado (não é regressão de dynamic import).
-2. Atualize `LIMITS` com o novo teto.
-3. Documente o motivo no commit.
-
----
-
-**Última atualização:** 21/04/2026
+_Última atualização: dezembro de 2026 (etapa E181 do plano de 200 etapas)._

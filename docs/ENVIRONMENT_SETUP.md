@@ -70,6 +70,9 @@ paths:
 Os segredos dos workflows, pelo nome e pelo que cada um libera, estao
 em `docs/CI-CD.md`. Valor nunca entra no repositorio.
 
+A lista de secrets — nome por nome, com onde cada um é usado — está em
+[`CI-CD.md`](CI-CD.md#secrets). Nenhum valor aparece em documentação.
+
 ## Verificar Configuração
 
 ```bash
@@ -77,5 +80,7 @@ em `docs/CI-CD.md`. Valor nunca entra no repositorio.
 npm run check:env-contract
 
 # Testar conexão Supabase
+
+# Contrato de variáveis de ambiente (o que o build exige x o que existe)
 npm run check:env-contract
 ```
