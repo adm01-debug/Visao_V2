@@ -122,11 +122,20 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
-  // Supabase Edge Functions rodam em Deno: `console` é o mecanismo de log oficial.
+  // Supabase Edge Functions rodam em Deno: `console` é o mecanismo de log oficial
+  // e o payload do Supabase client chega como `Json`/`any` (sem types gerados no Deno).
   {
     files: ['supabase/functions/**/*.{ts,tsx}'],
     rules: {
       'no-console': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  // Testes: mocks e fixtures locais usam `any` deliberadamente.
+  {
+    files: ['tests/**/*.{ts,tsx}', 'supabase/functions/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
   // scripts/: ferramentas de linha de comando (gates `db:check:*`, simulações, relatórios)
