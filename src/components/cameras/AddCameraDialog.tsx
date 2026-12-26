@@ -153,6 +153,32 @@ interface AutoDiscoverState {
   profileDisplayName: string | null;
 }
 
+/** Resposta de `onvif-autodiscover` (só os campos lidos no formulário). */
+interface AutodiscoverResult {
+  rtsp_primary?: string | null;
+  rtsp_substream?: string | null;
+  ptz_capable?: boolean | null;
+  profile_id?: string | null;
+  onvif?: { port?: number | null } | null;
+  device?: { manufacturer?: string | null; model?: string | null } | null;
+}
+
+interface PortProbeResult {
+  port: number;
+  reachable: boolean;
+  latency_ms: number | null;
+  http_status: number | null;
+  reason: string | null;
+}
+
+interface PortProbePayload {
+  error?: string | null;
+  hint?: string | null;
+  results?: PortProbeResult[];
+  summary?: { suggested_onvif?: number[] | null } | null;
+  next_step?: string | null;
+}
+
 interface RelayAgentOption {
   id: string;
   name: string;
@@ -660,7 +686,7 @@ export function AddCameraDialog({
         });
         return;
       }
-      const result = (payload ?? {}) as Record<string, unknown>;
+      const result = (payload ?? {}) as AutodiscoverResult;
       // Pré-preenche o formulário. Remove credenciais embutidas — cofre cuida delas.
       const stripCreds = (url: string) => url.replace(/^(rtsps?:\/\/)[^@/]+@/i, '$1');
       if (result?.rtsp_primary) {
@@ -785,7 +811,7 @@ export function AddCameraDialog({
         },
       });
       const payload =
-        (data as Record<string, unknown> | null) ?? (error ? await readFunctionErrorBody(error) : null);
+        (data as PortProbePayload | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (!payload && error) throw new Error(error.message);
       if (payload?.error) {
         setPortProbe((s) => ({
@@ -795,7 +821,7 @@ export function AddCameraDialog({
         }));
         return;
       }
-      const result = (payload ?? {}) as Record<string, unknown>;
+      const result = (payload ?? {}) as PortProbePayload;
       setPortProbe({
         loading: false,
         results: result.results ?? [],
