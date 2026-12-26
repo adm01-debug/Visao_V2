@@ -1,6 +1,9 @@
 // Executa a cada minuto (via pg_cron) e revalida RTSPs conforme rtsp_revalidation_schedules.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('rtsp-revalidate-scheduler');
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -20,17 +23,9 @@ interface Row {
   targets: string[];
 }
 
-const log = (level: string, msg: string, meta: Record<string, unknown> = {}) => {
-  console.log(
-    JSON.stringify({
-      level,
-      fn: 'rtsp-revalidate-scheduler',
-      msg,
-      ...meta,
-      ts: new Date().toISOString(),
-    })
-  );
-};
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 async function invokeValidate(cameraId: string, userId: string, target: 'primary' | 'substream') {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/validate-rtsp-stream`, {
@@ -65,7 +60,7 @@ Deno.serve(async (req) => {
     .limit(MAX_BATCH);
 
   if (error) {
-    log('error', 'query_failed', { err: error.message });
+    logEvento('error', 'query_failed', { err: error.message });
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
@@ -112,7 +107,7 @@ Deno.serve(async (req) => {
     if (!anyFail) succeeded++;
   }
 
-  log('info', 'batch_done', { processed, succeeded });
+  logEvento('info', 'batch_done', { processed, succeeded });
   return new Response(JSON.stringify({ processed, succeeded }), {
     headers: { ...cors, 'Content-Type': 'application/json' },
   });

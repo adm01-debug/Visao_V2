@@ -7,6 +7,9 @@ import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, type RateLimitConfig } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { recordEdgeError } from '../_shared/errorAudit.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('resolve-camera-url');
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -51,17 +54,9 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
 
-const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  // maskSecrets é rede-de-segurança: campos abaixo nunca deveriam conter a URL crua.
-  const safe = maskSecrets({
-    level,
-    fn: 'resolve-camera-url',
-    msg,
-    ...meta,
-    ts: new Date().toISOString(),
-  });
-  console.log(JSON.stringify(safe));
-};
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
@@ -70,12 +65,12 @@ Deno.serve(async (req) => {
 
   const authHeader = req.headers.get('Authorization') ?? '';
   if (authHeader !== `Bearer ${SERVICE_KEY}`) {
-    log('warn', 'unauthorized_call');
+    logEvento('warn', 'unauthorized_call');
     return j({ error: 'service_role_required' }, 403, cors);
   }
 
   if (!VAULT_KEY || VAULT_KEY.length < 16) {
-    log('error', 'vault_key_missing');
+    logEvento('error', 'vault_key_missing');
     return j({ error: 'vault_key_not_configured' }, 500, cors);
   }
 
@@ -98,7 +93,7 @@ Deno.serve(async (req) => {
   const now = Date.now();
   const hit = cache.get(camera_id);
   if (hit && now < hit.exp) {
-    log('info', 'cache_hit', { camera_id, purpose, source: hit.source });
+    logEvento('info', 'cache_hit', { camera_id, purpose, source: hit.source });
     return j({ ok: true, url: hit.url, source: hit.source, cached: true }, 200, cors);
   }
 
@@ -112,7 +107,7 @@ Deno.serve(async (req) => {
       p_kek: KEK_V1,
     });
     if (!v2.error && typeof v2.data === 'string' && v2.data) url = v2.data;
-    else if (v2.error) log('warn', 'v2_failed_fallback', { camera_id, err: v2.error.message });
+    else if (v2.error) logEvento('warn', 'v2_failed_fallback', { camera_id, err: v2.error.message });
   }
   if (!url) {
     // A funcao no banco declara `_camera_id`/`_key`; PostgREST resolve RPC por nome
@@ -122,7 +117,7 @@ Deno.serve(async (req) => {
       _key: VAULT_KEY,
     });
     if (v1.error) {
-      log('error', 'rpc_failed', { camera_id, purpose, err: v1.error.message });
+      logEvento('error', 'rpc_failed', { camera_id, purpose, err: v1.error.message });
       await recordEdgeError({
         function_name: 'resolve-camera-url',
         error_code: 'rpc_failed',
@@ -143,6 +138,6 @@ Deno.serve(async (req) => {
   // Heurística de origem: se contém `user:pass@`, veio do cofre; se não, é público.
   const source: 'vault' | 'plain' = /:\/\/[^:/@]+:[^@]+@/.test(url) ? 'vault' : 'plain';
   cache.set(camera_id, { url, source, exp: now + CACHE_TTL_MS });
-  log('info', 'resolved', { camera_id, purpose, source, cache_hit: false });
+  logEvento('info', 'resolved', { camera_id, purpose, source, cache_hit: false });
   return j({ ok: true, url, source, cached: false }, 200, cors);
 });

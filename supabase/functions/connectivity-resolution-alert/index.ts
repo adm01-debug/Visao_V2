@@ -5,6 +5,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { validatePayload } from '../_shared/contractValidation.ts';
 import { ConnectivityResolutionAlertQuerySchema } from '../_shared/webhookSchemas.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('connectivity-resolution-alert');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -70,8 +73,7 @@ Deno.serve(async (req) => {
     const dedupSkipped = !force && shouldAlert && Date.now() - lastAlertAt < DEDUP_MS;
 
     if (!shouldAlert || dedupSkipped) {
-      console.log(
-        JSON.stringify({
+      log.info(String(JSON.stringify({
           level: 'info',
           fn: 'connectivity-resolution-alert',
           msg: 'evaluated',
@@ -82,8 +84,7 @@ Deno.serve(async (req) => {
           failed,
           rate,
           threshold,
-        })
-      );
+        })));
       return json({
         ok: true,
         alerted: false,
@@ -123,8 +124,7 @@ Deno.serve(async (req) => {
       deliveryError = 'telegram_not_configured';
     }
 
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: 'warn',
         fn: 'connectivity-resolution-alert',
         msg: 'alert_triggered',
@@ -133,15 +133,12 @@ Deno.serve(async (req) => {
         total,
         rate,
         threshold,
-      })
-    );
+      })));
 
     return json({ ok: true, alerted: true, delivered, delivery_error: deliveryError, total, rate });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'unknown_error';
-    console.error(
-      JSON.stringify({ level: 'error', fn: 'connectivity-resolution-alert', msg: message })
-    );
+    log.error(String(JSON.stringify({ level: 'error', fn: 'connectivity-resolution-alert', msg: message })));
     return json({ ok: false, error: message }, 500);
   }
 });

@@ -11,6 +11,9 @@ import {
 } from '../_shared/replicate.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { DetectSchema, parseBody } from '../_shared/insightface-schemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('insightface-detect');
 
 interface DetectOutput {
   faces: Array<{
@@ -58,7 +61,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error('insightface-detect failed', err);
+    log.error('insightface-detect failed', { detalhe: err });
     return errorResponse(err);
   }
 });

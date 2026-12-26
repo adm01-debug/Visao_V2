@@ -2,6 +2,9 @@
 // Cron-invoked edge function that finds Glacier restores stuck > 12h and alerts via Telegram.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('glacier-stuck-monitor');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -74,13 +77,13 @@ Deno.serve(async (req) => {
       error_message: errors[0] ?? null,
     }));
     const { error: insertError } = await supabase.from('glacier_stuck_alerts').insert(rows);
-    if (insertError) console.error('insert alert error', insertError);
+    if (insertError) log.error('insert alert error', { detalhe: insertError });
 
     return new Response(JSON.stringify({ found: list.length, delivered, errors }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e) {
-    console.error('glacier-stuck-monitor error', e);
+    log.error('glacier-stuck-monitor error', { detalhe: e });
     return new Response(JSON.stringify({ error: 'internal_error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

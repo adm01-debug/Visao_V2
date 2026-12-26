@@ -1,6 +1,9 @@
 // VISÃO — Escalação do Watchdog: alerta quando N execuções consecutivas reportam problemas.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('cron-watchdog-escalate');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -112,18 +115,15 @@ Deno.serve(async (req) => {
     }));
     const { error: insErr } = await supabase.from('cron_watchdog_escalations').insert(audit);
     if (insErr) {
-      console.error(
-        JSON.stringify({
+      log.error(String(JSON.stringify({
           level: 'error',
           fn: 'cron-watchdog-escalate',
           msg: 'audit_insert_failed',
           err: insErr.message,
-        })
-      );
+        })));
     }
 
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: 'warn',
         fn: 'cron-watchdog-escalate',
         msg: 'escalated',
@@ -132,8 +132,7 @@ Deno.serve(async (req) => {
         jobs: jobnames.length,
         delivered,
         delivery_error: deliveryError,
-      })
-    );
+      })));
 
     return json({
       ok: true,
@@ -145,13 +144,11 @@ Deno.serve(async (req) => {
       delivery_error: deliveryError,
     });
   } catch (e) {
-    console.error(
-      JSON.stringify({
+    log.error(String(JSON.stringify({
         level: 'error',
         fn: 'cron-watchdog-escalate',
         error: e instanceof Error ? e.message : String(e),
-      })
-    );
+      })));
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

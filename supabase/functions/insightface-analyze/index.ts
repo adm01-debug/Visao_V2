@@ -11,6 +11,9 @@ import {
 } from '../_shared/replicate.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { AnalyzeSchema, parseBody } from '../_shared/insightface-schemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('insightface-analyze');
 
 interface AnalyzeOutput {
   age?: number;
@@ -68,7 +71,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error('insightface-analyze failed', err);
+    log.error('insightface-analyze failed', { detalhe: err });
     return errorResponse(err);
   }
 });
