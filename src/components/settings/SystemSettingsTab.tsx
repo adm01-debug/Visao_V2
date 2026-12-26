@@ -1,4 +1,4 @@
-import { Camera, AlertTriangle, Users, Activity, HardDrive, Trash2, Download } from 'lucide-react';
+import { Camera, AlertTriangle, Users, Activity, HardDrive, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
@@ -16,7 +16,6 @@ import type {
 
 interface Props {
   stats: SystemStats;
-  onClearData: (type: string) => void;
   generalSettings: GeneralSettings;
   notificationSettings: NotificationSettings;
   analysisSettings: AnalysisSettings;
@@ -25,7 +24,6 @@ interface Props {
 
 export function SystemSettingsTab({
   stats,
-  onClearData,
   generalSettings,
   notificationSettings,
   analysisSettings,
@@ -107,29 +105,6 @@ export function SystemSettingsTab({
             <span>Uptime</span>
             <span className="font-medium">{stats.uptime}</span>
           </div>
-        </div>
-      </SettingsSection>
-
-      <SettingsSection title="Manutenção" description="Limpeza de dados" icon={Trash2}>
-        <div className="space-y-3">
-          {[
-            { type: 'alerts', title: 'Limpar Alertas', desc: 'Remove todos os alertas' },
-            { type: 'history', title: 'Limpar Histórico', desc: 'Análises e reconhecimentos' },
-            { type: 'zones', title: 'Limpar Eventos de Zonas', desc: 'Contagens e eventos' },
-          ].map(({ type, title, desc }, i) => (
-            <div key={type}>
-              {i > 0 && <Separator className="mb-3" />}
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium">{title}</p>
-                  <p className="text-xs text-muted-foreground">{desc}</p>
-                </div>
-                <Button variant="outline" size="sm" onClick={() => onClearData(type)}>
-                  Limpar
-                </Button>
-              </div>
-            </div>
-          ))}
         </div>
       </SettingsSection>
 

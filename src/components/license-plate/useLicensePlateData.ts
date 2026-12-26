@@ -61,6 +61,7 @@ export function useLicensePlateData() {
       const { data, error } = await supabase
         .from('registered_plates')
         .select('*')
+        .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (error) throw error;
       setVehicles(data ?? []);
@@ -133,15 +134,19 @@ export function useLicensePlateData() {
     }
   };
 
+  // Registro nunca é apagado: sai da lista ativa e continua no banco para auditoria.
   const handleDeleteVehicle = async (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir este veículo?')) return;
+    if (!confirm('Tem certeza que deseja arquivar este veículo?')) return;
     try {
-      const { error } = await supabase.from('registered_plates').delete().eq('id', id);
+      const { error } = await supabase
+        .from('registered_plates')
+        .update({ is_active: false })
+        .eq('id', id);
       if (error) throw error;
-      toast({ title: 'Veículo excluído com sucesso!' });
+      toast({ title: 'Veículo arquivado com sucesso!' });
       fetchVehicles();
     } catch {
-      toast({ title: 'Erro ao excluir veículo', variant: 'destructive' });
+      toast({ title: 'Erro ao arquivar veículo', variant: 'destructive' });
     }
   };
 

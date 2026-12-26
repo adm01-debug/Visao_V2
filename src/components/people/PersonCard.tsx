@@ -1,4 +1,4 @@
-import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
+import { MoreHorizontal, Archive, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -106,14 +106,13 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete();
                 }}
               >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Excluir
+                <Archive className="w-4 h-4 mr-2" />
+                Arquivar
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

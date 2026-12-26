@@ -3,6 +3,9 @@
  *
  * Antes a fila offline cobria alerts, cameras e zonas. Cadastrar, editar ou
  * excluir pessoa sem sinal continuava indo para o erro de rede.
+ *
+ * E116: pessoa e registro — "excluir" virou arquivar (`is_active: false`), na
+ * rede e na fila; nenhum caminho apaga a linha.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
@@ -128,7 +131,7 @@ describe('usePeopleData offline (N-220)', () => {
     expect(result.current.editingPerson).toBeNull();
   });
 
-  it('sem sinal, excluir pessoa enfileira delete e some da lista', async () => {
+  it('sem sinal, arquivar pessoa enfileira update e some da lista', async () => {
     fingirConexao(false);
     const { result } = renderHook(() => usePeopleData());
     await waitFor(() => expect(result.current.people).toHaveLength(1));
@@ -141,9 +144,12 @@ describe('usePeopleData offline (N-220)', () => {
     });
 
     expect(deleteChain).not.toHaveBeenCalled();
-    const acao = addPendingAction.mock.calls[0][0] as { type: string; data: { id: string } };
-    expect(acao.type).toBe('delete');
-    expect(acao.data.id).toBe('p1');
+    const acao = addPendingAction.mock.calls[0][0] as {
+      type: string;
+      data: { id: string; is_active?: boolean };
+    };
+    expect(acao.type).toBe('update');
+    expect(acao.data).toMatchObject({ id: 'p1', is_active: false });
     expect(result.current.people).toHaveLength(0);
     expect(result.current.deleteConfirm).toBeNull();
   });
