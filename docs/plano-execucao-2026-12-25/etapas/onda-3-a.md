@@ -52,14 +52,14 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não mexer em `useRealtimeAlerts` (já coberto) nem no envio pelo servidor.
 - **Arquivos/objetos:** `src/hooks/useNotifications.ts`, `src/hooks/useRealtimeAlertNotifications.ts`, `src/hooks/__tests__/useNotifications.test.tsx` (novo), `src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` (novo)
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npx vitest run src/hooks/__tests__/useNotifications.test.tsx src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` → todos passam
-  - [ ] Teste com `update` devolvendo erro → a notificação continua não lida
-  - [ ] Teste com 3 renders seguidos → `supabase.channel` chamado 1 vez
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: Marcar uma notificação como lida no sino e recarregar a página: ela continua lida
-  - [ ] Inventário atualizado: N-367 → parcial, fecha em E155
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `npx vitest run src/hooks/__tests__/useNotifications.test.tsx src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` → todos passam
+  - [x] Teste com `update` devolvendo erro → a notificação continua não lida
+  - [x] Teste com 3 renders seguidos → `supabase.channel` chamado 1 vez
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] Publicação da Vercel READY no sha do merge → id registrado
+  - [x] Em produção: Marcar uma notificação como lida no sino e recarregar a página: ela continua lida
+  - [x] Inventário atualizado: N-367 → parcial, fecha em E155
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR; nenhum dado muda.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
