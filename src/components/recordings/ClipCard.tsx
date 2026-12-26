@@ -33,6 +33,8 @@ interface ClipCardProps {
   onPlay: () => void;
   onDownload: () => void;
   onDelete: () => void;
+  /** E050: gravação só é apagável por quem tem recordings.delete. */
+  podeExcluir?: boolean;
 }
 
 export function ClipCard({
@@ -42,6 +44,7 @@ export function ClipCard({
   onPlay,
   onDownload,
   onDelete,
+  podeExcluir = true,
 }: ClipCardProps) {
   return (
     <Card
@@ -108,10 +111,12 @@ export function ClipCard({
                 Download
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive" onClick={onDelete}>
-                <Trash2 className="w-4 h-4 mr-2" />
-                Excluir
-              </DropdownMenuItem>
+              {podeExcluir && (
+                <DropdownMenuItem className="text-destructive" onClick={onDelete}>
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Excluir
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

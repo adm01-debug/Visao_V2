@@ -60,6 +60,7 @@ import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
 import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
@@ -107,6 +108,10 @@ export function RecordingsPage() {
   // gera token novo a cada chamada, então comparar URLs não bloqueia re-disparo).
   const refreshedPaths = useRef<Set<string>>(new Set());
   const [deleteConfirm, setDeleteConfirm] = useState<VideoClipWithCamera | null>(null);
+  // E050 / D36: gravação é prova. Sem a permissão, os botões de apagar nem
+  // aparecem — a política do banco continua sendo a autoridade de verdade.
+  const { can } = useCapabilities();
+  const podeExcluir = can('recordings.delete');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   const { cameras } = useCameras();
@@ -382,7 +387,7 @@ export function RecordingsPage() {
               >
                 <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
               </Button>
-              {selectedClips.size > 0 && (
+              {selectedClips.size > 0 && podeExcluir && (
                 <Button
                   variant="destructive"
                   size="sm"
@@ -587,6 +592,7 @@ export function RecordingsPage() {
                 onPlay={() => setPlayingClip(clip)}
                 onDownload={() => handleDownloadClip(clip)}
                 onDelete={() => setDeleteConfirm(clip)}
+                podeExcluir={podeExcluir}
               />
             ))}
           </div>
@@ -659,13 +665,15 @@ export function RecordingsPage() {
                         Download
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-[hsl(var(--severity-critical))]"
-                        onClick={() => setDeleteConfirm(clip)}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Excluir
-                      </DropdownMenuItem>
+                      {podeExcluir && (
+                        <DropdownMenuItem
+                          className="text-[hsl(var(--severity-critical))]"
+                          onClick={() => setDeleteConfirm(clip)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Excluir
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardContent>
@@ -729,6 +737,7 @@ export function RecordingsPage() {
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteClip}
+              disabled={!podeExcluir}
               className="bg-[hsl(var(--severity-critical))] hover:bg-[hsl(var(--severity-critical))]/90 text-destructive-foreground"
             >
               Excluir
