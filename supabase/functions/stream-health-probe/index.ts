@@ -4,7 +4,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { validatePayload } from '../_shared/contractValidation.ts';
 import { StreamHealthProbeQuerySchema } from '../_shared/webhookSchemas.ts';
-import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
 import { createLogger } from '../_shared/logger.ts';
 
@@ -70,8 +69,11 @@ async function resolveVaultUrl(camera_id: string): Promise<string | null> {
 }
 
 // Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
-const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
-  log[level](msg, meta);
+const logEvento = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  meta: Record<string, unknown> = {}
+) => log[level](msg, meta);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
