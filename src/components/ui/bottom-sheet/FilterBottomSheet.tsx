@@ -20,8 +20,8 @@ interface FilterBottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   filters: FilterGroup[];
-  values: Record<string, any>;
-  onChange: (values: Record<string, any>) => void;
+  values: Record<string, unknown>;
+  onChange: (values: Record<string, unknown>) => void;
   onApply: () => void;
   onReset: () => void;
 }

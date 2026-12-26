@@ -115,7 +115,7 @@ export function RelayCameraTestCard() {
         },
       });
       const payload =
-        (data as Record<string, any> | null) ?? (error ? await readFunctionErrorBody(error) : null);
+        (data as Record<string, unknown> | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (payload?.error) {
         partial.probe = {
           open: [],
@@ -146,7 +146,7 @@ export function RelayCameraTestCard() {
         },
       });
       const payload =
-        (data as Record<string, any> | null) ?? (error ? await readFunctionErrorBody(error) : null);
+        (data as Record<string, unknown> | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (payload?.error) {
         partial.onvif = {
           endpoints: 0,

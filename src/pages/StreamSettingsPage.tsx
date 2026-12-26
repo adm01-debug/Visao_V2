@@ -164,7 +164,6 @@ export default function StreamSettingsPage() {
     } catch {
       // Bloqueio de CORS cai aqui: o servidor pode estar bom, mas o navegador nao tem como provar.
       return aplicar('unknown');
-    } finally {
     }
   };
 

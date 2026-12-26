@@ -660,7 +660,7 @@ export function AddCameraDialog({
         });
         return;
       }
-      const result = (payload ?? {}) as Record<string, any>;
+      const result = (payload ?? {}) as Record<string, unknown>;
       // Pré-preenche o formulário. Remove credenciais embutidas — cofre cuida delas.
       const stripCreds = (url: string) => url.replace(/^(rtsps?:\/\/)[^@/]+@/i, '$1');
       if (result?.rtsp_primary) {
@@ -785,7 +785,7 @@ export function AddCameraDialog({
         },
       });
       const payload =
-        (data as Record<string, any> | null) ?? (error ? await readFunctionErrorBody(error) : null);
+        (data as Record<string, unknown> | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (!payload && error) throw new Error(error.message);
       if (payload?.error) {
         setPortProbe((s) => ({
@@ -795,7 +795,7 @@ export function AddCameraDialog({
         }));
         return;
       }
-      const result = (payload ?? {}) as Record<string, any>;
+      const result = (payload ?? {}) as Record<string, unknown>;
       setPortProbe({
         loading: false,
         results: result.results ?? [],
