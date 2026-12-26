@@ -26,7 +26,7 @@
 - SCALING.md - Escalabilidade
 - WEBHOOKS.md - Sistema de webhooks
 - REAL-TIME.md - Comunicação real-time
-- EDGE-FUNCTIONS.md - Edge Functions
+- EDGE_FUNCTIONS.md - Edge Functions
 - CI-CD.md - Pipeline CI/CD
 - MIGRATION.md - Migrações
 - STORYBOOK.md - Storybook guide

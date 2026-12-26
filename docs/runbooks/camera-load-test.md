@@ -115,8 +115,9 @@ Bloco sugerido para o workflow Nightly:
 
 ## Próximas iterações
 
-- Persistir histórico em `load_test_runs` (tabela nova, RLS por admin) para
-  detectar regressões week-over-week.
+- Persistir histórico em uma tabela `load_test_runs` (RLS por admin) para
+  detectar regressões week-over-week. **A tabela ainda não existe** — o runbook
+  hoje não tem onde gravar; criar junto com o script que a alimenta.
 - Adicionar `--profile-db` que dispara `pg_stat_statements` reset antes e
   captura top-10 queries ao final.
 - Expor cenário `chaos`: intercala `simulateVideoError` para exercitar o
