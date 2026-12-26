@@ -10,13 +10,15 @@
 
 ## Diagnóstico
 
-1. Listar restaurações travadas:
+1. Listar restaurações travadas (tabela `media_assets`, coluna `restore_status`):
 
 ```sql
-select id, media_asset_id, requested_at, status, provider_job_id, retries
-from public.get_glacier_restore_status(50)
-where requested_at < now() - interval '12 hours' and status <> 'completed'
-order by requested_at asc;
+select id, bucket, object_key, storage_tier, restore_status,
+       restore_requested_at, restore_expires_at
+from public.media_assets
+where restore_status = 'in_progress'
+  and restore_requested_at < now() - interval '12 hours'
+order by restore_requested_at asc;
 ```
 
 2. Confirmar status real no AWS S3:
@@ -30,21 +32,22 @@ aws s3api head-object --bucket "$COLD_BUCKET" --key "<object-key>" \
 
 ## Mitigação
 
-- **Job existe na AWS mas nosso registro está stuck:** re-sincronizar status manualmente:
+- **Job existe na AWS mas nosso registro está travado:** marcar a linha do asset como disponível:
 
 ```sql
-update public.glacier_restores
-set status = 'completed', completed_at = now()
+update public.media_assets
+set restore_status = 'available', restore_expires_at = now() + interval '7 days'
 where id = '<uuid>';
 ```
 
-- **Job nunca foi aceito:** re-submeter a restauração:
+- **Job nunca foi aceito:** pedir a restauração de novo pela edge `resolve-media-url`. O corpo
+  aceita só `asset_id` e `restore_tier` (`Bulk` ou `Expedited`, com maiúscula):
 
 ```bash
 curl -sS -X POST "$SUPABASE_URL/functions/v1/resolve-media-url" \
   -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"media_asset_id":"<uuid>","force_restore":true,"tier":"expedited"}'
+  -d '{"asset_id":"<uuid>","restore_tier":"Expedited"}'
 ```
 
 - **Bucket lifecycle bloqueando restore:** revisar policy de lifecycle no bucket cold.
