@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/workspace/.local/bin/graphify hook-guard search"
+            "command": "G=$(command -v graphify || echo \"$CLAUDE_PROJECT_DIR/.venv-graphify/bin/graphify\"); [ -x \"$G\" ] || exit 0; exec \"$G\" hook-guard search"
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/workspace/.local/bin/graphify hook-guard read"
+            "command": "G=$(command -v graphify || echo \"$CLAUDE_PROJECT_DIR/.venv-graphify/bin/graphify\"); [ -x \"$G\" ] || exit 0; exec \"$G\" hook-guard read"
           }
         ]
       }
