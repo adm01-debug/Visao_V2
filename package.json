@@ -510,7 +510,13 @@
     "ws": "^8.23.1",
     "domutils": "^4.1.2"
   },
-  "workspaces": ["packages/*", "apps/*", "libs/*", "tools/*", "docs"],
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "libs/*",
+    "tools/*",
+    "docs"
+  ],
   "catalog": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

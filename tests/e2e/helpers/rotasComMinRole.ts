@@ -56,9 +56,18 @@ export function getRotasComMinRole(): readonly RotaComMinRole[] {
     if (!path) return;
 
     let componente: string | null = null;
-    for (let posterior = indice + 1; posterior < linhas.length && posterior <= indice + 8; posterior++) {
-      const achado = /<([A-Z][A-Za-z0-9_]*)|LazyPages\.([A-Z][A-Za-z0-9_]*)/.exec(linhas[posterior]);
-      if (achado && !/^(ProtectedRoute|ProtectedLayoutRoute|Navigate)$/.test(achado[1] ?? achado[2])) {
+    for (
+      let posterior = indice + 1;
+      posterior < linhas.length && posterior <= indice + 8;
+      posterior++
+    ) {
+      const achado = /<([A-Z][A-Za-z0-9_]*)|LazyPages\.([A-Z][A-Za-z0-9_]*)/.exec(
+        linhas[posterior]
+      );
+      if (
+        achado &&
+        !/^(ProtectedRoute|ProtectedLayoutRoute|Navigate)$/.test(achado[1] ?? achado[2])
+      ) {
         componente = achado[1] ?? achado[2];
         break;
       }

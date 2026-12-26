@@ -121,7 +121,8 @@ export default function Auth() {
     try {
       const { data: factors } = await supabase.auth.mfa.listFactors();
       const verificados = (factors?.totp ?? []).filter((f) => f.status === 'verified');
-      if (verificados.length === 0) throw new Error('Nenhum fator TOTP configurado para esta conta');
+      if (verificados.length === 0)
+        throw new Error('Nenhum fator TOTP configurado para esta conta');
       // Com mais de um dispositivo cadastrado nao ha como saber qual gerou o
       // codigo: tenta em cada fator verificado ate um aceitar. Um codigo so e
       // valido para o fator que o gerou, entao a tentativa errada falha sem
