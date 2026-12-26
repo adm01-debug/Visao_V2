@@ -21,17 +21,21 @@ import { SONS_DE_ALERTA, VOLUME_PADRAO } from '@/lib/alertSoundAssets';
 interface AlertPayload {
   id: string;
   message: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
+  severity: AlertSeverity;
   camera_name: string;
   type: string;
   timestamp: string;
 }
 
+const SEVERIDADES_PADRAO: AlertSeverity[] = ['high', 'critical'];
+
+type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
+
 interface RealtimeAlertOptions {
   enabled?: boolean;
   soundEnabled?: boolean;
   pushEnabled?: boolean;
-  severityFilter?: ('low' | 'medium' | 'high' | 'critical')[];
+  severityFilter?: AlertSeverity[];
   onAlert?: (alert: AlertPayload) => void;
 }
 
@@ -64,7 +68,7 @@ export function useRealtimeAlertNotifications(
     enabled = true,
     soundEnabled: initialSoundEnabled = true,
     pushEnabled: initialPushEnabled = true,
-    severityFilter = ['high', 'critical'],
+    severityFilter = SEVERIDADES_PADRAO,
     onAlert,
   } = options;
 
