@@ -4,7 +4,7 @@
  * Por que existe: sete edges — `detect-behavior`, `analyze-image`,
  * `process-frame`, `analyze-license-plate`, `generate-face-encoding`,
  * `detect-faces` e `compare-faces` — tinham a mesma URL
- * (`https://ai.gateway.lovable.dev/v1/chat/completions`), a mesma string de
+ * (o gateway da plataforma antiga), a mesma string de
  * modelo (`google/gemini-1.5-flash`) e a mesma leitura de `LOVABLE_API_KEY`
  * copiadas. Trocar de provedor exigia editar sete arquivos e acertar sete
  * mensagens de erro. Agora é este arquivo.
@@ -28,10 +28,9 @@
  *   - `SILICONFLOW_API_KEY`       — chave (preferida)
  *   - `SILICONFLOW_BASE_URL`      — opcional, padrão `https://api.siliconflow.com/v1`
  *   - `SILICONFLOW_VISION_MODEL`  — opcional, padrão `Qwen/Qwen2.5-VL-72B-Instruct`
- *   - `LOVABLE_API_KEY`           — fallback
  */
 
-export type NomeDeProvedor = 'siliconflow' | 'lovable';
+export type NomeDeProvedor = 'siliconflow';
 
 export interface ProvedorDeVisao {
   nome: NomeDeProvedor;
@@ -51,8 +50,6 @@ export interface ProvedorAusente {
 
 export const BASE_SILICONFLOW_PADRAO = 'https://api.siliconflow.com/v1';
 export const MODELO_SILICONFLOW_PADRAO = 'Qwen/Qwen2.5-VL-72B-Instruct';
-export const BASE_LOVABLE = 'https://ai.gateway.lovable.dev/v1';
-export const MODELO_LOVABLE = 'google/gemini-1.5-flash';
 
 const DETALHE_AUSENTE =
   'Nenhum provedor de visão configurado: defina SILICONFLOW_API_KEY ' +
@@ -90,15 +87,6 @@ export function resolverProvedorDeVisao(): ProvedorDeVisao | ProvedorAusente {
     };
   }
 
-  const chaveLovable = lerEnv('LOVABLE_API_KEY');
-  if (chaveLovable) {
-    return {
-      nome: 'lovable',
-      endpoint: `${BASE_LOVABLE}/chat/completions`,
-      authorization: `Bearer ${chaveLovable}`,
-      modelo: MODELO_LOVABLE,
-    };
-  }
 
   return { erro: 'vision_provider_not_configured', detalhe: DETALHE_AUSENTE };
 }
