@@ -29,7 +29,8 @@ serve(async (req) => {
     const validation = validateInput(sendTelegramSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
 
-    const { message, parseMode, photo, testContext } = validation.data;
+    const { message, photo, testContext } = validation.data;
+    const parseMode = validation.data.parseMode ?? 'HTML';
     const idempotencyKey = req.headers.get('x-idempotency-key');
 
     // E037: destino decidido no servidor quando quem chama e um usuario.
@@ -55,6 +56,15 @@ serve(async (req) => {
       }
       botToken = doUsuario.telegram.botToken;
       chatId = doUsuario.telegram.chatId;
+    }
+
+    // O schema deixou de exigir bot/chat: o servidor resolveu o destino no
+    // bloco acima. Se mesmo assim faltar, recusa antes de chamar a API.
+    if (!botToken || !chatId) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'botToken e chatId obrigatorios' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     // Short-circuit dry-run: se o escopo estiver em modo teste, não chama a

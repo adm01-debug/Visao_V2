@@ -20,7 +20,7 @@
 import { requireAuth, hasRole, type AuthUser } from '../_shared/auth.ts';
 import { handleCors, addCorsHeaders, getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
-import { maskSecrets } from '../_shared/maskSecrets.ts';
+import { maskSecrets, maskPii } from '../_shared/maskSecrets.ts';
 import { sanitizePathName, validatePathBody } from '../_shared/mediamtxPath.ts';
 
 const FN = 'mediamtx-proxy';
@@ -38,7 +38,7 @@ const ADMIN_ROLES = (Deno.env.get('MEDIAMTX_ADMIN_ROLES') ?? '')
 type Level = 'info' | 'warn' | 'error';
 const log = (level: Level, msg: string, meta: Record<string, unknown> = {}) =>
   console.log(
-    JSON.stringify(maskSecrets({ level, fn: FN, msg, ...meta, ts: new Date().toISOString() }))
+    JSON.stringify(maskPii(maskSecrets({ level, fn: FN, msg, ...meta, ts: new Date().toISOString() })))
   );
 
 function json(body: unknown, status: number, req: Request): Response {

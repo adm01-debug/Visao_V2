@@ -14,7 +14,7 @@
 | Fase                             | Status                                                                      | Observação                                                                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Fase 0** — Segurança           | ✅ **Concluída** (commit 32f7e7a6)                                          | `config.toml` corrigido: `project_id` → `pmzxbffnbenkmzpnbehb`, bloco `[functions.migrate-helper]` removido                    |
-| **Fase 0.5** — Tokens MCP/CLI    | ⏸️ **Aguardando humano**                                                    | Regenerar `sbp_a576…` e atualizar onde está configurado                                                                        |
+| **Fase 0.5** - Tokens MCP/CLI    | OK - **Concluida (E046, 2026-12-26)**                                       | Token antigo ja nao vale: `~/.supabase/access-token.old` (21/11) responde `401 Invalid access token` na Management API. Nenhum `sbp_*` em uso no ambiente. |
 | **Fase 1** — Edge Functions (25) | ✅ **Concluída** — 25/25 deployadas, todas ACTIVE, `migrate-helper` ausente | 9 funções dão 500 em runtime até os 19 secrets serem setados (não bloqueia deploy)                                             |
 | **Fase 2** — Pendências menores  | ✅ **Concluída**                                                            | Triggers `user_roles` ok (Lovable tem bug de double-fire, V2 está correto); ver [§ Fase 2 — Achados](#-fase-2--achados) abaixo |
 | **Fase 3** — Validação           | ⏸️ Não iniciada                                                             | Pode iniciar com o frontend agora — 9 funções públicas operacionais                                                            |
@@ -39,6 +39,14 @@ A Fase 4 (reconstrução de particionamento) **só depois do go-live**, em janel
 ## 🚨 AÇÃO ZERO — Segurança (ANTES de tudo)
 
 ### 1. Regenerar token `sbp_a576…`
+
+> **RESOLVIDO (E046, 2026-12-26).** O token guardado em `~/.supabase/access-token.old` (arquivo de 21/11, 44 bytes,
+> prefixo `sbp_`) responde
+> `GET https://api.supabase.com/v1/projects/pmzxbffnbenkmzpnbehb` -> **HTTP 401 `{"message":"Invalid access token"}`**:
+> o token antigo nao autentica mais. Nenhuma variavel `SUPABASE_ACCESS_TOKEN` existe no ambiente e nenhum arquivo do
+> repositorio carrega um `sbp_*` de verdade. Fica em aberto apenas o que nem a Management API expoe: data de criacao e
+> ultimo uso dos demais tokens da conta (Dashboard > Account > Access Tokens).
+> O texto abaixo fica como historico.
 
 Token `sbp_a576…` é um **personal access token** do Management API (CLI/MCP) — não tem relação com `VITE_SUPABASE_PUBLISHABLE_KEY` (que é a chave `anon`, começa com `eyJ…`).
 
