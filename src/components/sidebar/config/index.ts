@@ -1,1 +1,0 @@
-export { createSidebarCategories } from './categories';
