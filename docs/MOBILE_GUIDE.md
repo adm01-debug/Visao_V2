@@ -42,17 +42,6 @@ xl: 1280px
 
 ## Gestures
 
-### Swipe
-
-```tsx
-import { useSwipe } from '@/components/ui/MobileInteractions';
-
-const { onTouchStart, onTouchMove, onTouchEnd } = useSwipe({
-  onSwipeLeft: () => nextSlide(),
-  onSwipeRight: () => prevSlide(),
-});
-```
-
 ### Pull to Refresh
 
 O hook escuta `window` e só engata com o documento no topo (`scrollY === 0`), então
@@ -70,21 +59,12 @@ const { progress, isRefreshing } = usePullToRefresh({
 });
 ```
 
-## Offline Support
+## Offline
 
-### Service Worker
-
-- Cache static assets
-- Queue failed requests
-- Show offline indicator
-
-### Sync
-
-```ts
-if ('sync' in registration) {
-  await registration.sync.register('sync-data');
-}
-```
+O VIS?O **n?o tem modo offline**: precisa de internet para abrir e n?o guarda tela nem dado em cache.
+O service worker (`public/sw.js`) ? apenas push: recebe aviso, n?o serve conte?do do app nem
+sincroniza em segundo plano. Se a conex?o cair com a tela aberta, as a??es entram na fila local do
+cliente e sobem quando a internet volta.
 
 ## PWA
 

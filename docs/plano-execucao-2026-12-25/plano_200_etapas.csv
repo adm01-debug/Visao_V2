@@ -7,24 +7,24 @@ E005,Provar se a análise de imagem por IA responde em produção,0,N-118,verifi
 E006,Abrir o endereço de produção sem o login da Vercel,1,N-302,infra,R3,P,E005,E008 E009 E010 E011,D06,sim,pendente,,,,
 E007,Corrigir os guias que todo agente lê antes de executar este plano,1,N-302 N-314 OBS-E-01 DIV-01 DIV-03 DIV-06 DIV-11 DIV-14 DIV-16 N-414,docs,R0,M,E005,E008 E009 E010 E011,,não,concluida,copilot,#737,,2026-12-25
 E008,Fazer o teste de canal dizer se o aviso realmente saiu,1,N-053 N-372,código-front,R1,P,E005,E006 E007 E009 E010,,não,concluida,copilot,#739,,2026-12-25
-E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,pendente,,,,
+E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,concluida,claude,739,,2026-12-25
 E010,"Mostrar a confiança medida, o erro real e o histórico completo na detecção de EPI",1,N-072 N-073 N-367,código-front,R1,M,E005,E008 E009 E011 E012,,não,concluida,claude,742,,2026-12-25
 E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,pendente,,,,
 E012,Fazer Configurações salvar sem duplicar e avisar quando o banco recusa,1,N-062 N-054,código-front,R1,M,E005,E010 E011 E013 E014,,não,concluida,claude,743,,2026-12-25
 E013,Parar de dar nota a colaboradores sem medição em Metas e Alertas,1,N-108,código-front,R1,M,E005,E010 E011 E012 E015,,não,concluida,claude,744,,2026-12-25
-E014,Tirar Produtividade e Metas do menu até existir medição real,1,N-108,código-front,R1,P,E013,E011 E012 E015 E016,D07,não,pendente,,,,
+E014,Tirar Produtividade e Metas do menu até existir medição real,1,N-108,código-front,R1,P,E013,E011 E012 E015 E016,D07,não,concluida,claude,759,,2026-12-25
 E015,Fazer o mapa de câmeras pedir o token do Mapbox com o método aceito,1,N-212,código-front,R1,P,E005,E013 E014 E016 E017,,não,concluida,claude,745,,2026-12-25
 E016,Parar de desenhar ponto no centro do mapa de calor quando não há coordenada,1,N-109,código-front,R1,P,E005,E014 E015 E017 E018,,não,concluida,claude,746,,2026-12-25
 E017,Exibir a miniatura da câmera com endereço assinado,1,N-286,código-front,R1,M,E005,E015 E016 E018 E019,,não,concluida,claude,747,,2026-12-25
 E018,Corrigir as instruções de instalação do agente local na tela,1,N-406,código-front,R1,P,E005,E016 E017 E019 E020,,não,concluida,claude,748,,2026-12-25
 E019,Fazer o build gravar a versão real em version.json,1,OBS-E-03,código-front,R1,P,E005,E017 E018 E020 E021,,não,concluida,claude,749,,2026-12-25
 E020,Parar de mostrar endereço de vídeo inventado sem servidor configurado,1,N-034 N-042,edge,R2,P,E005,E018 E019 E021 E022,,não,concluida,claude,750,,2026-12-25
-E021,"Impedir que o relatório diário diga ""0 alertas"" quando a contagem falhou",1,N-105,edge,R2,M,E005,E018 E019 E020 E023,,não,pendente,,,,
-E022,Corrigir a chamada do limitador em três edges de mídia,1,OBS-A2-01 N-149 N-299,edge,R2,P,E005,E019 E020 E023 E024,,não,pendente,,,,
-E023,"Corrigir o cartão que diz ""ArcFace ativo"" sem ninguém migrado",1,N-066,código-front,R1,P,E005,E021 E022 E024 E025,D04,não,pendente,,,,
-E024,Tirar do ar ou corrigir a página pública de preços sem cobrança por trás,1,N-426,código-front,R1,P,E005,E022 E023 E025 E026,D35,não,pendente,,,,
-E025,Trocar o formulário de silences por aviso quando não há Alertmanager,1,N-327,código-front,R2,P,E005,E022 E023 E024 E026,D01,não,pendente,,,,
-E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e uso offline",1,N-001 N-060 N-068 OBS-A1-02 N-213 N-214 N-221,docs,R0,P,E005,E022 E023 E024 E025,D22,não,pendente,,,,
+E021,"Impedir que o relatório diário diga ""0 alertas"" quando a contagem falhou",1,N-105,edge,R2,M,E005,E018 E019 E020 E023,,não,concluida,claude,,,2026-12-25
+E022,Corrigir a chamada do limitador em três edges de mídia,1,OBS-A2-01 N-149 N-299,edge,R2,P,E005,E019 E020 E023 E024,,não,concluida,claude,,,2026-12-25
+E023,"Corrigir o cartão que diz ""ArcFace ativo"" sem ninguém migrado",1,N-066,código-front,R1,P,E005,E021 E022 E024 E025,D04,não,concluida,claude,,,2026-12-25
+E024,Tirar do ar ou corrigir a página pública de preços sem cobrança por trás,1,N-426,código-front,R1,P,E005,E022 E023 E025 E026,D35,não,concluida,claude,754,,2026-12-25
+E025,Trocar o formulário de silences por aviso quando não há Alertmanager,1,N-327,código-front,R2,P,E005,E022 E023 E024 E026,D01,não,concluida,claude,756,,2026-12-25
+E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e uso offline",1,N-001 N-060 N-068 OBS-A1-02 N-213 N-214 N-221,docs,R0,P,E005,E022 E023 E024 E025,D22,não,concluida,claude,757,,2026-12-25
 E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,pendente,,,,
 E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,pendente,,,,
 E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,

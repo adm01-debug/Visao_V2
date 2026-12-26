@@ -80,7 +80,7 @@ Reconhecimento automático de placas veiculares.
 ### Suporte
 
 - Placas brasileiras (Mercosul e antigas)
-- OCR com Tesseract.js
+- Leitura do texto da placa por IA de vis?o (edge `analyze-license-plate`, `_shared/visionProvider.ts`)
 - Validação de formato
 
 ### Pipeline
@@ -88,7 +88,7 @@ Reconhecimento automático de placas veiculares.
 1. Detecção da região da placa
 2. Correção de perspectiva
 3. Binarização e pré-processamento
-4. OCR com Tesseract
+4. Leitura do texto por IA de vis?o (edge `analyze-license-plate`)
 5. Validação de padrão
 
 ---

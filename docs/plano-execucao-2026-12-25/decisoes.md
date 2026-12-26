@@ -12,7 +12,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque cobre site e banco sem custo; (B) só se justifica com câmeras reais em produção. Nesse caso, corrigir também a versão fixa do exporter (N-336).
 - **Etapas bloqueadas:** E025, E070, E128, E129, E189
 - **Sem resposta:** Seguir com (A) preparada em PR aberta e declarar que o stack Prometheus não está em operação.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a op??o **(A)** em E025 (25/12/2026): a edge alertmanager-silence responde 200 `{configured:false}` quando `ALERTMANAGER_URL` n?o existe, e o cart?o de Opera??es mostra "Alertmanager n?o conectado" e para de consultar a cada 30 s. Nada foi apagado: se o dono hospedar o stack, basta preencher o secret.
 
 ## D02 — O sistema vai ser publicado só pela Vercel ou você quer manter outras hospedagens preparadas?
 
@@ -72,7 +72,11 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A) agora, porque hoje nenhum operador sem conta na Vercel consegue usar o sistema; (B) pode vir depois sem retrabalho.
 - **Etapas bloqueadas:** E006, E127
 - **Sem resposta:** Manter fechado, só medir e registrar os endereços; o monitor externo consulta apenas a edge health.
-- **Resposta:** (quem, quando)
+- **Resposta (dono, 2026-12-25):** caminho seguro de (A), sem desligar nada na Vercel: o endereco oficial
+  fica registrado em `docs/agentes/deploy-infra.md` (`https://visao-v2-kappa.vercel.app`, HTTP 200 sem login)
+  e as variacoes com o nome do time seguem protegidas por SSO (302 para `vercel.com/sso-api`), o que mantem
+  os previews de PR fora do alcance de quem tem o link. Trocar a Deployment Protection de verdade continua
+  sendo acao do painel da Vercel, feita pelo dono.
 
 ## D07 — As telas Produtividade e Metas por colaborador devem continuar no menu, mesmo sem o sistema medir a equipe hoje?
 
@@ -84,7 +88,9 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque hoje não há fonte de dados e avaliar pessoas por câmera pede orientação jurídica antes
 - **Etapas bloqueadas:** E014, E123
 - **Sem resposta:** Executar só E013; não mexer no menu nem no banco
-- **Resposta:** (quem, quando)
+- **Resposta (dono, 2026-12-25):** (A) aplicada na E014. As duas telas sairam do menu lateral e do prefetch;
+  as rotas `/productivity` e `/goals-alerts` continuam existindo para quem tem o link salvo. Quando houver
+  camera real e orientacao trabalhista (opcao C), a entrada do menu volta em PR propria.
 
 ## D08 — O login com Google deve continuar existindo?
 
@@ -259,7 +265,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A) agora, porque com a comparação no navegador a cifra extra protege pouco; rever (C) quando houver clientes externos. ⚠ confirmar com quem cuida da LGPD.
 - **Etapas bloqueadas:** E026
 - **Sem resposta:** Corrigir só os documentos e não prometer criptografia do rosto.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a recomenda??o **(A)** em E026 (25/12/2026): os documentos (FAQ, SECURITY, AI_MODELS, FUNCIONALIDADES, MOBILE_GUIDE) deixam de prometer cifra do vetor facial, uso offline, c?mera USB, percentuais de precis?o e OCR por Tesseract. Nenhum c?digo mudou.
 
 ## D23 — Quando uma câmera está desarmada, o que deve parar?
 
@@ -405,7 +411,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque ninguém compra hoje e a página só cria obrigação que o sistema não cumpre.
 - **Etapas bloqueadas:** E024
 - **Sem resposta:** Aplicar a (B): some o preço e a promessa, e a página continua no ar.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a op??o **(B)** em E024 (25/12/2026) ? pre?o, SSO, SLA 99.9%, cobran?a proporcional e ofertas JSON-LD removidos; a p?gina continua no ar como "Sob consulta".
 
 ## D36 — Quem pode apagar uma gravação pela tela?
 

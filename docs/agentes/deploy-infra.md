@@ -13,17 +13,20 @@ como prova de deploy.
 O deploy de verdade e a **integracao do Vercel** com `github.com/adm01-debug/Visao_V2`: mergulhar na `main`
 dispara a publicacao. Configuracao em `vercel.json` (`npm run build`, saida `dist`, rewrite SPA).
 
-| Item                 | Valor                               |
-| -------------------- | ----------------------------------- |
-| Time                 | `promo-brindes-2027`                |
-| Projeto              | `visao-v2`                          |
-| Endereco de producao | `https://visao-v2-kappa.vercel.app` |
-| Regiao medida        | `gru1` (Sao Paulo)                  |
+| Item                 | Valor                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Time                 | `promo-brindes-2027`                                                         |
+| Projeto              | `visao-v2`                                                                   |
+| Endereco de producao | `https://visao-v2-kappa.vercel.app`                                          |
+| Endereco oficial     | `https://visao-v2-kappa.vercel.app` (HTTP 200, sem login; medido 2026-12-25) |
+| Regiao medida        | `gru1` (Sao Paulo)                                                           |
 
 Medido em 2026-12-25 com um `HEAD` na raiz: **HTTP 200**, cabecalho `server: Vercel`. Ou seja: a `main`
 publica normalmente, e uma verificacao por requisicao real e suficiente para dizer "deploy no ar".
-Para confirmar que o deploy e **do commit que voce acabou de mergear**, `version.json` nao ajuda -- em
-producao ele veio com `buildId: unknown`. Use o painel do Vercel ou o proprio conteudo da tela.
+Para confirmar que o deploy e **do commit que voce acabou de mergear**, leia `GET /version.json` (o
+plugin `visao-version-json` do `vite.config.ts` grava o mesmo `BUILD_ID` do bundle) e compare com o
+`npm run build` local. Medido em 2026-12-25: `{"buildId":"829b70e8a138"}`. O `buildId: unknown` de
+entao nao acontece mais (corrigido na E019).
 
 **Historico do guia:** uma versao anterior dizia que o deploy estava falhando em todos os HEADs da `main`.
 Isso nao vale mais. Se voltar a acontecer, o sintoma e HTTP 5xx ou erro de build na aba do Vercel --

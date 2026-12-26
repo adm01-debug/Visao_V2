@@ -104,3 +104,41 @@ export default {
   hasRole,
   isAdmin,
 };
+
+/**
+ * Autentica uma requisicao do ponto de vista de "quem pode chamar edge de IA":
+ * aceita o JWT de um usuario logado (assinatura validada pela plataforma, claims
+ * conferidos aqui) OU uma chave de servico legitima (service_role / anon key no
+ * header Authorization), usada por chamadas internas como public-api.
+ *
+ * Devolve null quando a requisicao pode seguir, ou uma Response 401 pronta.
+ */
+export async function exigirUsuarioOuServico(
+  req: Request,
+  corsHeaders: Record<string, string>
+): Promise<Response | null> {
+  const auth = req.headers.get('Authorization');
+  const negado = () =>
+    new Response(JSON.stringify({ success: false, error: 'Autenticacao obrigatoria', code: 'UNAUTHORIZED' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+
+  if (!auth?.startsWith('Bearer ')) return negado();
+  const token = auth.slice(7).trim();
+  if (!token) return negado();
+
+  const chaveServico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  if ((chaveServico && token === chaveServico) || (anonKey && token === anonKey)) return null;
+
+  try {
+    const { createClient } = await import('npm:@supabase/supabase-js@2');
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, anonKey!);
+    const { data, error } = await supabase.auth.getClaims(token);
+    if (error || !data?.claims?.sub) return negado();
+    return null;
+  } catch {
+    return negado();
+  }
+}
