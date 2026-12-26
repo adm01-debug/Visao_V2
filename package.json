@@ -508,7 +508,8 @@
   ],
   "overrides": {
     "node-fetch": "2.7.0",
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "domutils": "^4.1.2"
   },
   "workspaces": ["packages/*", "apps/*", "libs/*", "tools/*", "docs"],
   "catalog": {
