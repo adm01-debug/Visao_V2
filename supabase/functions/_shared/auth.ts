@@ -115,7 +115,7 @@ export default {
  */
 export async function exigirUsuarioOuServico(
   req: Request,
-  corsHeaders: Record<string, string>
+  corsHeaders: HeadersInit
 ): Promise<Response | null> {
   const auth = req.headers.get('Authorization');
   const negado = () =>

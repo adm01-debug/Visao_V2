@@ -120,13 +120,25 @@ export default function Auth() {
     setVerifyingMfa(true);
     try {
       const { data: factors } = await supabase.auth.mfa.listFactors();
-      const totpFactor = factors?.totp?.[0];
-      if (!totpFactor) throw new Error('Nenhum fator TOTP configurado para esta conta');
-      const { error } = await supabase.auth.mfa.challengeAndVerify({
-        factorId: totpFactor.id,
-        code: mfaCode.trim(),
-      });
-      if (error) throw error;
+      const verificados = (factors?.totp ?? []).filter((f) => f.status === 'verified');
+      if (verificados.length === 0) throw new Error('Nenhum fator TOTP configurado para esta conta');
+      // Com mais de um dispositivo cadastrado nao ha como saber qual gerou o
+      // codigo: tenta em cada fator verificado ate um aceitar. Um codigo so e
+      // valido para o fator que o gerou, entao a tentativa errada falha sem
+      // consumir a certa.
+      let erroFinal: string | null = null;
+      for (const fator of verificados) {
+        const { error } = await supabase.auth.mfa.challengeAndVerify({
+          factorId: fator.id,
+          code: mfaCode.trim(),
+        });
+        if (!error) {
+          erroFinal = null;
+          break;
+        }
+        erroFinal = error.message;
+      }
+      if (erroFinal) throw new Error(erroFinal);
       setMfaCode('');
       toast({ title: 'Verificado', description: 'Código confirmado. Acessando...' });
     } catch (err) {
