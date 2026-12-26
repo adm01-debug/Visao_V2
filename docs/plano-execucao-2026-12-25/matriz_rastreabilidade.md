@@ -129,7 +129,7 @@
 | N-255 | Feature flags em runtime | 🟨 | E084 |
 | N-259 | Refatoração de arquivos grandes | 🟨 | E072 |
 | N-263 | Orçamento de bundle | ❌ | E091, E092, E192 · D13 |
-| N-264 | Nenhum componente acima de 10/15/20 KB | ❌ | E185, E186, E187 · D03 |
+| N-264 | Nenhum componente acima de 10/15/20 KB | 🟨 | E185 ✅ (rotas), E186, E187 · D03 |
 | N-267 | React.memo nos cards de lista | 🟨 | E171 |
 | N-269 | Imagens srcSet e WebP | ❌ | D13 (E197) |
 | N-270 | SuspenseWrapper, codeSplitting, bundleAnalyzer | ⬛ | excluído, ver excluidos.md |

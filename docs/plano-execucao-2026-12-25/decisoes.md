@@ -36,7 +36,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), deixando a calibração PTZ (65 KB) para depois da câmera real, porque não dá para provar sem equipamento
 - **Etapas bloqueadas:** E185, E186, E187
 - **Sem resposta:** Fazer só a separação das rotas
-- **Resposta:** (quem, quando)
+- **Resposta:** Autopilot (sessão Copilot, 2026-12-27) — adotada a (A); E185 executada (rotas separadas em `src/routes/`), E186/E187 seguem bloqueadas até sua vez no plano
 
 ## D04 — Qual motor de reconhecimento facial fica valendo?
 
