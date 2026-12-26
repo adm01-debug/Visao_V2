@@ -60,7 +60,6 @@ const debugLog = (_message: string, ..._args: unknown[]) => {
 class ModelCache {
   private static instance: ModelCache | null = null;
   // Estáticas: persistem entre instâncias e survives double-mount
-  private static backendReady = false;
   static backendInitialized = false;
   private static cocoLoadFailed = false;
   private static poseLoadFailed = false;
