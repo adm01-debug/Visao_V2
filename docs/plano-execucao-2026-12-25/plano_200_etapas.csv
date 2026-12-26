@@ -47,7 +47,7 @@ E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências repro
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
 E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,pendente,,,,
 E048,"Configurar o Google direto no Supabase, sem passar pela Lovable",2,N-146,infra,R3,M,E005,E044 E045 E047 E050,D08,sim,pendente,,,,
-E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,pendente,,,,
+E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,concluida,copilot,#PENDENTE,,2026-12-27
 E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-01,código-front,R3,M,E005,E046 E047 E048 E049,D36,sim,pendente,,,,
 E051,Verificar a onda 2 no sistema em produção,2,"IDs das etapas E028 a E050 (25 itens, ver a matriz)",verificação,R0,M,E028 a E050,,,não,pendente,,,,
 E052,Fazer os avisos de alerta não fingirem sucesso nem reassinarem o canal sem parar,3,N-367,código-front,R1,M,E005,E053 E054 E055 E056,,não,pendente,,,,

@@ -101,7 +101,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), se alguém da equipe usa o botão hoje; o teste no início da etapa responde isso. Se ninguém usa ou o botão já falha, (B).
 - **Etapas bloqueadas:** E048, E049
 - **Sem resposta:** Se o teste mostrar que o botão falha, seguir com (B); se funcionar, não mexer até a resposta.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a opção **(B)** em E049 (27/12/2026): o botão do Google, o `OAuthButtons.tsx`, a pasta `src/integrations/lovable` e a dependência `@lovable.dev/cloud-auth-js` **já não existiam** na `main` quando a etapa foi conferida — `grep -rn "cloud-auth-js" src package.json` dá 0 e `npm run check:lockfile-parity` sai 0. Continuam disponíveis e-mail com senha e link por e-mail (3/3 testes de `magicLink`). Se o dono quiser o Google de volta, o caminho é (A): criar o app no Google Cloud e usar `supabase.auth.signInWithOAuth`, sem a Lovable.
 
 ## D09 — Podemos apagar 108 tabelas vazias que sobraram de uma tentativa antiga de dividir o histórico por mês?
 
