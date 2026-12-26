@@ -174,8 +174,8 @@ E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código
 E173,Tirar os restos de tradução e de pastas removidas do código e dos guias,8,N-225 N-410 N-411 N-433,limpeza,R0,P,E005,E171 E172 E176 E177,,não,pendente,,,,
 E174,Apagar os guias de estado e hooks removidos e corrigir os READMEs de src,8,N-246 OBS-A3-02 OBS-A3-03 OBS-ESTADO-01,docs,R0,M,E076 E173,E171 E172 E175 E176,,não,pendente,,,,
 E175,Corrigir os guias de banco e os runbooks que citam tabelas e colunas inexistentes,8,N-273 N-415 N-416,docs,R0,M,E005,E171 E172 E174 E177,,não,pendente,,,,
-E176,"Reescrever os guias de API, SDK, webhooks e integrações com o que existe",8,N-175 N-181 N-184 N-206 N-208 N-209 N-212 DIV-15,docs,R0,M,E005,E173 E174 E177 E179,,não,pendente,,,,
-E177,"Apagar as simulações antigas que ninguém executa, inclusive a que declara 100% de acerto",8,N-365 N-121,limpeza,R0,M,E118,E175 E176 E178 E179,,não,pendente,,,,
+E176,"Reescrever os guias de API, SDK, webhooks e integrações com o que existe",8,N-175 N-181 N-184 N-206 N-208 N-209 N-212 DIV-15,docs,R0,M,E005,E173 E174 E177 E179,,não,concluida,copilot,#800,aguardando-ci,2026-12-27
+E177,"Apagar as simulações antigas que ninguém executa, inclusive a que declara 100% de acerto",8,N-365 N-121,limpeza,R0,M,E118,E175 E176 E178 E179,,não,concluida,copilot,#801,aguardando-ci,2026-12-27
 E178,Corrigir os guias de IA para o que o sistema realmente usa,8,N-112 N-118 N-119 N-120,docs,R0,P,E005,E174 E177 E179 E181,,não,pendente,,,,
 E179,Corrigir comandos dos runbooks de armazenamento e criar modelo de post-mortem,8,N-318 N-328,docs,R0,M,E005,E177 E178 E180 E181,,não,pendente,,,,
 E180,Reduzir os guias de publicação e instalação ao caminho real,8,N-303 N-305 N-314 OBS-E-02 OBS-E-05,docs,R0,M,E086 E126,E177 E179 E181 E183,,não,pendente,,,,
