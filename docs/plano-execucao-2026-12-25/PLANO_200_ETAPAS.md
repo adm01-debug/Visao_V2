@@ -113,6 +113,8 @@ Próprias deste repositório:
 | --- | --- | --- | --- | --- |
 | Preparação | Confirmar a base, os acessos e o que está no ar | E001 a E005 | nada | sequencial |
 | 1. Promessas e dados falsos na tela, e guias dos agentes | O que a tela, a página pública e os guias dizem passa a ser verdade | E006 a E027 | Preparação | 21 de 22 podem andar em paralelo |
+
+Verificacao em producao desta onda: [VERIFICACAO-ONDA-1.md](VERIFICACAO-ONDA-1.md) (19 etapas medidas, 2026-12-25).
 | 2. Acesso, segurança e privacidade | Só entra e só vê quem deve, com regra escrita e prova | E028 a E051 | Onda 1 | 21 de 24 podem andar em paralelo |
 | 3. Avisos e rotinas que deveriam rodar | O alerta certo chega na hora, e a rotina que falha deixa rastro | E052 a E071 | Onda 2 | 15 de 20 podem andar em paralelo |
 | 4. Peças prontas e soltas | Cada peça construída e não usada é ligada ou removida | E072 a E088 | Onda 3 | 16 de 17 podem andar em paralelo |
