@@ -3,7 +3,6 @@ import {
   Car,
   Camera,
   Clock,
-  Trash2,
   CheckCircle2,
   AlertTriangle,
   XCircle,
@@ -32,7 +31,6 @@ interface PlateDetectionListProps {
   detections: Detection[];
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  onDelete: (id: string) => void;
 }
 
 function getStatusBadge(status: string) {
@@ -72,7 +70,6 @@ export const PlateDetectionList = memo(function PlateDetectionList({
   detections,
   searchQuery,
   onSearchChange,
-  onDelete,
 }: PlateDetectionListProps) {
   const filtered = detections.filter(
     (d) =>
@@ -138,9 +135,6 @@ export const PlateDetectionList = memo(function PlateDetectionList({
                         <span>Confiança: {Math.round(detection.confidence * 100)}%</span>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" onClick={() => onDelete(detection.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
                   </div>
                 </CardContent>
               </Card>

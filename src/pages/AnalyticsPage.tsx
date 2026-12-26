@@ -10,9 +10,6 @@ import {
   Users,
   Calendar,
   Clock,
-  Download,
-  FileText,
-  Mail,
   RefreshCw,
   ScanFace,
   Target,
@@ -33,12 +30,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { PageMeta } from '@/components/PageMeta';
 import { cn } from '@/lib/utils';
 import { format, subDays, startOfDay, endOfDay, eachDayOfInterval } from 'date-fns';
@@ -49,7 +40,6 @@ import { PageContent } from '@/components/layout/MainLayout';
 
 import { KPICard } from '@/components/analytics/KPICard';
 import { tempoDeResposta, rotuloDeTempo } from '@/lib/analytics/responseTime';
-import { exportToCSV, exportToPDF, exportToXLSX } from '@/lib/exportUtils';
 import type { KPIData } from '@/components/analytics/KPICard';
 import { SimpleBarChart } from '@/components/analytics/SimpleBarChart';
 import type { ChartDataPoint } from '@/components/analytics/SimpleBarChart';
@@ -391,39 +381,6 @@ export function AnalyticsPage() {
     return medidas.reduce((soma, valor) => soma + valor, 0) / medidas.length;
   }, [cameraPerformance]);
 
-  const exportReport = (fmt: 'csv' | 'xlsx' | 'pdf') => {
-    if (chartData.length === 0) {
-      toast.error('Nada para exportar no período selecionado');
-      return;
-    }
-    const headers = [
-      { key: 'label', label: 'Data' },
-      { key: 'alerts', label: 'Alertas' },
-      { key: 'analyses', label: 'Análises (IA)' },
-      { key: 'detections', label: 'Detecções (Placa)' },
-    ] as const;
-    const linhas = chartData.map((d) => ({
-      label: d.label,
-      alerts: d.alerts,
-      analyses: d.analyses,
-      detections: d.detections,
-    }));
-    const nome = `visao-analytics-${format(new Date(), 'yyyy-MM-dd')}`;
-
-    if (fmt === 'csv') {
-      exportToCSV(linhas, nome, [...headers]);
-      toast.success('CSV exportado');
-      return;
-    }
-    if (fmt === 'pdf') {
-      exportToPDF(linhas, nome, 'Relatório de Analytics', [...headers]);
-      toast.success('PDF exportado');
-      return;
-    }
-    exportToXLSX(linhas, nome, 'Analytics', [...headers]);
-    toast.success('Planilha exportada');
-  };
-
   return (
     <PageContent>
       <PageMeta
@@ -497,38 +454,6 @@ export function AnalyticsPage() {
                 >
                   <RefreshCw className={cn('w-4 h-4', refreshing && 'animate-spin')} />
                 </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="border-border/40">
-                      <Download className="w-4 h-4 sm:mr-2" />
-                      <span className="hidden sm:inline">Exportar</span>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={() => exportReport('csv')}>
-                      <FileText className="w-4 h-4 mr-2" />
-                      CSV
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => exportReport('xlsx')}>
-                      <FileText className="w-4 h-4 mr-2" />
-                      Excel
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => exportReport('pdf')}>
-                      <FileText className="w-4 h-4 mr-2" />
-                      PDF
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        toast.info('Envio por email não está configurado', {
-                          description: 'Exporte em CSV, Excel ou PDF e envie pelo seu email.',
-                        })
-                      }
-                    >
-                      <Mail className="w-4 h-4 mr-2" />
-                      Email
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
               </div>
             </div>
           </div>

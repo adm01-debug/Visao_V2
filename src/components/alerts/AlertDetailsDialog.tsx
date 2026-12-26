@@ -17,7 +17,6 @@ interface AlertDetailsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onMarkRead: () => void;
-  onDelete: () => void;
 }
 
 export function AlertDetailsDialog({
@@ -25,7 +24,6 @@ export function AlertDetailsDialog({
   isOpen,
   onClose,
   onMarkRead,
-  onDelete,
 }: AlertDetailsDialogProps) {
   if (!alert) return null;
 
@@ -89,10 +87,6 @@ export function AlertDetailsDialog({
                   Marcar como lido
                 </>
               )}
-            </Button>
-            <Button variant="destructive" onClick={onDelete}>
-              <Trash2 className="w-4 h-4 mr-2" />
-              Excluir
             </Button>
           </div>
         </div>
