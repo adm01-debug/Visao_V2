@@ -33,6 +33,7 @@ import {
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
+import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { PageMeta } from '@/components/PageMeta';
 import { exportAlerts } from '@/lib/exportUtils';
 import { cn } from '@/lib/utils';
@@ -407,14 +408,20 @@ export function AlertsPage() {
         {!loading && selectedAlerts.size > 0 && (
           <div className="flex items-center gap-4 p-3 bg-primary/10 rounded-lg">
             <span className="text-sm font-medium">{selectedAlerts.size} alertas selecionados</span>
-            <Button size="sm" variant="outline" onClick={handleMarkSelectedRead}>
-              <Check className="w-4 h-4 mr-1" />
-              Marcar como lidos
-            </Button>
-            <Button size="sm" variant="destructive" onClick={handleDeleteSelected}>
-              <Trash2 className="w-4 h-4 mr-1" />
-              Excluir
-            </Button>
+            {/* E038: tratar em lote é a permissão alerts.acknowledge. O "Cancelar"
+                fica fora da guarda para quem só selecionou não ficar preso. */}
+            <RequireCapability capability="alerts.acknowledge" pending={null}>
+              <Button size="sm" variant="outline" onClick={handleMarkSelectedRead}>
+                <Check className="w-4 h-4 mr-1" />
+                Marcar como lidos
+              </Button>
+            </RequireCapability>
+            <RequireCapability capability="alerts.acknowledge" pending={null}>
+              <Button size="sm" variant="destructive" onClick={handleDeleteSelected}>
+                <Trash2 className="w-4 h-4 mr-1" />
+                Excluir
+              </Button>
+            </RequireCapability>
             <Button size="sm" variant="ghost" onClick={() => setSelectedAlerts(new Set())}>
               Cancelar
             </Button>
