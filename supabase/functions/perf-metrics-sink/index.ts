@@ -15,6 +15,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('perf-metrics-sink');
 
 const KINDS = new Set(['web-vital', 'chunk', 'feature']);
 
@@ -63,7 +66,7 @@ Deno.serve(async (req) => {
   });
 
   if (error) {
-    console.error('perf-metrics-sink: falha ao gravar', error.message);
+    log.error('perf-metrics-sink: falha ao gravar', { detalhe: error.message });
     return responder(202, req);
   }
 

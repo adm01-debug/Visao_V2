@@ -4,6 +4,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { validatePayload } from '../_shared/contractValidation.ts';
 import { PreviewTelemetryAlertQuerySchema } from '../_shared/webhookSchemas.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('preview-telemetry-alert');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -69,8 +72,7 @@ Deno.serve(async (req) => {
     const dedupSkipped = !force && shouldAlert && Date.now() - lastAlertAt < DEDUP_MS;
 
     if (!shouldAlert || dedupSkipped) {
-      console.log(
-        JSON.stringify({
+      log.info(String(JSON.stringify({
           level: 'info',
           fn: 'preview-telemetry-alert',
           msg: 'evaluated',
@@ -80,8 +82,7 @@ Deno.serve(async (req) => {
           failed: row.total_failed,
           rate: row.success_rate,
           threshold: row.threshold_used,
-        })
-      );
+        })));
       return json({ ok: true, alerted: false, dedup_skipped: dedupSkipped, row });
     }
 
@@ -111,14 +112,13 @@ Deno.serve(async (req) => {
         lastAlertAt = Date.now();
       } else {
         deliveryError = `telegram_${tgRes.status}`;
-        console.error(await tgRes.text());
+        log.error(String(await tgRes.text()));
       }
     } else {
       deliveryError = 'telegram_not_configured';
     }
 
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: delivered ? 'warn' : 'error',
         fn: 'preview-telemetry-alert',
         msg: 'alert_fired',
@@ -128,15 +128,12 @@ Deno.serve(async (req) => {
         threshold: row.threshold_used,
         started: row.total_started,
         failed: row.total_failed,
-      })
-    );
+      })));
 
     return json({ ok: true, alerted: true, delivered, deliveryError, row });
   } catch (e) {
     const err = e instanceof Error ? e.message : String(e);
-    console.error(
-      JSON.stringify({ level: 'error', fn: 'preview-telemetry-alert', msg: 'monitor_error', err })
-    );
+    log.error(String(JSON.stringify({ level: 'error', fn: 'preview-telemetry-alert', msg: 'monitor_error', err })));
     return json({ ok: false, error: err }, 500);
   }
 });

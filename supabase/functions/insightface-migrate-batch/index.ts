@@ -13,6 +13,9 @@ import {
 } from '../_shared/replicate.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { MigrateBatchSchema, parseBody } from '../_shared/insightface-schemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('insightface-migrate-batch');
 
 interface MigrateOutput {
   processed: number;
@@ -137,7 +140,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error('insightface-migrate-batch failed', err);
+    log.error('insightface-migrate-batch failed', { detalhe: err });
     return errorResponse(err);
   }
 });

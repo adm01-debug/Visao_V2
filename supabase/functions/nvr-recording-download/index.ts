@@ -13,6 +13,9 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('nvr-recording-download');
 
 // Global injetado pelo runtime de Edge Functions do Supabase (sem tipos publicados).
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
@@ -588,10 +591,10 @@ async function downloadStream(
                 'x-internal-user-id': userId,
               },
               body: JSON.stringify({ action: 'convert', download_id: downloadId }),
-            }).catch((e) => console.warn('[convert dispatch] falhou', e))
+            }).catch((e) => log.warn('[convert dispatch] falhou', { detalhe: e }))
           );
         } catch (e) {
-          console.warn('[convert dispatch] erro', e);
+          log.warn('[convert dispatch] erro', { detalhe: e });
         }
       }
 
@@ -739,7 +742,7 @@ Deno.serve(async (req) => {
         remoteFilePath,
         maxAttempts
       ).catch((err) => {
-        console.error('nvr-recording-download background error', err);
+        log.error('nvr-recording-download background error', { detalhe: err });
       });
       if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime?.waitUntil) {
         EdgeRuntime.waitUntil(task);
@@ -750,7 +753,7 @@ Deno.serve(async (req) => {
 
     return json({ error: 'Ação desconhecida' }, 400);
   } catch (err) {
-    console.error('nvr-recording-download error', err);
+    log.error('nvr-recording-download error', { detalhe: err });
     const msg = err instanceof Error ? err.message : String(err);
     return json({ error: msg }, 500);
   }

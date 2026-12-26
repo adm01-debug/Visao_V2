@@ -1,3 +1,5 @@
+import { maskSecrets, maskPii } from './maskSecrets.ts';
+
 type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 interface LogEntry {
@@ -34,13 +36,14 @@ class Logger {
   private log(level: LogLevel, message: string, data?: Record<string, unknown>): void {
     if (!this.shouldLog(level)) return;
 
+    // E039: nenhum registro sai da edge com segredo ou dado pessoal.
     const entry: LogEntry = {
       level,
       fn: this.fnName,
-      message,
+      message: maskPii(maskSecrets(message)) as string,
       timestamp: new Date().toISOString(),
       traceId: (data?.traceId as string | undefined) || getTraceId(),
-      ...(data && { data }),
+      ...(data && { data: maskPii(maskSecrets(data)) as Record<string, unknown> }),
     };
 
     const output = JSON.stringify(entry);
