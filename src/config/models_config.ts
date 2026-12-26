@@ -1,20 +1,21 @@
 /**
  * VISÃO - Configuração de Modelos face-api.js
  *
- * Por padrão, o sistema usa CDN (jsdelivr) para carregar os modelos.
- * Isso elimina a necessidade de hospedar modelos localmente.
+ * Os modelos saem do próprio site (`/models`), servidos de `public/models`.
+ * Antes vinham de uma CDN pública de terceiro: se ela caísse, mudasse o
+ * arquivo ou bloqueasse o acesso, o reconhecimento facial parava sem aviso.
  *
- * Para usar modelos locais (offline):
- * 1. Baixe os modelos de: https://github.com/justadudewhohacks/face-api.js/tree/master/weights
- * 2. Copie para: /public/models/
- * 3. Altere MODEL_SOURCE para 'local'
+ * Os 3 modelos usados pela tela de rosto somam ~7 MB e estão versionados com
+ * SHA-256 conferido em `public/models/README.md` (E154 / D24).
+ *
+ * Para voltar à CDN, troque `source` para 'cdn' — a URL continua aqui.
  */
 
 export type ModelSource = 'cdn' | 'local';
 
 export const MODEL_CONFIG = {
-  // Fonte dos modelos: 'cdn' (recomendado) ou 'local'
-  source: 'cdn' as ModelSource,
+  // Fonte dos modelos: 'local' (padrão, sem terceiro) ou 'cdn'
+  source: 'local' as ModelSource,
 
   // URLs das fontes
   urls: {
