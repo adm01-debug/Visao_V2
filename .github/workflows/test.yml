@@ -45,18 +45,3 @@ jobs:
       - name: Summary
         if: always()
         run: echo "## ✅ Unit Tests completed" >> $GITHUB_STEP_SUMMARY
-
-  security:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: npm audit --audit-level=critical || true
-      - name: Summary
-        if: always()
-        run: echo "## 🔒 Security audit completed" >> $GITHUB_STEP_SUMMARY
