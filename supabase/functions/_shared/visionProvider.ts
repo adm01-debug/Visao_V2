@@ -84,7 +84,6 @@ export function resolverProvedorDeVisao(): ProvedorDeVisao | ProvedorAusente {
     };
   }
 
-
   return { erro: 'vision_provider_not_configured', detalhe: DETALHE_AUSENTE };
 }
 

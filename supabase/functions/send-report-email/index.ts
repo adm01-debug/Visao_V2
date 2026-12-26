@@ -40,8 +40,11 @@ const json = (payload: unknown, status = 200) =>
   });
 
 // Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
-const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
-  log[level](msg, meta);
+const logEvento = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  meta: Record<string, unknown> = {}
+) => log[level](msg, meta);
 
 /** Uma contagem exata no banco; erro vira "indisponivel", nunca zero. */
 async function contarExato(
@@ -247,7 +250,10 @@ Deno.serve(async (req) => {
 
   if (!resposta.ok) {
     const detalhe = await resposta.text();
-    logEvento('error', 'resend_recusou', { status: resposta.status, detalhe: detalhe.slice(0, 300) });
+    logEvento('error', 'resend_recusou', {
+      status: resposta.status,
+      detalhe: detalhe.slice(0, 300),
+    });
     return json({ ok: false, error: 'resend_failed', status: resposta.status, resumo }, 502);
   }
 
