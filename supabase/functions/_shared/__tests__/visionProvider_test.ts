@@ -18,7 +18,6 @@ const VARIAVEIS = [
   'SILICONFLOW_API_KEY',
   'SILICONFLOW_BASE_URL',
   'SILICONFLOW_VISION_MODEL',
-  'LOVABLE_API_KEY',
 ] as const;
 
 function limparEnv() {
@@ -43,7 +42,7 @@ Deno.test('sem nenhuma chave devolve provedor ausente nomeando o segredo', () =>
   assert(resultado.detalhe.includes('SILICONFLOW_API_KEY'));
 });
 
-Deno.test('SILICONFLOW_API_KEY e o unico provedor reconhecido', () => {
+Deno.test('SILICONFLOW_API_KEY monta endpoint e modelo padrao', () => {
   comEnv({ SILICONFLOW_API_KEY: 'sk-silicon' }, () => {
     const provedor = resolverProvedorDeVisao();
     assert(!provedorAusente(provedor));
@@ -53,7 +52,7 @@ Deno.test('SILICONFLOW_API_KEY e o unico provedor reconhecido', () => {
   });
 });
 
-Deno.test('LOVABLE_API_KEY sozinha nao configura mais nada (E042)', () => {
+Deno.test('LOVABLE_API_KEY sozinha nao configura mais provedor (E047)', () => {
   comEnv({ LOVABLE_API_KEY: 'sk-lovable' }, () => {
     const resultado = resolverProvedorDeVisao();
     assert(provedorAusente(resultado));
@@ -78,7 +77,7 @@ Deno.test('base e modelo da SiliconFlow são configuráveis', () => {
 });
 
 Deno.test('chave em branco é tratada como ausente', () => {
-  comEnv({ SILICONFLOW_API_KEY: '   ', LOVABLE_API_KEY: '' }, () => {
+  comEnv({ SILICONFLOW_API_KEY: '   ' }, () => {
     assert(provedorAusente(resolverProvedorDeVisao()));
   });
 });

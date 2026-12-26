@@ -35,7 +35,6 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock('@/components/PageMeta', () => ({ PageMeta: () => null }));
-vi.mock('@/components/OAuthButtons', () => ({ OAuthButtons: () => null }));
 
 import Auth from '@/pages/Auth';
 
