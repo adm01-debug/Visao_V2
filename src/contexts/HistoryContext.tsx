@@ -3,7 +3,7 @@
  * Tracks navigation history to support "back multiple steps"
  */
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 
 interface HistoryEntry {

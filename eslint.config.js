@@ -61,9 +61,9 @@ export default tseslint.config(
           destructuredArrayIgnorePattern: '^_',
         },
       ],
-      // `any` é tolerado pontualmente em integrações de terceiros sem types e em
-      // utilitários genéricos; o gate forte é o tsconfig.strict (no CI separado).
-      '@typescript-eslint/no-explicit-any': 'off',
+      // `any` implícito é barrado pelo tsconfig.strict; o explícito é barrado aqui
+      // (exceções pontuais exigem eslint-disable com justificativa).
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       'react-hooks/rules-of-hooks': 'error',
