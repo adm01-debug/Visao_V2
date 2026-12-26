@@ -92,7 +92,7 @@ E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,
 E091,Baixar a biblioteca de rosto só quando a detecção for ligada,5,N-263,código-front,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,pendente,,,,
-E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,pendente,,,,
+E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,concluida,copilot,788,aguardando-ci,2026-12-27
 E095,Registrar em produção as migrations que já estão valendo,5,N-280,banco,R3,M,E094,,,sim,pendente,,,,
 E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,E095,,,sim,pendente,,,,
 E097,Remover dados fictícios e scripts avulsos que apontam para a produção,5,N-288,limpeza,R1,P,E005,E092 E094 E100 E101,,não,pendente,,,,
@@ -171,9 +171,9 @@ E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-3
 E170,Verificar a onda 7 no sistema em produção,7,"IDs das etapas E162 a E169 (12 itens, ver a matriz)",verificação,R0,M,E162 a E169,,,não,pendente,,,,
 E171,"Evitar redesenhar todos os cartões de alerta, câmera e pessoa a cada atualização",8,N-267,código-front,R1,M,E005,E172 E173 E174 E175,,não,pendente,,,,
 E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código-front,R1,M,E117,E171 E173 E174 E175,,não,pendente,,,,
-E173,Tirar os restos de tradução e de pastas removidas do código e dos guias,8,N-225 N-410 N-411 N-433,limpeza,R0,P,E005,E171 E172 E176 E177,,não,pendente,,,,
-E174,Apagar os guias de estado e hooks removidos e corrigir os READMEs de src,8,N-246 OBS-A3-02 OBS-A3-03 OBS-ESTADO-01,docs,R0,M,E076 E173,E171 E172 E175 E176,,não,pendente,,,,
-E175,Corrigir os guias de banco e os runbooks que citam tabelas e colunas inexistentes,8,N-273 N-415 N-416,docs,R0,M,E005,E171 E172 E174 E177,,não,pendente,,,,
+E173,Tirar os restos de tradução e de pastas removidas do código e dos guias,8,N-225 N-410 N-411 N-433,limpeza,R0,P,E005,E171 E172 E176 E177,,não,concluida,copilot,796,aguardando-ci,2026-12-27
+E174,Apagar os guias de estado e hooks removidos e corrigir os READMEs de src,8,N-246 OBS-A3-02 OBS-A3-03 OBS-ESTADO-01,docs,R0,M,E076 E173,E171 E172 E175 E176,,não,concluida,copilot,797,aguardando-ci,2026-12-27
+E175,Corrigir os guias de banco e os runbooks que citam tabelas e colunas inexistentes,8,N-273 N-415 N-416,docs,R0,M,E005,E171 E172 E174 E177,,não,concluida,copilot,798,aguardando-ci,2026-12-27
 E176,"Reescrever os guias de API, SDK, webhooks e integrações com o que existe",8,N-175 N-181 N-184 N-206 N-208 N-209 N-212 DIV-15,docs,R0,M,E005,E173 E174 E177 E179,,não,pendente,,,,
 E177,"Apagar as simulações antigas que ninguém executa, inclusive a que declara 100% de acerto",8,N-365 N-121,limpeza,R0,M,E118,E175 E176 E178 E179,,não,pendente,,,,
 E178,Corrigir os guias de IA para o que o sistema realmente usa,8,N-112 N-118 N-119 N-120,docs,R0,P,E005,E174 E177 E179 E181,,não,pendente,,,,
