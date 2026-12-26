@@ -462,11 +462,20 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Role check
-    const { data: roles } = await admin.from('user_roles').select('role').eq('user_id', user.id);
-    const roleSet = new Set((roles ?? []).map((r: any) => r.role));
-    const canOperate = roleSet.has('admin') || roleSet.has('manager') || roleSet.has('operator');
-    if (!canOperate) {
+    // E038: permissão fina (cameras.ptz.control), não papel. Uma concessão
+    // individual passa a valer e um "deny" explícito passa a barrar.
+    const { data: podePtz, error: ptzErr } = await admin.rpc('has_capability', {
+      _user_id: user.id,
+      _capability: 'cameras.ptz.control',
+    });
+    if (ptzErr) {
+      log.error('falha ao conferir cameras.ptz.control', { erro: ptzErr.message });
+      return new Response(JSON.stringify({ error: 'autorizacao_indisponivel' }), {
+        status: 503,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    if (podePtz !== true) {
       return new Response(JSON.stringify({ error: 'papel_insuficiente' }), {
         status: 403,
         headers: { ...cors, 'Content-Type': 'application/json' },
