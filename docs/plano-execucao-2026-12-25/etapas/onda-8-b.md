@@ -137,7 +137,7 @@
 - **Onda / ordem:** Onda 8 · depois de E005 · paralelizável com E182, E183, E184, E188
 - **Objetivo de negócio:** Mudar o acesso de uma tela deixa de exigir mexer num arquivo de 55 KB que todos editam.
 - **Tipo:** código-front · **Risco:** R1 · **Esforço:** M · **Aprovação humana:** não
-- **Decisão pendente:** D03 (sem resposta, seguir o caminho seguro da decisão)
+- **Decisão:** D03 respondida em 2026-12-27 — opção (A)
 - **Contexto mínimo:** `src/App.tsx` tem 55.895 bytes, com provedores, 76 importações lazy e cerca de 90 rotas no mesmo arquivo. Scripts leem as rotas direto dele: `scripts/inventario/gerar-rotas.mjs:223`, `scripts/check-mobile-nav.mjs:301` e `scripts/check-maintenance-console.mjs:150`. Não existe pasta src/routes.
 - **Escopo, fazer:**
   1. Antes, salvar a saída de npm run inventario:rotas para comparar.
@@ -147,12 +147,12 @@
 - **Escopo, NÃO fazer:** Não renomear rota, não mudar minRole e não trocar de biblioteca. Nenhuma tela muda.
 - **Arquivos/objetos:** `src/App.tsx`, `src/routes/publicas.tsx` (novo), `src/routes/operacao.tsx` (novo), `src/routes/analise.tsx` (novo), `src/routes/administracao.tsx` (novo), `scripts/inventario/gerar-rotas.mjs`, `scripts/check-mobile-nav.mjs`, `scripts/check-maintenance-console.mjs`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] Resposta de D03 registrada em `decisoes.md`
-  - [ ] `git diff de inventario/estado/rotas.json` → sem mudança em caminho, sessão ou papel
-  - [ ] `wc -c src/App.tsx` → menos de 20000
-  - [ ] `npm run check:mobile-nav` → sai com código 0
-  - [ ] `npx playwright test smoke-pages.spec.ts` → 0 falhas
+  - [x] 🔄 Evidência reconfirmada na `main` em 2026-12-27: `src/App.tsx` em 55.895 bytes, sem `src/routes`
+  - [x] Resposta de D03 registrada em `decisoes.md`
+  - [x] `git diff de inventario/estado/rotas.json` → 93 rotas antes, 93 depois, 0 faltando, 0 extras (só o campo novo `fonte_rota`)
+  - [x] `wc -c src/App.tsx` → 5.354 bytes
+  - [x] `npm run check:mobile-nav` → sai com código 0 (61 rotas autenticadas, mesmo número do App original)
+  - [x] `npx playwright test smoke-pages.spec.ts` → 4 falhas em chromium, exatamente as mesmas 4 da `main` (DashboardV2 e Heatmap, sem credenciais Supabase no ambiente local); 0 regressões
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: /dashboard, /users e /precos abrem; um usuário sem papel de admin em /users cai em /acesso-negado

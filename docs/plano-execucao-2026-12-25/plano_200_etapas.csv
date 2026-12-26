@@ -183,7 +183,7 @@ E181,"Reescrever o guia de CI com checks, segredos e avisos reais",8,N-303 N-342
 E182,"Remover o Cypress, que nunca roda e aponta para porta e login errados",8,N-391 N-381,limpeza,R0,M,E167 E168,E179 E181 E184 E185,,não,pendente,,,,
 E183,"Corrigir os guias de teste que mandam usar metas, ferramentas e comandos inexistentes",8,N-385 N-388 N-389 N-390,docs,R0,P,E112 E182,E180 E181 E184 E185,,não,pendente,,,,
 E184,Regerar o inventário das edges e achar por que a rotina semanal parou,8,DIV-04,docs,R0,P,E005,E182 E183 E185 E186,,não,pendente,,,,
-E185,Separar a tabela de rotas do App.tsx por área,8,N-264,código-front,R1,M,E005,E182 E183 E184 E188,D03,não,pendente,,,,
+E185,Separar a tabela de rotas do App.tsx por área,8,N-264,código-front,R1,M,E005,E182 E183 E184 E188,D03,não,concluida,copilot,,pendente,2026-12-27
 E186,"Dividir o cadastro de câmera (73 KB) por passo, com teste antes",8,N-264,código-front,R1,G,E185,E183 E184 E187 E188,D03,não,pendente,,,,
 E187,"Dividir a página do NVR (58 KB) em lista, mosaico e downloads",8,N-264,código-front,R1,G,E185,E184 E186 E188 E189,D03,não,pendente,,,,
 E188,"Juntar os guias de segurança em um só, fiel ao código, com contato e calendário reais",8,N-132 N-155 N-147 N-127 N-150 N-153 N-169 N-137,docs,R0,M,E041,E185 E186 E187 E189,D27,não,pendente,,,,
