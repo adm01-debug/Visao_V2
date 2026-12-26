@@ -22,7 +22,6 @@ interface AlertItemProps {
   onSelect: (selected: boolean) => void;
   onView: () => void;
   onMarkRead: () => void;
-  onDelete: () => void;
   viewMode: ViewMode;
 }
 
@@ -47,7 +46,6 @@ export function AlertItem({
   onSelect,
   onView,
   onMarkRead,
-  onDelete,
   viewMode,
 }: AlertItemProps) {
   const severity =
@@ -159,17 +157,6 @@ export function AlertItem({
                   Marcar como lido
                 </>
               )}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive-soft"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Excluir
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

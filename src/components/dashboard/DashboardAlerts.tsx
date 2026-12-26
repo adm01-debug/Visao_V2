@@ -9,7 +9,6 @@ import {
   AlertFilters,
   CameraOption,
 } from '@/components/AlertFilters';
-import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { Button } from '@/components/ui/button';
@@ -37,7 +36,6 @@ export function DashboardAlerts({
   uiAlerts,
   uiCameras,
   searchQuery,
-  alerts,
   unreadCount,
   markAllAsRead,
 }: DashboardAlertsProps) {

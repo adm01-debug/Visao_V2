@@ -13,7 +13,6 @@ import {
   List,
   RefreshCw,
   Search,
-  Trash2,
   X,
 } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
@@ -31,7 +30,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
-import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
 import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { PageMeta } from '@/components/PageMeta';
@@ -79,10 +77,8 @@ export function AlertsPage() {
   });
   const [selectedAlerts, setSelectedAlerts] = useState<Set<string>>(new Set());
   const [detailsAlert, setDetailsAlert] = useState<AlertRecord | null>(null);
-  const [removingAlerts, setRemovingAlerts] = useState<Set<string>>(new Set());
 
-  const { alerts, loading, unreadCount, markAsRead, markAllAsRead, deleteAlert, refetch } =
-    useAlerts();
+  const { alerts, loading, unreadCount, markAsRead, markAllAsRead, refetch } = useAlerts();
   const { cameras: _cameras } = useCameras();
 
   const filteredAlerts = useMemo(() => {
@@ -157,22 +153,6 @@ export function AlertsPage() {
     setSelectedAlerts(new Set());
     toast.success(`${selectedAlerts.size} alertas marcados como lidos`);
   }, [selectedAlerts, markAsRead]);
-  const animateAndDelete = useCallback(
-    async (ids: string[]) => {
-      setRemovingAlerts(new Set(ids));
-      await new Promise((r) => setTimeout(r, 300));
-      for (const id of ids) await deleteAlert(id);
-      setRemovingAlerts(new Set());
-    },
-    [deleteAlert]
-  );
-  const handleDeleteSelected = useCallback(async () => {
-    const ids = [...selectedAlerts];
-    await animateAndDelete(ids);
-    setSelectedAlerts(new Set());
-    toast.success(`${ids.length} alertas excluídos`);
-  }, [selectedAlerts, animateAndDelete]);
-
   const handleStatsFilterClick = (key: 'total' | 'unread' | 'critical' | 'today') => {
     if (activeStatsFilter === key) {
       setActiveStatsFilter(null);
@@ -273,8 +253,6 @@ export function AlertsPage() {
                 Marcar todos como lidos
               </Button>
             )}
-            <ExportMenu
-            />
           </div>
         </div>
 
@@ -413,12 +391,6 @@ export function AlertsPage() {
                 Marcar como lidos
               </Button>
             </RequireCapability>
-            <RequireCapability capability="alerts.acknowledge" pending={null}>
-              <Button size="sm" variant="destructive" onClick={handleDeleteSelected}>
-                <Trash2 className="w-4 h-4 mr-1" />
-                Excluir
-              </Button>
-            </RequireCapability>
             <Button size="sm" variant="ghost" onClick={() => setSelectedAlerts(new Set())}>
               Cancelar
             </Button>
@@ -460,10 +432,7 @@ export function AlertsPage() {
               {paginatedItems.map((alert, index) => (
                 <div
                   key={alert.id}
-                  className={cn(
-                    'animate-fade-in transition-all duration-300 ease-out',
-                    removingAlerts.has(alert.id) && 'opacity-0 scale-95 -translate-x-4'
-                  )}
+                  className="animate-fade-in transition-all duration-300 ease-out"
                   style={{ animationDelay: `${index * 30}ms`, animationFillMode: 'backwards' }}
                 >
                   <AlertItem
@@ -472,7 +441,6 @@ export function AlertsPage() {
                     onSelect={(selected) => handleSelectAlert(alert.id, selected)}
                     onView={() => setDetailsAlert(alert)}
                     onMarkRead={() => markAsRead(alert.id)}
-                    onDelete={() => animateAndDelete([alert.id])}
                     viewMode={viewMode}
                   />
                 </div>
@@ -511,12 +479,6 @@ export function AlertsPage() {
           onClose={() => setDetailsAlert(null)}
           onMarkRead={() => {
             if (detailsAlert) markAsRead(detailsAlert.id);
-            setDetailsAlert(null);
-          }}
-          onDelete={() => {
-            if (detailsAlert) {
-              animateAndDelete([detailsAlert.id]);
-            }
             setDetailsAlert(null);
           }}
         />

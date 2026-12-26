@@ -128,7 +128,6 @@ export function SettingsPage() {
           <div className="space-y-4">
             <SystemSettingsTab
               stats={s.systemStats}
-              onClearData={(type) => s.setConfirmClearData(type)}
               generalSettings={s.generalSettings}
               notificationSettings={s.notificationSettings}
               analysisSettings={s.analysisSettings}
@@ -139,25 +138,6 @@ export function SettingsPage() {
         </TabsContent>
       </Tabs>
 
-      <AlertDialog open={!!s.confirmClearData} onOpenChange={() => s.setConfirmClearData(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Limpeza</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação não pode ser desfeita. Todos os dados serão permanentemente removidos.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
-              onClick={() => s.confirmClearData && s.handleClearData(s.confirmClearData)}
-            >
-              Limpar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </PageContent>
   );
 }

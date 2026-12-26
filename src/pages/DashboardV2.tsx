@@ -21,7 +21,6 @@ import {
 import { StatsCard } from '@/components/StatsCard';
 import { AlertCard, UIAlert } from '@/components/AlertCard';
 import { CameraModal } from '@/components/CameraModal';
-import { ExportMenu } from '@/components/ExportMenu';
 import { LazyCameraMap as CameraMap } from '@/components/LazyCameraMap';
 import { AlertTrendsChart } from '@/components/AlertTrendsChart';
 import { AlertsByCameraChart } from '@/components/AlertsByCameraChart';
@@ -406,9 +405,6 @@ export function DashboardV2() {
                   <h2 className="font-semibold">Todas as Câmeras</h2>
                   <Badge variant="secondary">{normalCameras.length}</Badge>
                 </div>
-                <ExportMenu
-                  disabled={cameras.length === 0}
-                />
               </div>
               <div className={getGridClass()}>
                 {normalCameras.map((cam) => (
