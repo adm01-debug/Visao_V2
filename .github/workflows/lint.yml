@@ -5,8 +5,7 @@ name: Lint
 on:
   push:
     branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
+  # Na PR o mesmo comando roda como passo da PR Test Suite, na maquina que ja esta de pe.
   workflow_dispatch:
 
 concurrency:

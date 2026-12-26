@@ -14,6 +14,8 @@ concurrency:
 jobs:
   lint-and-types:
     name: Lint & Type Check
+    # Na PR, tipos, lint e testes rodam na PR Test Suite; aqui valem para a main.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +32,7 @@ jobs:
 
   test:
     name: Unit Tests
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: lint-and-types
     steps:

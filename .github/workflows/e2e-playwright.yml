@@ -3,11 +3,20 @@ name: E2E Playwright
 on:
   pull_request:
     branches: [main]
+    # Banco e documentacao nao mudam a interface.
+    paths-ignore:
+      - 'docs/**'
+      - 'supabase/**'
+      - '**/*.md'
   # A main tinha um segundo workflow de E2E (e2e.yml) que não recebia o seed
   # de admin e reprovava todas as rotas com `minRole`. Agora é um só: o mesmo
   # caminho roda em PR e em main, então a divergência não volta.
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'supabase/**'
+      - '**/*.md'
   workflow_dispatch:
 
 concurrency:
