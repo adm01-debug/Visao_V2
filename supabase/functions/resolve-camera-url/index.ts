@@ -5,7 +5,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://deno.land/x/zod@v3.23.8/mod.ts';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, type RateLimitConfig } from '../_shared/rateLimiter.ts';
-import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { recordEdgeError } from '../_shared/errorAudit.ts';
 import { createLogger } from '../_shared/logger.ts';
 
