@@ -167,14 +167,14 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não exibir o token de volta na tela; não remover o alerta gravado na tabela alerts.
 - **Arquivos/objetos:** `src/components/telegram/useTelegramConfig.ts`, `src/hooks/usePlateDetections.ts`, `src/hooks/plate-detections/plateDetectionTypes.ts`, `supabase/functions/telegram-config/index.ts`, `src/__tests__/components/telegramConfigServer.test.tsx`, `src/hooks/__tests__/usePlateDetections.test.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `grep -rn "visao-telegram-config" src` → 0 linhas
-  - [ ] `npx vitest run src/__tests__/components/telegramConfigServer.test.tsx src/hooks/__tests__/usePlateDetections.test.tsx` → passa
-  - [ ] localStorage.getItem("telegram-config") depois de salvar → null
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: Registrar placa da lista bloqueada em /license-plate gera mensagem no Telegram configurado
-  - [ ] Inventário atualizado: N-055 → parcial, fecha em E059; N-069 → parcial, fecha em E136
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `grep -rn "visao-telegram-config" src` → 0 linhas
+  - [x] `npx vitest run src/__tests__/components/telegramConfigServer.test.tsx src/hooks/__tests__/usePlateDetections.test.tsx` → passa
+  - [x] localStorage.getItem("telegram-config") depois de salvar → null
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] Publicação da Vercel READY no sha do merge → id registrado
+  - [x] Em produção: Registrar placa da lista bloqueada em /license-plate gera mensagem no Telegram configurado
+  - [x] Inventário atualizado: N-055 → parcial, fecha em E059; N-069 → parcial, fecha em E136
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** git revert e novo deploy da versão anterior de telegram-config.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
