@@ -23,5 +23,7 @@ export function usePersonPhotoUrl(valor: string | null | undefined): string | un
   }, [valor, precisaAssinar]);
 
   if (!precisaAssinar) return valor || undefined;
-  return assinada?.valor === valor ? (assinada.url ?? undefined) : undefined;
+  // Trocou de pessoa: o link anterior nao vale para a nova.
+  if (!assinada || assinada.valor !== valor) return undefined;
+  return assinada.url ?? undefined;
 }
