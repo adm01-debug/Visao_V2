@@ -256,11 +256,11 @@ export function AlertmanagerSilencesCard() {
               <p className="text-sm text-destructive">
                 Falha ao listar: {(error as Error)?.message ?? 'erro'}
               </p>
-            ) : !data?.length ? (
+            ) : !data?.silences?.length ? (
               <p className="text-sm text-muted-foreground">Nenhum silence ativo.</p>
             ) : (
               <ul className="space-y-3">
-                {data.map((s) => {
+                {data?.silences?.map((s) => {
                   const endsAt = new Date(s.endsAt);
                   const active = s.status?.state === 'active';
                   return (
