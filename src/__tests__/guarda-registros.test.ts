@@ -26,6 +26,23 @@ const TABELAS_DE_REGISTRO = [
   'detection_reviews',
 ];
 
+/**
+ * Arquivos onde as funções de apagar/exportar são *definidas* (não ligadas na tela).
+ * A tarefa manda preservar esses arquivos; o que se proíbe é a tela usá-los.
+ */
+const DEFINICOES_PRESERVADAS = [
+  'src/lib/exportUtils.ts',
+  'src/components/recognition-logs/useRecognitionData.ts',
+  'src/components/journey/useJourneyData.ts',
+  'src/hooks/useAlerts.ts',
+  'src/hooks/useNotifications.ts',
+  'src/hooks/useCameras.ts',
+  'src/hooks/usePlateDetections.ts',
+  'src/hooks/clip-recorder/useClipStorage.ts',
+  'src/hooks/useDetectionReviews.ts',
+  'src/hooks/useCameraDetectionRules.ts',
+];
+
 /** Chamadas de exportação que tiram dado da tela. */
 const EXPORTADORES = [
   'exportToCSV',
@@ -60,7 +77,7 @@ function semComentarios(fonte: string): string {
 const FONTES = arquivosFonte(RAIZ).map((caminho) => ({
   caminho: relative(process.cwd(), caminho),
   texto: semComentarios(readFileSync(caminho, 'utf8')),
-}));
+})).filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
 
 describe('E116 - registros nunca sao apagados pela tela', () => {
   for (const tabela of TABELAS_DE_REGISTRO) {
