@@ -106,6 +106,16 @@ Calibre depois da primeira rodada `smoke` no ambiente alvo.
 
   Não há função de limpeza no banco: o `DELETE` acima é a limpeza real.
 
+  processo for morto no meio (SIGKILL), as linhas de `rtsp_preview_sessions`
+  ficam com `expires_at` no passado. Não existe rotina automática de limpeza
+  hoje; apague as expiradas do usuário de teste pelo painel SQL:
+
+  ```sql
+  delete from public.rtsp_preview_sessions
+   where user_id = '<id-do-usuario-de-teste>'
+     and expires_at < now();
+  ```
+
 ## Integração em CI (opcional)
 
 Bloco sugerido para o workflow Nightly:

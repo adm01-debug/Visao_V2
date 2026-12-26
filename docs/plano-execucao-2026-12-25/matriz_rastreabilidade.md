@@ -233,12 +233,12 @@
 | N-382 | E2E de análise de reconhecimento e stream | ❌ | E167, E168 |
 | N-383 | Suíte de integração com banco descartável | ❌ | E099, E125 |
 | N-384 | Testes de performance (stress, render, memória) | ❌ | excluído, ver excluidos.md |
-| N-385 | Cobertura mínima | 🟨 | E112, E183 |
+| N-385 | Cobertura mínima | ✅ | E112, E183 |
 | N-386 | Stories do Storybook | ❌ | E087 · D16 |
 | N-387 | Temas, decorator e play functions do Storybook | ❌ | E087 · D16 |
-| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ❌ | E183 |
-| N-389 | MSW | ❌ | E080, E183 |
-| N-390 | Extras do teste de carga | ❌ | E183 |
+| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ✅ | E183 |
+| N-389 | MSW | ✅ | E080, E183 |
+| N-390 | Extras do teste de carga | ✅ | E183 |
 | N-391 | Cypress E2E | 🟨 | E167, E168, E182 |
 | N-392 | E2E funcional por página | 🟨 | E167, E168 |
 | N-394 | Regressão visual com imagens de referência | 🟨 | D41 (E197) |
