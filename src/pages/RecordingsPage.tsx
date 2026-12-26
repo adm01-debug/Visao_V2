@@ -60,6 +60,7 @@ import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
 import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
@@ -107,6 +108,10 @@ export function RecordingsPage() {
   // gera token novo a cada chamada, então comparar URLs não bloqueia re-disparo).
   const refreshedPaths = useRef<Set<string>>(new Set());
   const [deleteConfirm, setDeleteConfirm] = useState<VideoClipWithCamera | null>(null);
+  // E050 / D36: gravação é prova. Sem a permissão, os botões de apagar nem
+  // aparecem — a política do banco continua sendo a autoridade de verdade.
+  const { can } = useCapabilities();
+  const podeExcluir = can('recordings.delete');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   const { cameras } = useCameras();
