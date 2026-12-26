@@ -62,7 +62,7 @@ Esperamos que todos os contribuidores sigam nosso código de conduta:
 
 ```bash
 # Clone o repositório
-git clone https://github.com/adm01-debug/vis-o.git
+git clone https://github.com/adm01-debug/Visao_V2.git
 cd vis-o
 
 # Instale as dependências
@@ -77,7 +77,7 @@ npm run dev
 
 ### Requisitos
 
-- Node.js 18+
+- Node.js 22
 - npm 9+
 - Conta no Supabase (para backend)
 

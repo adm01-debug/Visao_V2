@@ -157,7 +157,7 @@
 
 ### Pré-requisitos
 
-- Node.js 18+ ou Bun
+- Node.js 22 (`engines.node` do `package.json`; `.nvmrc` fixa a 22)
 - Conta no Supabase
 - Git
 

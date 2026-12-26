@@ -158,8 +158,8 @@
 | N-300 | Registros de erro das edges | ⚠️ | E004, E199 |
 | N-301 | `config.toml` declara as edges | 🟨 | E102 |
 | N-302 | Deploy funcionando (Vercel) | 🟨 | E006, E007, E199 · D06 |
-| N-303 | Ambientes dev/staging/prod com domínios visao.app | ❌ | E180, E181 |
-| N-305 | Volumes /app/recordings, /app/logs, /app/models | ❌ | E180 |
+| N-303 | Ambientes dev/staging/prod com domínios visao.app | 🟨 | E180 (guias sem domínio falso), fecha em E181 |
+| N-305 | Volumes /app/recordings, /app/logs, /app/models | ✅ | E180 |
 | N-306 | Dockerfile.dev, Dockerfile.prod, `docker-compose.test.yml`,… | ⬛ | excluído, ver excluidos.md |
 | N-307 | Deploy automático por GitHub Actions | ❌ | E116 |
 | N-308 | Alvos de deploy alternativos | ❌ | E086 · D02 |
@@ -167,7 +167,7 @@
 | N-310 | docker-compose dev e prod | ❌ | E126 · D02 |
 | N-311 | Kubernetes | ❌ | E086 · D02 |
 | N-313 | nx, turbo, pnpm-workspace, Renovate em dobro | ❌ | E083 |
-| N-314 | Versão de Node unificada | 🟨 | E007, E180 |
+| N-314 | Versão de Node unificada | ✅ | E007, E180 |
 | N-315 | Sentry | ❌ | E084 · D32 |
 | N-316 | APM e tracing (Datadog, OpenTelemetry, Better Stack, Vercel Analytics) | ❌ | E189 |
 | N-317 | Alertas de CPU, RAM, disco e taxa de erro | ❌ | E189 |
@@ -341,10 +341,10 @@
 | OBS-D-01 | `CODE_MARKERS_TRACKING` com 25 pendências já resolvidas (D §Grep atual) | ❌ | E191 |
 | OBS-D-02 | Ação Gravar da regra chama função inexistente (D §Regras,… | ❌ | E053 |
 | OBS-E-01 | docs/agentes com fatos vencidos (E seção 1 e tabela CI/CD) | ❌ | E007 |
-| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ❌ | E116, E180 |
+| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ✅ | E116, E180 |
 | OBS-E-03 | `version.json` do build (E, linha Deploy automático e item 4 dos… | ❌ | E019 |
 | OBS-E-04 | Checklist de release aponta o preview Lovable (E, tabela Testes) | ❌ | E169 |
-| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ❌ | E180 |
+| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ✅ | E180 |
 | OBS-ESTADO-01 | READMEs de src descrevem código apagado | ❌ | E174 |
 | OBS-ESTADO-02 | Veredito e próximos passos do `ESTADO_ATUAL` superados | 🟨 | E001, E194, E200 |
 | OBS-ESTADO-03 | Registros de demonstração em placas e comportamento | ⚠️ | E003 |
