@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react';
+import { assinarUrlDaFoto, extrairCaminhoDaFoto } from '@/lib/personPhotoUrl';
+
+/**
+ * Endereco pronto para `<img src>` a partir de `registered_persons.photo_url`.
+ * Foto do cadastro vira link assinado; imagem externa e previa local passam direto.
+ */
+export function usePersonPhotoUrl(valor: string | null | undefined): string | undefined {
+  const [assinada, setAssinada] = useState<{ valor: string; url: string | null } | null>(null);
+  const precisaAssinar = extrairCaminhoDaFoto(valor) !== null;
+
+  useEffect(() => {
+    if (!valor || !precisaAssinar) return;
+    let ativo = true;
+    assinarUrlDaFoto(valor)
+      .catch(() => null)
+      .then((url) => {
+        if (ativo) setAssinada({ valor, url });
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [valor, precisaAssinar]);
+
+  if (!precisaAssinar) return valor || undefined;
+  return assinada?.valor === valor ? (assinada.url ?? undefined) : undefined;
+}

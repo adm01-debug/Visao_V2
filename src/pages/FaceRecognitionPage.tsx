@@ -15,7 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from '@/components/people/PersonPhoto';
 import { cn } from '@/lib/utils';
 import { LiveFaceRecognition } from '@/components/LiveFaceRecognition';
 import { FaceWatchlistPanel } from '@/components/face-recognition/FaceWatchlistPanel';
@@ -290,7 +291,7 @@ export default function FaceRecognitionPage() {
                             >
                               <Avatar className="w-10 h-10 border border-border/30">
                                 {event.face.bestMatch?.photoUrl ? (
-                                  <AvatarImage src={event.face.bestMatch.photoUrl} />
+                                  <PersonAvatarImage photo={event.face.bestMatch.photoUrl} />
                                 ) : null}
                                 <AvatarFallback
                                   className={cn(
