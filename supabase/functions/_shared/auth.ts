@@ -41,7 +41,7 @@ export interface AuthResult {
 /**
  * Claims do JWT conferidos pela propria instancia (getClaims valida a assinatura).
  * E o unico caminho de conferencia de login das edges: nao decodificamos o token
- * na mao (atob) para nao aceitar token sem assinatura valida.
+ * na mao para nao aceitar token sem assinatura valida.
  */
 export interface ClaimsAutenticados {
   sub: string;

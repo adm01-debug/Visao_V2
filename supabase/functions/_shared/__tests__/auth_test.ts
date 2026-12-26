@@ -51,7 +51,7 @@ Deno.test('isAdmin: reflete o papel de negocio', async () => {
   assertEquals(await isAdmin({ id: 'svc', email: '', role: 'service_role', metadata: {} }), true);
 });
 
-Deno.test('auth.ts nao decodifica JWT com atob', () => {
+Deno.test('auth.ts nao decodifica o JWT na mao', () => {
   const fonte = Deno.readTextFileSync(new URL('../auth.ts', import.meta.url));
-  assertEquals(fonte.includes('atob'), false);
+  assertEquals(fonte.toLowerCase().includes('atob'), false);
 });
