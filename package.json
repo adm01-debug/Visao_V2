@@ -115,7 +115,6 @@
     "test:mobile-nav-measured": "playwright test mobile-nav-measured-overlap",
     "test:mobile-drawer": "playwright test mobile-drawer",
     "test:auth-routes-mobile-nav": "playwright test auth-routes-mobile-nav",
-    "report:mobile-nav-diff": "node scripts/build-mobile-nav-diff-report.mjs",
     "report:qa-screenshots": "node scripts/build-qa-screenshots-report.mjs",
     "qa:visual-snapshots": "playwright test qa-visual-snapshots --project=chromium",
     "qa:console-sweep": "playwright test qa-console-sweep --project=chromium",
@@ -144,8 +143,6 @@
     "audit:deadcode:baseline": "node scripts/audit-deadcode.mjs --quiet && node scripts/check-deadcode-baseline.mjs --update",
     "audit:unused": "node scripts/audit-unused-ts.mjs",
     "audit:unused:strict": "node scripts/audit-unused-ts.mjs --strict",
-    "simulate:detection": "node scripts/simulate-detection-scenarios.mjs",
-    "simulate:detection:strict": "node scripts/simulate-detection-scenarios.mjs --strict",
     "chunks:report": "node scripts/chunk-size-report.mjs",
     "chunks:report:warn": "node scripts/chunk-size-report.mjs --warn-only",
     "build:chunks-report": "vite build && node scripts/chunk-size-report.mjs --warn-only",
@@ -510,7 +507,12 @@
     "ws": "^8.23.1",
     "domutils": "^4.1.2"
   },
-  "workspaces": ["packages/*", "apps/*", "libs/*", "tools/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "libs/*",
+    "tools/*"
+  ],
   "catalog": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

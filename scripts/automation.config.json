@@ -1168,26 +1168,10 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-9114624be72cf190",
-      "kind": "legacy",
-      "files": ["scripts/simulate-adversarial-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-adversarial-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-39b635b309fd946d",
       "kind": "legacy",
       "files": ["scripts/simulate-agent-healing.mjs"],
       "manual": ["node", "scripts/simulate-agent-healing.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-e755bdbd7185fb80",
-      "kind": "legacy",
-      "files": ["scripts/simulate-detection-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-detection-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
@@ -1198,22 +1182,6 @@
       "manual": ["node", "scripts/simulate-env-contract-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-630e1257a6f1a18d",
-      "kind": "legacy",
-      "files": ["scripts/simulate-finalization-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-finalization-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3ab9f2d063b54850",
-      "kind": "legacy",
-      "files": ["scripts/simulate-insightface-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-insightface-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-91ade130a4588dcd",
@@ -1228,22 +1196,6 @@
       "kind": "legacy",
       "files": ["scripts/simulate-wave-53-security-scenarios.mjs"],
       "manual": ["node", "scripts/simulate-wave-53-security-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-289ddfa5bf951af4",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-54-client-hardening.mjs"],
-      "manual": ["node", "scripts/simulate-wave-54-client-hardening.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b195553c6e021294",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-56-fuzz.mjs"],
-      "manual": ["node", "scripts/simulate-wave-56-fuzz.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
@@ -1264,30 +1216,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/a11y-axe.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-1ca0df475acc68ed",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-63-csp-report.mjs"],
-      "manual": ["node", "scripts/simulate-wave-63-csp-report.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-72434ec1a1803c59",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-fortress-1-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-fortress-1-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-f2baa239beed29bd",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-fortress-2-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-fortress-2-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-ca0ba7c9e08f1936",
       "kind": "legacy",
       "files": ["scripts/simulate-wave-fortress-3-scenarios.mjs"],
@@ -1302,14 +1230,6 @@
       "manual": ["node", "scripts/simulate-wave-fortress-4-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-788ff8bf7ee5173e",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-fortress-5-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-fortress-5-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-944f0b7bcf670fca",
@@ -1328,30 +1248,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-7dd90d8c7ebb6e47",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-1-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-1-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-1c8a9e092d793d29",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-2-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-2-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-d7b345cb664c3ab0",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-3-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-3-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-77b8a172a8969183",
       "kind": "legacy",
       "files": ["scripts/simulate-wave-shinobi-4-scenarios.mjs"],
@@ -1360,218 +1256,10 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-67ab2f6abaeff277",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-5-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-5-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3a853e94567b0832",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-6-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-6-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-a6fb3dadda63a8c3",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-7-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-7-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-294250717d2bb419",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-8-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-8-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-ff9a07aff4218b37",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-shinobi-9-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-shinobi-9-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-9452e1ebc1ac4ce5",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-04-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-04-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3dc53339e0e91555",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-05-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-05-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-832e9dd00f3af9fb",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-06-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-06-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-3c6a7680e539eb16",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-07-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-07-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-78db4abdbbcc2d7d",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-08-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-08-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-8d7b8e50ef2fa1a8",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-09-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-09-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-0f6c31c225466602",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-10-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-10-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-02883e62f43be103",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-11-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-11-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-cb56edc81f25837c",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-12-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-12-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b31c22efe5abebdf",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-13-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-13-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-c5cf2f6e64c3c5c8",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-14-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-14-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-7191b195f6dd4ef3",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-15-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-15-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-69ae25d684280e64",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-16-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-16-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-78333146fec5bd75",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-17-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-17-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-f33e010326b3fab0",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-18-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-18-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-dc96d9d7452ce7db",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-19-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-19-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-0e2947116052515d",
       "kind": "legacy",
       "files": ["scripts/simulate-wave-storage-20-scenarios.mjs"],
       "manual": ["node", "scripts/simulate-wave-storage-20-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-212ea851d1903476",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-21-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-21-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-60a2d8e9edc59052",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-22-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-22-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-ebdef56371534eb1",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-23-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-23-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-7eea824534adc7dc",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-24-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-24-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-f209bbaa60bfb801",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave-storage-25-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave-storage-25-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
@@ -1600,66 +1288,10 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-b67b023f28fab3c1",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave10-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave10-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-53060f06844a6526",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave100-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave100-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-07dd28c9122be61c",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave101-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave101-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-8af7ad993e90c8d6",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave106-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave106-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-adc3a38d4da6e891",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave107-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave107-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-589b35782fa14bf5",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave108-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave108-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-f6f6e07575640bb8",
       "kind": "legacy",
       "files": ["scripts/simulate-wave109-scenarios.mjs"],
       "manual": ["node", "scripts/simulate-wave109-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b9c0dcee5a9a35d6",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave11-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave11-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
@@ -1736,14 +1368,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-d7f48a6a1742f9a9",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave12-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave12-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-f1fa397877dd4095",
       "kind": "legacy",
       "files": ["scripts/simulate-wave120-scenarios.mjs"],
@@ -1756,14 +1380,6 @@
       "kind": "legacy",
       "files": ["scripts/simulate-wave123-scenarios.mjs"],
       "manual": ["node", "scripts/simulate-wave123-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-84a548b61c04ed27",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave14-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave14-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
@@ -1798,14 +1414,6 @@
       "manual": ["node", "scripts/simulate-wave149-owner-aging.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-74fc7a96f39a0bf1",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave15-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave15-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-08c69ef00866128e",
@@ -1854,14 +1462,6 @@
       "manual": ["node", "scripts/simulate-wave159-evidence-registry.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-e601f306c7d5c620",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave16-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave16-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-acd9c799395921a0",
@@ -1944,14 +1544,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-279245bb82c6eb25",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave17-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave17-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-bd4465ed5f994cba",
       "kind": "legacy",
       "files": ["scripts/simulate-wave170-shift-durability.mjs"],
@@ -2030,14 +1622,6 @@
       "manual": ["node", "scripts/simulate-wave179-alarm-recurrence.mjs"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-be4647e3db7cc529",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave18-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave18-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5389776717807179",
@@ -2184,14 +1768,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
-      "id": "legacy-90cf49981631a569",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave20-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave20-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-e71bbe9f7a1efc96",
       "kind": "legacy",
       "files": ["scripts/simulate-wave200.ts"],
@@ -2272,14 +1848,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
-      "id": "legacy-b47a470b482652dc",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave21-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave21-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-cc8541daef1afc7a",
       "kind": "legacy",
       "files": ["scripts/simulate-wave211.ts"],
@@ -2318,14 +1886,6 @@
       "manual": ["node", "scripts/automation.mjs", "doctor", "--static"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
-    },
-    {
-      "id": "legacy-4921442cdf96cce4",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave22-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave22-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-5258b0395fb65fea",
@@ -2374,14 +1934,6 @@
       "manual": ["node", "scripts/automation.mjs", "doctor", "--static"],
       "triggers": ["manual"],
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
-    },
-    {
-      "id": "legacy-a65c99519bcbba3f",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave23-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave23-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-10e62e96e977c040",
@@ -2464,14 +2016,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
-      "id": "legacy-4611cc5526149be0",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave24-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave24-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-5d6300fabda52516",
       "kind": "legacy",
       "files": ["scripts/simulate-wave240-condition-throttle.ts"],
@@ -2552,118 +2096,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação. Arquivo TypeScript de apoio: a invocação manual verifica somente o inventário; execução operacional usa o chamador original e seu runtime."
     },
     {
-      "id": "legacy-dfa46f3487d281b6",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave25-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave25-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-d914ef1d70731488",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave26-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave26-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-a3e1fce40413f909",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave27-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave27-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-81610f4ca6e10d81",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave28-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave28-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-6e6f5e0aa1b6a3ba",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave29-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave29-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-fb98201f410fd685",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave30-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave30-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-9d95fbd669d64e4f",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave31-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave31-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-9ea0398bc29dff6f",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave32-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave32-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-626f93b77d5b9083",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave33-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave33-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-bf5e3ca408fd4734",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave34-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave34-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-8e9b62c64df7f2c3",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave35-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave35-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-788d6051d0e0c95f",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave36-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave36-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-48064b822031b621",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave37-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave37-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-efd678ed873169a6",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave38-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave38-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-6643562172160b4e",
       "kind": "legacy",
       "files": ["scripts/simulate-wave39-scenarios.mjs"],
@@ -2684,118 +2116,6 @@
       "kind": "legacy",
       "files": ["scripts/simulate-wave41-scenarios.mjs"],
       "manual": ["node", "scripts/simulate-wave41-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-0080817a1236d14b",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave8-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave8-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-229eb10b9117750f",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave89-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave89-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-269c62ab8dfc37d2",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave90-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave90-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-7304811b4c14b0fc",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave91-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave91-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-665c0513bfa82877",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave92-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave92-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-0dbe629d2628c423",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave93-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave93-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-35bbd755324f40f0",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave94-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave94-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-ca4b7db8ba4686a1",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave95-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave95-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-81bfdc2bfcb48c95",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave96-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave96-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-b0054c4b60fd3038",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave97-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave97-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-caa706651d5b4852",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave98-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave98-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-857cd5f8cef53afe",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wave99-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wave99-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-1fc751cc413c43ce",
-      "kind": "legacy",
-      "files": ["scripts/simulate-waves-44-52-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-waves-44-52-scenarios.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-00feb4efd668391e",
-      "kind": "legacy",
-      "files": ["scripts/simulate-wizard-scenarios.mjs"],
-      "manual": ["node", "scripts/simulate-wizard-scenarios.mjs"],
       "triggers": ["manual"],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },

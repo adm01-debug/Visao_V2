@@ -168,7 +168,6 @@ Os registros `legacy` abaixo preservam ferramentas anteriores e seus chamadores;
 | `scripts/setup.sh`                                    | `sh scripts/setup.sh`                                      | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
 | `scripts/simulate-adversarial-scenarios.mjs`          | `node scripts/simulate-adversarial-scenarios.mjs`          | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
 | `scripts/simulate-agent-healing.mjs`                  | `node scripts/simulate-agent-healing.mjs`                  | package.json:scripts                                                                 |
-| `scripts/simulate-detection-scenarios.mjs`            | `node scripts/simulate-detection-scenarios.mjs`            | package.json:scripts                                                                 |
 | `scripts/simulate-env-contract-scenarios.mjs`         | `node scripts/simulate-env-contract-scenarios.mjs`         | package.json:scripts                                                                 |
 | `scripts/simulate-finalization-scenarios.mjs`         | `node scripts/simulate-finalization-scenarios.mjs`         | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
 | `scripts/simulate-insightface-scenarios.mjs`          | `node scripts/simulate-insightface-scenarios.mjs`          | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
