@@ -1130,16 +1130,6 @@ export function PtzCalibrationPanel({ ptz, limits, onChange, cameraId }: PtzCali
           <Button
             size="sm"
             variant="outline"
-            onClick={handleExportCalibration}
-            disabled={Object.keys(calibration).length === 0}
-            data-testid="calibration-export-btn"
-            title="Baixar calibração como JSON"
-          >
-            <Download className="w-3.5 h-3.5 mr-1" /> Exportar
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
             onClick={() => importInputRef.current?.click()}
             disabled={!cameraId || importingCalibration}
             data-testid="calibration-import-btn"

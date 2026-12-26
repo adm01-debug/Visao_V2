@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Edit,
-  Trash2,
+  Archive,
   ScanFace,
   CheckCircle,
   XCircle,
@@ -304,9 +304,9 @@ export function PersonDetailsDialog({
             <Edit className="w-4 h-4 mr-2" />
             Editar
           </Button>
-          <Button variant="destructive" onClick={onDelete}>
-            <Trash2 className="w-4 h-4 mr-2" />
-            Excluir
+          <Button variant="outline" onClick={onDelete}>
+            <Archive className="w-4 h-4 mr-2" />
+            Arquivar
           </Button>
         </DialogFooter>
       </DialogContent>

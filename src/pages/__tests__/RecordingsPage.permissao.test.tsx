@@ -3,9 +3,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ClipCard } from '@/components/recordings/ClipCard';
 
 /**
- * E050 / D36 — gravação é prova: a opção de apagar só existe para quem tem
- * `recordings.delete`. O piso por papel já dava a permissão só ao admin, então
- * não houve migration: o que se prova aqui é a guarda da tela.
+ * E050 / D36 — gravação é prova.
+ *
+ * Antes esta tela provava que só quem tem `recordings.delete` via "Excluir".
+ * A regra do dono (E116: guardar tudo para sempre) tirou a exclusão de vez:
+ * o que se prova aqui é que a opção não existe para ninguém.
  */
 const clip = {
   id: 'a1',
@@ -21,7 +23,7 @@ const clip = {
   thumbnail_url: 'https://x/a.jpg',
 } as never;
 
-function abrirMenu(podeExcluir?: boolean) {
+function abrirMenu() {
   render(
     <ClipCard
       clip={clip}
@@ -29,8 +31,6 @@ function abrirMenu(podeExcluir?: boolean) {
       onSelect={vi.fn()}
       onPlay={vi.fn()}
       onDownload={vi.fn()}
-      onDelete={vi.fn()}
-      podeExcluir={podeExcluir}
     />
   );
   fireEvent.pointerDown(screen.getByLabelText(/Mais op/i), {
@@ -40,41 +40,13 @@ function abrirMenu(podeExcluir?: boolean) {
   });
 }
 
-describe('ClipCard - apagar gravacao (E050)', () => {
-  it('sem podeExcluir o menu abre com Reproduzir e Download, sem Excluir', async () => {
-    abrirMenu(false);
+describe('ClipCard - apagar gravacao removido (E050/E116)', () => {
+  it('o menu abre com Reproduzir e Download, sem Excluir', async () => {
+    abrirMenu();
     const menu = await screen.findByRole('menu');
     await waitFor(() => expect(menu.textContent).toContain('Download'));
     expect(menu.textContent).toContain('Reproduzir');
     expect(menu.textContent).not.toContain('Excluir');
     expect(screen.queryByText('Excluir')).toBeNull();
-  });
-
-  it('com podeExcluir o menu abre com a opcao Excluir', async () => {
-    abrirMenu(true);
-    const menu = await screen.findByRole('menu');
-    await waitFor(() => expect(menu.textContent).toContain('Excluir'));
-  });
-
-  it('onDelete so dispara clicando em Excluir', async () => {
-    const onDelete = vi.fn();
-    render(
-      <ClipCard
-        clip={clip}
-        isSelected={false}
-        onSelect={vi.fn()}
-        onPlay={vi.fn()}
-        onDownload={vi.fn()}
-        onDelete={onDelete}
-        podeExcluir
-      />
-    );
-    fireEvent.pointerDown(screen.getByLabelText(/Mais op/i), {
-      button: 0,
-      ctrlKey: false,
-      pointerType: 'mouse',
-    });
-    fireEvent.click(await screen.findByText('Excluir'));
-    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 });

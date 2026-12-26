@@ -13,7 +13,6 @@ import { ZoneBreakdown } from '@/components/journey/ZoneBreakdown';
 import {
   FileText,
   RefreshCw,
-  Download,
   MessageSquare,
   Users,
   TrendingUp,
@@ -38,7 +37,6 @@ export default function JourneyReportsPage() {
     refetch,
     stats,
     formatMinutes,
-    exportPDF,
     sendViaTelegram,
     sending,
   } = useJourneyData();
@@ -64,10 +62,6 @@ export default function JourneyReportsPage() {
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
             Atualizar
-          </Button>
-          <Button variant="outline" size="sm" onClick={exportPDF}>
-            <Download className="h-3.5 w-3.5 mr-1.5" />
-            Exportar PDF
           </Button>
           <Button variant="outline" size="sm" onClick={sendViaTelegram} disabled={sending}>
             <MessageSquare className="h-3.5 w-3.5 mr-1.5" />
