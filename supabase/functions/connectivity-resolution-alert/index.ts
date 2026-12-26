@@ -73,18 +73,22 @@ Deno.serve(async (req) => {
     const dedupSkipped = !force && shouldAlert && Date.now() - lastAlertAt < DEDUP_MS;
 
     if (!shouldAlert || dedupSkipped) {
-      log.info(String(JSON.stringify({
-          level: 'info',
-          fn: 'connectivity-resolution-alert',
-          msg: 'evaluated',
-          should_alert: shouldAlert,
-          dedup_skipped: dedupSkipped,
-          total,
-          succeeded,
-          failed,
-          rate,
-          threshold,
-        })));
+      log.info(
+        String(
+          JSON.stringify({
+            level: 'info',
+            fn: 'connectivity-resolution-alert',
+            msg: 'evaluated',
+            should_alert: shouldAlert,
+            dedup_skipped: dedupSkipped,
+            total,
+            succeeded,
+            failed,
+            rate,
+            threshold,
+          })
+        )
+      );
       return json({
         ok: true,
         alerted: false,
@@ -124,21 +128,27 @@ Deno.serve(async (req) => {
       deliveryError = 'telegram_not_configured';
     }
 
-    log.info(String(JSON.stringify({
-        level: 'warn',
-        fn: 'connectivity-resolution-alert',
-        msg: 'alert_triggered',
-        delivered,
-        delivery_error: deliveryError,
-        total,
-        rate,
-        threshold,
-      })));
+    log.info(
+      String(
+        JSON.stringify({
+          level: 'warn',
+          fn: 'connectivity-resolution-alert',
+          msg: 'alert_triggered',
+          delivered,
+          delivery_error: deliveryError,
+          total,
+          rate,
+          threshold,
+        })
+      )
+    );
 
     return json({ ok: true, alerted: true, delivered, delivery_error: deliveryError, total, rate });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'unknown_error';
-    log.error(String(JSON.stringify({ level: 'error', fn: 'connectivity-resolution-alert', msg: message })));
+    log.error(
+      String(JSON.stringify({ level: 'error', fn: 'connectivity-resolution-alert', msg: message }))
+    );
     return json({ ok: false, error: message }, 500);
   }
 });

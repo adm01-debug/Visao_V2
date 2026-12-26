@@ -63,10 +63,11 @@ Deno.serve(async (req) => {
 
     // E029/D26: exigencia pronta e desligada. Mover a data de inicio (ou usar
     // MFA_ADMIN_OBRIGATORIO_EM=off) para ligar sem mexer no resto.
-    const inicioMfa =
-      Deno.env.get('MFA_ADMIN_OBRIGATORIO_EM') ?? '2027-01-15T00:00:00Z';
+    const inicioMfa = Deno.env.get('MFA_ADMIN_OBRIGATORIO_EM') ?? '2027-01-15T00:00:00Z';
     const mfaObrigatorio =
-      inicioMfa !== 'off' && !Number.isNaN(Date.parse(inicioMfa)) && Date.now() >= Date.parse(inicioMfa);
+      inicioMfa !== 'off' &&
+      !Number.isNaN(Date.parse(inicioMfa)) &&
+      Date.now() >= Date.parse(inicioMfa);
 
     if (isAdmin && mfaObrigatorio) {
       const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(

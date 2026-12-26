@@ -68,7 +68,9 @@ test.describe('E044 — papel menor não alcança rota de papel maior', () => {
           await page.goto(rota.navegavel);
           await expect(page).toHaveURL(/\/acesso-negado/, { timeout: 30000 });
           await expect(page.getByText('Permissão insuficiente')).toBeVisible();
-          await expect(page).not.toHaveURL(new RegExp(`${rota.navegavel.replace(/[/:]/g, '\\$&')}$`));
+          await expect(page).not.toHaveURL(
+            new RegExp(`${rota.navegavel.replace(/[/:]/g, '\\$&')}$`)
+          );
         });
       }
 
