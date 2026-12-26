@@ -30,7 +30,11 @@ export function usePeopleData() {
   const loadPeople = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('registered_persons').select('*').order('name');
+      const { data, error } = await supabase
+        .from('registered_persons')
+        .select('*')
+        .eq('is_active', true)
+        .order('name');
 
       if (error) throw error;
       setPeople(data || []);
@@ -109,9 +113,14 @@ export function usePeopleData() {
 
   const handleDeletePerson = async () => {
     if (!deleteConfirm) return;
+    // Registro nunca é apagado: fica inativo e sai da lista, para auditoria.
     if (estaOffline()) {
       const id = deleteConfirm.id;
-      await enfileirarSeOffline({ type: 'delete', table: 'registered_persons', data: { id } });
+      await enfileirarSeOffline({
+        type: 'update',
+        table: 'registered_persons',
+        data: { id, is_active: false },
+      });
       setPeople((antigas) => antigas.filter((p) => p.id !== id));
       toast.info(MENSAGEM_NA_FILA);
       setDeleteConfirm(null);
@@ -121,13 +130,13 @@ export function usePeopleData() {
     try {
       const { error } = await supabase
         .from('registered_persons')
-        .delete()
+        .update({ is_active: false })
         .eq('id', deleteConfirm.id);
       if (error) throw error;
-      toast.success('Pessoa removida');
+      toast.success('Pessoa arquivada');
       loadPeople();
     } catch {
-      toast.error('Erro ao remover');
+      toast.error('Erro ao arquivar');
     } finally {
       setDeleteConfirm(null);
       setSelectedPerson(null);

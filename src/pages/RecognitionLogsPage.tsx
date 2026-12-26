@@ -17,7 +17,6 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ExportMenu } from '@/components/ExportMenu';
 import { PaginationControls } from '@/components/PaginationControls';
 import {
   useRecognitionData,
@@ -97,12 +96,6 @@ export default function RecognitionLogsPage() {
     dateFrom,
     dateTo,
   });
-  const { handleExportCSV, handleExportPDF } = useRecognitionExport(
-    filteredLogs,
-    getPersonInfo,
-    getCameraName
-  );
-
   const totalPages = Math.ceil(filteredLogs.length / ITEMS_PER_PAGE);
   const paginatedLogs = filteredLogs.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
@@ -118,11 +111,6 @@ export default function RecognitionLogsPage() {
             <h1 className="text-2xl font-bold text-foreground">Logs de Reconhecimento</h1>
             <p className="text-muted-foreground">Histórico completo de detecções faciais</p>
           </div>
-          <ExportMenu
-            onExportCSV={handleExportCSV}
-            onExportPDF={handleExportPDF}
-            disabled={filteredLogs.length === 0}
-          />
         </div>
 
         <RecognitionStatsCards {...stats} />

@@ -87,12 +87,17 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
   const removePersonFromList = async () => {
     if (!deleteConfirm) return;
     try {
-      await supabase.from('registered_persons').delete().eq('id', deleteConfirm.id);
+      // Registro nunca é apagado: fica inativo e sai da lista, para auditoria.
+      const { error } = await supabase
+        .from('registered_persons')
+        .update({ is_active: false })
+        .eq('id', deleteConfirm.id);
+      if (error) throw error;
       onPersonsChange(persons.filter((p) => p.id !== deleteConfirm.id));
-      toast.success('Pessoa removida da lista');
+      toast.success('Pessoa arquivada');
       setDeleteConfirm(null);
     } catch {
-      toast.error('Erro ao remover pessoa');
+      toast.error('Erro ao arquivar pessoa');
     }
   };
 

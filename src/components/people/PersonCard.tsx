@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
+import { MoreHorizontal, Archive, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -113,14 +113,13 @@ export const PersonCard = memo(function PersonCard({ person, onView, onEdit, onD
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
                   excluir();
                 }}
               >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Excluir
+                <Archive className="w-4 h-4 mr-2" />
+                Arquivar
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
