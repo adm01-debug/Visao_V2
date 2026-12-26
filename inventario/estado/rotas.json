@@ -570,7 +570,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 63,
+      "arquivos_lidos": 66,
       "hooks": [
         {
           "nome": "useAlerts",
@@ -583,6 +583,10 @@
         {
           "nome": "useCameras",
           "arquivo": "src/hooks/useCameras.ts"
+        },
+        {
+          "nome": "useCapabilities",
+          "arquivo": "src/hooks/useCapabilities.ts"
         },
         {
           "nome": "useCLSAlert",
@@ -656,7 +660,8 @@
         "health"
       ],
       "rpcs": [
-        "collab_unread_counts"
+        "collab_unread_counts",
+        "my_capabilities"
       ],
       "tabelas": [
         "alerts",
@@ -899,7 +904,7 @@
       "papel_minimo": null,
       "redireciona": null,
       "menu": null,
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 7,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5972,7 +5977,7 @@
           "papel_minimo": null
         }
       ],
-      "arquivos_lidos": 60,
+      "arquivos_lidos": 62,
       "hooks": [
         {
           "nome": "useAuth",
@@ -5981,6 +5986,10 @@
         {
           "nome": "useCameras",
           "arquivo": "src/hooks/useCameras.ts"
+        },
+        {
+          "nome": "useCapabilities",
+          "arquivo": "src/hooks/useCapabilities.ts"
         },
         {
           "nome": "useClipStorage",
@@ -6059,7 +6068,8 @@
         "health"
       ],
       "rpcs": [
-        "collab_unread_counts"
+        "collab_unread_counts",
+        "my_capabilities"
       ],
       "tabelas": [
         "alerts",
@@ -9015,8 +9025,10 @@
     "useCapabilities": {
       "arquivo": "src/hooks/useCapabilities.ts",
       "rotas": [
+        "/alerts",
         "/cameras",
-        "/dispositivos"
+        "/dispositivos",
+        "/recordings"
       ]
     },
     "useCapabilityGrants": {
