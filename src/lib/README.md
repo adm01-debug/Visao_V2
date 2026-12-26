@@ -13,7 +13,7 @@ importa o módulo específico (`@/lib/<nome>`), o que mantém o bundle pequeno.
 ### Módulos da raiz (por assunto)
 
 - **Dados e exportação**: `exportUtils`, `pdfGenerator`, `heatmapExport`, `dateUtils`, `dateGrouping`
-- **Rede e resiliência**: `fetcher`, `resilience`, `queryTimeout`, `cacheUtils`, `offlineStorage`, `errorReporter`, `errorTracking`, `logger`, `edgeErrorReason`, `edgeFunctionErrors`
+- **Rede e resiliência**: `fetcher`, `resilience`, `queryTimeout`, `cacheUtils`, `offlineStorage`, `errorReporter`, `logger`, `edgeErrorReason`, `edgeFunctionErrors`
 - **Streaming**: `lazyHls`, `livePreviewErrors`, `rtspTemplates`, `rtspVariantBenchmark`, `streamQualityReport`, `previewTelemetry`, `frameCapture`, `vision`
 - **Segurança e privacidade**: `sanitization`, `passwordPolicy`, `file-validation`, `schemas`, `motionMaskRedaction`, `motionMaskEditSchema`
 - **Câmeras e dispositivos**: `devices/`, `onvifProfiles`, `ipUtils`, `firmwareDetector`, `firmwareFingerprints`, `clockSkew`, `zoneGeometry`

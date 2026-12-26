@@ -381,7 +381,12 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque o registro próprio já existe e evita mandar dado de sistema de segurança para fora.
 - **Etapas bloqueadas:** E084
 - **Sem resposta:** Seguir com (A) e remover a variável sem uso.
-- **Resposta:** (quem, quando)
+- **Resposta:** (A) — aplicado em E084, 27/12/2026. Nenhum dado de erro sai para
+  terceiro: o `errorReporter.ts` já grava em `query_telemetry`. As 4 variáveis sem
+  leitor (`VITE_SENTRY_DSN`, `VITE_ENABLE_ANALYTICS`, `VITE_ENABLE_ERROR_TRACKING`,
+  `VITE_ENABLED_FEATURES`), o `analytics.ts` no-op e o `errorTracking.ts` saíram de
+  `src` e dos `.env` versionados. Caminho de volta para (B): registrar o DSN e
+  reinstalar `@sentry/react` — nada de código ficou dependendo disso.
 
 ## D33 — Em qual máquina, na mesma rede das câmeras, instalamos o primeiro agente?
 

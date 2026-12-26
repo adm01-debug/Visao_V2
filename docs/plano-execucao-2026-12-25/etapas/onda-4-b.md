@@ -99,12 +99,12 @@
 - **Escopo, NÃO fazer:** Não tocar na pasta src/lib/analytics/ (periodComparison, dwellTracker), que tem regras vivas; não criar sistema de flags.
 - **Arquivos/objetos:** `src/lib/analytics.ts`, `src/lib/errorTracking.ts`, `src/test/lib/analytics.test.ts`, `src/test/lib/errorTracking.test.ts`, `src/hooks/useRouteCLS.ts`, `src/types/env.d.ts`, `.env.development`, `.env.production`, `.env.example`, `src/lib/README.md`, `src/utils/README.md`, `src/test/lib/featureFlags.test.ts`, `docs/V20_IMPLEMENTATION.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] Resposta de D32 registrada em `decisoes.md`
-  - [ ] `grep -rnE "from '@/lib/(analytics|errorTracking)'" src` → 0 linhas
-  - [ ] `grep -rnE "VITE_(SENTRY_DSN|ENABLE_ANALYTICS|ENABLE_ERROR_TRACKING|ENABLED_FEATURES)" src .env*` → 0 linhas
-  - [ ] `npm run check:env-contract && npm run type-check:strict` → exit 0
-  - [ ] `npx vitest run src/lib/analytics` → todos passam
+  - [x] 🔄 Reconferido em 27/12/2026 na `main`: `analytics.ts` (trackEvent no-op), `errorTracking.ts` (só o teste consumia), `featureFlags.test.ts` (classe só no teste) e as 4 vars sem leitor seguiam vivos
+  - [x] Resposta de D32 registrada em `decisoes.md` — opção (A), sem terceiro
+  - [x] `grep -rnE "from '@/lib/(analytics|errorTracking)'" src` → 0 linhas
+  - [x] `grep -rnE "VITE_(SENTRY_DSN|ENABLE_ANALYTICS|ENABLE_ERROR_TRACKING|ENABLED_FEATURES)" src .env*` → 0 linhas
+  - [x] `npm run check:env-contract && npm run type-check:strict` → exit 0
+  - [x] `npx vitest run src/lib/analytics src/hooks/__tests__/useRouteCLS.test.tsx` → 15/15 (src/lib/analytics é outro módulo: comparação de período, intocado)
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
