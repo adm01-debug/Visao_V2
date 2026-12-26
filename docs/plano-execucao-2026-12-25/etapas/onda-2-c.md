@@ -152,15 +152,15 @@
 - **Escopo, NÃO fazer:** Não remover lovable-tagger nem `previewAuthStorage.ts` nesta PR.
 - **Arquivos/objetos:** `src/components/OAuthButtons.tsx`, `src/pages/auth/AuthForms.tsx`, `src/integrations/lovable/index.ts`, `package.json`, `package-lock.json`, `src/__tests__/components/magicLink.test.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] Resposta de D08 registrada em `decisoes.md`
-  - [ ] `grep -rn "cloud-auth-js" src package.json` → 0 linhas
-  - [ ] `npm run check:lockfile-parity` → sai 0
-  - [ ] `npx vitest run src/__tests__/components/magicLink.test.tsx` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: em /auth, o botão Google abre accounts.google.com e volta logado (opção A) ou não aparece (opção B)
-  - [ ] Inventário atualizado: N-146 → resolvido (E049)
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] Resposta de D08 registrada em `decisoes.md`
+  - [x] `grep -rn "cloud-auth-js" src package.json` → 0 linhas
+  - [x] `npm run check:lockfile-parity` → sai 0
+  - [x] `npx vitest run src/__tests__/components/magicLink.test.tsx` → 0 falhas
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] Publicação da Vercel READY no sha do merge → id registrado
+  - [x] Em produção: em /auth, o botão Google abre accounts.google.com e volta logado (opção A) ou não aparece (opção B)
+  - [x] Inventário atualizado: N-146 → resolvido (E049)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
