@@ -43,7 +43,7 @@ E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-1
 E042,"Aplicar no Supabase Auth a política de senha, sessão e tentativas",2,N-129 N-145 N-147,infra,R3,P,E041,E039 E040 E043 E044,D14,sim,pendente,,,,
 E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,pendente,,,,
 E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
-E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,pendente,,,,
+E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,copilot,778,aguardando-ci,2026-12-26
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
 E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,pendente,,,,
 E048,"Configurar o Google direto no Supabase, sem passar pela Lovable",2,N-146,infra,R3,M,E005,E044 E045 E047 E050,D08,sim,pendente,,,,
@@ -78,7 +78,7 @@ E076,Apagar componentes duplicados de ui/ e 3 da raiz que nenhuma tela usa,4,N-2
 E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,pendente,,,,
 E078,Remover comandos npm e scripts de shell que não fazem o que dizem,4,N-354 N-365,limpeza,R1,P,E005,E075 E076 E077 E079,,não,pendente,,,,
 E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,pendente,,,,
-E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,pendente,,,,
+E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,concluida,copilot,791,aguardando-ci,2026-12-26
 E081,"Apagar 3 módulos sem uso de src/lib, os índices sem importador e corrigir o guia de tipos",4,N-399 N-430 N-435 OBS-15-05 N-434 OBS-A3-03,limpeza,R0,M,E005,E079 E080 E082 E083,,não,pendente,,,,
 E082,"Remover 7 pastas de componente duplicado, a tela antiga de aviso e as peças soltas",4,OBS-15-02 OBS-15-03,limpeza,R0,P,E005,E080 E081 E083 E084,,não,pendente,,,,
 E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313,limpeza,R0,P,E005,E081 E082 E084 E085,,não,pendente,,,,
@@ -91,7 +91,7 @@ E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do c
 E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
 E091,Baixar a biblioteca de rosto só quando a detecção for ligada,5,N-263,código-front,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
-E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,pendente,,,,
+E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26
 E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,pendente,,,,
 E095,Registrar em produção as migrations que já estão valendo,5,N-280,banco,R3,M,E094,,,sim,pendente,,,,
 E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,E095,,,sim,pendente,,,,
