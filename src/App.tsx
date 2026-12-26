@@ -211,7 +211,7 @@ const App = forwardRef<HTMLDivElement>(function App(_props, _ref) {
                           <Suspense fallback={<PageLoader />}>
                             <Routes>
                               {publicasRoutes}
-                              {operacaoRoutes}
+                              {monitoramentoRoutes}
                               {analiseRoutes}
                               {administracaoRoutes}
                             </Routes>

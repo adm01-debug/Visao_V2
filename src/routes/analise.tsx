@@ -1,9 +1,9 @@
-import { analise_aRoutes } from './analise-a';
-import { analise_bRoutes } from './analise-b';
+import { analiseARoutes } from './analise-a';
+import { analiseBRoutes } from './analise-b';
 
 export const analiseRoutes = (
   <>
-    {analise_aRoutes}
-    {analise_bRoutes}
+    {analiseARoutes}
+    {analiseBRoutes}
   </>
 );

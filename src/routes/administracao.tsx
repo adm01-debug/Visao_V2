@@ -1,9 +1,9 @@
-import { administracao_aRoutes } from './administracao-a';
-import { administracao_bRoutes } from './administracao-b';
+import { administracaoARoutes } from './administracao-a';
+import { administracaoBRoutes } from './administracao-b';
 
 export const administracaoRoutes = (
   <>
-    {administracao_aRoutes}
-    {administracao_bRoutes}
+    {administracaoARoutes}
+    {administracaoBRoutes}
   </>
 );

@@ -1,16 +1,46 @@
-/**
- * Rotas de analise — primeira metade.
- *
- * Relatorios, analytics, heatmap, produtividade e busca.
- * Extraidas de App.tsx (E185): caminho, elemento, titulo e minRole nao mudaram.
- */
-export const analise_aRoutes = (
+import { Route } from 'react-router-dom';
+import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
+import { LazyPages } from '@/lib/lazyLoad';
+import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+const FaceRecognitionPage = lazy(() => import('@/pages/FaceRecognitionPage'));
+const FaceSearchPage = lazy(() => import('@/pages/FaceSearchPage'));
+const HeatmapPage = lazy(() => import('@/pages/HeatmapPage'));
+const HelpPage = lazy(() => import('@/pages/HelpPage'));
+const LicensePlatePage = lazy(() => import('@/pages/LicensePlatePage'));
+const MotionMasksPage = lazy(() => import('@/pages/MotionMasksPage'));
+const PanicEventsPage = lazy(() => import('@/pages/PanicEventsPage'));
+const PeoplePage = lazy(() => import('@/pages/PeoplePage'));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const ReportsPage = lazy(() => import('@/pages/ReportsPage'));
+const SchedulesPage = lazy(() => import('@/pages/SchedulesPage'));
+const StreamHealthPage = lazy(() => import('@/pages/StreamHealthPage'));
+const TimelapsePage = lazy(() => import('@/pages/TimelapsePage'));
+
+import { lazy } from 'react';
+
+export const analiseARoutes = (
   <>
     <Route
-      path="/analytics"
+      path="/settings"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(<LazyPages.Analytics />, 'Analytics')}
+          <ProtectedRoute minRole="manager">
+            {withRouteErrorBoundary(
+              <LazyPages.Settings />,
+              'Configurações'
+            )}
+          </ProtectedRoute>
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/face-recognition"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(
+            <FaceRecognitionPage />,
+            'Reconhecimento Facial'
+          )}
         </ProtectedLayoutRoute>
       }
     />
@@ -24,7 +54,6 @@ export const analise_aRoutes = (
         </ProtectedLayoutRoute>
       }
     />
-    <Route path="/face-search" element={<Navigate to="/busca-de-faces" replace />} />
     <Route
       path="/license-plate"
       element={
@@ -50,10 +79,77 @@ export const analise_aRoutes = (
       }
     />
     <Route
-      path="/recognition-logs"
+      path="/people"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(<RecognitionLogsPage />, 'Logs de Reconhecimento')}
+          <ProtectedRoute minRole="operator">
+            {withRouteErrorBoundary(<PeoplePage />, 'Pessoas')}
+          </ProtectedRoute>
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/profile"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(<ProfilePage />, 'Perfil')}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/help"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(<HelpPage />, 'Ajuda')}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/panic-events"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(
+            <PanicEventsPage />,
+            'Eventos de Pânico'
+          )}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/schedules"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(<SchedulesPage />, 'Agendamentos')}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/timelapse"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(<TimelapsePage />, 'Timelapse')}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/motion-masks"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(
+            <MotionMasksPage />,
+            'Máscaras de Movimento'
+          )}
+        </ProtectedLayoutRoute>
+      }
+    />
+    <Route
+      path="/stream-health"
+      element={
+        <ProtectedLayoutRoute>
+          {withRouteErrorBoundary(
+            <StreamHealthPage />,
+            'Saúde dos Streams'
+          )}
         </ProtectedLayoutRoute>
       }
     />
