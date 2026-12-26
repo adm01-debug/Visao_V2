@@ -80,7 +80,6 @@ class ModelCache {
       if (preferGPU) {
         await tf.setBackend('webgl');
         await tf.ready();
-        ModelCache.backendReady = true;
         ModelCache.backendInitialized = true;
         ModelCache.lastBackend = 'webgl';
         return 'webgl';
@@ -91,7 +90,6 @@ class ModelCache {
     try {
       await tf.setBackend('wasm');
       await tf.ready();
-      ModelCache.backendReady = true;
       ModelCache.backendInitialized = true;
       ModelCache.lastBackend = 'wasm';
       return 'wasm';
@@ -100,7 +98,6 @@ class ModelCache {
     }
     await tf.setBackend('cpu');
     await tf.ready();
-    ModelCache.backendReady = true;
     ModelCache.backendInitialized = true;
     ModelCache.lastBackend = 'cpu';
     return 'cpu';
