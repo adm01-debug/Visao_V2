@@ -18,6 +18,7 @@ import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { renderAlertEmail } from '../_shared/emailTemplates.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { veioDoServidor, usuarioDoToken, destinatariosDoUsuario } from '../_shared/destinatarios.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -47,6 +48,46 @@ serve(async (req) => {
     const validation = validateInput(sendAlertNotificationSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
     const notification = validation.data;
+
+    // E037: com JWT, o corpo nao escolhe destinatario. Vale o que o usuario
+    // cadastrou em Notificacoes - e-mail/telefone/webhook so saem pelos
+    // enderecos dele, e o Telegram pelo bot dele. Servidor (service_role)
+    // continua mandando pelo corpo, que e o contrato das regras e do cron.
+    if (!veioDoServidor(req)) {
+      const userId = await usuarioDoToken(req);
+      if (!userId) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'unauthorized' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const doUsuario = await destinatariosDoUsuario(userId);
+      notification.recipients = {
+        emails: doUsuario.emails,
+        phones: doUsuario.phones,
+        webhookUrls: doUsuario.webhookUrls,
+      };
+      notification.telegram = doUsuario.telegram ?? undefined;
+      const canalPedidoInvalido = notification.channels.filter(
+        (c) => !doUsuario.canaisLigados.includes(c)
+      );
+      if (canalPedidoInvalido.length === notification.channels.length) {
+        log.info('Nenhum canal configurado para o usuario', {
+          userId,
+          canais: notification.channels,
+        });
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'sem_canal_configurado',
+            message:
+              'Nenhum dos canais pedidos esta ligado na sua configuracao de notificacoes.',
+            canaisLigados: doUsuario.canaisLigados,
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
 
     const idempotencyKey = req.headers.get('x-idempotency-key') || notification.alertId;
     const traceId = req.headers.get('x-request-id') || undefined;

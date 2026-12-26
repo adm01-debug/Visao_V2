@@ -232,10 +232,15 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
         if (channel === 'email' || channel === 'whatsapp')
           await supabase.functions.invoke('send-alert-notification', {
             body: {
+              // E037: sendAlertNotificationSchema exige alertId, cameraName e
+              // timestamp - sem eles a edge recusava com 400 e a tela dizia
+              // "enviada". Titulo vai no message, que e o que sai no e-mail.
+              alertId: 'test-' + Date.now(),
               type: 'test',
               severity: 'low',
-              title: 'Teste de Notificação',
-              message: 'Esta é uma notificação de teste do VISÃO',
+              message: 'Teste de Notificacao - ' + channel,
+              cameraName: 'Teste',
+              timestamp: new Date().toISOString(),
               channels: [channel],
             },
           });

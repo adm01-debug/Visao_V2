@@ -4,7 +4,7 @@
  * Por que existe: sete edges — `detect-behavior`, `analyze-image`,
  * `process-frame`, `analyze-license-plate`, `generate-face-encoding`,
  * `detect-faces` e `compare-faces` — tinham a mesma URL
- * (`https://ai.gateway.lovable.dev/v1/chat/completions`), a mesma string de
+ * (o gateway da plataforma antiga), a mesma string de
  * modelo (`google/gemini-1.5-flash`) e a mesma leitura de `LOVABLE_API_KEY`
  * copiadas. Trocar de provedor exigia editar sete arquivos e acertar sete
  * mensagens de erro. Agora é este arquivo.
