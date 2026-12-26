@@ -3,7 +3,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { CardTitle, CardDescription } from '@/components/ui/card';
-import { OAuthButtons } from '@/components/OAuthButtons';
 import { PasswordStrength, getPasswordStrength } from '@/components/ui/PasswordStrength';
 import { Loader2, Eye, EyeOff, Mail } from 'lucide-react';
 
@@ -97,7 +96,6 @@ export function LoginForm({
             'Entrar'
           )}
         </Button>
-        <OAuthButtons disabled={isLoading} />
         <Button
           type="button"
           variant="outline"
@@ -214,7 +212,6 @@ export function RegisterForm({
             'Criar conta'
           )}
         </Button>
-        <OAuthButtons disabled={isLoading} />
       </form>
     </>
   );
