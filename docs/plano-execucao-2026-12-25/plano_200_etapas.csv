@@ -26,11 +26,11 @@ E024,Tirar do ar ou corrigir a página pública de preços sem cobrança por tr�
 E025,Trocar o formulário de silences por aviso quando não há Alertmanager,1,N-327,código-front,R2,P,E005,E022 E023 E024 E026,D01,não,concluida,claude,756,,2026-12-25
 E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e uso offline",1,N-001 N-060 N-068 OBS-A1-02 N-213 N-214 N-221,docs,R0,P,E005,E022 E023 E024 E025,D22,não,concluida,claude,757,,2026-12-25
 E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,pendente,,,,
-E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,pendente,,,,
-E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,
+E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,concluida,copilot,ja na main,,2026-12-26
+E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,concluida,copilot,ja na main,,2026-12-26
 E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,pendente,,,,
 E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,,,sim,pendente,,,,
-E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,pendente,,,,
+E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,copilot,ja na main,,2026-12-26
 E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,concluida,copilot,#786,,2026-12-26
 E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E033,E030 E032 E037 E038,,não,concluida,copilot,#786,,2026-12-26
 E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
