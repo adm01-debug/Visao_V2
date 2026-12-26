@@ -62,7 +62,7 @@ export default function StreamSettingsPage() {
     lerQuadro: frameTap.ultima,
     ativo: Boolean(selectedCamera),
   });
-  const [testingStream, setTestingStream] = useState(false);
+  const [_testingStream, setTestingStream] = useState(false);
 
   useEffect(() => {
     const cameraId = searchParams.get('camera');

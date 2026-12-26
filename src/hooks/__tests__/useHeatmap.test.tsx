@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
-const snapshots: { data: unknown; error: unknown }[] = [];
+const _snapshots: { data: unknown; error: unknown }[] = [];
 let respostaAtual: { data: unknown; error: unknown } = { data: [], error: null };
 
 const queryBuilder = () => {
