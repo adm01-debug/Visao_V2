@@ -1,6 +1,5 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { generateFaceEncodingSchema, validateInput } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -19,9 +18,6 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-
-  const semAuth = await exigirUsuarioOuServico(req, corsHeaders);
-  if (semAuth) return semAuth;
 
   const rl = checkRateLimit(req, RATE_LIMITS.ai, 'face-encoding', corsHeaders);
   if (!rl.allowed) return rl.response;

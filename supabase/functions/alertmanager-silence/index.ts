@@ -15,6 +15,9 @@
  *  - Retries com backoff exponencial + timeout 8s por chamada upstream.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('alertmanager-silence');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -193,7 +196,7 @@ async function audit(
       error_message: entry.error_message ?? null,
     });
   } catch (err) {
-    console.error('[alertmanager-silence] audit_write_failed', {
+    log.error('[alertmanager-silence] audit_write_failed', {
       request_id: ctx.request_id,
       action: entry.action,
       error: err instanceof Error ? err.message : String(err),

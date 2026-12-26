@@ -19,6 +19,9 @@ import {
   validateVersionedPayload,
 } from '../_shared/contractValidation.ts';
 import { IngestAuthSchemaV1, IngestAuthSchemaV2 } from '../_shared/webhookSchemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('ingest-auth');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,7 +50,7 @@ Deno.serve(async (req) => {
 
   const expectedSecret = Deno.env.get('INGEST_WEBHOOK_SECRET');
   if (!expectedSecret) {
-    console.error(JSON.stringify({ level: 'error', msg: 'INGEST_WEBHOOK_SECRET ausente' }));
+    log.error(String(JSON.stringify({ level: 'error', msg: 'INGEST_WEBHOOK_SECRET ausente' })));
     return j({ allowed: false, reason: 'misconfigured' }, 500);
   }
   const provided = req.headers.get('x-ingest-secret') ?? '';
@@ -110,8 +113,7 @@ Deno.serve(async (req) => {
     };
 
     // Log estruturado sem a chave: auditoria sem vazar credencial.
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: verdict.allowed ? 'info' : 'warn',
         msg: 'ingest_publish_decision',
         allowed: verdict.allowed,
@@ -120,13 +122,12 @@ Deno.serve(async (req) => {
         key_prefix: streamKey.slice(0, 6),
         contract_version: validation.version,
         ts: new Date().toISOString(),
-      })
-    );
+      })));
 
     return j(verdict, verdict.allowed ? 200 : 403);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
-    console.error(JSON.stringify({ level: 'error', msg: 'ingest_auth_failed', detail }));
+    log.error(String(JSON.stringify({ level: 'error', msg: 'ingest_auth_failed', detail })));
     return j({ allowed: false, reason: 'internal_error' }, 500);
   }
 });

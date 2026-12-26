@@ -310,9 +310,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque a conta de administrador controla usuários e câmeras e a tela de cadastro já existe.
 - **Etapas bloqueadas:** E029
 - **Sem resposta:** Entregar o painel com dois dispositivos e deixar a exigência pronta, mas desligada.
-- **Resposta (agente, 2026-12-26):** opcao (A) com prazo de aviso, porem **a exigencia nasce desligada** porque o dono ainda nao respondeu e ligar hoje deixaria administradores sem acesso as telas.
-  Implementado em E029: `src/lib/auth/mfaAdmin.ts` centraliza a data de inicio (`INICIO_MFA_ADMIN = 2027-01-15T00:00:00Z`); `ProtectedRoute` e a edge `admin-users` leem a mesma regra (`VITE_MFA_ADMIN_OBRIGATORIO_EM` no front, `MFA_ADMIN_OBRIGATORIO_EM` na edge; `off` desliga). Quem ainda nao tem fator e cadastrado e levado a `/security` em vez de ser barrado, para nao trancar a conta.
-  Para ligar: o dono responde (A) ou (B) aqui; se (A), basta manter a data de 2027-01-15 ou antecipar.
+- **Resposta:** (quem, quando)
 
 ## D27 — Qual e-mail recebe avisos de falha de segurança?
 

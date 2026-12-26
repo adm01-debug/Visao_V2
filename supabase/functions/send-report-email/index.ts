@@ -24,6 +24,9 @@ import {
   valorContagem,
 } from '../_shared/reportAggregation.ts';
 import { SEVERITY_LABELS } from '../_shared/emailTemplates.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('send-report-email');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -36,8 +39,9 @@ const json = (payload: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string, unknown> = {}) =>
-  console.log(JSON.stringify({ level, fn: 'send-report-email', msg, ...extra }));
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 /** Uma contagem exata no banco; erro vira "indisponivel", nunca zero. */
 async function contarExato(
@@ -52,7 +56,7 @@ async function contarExato(
   if (desdeColuna) query = query.gte(desdeColuna.coluna, desdeColuna.desdeIso);
   const { count, error } = await query;
   if (error) {
-    log('warn', 'falha_ao_contar', { tabela, coluna, valor, err: error.message });
+    logEvento('warn', 'falha_ao_contar', { tabela, coluna, valor, err: error.message });
     return contagemIndisponivel(error.message);
   }
   if (typeof count !== 'number') return contagemIndisponivel('contagem ausente na resposta');
@@ -126,11 +130,11 @@ Deno.serve(async (req) => {
   const remetente = Deno.env.get('REPORT_EMAIL_FROM') ?? 'VISAO <onboarding@resend.dev>';
 
   if (!SUPABASE_URL || !SERVICE_ROLE) {
-    log('error', 'credenciais_do_banco_ausentes');
+    logEvento('error', 'credenciais_do_banco_ausentes');
     return json({ ok: false, error: 'service_unavailable' }, 500);
   }
   if (!RESEND_API_KEY || !destinatario) {
-    log('warn', 'email_nao_configurado', {
+    logEvento('warn', 'email_nao_configurado', {
       tem_chave: Boolean(RESEND_API_KEY),
       tem_destinatario: Boolean(destinatario),
     });
@@ -225,7 +229,7 @@ Deno.serve(async (req) => {
   };
 
   if (dryRun) {
-    log('info', 'ensaio_sem_envio', resumo);
+    logEvento('info', 'ensaio_sem_envio', resumo);
     return json({ ok: true, dryRun: true, ...resumo });
   }
 
@@ -243,11 +247,11 @@ Deno.serve(async (req) => {
 
   if (!resposta.ok) {
     const detalhe = await resposta.text();
-    log('error', 'resend_recusou', { status: resposta.status, detalhe: detalhe.slice(0, 300) });
+    logEvento('error', 'resend_recusou', { status: resposta.status, detalhe: detalhe.slice(0, 300) });
     return json({ ok: false, error: 'resend_failed', status: resposta.status, resumo }, 502);
   }
 
   const corpoResposta = (await resposta.json().catch(() => ({}))) as { id?: string };
-  log('info', 'relatorio_enviado', { ...resumo, resendId: corpoResposta.id });
+  logEvento('info', 'relatorio_enviado', { ...resumo, resendId: corpoResposta.id });
   return json({ ok: true, resendId: corpoResposta.id ?? null, ...resumo });
 });

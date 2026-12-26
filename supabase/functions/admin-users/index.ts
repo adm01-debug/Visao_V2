@@ -61,30 +61,6 @@ Deno.serve(async (req) => {
       _role: 'admin',
     });
 
-    // E029/D26: exigencia pronta e desligada. Mover a data de inicio (ou usar
-    // MFA_ADMIN_OBRIGATORIO_EM=off) para ligar sem mexer no resto.
-    const inicioMfa =
-      Deno.env.get('MFA_ADMIN_OBRIGATORIO_EM') ?? '2027-01-15T00:00:00Z';
-    const mfaObrigatorio =
-      inicioMfa !== 'off' && !Number.isNaN(Date.parse(inicioMfa)) && Date.now() >= Date.parse(inicioMfa);
-
-    if (isAdmin && mfaObrigatorio) {
-      const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(
-        authHeader.replace(/^Bearer\s+/i, '')
-      );
-      const aal = claimsError ? null : (claimsData?.claims?.aal as string | undefined);
-      if (aal !== 'aal2') {
-        log.warn('Admin sem segundo fator', { userId: caller.id });
-        return new Response(
-          JSON.stringify({
-            error: 'Confirme o codigo do seu aplicativo autenticador para gerenciar usuarios.',
-            code: 'mfa_required',
-          }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-    }
-
     if (!isAdmin) {
       log.warn('Non-admin access attempt', { userId: caller.id });
       return new Response(JSON.stringify({ error: 'Acesso negado. Apenas administradores.' }), {

@@ -2,9 +2,8 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserRole, type AppRole } from '@/hooks/useUserRole';
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-import { ToastAction } from '@/components/ui/toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -64,7 +63,6 @@ const UserManagementPage: React.FC = () => {
   const { usuarios: onlineAgora } = usePresence(user?.id);
   const idsOnline = React.useMemo(() => new Set(onlineAgora.map((o) => o.userId)), [onlineAgora]);
   const { isAdmin, role: currentRole, loading: roleLoading } = useUserRole();
-  const navigate = useNavigate();
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
@@ -77,18 +75,6 @@ const UserManagementPage: React.FC = () => {
       });
 
       if (error) throw error;
-      if (data?.code === 'mfa_required') {
-        toast({
-          title: 'Confirme seu aplicativo autenticador',
-          description: data.error,
-          action: (
-            <ToastAction altText="Abrir seguranca" onClick={() => navigate('/security')}>
-              Abrir seguranca
-            </ToastAction>
-          ),
-        });
-        return;
-      }
       setUsers(data.users || []);
     } catch (err: unknown) {
       toast({

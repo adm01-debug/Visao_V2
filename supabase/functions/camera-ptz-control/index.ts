@@ -11,6 +11,9 @@ import {
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('camera-ptz-control');
 const PTZ_TIMEOUT_MS = 6000;
 
 type PtzCommand =
@@ -698,7 +701,7 @@ Deno.serve(async (req) => {
     );
   } catch (e) {
     // O detalhe fica no log do servidor; a resposta nao devolve stack trace.
-    console.error('camera-ptz-control: internal error', e);
+    log.error('camera-ptz-control: internal error', { detalhe: e });
     return new Response(JSON.stringify({ error: 'internal' }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },

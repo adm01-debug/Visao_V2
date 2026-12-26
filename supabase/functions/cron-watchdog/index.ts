@@ -2,6 +2,9 @@
 // Verifica falhas recentes por job e dispara alerta no Telegram, com dedup em memória.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('cron-watchdog');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -200,18 +203,15 @@ Deno.serve(async (req) => {
         details,
       });
     } catch (persistErr) {
-      console.error(
-        JSON.stringify({
+      log.error(String(JSON.stringify({
           level: 'warn',
           fn: 'cron-watchdog',
           msg: 'persist_failed',
           error: persistErr instanceof Error ? persistErr.message : String(persistErr),
-        })
-      );
+        })));
     }
 
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: 'info',
         fn: 'cron-watchdog',
         msg: 'evaluated',
@@ -221,8 +221,7 @@ Deno.serve(async (req) => {
         dedup_skipped: dedupSkipped,
         delivered,
         delivery_error: deliveryError,
-      })
-    );
+      })));
 
     return json({
       ok: true,
@@ -235,13 +234,11 @@ Deno.serve(async (req) => {
       details,
     });
   } catch (e) {
-    console.error(
-      JSON.stringify({
+    log.error(String(JSON.stringify({
         level: 'error',
         fn: 'cron-watchdog',
         error: e instanceof Error ? e.message : String(e),
-      })
-    );
+      })));
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

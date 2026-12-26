@@ -23,6 +23,9 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('nvr-recording-convert');
 
 // Global injetado pelo runtime de Edge Functions do Supabase (sem tipos publicados).
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
@@ -256,7 +259,7 @@ Deno.serve(async (req) => {
       runConversion(supabaseAdmin, userId, downloadId, row.storage_path!, format).catch(
         async (err) => {
           const msg = err instanceof Error ? err.message : String(err);
-          console.error('[convert] falha', downloadId, msg);
+          log.error('[convert] falha', { detalhe: downloadId, msg });
           await supabaseAdmin
             .from('nvr_recording_downloads')
             .update({
@@ -271,7 +274,7 @@ Deno.serve(async (req) => {
     return json({ status: 'started' }, 202);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    console.error('[nvr-recording-convert] erro', msg);
+    log.error('[nvr-recording-convert] erro', { detalhe: msg });
     return json({ error: msg }, 500);
   }
 });

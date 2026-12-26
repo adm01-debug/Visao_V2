@@ -12,6 +12,9 @@ import {
   WatchdogAckSlaAlertSchemaV1,
 } from '../_shared/webhookSchemas.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('watchdog-ack-sla-alert');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -139,8 +142,7 @@ Deno.serve(async (req) => {
       deliveryError = 'telegram_not_configured';
     }
 
-    console.log(
-      JSON.stringify({
+    log.info(String(JSON.stringify({
         level: 'warn',
         fn: 'watchdog-ack-sla-alert',
         msg: 'sla_breach',
@@ -152,8 +154,7 @@ Deno.serve(async (req) => {
         breach_mtta: breachMtta,
         delivered,
         delivery_error: deliveryError,
-      })
-    );
+      })));
 
     return json({
       ok: true,
@@ -165,13 +166,11 @@ Deno.serve(async (req) => {
       mtta_seconds: mtta,
     });
   } catch (e) {
-    console.error(
-      JSON.stringify({
+    log.error(String(JSON.stringify({
         level: 'error',
         fn: 'watchdog-ack-sla-alert',
         error: e instanceof Error ? e.message : String(e),
-      })
-    );
+      })));
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

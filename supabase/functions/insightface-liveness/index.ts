@@ -11,6 +11,9 @@ import {
 } from '../_shared/replicate.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { LivenessSchema, parseBody } from '../_shared/insightface-schemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('insightface-liveness');
 
 interface LivenessOutput {
   is_live: boolean;
@@ -60,7 +63,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
-    console.error('insightface-liveness failed', err);
+    log.error('insightface-liveness failed', { detalhe: err });
     return errorResponse(err);
   }
 });

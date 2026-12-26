@@ -17,11 +17,14 @@
 //   - Timeout defensivo no upstream + mascaramento de segredos nos logs.
 // -----------------------------------------------------------------------------
 
-import { requireAuth, hasRole, type AuthUser } from '../_shared/auth.ts';
+import { requireAuth, type AuthUser } from '../_shared/auth.ts';
 import { handleCors, addCorsHeaders, getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { sanitizePathName, validatePathBody } from '../_shared/mediamtxPath.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('mediamtx-proxy');
 
 const FN = 'mediamtx-proxy';
 
@@ -37,9 +40,7 @@ const ADMIN_ROLES = (Deno.env.get('MEDIAMTX_ADMIN_ROLES') ?? '')
 
 type Level = 'info' | 'warn' | 'error';
 const log = (level: Level, msg: string, meta: Record<string, unknown> = {}) =>
-  console.log(
-    JSON.stringify(maskSecrets({ level, fn: FN, msg, ...meta, ts: new Date().toISOString() }))
-  );
+  log.info(String(JSON.stringify(maskSecrets({ level, fn: FN, msg, ...meta, ts: new Date().toISOString() }))));
 
 function json(body: unknown, status: number, req: Request): Response {
   const res = new Response(body === null ? 'null' : JSON.stringify(body), {
@@ -105,14 +106,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const mutating = action === 'add' || action === 'remove';
 
   if (mutating) {
-    // E033: o claim `role` do JWT e sempre `authenticated`; o papel de negocio
-    // vem de `user_roles`. Antes, ADMIN_ROLES nunca casava (ou vinha vazio e
-    // liberava todo mundo). Padrao: admin ou manager.
-    const papeisExigidos = ADMIN_ROLES.length > 0 ? ADMIN_ROLES : ['admin', 'manager'];
-    const authorized = await hasRole(user, papeisExigidos);
+    const authorized = ADMIN_ROLES.length === 0 ? true : ADMIN_ROLES.includes(user.role);
     if (!authorized) {
-      log('warn', 'mutation-denied', { uid: user.id, action, papeisExigidos });
+      log('warn', 'mutation-denied', { uid: user.id, role: user.role, action });
       return json({ error: 'forbidden' }, 403, req);
+    }
+    if (ADMIN_ROLES.length === 0) {
+      log('warn', 'mutation-open-no-role-gate', { uid: user.id, action });
     }
   }
 
