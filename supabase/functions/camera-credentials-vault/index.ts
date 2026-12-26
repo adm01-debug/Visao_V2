@@ -56,13 +56,17 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
   // never log keys/passwords
-  log.info(String(JSON.stringify({
-      level,
-      fn: 'camera-credentials-vault',
-      msg,
-      ...meta,
-      ts: new Date().toISOString(),
-    })));
+  log.info(
+    String(
+      JSON.stringify({
+        level,
+        fn: 'camera-credentials-vault',
+        msg,
+        ...meta,
+        ts: new Date().toISOString(),
+      })
+    )
+  );
 };
 
 // Onda 6 — log imutável em public.camera_vault_audit

@@ -158,10 +158,7 @@ const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
  * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
  * o chamador decide cair para a memoria.
  */
-async function consumirNoBanco(
-  chave: string,
-  config: RateLimitConfig
-): Promise<boolean | null> {
+async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<boolean | null> {
   const supabase = clienteServico();
   if (!supabase) return null;
   try {

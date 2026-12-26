@@ -13,7 +13,11 @@ export interface MfaLevel {
 /** Le o nivel de garantia da sessao (MFA) e se a conta tem fator cadastrado. */
 export function useMfaLevel(): MfaLevel {
   const { user } = useAuth();
-  const [estado, setEstado] = useState<MfaLevel>({ currentLevel: null, temFator: false, loading: true });
+  const [estado, setEstado] = useState<MfaLevel>({
+    currentLevel: null,
+    temFator: false,
+    loading: true,
+  });
 
   useEffect(() => {
     let ativo = true;

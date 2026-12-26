@@ -203,25 +203,33 @@ Deno.serve(async (req) => {
         details,
       });
     } catch (persistErr) {
-      log.error(String(JSON.stringify({
-          level: 'warn',
-          fn: 'cron-watchdog',
-          msg: 'persist_failed',
-          error: persistErr instanceof Error ? persistErr.message : String(persistErr),
-        })));
+      log.error(
+        String(
+          JSON.stringify({
+            level: 'warn',
+            fn: 'cron-watchdog',
+            msg: 'persist_failed',
+            error: persistErr instanceof Error ? persistErr.message : String(persistErr),
+          })
+        )
+      );
     }
 
-    log.info(String(JSON.stringify({
-        level: 'info',
-        fn: 'cron-watchdog',
-        msg: 'evaluated',
-        jobs_total: jobs.length,
-        problems: problems.length,
-        alerts_sent: alerts.length,
-        dedup_skipped: dedupSkipped,
-        delivered,
-        delivery_error: deliveryError,
-      })));
+    log.info(
+      String(
+        JSON.stringify({
+          level: 'info',
+          fn: 'cron-watchdog',
+          msg: 'evaluated',
+          jobs_total: jobs.length,
+          problems: problems.length,
+          alerts_sent: alerts.length,
+          dedup_skipped: dedupSkipped,
+          delivered,
+          delivery_error: deliveryError,
+        })
+      )
+    );
 
     return json({
       ok: true,
@@ -234,11 +242,15 @@ Deno.serve(async (req) => {
       details,
     });
   } catch (e) {
-    log.error(String(JSON.stringify({
-        level: 'error',
-        fn: 'cron-watchdog',
-        error: e instanceof Error ? e.message : String(e),
-      })));
+    log.error(
+      String(
+        JSON.stringify({
+          level: 'error',
+          fn: 'cron-watchdog',
+          error: e instanceof Error ? e.message : String(e),
+        })
+      )
+    );
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

@@ -51,13 +51,17 @@ type StateRow = {
 type CameraRow = { id: string; user_id: string; name: string };
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  log.info(String(JSON.stringify({
-      level,
-      fn: 'camera-health-monitor',
-      msg,
-      ...meta,
-      ts: new Date().toISOString(),
-    })));
+  log.info(
+    String(
+      JSON.stringify({
+        level,
+        fn: 'camera-health-monitor',
+        msg,
+        ...meta,
+        ts: new Date().toISOString(),
+      })
+    )
+  );
 };
 
 async function sendNotification(payload: {
