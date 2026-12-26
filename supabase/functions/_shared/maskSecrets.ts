@@ -120,8 +120,11 @@ const PII_KEY_RE =
 
 function maskPiiValue(v: string): string {
   if (!v) return v;
+  // Codigo numerico (chatId, documento): guarda so os 4 ultimos digitos.
   if (/^\d{6,}$/.test(v)) return `***${v.slice(-4)}`;
-  return maskPiiString(v);
+  // Nome, placa e demais valores da chave: nao ha formato seguro a preservar,
+  // entao o valor inteiro sai do registro.
+  return '***';
 }
 
 /**

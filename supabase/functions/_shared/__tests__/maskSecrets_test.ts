@@ -1,5 +1,5 @@
 import { assertEquals, assert } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { maskSecrets, maskString } from '../maskSecrets.ts';
+import { maskSecrets, maskString, maskPii, maskPiiString } from '../maskSecrets.ts';
 
 Deno.test('maskString oculta user:pass simples', () => {
   assertEquals(
@@ -77,7 +77,7 @@ Deno.test('maskPii mascara e-mail preservando o dominio', () => {
 });
 
 Deno.test('maskPii mascara placa Mercosul e placa antiga', () => {
-  assertEquals(maskPiiString('veiculo ABC1D23 entrou'), 'veiculo ABC1**3 entrou'.replace('**3', '**3'));
+  assertEquals(maskPiiString('veiculo ABC1D23 entrou'), 'veiculo ABC1**3 entrou');
   assertEquals(maskPiiString('veiculo ABC1234 entrou').includes('ABC1234'), false);
 });
 
