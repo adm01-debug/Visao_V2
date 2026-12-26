@@ -21,8 +21,11 @@
  * exige novo deploy de código.
  *
  * Fallback: enquanto `SILICONFLOW_API_KEY` não existir, o Lovable continua
- * valendo se `LOVABLE_API_KEY` existir. Nenhuma edge regride na troca, e o
- * `nome` devolvido deixa no log qual provedor atendeu.
+ * Provedor unico: so a SiliconFlow. O caminho antigo pelo gateway da Lovable
+ * (`ai.gateway.lovable.dev`) foi removido em E047: as imagens das cameras nao
+ * podem sair por duas empresas diferentes. Sem `SILICONFLOW_API_KEY` a edge
+ * responde 503 nomeando o segredo que falta, em vez de cair em silencio para
+ * outro fornecedor.
  *
  * Variáveis de ambiente:
  *   - `SILICONFLOW_API_KEY`       — chave (preferida)
@@ -53,7 +56,7 @@ export const MODELO_SILICONFLOW_PADRAO = 'Qwen/Qwen2.5-VL-72B-Instruct';
 
 const DETALHE_AUSENTE =
   'Nenhum provedor de visão configurado: defina SILICONFLOW_API_KEY ' +
-  '(ou, no modo antigo, LOVABLE_API_KEY) nos segredos das edge functions.';
+  'nos segredos das edge functions.';
 
 /** Remove barras finais para a base nunca gerar `//v1//chat`. */
 function normalizarBase(base: string): string {

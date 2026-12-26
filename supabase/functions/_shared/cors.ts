@@ -1,10 +1,13 @@
+// Origens que o navegador do cliente usa de fato. A primeira da lista e a
+// origem devolvida quando a requisicao vem de uma origem desconhecida.
+//
+// Removidas em E040: os dois enderecos do Lovable, que o projeto deixou em
+// 31/07, e `visao-v2-promo-brindes-2027`, que responde 302 (login da Vercel).
+// O endereco oficial e `visao-v2-kappa.vercel.app` (HTTP 200, medido 26/12).
+const ORIGEM_PRODUCAO = 'https://visao-v2-kappa.vercel.app';
+
 const ALLOWED_ORIGINS = [
-  // Produção (Vercel) — sem estas origens o navegador bloqueia toda chamada de
-  // edge function feita pelo site publicado (CORS devolvia a origem Lovable).
-  'https://visao-v2-promo-brindes-2027.vercel.app',
-  'https://visao-v2-kappa.vercel.app',
-  'https://id-preview--76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovable.app',
-  'https://76579cc3-ec2f-4e92-bdb3-20d12f2c763d.lovableproject.com',
+  ORIGEM_PRODUCAO,
   'http://localhost:5173',
   'http://localhost:4173',
   'http://localhost:3000',
@@ -16,14 +19,16 @@ function getAllowedOrigin(req?: Request): string {
   if (ALLOWED_ORIGINS.includes(origin)) {
     return origin;
   }
+  // Previa da Vercel: `visao-v2-git-<branch>-<time>.vercel.app` ou
+  // `visao-v2-<hash>.vercel.app`. O `-git`/hash evita casar apelidos antigos.
   if (
-    /^https:\/\/.*\.lovable\.app$/.test(origin) ||
-    /^https:\/\/.*\.lovableproject\.com$/.test(origin) ||
-    /^https:\/\/visao-v2-[a-z0-9-]+\.vercel\.app$/.test(origin)
+    /^https:\/\/visao-v2-(git-[a-z0-9-]+|[a-z0-9]{8,})\.vercel\.app$/.test(origin) &&
+    origin !== 'https://visao-v2-promo-brindes-2027.vercel.app' &&
+    origin !== ORIGEM_PRODUCAO
   ) {
     return origin;
   }
-  return ALLOWED_ORIGINS[0];
+  return ORIGEM_PRODUCAO;
 }
 
 export function getCorsHeaders(req?: Request): Record<string, string> {

@@ -12,12 +12,11 @@ jurídico** — este documento entrega o inventário técnico, não a fundamenta
 
 | Provedor                             | Variável                                                                  | Endpoint                                                                    | Edges que enviam                                                                                                                        | Dados enviados                                                                                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| SiliconFlow (preferido)              | `SILICONFLOW_API_KEY`, `SILICONFLOW_BASE_URL`, `SILICONFLOW_VISION_MODEL` | `https://api.siliconflow.com/v1/chat/completions` (ou `api.siliconflow.cn`) | `detect-behavior`, `analyze-image`, `process-frame`, `analyze-license-plate`, `generate-face-encoding`, `detect-faces`, `compare-faces` | frame JPEG/PNG (cena completa, inclui rostos e placas), prompt de texto                                                                     |
-| Lovable AI gateway (fallback legado) | `LOVABLE_API_KEY`                                                         | `https://ai.gateway.lovable.dev/v1/chat/completions`                        | mesmas 7 edges, **somente** enquanto `SILICONFLOW_API_KEY` não existir                                                                  | idem                                                                                                                                        |
+| SiliconFlow                          | `SILICONFLOW_API_KEY`, `SILICONFLOW_BASE_URL`, `SILICONFLOW_VISION_MODEL` | `https://api.siliconflow.com/v1/chat/completions` (ou `api.siliconflow.cn`) | `detect-behavior`, `analyze-image`, `process-frame`, `analyze-license-plate`, `generate-face-encoding`, `detect-faces`, `compare-faces` | frame JPEG/PNG (cena completa, inclui rostos e placas), prompt de texto                                                                     |
 | Replicate                            | `REPLICATE_API_TOKEN`                                                     | `https://api.replicate.com/v1`                                              | `insightface-detect`, `insightface-encode`, `insightface-analyze`, `insightface-liveness`, `insightface-migrate-batch`                  | recorte de rosto (imagem) para `cjwbw/retinaface`, `lucataco/arcface`, `cjwbw/insightface-analysis`, `minivision/silent-face-anti-spoofing` |
 
-Fonte: `supabase/functions/_shared/visionProvider.ts` (resolvedor único, preferência SiliconFlow sobre
-Lovable) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha 14,
+Fonte: `supabase/functions/_shared/visionProvider.ts` (resolvedor único, SiliconFlow como único
+provedor) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha 14,
 `INSIGHTFACE_MODELS` na linha 204).
 
 ## 2. Provedores que recebem metadado ou alerta (não imagem)
@@ -35,15 +34,15 @@ Lovable) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha 
   trilha append-only `biometric_consent_events`, checkbox obrigatório em `PersonFormDialog` (N-170).
 - Portabilidade: edge `export-my-data` (N-171).
 - Exclusão ponta a ponta: `delete-my-account` (N-173) e `forget-user-media` (N-174).
-- Preferência por provedor declarado: `SILICONFLOW_*` é o caminho novo; o Lovable só entra como
-  fallback se `SILICONFLOW_API_KEY` estiver ausente.
+- Provedor único: só a SiliconFlow. O fallback pelo gateway da Lovable foi removido (E047); sem
+  `SILICONFLOW_API_KEY` as edges de visão respondem 503 e nenhuma imagem sai.
 - `.env.example` declara as cinco variáveis de IA com comentário apontando para este documento.
 
 ## 4. O que falta (depende do dono)
 
 1. **Base legal e DPA** de SiliconFlow e Replicate — registrar no contrato de operador do provedor.
-2. **Decidir se o fallback Lovable continua permitido.** Hoje ele existe por retrocompatibilidade;
-   removê-lo é uma linha em `visionProvider.ts`, mas quebra quem ainda não tem `SILICONFLOW_API_KEY`.
+2. ~~Decidir se o fallback Lovable continua permitido.~~ **Resolvido em E047**: o fallback foi
+   removido; as imagens saem só para a SiliconFlow.
 3. **Retenção do lado do provedor** — as edges não guardam a resposta além de `query_telemetry`
    (duração, tipo de consulta, sem imagem), mas o provedor retém o payload conforme a política dele.
 4. **CSP**: `api.replicate.com` não está em `connect-src` de `index.html`. Não é defeito hoje porque a
@@ -55,7 +54,7 @@ Lovable) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha 
 Qual provedor está configurado (sem revelar a chave):
 
 ```bash
-supabase secrets list | grep -E 'SILICONFLOW|LOVABLE|REPLICATE'
+supabase secrets list | grep -E 'SILICONFLOW|REPLICATE'
 ```
 
 Volume de chamadas de IA por edge — a tabela não guarda imagem (rodar no SQL editor do projeto):

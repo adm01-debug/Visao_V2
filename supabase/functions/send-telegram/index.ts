@@ -1,7 +1,8 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { claimsDoToken } from '../_shared/auth.ts';
 import { sendTelegramSchema, validateInput } from '../_shared/validation.ts';
-import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
@@ -21,7 +22,13 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const rl = checkRateLimit(req, RATE_LIMITS.sensitive, 'send-telegram', corsHeaders);
+  const rl = await checkRateLimitPersistente(
+    req,
+    RATE_LIMITS.sensitive,
+    'send-telegram',
+    corsHeaders,
+    (r) => claimsDoToken(r.headers.get('Authorization')).then((c) => c?.sub ?? null)
+  );
   if (!rl.allowed) return rl.response;
 
   try {

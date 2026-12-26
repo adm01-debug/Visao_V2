@@ -1,7 +1,24 @@
 /**
- * In-memory rate limiter for Edge Functions
- * Uses a sliding window approach per IP/key
+ * Rate limiter for Edge Functions.
+ *
+ * Dois modos, o mesmo contrato:
+ *
+ * 1. `checkRateLimit` — contador em memoria, por IP. Continua existindo para as
+ *    30 edges que nao precisam de mais que isso, e e o modo de volta quando a
+ *    funcao do banco nao esta disponivel.
+ * 2. `checkRateLimitPersistente` (E035) — contador no banco, por **usuario**.
+ *    O Map em memoria zera toda vez que o Deno sobe uma instancia nova: era
+ *    por isso que o limite de 10 por minuto da IA nao valia de verdade. Agora
+ *    a janela vive em `public.rate_limit_hits` e vale para qualquer instancia.
+ *
+ * O modo persistente cai para o modo em memoria quando:
+ * - a migration ainda nao foi aplicada (funcao ausente ou erro do Postgres), ou
+ * - nao ha como saber quem e o usuario e nao veio header de IP.
+ * A queda e silenciosa de proposito: a edge nunca deixa de responder por causa
+ * do limitador. Mas a queda e contada e devolvida em `modo` para o log.
  */
+
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 interface RateLimitEntry {
   count: number;
@@ -81,4 +98,135 @@ export function checkRateLimit(
     remaining: Math.max(0, config.maxRequests - entry.count),
     resetAt: entry.resetAt,
   };
+}
+
+// ---------------------------------------------------------------------------
+// E035: contador persistente, por usuario
+// ---------------------------------------------------------------------------
+
+/** Nome dos prefixos que passam pelo contador do banco (as 6 edges de IA + 2 de aviso). */
+export const PREFIXOS_PERSISTENTES = [
+  'analyze-image',
+  'compare-faces',
+  'detect-faces',
+  'detect-behavior',
+  'analyze-license-plate',
+  'generate-face-encoding',
+  'send-alert',
+  'send-telegram',
+] as const;
+
+export type ResultadoDoLimite =
+  | { allowed: true; remaining: number; resetAt: number; modo: 'banco' | 'memoria' }
+  | { allowed: false; response: Response; modo: 'banco' | 'memoria' };
+
+/**
+ * Chave do contador. Usuario logado manda: o limite e da pessoa, e nao do
+ * endereco de IP da rede dela (escritorio inteiro atras de um NAT dividia
+ * os 10 por minuto com um usuario so).
+ *
+ * O sub do JWT vem conferido por `claimsDoToken` antes daqui; quando ela falha
+ * (edge de servico, cron) caimos para o IP, que e o unico identificador que
+ * sobrou.
+ */
+export async function chaveDoLimite(
+  req: Request,
+  prefixo: string,
+  buscarSub?: (req: Request) => Promise<string | null>
+): Promise<string> {
+  if (buscarSub) {
+    try {
+      const sub = await buscarSub(req);
+      if (sub) return `${prefixo}:u:${sub}`;
+    } catch {
+      // cai para o IP
+    }
+  }
+  return getClientKey(req, prefixo);
+}
+
+function clienteServico() {
+  const url = Deno.env.get('SUPABASE_URL');
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !chave) return null;
+  return createClient(url, chave, { auth: { persistSession: false } });
+}
+
+const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
+
+/**
+ * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
+ * o chamador decide cair para a memoria.
+ */
+async function consumirNoBanco(
+  chave: string,
+  config: RateLimitConfig
+): Promise<boolean | null> {
+  const supabase = clienteServico();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('consume_rate_limit', {
+      p_chave: chave,
+      p_limite: config.maxRequests,
+      p_janela_segundos: Math.max(1, Math.round(config.windowMs / 1000)),
+    });
+    if (error) {
+      // PGRST202 = funcao nao encontrada (migration nao aplicada).
+      if (error.code !== 'PGRST202') {
+        console.warn(AVISO_DE_QUEDA, error.code ?? error.message);
+      }
+      return null;
+    }
+    return data === true;
+  } catch (erro) {
+    console.warn(AVISO_DE_QUEDA, erro instanceof Error ? erro.message : String(erro));
+    return null;
+  }
+}
+
+/**
+ * Mesmo contrato de `checkRateLimit`, mas com a janela no banco e a chave por
+ * usuario. Use nas 6 edges de IA e nos 2 envios de aviso.
+ */
+export async function checkRateLimitPersistente(
+  req: Request,
+  config: RateLimitConfig,
+  prefixo: string,
+  corsHeaders: Record<string, string>,
+  buscarSub?: (req: Request) => Promise<string | null>
+): Promise<ResultadoDoLimite> {
+  const chave = await chaveDoLimite(req, prefixo, buscarSub);
+  const permitido = await consumirNoBanco(chave, config);
+
+  if (permitido === null) {
+    const emMemoria = checkRateLimit(req, config, prefixo, corsHeaders);
+    return emMemoria.allowed
+      ? { ...emMemoria, modo: 'memoria' }
+      : { ...emMemoria, modo: 'memoria' };
+  }
+
+  const janela = Math.max(1, Math.round(config.windowMs / 1000));
+  const agora = Date.now();
+  const resetAt = (Math.floor(agora / (janela * 1000)) + 1) * janela * 1000;
+
+  if (!permitido) {
+    const retryAfter = Math.max(1, Math.ceil((resetAt - agora) / 1000));
+    return {
+      allowed: false,
+      modo: 'banco',
+      response: new Response(
+        JSON.stringify({ error: 'Too many requests', retryAfterSeconds: retryAfter }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            'Retry-After': String(retryAfter),
+          },
+        }
+      ),
+    };
+  }
+
+  return { allowed: true, remaining: config.maxRequests - 1, resetAt, modo: 'banco' };
 }
