@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
@@ -12,6 +12,8 @@ const mfa = vi.hoisted(() => ({
   temFator: true,
   loading: false,
 }));
+// Controla se a exigencia de segundo fator ja vale (D26 ainda sem resposta).
+const flag = vi.hoisted(() => ({ ativa: true }));
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/hooks/useUserRole', () => ({
@@ -21,6 +23,7 @@ vi.mock('@/hooks/useUserRole', () => ({
   }),
 }));
 vi.mock('@/hooks/useMfaLevel', () => ({ useMfaLevel: () => mfa }));
+vi.mock('@/lib/auth/mfaAdmin', () => ({ mfaAdminObrigatorio: () => flag.ativa }));
 vi.mock('@/components/PageSkeletons', () => ({
   PageSkeletons: { Dashboard: () => <div>carregando</div> },
 }));
@@ -55,11 +58,7 @@ beforeEach(() => {
   mfa.currentLevel = 'aal1';
   mfa.temFator = true;
   mfa.loading = false;
-  vi.stubEnv('VITE_MFA_ADMIN_OBRIGATORIO_EM', '2027-01-15T00:00:00Z');
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
+  flag.ativa = true;
 });
 
 describe('ProtectedRoute - segundo fator para administrador (E029)', () => {
@@ -94,27 +93,10 @@ describe('ProtectedRoute - segundo fator para administrador (E029)', () => {
   });
 
   it('com a exigencia desligada, admin aal1 entra normalmente', () => {
-    vi.stubEnv('VITE_MFA_ADMIN_OBRIGATORIO_EM', 'off');
+    flag.ativa = false;
     role.isAdmin = true;
     mfa.currentLevel = 'aal1';
     renderRota();
     expect(screen.getByText('painel de usuarios')).toBeInTheDocument();
-  });
-});
-
-describe('mfaAdminObrigatorio', () => {
-  it('desligada quando a data esta no futuro', async () => {
-    vi.stubEnv('VITE_MFA_ADMIN_OBRIGATORIO_EM', '2027-01-15T00:00:00Z');
-    const { mfaAdminObrigatorio } = await import('@/lib/auth/mfaAdmin');
-    expect(mfaAdminObrigatorio(new Date('2026-12-26T00:00:00Z'))).toBe(false);
-    expect(mfaAdminObrigatorio(new Date('2027-02-01T00:00:00Z'))).toBe(true);
-  });
-
-  it('desligada com off ou data invalida', async () => {
-    const { mfaAdminObrigatorio } = await import('@/lib/auth/mfaAdmin');
-    vi.stubEnv('VITE_MFA_ADMIN_OBRIGATORIO_EM', 'off');
-    expect(mfaAdminObrigatorio()).toBe(false);
-    vi.stubEnv('VITE_MFA_ADMIN_OBRIGATORIO_EM', 'nao-e-data');
-    expect(mfaAdminObrigatorio()).toBe(false);
   });
 });

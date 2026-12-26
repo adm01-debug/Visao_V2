@@ -4,6 +4,7 @@ import { useUserRole, type AppRole } from '@/hooks/useUserRole';
 import { useAuth } from '@/contexts/AuthContext';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -80,7 +81,11 @@ const UserManagementPage: React.FC = () => {
         toast({
           title: 'Confirme seu aplicativo autenticador',
           description: data.error,
-          action: { label: 'Abrir seguranca', onClick: () => navigate('/security') },
+          action: (
+            <ToastAction altText="Abrir seguranca" onClick={() => navigate('/security')}>
+              Abrir seguranca
+            </ToastAction>
+          ),
         });
         return;
       }
