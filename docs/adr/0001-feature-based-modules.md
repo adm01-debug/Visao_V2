@@ -22,3 +22,14 @@ Adotamos uma arquitetura baseada em features. Cada funcionalidade principal deve
 - **Positivas:** Maior manutenibilidade, facilidade de encontrar código relacionado, desacoplamento.
 - **Negativas:** Requer disciplina para não criar dependências circulares entre features.
 - **Neutral:** Aumenta ligeiramente a profundidade da árvore de diretórios.
+
+## Adoção parcial (2026-12-26)
+
+A regra vale para **arquivo novo**: todo componente criado a partir de agora nasce dentro da feature
+em `src/components/<dominio>/`. Os componentes que já estão na raiz de `src/components/` não serão
+movidos em bloco — a movimentação acontece por feature, quando ela for tocada, para não abrir um
+diff enorme sem ganho de comportamento.
+
+O motor de tradução foi removido em 2026-12-10. O sistema atende apenas **pt-BR**, conforme
+[`docs/LANGUAGE_POLICY.md`](../LANGUAGE_POLICY.md); as pastas `src/i18n/` e os guias de tradução
+não existem mais.

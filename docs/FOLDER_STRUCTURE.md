@@ -17,7 +17,6 @@ Visao_V2/
 │   ├── contexts/         # React contexts
 │   ├── data/             # Catálogos/estáticos do app
 │   ├── hooks/            # Custom hooks
-│   ├── i18n/             # Internationalization
 │   │   └── locales/      # Translation files (pt-BR.json, en-US.json)
 │   ├── integrations/     # Cliente Supabase e tipos gerados
 │   ├── layouts/          # Layouts de página
