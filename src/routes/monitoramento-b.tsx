@@ -1,7 +1,10 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+
 const EvaluationPage = lazy(() => import('@/pages/EvaluationPage'));
 const IncidentNotificationsPage = lazy(() => import('@/pages/IncidentNotificationsPage'));
 const MonitoringCentersPage = lazy(() => import('@/pages/MonitoringCentersPage'));
@@ -11,18 +14,13 @@ const NvrDownloadsPage = lazy(() => import('@/pages/NvrDownloadsPage'));
 const RecordingsPage = lazy(() => import('@/pages/RecordingsPage'));
 const SyncPlaybackPage = lazy(() => import('@/pages/SyncPlaybackPage'));
 
-import { lazy } from 'react';
-
 export const monitoramentoBRoutes = (
   <>
     <Route
       path="/eventos/noturnos"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <NightSuspiciousEventsPage />,
-            'Alertas Noturnos'
-          )}
+          {withRouteErrorBoundary(<NightSuspiciousEventsPage />, 'Alertas Noturnos')}
         </ProtectedLayoutRoute>
       }
     />
@@ -30,10 +28,7 @@ export const monitoramentoBRoutes = (
       path="/notificacoes"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <IncidentNotificationsPage />,
-            'Notificações de Incidentes'
-          )}
+          {withRouteErrorBoundary(<IncidentNotificationsPage />, 'Notificações de Incidentes')}
         </ProtectedLayoutRoute>
       }
     />
@@ -42,10 +37,7 @@ export const monitoramentoBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <MonitoringCentersPage />,
-              'Centrais de Monitoramento'
-            )}
+            {withRouteErrorBoundary(<MonitoringCentersPage />, 'Centrais de Monitoramento')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -54,10 +46,7 @@ export const monitoramentoBRoutes = (
       path="/evaluation"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <EvaluationPage />,
-            'Avaliação de Detecções'
-          )}
+          {withRouteErrorBoundary(<EvaluationPage />, 'Avaliação de Detecções')}
         </ProtectedLayoutRoute>
       }
     />
@@ -81,10 +70,7 @@ export const monitoramentoBRoutes = (
       path="/playback"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <SyncPlaybackPage />,
-            'Playback Sincronizado'
-          )}
+          {withRouteErrorBoundary(<SyncPlaybackPage />, 'Playback Sincronizado')}
         </ProtectedLayoutRoute>
       }
     />
@@ -92,10 +78,7 @@ export const monitoramentoBRoutes = (
       path="/playback/downloads"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <NvrDownloadsPage />,
-            'Downloads de Gravações'
-          )}
+          {withRouteErrorBoundary(<NvrDownloadsPage />, 'Downloads de Gravações')}
         </ProtectedLayoutRoute>
       }
     />
@@ -103,10 +86,7 @@ export const monitoramentoBRoutes = (
       path="/playback/downloads/history"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <NvrDownloadHistoryPage />,
-            'Histórico de Downloads'
-          )}
+          {withRouteErrorBoundary(<NvrDownloadHistoryPage />, 'Histórico de Downloads')}
         </ProtectedLayoutRoute>
       }
     />

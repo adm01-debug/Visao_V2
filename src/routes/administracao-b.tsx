@@ -1,7 +1,10 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
-import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { DEV_ROUTES_ENABLED } from './_interno/flags';
+
 const AdminFeedbackPage = lazy(() => import('@/pages/AdminFeedbackPage'));
 const ApiUsageDashboardPage = lazy(() => import('@/pages/ApiUsageDashboardPage'));
 const AttestationConferencePage = lazy(() => import('@/pages/AttestationConferencePage'));
@@ -13,8 +16,6 @@ const LoadingStatesChecklistPage = lazy(() => import('@/pages/LoadingStatesCheck
 const NvrDetailPage = lazy(() => import('@/pages/NvrDetailPage'));
 const NvrsPage = lazy(() => import('@/pages/NvrsPage'));
 const TestModePage = lazy(() => import('@/pages/TestModePage'));
-
-import { lazy } from 'react';
 
 export const administracaoBRoutes = (
   <>
@@ -51,10 +52,7 @@ export const administracaoBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <AttestationConferencePage />,
-              'Conferência de Atestado'
-            )}
+            {withRouteErrorBoundary(<AttestationConferencePage />, 'Conferência de Atestado')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -64,10 +62,7 @@ export const administracaoBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <EvidenceExportsPage />,
-              'Registro Probatório'
-            )}
+            {withRouteErrorBoundary(<EvidenceExportsPage />, 'Registro Probatório')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -97,10 +92,7 @@ export const administracaoBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(
-              <ApiUsageDashboardPage />,
-              'Uso da API'
-            )}
+            {withRouteErrorBoundary(<ApiUsageDashboardPage />, 'Uso da API')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -110,10 +102,7 @@ export const administracaoBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(
-              <CspReportsDashboardPage />,
-              'Relatórios CSP'
-            )}
+            {withRouteErrorBoundary(<CspReportsDashboardPage />, 'Relatórios CSP')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -133,10 +122,7 @@ export const administracaoBRoutes = (
         path="/dev/loading-states"
         element={
           <ProtectedLayoutRoute>
-            {withRouteErrorBoundary(
-              <LoadingStatesChecklistPage />,
-              'Loading States Checklist'
-            )}
+            {withRouteErrorBoundary(<LoadingStatesChecklistPage />, 'Loading States Checklist')}
           </ProtectedLayoutRoute>
         }
       />

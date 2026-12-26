@@ -1,7 +1,10 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+
 const AlertsTimelinePage = lazy(() => import('@/pages/AlertsTimelinePage'));
 const CameraFleetHealthPage = lazy(() => import('@/pages/CameraFleetHealthPage'));
 const CameraStatusPage = lazy(() => import('@/pages/CameraStatusPage'));
@@ -10,8 +13,6 @@ const DeviceRegistrationsPage = lazy(() => import('@/pages/DeviceRegistrationsPa
 const EventAlertsDashboardPage = lazy(() => import('@/pages/EventAlertsDashboardPage'));
 const FavoriteViewsPage = lazy(() => import('@/pages/FavoriteViewsPage'));
 const OutOfAreaEventsPage = lazy(() => import('@/pages/OutOfAreaEventsPage'));
-
-import { lazy } from 'react';
 
 export const monitoramentoARoutes = (
   <>
@@ -27,10 +28,7 @@ export const monitoramentoARoutes = (
       path="/cameras/:id/status"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <CameraStatusPage />,
-            'Status da Câmera'
-          )}
+          {withRouteErrorBoundary(<CameraStatusPage />, 'Status da Câmera')}
         </ProtectedLayoutRoute>
       }
     />
@@ -38,10 +36,7 @@ export const monitoramentoARoutes = (
       path="/cameras/frota"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <CameraFleetHealthPage />,
-            'Painel da Frota'
-          )}
+          {withRouteErrorBoundary(<CameraFleetHealthPage />, 'Painel da Frota')}
         </ProtectedLayoutRoute>
       }
     />
@@ -49,10 +44,7 @@ export const monitoramentoARoutes = (
       path="/visualizacoes"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <FavoriteViewsPage />,
-            'Visualizações Favoritas'
-          )}
+          {withRouteErrorBoundary(<FavoriteViewsPage />, 'Visualizações Favoritas')}
         </ProtectedLayoutRoute>
       }
     />
@@ -60,10 +52,7 @@ export const monitoramentoARoutes = (
       path="/dispositivos"
       element={
         <ProtectedRoute>
-          {withRouteErrorBoundary(
-            <DeviceRegistrationsPage />,
-            'Conexão por Registro'
-          )}
+          {withRouteErrorBoundary(<DeviceRegistrationsPage />, 'Conexão por Registro')}
         </ProtectedRoute>
       }
     />
@@ -71,10 +60,7 @@ export const monitoramentoARoutes = (
       path="/monitor/:cameraId"
       element={
         <ProtectedRoute>
-          {withRouteErrorBoundary(
-            <DetachedMonitorPage />,
-            'Monitor Destacado'
-          )}
+          {withRouteErrorBoundary(<DetachedMonitorPage />, 'Monitor Destacado')}
         </ProtectedRoute>
       }
     />
@@ -90,10 +76,7 @@ export const monitoramentoARoutes = (
       path="/alerts-timeline"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <AlertsTimelinePage />,
-            'Timeline de Alertas'
-          )}
+          {withRouteErrorBoundary(<AlertsTimelinePage />, 'Timeline de Alertas')}
         </ProtectedLayoutRoute>
       }
     />
@@ -101,10 +84,7 @@ export const monitoramentoARoutes = (
       path="/event-alerts"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <EventAlertsDashboardPage />,
-            'Dashboard de Alertas'
-          )}
+          {withRouteErrorBoundary(<EventAlertsDashboardPage />, 'Dashboard de Alertas')}
         </ProtectedLayoutRoute>
       }
     />
@@ -112,10 +92,7 @@ export const monitoramentoARoutes = (
       path="/eventos/fora-de-area"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <OutOfAreaEventsPage />,
-            'Fora da Área Permitida'
-          )}
+          {withRouteErrorBoundary(<OutOfAreaEventsPage />, 'Fora da Área Permitida')}
         </ProtectedLayoutRoute>
       }
     />

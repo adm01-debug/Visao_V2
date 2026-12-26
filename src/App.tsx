@@ -24,7 +24,12 @@ import { HistoryProvider } from '@/contexts/HistoryContext';
 import { FilterPersistenceProvider } from '@/providers/FilterPersistenceProvider';
 import { DynamicTitleManager } from '@/components/DynamicTitleManager';
 
-import { publicasRoutes, operacaoRoutes, analiseRoutes, administracaoRoutes } from '@/routes';
+import {
+  publicasRoutes,
+  monitoramentoRoutes,
+  analiseRoutes,
+  administracaoRoutes,
+} from '@/routes';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { NavigationProgress } from '@/components/ui/NavigationProgress';
 import { IdleRoutePrefetcher } from '@/components/IdleRoutePrefetcher';

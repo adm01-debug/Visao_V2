@@ -1,7 +1,9 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
-import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+
 const AlarmSchemesPage = lazy(() => import('@/pages/AlarmSchemesPage'));
 const BandwidthMonitorPage = lazy(() => import('@/pages/BandwidthMonitorPage'));
 const BehaviorDetectionPage = lazy(() => import('@/pages/BehaviorDetectionPage'));
@@ -16,18 +18,13 @@ const ProductivityDashboardPage = lazy(() => import('@/pages/ProductivityDashboa
 const SitePlanPage = lazy(() => import('@/pages/SitePlanPage'));
 const UserManagementPage = lazy(() => import('@/pages/UserManagementPage'));
 
-import { lazy } from 'react';
-
 export const analiseBRoutes = (
   <>
     <Route
       path="/bandwidth-monitor"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <BandwidthMonitorPage />,
-            'Consumo de Banda'
-          )}
+          {withRouteErrorBoundary(<BandwidthMonitorPage />, 'Consumo de Banda')}
         </ProtectedLayoutRoute>
       }
     />
@@ -35,10 +32,7 @@ export const analiseBRoutes = (
       path="/productivity"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <ProductivityDashboardPage />,
-            'Produtividade'
-          )}
+          {withRouteErrorBoundary(<ProductivityDashboardPage />, 'Produtividade')}
         </ProtectedLayoutRoute>
       }
     />
@@ -46,10 +40,7 @@ export const analiseBRoutes = (
       path="/behavior-detection"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <BehaviorDetectionPage />,
-            'Detecção de Comportamento'
-          )}
+          {withRouteErrorBoundary(<BehaviorDetectionPage />, 'Detecção de Comportamento')}
         </ProtectedLayoutRoute>
       }
     />
@@ -57,10 +48,7 @@ export const analiseBRoutes = (
       path="/journey-reports"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <JourneyReportsPage />,
-            'Relatórios de Jornada'
-          )}
+          {withRouteErrorBoundary(<JourneyReportsPage />, 'Relatórios de Jornada')}
         </ProtectedLayoutRoute>
       }
     />
@@ -68,10 +56,7 @@ export const analiseBRoutes = (
       path="/collaborator-flow"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <CollaboratorFlowMapPage />,
-            'Fluxo de Colaboradores'
-          )}
+          {withRouteErrorBoundary(<CollaboratorFlowMapPage />, 'Fluxo de Colaboradores')}
         </ProtectedLayoutRoute>
       }
     />
@@ -80,10 +65,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(
-              <UserManagementPage />,
-              'Gestão de Usuários'
-            )}
+            {withRouteErrorBoundary(<UserManagementPage />, 'Gestão de Usuários')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -93,10 +75,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(
-              <CoveragePage />,
-              'Cobertura de Testes'
-            )}
+            {withRouteErrorBoundary(<CoveragePage />, 'Cobertura de Testes')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -116,10 +95,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <LocalAgentsPage />,
-              'Agentes Locais'
-            )}
+            {withRouteErrorBoundary(<LocalAgentsPage />, 'Agentes Locais')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -129,10 +105,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <CollabNetworkPage />,
-              'Rede Colaborativa'
-            )}
+            {withRouteErrorBoundary(<CollabNetworkPage />, 'Rede Colaborativa')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -142,10 +115,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(
-              <MaintenanceConsolePage />,
-              'Console de Manutenção'
-            )}
+            {withRouteErrorBoundary(<MaintenanceConsolePage />, 'Console de Manutenção')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -155,10 +125,7 @@ export const analiseBRoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <AlarmSchemesPage />,
-              'Esquemas de Alarme'
-            )}
+            {withRouteErrorBoundary(<AlarmSchemesPage />, 'Esquemas de Alarme')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }

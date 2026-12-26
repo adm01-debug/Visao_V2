@@ -1,7 +1,10 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+
 const AutomationRulesPage = lazy(() => import('@/pages/AutomationRulesPage'));
 const NotificationSettingsPage = lazy(() => import('@/pages/NotificationSettingsPage'));
 const PPEPage = lazy(() => import('@/pages/PPEPage'));
@@ -12,8 +15,6 @@ const StreamAlertThresholdsPage = lazy(() => import('@/pages/StreamAlertThreshol
 const StreamSettingsPage = lazy(() => import('@/pages/StreamSettingsPage'));
 const TelegramSettingsPage = lazy(() => import('@/pages/TelegramSettingsPage'));
 const WeeklyReportPage = lazy(() => import('@/pages/WeeklyReportPage'));
-
-import { lazy } from 'react';
 
 export const administracaoARoutes = (
   <>
@@ -29,10 +30,7 @@ export const administracaoARoutes = (
       path="/relatorio-semanal"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <WeeklyReportPage />,
-            'Relatório Semanal'
-          )}
+          {withRouteErrorBoundary(<WeeklyReportPage />, 'Relatório Semanal')}
         </ProtectedLayoutRoute>
       }
     />
@@ -57,19 +55,14 @@ export const administracaoARoutes = (
     <Route
       path="/ppe"
       element={
-        <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(<PPEPage />, 'EPI')}
-        </ProtectedLayoutRoute>
+        <ProtectedLayoutRoute>{withRouteErrorBoundary(<PPEPage />, 'EPI')}</ProtectedLayoutRoute>
       }
     />
     <Route
       path="/recognition-logs"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <RecognitionLogsPage />,
-            'Logs de Reconhecimento'
-          )}
+          {withRouteErrorBoundary(<RecognitionLogsPage />, 'Logs de Reconhecimento')}
         </ProtectedLayoutRoute>
       }
     />
@@ -77,10 +70,7 @@ export const administracaoARoutes = (
       path="/recognition-analytics"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <RecognitionAnalyticsPage />,
-            'Analytics de Reconhecimento'
-          )}
+          {withRouteErrorBoundary(<RecognitionAnalyticsPage />, 'Analytics de Reconhecimento')}
         </ProtectedLayoutRoute>
       }
     />
@@ -89,10 +79,7 @@ export const administracaoARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <StreamSettingsPage />,
-              'Config. de Stream'
-            )}
+            {withRouteErrorBoundary(<StreamSettingsPage />, 'Config. de Stream')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -102,10 +89,7 @@ export const administracaoARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <TelegramSettingsPage />,
-              'Config. Telegram'
-            )}
+            {withRouteErrorBoundary(<TelegramSettingsPage />, 'Config. Telegram')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -115,10 +99,7 @@ export const administracaoARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <NotificationSettingsPage />,
-              'Config. Notificações'
-            )}
+            {withRouteErrorBoundary(<NotificationSettingsPage />, 'Config. Notificações')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -128,10 +109,7 @@ export const administracaoARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <StreamAlertThresholdsPage />,
-              'Parâmetros de Alerta'
-            )}
+            {withRouteErrorBoundary(<StreamAlertThresholdsPage />, 'Parâmetros de Alerta')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -141,10 +119,7 @@ export const administracaoARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <AutomationRulesPage />,
-              'Regras de Automação'
-            )}
+            {withRouteErrorBoundary(<AutomationRulesPage />, 'Regras de Automação')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }

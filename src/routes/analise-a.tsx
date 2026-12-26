@@ -1,7 +1,10 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { LazyPages } from '@/lib/lazyLoad';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+
 const FaceRecognitionPage = lazy(() => import('@/pages/FaceRecognitionPage'));
 const FaceSearchPage = lazy(() => import('@/pages/FaceSearchPage'));
 const HeatmapPage = lazy(() => import('@/pages/HeatmapPage'));
@@ -16,8 +19,6 @@ const SchedulesPage = lazy(() => import('@/pages/SchedulesPage'));
 const StreamHealthPage = lazy(() => import('@/pages/StreamHealthPage'));
 const TimelapsePage = lazy(() => import('@/pages/TimelapsePage'));
 
-import { lazy } from 'react';
-
 export const analiseARoutes = (
   <>
     <Route
@@ -25,10 +26,7 @@ export const analiseARoutes = (
       element={
         <ProtectedLayoutRoute>
           <ProtectedRoute minRole="manager">
-            {withRouteErrorBoundary(
-              <LazyPages.Settings />,
-              'Configurações'
-            )}
+            {withRouteErrorBoundary(<LazyPages.Settings />, 'Configurações')}
           </ProtectedRoute>
         </ProtectedLayoutRoute>
       }
@@ -37,10 +35,7 @@ export const analiseARoutes = (
       path="/face-recognition"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <FaceRecognitionPage />,
-            'Reconhecimento Facial'
-          )}
+          {withRouteErrorBoundary(<FaceRecognitionPage />, 'Reconhecimento Facial')}
         </ProtectedLayoutRoute>
       }
     />
@@ -99,19 +94,14 @@ export const analiseARoutes = (
     <Route
       path="/help"
       element={
-        <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(<HelpPage />, 'Ajuda')}
-        </ProtectedLayoutRoute>
+        <ProtectedLayoutRoute>{withRouteErrorBoundary(<HelpPage />, 'Ajuda')}</ProtectedLayoutRoute>
       }
     />
     <Route
       path="/panic-events"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <PanicEventsPage />,
-            'Eventos de Pânico'
-          )}
+          {withRouteErrorBoundary(<PanicEventsPage />, 'Eventos de Pânico')}
         </ProtectedLayoutRoute>
       }
     />
@@ -135,10 +125,7 @@ export const analiseARoutes = (
       path="/motion-masks"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <MotionMasksPage />,
-            'Máscaras de Movimento'
-          )}
+          {withRouteErrorBoundary(<MotionMasksPage />, 'Máscaras de Movimento')}
         </ProtectedLayoutRoute>
       }
     />
@@ -146,10 +133,7 @@ export const analiseARoutes = (
       path="/stream-health"
       element={
         <ProtectedLayoutRoute>
-          {withRouteErrorBoundary(
-            <StreamHealthPage />,
-            'Saúde dos Streams'
-          )}
+          {withRouteErrorBoundary(<StreamHealthPage />, 'Saúde dos Streams')}
         </ProtectedLayoutRoute>
       }
     />
