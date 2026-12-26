@@ -23,15 +23,9 @@ interface Row {
   targets: string[];
 }
 
-const log = (level: string, msg: string, meta: Record<string, unknown> = {}) => {
-  log.info(String(JSON.stringify({
-      level,
-      fn: 'rtsp-revalidate-scheduler',
-      msg,
-      ...meta,
-      ts: new Date().toISOString(),
-    })));
-};
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 async function invokeValidate(cameraId: string, userId: string, target: 'primary' | 'substream') {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/validate-rtsp-stream`, {
@@ -66,7 +60,7 @@ Deno.serve(async (req) => {
     .limit(MAX_BATCH);
 
   if (error) {
-    log('error', 'query_failed', { err: error.message });
+    logEvento('error', 'query_failed', { err: error.message });
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
       headers: { ...cors, 'Content-Type': 'application/json' },
@@ -113,7 +107,7 @@ Deno.serve(async (req) => {
     if (!anyFail) succeeded++;
   }
 
-  log('info', 'batch_done', { processed, succeeded });
+  logEvento('info', 'batch_done', { processed, succeeded });
   return new Response(JSON.stringify({ processed, succeeded }), {
     headers: { ...cors, 'Content-Type': 'application/json' },
   });

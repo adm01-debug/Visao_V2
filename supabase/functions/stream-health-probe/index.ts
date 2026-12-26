@@ -69,11 +69,9 @@ async function resolveVaultUrl(camera_id: string): Promise<string | null> {
   }
 }
 
-const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  log.info(String(JSON.stringify(
-      maskSecrets({ level, fn: 'stream-health-probe', msg, ...meta, ts: new Date().toISOString() })
-    )));
-};
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -147,12 +145,12 @@ Deno.serve(async (req) => {
     }
 
     const failed = rows.filter((r) => r.status === 'fail').length;
-    log('info', 'probe_batch', { probed: rows.length, failed });
+    logEvento('info', 'probe_batch', { probed: rows.length, failed });
     return new Response(JSON.stringify({ probed: rows.length, failed }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (e) {
-    log('error', 'probe_error', { err: (e as Error).message });
+    logEvento('error', 'probe_error', { err: (e as Error).message });
     return new Response(JSON.stringify({ error: (e as Error).message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

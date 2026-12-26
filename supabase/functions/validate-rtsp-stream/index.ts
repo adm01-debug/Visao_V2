@@ -52,17 +52,9 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  log.info(String(JSON.stringify(
-      maskSecrets({
-        level,
-        fn: 'validate-rtsp-stream',
-        msg,
-        ...meta,
-        ts: new Date().toISOString(),
-      })
-    )));
-};
+// Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
+const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
+  log[level](msg, meta);
 
 async function resolveVaultUrl(
   cameraId: string,
@@ -259,10 +251,10 @@ Deno.serve(async (req) => {
       jitter: s.jitter,
       lossPct: s.lossPct,
       suggestions,
-    }).catch((e) => log('warn', 'critical_alert_error', { err: (e as Error).message }));
+    }).catch((e) => logEvento('warn', 'critical_alert_error', { err: (e as Error).message }));
   }
 
-  log('info', 'probe_done', {
+  logEvento('info', 'probe_done', {
     user: userId,
     target,
     samples: N,
