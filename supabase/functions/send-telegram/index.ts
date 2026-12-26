@@ -5,6 +5,7 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
+import { veioDoServidor, usuarioDoToken, destinatariosDoUsuario } from '../_shared/destinatarios.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -28,8 +29,43 @@ serve(async (req) => {
     const validation = validateInput(sendTelegramSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
 
-    const { botToken, chatId, message, parseMode, photo, testContext } = validation.data;
+    const { message, photo, testContext } = validation.data;
+    const parseMode = validation.data.parseMode ?? 'HTML';
     const idempotencyKey = req.headers.get('x-idempotency-key');
+
+    // E037: destino decidido no servidor quando quem chama e um usuario.
+    let { botToken, chatId } = validation.data;
+    if (!veioDoServidor(req)) {
+      const userId = await usuarioDoToken(req);
+      if (!userId) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'unauthorized' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      const doUsuario = await destinatariosDoUsuario(userId);
+      if (!doUsuario.telegram) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'telegram_nao_configurado',
+            message: 'Salve o bot e o chat id em Configuracoes > Telegram antes de testar.',
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      botToken = doUsuario.telegram.botToken;
+      chatId = doUsuario.telegram.chatId;
+    }
+
+    // O schema deixou de exigir bot/chat: o servidor resolveu o destino no
+    // bloco acima. Se mesmo assim faltar, recusa antes de chamar a API.
+    if (!botToken || !chatId) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'botToken e chatId obrigatorios' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Short-circuit dry-run: se o escopo estiver em modo teste, não chama a
     // API do Telegram e devolve resposta sintética marcada como suprimida.

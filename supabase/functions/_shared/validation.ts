@@ -116,8 +116,10 @@ export const testContextSchema = z
   .optional();
 
 export const sendTelegramSchema = z.object({
-  botToken: z.string().min(10, 'botToken is required'),
-  chatId: z.string().min(1, 'chatId is required'),
+  // E037: so o servidor (service_role) pode informar estas duas. Chamada com
+  // JWT resolve bot e chat id em `telegram_credential_para_envio`.
+  botToken: z.string().min(10).optional(),
+  chatId: z.string().min(1).optional(),
   message: z.string().min(1).max(4096, 'Message too long'),
   parseMode: z.enum(['HTML', 'Markdown']).default('HTML'),
   photo: z.string().optional(),
