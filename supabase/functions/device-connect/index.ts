@@ -24,6 +24,9 @@ import {
   toPublicResponse,
   type PublicResponse,
 } from '../_shared/deviceConnect.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('device-connect');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -121,7 +124,7 @@ Deno.serve(async (req) => {
   } catch (_error) {
     // Falha interna nunca vira dica: a porta responde como qualquer recusa.
     // O detalhe fica no log da função, sem o segredo.
-    console.error('device-connect: falha interna ao julgar tentativa de conexão');
+    log.error('device-connect: falha interna ao julgar tentativa de conexão');
     return send(deniedResponse());
   }
 });

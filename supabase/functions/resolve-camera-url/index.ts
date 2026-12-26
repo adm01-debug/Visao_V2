@@ -7,6 +7,9 @@ import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, type RateLimitConfig } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { recordEdgeError } from '../_shared/errorAudit.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('resolve-camera-url');
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -60,7 +63,7 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string,
     ...meta,
     ts: new Date().toISOString(),
   });
-  console.log(JSON.stringify(safe));
+  log.info(String(JSON.stringify(safe)));
 };
 
 Deno.serve(async (req) => {

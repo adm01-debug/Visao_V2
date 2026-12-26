@@ -1,6 +1,9 @@
 // Executa a cada minuto (via pg_cron) e revalida RTSPs conforme rtsp_revalidation_schedules.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('rtsp-revalidate-scheduler');
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -21,15 +24,13 @@ interface Row {
 }
 
 const log = (level: string, msg: string, meta: Record<string, unknown> = {}) => {
-  console.log(
-    JSON.stringify({
+  log.info(String(JSON.stringify({
       level,
       fn: 'rtsp-revalidate-scheduler',
       msg,
       ...meta,
       ts: new Date().toISOString(),
-    })
-  );
+    })));
 };
 
 async function invokeValidate(cameraId: string, userId: string, target: 'primary' | 'substream') {

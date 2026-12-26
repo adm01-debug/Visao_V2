@@ -10,6 +10,9 @@
  * Não requer autenticação — CSP violations podem vir de qualquer sessão.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('csp-report');
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -115,9 +118,7 @@ Deno.serve(async (req) => {
   const client = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
   const { error } = await client.from('csp_violation_reports').insert(rows);
   if (error) {
-    console.error(
-      JSON.stringify({ level: 'error', msg: 'csp_insert_failed', detail: error.message })
-    );
+    log.error(String(JSON.stringify({ level: 'error', msg: 'csp_insert_failed', detail: error.message })));
     return new Response(JSON.stringify({ error: 'insert_failed' }), {
       status: 500,
       headers: { ...cors, 'content-type': 'application/json' },

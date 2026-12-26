@@ -15,6 +15,9 @@ import {
 } from './rtspClient.ts';
 import { buildSuggestions, computeScore } from './suggestions.ts';
 import { maybeAlertCriticalScore } from './criticalAlert.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('validate-rtsp-stream');
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -50,8 +53,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  console.log(
-    JSON.stringify(
+  log.info(String(JSON.stringify(
       maskSecrets({
         level,
         fn: 'validate-rtsp-stream',
@@ -59,8 +61,7 @@ const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string,
         ...meta,
         ts: new Date().toISOString(),
       })
-    )
-  );
+    )));
 };
 
 async function resolveVaultUrl(

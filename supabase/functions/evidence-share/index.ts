@@ -20,6 +20,9 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyManifest, type CustodyManifest } from '../_shared/custodyManifest.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('evidence-share');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -368,7 +371,7 @@ Deno.serve(async (req) => {
       201
     );
   } catch (e) {
-    console.error('evidence-share falhou', e);
+    log.error('evidence-share falhou', { detalhe: e });
     return j({ error: 'internal_error', detail: String(e) }, 500);
   }
 });

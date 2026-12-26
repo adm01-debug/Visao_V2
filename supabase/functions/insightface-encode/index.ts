@@ -13,6 +13,9 @@ import {
 import { sha256Hex, cacheKey, readCache, writeCache } from '../_shared/insightface-cache.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { EncodeSchema, parseBody } from '../_shared/insightface-schemas.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('insightface-encode');
 
 interface EncodeOutput {
   embedding: number[];
@@ -81,7 +84,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json', 'X-Cache': 'MISS' },
     });
   } catch (err) {
-    console.error('insightface-encode failed', err);
+    log.error('insightface-encode failed', { detalhe: err });
     return errorResponse(err);
   }
 });

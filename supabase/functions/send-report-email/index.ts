@@ -24,6 +24,9 @@ import {
   valorContagem,
 } from '../_shared/reportAggregation.ts';
 import { SEVERITY_LABELS } from '../_shared/emailTemplates.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('send-report-email');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -37,7 +40,7 @@ const json = (payload: unknown, status = 200) =>
   });
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string, unknown> = {}) =>
-  console.log(JSON.stringify({ level, fn: 'send-report-email', msg, ...extra }));
+  log.info(String(JSON.stringify({ level, fn: 'send-report-email', msg, ...extra })));
 
 /** Uma contagem exata no banco; erro vira "indisponivel", nunca zero. */
 async function contarExato(

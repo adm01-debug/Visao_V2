@@ -16,6 +16,9 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('collab-entries');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -110,7 +113,7 @@ Deno.serve(async (req) => {
       _ttl_days: ttlDays,
     });
     if (error) {
-      console.error('collab_entries.share_failed', error.message);
+      log.error('collab_entries.share_failed', { detalhe: error.message });
       return json({ accepted: false, rejection: 'edge_unavailable' }, 200, req);
     }
     const row = (Array.isArray(data) ? data[0] : data) as {
@@ -137,7 +140,7 @@ Deno.serve(async (req) => {
     _org_id: orgId,
   });
   if (error) {
-    console.error('collab_entries.revoke_failed', error.message);
+    log.error('collab_entries.revoke_failed', { detalhe: error.message });
     return json({ revoked: false, error: 'edge_unavailable' }, 200, req);
   }
   return json({ revoked: data === true }, 200, req);

@@ -6,6 +6,9 @@ import { validatePayload } from '../_shared/contractValidation.ts';
 import { StreamHealthProbeQuerySchema } from '../_shared/webhookSchemas.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('stream-health-probe');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -67,11 +70,9 @@ async function resolveVaultUrl(camera_id: string): Promise<string | null> {
 }
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  console.log(
-    JSON.stringify(
+  log.info(String(JSON.stringify(
       maskSecrets({ level, fn: 'stream-health-probe', msg, ...meta, ts: new Date().toISOString() })
-    )
-  );
+    )));
 };
 
 Deno.serve(async (req) => {

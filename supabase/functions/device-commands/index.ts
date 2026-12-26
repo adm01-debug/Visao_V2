@@ -35,6 +35,9 @@ import {
   type ReportedOutcome,
   toDeliveryEnvelope,
 } from '../_shared/remoteCommandDelivery.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('device-commands');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -197,7 +200,7 @@ Deno.serve(async (req) => {
     }
     return await handlePoll(admin, row.id, now, nowIso);
   } catch (_error) {
-    console.error('device-commands: falha interna ao atender equipamento');
+    log.error('device-commands: falha interna ao atender equipamento');
     return denied();
   }
 });

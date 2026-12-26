@@ -19,6 +19,9 @@ import {
   type MaintenanceAlert,
   type RuntimeTelegramCredential,
 } from '../_shared/maintenanceDispatchPolicy.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('maintenance-alerts-dispatch');
 
 /** Lookback do histórico usado pelo silêncio por condição (Onda 240). */
 const CONDITION_HISTORY_HOURS = 72;
@@ -35,7 +38,7 @@ const json = (payload: unknown, status = 200) =>
   });
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string, unknown> = {}) =>
-  console.log(JSON.stringify({ level, fn: 'maintenance-alerts-dispatch', msg, ...extra }));
+  log.info(String(JSON.stringify({ level, fn: 'maintenance-alerts-dispatch', msg, ...extra })));
 
 /** Envia pelo Telegram. Retorna `null` em sucesso ou o motivo da falha. */
 async function sendTelegram(
