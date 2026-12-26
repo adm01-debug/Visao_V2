@@ -89,6 +89,19 @@ vi.mock('@/integrations/supabase/client', () => ({
 vi.mock('@/hooks/useCameras', () => ({
   useCameras: () => ({ cameras: [{ id: 'cam-1', name: 'Entrada' }], loading: false }),
 }));
+// E050: a exclusão em lote (objeto deste arquivo) passou a exigir
+// recordings.delete. Quem testa permissão é RecordingsPage.permissao.test.tsx.
+vi.mock('@/hooks/useCapabilities', () => ({
+  useCapabilities: () => ({
+    capabilities: new Set(['cameras.view', 'recordings.view', 'recordings.delete']),
+    loading: false,
+    error: null,
+    can: () => true,
+    canAny: () => true,
+    canAll: () => true,
+    refetch: async () => {},
+  }),
+}));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'user-1' }, loading: false }),
 }));
