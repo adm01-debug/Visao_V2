@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Json } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,15 +17,23 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 interface AuditEntry {
   id: string;
-  user_id: string;
-  actor_id: string | null;
-  asset_id: string | null;
-  action: string;
-  tier: string | null;
-  reason: string | null;
+  subject_user_id: string;
+  requested_by: string;
+  executed_by: string;
+  reason: string;
   dry_run: boolean;
-  success: boolean;
+  hot_deleted: number;
+  warm_deleted: number;
+  cold_deleted: number;
+  legal_hold_skipped: number;
+  errors: Json;
   created_at: string;
+}
+
+function temErros(row: AuditEntry): boolean {
+  if (row.errors === null) return false;
+  if (Array.isArray(row.errors)) return row.errors.length > 0;
+  return typeof row.errors === 'object' ? Object.keys(row.errors).length > 0 : Boolean(row.errors);
 }
 
 export function LegalHoldManagerCard() {
@@ -59,7 +68,7 @@ export function LegalHoldManagerCard() {
       const { data, error } = await supabase.rpc('set_media_legal_hold', {
         _asset_id: id,
         _legal_hold: action === 'set',
-        _reason: action === 'set' ? reason.trim() : null,
+        _reason: reason.trim(),
       });
       if (error) throw error;
       return data;
@@ -191,19 +200,19 @@ export function LegalHoldManagerCard() {
                   <li key={row.id} className="p-3 text-xs">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <Badge
-                        variant={row.success ? 'default' : 'destructive'}
+                        variant={temErros(row) ? 'destructive' : 'default'}
                         className="text-[10px]"
                       >
-                        {row.action}
+                        {temErros(row) ? 'com erro' : 'concluído'}
                       </Badge>
                       {row.dry_run && (
                         <Badge variant="outline" className="text-[10px]">
                           dry-run
                         </Badge>
                       )}
-                      {row.tier && (
+                      {row.legal_hold_skipped > 0 && (
                         <Badge variant="secondary" className="text-[10px]">
-                          {row.tier}
+                          {row.legal_hold_skipped} em legal hold
                         </Badge>
                       )}
                       <span className="ml-auto text-muted-foreground">
@@ -211,8 +220,12 @@ export function LegalHoldManagerCard() {
                       </span>
                     </div>
                     <div className="grid gap-0.5 font-mono text-[11px] text-muted-foreground">
-                      <span>user: {row.user_id}</span>
-                      {row.asset_id && <span>asset: {row.asset_id}</span>}
+                      <span>user: {row.subject_user_id}</span>
+                      <span>
+                        removidos — quente: {row.hot_deleted} · morno: {row.warm_deleted} · frio:{' '}
+                        {row.cold_deleted}
+                      </span>
+                      <span>solicitado por: {row.requested_by}</span>
                       {row.reason && <span className="text-foreground">motivo: {row.reason}</span>}
                     </div>
                   </li>
