@@ -38,6 +38,12 @@ aws s3api head-object --bucket "$COLD_BUCKET" --key "<object-key>" \
 update public.media_assets
 set restore_status = 'available', restore_expires_at = now() + interval '7 days'
 where id = '<uuid>';
+
+-- não existe tabela de restores: o estado mora em media_assets
+update public.media_assets
+set restore_status = 'available',
+    restore_expires_at = now() + interval '48 hours'
+where id = '<asset-id>';
 ```
 
 - **Job nunca foi aceito:** pedir a restauração de novo pela edge `resolve-media-url`. O corpo
@@ -60,4 +66,4 @@ curl -sS -X POST "$SUPABASE_URL/functions/v1/resolve-media-url" \
 ## Pós-incidente
 
 - Se recorrente, ajustar SLA de restauração exposto ao cliente e considerar tier `Standard` em vez de `Bulk`.
-- Registrar em `reports/incidents/`.
+- Registrar em `docs/postmortems/` seguindo o [`MODELO.md`](../postmortems/MODELO.md).

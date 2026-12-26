@@ -86,7 +86,7 @@ gpg --import docs/security/pgp-public-key.asc
 2. **Análise de impacto** — dados expostos, usuários afetados, janela temporal.
 3. **Correção e deploy** — patch + verificação em staging antes de prod.
 4. **Comunicação** — notificar afetados dentro do prazo LGPD (72h se aplicável).
-5. **Post-mortem** — documentar em `docs/incidents/` e criar ações preventivas.
+5. **Post-mortem** — documentar em `docs/postmortems/` seguindo o [`MODELO.md`](docs/postmortems/MODELO.md) e criar ações preventivas.
 
 ## Escopo
 

@@ -54,7 +54,13 @@ curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' \
 2. **Se regional apenas**:
    - Escalar para NOC do PoP afetado; seguir `VisaoBlackboxRegionalDivergence.md`.
 3. **Se tiering**:
-   - Pausar `orchestrate-tiering` cron: `SELECT cron.unschedule('orchestrate-tiering');`.
+   - Pausar o job `storage-tiering-orchestrator-15min` (dá para reativar):
+     ```sql
+     select cron.alter_job(
+       (select jobid from cron.job where jobname = 'storage-tiering-orchestrator-15min'),
+       active => false
+     );
+     ```
    - Investigar `glacier_stuck_alerts` / `get_storage_tiering_slo`.
 4. **Silenciar** alertas ruidosos por 1h enquanto mitiga:
    `amtool silence add alertname=VisaoSloMetricsFastBurn --duration=1h --comment="mitigating <ticket>"`

@@ -41,10 +41,17 @@ supabase functions logs archive-warm-to-cold --tail 200
 - **Erros 5xx no R2/Glacier:** ativar circuit breaker manualmente pausando o cron:
 
 ```sql
-select cron.unschedule('storage-tiering-orchestrator');
--- após mitigar upstream:
-select cron.schedule('storage-tiering-orchestrator', '*/5 * * * *',
-  $$select net.http_post('https://<PROJECT_REF>.functions.supabase.co/storage-tiering-orchestrator', '{}'::jsonb)$$);
+-- pausar sem apagar o job versionado (dá para desfazer)
+select cron.alter_job(
+  (select jobid from cron.job where jobname = 'storage-tiering-orchestrator-15min'),
+  active => false
+);
+
+-- após mitigar upstream, reativar:
+select cron.alter_job(
+  (select jobid from cron.job where jobname = 'storage-tiering-orchestrator-15min'),
+  active => true
+);
 ```
 
 - **Fila travada por advisory lock órfão:** liberar locks pendentes:
@@ -61,6 +68,6 @@ select classid, objid, pid, granted from pg_locks where locktype = 'advisory';
 
 ## Pós-incidente
 
-- Registrar RCA em `reports/incidents/YYYY-MM-DD-<slug>.md`.
+- Registrar RCA em `docs/postmortems/YYYY-MM-DD-<slug>.md`, partindo do [`MODELO.md`](../postmortems/MODELO.md).
 - Adicionar cenário ao `scripts/simulate-wave-storage-*.mjs` se for regressão nova.
 - Revisar thresholds do alerta se falso-positivo recorrente.

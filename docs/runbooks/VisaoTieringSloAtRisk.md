@@ -19,9 +19,12 @@ from public.get_storage_tiering_slo();
 2. Verificar volume de itens elegíveis para promoção/arquivamento:
 
 ```sql
-select tier, count(*) filter (where eligible_for_promotion_at < now()) as backlog
+-- hot: elegível a virar warm após expires_at; warm: elegível a virar cold
+select storage_tier, count(*) as backlog
 from public.media_assets
-group by tier;
+where storage_tier in ('hot', 'warm')
+  and expires_at < now()
+group by storage_tier;
 ```
 
 3. Conferir uso de recursos das Edge Functions no painel do backend.
@@ -32,18 +35,21 @@ group by tier;
 
 ```sql
 select cron.alter_job(
-  (select jobid from cron.job where jobname = 'storage-tiering-orchestrator'),
+  (select jobid from cron.job where jobname = 'storage-tiering-orchestrator-15min'),
   schedule => '*/2 * * * *'
 );
 ```
 
-- Aquecer cache de credenciais SigV4 (chamar warmup):
+- Rodar o worker de promoção uma vez, fora da janela do cron:
 
 ```bash
 curl -sS -X POST "$SUPABASE_URL/functions/v1/promote-hot-to-warm" \
-  -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-  -H "Content-Type: application/json" -d '{"warmup":true}'
+  -H "x-cron-secret: $CRON_SECRET" \
+  -H "Content-Type: application/json" -d '{}'
 ```
+
+- O intervalo alterado volta ao normal com
+  `select cron.alter_job((select jobid from cron.job where jobname = 'storage-tiering-orchestrator-15min'), schedule => '*/15 * * * *');`
 
 ## Escalonamento
 

@@ -171,7 +171,7 @@
 | N-315 | Sentry | ❌ | E084 · D32 |
 | N-316 | APM e tracing (Datadog, OpenTelemetry, Better Stack, Vercel Analytics) | ❌ | E189 |
 | N-317 | Alertas de CPU, RAM, disco e taxa de erro | ❌ | E189 |
-| N-318 | Pasta e modelo de post-mortem | ❌ | E179 |
+| N-318 | Pasta e modelo de post-mortem | ✅ | E179 |
 | N-319 | Métrica por estágio (primeiro resultado × total) | ❌ | E166 |
 | N-320 | Detecção de travamento e queda de sessão | ❌ | E162 |
 | N-321 | Logs centralizados | ❌ | E189 |
@@ -181,7 +181,7 @@
 | N-325 | `runbook_url` dos alertas | ❌ | E129 |
 | N-326 | SLO e runbooks medem o site de produção | 🟨 | E127 · D06 |
 | N-327 | Silences do Alertmanager na tela /operations | ❌ | E025 · D01 |
-| N-328 | Runbooks de tiering e Glacier executáveis | ❌ | E179 |
+| N-328 | Runbooks de tiering e Glacier executáveis | ✅ | E179 |
 | N-329 | Watchdog do cofre avisa no Telegram | 🟨 | E008, E053, E054, E055, E059, E056 (mesmo assunto de N-053, N-055) |
 | N-330 | SLOs de produto medidos | ❌ | E133, E166 |
 | N-331 | Web Vitals com telemetria de campo | 🟨 | E065 |
