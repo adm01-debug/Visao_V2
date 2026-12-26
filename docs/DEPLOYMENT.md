@@ -1,152 +1,56 @@
-# 🚀 Guia de Deploy - VISÃO
+# 🚀 Deploy — guia único
 
-Este documento descreve como fazer deploy do sistema VISÃO em diferentes ambientes.
+Todo deploy do VISÃO é publicado pela **Vercel**, pelo projeto `visao-v2` ligado a
+este repositório (`vercel.json` na raiz define build, SPA rewrite e cabeçalhos de
+segurança). Não existe ambiente de staging: previews de PR não são homologação.
 
-## 📋 Pré-requisitos
+## O que dispara o quê
 
-- Node.js 18+
-- npm ou yarn
-- Docker (opcional)
-- Conta Supabase configurada
-- Servidor com SSL (produção)
+| Gatilho                  | Resultado                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Merge (squash) na `main` | Deploy de **produção** automático                                               |
+| Pull request             | **Preview** por PR, URL exclusiva (não é staging, não recebe dados de produção) |
+| Push em outra branch     | Pode gerar preview; a Vercel lê o `ignoreCommand` do `vercel.json` do commit    |
 
-## ⚡ Deploy Rápido (Vercel/Netlify)
+Nenhum workflow do `.github/workflows/` publica na Vercel: o deploy é feito pela
+integração Git da própria Vercel. AWS, Google Cloud e Azure não são usados
+(`aws`/`gcloud`/`az` não aparecem em `.github/workflows/`).
 
-### Vercel
+## Pré-requisitos
 
-```bash
-# Instalar Vercel CLI
-npm i -g vercel
+- Node **22** (`package.json` → `engines.node`, `.nvmrc`)
+- `npm ci` na raiz
+- Acesso ao painel da Vercel (`visao-v2`) e ao Supabase (`pmzxbffnbenkmzpnbehb`)
 
-# Deploy
-vercel --prod
-```
+## Variáveis de ambiente
 
-### Netlify
+| Onde                                      | Quais                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| Vercel → Settings → Environment Variables | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_MEDIAMTX_URL` |
+| Supabase → Edge Functions → Secrets       | ver `docs/CI-CD.md` (lista de segredos por função)                        |
 
-```bash
-# Build
-npm run build
+`VITE_*` entra no bundle e é público — só valores publicáveis (URL do projeto e
+chave publishable). Segredo de verdade (`service_role`, chave de provider) fica
+só no Supabase.
 
-# Deploy via Netlify CLI ou arrastar pasta dist/ para dashboard
-```
+## Voltar uma versão
 
-## 🐳 Deploy com Docker
+1. **Painel:** Vercel → projeto `visao-v2` → aba _Deployments_ → escolha o deploy
+   bom → menu `⋯` → **Rollback** (ou _Promote to Production_, conforme o plano).
+2. **CLI:**
+   ```bash
+   vercel rollback
+   vercel rollback <url-do-deploy> --yes
+   ```
+3. **Vercel API:** `POST /v9/projects/{id}/rollback/{deploymentId}` — mesma coisa
+   pelo painel/CLI, sem tocar no código.
 
-### Build da imagem
+Rollback é imediato e não mexe no Git. Para corrigir de verdade, abra a PR.
 
-```bash
-# Build
-docker build -t visao:latest .
+## Supabase (banco e edge functions)
 
-# Ou usando docker-compose
-docker-compose build
-```
-
-### Executar container
-
-```bash
-# Modo simples
-docker run -d -p 80:80 --name visao visao:latest
-
-# Com docker-compose (inclui Nginx)
-docker-compose up -d
-```
-
-### Variáveis de ambiente
-
-Criar arquivo `.env` na raiz:
-
-```env
-VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sua-chave-anon
-VITE_APP_ENV=production
-```
-
-## ☁️ Deploy em Cloud Providers
-
-> **Aviso de veracidade (2026-12-02).** O deploy real deste projeto é a
-> **Vercel**, pelo projeto `visao-v2` conectado ao repositório: todo merge na
-> `main` publica. Nenhum workflow do repositório publica em AWS, Google Cloud ou
-> Azure, e não existe arquivo de configuração para nenhum dos três
-> (`aws`/`gcloud`/`az` não aparecem em `.github/workflows/`). As receitas abaixo
-> ficam como **alternativas não testadas** — seguir uma delas não substitui nem
-> desliga a Vercel. Ver `docs/agentes/deploy-infra.md`.
-
-### AWS (S3 + CloudFront)
-
-1. Build do projeto:
-
-```bash
-npm run build
-```
-
-2. Upload para S3:
-
-```bash
-aws s3 sync dist/ s3://seu-bucket-visao --delete
-```
-
-3. Configurar CloudFront:
-
-- Origem: bucket S3
-- SSL: certificado ACM
-- Comportamento: redirecionar para index.html em 404
-
-### Google Cloud (Cloud Run)
-
-```bash
-# Build e push
-gcloud builds submit --tag gcr.io/projeto/visao
-
-# Deploy
-gcloud run deploy visao \
-  --image gcr.io/projeto/visao \
-  --platform managed \
-  --allow-unauthenticated
-```
-
-### Azure (Static Web Apps)
-
-```bash
-# Via Azure CLI
-az staticwebapp create \
-  --name visao \
-  --resource-group meu-grupo \
-  --source https://github.com/seu-usuario/visao \
-  --branch main \
-  --app-location "/" \
-  --output-location "dist"
-```
-
-## 🔧 Configuração do Supabase
-
-### 1. Criar projeto
-
-Acesse [supabase.com](https://supabase.com) e crie um novo projeto.
-
-### 2. Executar migrations
-
-```bash
-# Via CLI
-supabase db push
-
-# Ou execute manualmente os scripts em /supabase/migrations/
-```
-
-### 3. Configurar Storage
-
-Criar buckets:
-
-- `recordings` - Clips de vídeo
-- `snapshots` - Screenshots
-- `faces` - Imagens de rostos
-
-### 4. Configurar Edge Functions
-
-As edges `analyze-frame` e `process-alert` **não existem** — este trecho citava
-nomes que nunca foram criados. Os nomes reais estão em `supabase/functions/`
-(74 diretórios). Para publicar uma, use o slug do diretório:
+As migrations **não** são aplicadas pelo deploy da Vercel: vão pelo caminho do
+`docs/DATABASE.md`. Para publicar uma edge function:
 
 ```bash
 supabase functions deploy process-frame      # pipeline de frame
@@ -154,7 +58,7 @@ supabase functions deploy send-alert-notification
 supabase functions deploy mediamtx-proxy
 ```
 
-Para publicar todas, percorra os diretórios em vez de manter uma lista no doc:
+Para publicar todas, percorra os diretórios:
 
 ```bash
 for fn in supabase/functions/*/; do
@@ -162,91 +66,52 @@ for fn in supabase/functions/*/; do
 done
 ```
 
-> `supabase/config.toml` declara `verify_jwt` para 25 funções. As demais usam o
-> padrão da plataforma (`true`) — conferir antes de publicar, porque o deploy
-> aplica o valor do config.
+> `supabase/config.toml` declara `verify_jwt` para 39 funções. As demais usam o
+> padrão da plataforma (`true`) — conferir antes de publicar.
 
-## 🔐 Segurança em Produção
+Buckets usados: `recordings`, `snapshots`, `faces`.
 
-### Checklist
+## Docker (alternativa local/on-premise)
 
-- [ ] HTTPS habilitado
-- [ ] Variáveis de ambiente protegidas
-- [ ] CORS configurado corretamente
-- [ ] Rate limiting ativo
-- [ ] Backup automático do banco
-- [ ] Logs centralizados
-- [ ] Monitoramento de erros (Sentry)
+O deploy oficial é a Vercel. O Docker serve para rodar a stack completa em
+máquina própria — instruções em `docs/DOCKER.md`.
 
-### Headers de segurança (Nginx)
+## CI
 
-```nginx
-add_header X-Frame-Options "SAMEORIGIN" always;
-add_header X-Content-Type-Options "nosniff" always;
-add_header X-XSS-Protection "1; mode=block" always;
-add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';" always;
-```
+O que roda em cada PR, quais checks são obrigatórios e quais segredos o CI usa:
+`docs/CI-CD.md` (guia completo em `docs/CI.md`).
 
-## 📊 Monitoramento
+## Troubleshooting
 
-### Health Check
+### Streaming não funciona
 
-O endpoint `/health` retorna status do sistema:
-
-```bash
-curl https://seu-dominio.com/health
-```
-
-### Métricas recomendadas
-
-- Uptime
-- Latência de API
-- Uso de CPU/memória
-- Erros por minuto
-- Conexões WebSocket ativas
-
-## 🔄 CI/CD
-
-O projeto inclui workflow GitHub Actions em `.github/workflows/ci.yml`:
-
-- **Push em main**: Build + Deploy automático
-- **Pull Requests**: Lint + Testes
-- **Tags v***: Release + Deploy produção
-
-### Secrets necessários
-
-Configure no GitHub:
-
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `DEPLOY_TOKEN` (Vercel/Netlify)
-
-## 🆘 Troubleshooting
-
-### Problema: Streaming não funciona
-
-1. Verificar CORS do servidor de mídia
+1. Conferir CORS do servidor de mídia
 2. Confirmar certificado SSL válido
-3. Testar URL do stream diretamente
+3. Testar a URL do stream diretamente
 
-### Problema: WebSocket desconecta
+### WebSocket desconecta
 
-1. Verificar configuração de proxy
-2. Ajustar timeout do Nginx
+1. Conferir configuração de proxy
+2. Ajustar timeout do proxy
 3. Habilitar keep-alive
 
-### Problema: ML Models não carregam
+### Modelos de ML não carregam
 
-1. Verificar CDN acessível
+1. Conferir CDN acessível
 2. Testar fallback local
-3. Checar console para erros CORS
+3. Ver console para erro de CORS
 
-## 📞 Suporte
+### Health check
 
-- Issues: [GitHub Issues](https://github.com/adm01-debug/vis-o/issues)
-- Docs: [Documentação](https://github.com/adm01-debug/vis-o/tree/main/docs)
+```bash
+curl https://<seu-dominio>/health
+```
+
+## Suporte
+
+- Issues: [GitHub Issues](https://github.com/adm01-debug/Visao_V2/issues)
+- Documentação: [`docs/`](https://github.com/adm01-debug/Visao_V2/tree/main/docs)
 
 ---
 
-_Última atualização: Dezembro 2025_
+_Última atualização: dezembro de 2026 (etapa E180 do plano de 200 etapas)._
