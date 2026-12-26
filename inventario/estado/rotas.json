@@ -20,6 +20,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 2,
       "hooks": [],
@@ -37,6 +38,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 6,
       "hooks": [
@@ -60,6 +62,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 6,
       "hooks": [],
@@ -82,6 +85,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 10,
       "hooks": [
@@ -108,6 +112,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 6,
       "hooks": [
@@ -136,6 +141,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:api-usage",
@@ -243,6 +249,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:csp-reports",
@@ -340,6 +347,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:feedback",
@@ -431,6 +439,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:local-agents",
@@ -539,6 +548,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/esquemas-de-alarme",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -556,6 +566,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:alerts",
@@ -684,6 +695,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:alerts-timeline",
@@ -798,6 +810,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:analytics",
@@ -903,6 +916,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 7,
       "hooks": [
@@ -929,6 +943,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 1,
       "hooks": [],
@@ -946,6 +961,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:automation-rules",
@@ -1062,6 +1078,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:bandwidth-monitor",
@@ -1164,6 +1181,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:behavior-detection",
@@ -1266,6 +1284,7 @@
       "protegida": true,
       "papel_minimo": "operator",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:face-search",
@@ -1367,6 +1386,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:cameras",
@@ -1553,6 +1573,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "status",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -1570,6 +1591,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": null,
       "arquivos_lidos": 44,
       "hooks": [
@@ -1659,6 +1681,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:fleet-health",
@@ -1763,6 +1786,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/cameras?novo=1",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -1780,6 +1804,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:monitoring-centers",
@@ -1880,6 +1905,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": null,
       "arquivos_lidos": 43,
       "hooks": [
@@ -1963,6 +1989,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:collaborator-flow",
@@ -2054,6 +2081,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:attestation-conference",
@@ -2145,6 +2173,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:coverage",
@@ -2169,6 +2198,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:dashboard",
@@ -2427,6 +2457,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": null,
       "arquivos_lidos": 50,
       "hooks": [
@@ -2510,6 +2541,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:device-registrations",
@@ -2624,6 +2656,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 1,
       "hooks": [],
@@ -2641,6 +2674,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:alarm-schemes",
@@ -2762,6 +2796,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:evaluation",
@@ -2883,6 +2918,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:event-alerts",
@@ -3013,6 +3049,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:out-of-area",
@@ -3105,6 +3142,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:night-events",
@@ -3196,6 +3234,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:face-recognition",
@@ -3315,6 +3354,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/busca-de-faces",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -3332,6 +3372,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/visualizacoes",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -3349,6 +3390,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/cameras/frota",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -3366,6 +3408,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": null,
       "arquivos_lidos": 47,
       "hooks": [
@@ -3454,6 +3497,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:heatmap",
@@ -3563,6 +3607,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": null,
       "arquivos_lidos": 44,
       "hooks": [
@@ -3646,6 +3691,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:journey-reports",
@@ -3743,6 +3789,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:license-plate",
@@ -3864,6 +3911,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/auth",
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -3881,6 +3929,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/manutencao",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -3898,6 +3947,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:maintenance-console",
@@ -4079,6 +4129,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": null,
       "arquivos_lidos": 6,
       "hooks": [],
@@ -4098,6 +4149,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:motion-masks",
@@ -4205,6 +4257,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:incident-notifications",
@@ -4297,6 +4350,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:notifications",
@@ -4411,6 +4465,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/playback/downloads",
+      "fonte_rota": "src/routes/publicas-b.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -4428,6 +4483,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:nvrs",
@@ -4523,6 +4579,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": null,
       "arquivos_lidos": 45,
       "hooks": [
@@ -4612,6 +4669,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:operations",
@@ -4796,6 +4854,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:panic-events",
@@ -4901,6 +4960,7 @@
       "protegida": true,
       "papel_minimo": "operator",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:people",
@@ -5033,6 +5093,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/people",
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -5050,6 +5111,7 @@
       "protegida": true,
       "papel_minimo": "operator",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:site-plan",
@@ -5148,6 +5210,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": null,
       "arquivos_lidos": 50,
       "hooks": [
@@ -5239,6 +5302,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": null,
       "arquivos_lidos": 50,
       "hooks": [
@@ -5332,6 +5396,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": null,
       "arquivos_lidos": 48,
       "hooks": [
@@ -5423,6 +5488,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:ppe",
@@ -5545,6 +5611,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 1,
       "hooks": [],
@@ -5562,6 +5629,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/precos",
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -5579,6 +5647,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": null,
       "arquivos_lidos": 43,
       "hooks": [
@@ -5662,6 +5731,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": null,
       "arquivos_lidos": 56,
       "hooks": [
@@ -5754,6 +5824,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:recognition-analytics",
@@ -5851,6 +5922,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:recognition-logs",
@@ -5963,6 +6035,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:recordings",
@@ -6094,6 +6167,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:collab-network",
@@ -6237,6 +6311,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/auth",
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -6254,6 +6329,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:evidence-exports",
@@ -6366,6 +6442,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:weekly-report",
@@ -6464,6 +6541,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:reports",
@@ -6561,6 +6639,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 4,
       "hooks": [
@@ -6583,6 +6662,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:schedules",
@@ -6696,6 +6776,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:security-rules",
@@ -6804,6 +6885,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:settings-general",
@@ -6919,6 +7001,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 4,
       "hooks": [],
@@ -6938,6 +7021,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:stream-alert-thresholds",
@@ -7041,6 +7125,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:stream-health",
@@ -7143,6 +7228,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:streams",
@@ -7377,6 +7463,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-a.tsx",
       "menu": [
         {
           "id": "lateral:telegram",
@@ -7481,6 +7568,7 @@
       "protegida": true,
       "papel_minimo": "manager",
       "redireciona": null,
+      "fonte_rota": "src/routes/administracao-b.tsx",
       "menu": [
         {
           "id": "lateral:test-mode",
@@ -7581,6 +7669,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-a.tsx",
       "menu": [
         {
           "id": "lateral:timelapse",
@@ -7689,6 +7778,7 @@
       "protegida": true,
       "papel_minimo": "admin",
       "redireciona": null,
+      "fonte_rota": "src/routes/analise-b.tsx",
       "menu": [
         {
           "id": "lateral:users",
@@ -7792,6 +7882,7 @@
       "protegida": false,
       "papel_minimo": null,
       "redireciona": "/license-plate",
+      "fonte_rota": "src/routes/publicas-a.tsx",
       "menu": null,
       "arquivos_lidos": 0,
       "hooks": [],
@@ -7809,6 +7900,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-a.tsx",
       "menu": [
         {
           "id": "lateral:favorite-views",
@@ -7915,6 +8007,7 @@
       "protegida": true,
       "papel_minimo": null,
       "redireciona": null,
+      "fonte_rota": "src/routes/monitoramento-b.tsx",
       "menu": [
         {
           "id": "lateral:zones",

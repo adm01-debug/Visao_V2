@@ -10,7 +10,7 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const PAGES_DIR = 'src/pages';
 const WRAPPER_FILE = 'src/components/layout/MainLayout.tsx';
@@ -299,10 +299,26 @@ if (rootClassDrift.length > 0) {
 // desatualizado ou o componente seja referenciado por um path não-óbvio.
 // ─────────────────────────────────────────────────────────────────────────────
 const APP_FILE = 'src/App.tsx';
+// E185/D03: as rotas autenticadas vivem em src/routes/<area>[-a|-b].tsx. Ler todos os
+// arquivos do diretorio (mais o App.tsx, para o legado) evita perder rota na auditoria.
+const ROUTES_DIR = 'src/routes';
+const arquivosDeRotas = () => {
+  const alvos = [APP_FILE];
+  try {
+    for (const nome of readdirSync(ROUTES_DIR, { recursive: true })) {
+      const rel = String(nome).split(sep).join('/');
+      if (rel.endsWith('.tsx')) alvos.push(`${ROUTES_DIR}/${rel}`);
+    }
+  } catch {
+    /* sem src/routes: cai no App.tsx */
+  }
+  return alvos;
+};
 const ROUTE_AUDIT_ISSUES = [];
 let routeAuditCount = 0;
 try {
-  const appContent = readFileSync(APP_FILE, 'utf8');
+  const rotasFontes = arquivosDeRotas();
+  const appContent = rotasFontes.map((f) => readFileSync(f, 'utf8')).join('\n');
 
   // 1. Mapa de imports lazy: `const Foo = lazy(() => import("@/pages/Foo"))` ou `./pages/Foo`
   const importMap = new Map();
@@ -315,9 +331,11 @@ try {
     if (match) importMap.set(name, `${match[1]}.tsx`);
   }
 
-  // 2. Extrai rotas envolvidas em <ProtectedLayoutRoute>...<ComponentName />...</ProtectedLayoutRoute>
+  // 2. Extrai rotas envolvidas em <ProtectedLayoutRoute>...</ProtectedLayoutRoute>.
+  //    Aceita tanto `element={<ProtectedLayoutRoute>…` (forma inline) quanto
+  //    `element={\n <ProtectedLayoutRoute>` (forma multilinha usada em src/routes/*).
   const routeRe =
-    /<Route\s+path=["']([^"']+)["'][^>]*element=\{\s*<ProtectedLayoutRoute>([\s\S]*?)<\/ProtectedLayoutRoute>\s*\}/g;
+    /<Route\s+path=["']([^"']+)["'][^>]*element=\{\s*<ProtectedLayoutRoute>([\s\S]*?)<\/ProtectedLayoutRoute>/g;
   const componentInRouteRe = /<(\w+)\s*\/>/g;
   const authenticatedRoutes = [];
   let rm;
