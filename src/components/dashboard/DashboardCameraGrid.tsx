@@ -8,7 +8,6 @@ import { StreamCameraCard } from './StreamCameraCard';
 import { UICameraData } from './types';
 import { CameraLayout } from '@/components/CameraLayoutControls';
 import type { DbCamera } from '@/hooks/useCameras';
-import { exportCameras } from '@/lib/exportUtils';
 
 interface DashboardCameraGridProps {
   uiCameras: UICameraData[];
@@ -76,11 +75,6 @@ function DashboardCameraGridComponent({
             {onlineCameras}/{totalCameras} online
           </Badge>
         </div>
-        <ExportMenu
-          onExportCSV={() => exportCameras(cameras, 'csv')}
-          onExportPDF={() => exportCameras(cameras, 'pdf')}
-          disabled={cameras.length === 0}
-        />
       </div>
 
       {priorityCameras.length > 0 && (

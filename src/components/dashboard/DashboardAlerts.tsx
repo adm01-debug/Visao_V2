@@ -21,7 +21,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { filterAlertsBySearch } from '@/components/SearchInput';
-import { exportAlerts } from '@/lib/exportUtils';
 import { sortAlerts, type AlertSortOption } from './types';
 import type { UICameraData } from './types';
 
@@ -63,9 +62,6 @@ export function DashboardAlerts({
     totalItems: alertsTotalItems,
   } = usePagination(filteredAlerts, 5);
 
-  const handleExportAlertsCSV = () => exportAlerts(alerts, 'csv');
-  const handleExportAlertsPDF = () => exportAlerts(alerts, 'pdf');
-
   return (
     <div className="space-y-4 animate-fade-in-delay-2">
       {/* Header */}
@@ -92,11 +88,6 @@ export function DashboardAlerts({
             filters={alertFilters}
             onFiltersChange={setAlertFilters}
             cameras={uiCameras.map((c) => ({ id: c.id, name: c.name })) as CameraOption[]}
-          />
-          <ExportMenu
-            onExportCSV={handleExportAlertsCSV}
-            onExportPDF={handleExportAlertsPDF}
-            disabled={alerts.length === 0}
           />
           {unreadCount > 0 && (
             <Button

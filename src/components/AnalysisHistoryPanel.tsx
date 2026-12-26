@@ -21,7 +21,6 @@ import {
   FileText,
   FileSpreadsheet,
 } from 'lucide-react';
-import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
 import { cn } from '@/lib/utils';
 import { useRealtimeAnalysisHistory, type TimelineItem } from '@/hooks/useRealtimeAnalysisHistory';
 import { formatDistanceToNow } from 'date-fns';
@@ -166,20 +165,6 @@ export const AnalysisHistoryPanel = React.forwardRef<HTMLDivElement>(
     const newCount = items.filter((i) => i.isNew).length;
     const alertCount = items.filter((i) => i.type === 'alert').length;
     const analysisCount = items.filter((i) => i.type === 'analysis').length;
-    const handleExport = (format: 'csv' | 'pdf') => {
-      const data = filteredItems.map((i) => ({
-        ...i,
-        type: i.type === 'alert' ? 'Alerta' : 'Análise',
-        confidence:
-          i.confidence !== null && i.confidence !== undefined
-            ? `${Math.round(i.confidence * 100)}%`
-            : '-',
-      }));
-      const filename = `historico_analises_${new Date().toISOString().split('T')[0]}`;
-      if (format === 'csv') exportToCSV(data, filename, historyExportHeaders);
-      else exportToPDF(data, filename, 'Histórico de Análises', historyExportHeaders);
-    };
-
     const handleOpen = (isOpen: boolean) => {
       setOpen(isOpen);
       if (isOpen) setTimeout(clearNewFlags, 2000);
@@ -220,30 +205,7 @@ export const AnalysisHistoryPanel = React.forwardRef<HTMLDivElement>(
                 </span>
                 <span className="text-xs text-muted-foreground">Últimas 24h</span>
               </div>
-              <div className="flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => handleExport('csv')}
-                  disabled={filteredItems.length === 0}
-                  title="Exportar CSV"
-                  aria-label="Exportar CSV"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => handleExport('pdf')}
-                  disabled={filteredItems.length === 0}
-                  title="Exportar PDF"
-                  aria-label="Exportar PDF"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                </Button>
-              </div>
+              <div className="flex gap-1" />
             </div>
           </SheetHeader>
 
