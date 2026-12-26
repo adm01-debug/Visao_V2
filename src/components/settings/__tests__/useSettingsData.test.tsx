@@ -18,6 +18,11 @@ function tabela(dados: Array<Record<string, unknown>>) {
       filtros.push((r) => (r[col] ?? null) === val);
       return api;
     },
+    not: (col: string, op: string, val: unknown) => {
+      // So o caso usado pela E012: `.not('name', 'eq', 'Telegram')`.
+      filtros.push((r) => (op === 'eq' ? r[col] !== val : true));
+      return api;
+    },
     order: (_col: string, opts?: { ascending?: boolean }) => {
       asc = opts?.ascending !== false;
       return api;

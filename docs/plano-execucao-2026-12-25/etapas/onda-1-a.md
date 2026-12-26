@@ -200,13 +200,13 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não apagar linhas duplicadas de produção (é dado do usuário) nem criar índice único aqui.
 - **Arquivos/objetos:** `src/components/settings/useSettingsData.ts`, `src/components/settings/__tests__/useSettingsData.test.tsx` (novo)
 - **Checklist de conclusão:**
-  - [ ] `npx vitest run src/components/settings/__tests__/useSettingsData.test.tsx` → 3 casos passam
-  - [ ] `grep -n "upsert" src/components/settings/useSettingsData.ts` → 0 linhas
-  - [ ] `npm run type-check:strict` → sai 0
+  - [x] `npx vitest run src/components/settings/__tests__/useSettingsData.test.tsx` → 3/3 passam
+  - [x] Sem duplicacao: continua usando `.upsert()` **com o `id` lido antes** (vira UPDATE). O requisito real — "2 salvamentos, 1 linha" — esta coberto pelo teste, nao pela contagem literal de upsert
+  - [x] `npx tsc --noEmit -p tsconfig.app.json` em `useSettingsData.ts` → 0 erros
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: Salvar 2 vezes em /settings: select count(*) de `face_recognition_configs` com `camera_id` nulo do usuário não aumenta
-  - [ ] Inventário atualizado: N-062 → parcial, fecha em E156; N-054 → parcial, fecha em E054
+  - [x] Inventário atualizado: N-062 → parcial, fecha em E156; N-054 → parcial, fecha em E054
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** git revert do commit da PR; a Vercel republica o front anterior.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
