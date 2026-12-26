@@ -16,8 +16,8 @@ Os utilitários foram consolidados em pastas por domínio. O que antes se chamav
 | Sanitização / XSS                                       | `@/lib/sanitization`                                         |
 | Validação de arquivo                                    | `@/lib/file-validation`, `@/lib/schemas`                     |
 | Erros e logs                                            | `@/lib/logger`, `@/lib/errorReporter`, `@/lib/errorTracking` |
-| Retry / resiliência                                     | `@/lib/resilience`, `@/lib/fetcher`                          |
-| Cache e offline                                         | `@/lib/cacheUtils`, `@/lib/offlineStorage`                   |
+| Tempo limite de consulta                                | `@/lib/queryTimeout`                                         |
+| Offline e fila de gravações                             | `@/lib/offlineStorage`                                       |
 | HLS / streaming                                         | `@/lib/lazyHls`, `@/lib/livePreviewErrors`                   |
 | Hooks de comportamento (`useDebounce`, `useMediaQuery`) | `src/hooks`                                                  |
 
