@@ -79,7 +79,7 @@ E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código
 E078,Remover comandos npm e scripts de shell que não fazem o que dizem,4,N-354 N-365,limpeza,R1,P,E005,E075 E076 E077 E079,,não,concluida,copilot,789,aguardando-ci,2026-12-26
 E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,pendente,,,,
 E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,concluida,copilot,791,aguardando-ci,2026-12-26
-E081,"Apagar 3 módulos sem uso de src/lib, os índices sem importador e corrigir o guia de tipos",4,N-399 N-430 N-435 OBS-15-05 N-434 OBS-A3-03,limpeza,R0,M,E005,E079 E080 E082 E083,,não,pendente,,,,
+E081,"Apagar 3 módulos sem uso de src/lib,concluida,#PENDENTE,2026-12-27,limpeza,R0,M,E005,E079 E080 E082 E083,,não,pendente,,,,
 E082,"Remover 7 pastas de componente duplicado, a tela antiga de aviso e as peças soltas",4,OBS-15-02 OBS-15-03,limpeza,R0,P,E005,E080 E081 E083 E084,,não,pendente,,,,
 E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313,limpeza,R0,P,E005,E081 E082 E084 E085,,não,pendente,,,,
 E084,"Remover o analytics vazio, o errorTracking e as feature flags que nada lê",4,N-315 N-333 N-334 N-255,limpeza,R1,P,E005,E082 E083 E085 E086,D32,não,pendente,,,,
