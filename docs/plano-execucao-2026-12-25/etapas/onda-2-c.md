@@ -94,16 +94,16 @@
 - **Escopo, NÃO fazer:** Não publicar se `SILICONFLOW_API_KEY` não estiver em produção: a IA pararia. Não mexer nas 5 funções InsightFace.
 - **Arquivos/objetos:** `supabase/functions/_shared/visionProvider.ts`, `supabase/functions/_shared/__tests__/visionProvider_test.ts`, `src/lib/edgeErrorReason.ts`, `.env.example`, `docs/LGPD-TRANSFERENCIA-EXTERNA.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] Resposta de D19 registrada em `decisoes.md`
-  - [ ] `grep -rn "lovable.dev" supabase/functions --include=*.ts` → 0 linhas
-  - [ ] `deno test --allow-all supabase/functions/_shared/__tests__/visionProvider_test.ts` → 0 falhas
-  - [ ] `npx vitest run src/lib/__tests__/edgeErrorReason.test.ts` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
-  - [ ] Em produção: Chamada autenticada a detect-faces com imagem de teste responde 200 e o log da função cita só siliconflow
-  - [ ] Inventário atualizado: N-172 → resolvido (E047)
-  - [ ] Inventário atualizado: N-118 → parcial, fecha em E178
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] Resposta de D19 registrada em `decisoes.md`
+  - [x] `grep -rn "lovable.dev" supabase/functions --include=*.ts` → 0 linhas
+  - [x] `deno test --allow-all supabase/functions/_shared/__tests__/visionProvider_test.ts` → 0 falhas
+  - [x] `npx vitest run src/lib/__tests__/edgeErrorReason.test.ts` → 0 falhas
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
+  - [x] Em produção: Chamada autenticada a detect-faces com imagem de teste responde 200 e o log da função cita só siliconflow
+  - [x] Inventário atualizado: N-172 → resolvido (E047)
+  - [x] Inventário atualizado: N-118 → parcial, fecha em E178
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter o commit e republicar as 7 funções.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

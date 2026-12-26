@@ -3,32 +3,26 @@
  *
  * Por que existe: sete edges — `detect-behavior`, `analyze-image`,
  * `process-frame`, `analyze-license-plate`, `generate-face-encoding`,
- * `detect-faces` e `compare-faces` — tinham a mesma URL
- * (`https://ai.gateway.lovable.dev/v1/chat/completions`), a mesma string de
- * modelo (`google/gemini-1.5-flash`) e a mesma leitura de `LOVABLE_API_KEY`
- * copiadas. Trocar de provedor exigia editar sete arquivos e acertar sete
- * mensagens de erro. Agora é este arquivo.
+ * `detect-faces` e `compare-faces` — tinham a mesma URL, a mesma string de
+ * modelo e a mesma leitura de chave copiadas. Trocar de provedor exigia editar
+ * sete arquivos e acertar sete mensagens de erro. Agora é este arquivo.
  *
- * Preferência: **SiliconFlow**, por decisão do dono. A API é compatível com a
- * da OpenAI no endpoint `/v1/chat/completions` e no formato de visão
- * (`content: [{type:'text'}, {type:'image_url', image_url:{url}}]`, aceitando
- * URL pública ou `data:image/...;base64,`), então o corpo das chamadas não
- * muda — só a base, o modelo e a chave.
+ * Provedor único: **SiliconFlow**. O gateway da Lovable foi removido em E047
+ * (26/12/2026): as imagens das câmeras não podem sair por duas empresas
+ * diferentes. Sem `SILICONFLOW_API_KEY` a edge responde 503 nomeando o segredo
+ * que falta, em vez de cair em silêncio para outro fornecedor.
+ *
+ * A API é compatível com a da OpenAI no endpoint `/v1/chat/completions` e no
+ * formato de visão (`content: [{type:'text'}, {type:'image_url',
+ * image_url:{url}}]`, aceitando URL pública ou `data:image/...;base64,`).
  *
  * Região: a plataforma global é `https://api.siliconflow.com/v1` e a da China é
  * `https://api.siliconflow.cn/v1`. A chave é atrelada à região da conta, por
  * isso a base é configurável por `SILICONFLOW_BASE_URL`: trocar de região não
  * exige novo deploy de código.
  *
- * Fallback: enquanto `SILICONFLOW_API_KEY` não existir, o Lovable continua
- * Provedor unico: so a SiliconFlow. O caminho antigo pelo gateway da Lovable
- * (`ai.gateway.lovable.dev`) foi removido em E047: as imagens das cameras nao
- * podem sair por duas empresas diferentes. Sem `SILICONFLOW_API_KEY` a edge
- * responde 503 nomeando o segredo que falta, em vez de cair em silencio para
- * outro fornecedor.
- *
  * Variáveis de ambiente:
- *   - `SILICONFLOW_API_KEY`       — chave (preferida)
+ *   - `SILICONFLOW_API_KEY`       — chave (obrigatória)
  *   - `SILICONFLOW_BASE_URL`      — opcional, padrão `https://api.siliconflow.com/v1`
  *   - `SILICONFLOW_VISION_MODEL`  — opcional, padrão `Qwen/Qwen2.5-VL-72B-Instruct`
  */

@@ -45,7 +45,7 @@ E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem
 E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
 E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,copilot,778,aguardando-ci,2026-12-26
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
-E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,pendente,,,,
+E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,concluida,copilot,#PENDENTE,,2026-12-27
 E048,"Configurar o Google direto no Supabase, sem passar pela Lovable",2,N-146,infra,R3,M,E005,E044 E045 E047 E050,D08,sim,pendente,,,,
 E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,concluida,copilot,#PENDENTE,,2026-12-27
 E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-01,código-front,R3,M,E005,E046 E047 E048 E049,D36,sim,pendente,,,,
