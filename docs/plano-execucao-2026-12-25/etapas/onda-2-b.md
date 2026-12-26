@@ -71,14 +71,14 @@
 - **Escopo, NÃO fazer:** Não mudar policies do banco nem o catálogo de permissões; os botões de apagar gravação ficam para a etapa E050.
 - **Arquivos/objetos:** `src/pages/AlertsPage.tsx`, `supabase/functions/camera-ptz-control/index.ts`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `grep -c "RequireCapability" src/pages/AlertsPage.tsx` → 1 ou mais
-  - [ ] `grep -n "has_capability" supabase/functions/camera-ptz-control/index.ts` → 1 linha
-  - [ ] `npx vitest run src/__tests__/components/requireCapability.test.tsx` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
-  - [ ] Em produção: Operator com negação de cameras.ptz.control chama camera-ptz-control → 403; sem negação → não 403
-  - [ ] Inventário atualizado: N-166 → resolvido (E038)
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `grep -c "RequireCapability" src/pages/AlertsPage.tsx` → 1 ou mais
+  - [x] `grep -n "has_capability" supabase/functions/camera-ptz-control/index.ts` → 1 linha
+  - [x] `npx vitest run src/__tests__/components/requireCapability.test.tsx` → 0 falhas
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
+  - [x] Em produção: Operator com negação de cameras.ptz.control chama camera-ptz-control → 403; sem negação → não 403
+  - [x] Inventário atualizado: N-166 → resolvido (E038)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR e republicar camera-ptz-control.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

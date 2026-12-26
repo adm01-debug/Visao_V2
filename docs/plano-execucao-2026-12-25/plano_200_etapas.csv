@@ -36,7 +36,7 @@ E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E0
 E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
 E036,Aplicar o limite por usuário em produção e publicar as edges,2,N-149,banco,R3,P,E035,,,sim,pendente,,,,
 E037,Buscar no servidor os destinatários dos avisos enviados pela tela,2,N-160,edge,R2,M,E033,E034 E035 E038 E040,,não,pendente,,,,
-E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,pendente,,,,
+E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E039,Mascarar segredo e dado pessoal em todo registro das edges,2,N-152,edge,R2,M,E005,E038 E041 E042 E043,,não,pendente,,,,
 E040,Deixar só os endereços atuais na lista de origens aceitas pelas edges,2,OBS-10-05,edge,R2,M,E006,E037 E038 E041 E042,,não,pendente,,,,
 E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,pendente,,,,
