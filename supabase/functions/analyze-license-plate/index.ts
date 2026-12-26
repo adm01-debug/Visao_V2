@@ -1,8 +1,8 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { exigirUsuarioOuServico } from '../_shared/auth.ts';
+import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { analyzeLicensePlateSchema, validateInput } from '../_shared/validation.ts';
-import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import {
@@ -23,7 +23,13 @@ serve(async (req) => {
   const semAuth = await exigirUsuarioOuServico(req, corsHeaders);
   if (semAuth) return semAuth;
 
-  const rl = checkRateLimit(req, RATE_LIMITS.ai, 'license-plate', corsHeaders);
+  const rl = await checkRateLimitPersistente(
+    req,
+    RATE_LIMITS.ai,
+    'license-plate',
+    corsHeaders,
+    (r) => claimsDoToken(r.headers.get('Authorization')).then((c) => c?.sub ?? null)
+  );
   if (!rl.allowed) return rl.response;
 
   const done = log.time('plate-analysis');

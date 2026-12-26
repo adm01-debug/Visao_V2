@@ -21,17 +21,19 @@
  * exige novo deploy de código.
  *
  * Fallback: enquanto `SILICONFLOW_API_KEY` não existir, o Lovable continua
- * valendo se `LOVABLE_API_KEY` existir. Nenhuma edge regride na troca, e o
- * `nome` devolvido deixa no log qual provedor atendeu.
+ * Provedor unico: so a SiliconFlow. O caminho antigo pelo gateway da Lovable
+ * (`ai.gateway.lovable.dev`) foi removido em E047: as imagens das cameras nao
+ * podem sair por duas empresas diferentes. Sem `SILICONFLOW_API_KEY` a edge
+ * responde 503 nomeando o segredo que falta, em vez de cair em silencio para
+ * outro fornecedor.
  *
  * Variáveis de ambiente:
  *   - `SILICONFLOW_API_KEY`       — chave (preferida)
  *   - `SILICONFLOW_BASE_URL`      — opcional, padrão `https://api.siliconflow.com/v1`
  *   - `SILICONFLOW_VISION_MODEL`  — opcional, padrão `Qwen/Qwen2.5-VL-72B-Instruct`
- *   - `LOVABLE_API_KEY`           — fallback
  */
 
-export type NomeDeProvedor = 'siliconflow' | 'lovable';
+export type NomeDeProvedor = 'siliconflow';
 
 export interface ProvedorDeVisao {
   nome: NomeDeProvedor;
@@ -51,12 +53,10 @@ export interface ProvedorAusente {
 
 export const BASE_SILICONFLOW_PADRAO = 'https://api.siliconflow.com/v1';
 export const MODELO_SILICONFLOW_PADRAO = 'Qwen/Qwen2.5-VL-72B-Instruct';
-export const BASE_LOVABLE = 'https://ai.gateway.lovable.dev/v1';
-export const MODELO_LOVABLE = 'google/gemini-1.5-flash';
 
 const DETALHE_AUSENTE =
   'Nenhum provedor de visão configurado: defina SILICONFLOW_API_KEY ' +
-  '(ou, no modo antigo, LOVABLE_API_KEY) nos segredos das edge functions.';
+  'nos segredos das edge functions.';
 
 /** Remove barras finais para a base nunca gerar `//v1//chat`. */
 function normalizarBase(base: string): string {
@@ -90,15 +90,6 @@ export function resolverProvedorDeVisao(): ProvedorDeVisao | ProvedorAusente {
     };
   }
 
-  const chaveLovable = lerEnv('LOVABLE_API_KEY');
-  if (chaveLovable) {
-    return {
-      nome: 'lovable',
-      endpoint: `${BASE_LOVABLE}/chat/completions`,
-      authorization: `Bearer ${chaveLovable}`,
-      modelo: MODELO_LOVABLE,
-    };
-  }
 
   return { erro: 'vision_provider_not_configured', detalhe: DETALHE_AUSENTE };
 }
