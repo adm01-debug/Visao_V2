@@ -33,9 +33,7 @@ export interface UploadOptions {
 }
 
 export interface UploadResult {
-  /** URL pública do arquivo */
-  url: string;
-  /** Caminho do arquivo no bucket */
+  /** Caminho do arquivo no bucket; a leitura é por link assinado */
   path: string;
   /** Nome do arquivo */
   fileName: string;
@@ -54,9 +52,7 @@ export interface UseStorageReturn {
   remove: (bucket: string, path: string) => Promise<boolean>;
   /** Exclui múltiplos arquivos */
   removeMultiple: (bucket: string, paths: string[]) => Promise<boolean>;
-  /** Obtém URL pública de um arquivo */
-  getPublicUrl: (bucket: string, path: string) => string;
-  /** Extrai o path do arquivo a partir da URL pública */
+  /** Extrai o path do arquivo a partir da URL do Storage ou do caminho cru */
   extractPathFromUrl: (bucket: string, url: string) => string | null;
   /** Valida um arquivo antes do upload */
   validateFile: (
@@ -177,15 +173,9 @@ export function useStorage(): UseStorageReturn {
           throw new Error(uploadError.message);
         }
 
-        setProgress(80);
-
-        // Obter URL pública
-        const { data: urlData } = supabase.storage.from(options.bucket).getPublicUrl(data.path);
-
         setProgress(100);
 
         return {
-          url: urlData.publicUrl,
           path: data.path,
           fileName,
         };
@@ -238,15 +228,7 @@ export function useStorage(): UseStorageReturn {
   }, []);
 
   /**
-   * Obtém a URL pública de um arquivo
-   */
-  const getPublicUrl = useCallback((bucket: string, path: string): string => {
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-    return data.publicUrl;
-  }, []);
-
-  /**
-   * Extrai o path do arquivo a partir da URL pública
+   * Extrai o path do arquivo a partir da URL do Storage ou do caminho cru
    */
   const extractPathFromUrl = useCallback((bucket: string, url: string): string | null => {
     if (!url) return null;
@@ -254,9 +236,12 @@ export function useStorage(): UseStorageReturn {
     const marker = `/${bucket}/`;
     const index = url.indexOf(marker);
 
-    if (index === -1) return null;
+    if (index === -1) {
+      // Sem endereço: o valor gravado já é o caminho. Outro servidor: não é nosso.
+      return /^[a-z][a-z0-9+.-]*:/i.test(url) ? null : url;
+    }
 
-    return url.substring(index + marker.length);
+    return decodeURIComponent(url.substring(index + marker.length).split('?')[0] ?? '');
   }, []);
 
   /**
@@ -273,7 +258,6 @@ export function useStorage(): UseStorageReturn {
     upload,
     remove,
     removeMultiple,
-    getPublicUrl,
     extractPathFromUrl,
     validateFile,
     clearError,

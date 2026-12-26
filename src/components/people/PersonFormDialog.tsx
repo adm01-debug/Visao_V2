@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from './PersonPhoto';
 import {
   Dialog,
   DialogContent,
@@ -203,7 +204,8 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
           toast.error(storage.error || 'Erro ao fazer upload da foto');
           return;
         }
-        photoUrl = result.url;
+        // Grava o caminho; o link assinado e gerado na leitura (expira).
+        photoUrl = result.path;
       }
       const consentPatch =
         willCollectBiometrics &&
@@ -274,7 +276,7 @@ export function PersonFormDialog({ person, isOpen, onClose, onSave }: PersonForm
                         : 'ring-transparent'
                   )}
                 >
-                  <AvatarImage src={photoPreview || undefined} />
+                  <PersonAvatarImage photo={photoPreview} />
                   <AvatarFallback className="text-2xl">
                     {formData.name?.charAt(0) || 'P'}
                   </AvatarFallback>

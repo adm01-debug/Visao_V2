@@ -1,4 +1,5 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from '@/components/people/PersonPhoto';
 import { Badge } from '@/components/ui/badge';
 import { Ban } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,7 @@ export function PersonCardCompact({
       onClick={() => onSelect?.(person.id)}
     >
       <Avatar className="h-10 w-10">
-        <AvatarImage src={person.photoUrl} alt={person.name} />
+        <PersonAvatarImage photo={person.photoUrl} alt={person.name} />
         <AvatarFallback>{initials}</AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
