@@ -4,7 +4,7 @@
 
 ### Pré-requisitos
 
-- Node.js 18+
+- Node.js 22 (`.nvmrc`)
 - npm ou yarn
 - Docker (opcional)
 
