@@ -275,7 +275,7 @@
 | DIV-01 | Guia de CI diz que o repositório é privado | 🟨 | E007 |
 | DIV-02 | Guia de deploy diz que a Vercel falha na main | 🟨 | E006, E007, E199 (mesmo assunto de N-302) |
 | DIV-03 | Guias dizem que os lockfiles estão fora de paridade | 🟨 | E007 |
-| DIV-04 | Inventário de edges desatualizado | 🟨 | E184 |
+| DIV-04 | Inventário de edges desatualizado | ✅ | E184 |
 | DIV-05 | fleet-health marcada como pronta sem chamador | 🟨 | E085 (mesmo assunto de N-298) |
 | DIV-06 | Guia do banco diz que 14 crons chamam o host morto | 🟨 | E007 |
 | DIV-07 | migrate-helper dito removido mas presente | ✅ | excluído, ver excluidos.md |
