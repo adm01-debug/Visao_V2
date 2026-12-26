@@ -116,8 +116,9 @@ export function usePlateDetections() {
             cameraName,
             timestamp: new Date().toISOString(),
             snapshotUrl: imageUrl,
+            // E037: o bot e o chat id vem do servidor (telegram_user_settings),
+            // nao do navegador. `config` aqui era o localStorage de quem abriu.
             channels: ['telegram'],
-            telegram: { botToken: config.botToken, chatId: config.chatId },
           },
         });
       } catch {
