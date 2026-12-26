@@ -230,7 +230,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), desde que o contrato e a finalidade fiquem registrados antes de ligar câmeras reais
 - **Etapas bloqueadas:** E047
 - **Sem resposta:** Fazer só a verificação; não remover o caminho antigo nem cadastrar chave
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicado o **caminho seguro** em E047 (26/12/2026): o ramo antigo do gateway da Lovable foi **removido** do `visionProvider.ts` (nenhuma imagem sai para um segundo fornecedor), e a SiliconFlow fica como **único** provedor, passando a valer sozinha assim que `SILICONFLOW_API_KEY` for cadastrada. Prova em produção: `analyze-image` e `analyze-license-plate` respondem 503 `vision_provider_not_configured` — nenhum provedor está configurado hoje, então **nada regrediu**. Falta só o dono: abrir a conta na SiliconFlow, assinar o contrato de tratamento de dados e cadastrar a chave; a IA passa a funcionar sem nenhuma alteração de código.
 
 ## D20 — Quanto dado o sistema pode perder em um desastre?
 

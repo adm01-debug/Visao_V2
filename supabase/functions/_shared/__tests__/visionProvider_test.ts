@@ -11,8 +11,6 @@ import {
   provedorAusente,
   headersDoProvedor,
   BASE_SILICONFLOW_PADRAO,
-  BASE_LOVABLE,
-  MODELO_LOVABLE,
   MODELO_SILICONFLOW_PADRAO,
 } from '../visionProvider.ts';
 
@@ -20,7 +18,6 @@ const VARIAVEIS = [
   'SILICONFLOW_API_KEY',
   'SILICONFLOW_BASE_URL',
   'SILICONFLOW_VISION_MODEL',
-  'LOVABLE_API_KEY',
 ] as const;
 
 function limparEnv() {
@@ -45,8 +42,8 @@ Deno.test('sem nenhuma chave devolve provedor ausente nomeando o segredo', () =>
   assert(resultado.detalhe.includes('SILICONFLOW_API_KEY'));
 });
 
-Deno.test('SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY', () => {
-  comEnv({ SILICONFLOW_API_KEY: 'sk-silicon', LOVABLE_API_KEY: 'sk-lovable' }, () => {
+Deno.test('SILICONFLOW_API_KEY monta endpoint e modelo padrao', () => {
+  comEnv({ SILICONFLOW_API_KEY: 'sk-silicon' }, () => {
     const provedor = resolverProvedorDeVisao();
     assert(!provedorAusente(provedor));
     assertEquals(provedor.nome, 'siliconflow');
@@ -55,13 +52,11 @@ Deno.test('SILICONFLOW_API_KEY tem precedência sobre LOVABLE_API_KEY', () => {
   });
 });
 
-Deno.test('só LOVABLE_API_KEY mantém o fallback antigo', () => {
+Deno.test('LOVABLE_API_KEY sozinha nao configura mais provedor (E047)', () => {
   comEnv({ LOVABLE_API_KEY: 'sk-lovable' }, () => {
-    const provedor = resolverProvedorDeVisao();
-    assert(!provedorAusente(provedor));
-    assertEquals(provedor.nome, 'lovable');
-    assertEquals(provedor.endpoint, `${BASE_LOVABLE}/chat/completions`);
-    assertEquals(provedor.modelo, MODELO_LOVABLE);
+    const resultado = resolverProvedorDeVisao();
+    assert(provedorAusente(resultado));
+    assertEquals(resultado.erro, 'vision_provider_not_configured');
   });
 });
 
@@ -82,7 +77,7 @@ Deno.test('base e modelo da SiliconFlow são configuráveis', () => {
 });
 
 Deno.test('chave em branco é tratada como ausente', () => {
-  comEnv({ SILICONFLOW_API_KEY: '   ', LOVABLE_API_KEY: '' }, () => {
+  comEnv({ SILICONFLOW_API_KEY: '   ' }, () => {
     assert(provedorAusente(resolverProvedorDeVisao()));
   });
 });
