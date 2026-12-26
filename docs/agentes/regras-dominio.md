@@ -41,7 +41,6 @@ Reten??o: a passagem de quente para frio ? feita por `archive-warm-to-cold`; ret
 M?tricas do centro de monitoramento ficam em `monitoring_center_accounts`, lida pelas edges
 `monitoring-center-dispatch` e `monitoring-center-*`; n?o crie tabela paralela para o mesmo dado.
 
-
 ## 4. Biometria e dados sensíveis (LGPD)
 
 Reconhecimento facial, placas e comportamento produzem dado pessoal sensível:

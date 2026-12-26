@@ -136,7 +136,7 @@ divergiu da realidade → corrija no mesmo PR do fix. Responda sempre em PT-BR.
 - **396** arquivos em `scripts/` (medido em 2026-12-25 com `find scripts -type f | wc -l`; o numero muda a
   cada PR ? reme?a em vez de confiar nesta linha). Automa??o nova em `scripts/` com entrada no `scripts/README.md`;
   nunca em `src/` nem `supabase/`.
-nunca em `src/` nem `supabase/`.
+  nunca em `src/` nem `supabase/`.
 
 ## Grafo de código (graphify)
 

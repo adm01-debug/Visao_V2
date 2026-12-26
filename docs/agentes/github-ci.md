@@ -96,12 +96,11 @@ global sem pedido: são erros pré-existentes em ~67 arquivos legados.
 
 ## 4. Hooks locais (husky v9)
 
-| Hook         | O que roda                                                            |
-| ------------ | --------------------------------------------------------------------- |
-| `commit-msg` | `commitlint --edit` → `commitlint.config.js`                          |
+| Hook         | O que roda                                                                         |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `commit-msg` | `commitlint --edit` → `commitlint.config.js`                                       |
 | `pre-commit` | `lint-staged` ? `type-check:strict` ? `lint:ci` ? os **tres** bloqueiam (`set -e`) |
-| `pre-push`   | `type-check:strict` (bloqueia) ? `lint:ci` (nao bloqueia: `|| echo`)              |
-
+| `pre-push`   | `type-check:strict` (bloqueia) ? `lint:ci` (nao bloqueia: `                        |     | echo`) |
 
 `--no-verify` é saída de emergência, não rotina: o `type-check:strict` do hook é o mesmo gate do CI
 (`ci.yml:53`). Se precisar pular, diga na PR por quê.
