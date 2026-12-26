@@ -29,10 +29,6 @@ export const PageLoadingFallback = () => (
   </div>
 );
 
-/**
- * Wrapper for lazy-loaded components with Suspense
- */
-
 export function withLazyLoad<T extends ComponentType<any>>(
   importFn: () => Promise<{ default: T }>,
   fallback: React.ReactNode = <LoadingFallback />,

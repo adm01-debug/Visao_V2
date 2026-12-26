@@ -37,12 +37,12 @@ export function LegalHoldManagerCard() {
     queryKey: ['media-forget-audit'],
     queryFn: async (): Promise<AuditEntry[]> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)('get_media_forget_audit', {
+      const { data, error } = await supabase.rpc('get_media_forget_audit', {
         _limit: 20,
         _offset: 0,
       });
       if (error) throw error;
-      return (data ?? []) as AuditEntry[];
+      return (data ?? []) as unknown as AuditEntry[];
     },
     refetchInterval: 60_000,
     staleTime: 30_000,
@@ -56,7 +56,7 @@ export function LegalHoldManagerCard() {
         throw new Error('Motivo obrigatório (mín. 5 caracteres)');
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)('set_media_legal_hold', {
+      const { data, error } = await supabase.rpc('set_media_legal_hold', {
         _asset_id: id,
         _legal_hold: action === 'set',
         _reason: action === 'set' ? reason.trim() : null,
