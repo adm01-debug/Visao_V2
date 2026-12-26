@@ -4,12 +4,12 @@ E002,Confirmar os acessos e as ferramentas que as etapas exigem,0,DIV-20 OBS-11-
 E003,Conferir no banco quais das 10 migrations de 13 a 24/12 estão aplicadas,0,DIV-21 OBS-16-01 OBS-ESTADO-03,verificação,R0,P,E002,,,não,concluida,copilot,#737,nao se aplica,2026-12-25
 E004,Medir se as rotinas do banco chegam às edges e quais erros existem hoje,0,N-282 N-300,verificação,R0,P,E002,,,não,concluida,copilot,#737,nao se aplica,2026-12-25
 E005,Provar se a análise de imagem por IA responde em produção,0,N-118,verificação,R0,P,E002,,,não,concluida,copilot,#737,nao se aplica,2026-12-25
-E006,Abrir o endereço de produção sem o login da Vercel,1,N-302,infra,R3,P,E005,E008 E009 E010 E011,D06,sim,concluida,,#763,,
+E006,Abrir o endereço de produção sem o login da Vercel,1,N-302,infra,R3,P,E005,E008 E009 E010 E011,D06,sim,pendente,,,,
 E007,Corrigir os guias que todo agente lê antes de executar este plano,1,N-302 N-314 OBS-E-01 DIV-01 DIV-03 DIV-06 DIV-11 DIV-14 DIV-16 N-414,docs,R0,M,E005,E008 E009 E010 E011,,não,concluida,copilot,#737,,2026-12-25
 E008,Fazer o teste de canal dizer se o aviso realmente saiu,1,N-053 N-372,código-front,R1,P,E005,E006 E007 E009 E010,,não,concluida,copilot,#739,,2026-12-25
 E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,concluida,claude,739,,2026-12-25
 E010,"Mostrar a confiança medida, o erro real e o histórico completo na detecção de EPI",1,N-072 N-073 N-367,código-front,R1,M,E005,E008 E009 E011 E012,,não,concluida,claude,742,,2026-12-25
-E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,concluida,,#?,,
+E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,pendente,,,,
 E012,Fazer Configurações salvar sem duplicar e avisar quando o banco recusa,1,N-062 N-054,código-front,R1,M,E005,E010 E011 E013 E014,,não,concluida,claude,743,,2026-12-25
 E013,Parar de dar nota a colaboradores sem medição em Metas e Alertas,1,N-108,código-front,R1,M,E005,E010 E011 E012 E015,,não,concluida,claude,744,,2026-12-25
 E014,Tirar Produtividade e Metas do menu até existir medição real,1,N-108,código-front,R1,P,E013,E011 E012 E015 E016,D07,não,concluida,claude,759,,2026-12-25
@@ -25,30 +25,30 @@ E023,"Corrigir o cartão que diz ""ArcFace ativo"" sem ninguém migrado",1,N-066
 E024,Tirar do ar ou corrigir a página pública de preços sem cobrança por trás,1,N-426,código-front,R1,P,E005,E022 E023 E025 E026,D35,não,concluida,claude,754,,2026-12-25
 E025,Trocar o formulário de silences por aviso quando não há Alertmanager,1,N-327,código-front,R2,P,E005,E022 E023 E024 E026,D01,não,concluida,claude,756,,2026-12-25
 E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e uso offline",1,N-001 N-060 N-068 OBS-A1-02 N-213 N-214 N-221,docs,R0,P,E005,E022 E023 E024 E025,D22,não,concluida,claude,757,,2026-12-25
-E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,concluida,,#764,,
-E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,concluida,,#767,,
-E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,concluida,,#770,,
-E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,concluida,,#772,,
+E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,pendente,,,,
+E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,pendente,,,,
+E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,
+E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,pendente,,,,
 E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,,,sim,pendente,,,,
-E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,,#766,,
-E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,concluida,,#771,,
-E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E033,E030 E032 E037 E038,,não,concluida,,#769,,
+E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,pendente,,,,
+E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,concluida,copilot,#786,,2026-12-26
+E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E033,E030 E032 E037 E038,,não,concluida,copilot,#786,,2026-12-26
 E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
 E036,Aplicar o limite por usuário em produção e publicar as edges,2,N-149,banco,R3,P,E035,,,sim,pendente,,,,
 E037,Buscar no servidor os destinatários dos avisos enviados pela tela,2,N-160,edge,R2,M,E033,E034 E035 E038 E040,,não,pendente,,,,
-E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,,#773,,
-E039,Mascarar segredo e dado pessoal em todo registro das edges,2,N-152,edge,R2,M,E005,E038 E041 E042 E043,,não,concluida,,#768,,
+E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,copilot,#786,,2026-12-26
+E039,Mascarar segredo e dado pessoal em todo registro das edges,2,N-152,edge,R2,M,E005,E038 E041 E042 E043,,não,concluida,copilot,#785,,2026-12-26
 E040,Deixar só os endereços atuais na lista de origens aceitas pelas edges,2,OBS-10-05,edge,R2,M,E006,E037 E038 E041 E042,,não,pendente,,,,
 E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,pendente,,,,
 E042,"Aplicar no Supabase Auth a política de senha, sessão e tentativas",2,N-129 N-145 N-147,infra,R3,P,E041,E039 E040 E043 E044,D14,sim,pendente,,,,
-E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,concluida,,#776,,
-E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,concluida,,#779,,
-E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,,#777/#778,,
+E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,pendente,,,,
+E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
+E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,pendente,,,,
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
 E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,pendente,,,,
 E048,"Configurar o Google direto no Supabase, sem passar pela Lovable",2,N-146,infra,R3,M,E005,E044 E045 E047 E050,D08,sim,pendente,,,,
 E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,pendente,,,,
-E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-01,código-front,R3,M,E005,E046 E047 E048 E049,D36,sim,concluida,,#775,,
+E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-01,código-front,R3,M,E005,E046 E047 E048 E049,D36,sim,pendente,,,,
 E051,Verificar a onda 2 no sistema em produção,2,"IDs das etapas E028 a E050 (25 itens, ver a matriz)",verificação,R0,M,E028 a E050,,,não,pendente,,,,
 E052,Fazer os avisos de alerta não fingirem sucesso nem reassinarem o canal sem parar,3,N-367,código-front,R1,M,E005,E053 E054 E055 E056,,não,pendente,,,,
 E053,"Ligar a ação ""gravar"" das regras à edge de aviso que existe",3,N-085 N-087 N-053 OBS-D-02 OBS-A2-02,edge,R2,P,E005,E052 E058 E061 E065,,não,pendente,,,,
