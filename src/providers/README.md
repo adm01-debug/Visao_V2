@@ -1,69 +1,19 @@
-# 🎁 Providers do VISÃO
+# Providers do VISÃO (`src/providers/`)
 
-## Providers Disponíveis (7)
+A pasta tem **um arquivo** além deste README:
 
-### 🎯 AppProviders
+| Arquivo                         | O que faz                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `FilterPersistenceProvider.tsx` | Guarda os filtros escolhidos em cada rota e fornece o diálogo de confirmação usado pelo "Limpar filtros" (`useManagedFilters`). |
 
-Provider principal que agrupa todos os outros.
+Os demais providers da aplicação **não** ficam aqui — estão em `src/contexts/` (auth, tema,
+notificações, histórico, skeleton) e são montados em `src/App.tsx`, junto com o
+`QueryClientProvider` do React Query e o `HelmetProvider`.
 
-- Composição de providers
-- Ordem correta de aninhamento
-
-### 📊 AnalyticsProvider
-
-Provider de analytics e tracking.
-
-- Google Analytics
-- Mixpanel
-- Custom events
-
-### 🔐 SecurityProvider
-
-Provider de segurança.
-
-- CSRF protection
-- XSS prevention
-- Content Security Policy
-
-### 🔄 QueryProvider
-
-Provider do React Query.
-
-- Cache de dados
-- Retry automático
-- Stale time
-
-### 🔔 ToastProvider
-
-Provider de notificações toast.
-
-- Toast de sucesso/erro/info
-- Posicionamento customizável
-- Auto-dismiss
-
-### 📱 ModalProvider
-
-Provider de modais.
-
-- Stack de modais
-- Backdrop
-- Animações
-
-## Uso
-
-```tsx
-// Em App.tsx
-import { AppProviders } from '@/providers';
-
-function App() {
-  return (
-    <AppProviders>
-      <Router />
-    </AppProviders>
-  );
-}
-```
+Não existe `AppProviders`, `AnalyticsProvider`, `SecurityProvider`, `QueryProvider`,
+`ToastProvider` nem `ModalProvider`: versões antigas deste README descreviam esses sete
+arquivos, que nunca existiram neste repositório.
 
 ---
 
-_Atualizado em 10/01/2026_
+_Atualizado em 27/12/2026, conferido com `ls src/providers` e `src/App.tsx`._
