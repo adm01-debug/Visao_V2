@@ -22,29 +22,54 @@ function req(headers: Record<string, string> = {}): Request {
 
 Deno.test('sem SUPABASE_URL/SERVICE_ROLE_KEY cai para a memoria (E035)', async () => {
   // Ambiente de teste nao tem essas variaveis: o cliente do banco nem e criado.
-  const r = await checkRateLimitPersistente(req({ 'x-forwarded-for': '203.0.113.9' }), RATE_LIMITS.ai, 'e035-sem-banco', CORS);
+  const r = await checkRateLimitPersistente(
+    req({ 'x-forwarded-for': '203.0.113.9' }),
+    RATE_LIMITS.ai,
+    'e035-sem-banco',
+    CORS
+  );
   assertEquals(r.modo, 'memoria');
   assertEquals(r.allowed, true);
 });
 
-Deno.test('banco ausente nao estoura o limite: 11 chamadas passam (modo memoria, limite ai=10 mas IP varia)', async () => {
-  // A prova do corte em 10 esta no Postgres descartavel. Aqui a prova e a outra
-  // ponta: a queda NAO pode recusar quem estava dentro do limite.
-  for (let i = 0; i < 5; i++) {
-    const r = await checkRateLimitPersistente(req({ 'x-forwarded-for': '203.0.113.10' }), RATE_LIMITS.ai, 'e035-queda', CORS);
-    assertEquals(r.allowed, true);
-    assertEquals(r.modo, 'memoria');
+Deno.test(
+  'banco ausente nao estoura o limite: 11 chamadas passam (modo memoria, limite ai=10 mas IP varia)',
+  async () => {
+    // A prova do corte em 10 esta no Postgres descartavel. Aqui a prova e a outra
+    // ponta: a queda NAO pode recusar quem estava dentro do limite.
+    for (let i = 0; i < 5; i++) {
+      const r = await checkRateLimitPersistente(
+        req({ 'x-forwarded-for': '203.0.113.10' }),
+        RATE_LIMITS.ai,
+        'e035-queda',
+        CORS
+      );
+      assertEquals(r.allowed, true);
+      assertEquals(r.modo, 'memoria');
+    }
   }
-});
+);
 
 Deno.test('usuario logado vira a chave, nao o IP (E035)', async () => {
   const ip = '203.0.113.77';
   const buscarSub = async (r: Request) =>
     r.headers.get('authorization') === 'Bearer do-mesmo-usuario' ? 'usuario-abc' : null;
 
-  const a = await chaveDoLimite(req({ 'x-forwarded-for': ip, authorization: 'Bearer do-mesmo-usuario' }), 'ia', buscarSub);
-  const b = await chaveDoLimite(req({ 'x-forwarded-for': '198.51.100.4', authorization: 'Bearer do-mesmo-usuario' }), 'ia', buscarSub);
-  const c = await chaveDoLimite(req({ 'x-forwarded-for': ip, authorization: 'Bearer anonimo' }), 'ia', buscarSub);
+  const a = await chaveDoLimite(
+    req({ 'x-forwarded-for': ip, authorization: 'Bearer do-mesmo-usuario' }),
+    'ia',
+    buscarSub
+  );
+  const b = await chaveDoLimite(
+    req({ 'x-forwarded-for': '198.51.100.4', authorization: 'Bearer do-mesmo-usuario' }),
+    'ia',
+    buscarSub
+  );
+  const c = await chaveDoLimite(
+    req({ 'x-forwarded-for': ip, authorization: 'Bearer anonimo' }),
+    'ia',
+    buscarSub
+  );
 
   assertEquals(a, 'ia:u:usuario-abc');
   assertEquals(b, a, 'mesmo usuario em IP diferente divide o mesmo limite');

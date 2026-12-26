@@ -3,12 +3,18 @@ import { mfaAdminObrigatorio, INICIO_MFA_ADMIN } from '@/lib/auth/mfaAdmin';
 
 describe('mfaAdminObrigatorio', () => {
   it('desligada enquanto a data de inicio esta no futuro', () => {
-    expect(mfaAdminObrigatorio(new Date('2026-12-26T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(false);
+    expect(mfaAdminObrigatorio(new Date('2026-12-26T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(
+      false
+    );
   });
 
   it('ligada a partir da data de inicio', () => {
-    expect(mfaAdminObrigatorio(new Date('2027-01-15T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(true);
-    expect(mfaAdminObrigatorio(new Date('2027-02-01T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(true);
+    expect(mfaAdminObrigatorio(new Date('2027-01-15T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(
+      true
+    );
+    expect(mfaAdminObrigatorio(new Date('2027-02-01T00:00:00Z'), '2027-01-15T00:00:00Z')).toBe(
+      true
+    );
   });
 
   it('desligada com off, null ou data invalida', () => {

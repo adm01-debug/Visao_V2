@@ -147,10 +147,13 @@ export async function exigirUsuarioOuServico(
 ): Promise<Response | null> {
   const auth = req.headers.get('Authorization');
   const negado = () =>
-    new Response(JSON.stringify({ success: false, error: 'Autenticacao obrigatoria', code: 'UNAUTHORIZED' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    new Response(
+      JSON.stringify({ success: false, error: 'Autenticacao obrigatoria', code: 'UNAUTHORIZED' }),
+      {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
 
   if (!auth?.startsWith('Bearer ')) return negado();
   const token = auth.slice(7).trim();

@@ -118,7 +118,9 @@ Deno.serve(async (req) => {
   const client = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
   const { error } = await client.from('csp_violation_reports').insert(rows);
   if (error) {
-    log.error(String(JSON.stringify({ level: 'error', msg: 'csp_insert_failed', detail: error.message })));
+    log.error(
+      String(JSON.stringify({ level: 'error', msg: 'csp_insert_failed', detail: error.message }))
+    );
     return new Response(JSON.stringify({ error: 'insert_failed' }), {
       status: 500,
       headers: { ...cors, 'content-type': 'application/json' },
