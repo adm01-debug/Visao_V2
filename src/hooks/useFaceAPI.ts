@@ -9,10 +9,35 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as faceapi from 'face-api.js';
+import type * as FaceApi from 'face-api.js';
 import { getModelUrl } from '@/config/models_config';
 import { rotuloWarmup } from '@/lib/vision/warmup';
 import type { WarmupStatus } from '@/lib/vision/warmup';
+
+// ============================================
+// CARGA SOB DEMANDA DA BIBLIOTECA
+// ============================================
+
+/**
+ * O pacote `face-api.js` (vendor-ml, ~464 KB comprimidos) só é baixado quando
+ * os modelos vão ser carregados. Antes, o import fixo fazia qualquer tela que
+ * tocasse este hook — inclusive o Dashboard, via `routePrefetch` — pagar o
+ * pacote inteiro sem detectar um único rosto.
+ *
+ * A instância fica guardada uma única vez: chamadas concorrentes recebem a
+ * mesma promise, e o webpack/vite não reavalia o módulo.
+ */
+let faceapiPromise: Promise<typeof FaceApi> | null = null;
+
+function carregarFaceApi(): Promise<typeof FaceApi> {
+  if (!faceapiPromise) {
+    faceapiPromise = import('face-api.js').catch((e: unknown) => {
+      faceapiPromise = null;
+      throw e;
+    });
+  }
+  return faceapiPromise;
+}
 
 // ============================================
 // TIPOS
@@ -79,6 +104,7 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
     setWarmupStatus('warming');
     loadingRef.current = (async () => {
       try {
+        const faceapi = await carregarFaceApi();
         // TinyFaceDetector é leve e suficiente para o overlay/preview
         await faceapi.nets.tinyFaceDetector.loadFromUri(modelUrl);
         // Landmarks + descriptor (para encoding/matching local)
@@ -119,6 +145,11 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
         await loadModels();
       }
 
+      // Biblioteca ainda não baixada (loadModels falhou ou está em curso):
+      // devolve "nada detectado" em vez de puxar o pacote por um frame.
+      if (!faceapiPromise) return [];
+
+      const faceapi = await faceapiPromise;
       if (!faceapi.nets.tinyFaceDetector.isLoaded) return [];
 
       const detections = await faceapi
@@ -129,7 +160,7 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
         .withFaceLandmarks()
         .withFaceDescriptors();
 
-      return detections.map((d) => ({
+      return detections.map((d: FaceApi.WithFaceDescriptor<FaceApi.WithFaceLandmarks<{ detection: FaceApi.FaceDetection }>>) => ({
         box: {
           x: d.detection.box.x,
           y: d.detection.box.y,

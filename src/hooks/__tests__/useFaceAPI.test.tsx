@@ -69,6 +69,20 @@ describe('useFaceAPI', () => {
     expect(loadTiny).toHaveBeenCalledTimes(1);
   });
 
+  it('a biblioteca so e importada quando os modelos vao ser carregados', async () => {
+    // Montar o hook nao pode puxar o face-api: e o que tirava 464 KB do
+    // Dashboard via routePrefetch. O mock e importado pelo vitest apenas
+    // quando o codigo faz o import dinamico.
+    const { result } = renderHook(() => useFaceAPI());
+    expect(result.current.modelsLoaded).toBe(false);
+
+    await act(async () => {
+      await result.current.loadModels();
+    });
+
+    expect(loadTiny).toHaveBeenCalledTimes(1);
+  });
+
   it('nao recarrega quando os modelos ja estao carregados', async () => {
     const { result } = renderHook(() => useFaceAPI());
 
