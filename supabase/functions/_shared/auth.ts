@@ -38,69 +38,97 @@ export interface AuthResult {
   error?: string;
 }
 
-export const verifyToken = async (authHeader: string | null): Promise<AuthResult> => {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return { success: false, error: 'Missing or invalid authorization header' };
-  }
+/**
+ * Claims do JWT conferidos pela propria instancia (getClaims valida a assinatura).
+ * E o unico caminho de conferencia de login das edges: nao decodificamos o token
+ * na mao para nao aceitar token sem assinatura valida.
+ */
+export interface ClaimsAutenticados {
+  sub: string;
+  email?: string;
+  /** Papel do JWT (`authenticated`) - NAO e o papel de negocio, que vive em user_roles. */
+  role?: string;
+  aal?: 'aal1' | 'aal2';
+  [chave: string]: unknown;
+}
 
-  const token = authHeader.replace('Bearer ', '');
+const clienteAnon = async () => {
+  const { createClient } = await import('npm:@supabase/supabase-js@2');
+  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
+};
 
+/** Devolve as claims do token do header Authorization, ou null quando invalido. */
+export const verifyJwt = async (req: Request): Promise<string | null> => {
+  const claims = await claimsDoToken(req.headers.get('Authorization'));
+  return claims?.sub ?? null;
+};
+
+export const claimsDoToken = async (
+  authHeader: string | null
+): Promise<ClaimsAutenticados | null> => {
+  if (!authHeader?.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  if (!token) return null;
   try {
-    const parts = token.split('.');
-    if (parts.length !== 3) {
-      return { success: false, error: 'Invalid token format' };
-    }
-
-    // Reject unsigned tokens ("alg":"none" attack vector).
-    const header = JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')));
-    if (!header?.alg || header.alg === 'none') {
-      return { success: false, error: 'Unsigned token rejected' };
-    }
-
-    const payload: JWTPayload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-
-    if (payload.exp && Date.now() >= payload.exp * 1000) {
-      return { success: false, error: 'Token expired' };
-    }
-
-    const user: AuthUser = {
-      id: payload.sub,
-      email: payload.email || '',
-      role: payload.role || 'authenticated',
-      metadata: payload.user_metadata || {},
-    };
-
-    return { success: true, user };
-  } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Token verification failed',
-    };
+    const supabase = await clienteAnon();
+    const { data, error } = await supabase.auth.getClaims(token);
+    if (error || !data?.claims?.sub) return null;
+    return data.claims as ClaimsAutenticados;
+  } catch {
+    return null;
   }
 };
 
+/** Requer usuario logado e devolve o usuario; lanca quando o token nao vale. */
 export const requireAuth = async (req: Request): Promise<AuthUser> => {
-  const authHeader = req.headers.get('Authorization');
-  const result = await verifyToken(authHeader);
+  const claims = await claimsDoToken(req.headers.get('Authorization'));
+  if (!claims) throw new Error('Unauthorized');
 
-  if (!result.success || !result.user) {
-    throw new Error(result.error || 'Unauthorized');
+  return {
+    id: claims.sub,
+    email: (claims.email as string | undefined) || '',
+    role: claims.role || 'authenticated',
+    metadata: (claims.user_metadata as UserMetadata | undefined) || {},
+  };
+};
+
+/**
+ * Papeis de negocio do usuario, lidos de `user_roles` com service role.
+ * O claim `role` do JWT e sempre `authenticated`, por isso a consulta a tabela.
+ */
+export const papeisDoUsuario = async (userId: string): Promise<string[]> => {
+  const { createClient } = await import('npm:@supabase/supabase-js@2');
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+  const { data, error } = await admin.from('user_roles').select('role').eq('user_id', userId);
+  if (error) throw error;
+  return ((data as { role: string }[] | null) ?? []).map((r) => r.role);
+};
+
+/**
+ * Verdadeiro quando o usuario tem ao menos um dos papeis pedidos em `user_roles`.
+ * `admin` e `service_role` do JWT continuam passando (chamadas internas).
+ */
+export const hasRole = async (user: AuthUser, roles: string[]): Promise<boolean> => {
+  if (user.role === 'service_role') return true;
+  try {
+    const papeis = await papeisDoUsuario(user.id);
+    return papeis.some((p) => roles.includes(p));
+  } catch {
+    return false;
   }
-
-  return result.user;
 };
 
-export const hasRole = (user: AuthUser, roles: string[]): boolean => {
-  return roles.includes(user.role);
-};
-
-export const isAdmin = (user: AuthUser): boolean => {
-  return hasRole(user, ['admin', 'service_role']);
-};
+export const isAdmin = async (user: AuthUser): Promise<boolean> =>
+  hasRole(user, ['admin', 'service_role']);
 
 export default {
-  verifyToken,
+  claimsDoToken,
+  verifyJwt,
   requireAuth,
+  papeisDoUsuario,
   hasRole,
   isAdmin,
 };
