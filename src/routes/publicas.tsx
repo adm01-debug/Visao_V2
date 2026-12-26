@@ -28,5 +28,10 @@ export const publicasRoutes = (
       element={withRouteErrorBoundary(<EvidenceSharePage />, 'Cópia compartilhada')}
     />
     <Route path="/pricing" element={<Navigate to="/precos" replace />} />
+    <Route
+      path="/acesso-negado"
+      element={withRouteErrorBoundary(<AcessoNegado />, 'Acesso Negado')}
+    />
+    <Route path="*" element={<NotFound />} />
   </>
 );
