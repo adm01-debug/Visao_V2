@@ -1,291 +1,231 @@
-# 🔌 SDK Reference - Projeto VISÃO
+# SDK — cliente TypeScript da API pública
 
-> **Aviso de veracidade (2026-12-02).** Não existe pacote npm publicado
-> `@visao/sdk`: nenhum `package.json` do repositório declara esse nome. O SDK
-> vive em `src/sdk/` e é consumido por caminho relativo dentro do próprio app.
-> O trecho de WebSocket nativo deste guia também é proposta — ver o aviso em
-> `docs/WEBSOCKET_GUIDE.md`.
+O SDK é **código dentro deste repositório**, não um pacote publicado. Não existe
+`@visao/sdk` no npm: o cliente vive em `src/sdk/visao-api-client.ts` e os tipos
+do contrato em `src/sdk/visao-api.ts`, ambos gerados a partir de
+`public/openapi.yaml` por `node scripts/generate-api-sdk.mjs`.
 
-## Visão Geral
+| Coisa | Onde |
+| --- | --- |
+| Cliente | `src/sdk/visao-api-client.ts` |
+| Tipos do contrato | `src/sdk/visao-api.ts` |
+| Contrato | `public/openapi.yaml` |
+| Gerador | `scripts/generate-api-sdk.mjs` |
+| Verificação de sincronia | `npm run sdk:check` |
+| Servidor | edge `public-api` (`supabase/functions/public-api/`) |
 
-SDK para integração com o sistema VISÃO via API REST e WebSocket.
+> Não edite `src/sdk/visao-api.ts` à mão: ele é sobrescrito pelo gerador. A
+> fonte da verdade é `public/openapi.yaml`.
 
 ---
 
-## 1. Instalação
+## 1. Instalar
 
-```bash
-npm install @visao/sdk
-# ou
-yarn add @visao/sdk
+Não há instalação por pacote. O cliente é importado por caminho relativo dentro
+do app:
+
+```ts
+import { VisaoClient } from '@/sdk/visao-api-client';
 ```
 
+Para usar de fora do repositório, copie `src/sdk/visao-api-client.ts` e
+`src/sdk/visao-api.ts`; eles não têm dependência externa além do `fetch` nativo.
+
 ---
 
-## 2. Configuração
+## 2. Configurar
 
-```typescript
-import { VisaoClient } from '@visao/sdk';
+```ts
+import { VisaoClient } from '@/sdk/visao-api-client';
 
 const client = new VisaoClient({
-  baseUrl: 'https://api.visao.app',
-  apiKey: 'your-api-key',
-  projectId: 'your-project-id',
+  token: '<jwt do usuário>', // obrigatório
+  // baseUrl tem padrão: https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api
 });
 ```
+
+Opções de `VisaoClientOptions`:
+
+| Opção | Obrigatória | Padrão |
+| --- | --- | --- |
+| `token` | sim | — (vai em `Authorization: Bearer`) |
+| `baseUrl` | não | `https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api` |
+| `fetchFn` | não | `fetch` global (útil em teste) |
+
+Não existe `apiKey` nem `projectId`: a API aceita **somente** o JWT do Supabase
+do usuário. O token sai do login, que é do Supabase — não do SDK.
 
 ---
 
 ## 3. Autenticação
 
-### API Key
+O login e o tempo real **não** passam pelo SDK; são do Supabase
+(`@supabase/supabase-js`, já configurado em `src/integrations/supabase/client.ts`).
 
-```typescript
-// Header
-Authorization: Bearer <api-key>
+```ts
+import { supabase } from '@/integrations/supabase/client';
+
+const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+if (error) throw error;
+
+const client = new VisaoClient({ token: data.session.access_token });
 ```
 
-### JWT
-
-```typescript
-const { session } = await client.auth.signIn({
-  email: 'user@example.com',
-  password: 'password',
-});
-
-// Usar session.access_token
-```
+A edge `public-api` valida o JWT contra o GoTrue e aplica RLS com o usuário do
+token. Sem `Authorization` a resposta é `401` com código `UNAUTHORIZED`.
 
 ---
 
-## 4. Câmeras
+## 4. Métodos
 
-### Listar
+Todos os métodos devolvem `Promise` e lançam `Error` com a mensagem
+`VISÃO API <status>: <corpo>` quando a resposta não é 2xx.
 
-```typescript
-const cameras = await client.cameras.list();
-```
+### Estado
 
-### Obter
+| Método | Chamada HTTP |
+| --- | --- |
+| `health()` | `GET /v1/health` |
+| `status()` | `GET /v1/status` |
 
-```typescript
-const camera = await client.cameras.get('camera-id');
-```
+### Câmeras
 
-### Criar
+| Método | Chamada HTTP |
+| --- | --- |
+| `listCameras({ page, limit, filter, order })` | `GET /v1/cameras` |
+| `getCamera(id)` | `GET /v1/cameras/{id}` |
+| `createCamera({ name, location, latitude?, longitude? })` | `POST /v1/cameras` |
+| `updateCamera(id, { name?, location?, latitude?, longitude?, version? })` | `PATCH /v1/cameras/{id}` |
+| `deleteCamera(id)` | `DELETE /v1/cameras/{id}` |
+| `armCamera(id, reason?)` | `POST /v1/cameras/{id}/arm` |
+| `disarmCamera(id, reason)` | `POST /v1/cameras/{id}/disarm` |
 
-```typescript
-const camera = await client.cameras.create({
-  name: 'Câmera Entrada',
-  rtspUrl: 'rtsp://192.168.1.100:554/stream',
-  location: { lat: -23.5505, lng: -46.6333 },
-});
-```
+`updateCamera` usa concorrência otimista: envie o `version` que recebeu. Versão
+desatualizada devolve `409` ("Camera not found, without access or version
+conflict").
 
-### Atualizar
+### Zonas
 
-```typescript
-await client.cameras.update('camera-id', {
-  name: 'Câmera Entrada Principal',
-});
-```
+| Método | Chamada HTTP |
+| --- | --- |
+| `listZones({ camera_id })` | `GET /v1/zones` |
+| `createZone({ camera_id, name, type, points, color?, is_active? })` | `POST /v1/zones` |
+| `updateZone(id, { name?, type?, points?, color?, is_active? })` | `PATCH /v1/zones/{id}` |
+| `deleteZone(id)` | `DELETE /v1/zones/{id}` |
 
-### Deletar
+`type` aceita `intrusion`, `loitering`, `counting`, `perimeter` ou `exclusion`.
+`points` é a lista de vértices do polígono no quadro da câmera.
 
-```typescript
-await client.cameras.delete('camera-id');
-```
+### Pessoas
 
----
+| Método | Chamada HTTP |
+| --- | --- |
+| `listPeople({ page, limit, filter, order })` | `GET /v1/people` |
+| `getPerson(id)` | `GET /v1/people/{id}` |
+| `createPerson({ name, list_type?, role?, department?, notes?, photo_url?, is_active? })` | `POST /v1/people` |
+| `updatePerson(id, {...})` | `PATCH /v1/people/{id}` |
+| `deletePerson(id)` | `DELETE /v1/people/{id}` |
 
-## 5. Alertas
+`list_type` aceita `none`, `whitelist`, `blacklist` ou `vip`.
 
-### Listar
+### Alertas
 
-```typescript
-const alerts = await client.alerts.list({
-  severity: ['high', 'critical'],
-  startDate: '2026-01-01',
-  endDate: '2026-01-06',
-});
-```
+| Método | Chamada HTTP |
+| --- | --- |
+| `getAlert(id)` | `GET /v1/alerts/{id}` |
+| `acknowledgeAlert(id)` | `POST /v1/alerts/{id}/acknowledge` |
+| `deleteAlert(id)` | `DELETE /v1/alerts/{id}` |
+| `panic({ camera_id?, description? })` | `POST /v1/panic` |
 
-### Marcar como Lido
-
-```typescript
-await client.alerts.markAsRead('alert-id');
-```
-
-### Webhook
-
-```typescript
-client.alerts.onNew((alert) => {
-  console.log('Novo alerta:', alert);
-});
-```
-
----
-
-## 6. Reconhecimento Facial
-
-### Registrar Pessoa
-
-```typescript
-const person = await client.recognition.registerPerson({
-  name: 'João Silva',
-  imageBase64: 'data:image/jpeg;base64,...',
-  group: 'employees',
-});
-```
-
-### Buscar Pessoa
-
-```typescript
-const match = await client.recognition.identify({
-  imageBase64: 'data:image/jpeg;base64,...',
-  threshold: 0.6,
-});
-```
-
-### Comparar Faces
-
-```typescript
-const result = await client.recognition.compare({
-  image1: 'base64...',
-  image2: 'base64...',
-});
-// result.similarity: 0.0 - 1.0
-```
-
-Os helpers do cliente gerado são `client.identifyFace({ image_base64 | image_url, threshold, limit })`
-e `client.compareFaces({ image1_base64, image2_base64, threshold })` — mesmos campos das rotas
-`POST /v1/recognition/identify` e `POST /v1/recognition/compare`.
-
----
-
-## 7. Zonas
-
-### Criar Zona
-
-```typescript
-const zone = await client.zones.create({
-  name: 'Área Restrita',
-  type: 'restricted',
-  cameraId: 'camera-id',
-  polygon: [
-    { x: 0.1, y: 0.1 },
-    { x: 0.9, y: 0.1 },
-    { x: 0.9, y: 0.9 },
-    { x: 0.1, y: 0.9 },
-  ],
-});
-```
-
----
-
-## 8. Gravações
-
-### Listar
-
-```typescript
-const recordings = await client.recordings.list({
-  cameraId: 'camera-id',
-  startDate: '2026-01-01T00:00:00Z',
-  endDate: '2026-01-01T23:59:59Z',
-});
-```
-
-### Download
-
-```typescript
-const url = await client.recordings.getDownloadUrl('recording-id');
-```
-
----
-
-## 9. WebSocket
-
-### Conectar
-
-```typescript
-const ws = client.realtime.connect();
-
-ws.subscribe('alerts', (alert) => {
-  console.log('Alert:', alert);
-});
-
-ws.subscribe('camera:camera-id', (event) => {
-  console.log('Camera event:', event);
-});
-```
+Não existe `markAsRead`: o equivalente é `acknowledgeAlert`. A lista de alertas
+sai por `listEvents` e o recorte agregado por `eventsSummary`.
 
 ### Eventos
 
-| Canal         | Evento      | Payload            |
-| ------------- | ----------- | ------------------ |
-| `alerts`      | Novo alerta | `Alert`            |
-| `camera:{id}` | Status      | `CameraStatus`     |
-| `recognition` | Match       | `RecognitionMatch` |
-| `zones:{id}`  | Violação    | `ZoneViolation`    |
+| Método | Chamada HTTP |
+| --- | --- |
+| `listEvents({ from, to, filter, page, limit })` | `GET /v1/events` |
+| `eventsSummary({ from, to, filter })` | `GET /v1/events/summary` |
+
+### Gravações e clipes
+
+| Método | Chamada HTTP |
+| --- | --- |
+| `listRecordings({ status, camera_id, from, to, page, limit })` | `GET /v1/recordings` |
+| `createRecording({ camera_id, file_url, start_time, end_time, duration?, thumbnail_url? })` | `POST /v1/recordings` |
+| `recordingUrl(id, ttl = 3600)` | `GET /v1/recordings/{id}/url` |
+| `deleteRecording(id)` | `DELETE /v1/recordings/{id}` |
+| `clipUrl(id, ttl = 3600)` | `GET /v1/clips/{id}/url` |
+
+`ttl` é em segundos; as URLs assinadas expiram nele.
+
+### Análise
+
+| Método | Chamada HTTP |
+| --- | --- |
+| `analyticsDashboard({ days })` | `GET /v1/analytics/dashboard` |
+| `analyticsAlerts({ days, group_by })` | `GET /v1/analytics/alerts` |
+| `analyticsRecognition({ days, group_by })` | `GET /v1/analytics/recognition` |
+
+`group_by` aceita `day` ou `hour`.
+
+### Reconhecimento facial
+
+| Método | Chamada HTTP |
+| --- | --- |
+| `identifyFace({ image_base64?, image_url?, threshold?, limit? })` | `POST /v1/recognition/identify` |
+| `compareFaces({ image1_base64?, image2_base64?, image1?, image2?, threshold? })` | `POST /v1/recognition/compare` |
+
+O cadastro de pessoa **não** passa pelo SDK: `createPerson` guarda os dados e a
+foto (`photo_url`); o encoding facial é gerado pelo processamento interno.
 
 ---
 
-## 10. Tipos
+## 5. Tratamento de erro
 
-```typescript
-interface Camera {
-  id: string;
-  name: string;
-  rtspUrl: string;
-  status: 'online' | 'offline';
-  location?: {
-    lat: number;
-    lng: number;
-  };
-}
-
-interface Alert {
-  id: string;
-  type: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
-  cameraId: string;
-  timestamp: string;
-  acknowledged: boolean;
-}
-
-interface Person {
-  id: string;
-  name: string;
-  group: string;
-  encoding: number[];
-  createdAt: string;
+```ts
+try {
+  await client.getCamera(id);
+} catch (e) {
+  // "VISÃO API 404: {...}"
+  console.error(e instanceof Error ? e.message : e);
 }
 ```
 
----
-
-## 11. Rate Limits
-
-| Endpoint       | Limite  |
-| -------------- | ------- |
-| `/cameras`     | 100/min |
-| `/alerts`      | 200/min |
-| `/recognition` | 50/min  |
-| `/recordings`  | 30/min  |
+Os códigos de negócio (`UNAUTHORIZED`, `VALIDATION_ERROR`, ...) vêm no corpo,
+dentro de `error.code` — ver `docs/API_CONVENTIONS.md`.
 
 ---
 
-## 12. Erros
+## 6. Tempo real
 
-| Código | Descrição    |
-| ------ | ------------ |
-| 400    | Bad Request  |
-| 401    | Unauthorized |
-| 403    | Forbidden    |
-| 404    | Not Found    |
-| 429    | Rate Limited |
-| 500    | Server Error |
+Não existe WebSocket no SDK. Os eventos chegam pelo **Supabase Realtime**:
+
+```ts
+import { supabase } from '@/integrations/supabase/client';
+
+const canal = supabase
+  .channel('alerts-tela')
+  .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'alerts' }, (payload) => {
+    console.log('Novo alerta:', payload.new);
+  })
+  .subscribe();
+
+// ao desmontar
+supabase.removeChannel(canal);
+```
+
+Para sistemas externos, o caminho é o **webhook de saída** descrito em
+`docs/WEBHOOKS.md`.
 
 ---
 
-**Última atualização:** 06/01/2026
+## 7. Regerar o SDK
+
+```bash
+npm run sdk:check   # falha se `src/sdk/visao-api.ts` estiver fora de sincronia
+node scripts/generate-api-sdk.mjs   # reescreve os tipos a partir de public/openapi.yaml
+```
+
+Mudou a API? Altere `public/openapi.yaml` primeiro, rode o gerador e commite os
+três arquivos juntos.
