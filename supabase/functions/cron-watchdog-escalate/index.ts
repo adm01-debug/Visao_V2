@@ -115,24 +115,32 @@ Deno.serve(async (req) => {
     }));
     const { error: insErr } = await supabase.from('cron_watchdog_escalations').insert(audit);
     if (insErr) {
-      log.error(String(JSON.stringify({
-          level: 'error',
-          fn: 'cron-watchdog-escalate',
-          msg: 'audit_insert_failed',
-          err: insErr.message,
-        })));
+      log.error(
+        String(
+          JSON.stringify({
+            level: 'error',
+            fn: 'cron-watchdog-escalate',
+            msg: 'audit_insert_failed',
+            err: insErr.message,
+          })
+        )
+      );
     }
 
-    log.info(String(JSON.stringify({
-        level: 'warn',
-        fn: 'cron-watchdog-escalate',
-        msg: 'escalated',
-        consecutive,
-        total_problems: totalProblems,
-        jobs: jobnames.length,
-        delivered,
-        delivery_error: deliveryError,
-      })));
+    log.info(
+      String(
+        JSON.stringify({
+          level: 'warn',
+          fn: 'cron-watchdog-escalate',
+          msg: 'escalated',
+          consecutive,
+          total_problems: totalProblems,
+          jobs: jobnames.length,
+          delivered,
+          delivery_error: deliveryError,
+        })
+      )
+    );
 
     return json({
       ok: true,
@@ -144,11 +152,15 @@ Deno.serve(async (req) => {
       delivery_error: deliveryError,
     });
   } catch (e) {
-    log.error(String(JSON.stringify({
-        level: 'error',
-        fn: 'cron-watchdog-escalate',
-        error: e instanceof Error ? e.message : String(e),
-      })));
+    log.error(
+      String(
+        JSON.stringify({
+          level: 'error',
+          fn: 'cron-watchdog-escalate',
+          error: e instanceof Error ? e.message : String(e),
+        })
+      )
+    );
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

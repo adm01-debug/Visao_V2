@@ -1,5 +1,13 @@
 import { useState, useCallback, useEffect } from 'react';
-import { Shield, Smartphone, Loader2, CheckCircle2, QrCode, Trash2, PlusCircle } from 'lucide-react';
+import {
+  Shield,
+  Smartphone,
+  Loader2,
+  CheckCircle2,
+  QrCode,
+  Trash2,
+  PlusCircle,
+} from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -122,9 +130,7 @@ export function SecurityMFAPanel() {
         toast.success('Fator removido');
         setConfirmandoRemocao(null);
         const { data } = await supabase.auth.mfa.listFactors();
-        const restantes = (data?.totp ?? []).filter(
-          (f) => f.status === 'verified' && f.id !== id
-        );
+        const restantes = (data?.totp ?? []).filter((f) => f.status === 'verified' && f.id !== id);
         // O nivel AAL2 so continua valido enquanto a conta tiver ao menos um
         // fator verificado; sem nenhum, o proximo login volta a pedir so a senha.
         if (restantes.length === 0) {
