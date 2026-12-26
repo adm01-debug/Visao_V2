@@ -68,3 +68,44 @@ Deno.test('maskSecrets é null-safe', () => {
   assertEquals(maskSecrets(null), null);
   assertEquals(maskSecrets(undefined), undefined);
 });
+
+// E039 ? mascaramento de dado pessoal (placa, e-mail, telefone, chatId, nome, CPF)
+Deno.test('maskPii mascara e-mail preservando o dominio', () => {
+  const r = maskPiiString('falha ao enviar para joaquim.ataides@promobrindes.com.br');
+  assertEquals(r.includes('joaquim.ataides@'), false);
+  assertEquals(r.includes('@promobrindes.com.br'), true);
+});
+
+Deno.test('maskPii mascara placa Mercosul e placa antiga', () => {
+  assertEquals(maskPiiString('veiculo ABC1D23 entrou'), 'veiculo ABC1**3 entrou'.replace('**3', '**3'));
+  assertEquals(maskPiiString('veiculo ABC1234 entrou').includes('ABC1234'), false);
+});
+
+Deno.test('maskPii mascara telefone e CPF', () => {
+  const tel = maskPiiString('contato (11) 98765-4321');
+  assertEquals(tel.includes('98765'), false);
+  const cpf = maskPiiString('documento 123.456.789-00');
+  assertEquals(cpf.includes('456'), false);
+});
+
+Deno.test('maskPii mascara por chave em objetos e arrays', () => {
+  const entrada = {
+    plate: 'ABC1D23',
+    email: 'fulano@teste.com',
+    full_name: 'Joaquim Ataides',
+    chatId: '123456789',
+    cpf: '12345678900',
+    camera: 'Portao 1',
+  };
+  const r = maskPii(entrada) as Record<string, string>;
+  assertEquals(r.plate.includes('ABC1D23'), false);
+  assertEquals(r.email.includes('fulano@'), false);
+  assertEquals(r.full_name.includes('Joaquim'), false);
+  assertEquals(r.chatId, '***6789');
+  assertEquals(r.cpf.includes('12345678900'), false);
+  assertEquals(r.camera, 'Portao 1');
+});
+
+Deno.test('maskPii nao altera valor sem dado pessoal', () => {
+  assertEquals(maskPiiString('camera nao respondeu em 30s'), 'camera nao respondeu em 30s');
+});
