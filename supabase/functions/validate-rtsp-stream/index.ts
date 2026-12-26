@@ -4,7 +4,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://esm.sh/zod@3.23.8';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
-import { maskSecrets } from '../_shared/maskSecrets.ts';
 import {
   assertSafeHostname,
   describeOnce,

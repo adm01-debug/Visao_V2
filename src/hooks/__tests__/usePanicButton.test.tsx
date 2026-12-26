@@ -3,12 +3,11 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 
-const { fromMock, insertMock, updateMock, orderLimitMock, invalidateQueries, toastMock } =
+const { fromMock, insertMock, orderLimitMock, invalidateQueries, toastMock } =
   vi.hoisted(() => ({
     insertMock: vi.fn(),
     updateEqMock: undefined as unknown,
     fromMock: vi.fn(),
-    updateMock: vi.fn(),
     orderLimitMock: vi.fn(),
     invalidateQueries: vi.fn(),
     toastMock: vi.fn(),
