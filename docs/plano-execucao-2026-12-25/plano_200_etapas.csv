@@ -42,7 +42,7 @@ E040,Deixar só os endereços atuais na lista de origens aceitas pelas edges,2,O
 E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,pendente,,,,
 E042,"Aplicar no Supabase Auth a política de senha, sessão e tentativas",2,N-129 N-145 N-147,infra,R3,P,E041,E039 E040 E043 E044,D14,sim,pendente,,,,
 E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,pendente,,,,
-E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
+E044,Provar em E2E que um visualizador não abre as páginas de administrador,concluida,#PENDENTE,2026-12-27,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
 E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,copilot,778,aguardando-ci,2026-12-26
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
 E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,concluida,copilot,#PENDENTE,,2026-12-27
