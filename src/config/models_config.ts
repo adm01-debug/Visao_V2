@@ -58,6 +58,18 @@ export const MODEL_CONFIG = {
   },
 };
 
+/**
+ * Nomes de arquivo (sem sufixo) dos 3 modelos que a tela de rosto carrega:
+ * detector, landmarks e descriptor. É o que precisa existir em `public/models`
+ * — o teste `models_config.test.ts` confere cada manifesto e os shards que ele
+ * cita, então um arquivo faltando não passa despercebido.
+ */
+export const MODELOS_LOCAIS = [
+  'tiny_face_detector_model',
+  'face_landmark_68_model',
+  'face_recognition_model',
+] as const;
+
 export function getModelUrl(): string {
   return MODEL_CONFIG.urls[MODEL_CONFIG.source];
 }
