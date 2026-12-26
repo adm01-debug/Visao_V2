@@ -1,15 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ClipCard } from '@/components/recordings/ClipCard';
 
 /**
- * E050 / D36 — gravação é prova: os botões de apagar só existem para quem tem
+ * E050 / D36 — gravação é prova: a opção de apagar só existe para quem tem
  * `recordings.delete`. O piso por papel já dava a permissão só ao admin, então
- * não há migration: o que se prova é a guarda da tela.
- *
- * O teste mira o `ClipCard`, que é o componente onde a opção "Excluir" vive e
- * onde a página passa `podeExcluir`. Menus Radix não abrem por clique no jsdom,
- * por isso se verifica a presença do gatilho e a prop, não o item flutuante.
+ * não houve migration: o que se prova aqui é a guarda da tela.
  */
 const clip = {
   id: 'a1',
@@ -25,8 +21,7 @@ const clip = {
   thumbnail_url: 'https://x/a.jpg',
 } as never;
 
-function renderCard(podeExcluir?: boolean) {
-  const onDelete = vi.fn();
+function abrirMenu(podeExcluir?: boolean) {
   render(
     <ClipCard
       clip={clip}
@@ -34,32 +29,52 @@ function renderCard(podeExcluir?: boolean) {
       onSelect={vi.fn()}
       onPlay={vi.fn()}
       onDownload={vi.fn()}
-      onDelete={onDelete}
+      onDelete={vi.fn()}
       podeExcluir={podeExcluir}
     />
   );
-  return onDelete;
+  fireEvent.pointerDown(screen.getByLabelText(/Mais op/i), {
+    button: 0,
+    ctrlKey: false,
+    pointerType: 'mouse',
+  });
 }
 
-describe('ClipCard - apagar gravação (E050)', () => {
-  it('sem podeExcluir, o menu não oferece a ação de excluir', () => {
-    renderCard(false);
-    const gatilho = screen.getByLabelText(/Mais op/i);
-    expect(gatilho).toBeDefined();
-    // O menu está renderizado no componente; a opção Excluir não pode existir.
+describe('ClipCard - apagar gravacao (E050)', () => {
+  it('sem podeExcluir o menu abre com Reproduzir e Download, sem Excluir', async () => {
+    abrirMenu(false);
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu.textContent).toContain('Download'));
+    expect(menu.textContent).toContain('Reproduzir');
+    expect(menu.textContent).not.toContain('Excluir');
     expect(screen.queryByText('Excluir')).toBeNull();
   });
 
-  it('com podeExcluir, o menu desenha a opcao Excluir', async () => {
-    renderCard(true);
-    const gatilho = screen.getByLabelText(/Mais op/i);
-    fireEvent.pointerDown(gatilho, { button: 0, ctrlKey: false, pointerType: 'mouse' });
-    const item = await screen.findByText('Excluir');
-    expect(item).toBeDefined();
+  it('com podeExcluir o menu abre com a opcao Excluir', async () => {
+    abrirMenu(true);
+    const menu = await screen.findByRole('menu');
+    await waitFor(() => expect(menu.textContent).toContain('Excluir'));
   });
 
-  it('onDelete nao e chamado sem interacao', () => {
-    const onDelete = renderCard(false);
-    expect(onDelete).not.toHaveBeenCalled();
+  it('onDelete so dispara clicando em Excluir', async () => {
+    const onDelete = vi.fn();
+    render(
+      <ClipCard
+        clip={clip}
+        isSelected={false}
+        onSelect={vi.fn()}
+        onPlay={vi.fn()}
+        onDownload={vi.fn()}
+        onDelete={onDelete}
+        podeExcluir
+      />
+    );
+    fireEvent.pointerDown(screen.getByLabelText(/Mais op/i), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: 'mouse',
+    });
+    fireEvent.click(await screen.findByText('Excluir'));
+    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 });
