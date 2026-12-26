@@ -21,6 +21,7 @@ import { requireAuth, hasRole, type AuthUser } from '../_shared/auth.ts';
 import { handleCors, addCorsHeaders, getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
+import { createLogger } from '../_shared/logger.ts';
 import { sanitizePathName, validatePathBody } from '../_shared/mediamtxPath.ts';
 
 const FN = 'mediamtx-proxy';
@@ -35,11 +36,9 @@ const ADMIN_ROLES = (Deno.env.get('MEDIAMTX_ADMIN_ROLES') ?? '')
   .map((s) => s.trim())
   .filter(Boolean);
 
-type Level = 'info' | 'warn' | 'error';
-const log = (level: Level, msg: string, meta: Record<string, unknown> = {}) =>
-  console.log(
-    JSON.stringify(maskSecrets({ level, fn: FN, msg, ...meta, ts: new Date().toISOString() }))
-  );
+// E039: um unico caminho de registro, o mesmo das outras edges, que mascara
+// segredo e dado pessoal dentro do proprio Logger.
+const log = createLogger(FN);
 
 function json(body: unknown, status: number, req: Request): Response {
   const res = new Response(body === null ? 'null' : JSON.stringify(body), {
@@ -80,7 +79,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method !== 'POST') return json({ error: 'method-not-allowed' }, 405, req);
 
   if (!MEDIAMTX_API_URL || !MEDIAMTX_API_USER || !MEDIAMTX_API_PASS) {
-    log('error', 'missing-upstream-config');
+    log.error('missing-upstream-config');
     return json({ error: 'proxy-misconfigured' }, 500, req);
   }
 
@@ -111,7 +110,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const papeisExigidos = ADMIN_ROLES.length > 0 ? ADMIN_ROLES : ['admin', 'manager'];
     const authorized = await hasRole(user, papeisExigidos);
     if (!authorized) {
-      log('warn', 'mutation-denied', { uid: user.id, action, papeisExigidos });
+      log.warn('mutation-denied', { uid: user.id, action, papeisExigidos });
       return json({ error: 'forbidden' }, 403, req);
     }
   }
@@ -145,7 +144,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
         const v = validatePathBody(rawBody);
         if (!v.ok) {
-          log('warn', 'body-rejected', { reason: v.reason, uid: user.id });
+          log.warn('body-rejected', { reason: v.reason, uid: user.id });
           return json({ error: 'invalid-config', reason: v.reason }, 400, req);
         }
         if (typeof v.value!.source !== 'string' || (v.value!.source as string).length < 3) {
@@ -158,7 +157,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           body: JSON.stringify(v.value),
         });
         const txt = await r.text();
-        log('info', 'path-add', { uid: user.id, name: s.value, status: r.status });
+        log.info('path-add', { uid: user.id, name: s.value, status: r.status });
         return json(
           r.ok
             ? { ok: true }
@@ -173,7 +172,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         if (!s.ok) return json({ error: 'invalid-name', reason: s.reason }, 400, req);
         // BUG FIX: verbo DELETE + endpoint /delete/ (o hook antigo usava POST /remove/ => 404).
         const r = await mtxFetch(`/v3/config/paths/delete/${s.value}`, { method: 'DELETE' });
-        log('info', 'path-remove', { uid: user.id, name: s.value, status: r.status });
+        log.info('path-remove', { uid: user.id, name: s.value, status: r.status });
         return json(r.ok ? { ok: true } : { error: 'upstream' }, r.ok ? 200 : 502, req);
       }
 
@@ -183,7 +182,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   } catch (e) {
     const err = e as Error;
     const aborted = err?.name === 'AbortError';
-    log('error', 'proxy-exception', { err: String(err?.message ?? err), aborted });
+    log.error('proxy-exception', { err: String(err?.message ?? err), aborted });
     return json({ error: aborted ? 'upstream-timeout' : 'proxy-error' }, aborted ? 504 : 500, req);
   }
 });
