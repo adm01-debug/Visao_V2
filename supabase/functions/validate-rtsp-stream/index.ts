@@ -52,8 +52,11 @@ function json(body: unknown, status = 200): Response {
 }
 
 // Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
-const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
-  log[level](msg, meta);
+const logEvento = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  meta: Record<string, unknown> = {}
+) => log[level](msg, meta);
 
 async function resolveVaultUrl(
   cameraId: string,
