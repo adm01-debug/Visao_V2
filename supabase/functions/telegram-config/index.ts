@@ -6,6 +6,7 @@
  *
  * GET  -> { ok, chatId, sendPhotos }  (o token NUNCA volta para o navegador)
  * POST -> { ok, chatId }              (grava token no vault, chat id e filtros)
+ *                                     (token vazio = mantém o token já salvo)
  *
  * Autorização: `auth.getUser()` com o JWT do próprio dono; `user_id` vem sempre
  * do JWT, nunca do corpo. O cron (service_role) lê o token por
@@ -55,12 +56,18 @@ Deno.serve(async (req) => {
     const { data: chatId } = await admin.rpc('telegram_chat_id_do_usuario', {
       p_user_id: userId,
     });
+    const { data: credencial } = await admin.rpc('telegram_credential_para_envio', {
+      p_user_id: userId,
+    });
+    const linha = Array.isArray(credencial) ? credencial[0] : credencial;
     return json({
       ok: true,
       configured: Boolean(existente),
       enabled: existente?.enabled ?? false,
       chatId: (chatId as string | null) ?? '',
       sendPhotos: true,
+      /** Só o fato de existir token; o valor nunca sai do servidor (E056). */
+      hasToken: Boolean(linha?.bot_token),
     });
   }
 
@@ -78,19 +85,35 @@ Deno.serve(async (req) => {
     ? corpo.alertTypes.filter((t): t is string => typeof t === 'string')
     : undefined;
 
-  if (!/^\d{6,}:[A-Za-z0-9_-]{20,}$/.test(botToken)) {
+  /**
+   * E056 — token vazio no POST significa "manter o que já está no vault".
+   * A tela nunca mostra o token de volta, então salvar chat id ou filtros sem
+   * redigitar o token precisa continuar funcionando.
+   */
+  if (botToken && !/^\d{6,}:[A-Za-z0-9_-]{20,}$/.test(botToken)) {
     return json({ ok: false, error: 'bot_token_invalido' }, 400);
   }
   if (!/^-?\d{4,20}$/.test(chatId) && !/^@[A-Za-z0-9_]{4,32}$/.test(chatId)) {
     return json({ ok: false, error: 'chat_id_invalido' }, 400);
   }
 
-  const { error: erroVault } = await admin.rpc('guardar_telegram_token', {
-    p_user_id: userId,
-    p_nome: VAULT_FN,
-    p_token: botToken,
-  });
-  if (erroVault) return json({ ok: false, error: `vault: ${erroVault.message}` }, 500);
+  if (botToken) {
+    const { error: erroVault } = await admin.rpc('guardar_telegram_token', {
+      p_user_id: userId,
+      p_nome: VAULT_FN,
+      p_token: botToken,
+    });
+    if (erroVault) return json({ ok: false, error: `vault: ${erroVault.message}` }, 500);
+  } else {
+    // Sem token novo: exigir que já exista um salvo, senão o aviso nunca sai.
+    const { data: salvo } = await admin.rpc('telegram_credential_para_envio', {
+      p_user_id: userId,
+    });
+    const linha = Array.isArray(salvo) ? salvo[0] : salvo;
+    if (!linha?.bot_token) {
+      return json({ ok: false, error: 'bot_token_ausente' }, 400);
+    }
+  }
 
   const linhas = {
     user_id: userId,

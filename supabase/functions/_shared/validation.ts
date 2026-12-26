@@ -116,7 +116,8 @@ export const testContextSchema = z
   .optional();
 
 export const sendTelegramSchema = z.object({
-  botToken: z.string().min(10, 'botToken is required'),
+  /** E056 — vazio = usar o token guardado no vault do usuário logado. */
+  botToken: z.string().optional(),
   chatId: z.string().min(1, 'chatId is required'),
   message: z.string().min(1).max(4096, 'Message too long'),
   parseMode: z.enum(['HTML', 'Markdown']).default('HTML'),
