@@ -92,7 +92,7 @@ E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,
 E091,Baixar a biblioteca de rosto só quando a detecção for ligada,5,N-263,código-front,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,pendente,,,,
-E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,pendente,,,,
+E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,concluida,copilot,#788,aguardando-ci,2026-12-26
 E095,Registrar em produção as migrations que já estão valendo,5,N-280,banco,R3,M,E094,,,sim,pendente,,,,
 E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,E095,,,sim,pendente,,,,
 E097,Remover dados fictícios e scripts avulsos que apontam para a produção,5,N-288,limpeza,R1,P,E005,E092 E094 E100 E101,,não,pendente,,,,
