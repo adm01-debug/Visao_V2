@@ -1,50 +1,14 @@
 /**
  * Controles que existiam na UI sem destino nenhum.
  *
- * 1. "Ver todas" no grid de câmeras do dashboard era um <button> sem onClick.
- * 2. "Exportar" no mapa de calor era um <Button> sem onClick, no cabeçalho da
- *    página, longe dos dados; agora vive no cabeçalho do componente.
+ * O "Ver todas" do grid antigo (`DashboardCameraGrid`) saiu junto com o
+ * painel aposentado na E072 — o grid que está em uso é o `WidgetBoard` do
+ * `DashboardV2`, coberto pelos testes do dashboard.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
-import { DashboardCameraGrid } from '@/components/dashboard/DashboardCameraGrid';
 import { HeatmapHeader } from '@/components/heatmap/HeatmapHeader';
-
-describe('DashboardCameraGrid — "Ver todas"', () => {
-  function renderGrid() {
-    return render(
-      <MemoryRouter>
-        <DashboardCameraGrid
-          uiCameras={[]}
-          priorityCameras={[]}
-          normalCameras={[]}
-          onlineCameras={0}
-          totalCameras={0}
-          cameras={[]}
-          cameraLayout="3x3"
-          enableStreams={false}
-          showMap={false}
-          aiAnalysisCameras={new Set()}
-          onSelectCamera={vi.fn()}
-          onToggleAiAnalysis={vi.fn()}
-        />
-      </MemoryRouter>
-    );
-  }
-
-  it('é um link e aponta para a lista de câmeras', () => {
-    renderGrid();
-    const link = screen.getByRole('link', { name: 'Ver todas' });
-    expect(link).toHaveAttribute('href', '/cameras');
-  });
-
-  it('não deixa nenhum botão "Ver todas" sem destino', () => {
-    renderGrid();
-    expect(screen.queryByRole('button', { name: 'Ver todas' })).toBeNull();
-  });
-});
 
 describe('HeatmapHeader — "Exportar"', () => {
   const base = {
