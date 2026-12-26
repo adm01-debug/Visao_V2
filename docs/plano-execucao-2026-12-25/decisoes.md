@@ -423,7 +423,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque gravação é prova, o código já define assim o piso e a permissão avulsa cobre exceções.
 - **Etapas bloqueadas:** E050
 - **Sem resposta:** Não mudar a tela; o comportamento de hoje continua.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a recomendação **(A)** em E050 (26/12/2026): só quem tem `recordings.delete` vê e usa os botões de apagar gravação; o piso atual já dava a permissão só ao administrador, então **nenhuma migration foi necessária**. Se o dono quiser gerentes apagando, basta conceder a permissão avulsa em Usuários, sem mudar código.
 
 ## D37 — Você tem ou vai ter algum equipamento ou serviço que precise conversar com o VISÃO, como catraca, alarme por MQTT, Slack ou SMS?
 

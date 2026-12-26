@@ -387,7 +387,7 @@ export function RecordingsPage() {
               >
                 <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
               </Button>
-              {selectedClips.size > 0 && (
+              {selectedClips.size > 0 && podeExcluir && (
                 <Button
                   variant="destructive"
                   size="sm"
@@ -592,6 +592,7 @@ export function RecordingsPage() {
                 onPlay={() => setPlayingClip(clip)}
                 onDownload={() => handleDownloadClip(clip)}
                 onDelete={() => setDeleteConfirm(clip)}
+                podeExcluir={podeExcluir}
               />
             ))}
           </div>
@@ -664,13 +665,15 @@ export function RecordingsPage() {
                         Download
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="text-[hsl(var(--severity-critical))]"
-                        onClick={() => setDeleteConfirm(clip)}
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        Excluir
-                      </DropdownMenuItem>
+                      {podeExcluir && (
+                        <DropdownMenuItem
+                          className="text-[hsl(var(--severity-critical))]"
+                          onClick={() => setDeleteConfirm(clip)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Excluir
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardContent>
@@ -734,6 +737,7 @@ export function RecordingsPage() {
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteClip}
+              disabled={!podeExcluir}
               className="bg-[hsl(var(--severity-critical))] hover:bg-[hsl(var(--severity-critical))]/90 text-destructive-foreground"
             >
               Excluir
