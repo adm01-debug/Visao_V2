@@ -154,7 +154,11 @@ const app = ['src/App.tsx', ...(readdirSync('src/routes', { recursive: true }) |
   .map((f) => (f.startsWith('src/') ? f : `src/routes/${f.split(sep).join('/')}`))
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n');
-check('UI', app.includes('/manutencao'), 'a rota /manutencao sumiu das rotas (src/routes/ + App.tsx)');
+check(
+  'UI',
+  app.includes('/manutencao'),
+  'a rota /manutencao sumiu das rotas (src/routes/ + App.tsx)'
+);
 check(
   'UI',
   /path="\/manutencao"[\s\S]{0,200}minRole="admin"/.test(app),

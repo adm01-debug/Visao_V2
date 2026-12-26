@@ -279,7 +279,13 @@ export function lerUrls(raiz) {
           texto: ler(raiz, relativo),
           abs: path.join(raiz, relativo),
         }))
-      : [{ rel: ARQUIVO_ROTAS, texto: ler(raiz, ARQUIVO_ROTAS), abs: path.join(raiz, ARQUIVO_ROTAS) }];
+      : [
+          {
+            rel: ARQUIVO_ROTAS,
+            texto: ler(raiz, ARQUIVO_ROTAS),
+            abs: path.join(raiz, ARQUIVO_ROTAS),
+          },
+        ];
   const lazyPages = lerLazyPages(raiz);
   // Aceita tambem o lazy condicional (`const X = import.meta.env.DEV ? lazy(() => import('...'))`).
   const lazyRe =
@@ -333,9 +339,7 @@ export function lerUrls(raiz) {
       });
     }
   }
-  return urls
-    .filter((u) => u.caminho)
-    .sort((a, b) => a.caminho.localeCompare(b.caminho));
+  return urls.filter((u) => u.caminho).sort((a, b) => a.caminho.localeCompare(b.caminho));
 }
 
 /**
