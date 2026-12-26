@@ -17,7 +17,7 @@
 //   - Timeout defensivo no upstream + mascaramento de segredos nos logs.
 // -----------------------------------------------------------------------------
 
-import { requireAuth, type AuthUser } from '../_shared/auth.ts';
+import { requireAuth, hasRole, type AuthUser } from '../_shared/auth.ts';
 import { handleCors, addCorsHeaders, getCorsHeaders } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
@@ -105,13 +105,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const mutating = action === 'add' || action === 'remove';
 
   if (mutating) {
-    const authorized = ADMIN_ROLES.length === 0 ? true : ADMIN_ROLES.includes(user.role);
+    // E033: o claim `role` do JWT e sempre `authenticated`; o papel de negocio
+    // vem de `user_roles`. Antes, ADMIN_ROLES nunca casava (ou vinha vazio e
+    // liberava todo mundo). Padrao: admin ou manager.
+    const papeisExigidos = ADMIN_ROLES.length > 0 ? ADMIN_ROLES : ['admin', 'manager'];
+    const authorized = await hasRole(user, papeisExigidos);
     if (!authorized) {
-      log('warn', 'mutation-denied', { uid: user.id, role: user.role, action });
+      log('warn', 'mutation-denied', { uid: user.id, action, papeisExigidos });
       return json({ error: 'forbidden' }, 403, req);
-    }
-    if (ADMIN_ROLES.length === 0) {
-      log('warn', 'mutation-open-no-role-gate', { uid: user.id, action });
     }
   }
 

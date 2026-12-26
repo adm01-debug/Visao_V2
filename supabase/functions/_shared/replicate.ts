@@ -181,24 +181,8 @@ export function errorResponse(err: unknown): Response {
   });
 }
 
-/** Verify Supabase JWT from Authorization header. Returns userId or null. */
-export async function verifyJwt(req: Request): Promise<string | null> {
-  const auth = req.headers.get('Authorization');
-  if (!auth?.startsWith('Bearer ')) return null;
-  const token = auth.slice(7);
-  try {
-    const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!
-    );
-    const { data, error } = await supabase.auth.getClaims(token);
-    if (error || !data?.claims) return null;
-    return data.claims.sub as string;
-  } catch {
-    return null;
-  }
-}
+// Movido para auth.ts (E033): um unico caminho de conferencia de login.
+export { verifyJwt } from './auth.ts';
 
 /** Model registry — community hashes pinned for reproducibility. */
 export const INSIGHTFACE_MODELS = {
