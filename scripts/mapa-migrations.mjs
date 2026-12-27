@@ -43,8 +43,27 @@ async function sql(query) {
 // Palavras que aparecem depois de CREATE ... mas nao sao nome de objeto
 // (EXECUTE FUNCTION, POLICY ... TO public, etc.).
 const NOT_A_NAME = new Set([
-  'to', 'for', 'on', 'using', 'with', 'as', 'or', 'and', 'not', 'if', 'exists', 'concurrently',
-  'public', 'authenticated', 'anon', 'service_role', 'all', 'select', 'insert', 'update', 'delete',
+  'to',
+  'for',
+  'on',
+  'using',
+  'with',
+  'as',
+  'or',
+  'and',
+  'not',
+  'if',
+  'exists',
+  'concurrently',
+  'public',
+  'authenticated',
+  'anon',
+  'service_role',
+  'all',
+  'select',
+  'insert',
+  'update',
+  'delete',
 ]);
 
 /** Objetos que um arquivo declara criar. */
@@ -54,36 +73,62 @@ function objectsOf(text) {
   const policies = new Map(); // policy -> tabela
   const jobs = new Set();
   const clean = (v) =>
-    v.replace(/^public\./, '').replace(/^"(.*)"$/, '$1').replace(/"/g, '').trim().toLowerCase();
+    v
+      .replace(/^public\./, '')
+      .replace(/^"(.*)"$/, '$1')
+      .replace(/"/g, '')
+      .trim()
+      .toLowerCase();
 
   let m;
-  const tableRe = /\bcreate\s+(?:or\s+replace\s+)?(?:table|view|materialized\s+view)\s+(?:if\s+not\s+exists\s+)?([a-zA-Z0-9_."]+)/gi;
+  const tableRe =
+    /\bcreate\s+(?:or\s+replace\s+)?(?:table|view|materialized\s+view)\s+(?:if\s+not\s+exists\s+)?([a-zA-Z0-9_."]+)/gi;
   while ((m = tableRe.exec(text)) !== null) {
     const n = clean(m[1]);
     if (!NOT_A_NAME.has(n)) tables.add(n);
   }
-  const fnRe = /\bcreate\s+(?:or\s+replace\s+)?function\s+(?:[a-zA-Z0-9_."]+\.)?([a-zA-Z0-9_"]+)\s*\(/gi;
+  const fnRe =
+    /\bcreate\s+(?:or\s+replace\s+)?function\s+(?:[a-zA-Z0-9_."]+\.)?([a-zA-Z0-9_"]+)\s*\(/gi;
   while ((m = fnRe.exec(text)) !== null) {
     const n = clean(m[1]);
     if (!NOT_A_NAME.has(n)) functions.add(n);
   }
   // `on <schema>.<tabela>` — o schema faz parte da chave em pg_policies.
-  const polRe = /\bcreate\s+policy\s+(?:"([^"]+)"|([a-zA-Z0-9_]+))\s+on\s+(?:([a-zA-Z0-9_]+)\.)?(?:"([^"]+)"|([a-zA-Z0-9_]+))/gi;
+  // Formas vistas: `on users`, `on public.users`, `on storage.objects`.
+  const polRe =
+    /\bcreate\s+policy\s+(?:"([^"]+)"|([a-zA-Z0-9_]+))\s+on\s+((?:[a-zA-Z0-9_]+\.)?(?:"[^"]+"|[a-zA-Z0-9_]+))/gi;
   while ((m = polRe.exec(text)) !== null) {
-    const schema = (m[3] ?? 'public').toLowerCase();
-    const tbl = (m[4] ?? m[5]).toLowerCase();
-    policies.set((m[1] ?? m[2]).toLowerCase(), `${schema}.${tbl}`);
+    const pol = (m[1] ?? m[2]).toLowerCase();
+    const target = m[3].replace(/"/g, '').toLowerCase();
+    const parts = target.split('.');
+    // Sem qualificacao o schema e `public`. Com duas partes ja esta qualificado;
+    // tres partes (`public.public.users`) sao reduzidas ao par final.
+    const schema = parts.length >= 2 ? parts[parts.length - 2] : 'public';
+    const tbl = parts[parts.length - 1];
+    policies.set(pol, `${schema}.${tbl}`);
   }
-  const jobRe = /cron\.schedule\s*\(\s*'([^']+)'/gi;
-  while ((m = jobRe.exec(text)) !== null) jobs.add(m[1].toLowerCase());
+  // So `cron.schedule(` cria job; `cron.unschedule` e `cron.alter_job` mexem no que ja existe.
+  const jobRe = /\bcron\.schedule\s*\(\s*'([^']+)'/gi;
+  while ((m = jobRe.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
+    if (before.includes('unschedule')) continue;
+    // `cron.schedule` dentro de comentario (`--` ate o fim da linha) nao conta.
+    const lineStart = text.lastIndexOf('\n', m.index) + 1;
+    if (text.slice(lineStart, m.index).includes('--')) continue;
+    jobs.add(m[1].toLowerCase());
+  }
 
   return { tables, functions, policies, jobs };
 }
 
 async function catalog() {
   const [tables, funcs, policies, jobs] = await Promise.all([
-    sql(`select c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v','m','p','f');`),
-    sql(`select p.proname as name from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','storage');`),
+    sql(
+      `select c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','v','m','p','f');`
+    ),
+    sql(
+      `select p.proname as name from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','storage');`
+    ),
     sql(`select schemaname||'.'||tablename||'.'||policyname as name from pg_policies;`),
     sql(`select jobname as name from cron.job;`).catch(() => []),
   ]);
@@ -111,7 +156,9 @@ function classify(decl, have) {
 }
 
 async function main() {
-  const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
+  const files = readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort();
   const have = await catalog();
 
   const byVersion = new Map();
@@ -163,7 +210,11 @@ async function main() {
     return;
   }
   console.log(`migrations: ${rows.length} | projeto: ${PROJECT_REF}`);
-  console.log(Object.entries(summary).map(([k, v]) => `${k}=${v}`).join('  '));
+  console.log(
+    Object.entries(summary)
+      .map(([k, v]) => `${k}=${v}`)
+      .join('  ')
+  );
   console.log(`versoes repetidas: ${duplicates.length}`);
   for (const [v, list] of duplicates) console.log(`  ${v}: ${list.length} arquivos`);
 }
@@ -173,10 +224,16 @@ function renderMd(d) {
   const L = [];
   L.push('# 17 — Mapa de migrations: repositorio x producao');
   L.push('');
-  L.push(`Gerado por \`node scripts/mapa-migrations.mjs --md\` em **${d.generated_at}** contra o projeto \`${d.project}\`.`);
+  L.push(
+    `Gerado por \`node scripts/mapa-migrations.mjs --md\` em **${d.generated_at}** contra o projeto \`${d.project}\`.`
+  );
   L.push('');
-  L.push('O criterio **nao** e a linha em `schema_migrations`: e o objeto existir no catalogo do banco.');
-  L.push('Cada arquivo e classificado pelo que ele cria (tabela, view, funcao, policy, job de cron) e pela');
+  L.push(
+    'O criterio **nao** e a linha em `schema_migrations`: e o objeto existir no catalogo do banco.'
+  );
+  L.push(
+    'Cada arquivo e classificado pelo que ele cria (tabela, view, funcao, policy, job de cron) e pela'
+  );
   L.push('resposta do catalogo de producao (`pg_class`, `pg_proc`, `pg_policies`, `cron.job`).');
   L.push('');
   L.push('## Resumo');
@@ -188,7 +245,8 @@ function renderMd(d) {
     substituido: 'versao repetida, superada por outro arquivo da mesma versao',
     parcial: 'parte dos objetos existe — o arquivo foi aplicado pela metade ou por outro caminho',
     ausente: 'nenhum objeto do arquivo existe no banco',
-    'sem-objeto': 'o arquivo nao cria tabela, funcao, policy nem job (so ALTER, GRANT, COMMENT, INSERT)',
+    'sem-objeto':
+      'o arquivo nao cria tabela, funcao, policy nem job (so ALTER, GRANT, COMMENT, INSERT)',
   };
   for (const [k, v] of Object.entries(d.summary).sort((a, b) => b[1] - a[1])) {
     L.push(`| **${k}** | ${v} | ${pct(v)} | ${meaning[k] ?? ''} |`);
@@ -197,14 +255,20 @@ function renderMd(d) {
   L.push('');
   L.push('## Versoes repetidas');
   L.push('');
-  L.push('O Supabase usa a versao (prefixo numerico) como chave; dois arquivos com a mesma versao sao um');
-  L.push('problema de `db push`. A proposta e renomear os arquivos abaixo, mantendo o conteudo, para que a');
+  L.push(
+    'O Supabase usa a versao (prefixo numerico) como chave; dois arquivos com a mesma versao sao um'
+  );
+  L.push(
+    'problema de `db push`. A proposta e renomear os arquivos abaixo, mantendo o conteudo, para que a'
+  );
   L.push('versao volte a ser unica.');
   L.push('');
   L.push('| Versao | Arquivos | Proposta |');
   L.push('| ------ | -------- | -------- |');
   for (const { version, files } of d.duplicates) {
-    const prop = files.map((f, i) => (i === 0 ? f : `${f.replace(version, version + '01')}`)).join('<br>');
+    const prop = files
+      .map((f, i) => (i === 0 ? f : `${f.replace(version, version + '01')}`))
+      .join('<br>');
     L.push(`| \`${version}\` | ${files.map((f) => '`' + f + '`').join('<br>')} | ${prop} |`);
   }
   L.push('');
@@ -213,26 +277,42 @@ function renderMd(d) {
     if (!list.length) return;
     L.push(`## ${title} (${list.length})`);
     L.push('');
-    if (note) { L.push(note); L.push(''); }
+    if (note) {
+      L.push(note);
+      L.push('');
+    }
     L.push('| Arquivo | Objetos | Faltando | Exemplos do que falta |');
     L.push('| ------- | ------- | -------- | --------------------- |');
     for (const r of list) {
-      L.push(`| \`${r.file}\` | ${r.objects} | ${r.missing} | ${r.details.map((x) => '`' + x + '`').join(', ') || '—'} |`);
+      L.push(
+        `| \`${r.file}\` | ${r.objects} | ${r.missing} | ${r.details.map((x) => '`' + x + '`').join(', ') || '—'} |`
+      );
     }
     L.push('');
   };
-  section('Ausentes — nenhum objeto existe', 'ausente',
-    'Estes arquivos **nao** valem em producao. Cada um precisa de decisao propria antes de qualquer repair:');
-  section('Parciais — parte dos objetos existe', 'parcial',
-    'Aplicados pela metade. **Nao** entram no repair: o repair aqui esconderia tabela ou funcao faltando.');
-  section('Sem objeto comparavel', 'sem-objeto',
-    'Nao criam tabela, funcao, policy nem job. Para estes, a unica comparacao possivel e a linha em');
+  section(
+    'Ausentes — nenhum objeto existe',
+    'ausente',
+    'Estes arquivos **nao** valem em producao. Cada um precisa de decisao propria antes de qualquer repair:'
+  );
+  section(
+    'Parciais — parte dos objetos existe',
+    'parcial',
+    'Aplicados pela metade. **Nao** entram no repair: o repair aqui esconderia tabela ou funcao faltando.'
+  );
+  section(
+    'Sem objeto comparavel',
+    'sem-objeto',
+    'Nao criam tabela, funcao, policy nem job. Para estes, a unica comparacao possivel e a linha em'
+  );
   section('Aplicados', 'aplicado', 'Tudo o que o arquivo cria ja existe no banco.');
   section('Substituidos', 'substituido', 'Versao repetida superada.');
   L.push('## Lista de repair proposta');
   L.push('');
   const okRepair = d.rows.filter((r) => r.status === 'aplicado' || r.status === 'substituido');
-  L.push(`Podem ser marcados como aplicados (${okRepair.length} arquivos) — o objeto existe, so o registro falta.`);
+  L.push(
+    `Podem ser marcados como aplicados (${okRepair.length} arquivos) — o objeto existe, so o registro falta.`
+  );
   L.push('Comando, **somente depois de aprovado**:');
   L.push('');
   L.push('```bash');
@@ -245,4 +325,7 @@ function renderMd(d) {
   return L.join('\n');
 }
 
-main().catch((e) => { console.error(e.message); process.exit(1); });
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

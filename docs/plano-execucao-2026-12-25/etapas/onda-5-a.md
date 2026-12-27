@@ -201,14 +201,24 @@ flowchart LR
 - **Escopo, NÃO fazer:** Só SELECT no banco; não gravar em `schema_migrations`.
 - **Arquivos/objetos:** `scripts/mapa-migrations.mjs` (novo), `docs/estado/17-MAPA-MIGRATIONS.md` (novo)
 - **Checklist de conclusão:**
-  - [ ] `node scripts/mapa-migrations.mjs --json` → total igual a ls supabase/migrations | wc -l
-  - [ ] Linhas sem classificação no mapa → 0
-  - [ ] Resultado registrado no plano, com a decisão de fluxo: seguir ou fechar o item
+  - [x] `node scripts/mapa-migrations.mjs --json` → total **473** = `ls supabase/migrations | wc -l` **473**
+  - [x] Linhas sem classificação no mapa → **0**
+  - [x] Resultado registrado: **seguir para a E095** com os 301 aplicados + 1 substituído = **302 arquivos seguros para repair**
   - [ ] PR do registro mergeada, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-280 → parcial, fecha em E095
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Apagar o script e o documento.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
+
+- **Resultado (2026-12-27):** ✅ `scripts/mapa-migrations.mjs` + `docs/estado/17-MAPA-MIGRATIONS.md`.
+  - `aplicado=301`, `parcial=42`, `sem-objeto=114`, `ausente=15`, `substituido=1` (total 473).
+  - **3 versões repetidas:** `20251219` (5 arquivos), `20261206000000` (2) e `20261210160000` (2).
+  - **Ausências reais, que NÃO entram no repair:** `kpi_goals` (20261218100000) e `rate_limit_hits` +
+    `consume_rate_limit` + `limpar_rate_limit_expirados` (20261226180000) **não existem** em produção —
+    confirmado por `to_regclass`. E os jobs `webhook-retry-tick`, `tick-timelapse-capture-mark` e
+    `ensure-future-partitions-daily` **não estão agendados** (70 jobs ativos, nenhum deles).
+  - **Falsos negativos que eu eliminei no caminho:** `to`/`for`/`public` nao sao nome de policy; `storage.objects`
+    perdia o schema; `cron.unschedule`/`cron.alter_job` nao criam job; `cron.schedule` dentro de comentario nao conta.
 
 ### E095 — Registrar em produção as migrations que já estão valendo
 
