@@ -73,10 +73,10 @@
 - **Escopo, NÃO fazer:** Não baixar ssdMobilenetv1, expressão nem idade: não são usados. Não tirar o jsdelivr do CSP aqui: outra peça pode depender dele.
 - **Arquivos/objetos:** `src/config/models_config.ts`, `src/config/models_config.test.ts`, `public/models/README.md`, `public/models/*` (novos)
 - **Checklist de conclusão:**
-  - [x] Resposta de D24 registrada em `decisoes.md` — opção (A), modelos no próprio site
-  - [x] `npx vitest run src/config/models_config.test.ts` → 6/6 (inclui conferir cada manifesto e os shards que ele cita em `public/models`)
-  - [x] `sha256sum` de `public/models/*` → 7/7 OK contra a tabela do README
-  - [x] `du -sm public/models` → **7** (7.023.338 bytes, dentro do limite de 8 MB)
+  - [ ] Resposta de D24 registrada em `decisoes.md`
+  - [ ] `npx vitest run src/config/models_config.test.ts` → 0 falhas
+  - [ ] sha256sum `public/models/*` → iguais aos do README
+  - [ ] du -sm public/models → 8 ou menos
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: em /face-recognition, a aba Rede mostra os modelos vindos de /models com 200 e nenhum pedido a cdn.jsdelivr.net

@@ -41,7 +41,7 @@
 ```
 src/
 ├── components/     # Componentes React reutilizáveis
-├── contexts/       # Context providers (auth, theme)
+├── contexts/       # Context providers (auth, i18n, theme)
 ├── hooks/          # Custom hooks (business logic)
 ├── pages/          # Páginas/rotas da aplicação
 ├── types/          # TypeScript interfaces

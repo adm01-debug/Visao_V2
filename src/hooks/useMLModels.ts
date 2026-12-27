@@ -60,6 +60,7 @@ const debugLog = (_message: string, ..._args: unknown[]) => {
 class ModelCache {
   private static instance: ModelCache | null = null;
   // Estáticas: persistem entre instâncias e survives double-mount
+  private static backendReady = false;
   static backendInitialized = false;
   private static cocoLoadFailed = false;
   private static poseLoadFailed = false;
@@ -80,6 +81,7 @@ class ModelCache {
       if (preferGPU) {
         await tf.setBackend('webgl');
         await tf.ready();
+        ModelCache.backendReady = true;
         ModelCache.backendInitialized = true;
         ModelCache.lastBackend = 'webgl';
         return 'webgl';
@@ -90,6 +92,7 @@ class ModelCache {
     try {
       await tf.setBackend('wasm');
       await tf.ready();
+      ModelCache.backendReady = true;
       ModelCache.backendInitialized = true;
       ModelCache.lastBackend = 'wasm';
       return 'wasm';
@@ -98,6 +101,7 @@ class ModelCache {
     }
     await tf.setBackend('cpu');
     await tf.ready();
+    ModelCache.backendReady = true;
     ModelCache.backendInitialized = true;
     ModelCache.lastBackend = 'cpu';
     return 'cpu';

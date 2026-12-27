@@ -15,10 +15,9 @@
 - **Escopo, NÃO fazer:** Não criar usuário novo, não alterar `user_roles` em produção e não tratar este teste como prova da RLS do banco.
 - **Arquivos/objetos:** `tests/e2e/rbac-papeis.spec.ts` (novo), `tests/e2e/helpers/discoverAuthRoutes.ts`
 - **Checklist de conclusão:**
-  - [x] 🔄 Reconferido em 27/12/2026: `rbac-papeis.spec.ts` e `helpers/rotasComMinRole.ts` já estão na `main`
-  - [x] `npx playwright test rbac-papeis --project=chromium --list` → 52 casos em 1 arquivo, nenhum pulado fora do skip por `E2E_TEST_*`
-  - [ ] Execução real com `E2E_TEST_EMAIL`/`E2E_TEST_PASSWORD` → NÃO VERIFICADO: as credenciais de teste não estão nesta sessão; o spec é auto-skip sem elas
-  - [x] `getRotasComMinRole()` devolve 26 rotas e `grep -c 'minRole=' src/App.tsx` devolve 26 — contagem igual
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] `npx playwright test rbac-papeis --project=chromium` com `E2E_TEST_*` → todos passam, 0 pulados
+  - [ ] Com `viewer`, o relatório lista um caso por rota com `minRole`; contagem igual a `grep -c 'minRole=' src/App.tsx`
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-398 → resolvido (E044)
 - **Evidência a anexar:** link da PR e saídas do checklist.
@@ -95,16 +94,16 @@
 - **Escopo, NÃO fazer:** Não publicar se `SILICONFLOW_API_KEY` não estiver em produção: a IA pararia. Não mexer nas 5 funções InsightFace.
 - **Arquivos/objetos:** `supabase/functions/_shared/visionProvider.ts`, `supabase/functions/_shared/__tests__/visionProvider_test.ts`, `src/lib/edgeErrorReason.ts`, `.env.example`, `docs/LGPD-TRANSFERENCIA-EXTERNA.md`
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [x] Resposta de D19 registrada em `decisoes.md`
-  - [x] `grep -rn "lovable.dev" supabase/functions --include=*.ts` → 0 linhas
-  - [x] `deno test --allow-all supabase/functions/_shared/__tests__/visionProvider_test.ts` → 0 falhas
-  - [x] `npx vitest run src/lib/__tests__/edgeErrorReason.test.ts` → 0 falhas
-  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
-  - [x] Em produção: Chamada autenticada a detect-faces com imagem de teste responde 200 e o log da função cita só siliconflow
-  - [x] Inventário atualizado: N-172 → resolvido (E047)
-  - [x] Inventário atualizado: N-118 → parcial, fecha em E178
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] Resposta de D19 registrada em `decisoes.md`
+  - [ ] `grep -rn "lovable.dev" supabase/functions --include=*.ts` → 0 linhas
+  - [ ] `deno test --allow-all supabase/functions/_shared/__tests__/visionProvider_test.ts` → 0 falhas
+  - [ ] `npx vitest run src/lib/__tests__/edgeErrorReason.test.ts` → 0 falhas
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
+  - [ ] Em produção: Chamada autenticada a detect-faces com imagem de teste responde 200 e o log da função cita só siliconflow
+  - [ ] Inventário atualizado: N-172 → resolvido (E047)
+  - [ ] Inventário atualizado: N-118 → parcial, fecha em E178
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter o commit e republicar as 7 funções.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -153,15 +152,15 @@
 - **Escopo, NÃO fazer:** Não remover lovable-tagger nem `previewAuthStorage.ts` nesta PR.
 - **Arquivos/objetos:** `src/components/OAuthButtons.tsx`, `src/pages/auth/AuthForms.tsx`, `src/integrations/lovable/index.ts`, `package.json`, `package-lock.json`, `src/__tests__/components/magicLink.test.tsx`
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [x] Resposta de D08 registrada em `decisoes.md`
-  - [x] `grep -rn "cloud-auth-js" src package.json` → 0 linhas
-  - [x] `npm run check:lockfile-parity` → sai 0
-  - [x] `npx vitest run src/__tests__/components/magicLink.test.tsx` → 0 falhas
-  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] Publicação da Vercel READY no sha do merge → id registrado
-  - [x] Em produção: em /auth, o botão Google abre accounts.google.com e volta logado (opção A) ou não aparece (opção B)
-  - [x] Inventário atualizado: N-146 → resolvido (E049)
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] Resposta de D08 registrada em `decisoes.md`
+  - [ ] `grep -rn "cloud-auth-js" src package.json` → 0 linhas
+  - [ ] `npm run check:lockfile-parity` → sai 0
+  - [ ] `npx vitest run src/__tests__/components/magicLink.test.tsx` → 0 falhas
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Publicação da Vercel READY no sha do merge → id registrado
+  - [ ] Em produção: em /auth, o botão Google abre accounts.google.com e volta logado (opção A) ou não aparece (opção B)
+  - [ ] Inventário atualizado: N-146 → resolvido (E049)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

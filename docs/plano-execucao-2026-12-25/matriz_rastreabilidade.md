@@ -77,7 +77,7 @@
 | N-133 | Lista de IPs autorizados (painel, hook, log) | 🟨 | E085 |
 | N-137 | Varredura OWASP com ZAP | ❌ | E188 |
 | N-138 | Repositório privado | ⚠️ | D43 (E197) |
-| N-143 | CSP sem unsafe-inline | ✅ | E032 (resolvido por terceiros, provado) |
+| N-143 | CSP sem unsafe-inline | 🟨 | E032 |
 | N-144 | Upload de avatar | ✅ | excluído, ver excluidos.md |
 | N-145 | Confirmação automática de e-mail | ⚠️ | E041, E042 · D14 |
 | N-146 | Entrar com Google | ❌ | E048, E049 · D08 |

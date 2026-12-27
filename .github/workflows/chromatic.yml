@@ -1,7 +1,8 @@
 name: Chromatic
 
-# So manual: rodava a cada merge apenas `npm run build || true`, que o CI ja faz e que aqui nunca reprova.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

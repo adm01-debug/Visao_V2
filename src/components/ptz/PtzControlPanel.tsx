@@ -347,7 +347,7 @@ export function PtzControlPanel({ cameraId, cameraName }: PtzControlPanelProps) 
           <TabsContent value="presets" className="pt-3">
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
               {Array.from({ length: 16 }, (_, i) => i + 1).map((n) => {
-                const preset = ptz.presets.find((p) => p.preset_number === n);
+                const preset = ptz.presets.find((p: any) => p.preset_number === n);
                 return (
                   <div key={n} className="relative group">
                     <Button
