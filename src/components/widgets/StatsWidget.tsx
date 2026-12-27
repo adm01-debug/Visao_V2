@@ -4,6 +4,7 @@ import { useCameras } from '@/hooks/useCameras';
 import { useAlerts } from '@/hooks/useAlerts';
 import { usePeopleCountFromAnalyses } from '@/hooks/usePeopleCountFromAnalyses';
 import { cn } from '@/lib/utils';
+import { cameraNoAr } from '@/lib/cameraStatus';
 
 export function StatsWidget() {
   const { cameras, loading: camerasLoading } = useCameras();
@@ -11,8 +12,7 @@ export function StatsWidget() {
   const { totalPeople, loading: peopleLoading } = usePeopleCountFromAnalyses();
 
   const stats = React.useMemo(() => {
-    const onlineCameras =
-      cameras?.filter((c) => c.status === 'online' || c.status === 'alert').length || 0;
+    const onlineCameras = cameras?.filter((c) => cameraNoAr(c.status)).length || 0;
     const totalCameras = cameras?.length || 0;
     const criticalAlerts =
       alerts?.filter((a) => a.severity === 'critical' || a.severity === 'high').length || 0;
