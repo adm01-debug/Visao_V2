@@ -30,7 +30,7 @@ E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N
 E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,
 E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,pendente,,,,
 E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,,,sim,pendente,,,,
-E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,pendente,,,,
+E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,copilot,resolvido-por-terceiros,herdado,2026-12-27
 E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,pendente,,,,
 E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E033,E030 E032 E037 E038,,não,pendente,,,,
 E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
@@ -39,9 +39,9 @@ E037,Buscar no servidor os destinatários dos avisos enviados pela tela,2,N-160,
 E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E039,Mascarar segredo e dado pessoal em todo registro das edges,2,N-152,edge,R2,M,E005,E038 E041 E042 E043,,não,pendente,,,,
 E040,Deixar só os endereços atuais na lista de origens aceitas pelas edges,2,OBS-10-05,edge,R2,M,E006,E037 E038 E041 E042,,não,pendente,,,,
-E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,pendente,,,,
+E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,concluida,copilot,medido-em-producao,herdado,2026-12-27
 E042,"Aplicar no Supabase Auth a política de senha, sessão e tentativas",2,N-129 N-145 N-147,infra,R3,P,E041,E039 E040 E043 E044,D14,sim,pendente,,,,
-E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,pendente,,,,
+E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,concluida,copilot,resolvido-por-terceiros,herdado,2026-12-27
 E044,Provar em E2E que um visualizador não abre as páginas de administrador,concluida,#PENDENTE,2026-12-27,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
 E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,copilot,778,aguardando-ci,2026-12-26
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
@@ -63,7 +63,7 @@ E061,Preparar o relatório por e-mail para cobrir o mês inteiro,3,N-105,edge,R2
 E062,Agendar o envio do relatório mensal no dia 1,3,N-105,banco,R3,P,E059 E061,,,sim,pendente,,,,
 E063,Padronizar a guarda e a lista das edges de rotina,3,OBS-G-01,edge,R2,M,E004,E058 E059 E061 E065,,não,pendente,,,,
 E064,Aplicar a lista de segredos no banco e só depois publicar as edges de rotina,3,OBS-G-01 DIV-21,banco,R3,P,E003 E063,,,sim,pendente,,,,
-E065,Provar que as métricas de velocidade da tela chegam ao banco,3,N-331,verificação,R0,P,E005,E061 E063 E067 E068,,não,pendente,,,,
+E065,Provar que as métricas de velocidade da tela chegam ao banco,3,N-331,verificação,R0,P,E005,E061 E063 E067 E068,,não,concluida,copilot,medido-em-producao,herdado,2026-12-27
 E066,Aplicar em produção a rotina que alimenta o mapa de calor,3,N-109,banco,R3,M,E016,,,sim,pendente,,,,
 E067,"Rodar no CI todos os testes das edges, não só os de uma pasta",3,N-374,ci,R3,P,E005,E059 E061 E065 E070,,sim,pendente,,,,
 E068,"Fazer o envio de alertas reportar falha de WhatsApp e de canal sem entrega, com teste",3,N-374,edge,R2,M,E067,E059 E063 E065 E070,,não,pendente,,,,
