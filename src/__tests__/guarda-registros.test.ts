@@ -77,10 +77,12 @@ function semComentarios(fonte: string): string {
     .join('\n');
 }
 
-const FONTES = arquivosFonte(RAIZ).map((caminho) => ({
-  caminho: relative(process.cwd(), caminho),
-  texto: semComentarios(readFileSync(caminho, 'utf8')),
-})).filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
+const FONTES = arquivosFonte(RAIZ)
+  .map((caminho) => ({
+    caminho: relative(process.cwd(), caminho),
+    texto: semComentarios(readFileSync(caminho, 'utf8')),
+  }))
+  .filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
 
 describe('E116 - registros nunca sao apagados pela tela', () => {
   for (const tabela of TABELAS_DE_REGISTRO) {
