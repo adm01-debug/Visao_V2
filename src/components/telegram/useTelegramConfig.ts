@@ -194,7 +194,8 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
       const { data, error } = await supabase.functions.invoke(
         `telegram-bot/${botId}?acao=registrar-webhook`,
         { body: { botToken: config.botToken } }
-      );      if (error) throw error;
+      );
+      if (error) throw error;
       const resposta = data as { ok?: boolean; error?: string } | null;
       if (!resposta?.ok) throw new Error(resposta?.error ?? 'Falha ao registrar o webhook');
       toast.success('Comandos ativados: /start /status /cameras /alerts');

@@ -116,7 +116,11 @@ export function usePlateDetections() {
             channels: ['telegram'],
           },
         });
-        if (error || (data as { results?: { telegram?: { success?: boolean } } })?.results?.telegram?.success !== true) {
+        if (
+          error ||
+          (data as { results?: { telegram?: { success?: boolean } } })?.results?.telegram
+            ?.success !== true
+        ) {
           toast.error('Veículo bloqueado detectado, mas o aviso no Telegram não foi enviado');
         }
       } catch {
