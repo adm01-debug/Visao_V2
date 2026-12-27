@@ -6,11 +6,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useIsFetching } from '@tanstack/react-query';
-import {
-  resetForRoute,
-  markFinalReport,
-  getCurrentReport,
-} from '@/lib/clsMonitor';
+import { resetForRoute, markFinalReport, getCurrentReport } from '@/lib/clsMonitor';
 import { appendNavigationCLS } from '@/lib/navigationCLSLog';
 
 export function useRouteCLS(): void {

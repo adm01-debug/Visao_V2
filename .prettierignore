@@ -13,6 +13,11 @@ src/sdk/visao-api.d.ts
 graphify-out/
 .claude/skills/
 
+# Manifestos de pesos dos modelos de rosto: gerados pelo conversor do TF.js,
+# baixados já nesse formato. Reformata-los quebra a comparacao por bytes com o
+# original do fabricante e nao muda nada no uso.
+public/models/*.json
+
 # inventario/estado: gerado por scripts/inventario (formato do gerador, nao do Prettier)
 inventario/estado
 

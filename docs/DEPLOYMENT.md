@@ -50,8 +50,10 @@ Rollback é imediato e não mexe no Git. Para corrigir de verdade, abra a PR.
 ## Supabase (banco e edge functions)
 
 # Ou usando docker-compose
+
 docker-compose build
-```
+
+````
 
 ### Executar container
 
@@ -61,7 +63,7 @@ docker run -d -p 80:80 --name visao visao:latest
 
 # Com docker-compose (inclui Nginx)
 docker-compose up -d
-```
+````
 
 ### Variáveis de ambiente
 

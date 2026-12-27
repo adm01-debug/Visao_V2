@@ -2529,4 +2529,3 @@ Apagados por não terem uso vivo (o `/dashboard` usa `pages/DashboardV2.tsx` + `
 - `cameras/EnhancedCameraGrid.tsx` e sua story.
 
 Linhas antigas deste plano que citam esses arquivos ficam como registro histórico.
-
