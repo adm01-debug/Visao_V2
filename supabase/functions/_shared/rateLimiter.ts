@@ -149,7 +149,7 @@ function clienteServico() {
   const url = Deno.env.get('SUPABASE_URL');
   const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !chave) return null;
-  return createClient(url, chave, { auth: { persistSession: false } });
+  return createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
