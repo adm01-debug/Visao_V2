@@ -136,8 +136,8 @@ export default {
 /**
  * Autentica uma requisicao do ponto de vista de "quem pode chamar edge de IA":
  * aceita o JWT de um usuario logado (assinatura validada pela plataforma, claims
- * conferidos aqui) OU uma chave de servico legitima (service_role / anon key no
- * header Authorization), usada por chamadas internas como public-api.
+ * conferidos aqui) OU a service_role no header Authorization, usada por chamadas
+ * internas como public-api. A anon key identifica o app, nao quem chama: nao passa.
  *
  * Devolve null quando a requisicao pode seguir, ou uma Response 401 pronta.
  */
@@ -161,11 +161,12 @@ export async function exigirUsuarioOuServico(
 
   const chaveServico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-  if ((chaveServico && token === chaveServico) || (anonKey && token === anonKey)) return null;
+  if (chaveServico && token === chaveServico) return null;
+  if (!anonKey || token === anonKey) return negado();
 
   try {
     const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, anonKey!);
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, anonKey);
     const { data, error } = await supabase.auth.getClaims(token);
     if (error || !data?.claims?.sub) return negado();
     return null;
