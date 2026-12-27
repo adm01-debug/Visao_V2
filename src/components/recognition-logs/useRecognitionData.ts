@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { supabase } from '@/integrations/supabase/client';
+import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
 
 export function useRecognitionData() {
   const { data: logs, isLoading: logsLoading } = useQuery({
@@ -115,4 +118,25 @@ export function useFilteredLogs(
   }, [filteredLogs]);
 
   return { filteredLogs, stats };
+}
+
+export function useRecognitionExport(
+  filteredLogs: ReturnType<typeof useRecognitionData>['logs'],
+  getPersonInfo: ReturnType<typeof useRecognitionData>['getPersonInfo'],
+  getCameraName: ReturnType<typeof useRecognitionData>['getCameraName']
+) {
+  const mapData = () =>
+    filteredLogs.map((log) => ({
+      'Data/Hora': format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR }),
+      Pessoa: getPersonInfo(log.person_id)?.name ?? 'Desconhecido',
+      Câmera: getCameraName(log.camera_id),
+      Reconhecido: log.recognized ? 'Sim' : 'Não',
+      Confiança: log.confidence ? `${(Number(log.confidence) * 100).toFixed(1)}%` : '-',
+    }));
+
+  const handleExportCSV = () => exportToCSV(mapData(), 'logs-reconhecimento');
+  const handleExportPDF = () =>
+    exportToPDF(mapData(), 'logs-reconhecimento', 'Logs de Reconhecimento Facial');
+
+  return { handleExportCSV, handleExportPDF };
 }
