@@ -18,7 +18,10 @@ vi.mock('sonner', () => ({
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
-  const resultado = () => (banco.erroNasMutacoes ? { data: null, error: { message: 'recusado' } } : { data: null, error: null });
+  const resultado = () =>
+    banco.erroNasMutacoes
+      ? { data: null, error: { message: 'recusado' } }
+      : { data: null, error: null };
   const query = {
     select: () => query,
     order: () => query,
@@ -31,7 +34,14 @@ vi.mock('@/integrations/supabase/client', () => {
   return {
     supabase: {
       from: () => query,
-      channel: () => ({ on: function () { return this; }, subscribe: function () { return this; } }),
+      channel: () => ({
+        on: function () {
+          return this;
+        },
+        subscribe: function () {
+          return this;
+        },
+      }),
       removeChannel: vi.fn(),
     },
   };

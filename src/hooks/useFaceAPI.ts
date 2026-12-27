@@ -160,16 +160,22 @@ export function useFaceAPI(options: UseFaceAPIOptions = {}): UseFaceAPIReturn {
         .withFaceLandmarks()
         .withFaceDescriptors();
 
-      return detections.map((d: FaceApi.WithFaceDescriptor<FaceApi.WithFaceLandmarks<{ detection: FaceApi.FaceDetection }>>) => ({
-        box: {
-          x: d.detection.box.x,
-          y: d.detection.box.y,
-          width: d.detection.box.width,
-          height: d.detection.box.height,
-        },
-        score: d.detection.score,
-        descriptor: d.descriptor,
-      }));
+      return detections.map(
+        (
+          d: FaceApi.WithFaceDescriptor<
+            FaceApi.WithFaceLandmarks<{ detection: FaceApi.FaceDetection }>
+          >
+        ) => ({
+          box: {
+            x: d.detection.box.x,
+            y: d.detection.box.y,
+            width: d.detection.box.width,
+            height: d.detection.box.height,
+          },
+          score: d.detection.score,
+          descriptor: d.descriptor,
+        })
+      );
     },
     [loadModels, modelsLoaded]
   );
