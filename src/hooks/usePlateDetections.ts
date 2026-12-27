@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { playCriticalAlertSound } from '@/lib/alertSounds';
+import { enfileirarSeOffline, MENSAGEM_NA_FILA } from '@/lib/offlineMutations';
 import {
   PlateDetection,
   RegisteredPlate,
@@ -197,17 +198,6 @@ export function usePlateDetections() {
     [user, checkPlateStatus, registeredPlates, sendBlacklistTelegramAlert]
   );
 
-  const deleteDetection = useCallback(async (id: string) => {
-    try {
-      const { error } = await supabase.from('plate_detections').delete().eq('id', id);
-      if (error) throw error;
-      setDetections((prev) => prev.filter((d) => d.id !== id));
-      toast.success('Detecção removida');
-    } catch {
-      toast.error('Erro ao remover detecção');
-    }
-  }, []);
-
   const addRegisteredPlate = useCallback(
     async (plate: RegisteredPlateInsert): Promise<RegisteredPlate | null> => {
       if (!user) {
@@ -263,12 +253,22 @@ export function usePlateDetections() {
 
   const deleteRegisteredPlate = useCallback(async (id: string) => {
     try {
-      const { error } = await supabase.from('registered_plates').delete().eq('id', id);
+      // Registro nunca é apagado: a placa sai da lista ativa e continua no
+      // banco para auditoria (E116).
+      if (await enfileirarSeOffline({ type: 'update', table: 'registered_plates', data: { id, is_active: false } })) {
+        setRegisteredPlates((prev) => prev.filter((p) => p.id !== id));
+        toast.info(MENSAGEM_NA_FILA);
+        return;
+      }
+      const { error } = await supabase
+        .from('registered_plates')
+        .update({ is_active: false })
+        .eq('id', id);
       if (error) throw error;
       setRegisteredPlates((prev) => prev.filter((p) => p.id !== id));
-      toast.success('Placa removida');
+      toast.success('Placa arquivada');
     } catch {
-      toast.error('Erro ao remover placa');
+      toast.error('Erro ao arquivar placa');
     }
   }, []);
 
@@ -295,7 +295,6 @@ export function usePlateDetections() {
     loading,
     stats,
     addDetection,
-    deleteDetection,
     addRegisteredPlate,
     updateRegisteredPlate,
     deleteRegisteredPlate,

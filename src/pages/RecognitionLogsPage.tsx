@@ -21,7 +21,6 @@ import { PaginationControls } from '@/components/PaginationControls';
 import {
   useRecognitionData,
   useFilteredLogs,
-  useRecognitionExport,
 } from '@/components/recognition-logs/useRecognitionData';
 import { RecognitionStatsCards } from '@/components/recognition-logs/RecognitionStatsCards';
 import { RecognitionLogsTable } from '@/components/recognition-logs/RecognitionLogsTable';
