@@ -7,7 +7,6 @@ const { fromMock, insertMock, orderLimitMock, invalidateQueries, toastMock } = v
   insertMock: vi.fn(),
   updateEqMock: undefined as unknown,
   fromMock: vi.fn(),
-  updateMock: vi.fn(),
   orderLimitMock: vi.fn(),
   invalidateQueries: vi.fn(),
   toastMock: vi.fn(),

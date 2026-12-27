@@ -14,6 +14,7 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  Smartphone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -92,7 +93,7 @@ function NotificationConfigComponent({
     });
   };
 
-  const _addPhone = () => {
+  const addPhone = () => {
     if (newPhone && !config.sms.recipients.includes(newPhone)) {
       updateConfig({
         sms: {
@@ -104,7 +105,7 @@ function NotificationConfigComponent({
     }
   };
 
-  const _removePhone = (phone: string) => {
+  const removePhone = (phone: string) => {
     updateConfig({
       sms: {
         ...config.sms,
@@ -241,6 +242,49 @@ function NotificationConfigComponent({
                   <Badge key={email} variant="secondary" className="gap-1">
                     {email}
                     <button onClick={() => removeEmail(email)}>
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <Separator />
+
+        {/* SMS */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Smartphone className="w-4 h-4" />
+              <Label>SMS</Label>
+            </div>
+            <Switch
+              checked={config.sms.enabled}
+              onCheckedChange={(checked) =>
+                updateConfig({ sms: { ...config.sms, enabled: checked } })
+              }
+            />
+          </div>
+          {config.sms.enabled && (
+            <div className="pl-6 space-y-2">
+              <div className="flex gap-2">
+                <Input
+                  type="tel"
+                  placeholder="+5511999999999"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                />
+                <Button variant="outline" onClick={addPhone}>
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {config.sms.recipients.map((phone) => (
+                  <Badge key={phone} variant="secondary" className="gap-1">
+                    {phone}
+                    <button onClick={() => removePhone(phone)}>
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </Badge>
