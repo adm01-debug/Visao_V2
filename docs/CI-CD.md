@@ -22,7 +22,7 @@ Pipeline de integração e deploy contínuo com GitHub Actions.
 
 | Workflow       | Trigger   | Destino        |
 | -------------- | --------- | -------------- |
-| `preview.yml`  | PR        | Vercel Preview |
+| `preview.yml`  | a pedido  | Só constrói    |
 | `deploy.yml`   | push main | Production     |
 | `rollback.yml` | manual    | Rollback       |
 

@@ -1,8 +1,20 @@
 name: PR Verify Stack & Build
 
 on:
+  # Só quando muda o que depende de versão de Node/Bun: em toda PR o `ci.yml` já constrói e o
+  # `pr-test-suite.yml` (obrigatório) já roda tipos e testes.
   pull_request:
     branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'bun.lock*'
+      - 'tsconfig*.json'
+      - 'vite.config.*'
+      - 'vitest.config.*'
+      - '.nvmrc'
+      - '.node-version'
+      - '.github/workflows/pr-verify.yml'
   workflow_dispatch:
 
 concurrency:
