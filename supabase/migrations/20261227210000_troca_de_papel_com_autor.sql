@@ -149,5 +149,5 @@ REVOKE ALL ON FUNCTION public.audit_role_changes() FROM PUBLIC, anon, authentica
 
 COMMIT;
 
--- ROLLBACK: reaplicar replace_user_role de 20260717120044 e audit_role_changes
+-- ROLLBACK: reaplicar replace_user_role de 20260712203138 e audit_role_changes
 -- de 20261226120000, e repetir os REVOKE acima.
