@@ -1,6 +1,5 @@
 import { Camera, AlertTriangle, Users, Activity, HardDrive, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsSection } from './SettingsSection';
