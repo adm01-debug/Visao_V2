@@ -135,3 +135,62 @@ verify_jwt = false
 [functions.api-keys]
 # N-182: gestao das chaves de integrador. JWT do usuario validado na funcao.
 verify_jwt = false
+
+# As edges abaixo conferem quem chama no proprio codigo, ou atendem quem nao tem login.
+# Com verify_jwt=true a plataforma recusaria a chamada antes de a funcao rodar.
+
+[functions.alertmanager-silence]
+# Login e papel de administrador conferidos na funcao (getUser + has_role).
+verify_jwt = false
+
+[functions.camera-credentials-vault]
+# Login conferido na funcao (getUser); revelar credencial so com service_role.
+verify_jwt = false
+
+[functions.check-ip]
+# Consulta sem login: devolve so o IP de quem chama e se ele esta na lista.
+verify_jwt = false
+
+[functions.csp-report]
+# O navegador envia o relatorio de CSP sozinho, sem login. So grava, com limite de tamanho.
+verify_jwt = false
+
+[functions.evidence-share]
+# Criar e revogar: login e capacidade conferidos na funcao. Abrir: link assinado, com validade e usos.
+verify_jwt = false
+
+[functions.frame-producer]
+# Chamada pelo pg_cron; autenticacao por x-internal-secret ou service_role.
+verify_jwt = false
+
+[functions.get-mapbox-token]
+# Entrega o token publico do mapa, que ja vai para o navegador.
+verify_jwt = false
+
+[functions.monitoring-center-dispatch]
+# Chamada pelo pg_cron; autenticacao por x-cron-secret (assertCronSecret).
+verify_jwt = false
+
+[functions.process-frame]
+# Login e vinculo com a organizacao conferidos na funcao.
+verify_jwt = false
+
+[functions.send-alert-notification]
+# Login conferido na funcao (so para os proprios destinatarios) ou service_role.
+verify_jwt = false
+
+[functions.telegram-bot]
+# O Telegram chama sem login. So responde ao chat configurado; registro do bot pede o token dele.
+verify_jwt = false
+
+[functions.timelapse-capture]
+# Chamada pelo pg_cron; autenticacao por x-internal-secret ou service_role.
+verify_jwt = false
+
+[functions.timelapse-render]
+# Chamada pelo pg_cron; autenticacao por x-internal-secret ou service_role.
+verify_jwt = false
+
+[functions.webhook-events-dispatch]
+# Chamada pelo pg_cron; autenticacao por x-cron-secret (assertCronSecret).
+verify_jwt = false
