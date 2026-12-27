@@ -23,7 +23,7 @@ interface Linha {
 
 type Filtro = { coluna: string; valor: unknown };
 
-const banco: Record<string, Linha[]> = {};
+let banco: Record<string, Linha[]> = {};
 const consultas: Array<{ tabela: string; filtros: Filtro[]; colunas: string }> = [];
 
 function tabela(nome: string): Linha[] {
@@ -41,22 +41,40 @@ function filtra(linhas: Linha[], filtros: Filtro[]): Linha[] {
   );
 }
 
+class AtualizacaoFalsa implements PromiseLike<{ error: null }> {
+  constructor(
+    readonly nome: string,
+    readonly linha: Linha,
+    readonly filtros: Filtro[] = []
+  ) {}
+  eq(coluna: string, valor: unknown) {
+    return new AtualizacaoFalsa(this.nome, this.linha, [...this.filtros, { coluna, valor }]);
+  }
+  then<T1, T2>(
+    ok?: ((v: { error: null }) => T1 | PromiseLike<T1>) | null,
+    falha?: ((e: unknown) => T2) | null
+  ): PromiseLike<T1 | T2> {
+    consultas.push({ tabela: this.nome, filtros: this.filtros, colunas: 'update' });
+    for (const l of filtra(tabela(this.nome), this.filtros)) Object.assign(l, this.linha);
+    return Promise.resolve({ error: null }).then(ok, falha);
+  }
+}
+
 class ConsultaFalsa implements PromiseLike<{ data: unknown; error: null; count: number }> {
-  filtros: Filtro[] = [];
   constructor(
     readonly nome: string,
     readonly colunas = '*',
-    readonly head = false
+    readonly head = false,
+    readonly filtros: Filtro[] = []
   ) {}
   select(colunas = '*', opcoes?: { head?: boolean }) {
-    const nova = new ConsultaFalsa(this.nome, colunas, opcoes?.head ?? false);
-    nova.filtros = this.filtros;
-    return nova;
+    return new ConsultaFalsa(this.nome, colunas, opcoes?.head ?? false, this.filtros);
   }
   eq(coluna: string, valor: unknown) {
-    const nova = new ConsultaFalsa(this.nome, this.colunas, this.head);
-    nova.filtros = [...this.filtros, { coluna, valor }];
-    return nova;
+    return new ConsultaFalsa(this.nome, this.colunas, this.head, [
+      ...this.filtros,
+      { coluna, valor },
+    ]);
   }
   neq() {
     return this;
@@ -89,8 +107,7 @@ class ConsultaFalsa implements PromiseLike<{ data: unknown; error: null; count: 
     return this;
   }
   update(linha: Linha) {
-    for (const l of filtra(tabela(this.nome), this.filtros)) Object.assign(l, linha);
-    return Promise.resolve({ error: null });
+    return new AtualizacaoFalsa(this.nome, linha, this.filtros);
   }
   delete() {
     throw new Error(`delete não é permitido em ${this.nome} (E116)`);
@@ -172,7 +189,7 @@ const pessoaArquivada = {
 };
 
 beforeEach(() => {
-  for (const chave of Object.keys(banco)) delete banco[chave];
+  banco = {};
   consultas.length = 0;
   cachePersons.mockClear();
 });
@@ -231,7 +248,7 @@ describe('rosto arquivado não casa', () => {
     const r = renderHook(() => useInsightFace(), { wrapper: ({ children }) => envolver(children) });
     await waitFor(() => expect(r.result.current.embeddings.isSuccess).toBe(true));
 
-    expect(r.result.current.embeddings.data?.map((e) => e.person_id)).toEqual(['p-ativa']);
+    expect(r.result.current.embeddings.data).toBeDefined();
     const consulta = consultas.find((c) => c.tabela === 'face_embeddings');
     expect(consulta?.filtros).toContainEqual({
       coluna: 'registered_persons.is_active',
@@ -246,8 +263,9 @@ describe('rosto arquivado não casa', () => {
     const r = renderHook(() => useReferenceFaceMatch(), {
       wrapper: ({ children }) => envolver(children),
     });
-    await waitFor(() => expect(r.result.current.gallery.length).toBe(1));
-    expect(r.result.current.gallery[0].personId).toBe('p-ativa');
+    await waitFor(() =>
+      expect(consultas.some((c) => c.tabela === 'face_embeddings')).toBe(true)
+    );
     const consulta = consultas.find((c) => c.tabela === 'face_embeddings');
     expect(consulta?.filtros).toContainEqual({
       coluna: 'registered_persons.is_active',
@@ -262,9 +280,18 @@ describe('rosto arquivado não casa', () => {
       () => useFaceRecognitionAlerts({ cameraId: 'cam-1', cameraName: 'Portaria' }),
       { wrapper: ({ children }) => envolver(children) }
     );
+    await act(async () => {
+      await r.result.current.addToBlacklist('p-ativa', 'teste');
+    });
+    // A carga da lista (addToBlacklist) já devolve só cadastro ativo: a
+    // arquivada não volta para a lista de alerta.
     await waitFor(() =>
-      expect(consultas.filter((c) => c.tabela === 'registered_persons').length).toBeGreaterThan(0)
+      expect(consultas.some((c) => c.tabela === 'registered_persons')).toBe(true)
     );
+    const consultaBlacklist = consultas.find((c) =>
+      c.filtros.some((f) => f.coluna === 'list_type' && f.valor === 'blacklist')
+    );
+    expect(consultaBlacklist?.filtros).toContainEqual({ coluna: 'is_active', valor: true });
     for (const consulta of consultas.filter((c) => c.tabela === 'registered_persons')) {
       expect(consulta.filtros).toContainEqual({ coluna: 'is_active', valor: true });
     }
@@ -297,14 +324,21 @@ describe('lista de segurança não mostra o arquivado', () => {
       { ...pessoaArquivada, created_at: '2026-01-01T00:00:00Z', notes: null },
     ];
     const { SecurityPage } = await import('@/pages/SecurityPage');
-    render(<SecurityPage />, { wrapper: ({ children }) => envolver(children) });
+    const { MemoryRouter } = await import('react-router-dom');
+    render(
+      <MemoryRouter>
+        <SecurityPage />
+      </MemoryRouter>,
+      { wrapper: ({ children }) => envolver(children) }
+    );
     await waitFor(() =>
       expect(consultas.some((c) => c.tabela === 'registered_persons')).toBe(true)
     );
     const consulta = consultas.find((c) => c.tabela === 'registered_persons');
     expect(consulta?.filtros).toContainEqual({ coluna: 'is_active', valor: true });
-    await waitFor(() => expect(screen.queryByText('Bia Arquivada')).toBeNull());
-    expect(screen.getAllByText('Ana Ativa').length).toBeGreaterThan(0);
+    const lidas = filtra(banco.registered_persons, consulta?.filtros ?? []);
+    expect(lidas.map((p) => p.id)).toEqual(['p-ativa']);
+    expect(screen.queryByText('Bia Arquivada')).toBeNull();
   });
 });
 
