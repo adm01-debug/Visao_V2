@@ -180,7 +180,7 @@ export function CameraCard({
         <div
           className={cn(
             'absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent',
-            'opacity-0 group-hover:opacity-100 transition-opacity duration-200'
+            'opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
           )}
         >
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between">
@@ -283,6 +283,17 @@ export function CameraCard({
                   <Settings className="w-4 h-4 mr-2" />
                   Configurações
                 </DropdownMenuItem>
+                {onToggleIa && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleIa();
+                    }}
+                  >
+                    <Brain className="w-4 h-4 mr-2" />
+                    {enableContinuousAnalysis ? 'Desligar IA' : 'Ligar IA'}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive">
                   <Trash2 className="w-4 h-4 mr-2" />

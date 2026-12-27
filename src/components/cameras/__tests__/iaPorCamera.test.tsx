@@ -12,6 +12,7 @@ vi.mock('@/components/VideoStreamPlayer', () => ({
 }));
 vi.mock('@/components/ClipRecorderControls', () => ({ ClipRecorderControls: () => null }));
 
+import { AvisoIaDesligada } from '../AvisoIaDesligada';
 import { CameraCard } from '../CameraCard';
 import { useIaPorCamera } from '@/hooks/useIaPorCamera';
 
@@ -62,6 +63,28 @@ describe('IA por câmera', () => {
 
     await user.click(botao);
     expect(screen.queryByText('IA ligada')).toBeNull();
+  });
+
+  it('também liga pelo menu da câmera, sem depender do mouse', async () => {
+    const user = userEvent.setup();
+    render(<Tela />);
+    await user.click(screen.getAllByRole('button', { name: 'Ação' })[0]!);
+    await user.click(await screen.findByRole('menuitem', { name: 'Ligar IA' }));
+    expect(screen.getByRole('button', { name: 'Análise por IA em Portaria' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+  });
+
+  it('avisa quantas estão sem IA e some quando todas estão ligadas', () => {
+    const { rerender } = render(<AvisoIaDesligada desligadas={2} total={2} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'IA desligada nas 2 câmeras. Sem a IA, a câmera não gera alerta por análise de imagem.'
+    );
+    rerender(<AvisoIaDesligada desligadas={1} total={2} />);
+    expect(screen.getByRole('status')).toHaveTextContent('em 1 de 2 câmeras');
+    rerender(<AvisoIaDesligada desligadas={0} total={2} />);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('lembra a escolha ao voltar para a tela e ignora dado estragado', () => {
