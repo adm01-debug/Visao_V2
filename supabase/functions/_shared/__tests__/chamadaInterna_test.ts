@@ -1,4 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { assertChamadaInterna } from '../cronGuard.ts';
 
 const SEGREDO = 'segredo-de-teste-da-rotina';
@@ -26,6 +27,28 @@ Deno.test('passa a rotina do banco e a outra edge', () => {
   assertEquals(resposta({ 'x-cron-secret': SEGREDO }), null);
   assertEquals(resposta({ Authorization: `Bearer ${PUBLICA}`, 'x-cron-secret': SEGREDO }), null);
   assertEquals(resposta({ Authorization: `Bearer ${SERVICO}` }), null);
+  assertEquals(resposta({ apikey: SERVICO }), null);
+});
+
+Deno.test('passa o que o supabase-js manda de verdade, nos dois formatos de chave', async () => {
+  for (const chave of [
+    'sb_secret_de_teste',
+    'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.x',
+  ]) {
+    let recebido: Headers | undefined;
+    const cliente = createClient('http://x.invalido', chave, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (alvo: RequestInfo | URL, init?: RequestInit) => {
+          recebido = new Request(alvo, init).headers;
+          return Promise.resolve(new Response('{}'));
+        },
+      },
+    });
+    await cliente.functions.invoke('process-automation-rules', { body: {} });
+    const enviados = Object.fromEntries(recebido!.entries());
+    assertEquals(resposta(enviados, { SUPABASE_SERVICE_ROLE_KEY: chave }), null, chave.slice(0, 9));
+  }
 });
 
 Deno.test('recusa o resto, em qualquer método', () => {
@@ -35,7 +58,9 @@ Deno.test('recusa o resto, em qualquer método', () => {
     { Authorization: 'Bearer inventado' },
     { Authorization: SERVICO },
     { Authorization: 'Bearer ' },
-    { apikey: SERVICO },
+    { apikey: PUBLICA },
+    { apikey: SEGREDO },
+    { apikey: '' },
     { 'x-cron-secret': '' },
     { 'x-cron-secret': `${SEGREDO}x` },
     { 'x-cron-secret': SERVICO },
@@ -51,5 +76,6 @@ Deno.test('segredo não configurado recusa, e a outra edge continua passando', (
   assertEquals(resposta({ 'x-cron-secret': '' }, sem), 401);
   assertEquals(resposta({ 'x-cron-secret': SEGREDO }, sem), 401);
   assertEquals(resposta({ Authorization: `Bearer ${SERVICO}` }, sem), null);
-  assertEquals(resposta({ Authorization: 'Bearer ' }, { SUPABASE_SERVICE_ROLE_KEY: '' }), 401);
+  const semServico = { SUPABASE_SERVICE_ROLE_KEY: '' };
+  assertEquals(resposta({ Authorization: 'Bearer ', apikey: '' }, semServico), 401);
 });
