@@ -99,11 +99,11 @@
 - **Escopo, NÃO fazer:** Não criar a função no banco, a tabela `load_test_runs`, `--profile-db` nem o cenário `chaos`.
 - **Arquivos/objetos:** `docs/TESTING.md`, `docs/TESTING_GUIDE.md`, `docs/VISUAL_BASELINE_CONVENTION.md`, `docs/runbooks/camera-load-test.md`
 - **Checklist de conclusão:**
-  - [ ] `grep -rnE "UPDATE_VISUAL_BASELINES|load_test_runs|cleanup_expired_preview_sessions" docs --include=*.md --exclude-dir=estado` → 0 linhas
-  - [ ] `grep -n "msw" docs/TESTING_GUIDE.md` → 0 linhas
-  - [ ] Cada `npm run X` citado nos 4 arquivos existe em `package.json`
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Inventário atualizado: N-385, N-388, N-389, N-390 → resolvido (E183)
+  - [x] `grep -rnE "UPDATE_VISUAL_BASELINES|load_test_runs|cleanup_expired_preview_sessions" docs --include=*.md --exclude-dir=estado` → 0 linhas
+  - [x] `grep -n "msw" docs/TESTING_GUIDE.md` → 0 linhas
+  - [x] Cada `npm run X` citado nos 4 arquivos existe em `package.json` (0 ausentes)
+  - [~] PR aberta na `main` — merge automático armado
+  - [x] Inventário atualizado: N-385, N-388, N-389, N-390 → resolvido (E183)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
