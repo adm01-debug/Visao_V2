@@ -26,6 +26,11 @@ vi.mock('@/integrations/supabase/client', () => ({
     from: () => ({
       select: () => ({
         order: () => ({ then: (ok: (r: unknown) => void) => ok({ data: pessoas, error: null }) }),
+        eq: () => ({
+          order: () => ({
+            then: (ok: (r: unknown) => void) => ok({ data: pessoas, error: null }),
+          }),
+        }),
       }),
       update: (row: unknown) => {
         updateChain(row);
