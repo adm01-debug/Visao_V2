@@ -16,7 +16,6 @@
     "tests/**/*.{ts,tsx}",
     "e2e/**/*.{ts,tsx}",
     "playwright/**/*.{ts,tsx}",
-    "cypress/**/*.{ts,tsx}",
     ".storybook/**/*.{ts,tsx,js}",
     "src/**/*.stories.{ts,tsx}"
   ],

@@ -761,6 +761,8 @@ Todas as mudanças notáveis neste projeto serão documentadas aqui.
 
 ## [3.0.0] - 2026-01-12
 
+> **⚠️ AVISO (2026-12-27, etapa E191):** a lista abaixo **não confere com o código**. Os "mais de 130 componentes, 35 hooks e 45 utilitários" anunciados não existem em `src` (busca por `SearchBar`, `MaskedInput` e `Countdown` retorna zero). Mantida como registro histórico, sem reescrita. Estado real: [`docs/estado/10`](docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md).
+
 ### Adicionado (V19-V33)
 
 #### Componentes UI (130+)
