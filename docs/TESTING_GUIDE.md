@@ -25,14 +25,14 @@ npm run test -- --watch
 npm run coverage
 ```
 
-### E2E Tests (Cypress)
+### E2E Tests (Playwright)
 
 ```bash
 # Interface gráfica
-npm run cypress:open
+npx playwright test --ui
 
 # Headless
-npm run cypress:run
+npm run test:e2e
 ```
 
 ## Padrões de Teste
