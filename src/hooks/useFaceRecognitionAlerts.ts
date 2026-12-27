@@ -121,7 +121,8 @@ export function useFaceRecognitionAlerts(
       const { data } = await supabase
         .from('registered_persons')
         .select('id, name, notes, photo_url, created_at, user_id')
-        .eq('list_type', 'blacklist');
+        .eq('list_type', 'blacklist')
+        .eq('is_active', true);
 
       if (data) {
         setBlacklist(
@@ -147,7 +148,8 @@ export function useFaceRecognitionAlerts(
       const { data } = await supabase
         .from('registered_persons')
         .select('id, name, department, notes, photo_url')
-        .eq('list_type', 'vip');
+        .eq('list_type', 'vip')
+        .eq('is_active', true);
 
       if (data) {
         setVIPList(

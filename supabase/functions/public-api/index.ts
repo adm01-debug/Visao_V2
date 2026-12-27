@@ -1188,6 +1188,8 @@ Deno.serve(async (req: Request) => {
         .from('registered_persons')
         .select(PERSON_COLUNAS_PUBLICAS, { count: 'exact' })
         .range(offset, offset + parsed.limit - 1);
+      // Cadastro arquivado não é pessoa reconhecível: só ativo aparece na listagem.
+      q = q.eq('is_active', true);
       if (parsed.from) q = q.gte('created_at', parsed.from);
       if (parsed.to) q = q.lte('created_at', parsed.to);
       q = applyWhere(q, parsed.where);
