@@ -59,6 +59,7 @@ const defaultFace: FaceRecognitionSettings = {
 export function useSettingsData() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmClearData, setConfirmClearData] = useState<string | null>(null);
   const [generalSettings, setGeneralSettings] = useState<GeneralSettings>(defaultGeneral);
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(defaultNotification);
@@ -271,9 +272,32 @@ export function useSettingsData() {
     }));
   };
 
+  const handleClearData = async (type: string) => {
+    try {
+      const sentinel = '00000000-0000-0000-0000-000000000000';
+      if (type === 'alerts') {
+        await supabase.from('alerts').delete().neq('id', sentinel);
+        toast.success('Alertas limpos');
+      } else if (type === 'history') {
+        await supabase.from('analysis_history').delete().neq('id', sentinel);
+        await supabase.from('recognition_logs').delete().neq('id', sentinel);
+        toast.success('Histórico limpo');
+      } else if (type === 'zones') {
+        await supabase.from('zone_events').delete().neq('id', sentinel);
+        toast.success('Eventos de zonas limpos');
+      }
+      loadSettings();
+    } catch {
+      toast.error('Erro ao limpar dados');
+    }
+    setConfirmClearData(null);
+  };
+
   return {
     loading,
     saving,
+    confirmClearData,
+    setConfirmClearData,
     generalSettings,
     setGeneralSettings,
     notificationSettings,
@@ -293,5 +317,6 @@ export function useSettingsData() {
     removeEmail,
     addPhone,
     removePhone,
+    handleClearData,
   };
 }
