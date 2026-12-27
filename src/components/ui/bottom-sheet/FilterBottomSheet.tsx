@@ -20,8 +20,11 @@ interface FilterBottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   filters: FilterGroup[];
-  values: Record<string, unknown>;
-  onChange: (values: Record<string, unknown>) => void;
+  // Valores heterogêneos por grupo de filtro (string, número ou lista), definidos em runtime.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  values: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onChange: (values: Record<string, any>) => void;
   onApply: () => void;
   onReset: () => void;
 }

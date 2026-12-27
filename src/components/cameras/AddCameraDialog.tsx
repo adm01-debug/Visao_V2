@@ -159,6 +159,7 @@ interface AutodiscoverResult {
   rtsp_substream?: string | null;
   ptz_capable?: boolean | null;
   profile_id?: string | null;
+  profiles?: number | null;
   onvif?: { port?: number | null } | null;
   device?: { manufacturer?: string | null; model?: string | null } | null;
 }
@@ -175,7 +176,11 @@ interface PortProbePayload {
   error?: string | null;
   hint?: string | null;
   results?: PortProbeResult[];
-  summary?: { suggested_onvif?: number[] | null } | null;
+  summary?: {
+    open: number[];
+    suggested_onvif: number[];
+    suggested_rtsp: number[];
+  } | null;
   next_step?: string | null;
 }
 
@@ -833,9 +838,12 @@ export function AddCameraDialog({
       if (
         autoDiscover.manualMode &&
         !autoDiscover.manualPort &&
-        result?.summary?.suggested_onvif?.[0]
+        result.summary?.suggested_onvif?.[0]
       ) {
-        setAutoDiscover((s) => ({ ...s, manualPort: String(result.summary.suggested_onvif[0]) }));
+        setAutoDiscover((s) => ({
+          ...s,
+          manualPort: String(result.summary!.suggested_onvif![0]),
+        }));
       }
     } catch (err) {
       setPortProbe({
