@@ -209,12 +209,14 @@
 - **Escopo, NÃO fazer:** Não testar `previewAuthStorage.ts` (gerado pelo Lovable) nem mudar comportamento; defeito achado vira PR própria.
 - **Arquivos/objetos:** `src/contexts/__tests__/AuthContext.test.tsx` (novo), `src/contexts/__tests__/NotificationContext.test.tsx` (novo), `src/components/__tests__/ProtectedRoute.test.tsx` (novo), `src/components/__tests__/ErrorBoundary.test.tsx` (novo)
 - **Checklist de conclusão:**
-  - [ ] `npx vitest run src/contexts src/components/__tests__/ProtectedRoute.test.tsx src/components/__tests__/ErrorBoundary.test.tsx` → todos passam
-  - [ ] `grep -c "vi.mock('@/contexts/AuthContext'" src/contexts/__tests__/AuthContext.test.tsx` → 0
-  - [ ] Comentar o bloco do `minRole` em `ProtectedRoute.tsx` localmente → o teste reprova
+  - [x] `npx vitest run src/contexts src/components/__tests__/ProtectedRoute.test.tsx src/components/__tests__/ErrorBoundary.test.tsx` → **5 arquivos / 31 testes passando**
+  - [x] `grep -c "vi.mock('@/contexts/AuthContext'" src/contexts/__tests__/AuthContext.test.tsx` → **0**
+  - [x] Comentar o bloco do `minRole` em `ProtectedRoute.tsx` localmente → **reprova** (`papel insuficiente redireciona para /acesso-negado` falha; arquivo restaurado em seguida)
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-375 → resolvido (E043)
   - [ ] Inventário atualizado: N-369 → parcial, fecha em E134
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR; só arquivos de teste.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
+
+- **Resultado (2026-12-27):** ✅ **resolvido por terceiros** — os 4 arquivos de teste já existiam na `main` e cobrem os 15 casos do escopo, com prova de mutação.
