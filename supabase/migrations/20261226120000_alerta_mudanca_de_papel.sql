@@ -53,7 +53,8 @@ BEGIN
     _afetado := COALESCE(NEW.user_id, OLD.user_id);
     _papel_novo := NEW.role::text;
     _papel_antigo := OLD.role::text;
-    _relevante := _papel_novo IN ('admin', 'manager') OR _papel_antigo IN ('admin', 'manager');
+    _relevante := _papel_novo IS DISTINCT FROM _papel_antigo
+      AND (_papel_novo IN ('admin', 'manager') OR _papel_antigo IN ('admin', 'manager'));
     _titulo := 'Papel de usuario alterado';
 
   ELSE
@@ -75,7 +76,8 @@ BEGIN
       left(_afetado::text, 8) || '...',
       COALESCE(_papel_antigo, 'nenhum'),
       COALESCE(_papel_novo, 'nenhum'),
-      COALESCE(left(auth.uid()::text, 8) || '...', 'sistema')
+      -- A tela troca papel pela chave de servico, sem auth.uid().
+      COALESCE(left(auth.uid()::text, 8) || '...', 'autor nao identificado')
     );
 
     BEGIN
@@ -87,6 +89,9 @@ BEGIN
         'high'::public.rule_severity,
         _mensagem
       FROM public.user_roles ur
+      -- user_roles nao tem chave para auth.users: papel de conta apagada
+      -- derrubaria o aviso de todos (alerts_user_id_fkey).
+      JOIN auth.users conta ON conta.id = ur.user_id
       WHERE ur.role = 'admin'
         AND ur.user_id <> _afetado;
     EXCEPTION WHEN OTHERS THEN
