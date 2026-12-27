@@ -30,10 +30,12 @@
 
 ### 🔒 Segurança
 
-- `security.yml` - Security checks
-- `security-scan.yml` - Vulnerability scanning
-- `codeql.yml` - CodeQL analysis
-- `dependency-audit.yml` - Audit de deps
+- `security.yml` - Auditoria de dependencias (`npm audit --audit-level=high`), na PR e na `main`
+- `codeql.yml` - Analise CodeQL, na PR e na `main`
+- `dependency-review.yml` - Revisao de dependencias da PR, reprova achado `high` ou critico
+
+`security-scan.yml` e `dependency-audit.yml` foram removidos: rodavam `npm audit --audit-level=none || true`
+e nunca reprovavam. O job `security` do `test.yml` tambem saiu, coberto pelo `security.yml`.
 
 ### 📊 Qualidade
 

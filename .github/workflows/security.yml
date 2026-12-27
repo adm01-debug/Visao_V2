@@ -3,6 +3,8 @@ name: Security
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '0 0 * * 0'
   workflow_dispatch:
@@ -13,6 +15,7 @@ concurrency:
 
 jobs:
   security:
+    name: Auditoria de dependencias (high+)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,7 +29,7 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
-      - name: Security Audit
+      - name: Auditoria de dependencias (high+)
         run: npm audit --audit-level=high
 
       - name: Summary
