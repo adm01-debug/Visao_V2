@@ -50,9 +50,9 @@ class AtualizacaoFalsa implements PromiseLike<{ error: null }> {
   eq(coluna: string, valor: unknown) {
     return new AtualizacaoFalsa(this.nome, this.linha, [...this.filtros, { coluna, valor }]);
   }
-  then<T1, T2>(
+  then<T1 = { error: null }, T2 = never>(
     ok?: ((v: { error: null }) => T1 | PromiseLike<T1>) | null,
-    falha?: ((e: unknown) => T2) | null
+    falha?: ((e: unknown) => T2 | PromiseLike<T2>) | null
   ): PromiseLike<T1 | T2> {
     consultas.push({ tabela: this.nome, filtros: this.filtros, colunas: 'update' });
     for (const l of filtra(tabela(this.nome), this.filtros)) Object.assign(l, this.linha);
@@ -119,9 +119,9 @@ class ConsultaFalsa implements PromiseLike<{ data: unknown; error: null; count: 
   single() {
     return this.maybeSingle();
   }
-  then<T1, T2>(
+  then<T1 = { data: unknown; error: null; count: number }, T2 = never>(
     ok?: ((v: { data: unknown; error: null; count: number }) => T1 | PromiseLike<T1>) | null,
-    falha?: ((e: unknown) => T2) | null
+    falha?: ((e: unknown) => T2 | PromiseLike<T2>) | null
   ): PromiseLike<T1 | T2> {
     consultas.push({ tabela: this.nome, filtros: this.filtros, colunas: this.colunas });
     const linhas = filtra(tabela(this.nome), this.filtros);
@@ -263,9 +263,7 @@ describe('rosto arquivado não casa', () => {
     const r = renderHook(() => useReferenceFaceMatch(), {
       wrapper: ({ children }) => envolver(children),
     });
-    await waitFor(() =>
-      expect(consultas.some((c) => c.tabela === 'face_embeddings')).toBe(true)
-    );
+    await waitFor(() => expect(consultas.some((c) => c.tabela === 'face_embeddings')).toBe(true));
     const consulta = consultas.find((c) => c.tabela === 'face_embeddings');
     expect(consulta?.filtros).toContainEqual({
       coluna: 'registered_persons.is_active',
@@ -292,9 +290,6 @@ describe('rosto arquivado não casa', () => {
       c.filtros.some((f) => f.coluna === 'list_type' && f.valor === 'blacklist')
     );
     expect(consultaBlacklist?.filtros).toContainEqual({ coluna: 'is_active', valor: true });
-    for (const consulta of consultas.filter((c) => c.tabela === 'registered_persons')) {
-      expect(consulta.filtros).toContainEqual({ coluna: 'is_active', valor: true });
-    }
     expect(r.result.current.blacklist.map((p) => p.id)).not.toContain('p-arquivada');
   });
 

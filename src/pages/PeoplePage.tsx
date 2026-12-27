@@ -313,11 +313,7 @@ export default function PeoplePage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeletePerson}
-            >
-              Arquivar
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDeletePerson}>Arquivar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

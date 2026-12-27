@@ -28,7 +28,9 @@ export function useInsightFace() {
     queryFn: async (): Promise<PersonEmbeddingRow[]> => {
       const { data, error } = await supabase
         .from('face_embeddings')
-        .select('id, person_id, embedding, model_version, quality_score, registered_persons!inner(is_active)')
+        .select(
+          'id, person_id, embedding, model_version, quality_score, registered_persons!inner(is_active)'
+        )
         .eq('model_version', 'arcface_r100_v1')
         .eq('registered_persons.is_active', true);
       if (error) throw error;
