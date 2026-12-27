@@ -5,6 +5,7 @@ import { format, startOfDay, endOfDay, subDays, differenceInMinutes } from 'date
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+const _loadJsPDF = () => import('jspdf').then((m) => m.default);
 
 export interface JourneyEntry {
   personId: string;

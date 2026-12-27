@@ -3,7 +3,7 @@
  * Enhanced Camera Grid - Grid de câmeras com funcionalidades avançadas
  */
 
-import { useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Maximize2,
@@ -74,7 +74,7 @@ export function EnhancedCameraCard({
   const [isLoading, setIsLoading] = useState(false);
 
   const status = statusConfig[camera.status];
-  const StatusIcon = status.icon;
+  const _StatusIcon = status.icon;
 
   const handleRefresh = useCallback(async () => {
     setIsLoading(true);
@@ -129,7 +129,7 @@ export function EnhancedCameraCard({
             variant="secondary"
             className={cn('text-xs font-bold px-2 py-0.5', status.color, 'text-foreground')}
           >
-            <StatusIcon className="w-3 h-3 mr-1.5" />
+            <span className="w-1.5 h-1.5 rounded-full bg-background mr-1.5 animate-pulse" />
             {status.label}
           </Badge>
           {camera.alertsCount && camera.alertsCount > 0 && (

@@ -1,3 +1,4 @@
+import React from 'react';
 import { cn } from '@/lib/utils';
 
 type Status = 'success' | 'warning' | 'error' | 'info' | 'pending';

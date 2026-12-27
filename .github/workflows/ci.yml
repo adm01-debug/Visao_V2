@@ -19,13 +19,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 2 # o escopo compara a PR com a main
-      - name: Ver se a mudança exige esta verificação
-        id: escopo
-        uses: ./.github/actions/escopo
-        with:
-          dispensa: '^docs/|\.md$|^\.github/(ISSUE|PULL|README|labeler)'
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -45,7 +38,6 @@ jobs:
         run: node scripts/check-lockfile-parity.mjs
 
       - name: Cache dependencies
-        if: steps.escopo.outputs.rodar == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -53,41 +45,32 @@ jobs:
           restore-keys: npm-${{ runner.os }}-
 
       - name: Install dependencies
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm ci --ignore-scripts
 
       # ───────── Gates de qualidade (ordenados por custo crescente) ─────────
 
       - name: TypeScript Strict Check (src + tests + stories)
-        if: steps.escopo.outputs.rodar == 'true' && github.event_name != 'pull_request'
         run: npm run type-check:strict
 
       - name: Migration Lint (RLS + GRANT + search_path)
-        if: steps.escopo.outputs.rodar == 'true' && github.event_name != 'pull_request'
         run: npm run check:migrations
 
       - name: Paridade do x-cron-secret nas edges (cron)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:cron-secret-parity
 
       - name: Beauty Check (Prettier)
-        if: steps.escopo.outputs.rodar == 'true' && github.event_name != 'pull_request'
         run: npm run format:check
 
       - name: Dead code audit
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run audit:deadcode:check
 
       - name: Mobile Nav Checklist
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:mobile-nav
 
       - name: Page Content Standard
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:page-content
 
       - name: CSP Allowlist (Onda 62)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:csp
 
       # ESLint desativado temporariamente — typescript-eslint 8.x incompatível com TS 7.0
@@ -97,56 +80,48 @@ jobs:
       #   run: npm run lint:ci
 
       - name: Skeleton Regression Gate (anti-CLS)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:skeletons -- --skip-build
         env:
           CI: true
 
       - name: Build (production)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run build
         env:
           CI: true
 
       - name: Bundle Size Budget
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:bundle-size
 
       # ───────── Suítes E2E e testes ─────────
 
       - name: Install Playwright Browsers
-        if: steps.escopo.outputs.rodar == 'true'
         run: npx playwright install --with-deps chromium webkit
 
       - name: Mobile Nav Runtime Check
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-runtime -- --project=mobile-safari --workers=4
         env:
           CI: true
 
       - name: Mobile Nav Class Presence (build gate)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-class -- --project=mobile-safari --workers=2
         env:
           CI: true
           MOBILE_NAV_CLASS_AUTH_BYPASS: '1'
 
       - name: Mobile Nav Overlap (Visual Snapshot)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-overlap -- --project=mobile-safari --workers=2
         continue-on-error: true
         env:
           CI: true
 
       - name: Mobile Nav Visual Regression (full suite)
-        if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-visual -- --workers=2
         continue-on-error: true
         env:
           CI: true
 
       - name: Upload Visual Diff Artifacts
-        if: steps.escopo.outputs.rodar == 'true' && failure()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: mobile-nav-visual-diffs
@@ -154,13 +129,11 @@ jobs:
           retention-days: 14
 
       - name: Smoke Tests (páginas principais)
-        if: steps.escopo.outputs.rodar == 'true' && github.event_name != 'pull_request'
         run: npm run test:smoke -- --project=chromium --workers=4
         env:
           CI: true
 
       - name: Test
-        if: steps.escopo.outputs.rodar == 'true' && github.event_name != 'pull_request'
         run: npm run test -- --run
         env:
           CI: true

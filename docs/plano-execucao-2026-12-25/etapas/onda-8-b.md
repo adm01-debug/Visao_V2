@@ -70,16 +70,14 @@
 - **Escopo, NÃO fazer:** Não criar as fixtures nem a cobertura do Cypress (N-381) e não mexer nos workflows do Playwright.
 - **Arquivos/objetos:** `cypress.config.ts`, `cypress/support/commands.ts`, `package.json`, `package-lock.json`, `bun.lock`, `knip.json`, `.github/labeler.yml`, `.github/dependabot.yml`, `docs/DEVELOPMENT.md`, `docs/TESTING_GUIDE.md`
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia sobre `29c5c733c`: 26 arquivos do Cypress versionados e nenhum workflow chamando
-  - [x] `git ls-files | grep -ci cypress` → 0
-  - [x] `node scripts/check-lockfile-parity.mjs` → `✓ Lockfile parity OK — 117 dependências verificadas` (os 10 desvios pré-existentes sumiram na regeração do `bun.lock`)
-  - [x] `npm run test:e2e -- --list` → `Total: 2610 tests in 29 files` de `tests/e2e`
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] `git ls-files | grep -ci cypress` → 0
+  - [ ] `node scripts/check-lockfile-parity.mjs` → código 0
+  - [ ] `npm run test:e2e -- --list` → lista as specs de `tests/e2e`
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
-  - [x] Inventário atualizado: N-391, N-381 → resolvido (E182)
-    - **Não houve perda de cobertura**: os 21 specs do Cypress procuravam 30 `data-testid` que **não existem em `src/`** (nenhum dos 8 amostrados existe) — nunca passaram. As mesmas rotas já são cobertas pelo Playwright (`/alerts` 12×, `/cameras` 12×, `/zones` 8×, `/recordings` 8×, `/settings` 10×, `/people` 9×, `/face-recognition` 3×, `/reports` 1×, `/analytics` 14×, `/dashboard` 25×).
-    - `npm run lint:ci` → exit 0; `npm run type-check:strict` → exit 0
+  - [ ] Inventário atualizado: N-391, N-381 → resolvido (E182)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR; pasta e dependência voltam do histórico.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -99,11 +97,11 @@
 - **Escopo, NÃO fazer:** Não criar a função no banco, a tabela `load_test_runs`, `--profile-db` nem o cenário `chaos`.
 - **Arquivos/objetos:** `docs/TESTING.md`, `docs/TESTING_GUIDE.md`, `docs/VISUAL_BASELINE_CONVENTION.md`, `docs/runbooks/camera-load-test.md`
 - **Checklist de conclusão:**
-  - [x] `grep -rnE "UPDATE_VISUAL_BASELINES|load_test_runs|cleanup_expired_preview_sessions" docs --include=*.md --exclude-dir=estado` → 0 linhas
-  - [x] `grep -n "msw" docs/TESTING_GUIDE.md` → 0 linhas
-  - [x] Cada `npm run X` citado nos 4 arquivos existe em `package.json` (0 ausentes)
-  - [~] PR aberta na `main` — merge automático armado
-  - [x] Inventário atualizado: N-385, N-388, N-389, N-390 → resolvido (E183)
+  - [ ] `grep -rnE "UPDATE_VISUAL_BASELINES|load_test_runs|cleanup_expired_preview_sessions" docs --include=*.md --exclude-dir=estado` → 0 linhas
+  - [ ] `grep -n "msw" docs/TESTING_GUIDE.md` → 0 linhas
+  - [ ] Cada `npm run X` citado nos 4 arquivos existe em `package.json`
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Inventário atualizado: N-385, N-388, N-389, N-390 → resolvido (E183)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
