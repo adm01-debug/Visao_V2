@@ -3,7 +3,11 @@
 -- A auditoria em audit_logs continua exatamente como esta. O que muda e que,
 -- quando o papel novo ou o antigo for admin ou manager, cada administrador
 -- recebe um alerta de severidade high. O texto nao carrega e-mail nem nome:
--- so o papel, o id do usuario afetado e o id do registro em user_roles.
+-- so o papel, o inicio do id do usuario afetado e o de quem mudou. O registro
+-- completo fica em audit_logs.
+--
+-- Falha ao gravar o alerta nao desfaz a mudanca de papel: tirar o acesso de
+-- alguem nao pode depender do aviso.
 --
 -- Semantica do UPDATE de user_roles: o papel muda de OLD.role para NEW.role.
 -- A regra antiga usava o claim `role` do JWT; aqui a fonte e a tabela.
@@ -66,31 +70,28 @@ BEGIN
 
   IF _relevante THEN
     _mensagem := format(
-      'O usuario %s passou do papel %s para %s. Se nao reconhece, confira em Usuarios.',
+      '%s. O usuario %s passou do papel %s para %s, por %s. Se nao reconhece, confira em Usuarios.',
+      _titulo,
       left(_afetado::text, 8) || '...',
       COALESCE(_papel_antigo, 'nenhum'),
-      COALESCE(_papel_novo, 'nenhum')
+      COALESCE(_papel_novo, 'nenhum'),
+      COALESCE(left(auth.uid()::text, 8) || '...', 'sistema')
     );
 
-    INSERT INTO public.alerts (user_id, camera_name, type, severity, title, message, metadata)
-    SELECT
-      ur.user_id,
-      'Usuarios e permissoes',
-      'access',
-      'high',
-      _titulo,
-      _mensagem,
-      jsonb_build_object(
-        'tipo', 'role_changed',
-        'alvo', _afetado,
-        'papel_anterior', _papel_antigo,
-        'papel_novo', _papel_novo,
-        'user_role_id', COALESCE(NEW.id, OLD.id),
-        'autor', _user_id
-      )
-    FROM public.user_roles ur
-    WHERE ur.role = 'admin'
-      AND ur.user_id <> _afetado;
+    BEGIN
+      INSERT INTO public.alerts (user_id, camera_name, type, severity, message)
+      SELECT
+        ur.user_id,
+        'Usuarios e permissoes',
+        'access'::public.alert_type,
+        'high'::public.rule_severity,
+        _mensagem
+      FROM public.user_roles ur
+      WHERE ur.role = 'admin'
+        AND ur.user_id <> _afetado;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'aviso de mudanca de papel nao gravado: %', SQLERRM;
+    END;
   END IF;
 
   IF TG_OP = 'DELETE' THEN
@@ -99,6 +100,9 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+-- So o gatilho chama.
+REVOKE ALL ON FUNCTION public.audit_role_changes() FROM PUBLIC, anon, authenticated;
 
 COMMIT;
 
