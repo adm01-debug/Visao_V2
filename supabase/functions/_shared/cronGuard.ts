@@ -46,7 +46,9 @@ export function assertChamadaInterna(
   if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
   const servico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const portador = (req.headers.get('Authorization') ?? '').match(/^Bearer (.+)$/)?.[1] ?? '';
-  if (chavesIguais(portador, servico)) return null;
+  // Com chave `sb_secret_...` o supabase-js manda so `apikey`, sem Authorization.
+  const apikey = req.headers.get('apikey') ?? '';
+  if (chavesIguais(portador, servico) || chavesIguais(apikey, servico)) return null;
   return new Response(JSON.stringify({ error: 'unauthorized' }), {
     status: 401,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
