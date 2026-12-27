@@ -219,9 +219,15 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
       <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remover da lista?</AlertDialogTitle>
+            <AlertDialogTitle>Arquivar cadastro?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja remover "{deleteConfirm?.name}" da lista?
+              "{deleteConfirm?.name}" sai da lista, mas o registro continua guardado para auditoria.
+              {deleteConfirm?.listType === 'blacklist' && (
+                <span className="mt-3 block font-medium text-destructive">
+                  Esta pessoa está na lista de bloqueio: arquivá-la faz o alerta dela parar. Se ela
+                  voltar a circular, o sistema não vai avisar.
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

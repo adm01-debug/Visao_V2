@@ -312,6 +312,12 @@ export default function PeoplePage() {
             <AlertDialogDescription>
               <strong>{deleteConfirm?.name}</strong> sai da lista, mas o registro continua guardado
               para auditoria.
+              {deleteConfirm?.list_type === 'blacklist' && (
+                <span className="mt-3 block font-medium text-destructive">
+                  Esta pessoa está na lista de bloqueio: arquivá-la faz o alerta dela parar. Se ela
+                  voltar a circular, o sistema não vai avisar.
+                </span>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -134,7 +134,10 @@ export function useSettingsData() {
       const [camerasRes, alertsRes, personsRes, zonesRes] = await Promise.all([
         supabase.from('cameras').select('id, status', { count: 'exact' }),
         supabase.from('alerts').select('id', { count: 'exact' }),
-        supabase.from('registered_persons').select('id', { count: 'exact' }),
+        supabase
+          .from('registered_persons')
+          .select('id', { count: 'exact' })
+          .eq('is_active', true),
         supabase.from('zones').select('id', { count: 'exact' }),
       ]);
       setSystemStats({
