@@ -114,7 +114,11 @@ export function usePlateDetections() {
             channels: ['telegram'],
           },
         });
-        if (error || (data as { results?: { telegram?: { success?: boolean } } })?.results?.telegram?.success !== true) {
+        if (
+          error ||
+          (data as { results?: { telegram?: { success?: boolean } } })?.results?.telegram
+            ?.success !== true
+        ) {
           toast.error('Veículo bloqueado detectado, mas o aviso no Telegram não foi enviado');
         }
       } catch {
@@ -191,18 +195,6 @@ export function usePlateDetections() {
     [user, checkPlateStatus, registeredPlates, sendBlacklistTelegramAlert]
   );
 
-  const deleteDetection = useCallback(async (id: string) => {
-    try {
-      const { error } = await supabase.from('plate_detections').delete().eq('id', id);
-      if (error) throw error;
-      setDetections((prev) => prev.filter((d) => d.id !== id));
-      toast.success('Detecção removida');
-    } catch {
-      toast.error('Erro ao remover detecção');
-    }
-  }, []);
-
-  // Mantida por preservação (E116): nenhuma tela chama; registrar e detectar não se apaga.
   const deleteDetection = useCallback(async (id: string) => {
     try {
       const { error } = await supabase.from('plate_detections').delete().eq('id', id);
@@ -301,7 +293,6 @@ export function usePlateDetections() {
     loading,
     stats,
     addDetection,
-    deleteDetection,
     deleteDetection,
     addRegisteredPlate,
     updateRegisteredPlate,
