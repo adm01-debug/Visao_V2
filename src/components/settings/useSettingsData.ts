@@ -85,6 +85,10 @@ export function useSettingsData() {
       const { data: notifConfig } = await supabase
         .from('notification_configs')
         .select('*')
+        // A linha name = 'Telegram' e a config do bot, nao a da tela: sem este
+        // filtro ela podia virar a "principal" e sobrescrever o que o usuario salvou.
+        .not('name', 'eq', 'Telegram')
+        .order('updated_at', { ascending: false })
         .limit(1)
         .maybeSingle();
       if (notifConfig) {
@@ -109,6 +113,8 @@ export function useSettingsData() {
         .from('face_recognition_configs')
         .select('*')
         .is('camera_id', null)
+        .order('updated_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
       if (faceConfig) {
         setFaceSettings((prev) => ({
@@ -198,7 +204,12 @@ export function useSettingsData() {
         schedule_end_time: notificationSettings.scheduleEnd,
         schedule_days: notificationSettings.scheduleDays,
       });
-      if (erroNotif) throw erroNotif;
+      if (erroNotif) {
+        // Item 3 da E012: o toast nomeia a parte que falhou. Antes o erro do
+        // banco era engolido e a tela dizia "salvo com sucesso".
+        toast.error(`Não foi possível salvar os avisos: ${erroNotif.message}`);
+        throw erroNotif;
+      }
       const { data: faceExistente } = await supabase
         .from('face_recognition_configs')
         .select('id')
@@ -221,7 +232,10 @@ export function useSettingsData() {
         save_unknown_faces: faceSettings.saveUnknownFaces,
         alert_cooldown: faceSettings.alertCooldown,
       });
-      if (erroFace) throw erroFace;
+      if (erroFace) {
+        toast.error(`Não foi possível salvar o reconhecimento facial: ${erroFace.message}`);
+        throw erroFace;
+      }
       localStorage.setItem('visao-general-settings', JSON.stringify(generalSettings));
       localStorage.setItem('visao-analysis-settings', JSON.stringify(analysisSettings));
       toast.success('Configurações salvas com sucesso!');
