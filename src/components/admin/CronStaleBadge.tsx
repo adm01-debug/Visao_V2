@@ -31,7 +31,7 @@ export function CronStaleBadge({ className }: { className?: string }) {
           aria-label={`${count} cron ${count === 1 ? 'atrasado' : 'atrasados'}`}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium',
-            'bg-destructive/10 text-destructive hover:bg-destructive/15 transition-colors',
+            'bg-destructive/10 text-destructive-soft hover:bg-destructive/15 transition-colors',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             className
           )}
