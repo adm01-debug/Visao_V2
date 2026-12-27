@@ -67,28 +67,6 @@ function chatDoDono(): string | null {
   return Deno.env.get('TELEGRAM_CHAT_ID') ?? null;
 }
 
-/**
- * E056 — token do bot gravado pela tela, guardado no vault do dono.
- * Usado quando o navegador não tem mais o token (não é mais guardado lá).
- */
-async function tokenDoVault(req: Request, botId: string): Promise<string | null> {
-  const auth = req.headers.get('Authorization') ?? '';
-  if (!auth.startsWith('Bearer ')) return null;
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (!supabaseUrl || !serviceKey) return null;
-  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-  const { data: quem } = await admin.auth.getUser(auth.slice(7));
-  const userId = quem?.user?.id;
-  if (!userId) return null;
-  const { data: credencial } = await admin.rpc('telegram_credential_para_envio', {
-    p_user_id: userId,
-  });
-  const linha = Array.isArray(credencial) ? credencial[0] : credencial;
-  const token = (linha?.bot_token as string | undefined) ?? '';
-  return token.startsWith(`${botId}:`) ? token : null;
-}
-
 async function contagem(supabase: SupabaseClient) {
   const [cameras, alertas] = await Promise.all([
     supabase.from('cameras').select('id', { count: 'exact', head: true }),
@@ -114,13 +92,8 @@ Deno.serve(async (req) => {
   if (req.method === 'POST' && url.searchParams.get('acao') === 'registrar-webhook') {
     if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
     const corpo = (await req.json().catch(() => null)) as { botToken?: string } | null;
-    let token = corpo?.botToken?.trim() ?? '';
-    // E056 — token vazio = pegar do vault do usuario logado.
-    if (!token) {
-      const doVault = await tokenDoVault(req, botId);
-      if (!doVault) return json({ ok: false, error: 'token do bot nao esta no servidor' }, 400);
-      token = doVault;
-    }
+    const token = corpo?.botToken?.trim() ?? '';
+    if (!token) return json({ ok: false, error: 'corpo invalido' }, 400);
     if (!token.startsWith(`${botId}:`))
       return json({ ok: false, error: 'token do bot invalido' }, 400);
     const segredo = segredoEsperado ? { secret_token: segredoEsperado } : {};
@@ -132,34 +105,9 @@ Deno.serve(async (req) => {
     return json({ ok: r.ok === true, error: r.ok ? undefined : r.description });
   }
 
-  // GET: entrega o identificador e a URL de webhook (sem registrar) — diagnostico.
-  // E056: chamada sem id no caminho descobre o bot do usuario logado no vault.
+  // GET: entrega a URL de webhook (sem registrar) — diagnostico.
   if (req.method === 'GET') {
-    if (!BOT_ID_RE.test(botId)) {
-      const auth = req.headers.get('Authorization') ?? '';
-      if (!auth.startsWith('Bearer ')) return json({ error: 'unauthorized' }, 401);
-      const supabaseUrl = Deno.env.get('SUPABASE_URL');
-      const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (!supabaseUrl || !serviceKey) return json({ error: 'servidor_sem_credencial' }, 500);
-      const admin = createClient(supabaseUrl, serviceKey, {
-        auth: { persistSession: false },
-      });
-      const { data: quem } = await admin.auth.getUser(auth.slice(7));
-      const userId = quem?.user?.id;
-      if (!userId) return json({ error: 'unauthorized' }, 401);
-      const { data: credencial } = await admin.rpc('telegram_credential_para_envio', {
-        p_user_id: userId,
-      });
-      const linha = Array.isArray(credencial) ? credencial[0] : credencial;
-      const idDoVault = (linha?.bot_token as string | undefined)?.split(':')[0] ?? '';
-      if (!BOT_ID_RE.test(idDoVault)) return json({ ok: false, error: 'bot_token_ausente' });
-      return json({
-        ok: true,
-        botId: idDoVault,
-        comandos: ['/start', '/status', '/cameras', '/alerts'],
-        ativo: Boolean(Deno.env.get('TELEGRAM_BOT_TOKEN')?.startsWith(`${idDoVault}:`)),
-      });
-    }
+    if (!BOT_ID_RE.test(botId)) return json({ error: 'identificador de bot invalido' }, 400);
     return json({
       // `origin` chega como http atras do proxy; o Telegram exige https.
       webhookUrl: `https://${url.host}/functions/v1/telegram-bot/${botId}`,

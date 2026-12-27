@@ -29,11 +29,6 @@ npm run coverage
 
 ```bash
 # Interface gráfica
-npx playwright test --ui
-
-# Headless
-npm run test:e2e
-
 npm run test:ui
 
 # Headless (inclui autenticação, exige E2E_TEST_EMAIL/E2E_TEST_PASSWORD)
@@ -98,11 +93,6 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 ```
 
-### Chamadas ao backend
-
-Não há servidor de mock HTTP: o padrão é mockar o cliente Supabase com `vi.mock` e devolver a
-resposta que o teste precisa:
-
 ### Chamadas ao Supabase
 
 O projeto não usa biblioteca de mock HTTP. Mocke o cliente do Supabase com `vi.mock`:
@@ -116,5 +106,3 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 ```
-
-Para ponta a ponta de verdade, use o Playwright em `tests/e2e` — nada de servidor de mock.

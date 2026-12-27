@@ -8,6 +8,7 @@
 VITE_SUPABASE_URL=http://localhost:54321
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
 VITE_MEDIAMTX_HLS_URL=http://localhost:8888
+VITE_API_URL=http://localhost:3000
 ```
 
 ### Produção (.env.production)
@@ -16,6 +17,7 @@ VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 VITE_SUPABASE_URL=https://xxx.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbGc...
 VITE_MEDIAMTX_HLS_URL=https://mediamtx.exemplo.com
+VITE_API_URL=https://api.visao.app
 ```
 
 > O token do Mapbox **nao** entra no `.env` do front. Ele e segredo de servidor
@@ -67,15 +69,20 @@ paths:
 
 ## Secrets (GitHub Actions)
 
-Os segredos dos workflows, pelo nome e pelo que cada um libera, estao
-em `docs/CI-CD.md`. Valor nunca entra no repositorio.
+| Secret               | Descrição        |
+| -------------------- | ---------------- |
+| SUPABASE_URL         | URL do Supabase  |
+| SUPABASE_ANON_KEY    | Chave anônima    |
+| SUPABASE_SERVICE_KEY | Chave de serviço |
+| MAPBOX_TOKEN         | Token do Mapbox  |
+| VERCEL_TOKEN         | Deploy Vercel    |
 
 ## Verificar Configuração
 
 ```bash
 # Verificar variáveis
-npm run check:env-contract
+npm run env:check
 
 # Testar conexão Supabase
-npm run check:env-contract
+npm run db:test
 ```

@@ -1,3 +1,4 @@
+import React from 'react';
 import { WidgetInstance, WIDGET_CATALOG } from '@/types/widgets';
 import { WidgetWrapper } from './WidgetWrapper';
 import { StatsWidget } from './StatsWidget';

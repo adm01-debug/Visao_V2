@@ -4,7 +4,7 @@ documentation:
 
 tests:
   - changed-files:
-      - any-glob-to-any-file: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts']
+      - any-glob-to-any-file: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', 'cypress/**']
 
 components:
   - changed-files:
