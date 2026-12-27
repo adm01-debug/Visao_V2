@@ -1,4 +1,4 @@
-import { Camera, Check, EyeOff, Trash2 } from 'lucide-react';
+import { Camera, Check, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {

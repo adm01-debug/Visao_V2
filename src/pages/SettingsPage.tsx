@@ -8,16 +8,6 @@ import { Settings, Bell, Brain, ScanFace, Server, RefreshCw, Save } from 'lucide
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 
 import { useSettingsData } from '@/components/settings/useSettingsData';
 import { GeneralSettingsTab } from '@/components/settings/GeneralSettingsTab';
