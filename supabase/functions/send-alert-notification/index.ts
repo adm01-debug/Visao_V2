@@ -18,7 +18,11 @@ import { renderAlertEmail } from '../_shared/emailTemplates.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { claimsDoToken } from '../_shared/auth.ts';
-import { veioDoServidor, usuarioDoToken, destinatariosDoUsuario } from '../_shared/destinatarios.ts';
+import {
+  veioDoServidor,
+  usuarioDoToken,
+  destinatariosDoUsuario,
+} from '../_shared/destinatarios.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -50,10 +54,10 @@ serve(async (req) => {
     if (!veioDoServidor(req)) {
       const userId = await usuarioDoToken(req);
       if (!userId) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'unauthorized' }),
-          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
       const doUsuario = await destinatariosDoUsuario(userId);
       notification.recipients = {
@@ -74,8 +78,7 @@ serve(async (req) => {
           JSON.stringify({
             success: false,
             error: 'sem_canal_configurado',
-            message:
-              'Nenhum dos canais pedidos esta ligado na sua configuracao de notificacoes.',
+            message: 'Nenhum dos canais pedidos esta ligado na sua configuracao de notificacoes.',
             canaisLigados: doUsuario.canaisLigados,
           }),
           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -110,7 +113,6 @@ serve(async (req) => {
       if (!linha?.bot_token || !linha?.chat_id) return null;
       return { botToken: linha.bot_token, chatId: linha.chat_id };
     };
-
 
     // Short-circuit dry-run: quando modo teste está ativo para o escopo desta
     // notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra
