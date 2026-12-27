@@ -112,6 +112,25 @@ export function useAlerts() {
     }
   };
 
+  const deleteAlert = async (id: string) => {
+    if (await enfileirarSeOffline({ type: 'delete', table: 'alerts', data: { id } })) {
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+
+    try {
+      const { error } = await supabase.from('alerts').delete().eq('id', id);
+
+      if (error) throw error;
+      // Don't update state here - realtime will handle it
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Erro ao excluir alerta';
+      toast.error(message);
+      throw err;
+    }
+  };
+
   // Realtime handlers
   const handleNewAlert = useCallback((newAlert: DbAlert) => {
     setAlerts((prev) => {
@@ -152,6 +171,7 @@ export function useAlerts() {
     createAlert,
     markAsRead,
     markAllAsRead,
+    deleteAlert,
     unreadCount: alerts.filter((a) => !a.is_read).length,
   };
 }

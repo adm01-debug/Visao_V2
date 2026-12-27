@@ -129,6 +129,19 @@ export function useDetectionReviews() {
     [user]
   );
 
+  const removeReview = useCallback(async (id: string): Promise<void> => {
+    const { error: err } = await supabase
+      .from('detection_reviews' as never)
+      .delete()
+      .eq('id', id);
+    if (err) {
+      toast.error(`Falha ao remover avaliação: ${err.message}`);
+      return;
+    }
+    setReviews((prev) => prev.filter((r) => r.id !== id));
+    toast.success('Avaliação removida');
+  }, []);
+
   /** Mapa rápido por (source_table, source_id) → review. */
   const reviewMap = useMemo(() => {
     const map = new Map<string, DetectionReview>();
@@ -182,6 +195,7 @@ export function useDetectionReviews() {
     loading,
     error,
     upsertReview,
+    removeReview,
     getReviewFor,
     statsByRisk,
     refetch: fetchAll,

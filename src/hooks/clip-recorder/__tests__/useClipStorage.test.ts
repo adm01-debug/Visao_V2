@@ -7,7 +7,7 @@
  *      rejeitado pela constraint `clips_status_valid` → usa `completed`).
  *   - Leitura via `createSignedUrl` (7 dias), não `getPublicUrl`.
  *   - Registro em `video_clips` com `user_id` do usuário autenticado.
- *   - gravação não se apaga pela tela (E116: guardar tudo para sempre).
+ *   - `deleteClip` remove os objetos do storage ANTES do registro no banco.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { RecordedClip } from '../types';
@@ -136,8 +136,15 @@ describe('useClipStorage', () => {
     expect(signedUrls[0]).not.toContain('public');
   });
 
-  it('não oferece exclusão de gravação (E116)', () => {
-    const api = useClipStorage('cam-1', 'Câmera 1');
-    expect(api).not.toHaveProperty('deleteClip');
+  it('deleteClip remove os objetos do storage antes do registro', async () => {
+    const { saveClip, deleteClip } = useClipStorage('cam-1', 'Câmera 1');
+    await saveClip(makeClip());
+
+    const ok = await deleteClip('clip-db-1');
+
+    expect(ok).toBe(true);
+    expect(removedPaths).toHaveLength(1);
+    expect(removedPaths[0][0]).toMatch(/^user-123\/cam-1\/.*_clip\.webm$/);
+    expect(insertSpy.mock.calls.some((c) => !!c[0].deleteWhere)).toBe(true);
   });
 });
