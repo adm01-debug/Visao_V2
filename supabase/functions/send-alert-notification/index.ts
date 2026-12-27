@@ -230,7 +230,10 @@ serve(async (req) => {
 
       // TELEGRAM
       if (notification.channels.includes('telegram')) {
-        const telegramConfig = notification.telegram;
+        // E056: sem bot/chat id no corpo (alerta criado por rotina), a credencial
+        // vem do vault do dono do chamado. Com corpo, o corpo manda.
+        const credentialVault = notification.telegram ? null : await credencialDoVault(userId);
+        const telegramConfig = notification.telegram ?? credentialVault ?? undefined;
 
         if (telegramConfig?.botToken && telegramConfig?.chatId) {
           try {
