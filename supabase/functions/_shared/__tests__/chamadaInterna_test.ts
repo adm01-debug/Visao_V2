@@ -1,6 +1,6 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { assertChamadaInterna } from '../cronGuard.ts';
+import { assertChamadaInterna, trazChaveDeServico } from '../cronGuard.ts';
 
 const SEGREDO = 'segredo-de-teste-da-rotina';
 const SERVICO = 'chave-de-servico-de-teste';
@@ -79,3 +79,19 @@ Deno.test('segredo não configurado recusa, e a outra edge continua passando', (
   const semServico = { SUPABASE_SERVICE_ROLE_KEY: '' };
   assertEquals(resposta({ Authorization: 'Bearer ', apikey: '' }, semServico), 401);
 });
+
+Deno.test(
+  'trazChaveDeServico: so a service_role, nunca o segredo da rotina nem a chave publica',
+  () => {
+    Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', SERVICO);
+    Deno.env.set('RETENTION_SECRET', SEGREDO);
+    const traz = (headers: Record<string, string>) =>
+      trazChaveDeServico(new Request('http://x', { headers }));
+    assertEquals(traz({ apikey: SERVICO }), true);
+    assertEquals(traz({ Authorization: `Bearer ${SERVICO}` }), true);
+    assertEquals(traz({ Authorization: 'Bearer jwt.de.usuario', apikey: PUBLICA }), false);
+    assertEquals(traz({ apikey: PUBLICA }), false);
+    assertEquals(traz({ 'x-cron-secret': SEGREDO }), false);
+    assertEquals(traz({}), false);
+  }
+);
