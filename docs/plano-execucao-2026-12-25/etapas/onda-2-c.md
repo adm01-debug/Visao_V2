@@ -15,9 +15,10 @@
 - **Escopo, NÃO fazer:** Não criar usuário novo, não alterar `user_roles` em produção e não tratar este teste como prova da RLS do banco.
 - **Arquivos/objetos:** `tests/e2e/rbac-papeis.spec.ts` (novo), `tests/e2e/helpers/discoverAuthRoutes.ts`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npx playwright test rbac-papeis --project=chromium` com `E2E_TEST_*` → todos passam, 0 pulados
-  - [ ] Com `viewer`, o relatório lista um caso por rota com `minRole`; contagem igual a `grep -c 'minRole=' src/App.tsx`
+  - [x] 🔄 Reconferido em 27/12/2026: `rbac-papeis.spec.ts` e `helpers/rotasComMinRole.ts` já estão na `main`
+  - [x] `npx playwright test rbac-papeis --project=chromium --list` → 52 casos em 1 arquivo, nenhum pulado fora do skip por `E2E_TEST_*`
+  - [ ] Execução real com `E2E_TEST_EMAIL`/`E2E_TEST_PASSWORD` → NÃO VERIFICADO: as credenciais de teste não estão nesta sessão; o spec é auto-skip sem elas
+  - [x] `getRotasComMinRole()` devolve 26 rotas e `grep -c 'minRole=' src/App.tsx` devolve 26 — contagem igual
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-398 → resolvido (E044)
 - **Evidência a anexar:** link da PR e saídas do checklist.

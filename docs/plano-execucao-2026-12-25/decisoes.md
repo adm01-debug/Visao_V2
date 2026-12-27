@@ -287,7 +287,12 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque é barato e tira uma dependência que ninguém controla
 - **Etapas bloqueadas:** E154
 - **Sem resposta:** Manter o serviço externo e não executar a etapa
-- **Resposta:** (quem, quando)
+- **Resposta:** (A) — aplicado em E154, 27/12/2026. Os 3 modelos usados
+  (`tiny_face_detector_model`, `face_landmark_68_model`, `face_recognition_model`,
+  ~7,0 MB no total) estão em `public/models` com SHA-256 conferido em
+  `public/models/README.md`, e `MODEL_CONFIG.source` passou a `'local'`. Nenhum dado
+  de sistema sai do domínio. Caminho de volta para (B): trocar `source` para `'cdn'`
+  — a URL continua em `models_config.ts` e o teste cobre as duas.
 
 ## D25 — Vale pagar para o sistema ler placas o tempo todo nas câmeras escolhidas, e não só quando alguém clica?
 
