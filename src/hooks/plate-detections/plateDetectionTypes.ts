@@ -51,4 +51,5 @@ export interface TelegramConfig {
   enabled: boolean;
 }
 
+export const TELEGRAM_CONFIG_KEY = 'visao-telegram-config';
 export const ALERT_COOLDOWN_MS = 30000;

@@ -52,14 +52,14 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não mexer em `useRealtimeAlerts` (já coberto) nem no envio pelo servidor.
 - **Arquivos/objetos:** `src/hooks/useNotifications.ts`, `src/hooks/useRealtimeAlertNotifications.ts`, `src/hooks/__tests__/useNotifications.test.tsx` (novo), `src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` (novo)
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [x] `npx vitest run src/hooks/__tests__/useNotifications.test.tsx src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` → todos passam
-  - [x] Teste com `update` devolvendo erro → a notificação continua não lida
-  - [x] Teste com 3 renders seguidos → `supabase.channel` chamado 1 vez
-  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] Publicação da Vercel READY no sha do merge → id registrado
-  - [x] Em produção: Marcar uma notificação como lida no sino e recarregar a página: ela continua lida
-  - [x] Inventário atualizado: N-367 → parcial, fecha em E155
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] `npx vitest run src/hooks/__tests__/useNotifications.test.tsx src/hooks/__tests__/useRealtimeAlertNotifications.test.tsx` → todos passam
+  - [ ] Teste com `update` devolvendo erro → a notificação continua não lida
+  - [ ] Teste com 3 renders seguidos → `supabase.channel` chamado 1 vez
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Publicação da Vercel READY no sha do merge → id registrado
+  - [ ] Em produção: Marcar uma notificação como lida no sino e recarregar a página: ela continua lida
+  - [ ] Inventário atualizado: N-367 → parcial, fecha em E155
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR; nenhum dado muda.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -167,14 +167,14 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não exibir o token de volta na tela; não remover o alerta gravado na tabela alerts.
 - **Arquivos/objetos:** `src/components/telegram/useTelegramConfig.ts`, `src/hooks/usePlateDetections.ts`, `src/hooks/plate-detections/plateDetectionTypes.ts`, `supabase/functions/telegram-config/index.ts`, `src/__tests__/components/telegramConfigServer.test.tsx`, `src/hooks/__tests__/usePlateDetections.test.tsx`
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [x] `grep -rn "visao-telegram-config" src` → 0 linhas
-  - [x] `npx vitest run src/__tests__/components/telegramConfigServer.test.tsx src/hooks/__tests__/usePlateDetections.test.tsx` → passa
-  - [x] localStorage.getItem("telegram-config") depois de salvar → null
-  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] Publicação da Vercel READY no sha do merge → id registrado
-  - [x] Em produção: Registrar placa da lista bloqueada em /license-plate gera mensagem no Telegram configurado
-  - [x] Inventário atualizado: N-055 → parcial, fecha em E059; N-069 → parcial, fecha em E136
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] `grep -rn "visao-telegram-config" src` → 0 linhas
+  - [ ] `npx vitest run src/__tests__/components/telegramConfigServer.test.tsx src/hooks/__tests__/usePlateDetections.test.tsx` → passa
+  - [ ] localStorage.getItem("telegram-config") depois de salvar → null
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Publicação da Vercel READY no sha do merge → id registrado
+  - [ ] Em produção: Registrar placa da lista bloqueada em /license-plate gera mensagem no Telegram configurado
+  - [ ] Inventário atualizado: N-055 → parcial, fecha em E059; N-069 → parcial, fecha em E136
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** git revert e novo deploy da versão anterior de telegram-config.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

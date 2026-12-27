@@ -28,9 +28,8 @@ import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useOnboardingTour, TourStep } from '@/hooks/useOnboardingTour';
 import { tourSteps } from './onboarding/onboardingSteps';
-import type { LucideIcon } from 'lucide-react';
 
-const iconMap: Record<string, LucideIcon> = {
+const iconMap: Record<string, any> = {
   shield: Shield,
   camera: Camera,
   brain: Brain,

@@ -153,14 +153,14 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não mexer em style-src nem na lista de hosts permitidos.
 - **Arquivos/objetos:** `index.html`, `vercel.json`, `docker/nginx.conf`, `public/_headers`, `public/colorblind-boot.js` (novo)
 - **Checklist de conclusão:**
-  - [x] 🔄 Evidência reconfirmada na `main` do dia; fechado como **resolvido por terceiros** — `public/colorblind-boot.js` já existe (391 bytes) e é carregado antes do `main.tsx`
-  - [x] `npm run build && grep -cE "<script>" dist/index.html` → **0** (só `type="module"` e `src="/colorblind-boot.js"`)
-  - [x] `npm run check:csp` → `{"ok": true}`, 1031 arquivos, 19 na allowlist, 0 violações
-  - [x] `grep -n "script-src [^;]*unsafe-inline" vercel.json index.html docker/nginx.conf public/_headers` → **0 linhas**
+  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [ ] `npm run build && grep -cE "<script>" dist/index.html` → 0
+  - [ ] `npm run check:csp` → sai 0
+  - [ ] `grep -n "script-src [^;]*unsafe-inline" vercel.json index.html` → 0 linhas
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: curl -sI no site de produção → script-src sem unsafe-inline, e a página carrega sem violação no console
-  - [x] Inventário atualizado: N-143 → ✅ resolvido (E032) em `10-PLANEJADO-VS-IMPLEMENTADO.md` e na matriz
+  - [ ] Inventário atualizado: N-143 → resolvido (E032)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

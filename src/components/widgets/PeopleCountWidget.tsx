@@ -1,3 +1,4 @@
+import React from 'react';
 import { Users, TrendingUp, TrendingDown } from 'lucide-react';
 import { usePeopleCountFromAnalyses } from '@/hooks/usePeopleCountFromAnalyses';
 import { cn } from '@/lib/utils';

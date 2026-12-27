@@ -25,25 +25,23 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
   });
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
-  /** true quando o vault já tem token: a tela mostra "salvo no servidor" (E056). */
-  const [tokenNoServidor, setTokenNoServidor] = useState(false);
-  /**
-   * Chave aposentada: o aviso de placa bloqueada lia o token daqui (E056).
-   * Fica nomeada só para ser apagada do navegador de quem já tinha o segredo.
-   */
-  const CHAVE_APOSENTADA = 'visao-telegram' + '-config';
 
   /**
    * A config vive em `notification_configs` (linha `Telegram`, channels com
-   * 'telegram') e o token no vault, nunca no navegador (E056 / N-069).
-   * O localStorage antigo era a causa de o aviso de placa bloqueada nunca sair:
-   * o token sumia ao trocar de máquina e o navegador guardava segredo em claro.
-   * Por isso as chaves antigas são apagadas assim que a tela abre.
+   * 'telegram') e não mais só no localStorage: o token sumia ao trocar de
+   * máquina e nenhuma rotina do servidor tinha como enviar. O localStorage fica
+   * apenas como espelho de leitura para abrir a tela já preenchida.
    */
   useEffect(() => {
-    localStorage.removeItem(LS_KEY);
-    localStorage.removeItem(CHAVE_APOSENTADA);
-  }, [CHAVE_APOSENTADA]);
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      try {
+        setConfig(JSON.parse(saved));
+      } catch {
+        /* config corrompida no localStorage; mantém valores padrão */
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let cancelado = false;
@@ -62,12 +60,7 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
         method: 'GET',
       });
       if (cancelado) return;
-      const remoto = segredo as {
-        chatId?: string;
-        sendPhotos?: boolean;
-        hasToken?: boolean;
-      } | null;
-      if (remoto?.hasToken) setTokenNoServidor(true);
+      const remoto = segredo as { chatId?: string; sendPhotos?: boolean } | null;
       setConfig((atual) => {
         const aplicado: TelegramConfig = {
           ...atual,
@@ -87,6 +80,7 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
   }, []);
 
   const saveConfig = async () => {
+    localStorage.setItem(LS_KEY, JSON.stringify(config));
     onConfigChange?.(config);
 
     const { data: sessao } = await supabase.auth.getUser();
@@ -110,13 +104,12 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
       toast.error('Salvo só neste navegador: o servidor não confirmou a gravação da configuração');
       return;
     }
-    if (config.botToken) setTokenNoServidor(true);
     toast.success('Configuração do Telegram salva no servidor');
   };
 
   const testConnection = async () => {
-    if (!config.chatId) {
-      toast.error('Preencha o Chat ID');
+    if (!config.botToken || !config.chatId) {
+      toast.error('Preencha o Token do Bot e o Chat ID');
       return;
     }
 
@@ -155,29 +148,13 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
    * `{ botToken }`, registra o webhook por conta própria e devolve o resultado.
    */
   const registerWebhook = async () => {
-    const botIdDoCampo = config.botToken.split(':')[0];
-    if (config.botToken && !/^\d{6,}$/.test(botIdDoCampo ?? '')) {
+    const botId = config.botToken.split(':')[0];
+    if (!/^\d{6,}$/.test(botId ?? '')) {
       toast.error('Token do Bot inválido (formato esperado: 123456:ABC...)');
       return;
     }
     setTesting(true);
     try {
-      /**
-       * E056 — sem token no navegador o identificador do bot também vem do
-       * servidor (o ID numérico não é segredo; o token nunca sai do vault).
-       */
-      let botId = botIdDoCampo ?? '';
-      if (!/^\d{6,}$/.test(botId)) {
-        const { data: ident } = await supabase.functions.invoke('telegram-bot', {
-          method: 'GET',
-        });
-        botId = (ident as { botId?: string } | null)?.botId ?? '';
-      }
-      if (!/^\d{6,}$/.test(botId)) {
-        toast.error('Salve o Token do Bot no servidor antes de ativar os comandos');
-        setTestResult('error');
-        return;
-      }
       // A edge só consegue registrar quando o token do projeto é o mesmo bot.
       const { data: info } = await supabase.functions.invoke(`telegram-bot/${botId}`, {
         method: 'GET',
@@ -194,7 +171,8 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
       const { data, error } = await supabase.functions.invoke(
         `telegram-bot/${botId}?acao=registrar-webhook`,
         { body: { botToken: config.botToken } }
-      );      if (error) throw error;
+      );
+      if (error) throw error;
       const resposta = data as { ok?: boolean; error?: string } | null;
       if (!resposta?.ok) throw new Error(resposta?.error ?? 'Falha ao registrar o webhook');
       toast.success('Comandos ativados: /start /status /cameras /alerts');
@@ -219,7 +197,6 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
     setConfig,
     testing,
     testResult,
-    tokenNoServidor,
     saveConfig,
     testConnection,
     registerWebhook,

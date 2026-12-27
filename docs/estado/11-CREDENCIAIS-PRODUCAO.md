@@ -180,19 +180,19 @@ ambiente. Entao esta secao foi medida **por fora**: pelos endpoints publicos do 
 (`/auth/v1/settings` com a chave publicavel de producao, e o proprio `/auth/v1/signup` respondendo o
 motivo da recusa).
 
-| Valor                                         | Medido                                                            | Como foi medido                                                                                |
-| --------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `password_min_length`                         | **6**                                                             | signup com `abc` -> `422 weak_password` `"Password should be at least 6 characters."`          |
-| Classes exigidas (maiuscula, numero, simbolo) | **nenhuma**                                                       | signup com `abcdef` nao foi recusado por senha (a recusa veio depois, de rate limit de e-mail) |
-| Senha vazada (HaveIBeenPwned)                 | **desligado**                                                     | nenhuma recusa `weak_password` com motivo `pwned`; a unica recusa por senha foi `length`       |
-| Confirmacao de e-mail                         | **exigida** (`mailer_autoconfirm = false`)                        | `/auth/v1/settings`                                                                            |
-| Cadastro aberto                               | **sim** (`disable_signup = false`)                                | `/auth/v1/settings`                                                                            |
-| Provedores sociais                            | **nenhum ligado** (so `email`); `google = false`                  | `/auth/v1/settings`                                                                            |
-| Validade do token de acesso (`jwt_exp`)       | **nao exposta** publicamente                                      | so pelo painel (Authentication -> Sessions)                                                    |
-| Rotacao do refresh token                      | **nao exposta** publicamente                                      | so pelo painel                                                                                 |
-| Limite de tentativas de login                 | **nao testado** — nao foi possivel provar sem bloquear conta real | ver nota abaixo                                                                                |
-| Janela de rate limit de e-mail                | **ativa**                                                         | apos 1 signup + 3 tentativas, o GoTrue respondeu `429 over_email_send_rate_limit`              |
-| Protecao de senha vazada (captcha)            | **nao exposta** publicamente                                      | so pelo painel                                                                                 |
+| Valor | Medido | Como foi medido |
+| --- | --- | --- |
+| `password_min_length` | **6** | signup com `abc` -> `422 weak_password` `"Password should be at least 6 characters."` |
+| Classes exigidas (maiuscula, numero, simbolo) | **nenhuma** | signup com `abcdef` nao foi recusado por senha (a recusa veio depois, de rate limit de e-mail) |
+| Senha vazada (HaveIBeenPwned) | **desligado** | nenhuma recusa `weak_password` com motivo `pwned`; a unica recusa por senha foi `length` |
+| Confirmacao de e-mail | **exigida** (`mailer_autoconfirm = false`) | `/auth/v1/settings` |
+| Cadastro aberto | **sim** (`disable_signup = false`) | `/auth/v1/settings` |
+| Provedores sociais | **nenhum ligado** (so `email`); `google = false` | `/auth/v1/settings` |
+| Validade do token de acesso (`jwt_exp`) | **nao exposta** publicamente | so pelo painel (Authentication -> Sessions) |
+| Rotacao do refresh token | **nao exposta** publicamente | so pelo painel |
+| Limite de tentativas de login | **nao testado** — nao foi possivel provar sem bloquear conta real | ver nota abaixo |
+| Janela de rate limit de e-mail | **ativa** | apos 1 signup + 3 tentativas, o GoTrue respondeu `429 over_email_send_rate_limit` |
+| Protecao de senha vazada (captcha) | **nao exposta** publicamente | so pelo painel |
 
 ### O que isto significa para o negocio
 
@@ -210,32 +210,6 @@ sistema, mesmo sem convite.
 publica). O limite de tentativas eu deliberadamente **nao** testei: provar significa errar a senha varias
 vezes seguidas contra uma conta real, e o efeito colateral (bloqueio temporario para o dono) e pior que a
 informacao. Ficam para a E042, que ja precisa abrir o painel para aplicar os valores.
-
-### 5.4 Leitura direta pela API de gestao — refeita em 2026-12-27 (E041)
-
-O token pessoal que faltava em 26/12 **existe agora** em `~/.supabase/access-token`, entao a leitura foi
-refeita pela fonte oficial, sem inferencia:
-
-```bash
-curl -s -H "Authorization: Bearer $(cat ~/.supabase/access-token)" \
-  https://api.supabase.com/v1/projects/pmzxbffnbenkmzpnbehb/config/auth
-```
-
-| Valor                            | Lido em 2026-12-27 | Situacao frente a regra do front (`src/lib/passwordPolicy.ts`: 8 chars, 3 de 5 classes) |
-| -------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
-| `password_min_length`            | **6**              | ❌ abaixo dos 8 exigidos na tela                                                        |
-| `password_required_characters`   | **`null`**         | ❌ nenhuma classe exigida no servidor                                                   |
-| `maximum_password_length`        | **`null`**         | sem teto (aceitavel)                                                                    |
-| `jwt_exp`                        | **3600 s** (1 h)   | ✅ igual ao documentado                                                                 |
-| `refresh_token_rotation_enabled` | **`true`**         | ✅ rotacao ligada                                                                       |
-| `refresh_token_reuse_interval`   | **`null`**         | reuso nao bloqueado                                                                     |
-| `security_captcha_enabled`       | **`false`**        | ❌ sem captcha no cadastro                                                              |
-| `mailer_autoconfirm`             | **`false`**        | ✅ confirmacao de e-mail exigida                                                        |
-| `disable_signup`                 | **`false`**        | ❌ cadastro aberto para a internet                                                      |
-
-**Confirmado o que a medicao indireta de 26/12 suspeitava:** a regra de senha do navegador **nao** esta
-valendo no servidor, e o cadastro esta aberto. A rotacao de refresh e a validade de 1 h **estao** certas.
-O item de limite de tentativas continua sem teste (ver 5.3) e vai para a E042.
 
 ## 6. Como foi medido
 

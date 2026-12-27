@@ -32,16 +32,8 @@ interface TelegramConfigPanelProps {
 }
 
 export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfigPanelProps) {
-  const {
-    config,
-    setConfig,
-    testing,
-    testResult,
-    tokenNoServidor,
-    saveConfig,
-    testConnection,
-    registerWebhook,
-  } = useTelegramConfig(onConfigChange);
+  const { config, setConfig, testing, testResult, saveConfig, testConnection, registerWebhook } =
+    useTelegramConfig(onConfigChange);
 
   return (
     <div className={cn('space-y-6', className)}>
@@ -98,18 +90,12 @@ export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfi
             <Label>Token do Bot</Label>
             <Input
               type="password"
-              placeholder={
-                tokenNoServidor
-                  ? 'Token salvo no servidor — preencha só para trocar'
-                  : '123456789:ABCDefGhIJKlmNOPQrstUVWxyz'
-              }
+              placeholder="123456789:ABCDefGhIJKlmNOPQrstUVWxyz"
               value={config.botToken}
               onChange={(e) => setConfig({ ...config, botToken: e.target.value })}
             />
             <p className="text-xs text-muted-foreground">
-              {tokenNoServidor
-                ? 'Token guardado no servidor. Deixe em branco para manter o atual; o valor não é exibido de volta por segurança.'
-                : 'Obtido através do @BotFather no Telegram'}
+              Obtido através do @BotFather no Telegram
             </p>
           </div>
 
@@ -145,7 +131,7 @@ export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfi
             <Button
               variant="outline"
               onClick={testConnection}
-              disabled={testing || (!config.botToken && !tokenNoServidor) || !config.chatId}
+              disabled={testing || !config.botToken || !config.chatId}
             >
               {testing ? (
                 <>
@@ -182,7 +168,7 @@ export function TelegramConfigPanel({ className, onConfigChange }: TelegramConfi
               variant="secondary"
               size="sm"
               onClick={registerWebhook}
-              disabled={testing || (!config.botToken && !tokenNoServidor)}
+              disabled={testing || !config.botToken}
             >
               Ativar comandos
             </Button>

@@ -19,7 +19,7 @@ export interface ZonePointsData {
   shape: 'rectangle' | 'polygon' | 'line';
   coordinates: { x: number; y: number }[];
   opacity?: number;
-  config?: Record<string, unknown>;
+  config?: Record<string, any>;
 }
 
 export interface ZoneStats {

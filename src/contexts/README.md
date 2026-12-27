@@ -1,33 +1,58 @@
-# Contextos React do VISÃO (`src/contexts/`)
+# 🌐 Contextos React do VISÃO
 
-Cinco contextos, cada um num arquivo, mais `ThemeProvider.tsx` (implementação do provider de
-tema) e a pasta `__tests__/`:
+## Estrutura
 
-| Arquivo                     | O que guarda                                             |
-| --------------------------- | -------------------------------------------------------- |
-| `AuthContext.tsx`           | usuário, sessão, papel (role) e ações de entrar/sair     |
-| `ThemeContext.tsx`          | tema claro/escuro e preferências de acessibilidade       |
-| `ThemeProvider.tsx`         | implementação do provider de tema (suporte a daltonismo) |
-| `NotificationContext.tsx`   | notificações dentro do app                               |
-| `HistoryContext.tsx`        | histórico de navegação para as ações de voltar           |
-| `SkeletonToggleContext.tsx` | simulação de skeleton de carregamento usada em QA        |
+```
+contexts/
+├── index.tsx         # Export central
+├── __tests__/        # 10 testes
+└── *Context.tsx      # 11 contextos
+```
 
-Testes em `__tests__/`: `AuthContext`, `NotificationContext` e `ThemeProvider.colorblind`.
+## Contextos Disponíveis
+
+### 🔐 Autenticação
+
+- `AuthContext.tsx` - Estado de autenticação
+- `UserContext.tsx` - Dados do usuário
+
+### 🎨 UI e Tema
+
+- `ThemeContext.tsx` - Contexto de tema
+- `ThemeProvider.tsx` - Provider de tema completo
+- `SettingsContext.tsx` - Configurações da aplicação
+
+### 📹 Câmeras
+
+- `CameraContext.tsx` - Estado das câmeras
+
+### 🔔 Alertas e Notificações
+
+- `AlertContext.tsx` - Gerenciamento de alertas
+- `NotificationContext.tsx` - Sistema de notificações
+
+### 📊 Analytics
+
+- `AnalyticsContext.tsx` - Tracking e analytics
+
+### ♿ Acessibilidade
+
+- `accessibility.tsx` - Contexto de acessibilidade (15KB)
 
 ## Uso
 
-```ts
-import { useAuth } from '@/contexts/AuthContext';
-import { useTheme } from '@/contexts/ThemeContext';
+```typescript
+import { useAuth, useTheme, useAlerts } from '@/contexts';
 
 const { user, isAuthenticated, login, logout } = useAuth();
-const { theme, setTheme } = useTheme();
+const { theme, setTheme, isDark } = useTheme();
+const { alerts, addAlert, removeAlert } = useAlerts();
 ```
 
-Não há `index.tsx` de export central: importe pelo caminho do arquivo. A lista acima é completa —
-versões antigas deste README descreviam 11 contextos que nunca existiram. Dados de câmeras e
-alertas vêm de hooks com React Query (`src/hooks/`), não de contexto.
+## Cobertura de Testes
+
+**10 arquivos de teste** - Todos os contextos testados!
 
 ---
 
-_Atualizado em 27/12/2026, conferido com `ls src/contexts`._
+_Atualizado em 10/01/2026_

@@ -35,11 +35,11 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não reescrever a história do CHANGELOG nem mover documentos de docs/estado.
 - **Arquivos/objetos:** `CHANGELOG.md`, `docs/V19_IMPLEMENTATION_COMPLETE.md`, `docs/V19_PROGRESS.md`, `docs/V20_COMPLETE.md`, `docs/V20_IMPLEMENTATION.md`, `docs/V21_COMPLETE.md`, `docs/V24_COMPLETE.md`, `docs/CODE_MARKERS_TRACKING.md`
 - **Checklist de conclusão:**
-  - [x] `ls docs/V2*_COMPLETE.md docs/CODE_MARKERS_TRACKING.md` → nenhum arquivo
-  - [x] `grep -c "docs/estado/10" CHANGELOG.md` → 1 ou mais
-  - [x] `npm run format:check` → sai com código 0
-  - [~] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] Inventário atualizado: N-240, OBS-D-01 → resolvido (E191)
+  - [ ] `ls docs/V2*_COMPLETE.md docs/CODE_MARKERS_TRACKING.md` → nenhum arquivo
+  - [ ] `grep -c "docs/estado/10" CHANGELOG.md` → 1 ou mais
+  - [ ] `npm run format:check` → sai com código 0
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Inventário atualizado: N-240, OBS-D-01 → resolvido (E191)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter o commit.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -85,11 +85,11 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não apagar nada na Lovable, não criar tag retroativa v2.2.1 e não reescrever o histórico do plano.
 - **Arquivos/objetos:** `docs/MIGRATION_PLAN.md`, `CHANGELOG.md`
 - **Checklist de conclusão:**
-  - [x] Resposta de D31 registrada em `decisoes.md`
-  - [x] `grep -c "Não iniciada" docs/MIGRATION_PLAN.md` → 0
-  - [x] `grep -n "2026-07-31" CHANGELOG.md` → 1 linha sobre a migração
-  - [~] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [x] Inventário atualizado: N-279 → resolvido (E193)
+  - [ ] Resposta de D31 registrada em `decisoes.md`
+  - [ ] `grep -c "Não iniciada" docs/MIGRATION_PLAN.md` → 0
+  - [ ] `grep -n "2026-07-31" CHANGELOG.md` → 1 linha sobre a migração
+  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [ ] Inventário atualizado: N-279 → resolvido (E193)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

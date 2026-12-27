@@ -133,8 +133,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
 
   const markAsRead = useCallback(async (id: string) => {
     try {
-      const { error } = await supabase.from('alerts').update({ is_read: true }).eq('id', id);
-      if (error) throw error;
+      await supabase.from('alerts').update({ is_read: true }).eq('id', id);
       setNotifications((prev) =>
         prev.map((n) =>
           n.id === id
@@ -143,7 +142,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
         )
       );
     } catch {
-      toast.error('Não foi possível marcar como lida');
+      /* ignore */
     }
   }, []);
 
@@ -151,8 +150,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
     try {
       const ids = notifications.filter((n) => n.status !== 'read').map((n) => n.id);
       if (!ids.length) return;
-      const { error } = await supabase.from('alerts').update({ is_read: true }).in('id', ids);
-      if (error) throw error;
+      await supabase.from('alerts').update({ is_read: true }).in('id', ids);
       setNotifications((prev) =>
         prev.map((n) => ({
           ...n,
@@ -162,17 +160,16 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
       );
       toast.success('Todas notificações marcadas como lidas');
     } catch {
-      toast.error('Não foi possível marcar as notificações como lidas');
+      /* ignore */
     }
   }, [notifications]);
 
   const deleteNotification = useCallback(async (id: string) => {
     try {
-      const { error } = await supabase.from('alerts').delete().eq('id', id);
-      if (error) throw error;
+      await supabase.from('alerts').delete().eq('id', id);
       setNotifications((prev) => prev.filter((n) => n.id !== id));
     } catch {
-      toast.error('Não foi possível excluir a notificação');
+      /* ignore */
     }
   }, []);
 
@@ -180,12 +177,11 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
     try {
       const ids = notifications.map((n) => n.id);
       if (!ids.length) return;
-      const { error } = await supabase.from('alerts').delete().in('id', ids);
-      if (error) throw error;
+      await supabase.from('alerts').delete().in('id', ids);
       setNotifications([]);
       toast.success('Notificações limpas');
     } catch {
-      toast.error('Não foi possível limpar as notificações');
+      /* ignore */
     }
   }, [notifications]);
 
