@@ -1,3 +1,5 @@
+> **⚠️ HISTÓRICO — não confere com o código.** Este relatório descreve entregas que não existem no repositório (componentes, hooks e utilitários citados não estão em `src`). Movido para `docs/archive/` em 2026-12-27 pela etapa E191. Não use como base de planejamento; o estado real está em [`docs/estado/10`](../estado/10-PLANEJADO-VS-IMPLEMENTADO.md).
+
 # 🚀 PLANO DE IMPLEMENTAÇÃO V19 - STATUS FINAL
 
 **Data:** 11/01/2026  
