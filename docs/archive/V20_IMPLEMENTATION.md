@@ -8,9 +8,8 @@ V20 focuses on advanced utilities, HOCs, services, and testing.
 
 ## ✅ Completed
 
-### Utilities (4)
+### Utilities (3)
 
-- [x] featureFlags.ts - Feature flag system
 - [x] performanceMonitor.ts - Performance monitoring
 - [x] abTesting.ts - A/B testing system
 - [x] securityUtils.ts - Security utilities
@@ -47,7 +46,6 @@ V20 focuses on advanced utilities, HOCs, services, and testing.
 
 ### Tests (10+)
 
-- [x] featureFlags.test.ts
 - [x] performanceMonitor.test.ts
 - [x] securityUtils.test.ts
 - [x] useScript.test.ts
