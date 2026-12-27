@@ -20,6 +20,7 @@ import {
 import { useCameras } from '@/hooks/useCameras';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useRules } from '@/hooks/useRules';
+import { useIaPorCamera } from '@/hooks/useIaPorCamera';
 import { CameraCard, CameraDetailView, GRID_CLASSES } from '@/components/cameras';
 import { AddCameraDialog } from '@/components/cameras/AddCameraDialog';
 import { AddNvrDialog } from '@/components/cameras/AddNvrDialog';
@@ -73,6 +74,7 @@ const NO_SLOTS: MonitorGroupCamera[] = [];
 
 export function CamerasPage() {
   const [viewMode, setViewMode] = useState<ViewMode>('grid-2x2');
+  const ia = useIaPorCamera();
   const { filters, setFilters, clearFilters, hasActiveFilters } = useManagedFilters<CamerasFilters>(
     {
       scope: 'cameras',
@@ -445,7 +447,8 @@ export function CamerasPage() {
                 onSelect={() => setSelectedCamera(camera.id)}
                 onExpand={() => setExpandedCamera(camera)}
                 onSettings={() => setSettingsCamera(camera)}
-                enableContinuousAnalysis
+                enableContinuousAnalysis={ia.ligadas.includes(camera.id)}
+                onToggleIa={() => ia.alternar(camera.id)}
                 analysisRules={activeRules}
               />
             ))}

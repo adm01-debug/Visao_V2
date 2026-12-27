@@ -1,0 +1,76 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, renderHook, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+const player = vi.fn();
+vi.mock('@/components/VideoStreamPlayer', () => ({
+  VideoStreamPlayer: (props: { enableContinuousAnalysis?: boolean }) => {
+    player(props.enableContinuousAnalysis);
+    return null;
+  },
+}));
+vi.mock('@/components/ClipRecorderControls', () => ({ ClipRecorderControls: () => null }));
+
+import { CameraCard } from '../CameraCard';
+import { useIaPorCamera } from '@/hooks/useIaPorCamera';
+
+function Tela() {
+  const ia = useIaPorCamera();
+  return (
+    <TooltipProvider>
+      {['Portaria', 'Doca'].map((name) => (
+        <CameraCard
+          key={name}
+          camera={{ id: name, name, status: 'online', thumbnail: 'x.jpg' } as never}
+          isSelected={false}
+          viewMode="grid-2x2"
+          onSelect={vi.fn()}
+          onExpand={vi.fn()}
+          onSettings={vi.fn()}
+          enableContinuousAnalysis={ia.ligadas.includes(name)}
+          onToggleIa={() => ia.alternar(name)}
+        />
+      ))}
+    </TooltipProvider>
+  );
+}
+
+describe('IA por câmera', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    player.mockClear();
+  });
+
+  it('começa desligada em todas as câmeras', () => {
+    render(<Tela />);
+    expect(player.mock.calls.every(([ligada]) => ligada === false)).toBe(true);
+    expect(screen.queryByText('IA ligada')).toBeNull();
+  });
+
+  it('liga só a câmera escolhida, mostra o selo e desliga de novo', async () => {
+    const user = userEvent.setup();
+    render(<Tela />);
+    const botao = screen.getByRole('button', { name: 'Análise por IA em Doca' });
+    expect(botao).toHaveAttribute('aria-pressed', 'false');
+
+    player.mockClear();
+    await user.click(botao);
+    expect(botao).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText('IA ligada')).toHaveLength(1);
+    expect(player.mock.calls.map(([ligada]) => ligada)).toEqual([false, true]);
+
+    await user.click(botao);
+    expect(screen.queryByText('IA ligada')).toBeNull();
+  });
+
+  it('lembra a escolha ao voltar para a tela e ignora dado estragado', () => {
+    const { result, unmount } = renderHook(() => useIaPorCamera());
+    act(() => result.current.alternar('Doca'));
+    unmount();
+    expect(renderHook(() => useIaPorCamera()).result.current.ligadas).toEqual(['Doca']);
+
+    localStorage.setItem('visao:ia-por-camera:v1', '{quebrado');
+    expect(renderHook(() => useIaPorCamera()).result.current.ligadas).toEqual([]);
+  });
+});
