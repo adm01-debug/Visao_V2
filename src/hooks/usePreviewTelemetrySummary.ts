@@ -49,11 +49,11 @@ export function usePreviewTelemetrySummary(windowHours = 24, enabled = true) {
     refetchInterval: 60_000,
     queryFn: async (): Promise<PreviewTelemetrySummary | null> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc('get_preview_telemetry_summary', {
+      const { data, error } = await supabase.rpc('get_preview_telemetry_summary', {
         window_hours: windowHours,
       });
       if (error) throw new Error(error.message);
-      return (data as PreviewTelemetrySummary) ?? null;
+      return (data as unknown as PreviewTelemetrySummary) ?? null;
     },
   });
 }

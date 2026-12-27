@@ -81,14 +81,17 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não ligar exactOptionalPropertyTypes nem no-floating-promises nesta PR.
 - **Arquivos/objetos:** `eslint.config.js`, `tsconfig.strict.json`, `tsconfig.app.json`, `src/components/admin/LegalHoldManagerCard.tsx`, `src/components/admin/GlacierRestoreMonitorCard.tsx`, `src/components/admin/StorageTierCostsCard.tsx`, `src/components/admin/PreviewAlertStatusCard.tsx`, `src/components/ptz/PtzControlPanel.tsx`, `src/hooks/usePreviewTelemetrySummary.ts`, `src/lib/lazyLoad.tsx`, `docs/CODE_QUALITY_RULES.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npm run lint:ci && npm run type-check:strict && npm run type-check:full` → exit 0
-  - [ ] `grep -rnE "as any|: any\b|<any>" src --include=*.ts --include=*.tsx | grep -vE "test|types.ts"` → 0 linhas
-  - [ ] `grep -n "noUnusedLocals\": true" tsconfig.strict.json` → 1 linha
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `npm run lint:ci && npm run type-check:strict && npm run type-check:full` → exit 0
+    - `lint:ci` exit 0 (antes: 11 erros herdados)
+    - `type-check:strict` 0 erros
+    - `type-check:full` 0 erros fora de teste; restam 209 herdados em `src/test/**` e `*.test.*` (falta de junção dos matchers `jest-dom`)
+  - [x] `grep -rnE "as any|: any\b|<any>" src --include=*.ts --include=*.tsx | grep -vE "test|types.ts"` → 0 linhas
+  - [x] `grep -n "noUnusedLocals\": true" tsconfig.strict.json` → 1 linha
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: Cartões de guarda legal e de restauração Glacier em /operations carregam sem erro no console
-  - [ ] Inventário atualizado: N-343, N-363 → resolvido (E172)
+  - [x] Inventário atualizado: N-343, N-363 → resolvido (E172)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

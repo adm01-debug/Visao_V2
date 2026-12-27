@@ -1,4 +1,3 @@
-import React from 'react';
 import { AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
 import { Badge } from '@/components/ui/badge';

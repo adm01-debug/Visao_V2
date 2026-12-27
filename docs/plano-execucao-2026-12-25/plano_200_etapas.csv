@@ -180,7 +180,7 @@ E178,Corrigir os guias de IA para o que o sistema realmente usa,8,N-112 N-118 N-
 E179,Corrigir comandos dos runbooks de armazenamento e criar modelo de post-mortem,8,N-318 N-328,docs,R0,M,E005,E177 E178 E180 E181,,não,pendente,,,,
 E180,Reduzir os guias de publicação e instalação ao caminho real,8,N-303 N-305 N-314 OBS-E-02 OBS-E-05,docs,R0,M,E086 E126,E177 E179 E181 E183,,não,concluida,copilot,#803,aguardando-ci,2026-12-27
 E181,"Reescrever o guia de CI com checks, segredos e avisos reais",8,N-303 N-342 N-345 N-348 N-349 N-357 N-360 N-361,docs,R0,P,E114 E116 E117 E130,E179 E180 E182 E183,,não,concluida,copilot,#804,aguardando-ci,2026-12-27
-E182,"Remover o Cypress, que nunca roda e aponta para porta e login errados",8,N-391 N-381,limpeza,R0,M,E167 E168,E179 E181 E184 E185,,não,pendente,,,,
+E182,"Remover o Cypress, que nunca roda e aponta para porta e login errados",8,N-391 N-381,limpeza,R0,M,E167 E168,E179 E181 E184 E185,,não,concluida,implementado,2026-12-27,,
 E183,"Corrigir os guias de teste que mandam usar metas, ferramentas e comandos inexistentes",8,N-385 N-388 N-389 N-390,docs,R0,P,E112 E182,E180 E181 E184 E185,,não,pendente,,,,
 E184,Regerar o inventário das edges e achar por que a rotina semanal parou,8,DIV-04,docs,R0,P,E005,E182 E183 E185 E186,,não,pendente,,,,
 E185,Separar a tabela de rotas do App.tsx por área,8,N-264,código-front,R1,M,E005,E182 E183 E184 E188,D03,não,pendente,,,,
