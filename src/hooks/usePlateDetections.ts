@@ -208,18 +208,6 @@ export function usePlateDetections() {
     }
   }, []);
 
-  // Mantida por preservação (E116): nenhuma tela chama; registrar e detectar não se apaga.
-  const deleteDetection = useCallback(async (id: string) => {
-    try {
-      const { error } = await supabase.from('plate_detections').delete().eq('id', id);
-      if (error) throw error;
-      setDetections((prev) => prev.filter((d) => d.id !== id));
-      toast.success('Detecção removida');
-    } catch {
-      toast.error('Erro ao remover detecção');
-    }
-  }, []);
-
   const addRegisteredPlate = useCallback(
     async (plate: RegisteredPlateInsert): Promise<RegisteredPlate | null> => {
       if (!user) {
@@ -307,7 +295,6 @@ export function usePlateDetections() {
     loading,
     stats,
     addDetection,
-    deleteDetection,
     deleteDetection,
     addRegisteredPlate,
     updateRegisteredPlate,
