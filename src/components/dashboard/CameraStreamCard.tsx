@@ -8,6 +8,7 @@ import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
 import { ZoneOverlay } from '@/components/ZoneOverlay';
 import { useZoneDetection } from '@/hooks/useZoneDetection';
 import { cn } from '@/lib/utils';
+import { cameraNoAr } from '@/lib/cameraStatus';
 import type { DashboardSettings } from './DashboardTypes';
 import type { DbRule } from '@/types/rules';
 
@@ -46,7 +47,8 @@ function CameraStreamCardBase({
 }: CameraStreamCardProps) {
   const hasStream = camera.streamUrl && settings.enableStreaming;
   const hasAlerts = camera.alerts > 0;
-  const isOnline = camera.status === 'online' || camera.status === 'alert';
+  const isOnline = cameraNoAr(camera.status);
+  const emAtencao = camera.status === 'warning';
 
   const { zones } = useZoneDetection({ cameraId: camera.id, cameraName: camera.name });
 
@@ -97,7 +99,10 @@ function CameraStreamCardBase({
       <div className="absolute top-2 left-2 flex items-center gap-2">
         <Badge
           variant={isOnline ? 'default' : 'destructive'}
-          className={cn('text-[10px] px-1.5 py-0.5 gap-1', isOnline && 'bg-success')}
+          className={cn(
+            'text-[10px] px-1.5 py-0.5 gap-1',
+            isOnline && (emAtencao ? 'bg-warning text-warning-foreground' : 'bg-success')
+          )}
         >
           {isOnline ? (
             <>
@@ -105,7 +110,7 @@ function CameraStreamCardBase({
                 className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"
                 aria-hidden="true"
               />
-              AO VIVO
+              {emAtencao ? 'ATENÇÃO' : 'AO VIVO'}
             </>
           ) : (
             <>
