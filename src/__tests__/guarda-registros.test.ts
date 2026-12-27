@@ -104,3 +104,30 @@ describe('E116 - nenhuma tela oferece baixar rosto, placa, analise ou jornada', 
     });
   }
 });
+
+/**
+ * As funções de apagar continuam no repositório (preservação), mas nenhuma tela
+ * pode oferecê-las: qualquer arquivo fora das definições acima que as invoque é
+ * infração — é o que prova "deixou de estar ligado na tela".
+ */
+const APAGADORES_DE_REGISTRO = [
+  'deleteAlert',
+  'deleteClip',
+  'deleteDetection',
+  'deleteNotification',
+  'deleteRegisteredPlate',
+  'deletePeople',
+  'removeReview',
+  'handleClearData',
+  'clearAllNotifications',
+];
+
+describe('E116 - apagar registro saiu da tela', () => {
+  for (const apagador of APAGADORES_DE_REGISTRO) {
+    it(`nenhum arquivo fora dos hooks chama ${apagador}`, () => {
+      const padrao = new RegExp(`\\b${apagador}\\s*\\(`);
+      const infratores = FONTES.filter((f) => padrao.test(f.texto)).map((f) => f.caminho);
+      expect(infratores).toEqual([]);
+    });
+  }
+});
