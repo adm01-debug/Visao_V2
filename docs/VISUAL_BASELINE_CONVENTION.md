@@ -82,9 +82,6 @@ npx playwright test mobile-nav-visual --project=mobile-safari --update-snapshots
 # Atualizar apenas uma rota:
 npx playwright test mobile-nav-visual --project=mobile-safari \
   --grep="dashboard" --update-snapshots
-
-# Modo automático completo (env flag):
-UPDATE_VISUAL_BASELINES=1 npm run test:mobile-nav-visual
 ```
 
 ## Auditoria em PR
