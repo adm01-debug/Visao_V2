@@ -232,7 +232,14 @@ serve(async (req) => {
 
       // TELEGRAM
       if (notification.channels.includes('telegram')) {
-        const telegramConfig = notification.telegram;
+        let telegramConfig = notification.telegram;
+
+        // Corpo sem credencial (ex.: alerta criado por rotina, sem bot/chat no
+        // payload): cai para a credencial do dono do alerta guardada no vault.
+        if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
+          const doVault = await credencialDoVault(userId);
+          if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
+        }
 
         if (telegramConfig?.botToken && telegramConfig?.chatId) {
           try {
