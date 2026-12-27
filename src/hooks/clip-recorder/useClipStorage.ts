@@ -124,26 +124,6 @@ export function useClipStorage(cameraId: string, cameraName: string) {
     [cameraId]
   );
 
-  const deleteClip = useCallback(async (clipId: string): Promise<boolean> => {
-    try {
-      const paths = storagePaths.get(clipId);
-      if (paths) {
-        const { error: delErr } = await supabase.storage
-          .from(BUCKET)
-          .remove([paths.video, ...(paths.thumbnail ? [paths.thumbnail] : [])]);
-        if (delErr) throw delErr;
-        storagePaths.delete(clipId);
-      }
-      const { error } = await supabase.from('video_clips').delete().eq('id', clipId);
-      if (error) throw error;
-      toast.success('Gravação excluída');
-      return true;
-    } catch {
-      toast.error('Erro ao excluir gravação');
-      return false;
-    }
-  }, []);
-
   const downloadClip = useCallback(
     (clip: RecordedClip) => {
       const a = document.createElement('a');
@@ -203,5 +183,5 @@ export function useClipStorage(cameraId: string, cameraName: string) {
     return () => window.removeEventListener('online', onOnline);
   }, [flushOfflineClips]);
 
-  return { saveClip, deleteClip, downloadClip, flushOfflineClips };
+  return { saveClip, downloadClip, flushOfflineClips };
 }
