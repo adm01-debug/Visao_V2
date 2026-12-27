@@ -1,4 +1,3 @@
-import React from 'react';
 import { Camera, CheckCircle2, XCircle } from 'lucide-react';
 import { useCameras } from '@/hooks/useCameras';
 import { Badge } from '@/components/ui/badge';
