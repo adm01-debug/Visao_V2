@@ -7,7 +7,7 @@ import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 
-const log = createLogger('camera-credentials-vault');
+const registro = createLogger('camera-credentials-vault');
 
 const VAULT_KEY = Deno.env.get('CAMERA_VAULT_KEY') ?? '';
 const KEK_V1 = Deno.env.get('CAMERA_VAULT_KEK_V1') ?? '';
@@ -56,17 +56,7 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
   // never log keys/passwords
-  log.info(
-    String(
-      JSON.stringify({
-        level,
-        fn: 'camera-credentials-vault',
-        msg,
-        ...meta,
-        ts: new Date().toISOString(),
-      })
-    )
-  );
+  registro[level](msg, meta);
 };
 
 // Onda 6 — log imutável em public.camera_vault_audit
