@@ -4,12 +4,12 @@
 
 Quatro suítes independentes:
 
-| Suíte | Onde | Runner | Comando |
-| --- | --- | --- | --- |
-| Unitário e componente | `src/**/__tests__/`, `src/**/*.test.ts(x)` | Vitest + Testing Library | `npm run test` |
-| Ponta a ponta no navegador | `tests/e2e/*.spec.ts` | Playwright | `npm run test:e2e` |
-| Edge functions (Deno) | `supabase/functions/**/*_test.ts` | `deno test` | `deno test supabase/functions` |
-| Isolamento de dados (RLS) | `tests/rls/` | Vitest contra o banco local | `npm run db:check:rls` |
+| Suíte                      | Onde                                       | Runner                      | Comando                        |
+| -------------------------- | ------------------------------------------ | --------------------------- | ------------------------------ |
+| Unitário e componente      | `src/**/__tests__/`, `src/**/*.test.ts(x)` | Vitest + Testing Library    | `npm run test`                 |
+| Ponta a ponta no navegador | `tests/e2e/*.spec.ts`                      | Playwright                  | `npm run test:e2e`             |
+| Edge functions (Deno)      | `supabase/functions/**/*_test.ts`          | `deno test`                 | `deno test supabase/functions` |
+| Isolamento de dados (RLS)  | `tests/rls/`                               | Vitest contra o banco local | `npm run db:check:rls`         |
 
 Configuração global do Vitest: `src/test/setup.ts`.
 
