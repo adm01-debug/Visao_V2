@@ -37,10 +37,13 @@ const DEFINICOES_PRESERVADAS = [
   'src/hooks/useAlerts.ts',
   'src/hooks/useNotifications.ts',
   'src/hooks/useCameras.ts',
-  'src/hooks/usePlateDetections.ts',
   'src/hooks/clip-recorder/useClipStorage.ts',
   'src/hooks/useDetectionReviews.ts',
   'src/hooks/useCameraDetectionRules.ts',
+  'src/hooks/usePlateDetections.ts',
+  'src/components/people/usePeopleData.ts',
+  'src/components/license-plate/useLicensePlateData.ts',
+  'src/components/settings/useSettingsData.ts',
 ];
 
 /** Chamadas de exportação que tiram dado da tela. */
@@ -74,10 +77,12 @@ function semComentarios(fonte: string): string {
     .join('\n');
 }
 
-const FONTES = arquivosFonte(RAIZ).map((caminho) => ({
-  caminho: relative(process.cwd(), caminho),
-  texto: semComentarios(readFileSync(caminho, 'utf8')),
-})).filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
+const FONTES = arquivosFonte(RAIZ)
+  .map((caminho) => ({
+    caminho: relative(process.cwd(), caminho),
+    texto: semComentarios(readFileSync(caminho, 'utf8')),
+  }))
+  .filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
 
 describe('E116 - registros nunca sao apagados pela tela', () => {
   for (const tabela of TABELAS_DE_REGISTRO) {
@@ -97,6 +102,38 @@ describe('E116 - nenhuma tela oferece baixar rosto, placa, analise ou jornada', 
     it(`nenhum arquivo de src chama ${exportador}`, () => {
       const padrao = new RegExp(`\\b${exportador}\\s*\\(`);
       const infratores = FONTES.filter((f) => padrao.test(f.texto)).map((f) => f.caminho);
+      expect(infratores).toEqual([]);
+    });
+  }
+});
+
+/**
+ * As funções de apagar continuam no repositório (preservação), mas nenhuma tela
+ * pode oferecê-las: qualquer arquivo fora das definições acima que as invoque é
+ * infração — é o que prova "deixou de estar ligado na tela".
+ */
+/** Camadas de cliente/API declaram os métodos; só a tela é proibida de invocá-los. */
+const CLIENTES_SEM_TELA = ['src/sdk/visao-api-client.ts'];
+
+const APAGADORES_DE_REGISTRO = [
+  'deleteAlert',
+  'deleteClip',
+  'deleteDetection',
+  'deleteNotification',
+  'deleteRegisteredPlate',
+  'deletePeople',
+  'removeReview',
+  'handleClearData',
+  'clearAllNotifications',
+];
+
+describe('E116 - apagar registro saiu da tela', () => {
+  for (const apagador of APAGADORES_DE_REGISTRO) {
+    it(`nenhum arquivo fora dos hooks chama ${apagador}`, () => {
+      const padrao = new RegExp(`\\b${apagador}\\s*\\(`);
+      const infratores = FONTES.filter(
+        (f) => !CLIENTES_SEM_TELA.includes(f.caminho) && padrao.test(f.texto)
+      ).map((f) => f.caminho);
       expect(infratores).toEqual([]);
     });
   }
