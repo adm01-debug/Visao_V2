@@ -53,6 +53,10 @@ BEGIN
     _afetado := COALESCE(NEW.user_id, OLD.user_id);
     _papel_novo := NEW.role::text;
     _papel_antigo := OLD.role::text;
+    -- A linha passou para outra pessoa: para ela, o papel e novo.
+    IF NEW.user_id IS DISTINCT FROM OLD.user_id THEN
+      _papel_antigo := NULL;
+    END IF;
     _relevante := _papel_novo IS DISTINCT FROM _papel_antigo
       AND (_papel_novo IN ('admin', 'manager') OR _papel_antigo IN ('admin', 'manager'));
     _titulo := 'Papel de usuario alterado';
