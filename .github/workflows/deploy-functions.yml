@@ -1,0 +1,125 @@
+name: Deploy de Edge Functions
+
+# Medido em 2026-12-27: 47 das 90 edges estavam publicadas com codigo mais antigo
+# que a `main` (ate 45 dias). Nenhum workflow publicava `supabase/functions`, entao
+# toda correcao mergeada em edge ficava so no repositorio. Este workflow fecha esse
+# buraco: ao entrar em `main`, republica as funcoes que mudaram.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/config.toml'
+      - '.github/workflows/deploy-functions.yml'
+  workflow_dispatch:
+    inputs:
+      functions:
+        description: 'Funcoes a publicar (separadas por espaco). Vazio = todas as que diferem da main no ultimo push.'
+        required: false
+        default: ''
+      todas:
+        description: 'Publicar as 90 funcoes, ignorando o diff'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-functions-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: pmzxbffnbenkmzpnbehb
+
+jobs:
+  deploy:
+    name: Publicar funcoes alteradas
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # o diff com o commit anterior define o que publicar
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Descobrir o que publicar
+        id: alvo
+        env:
+          ENTRADA: ${{ github.event.inputs.functions }}
+          TODAS: ${{ github.event.inputs.todas }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ENTRADA:-}" ]; then
+            ALVO="$ENTRADA"
+            ORIGEM="entrada manual"
+          elif [ "${TODAS:-false}" = "true" ]; then
+            ALVO=$(node -e "const{readdirSync}=require('fs');console.log(readdirSync('supabase/functions',{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('_')).map(d=>d.name).join(' '))")
+            ORIGEM="todas (manual)"
+          else
+            ALVO=$(git diff --name-only HEAD~1 HEAD -- supabase/functions \
+              | awk -F/ '$1=="supabase" && $2=="functions" && $3!="_shared" && NF>=4 {print $3}' \
+              | sort -u | tr '\n' ' ')
+            if [ -z "$(echo "$ALVO" | tr -d ' ')" ]; then
+              # Nada fora de _shared mudou: republica todas, porque _shared entra
+              # no bundle de cada funcao e um helper alterado afeta todas.
+              ALVO=$(node -e "const{readdirSync}=require('fs');console.log(readdirSync('supabase/functions',{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('_')).map(d=>d.name).join(' '))")
+              ORIGEM="todas (_shared ou config.toml mudou)"
+            else
+              ORIGEM="diff do ultimo push"
+            fi
+          fi
+          echo "alvo=$ALVO" >> "$GITHUB_OUTPUT"
+          echo "origem=$ORIGEM" >> "$GITHUB_OUTPUT"
+          echo "### Funcoes a publicar ($ORIGEM)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "$ALVO" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar
+        if: steps.alvo.outputs.alvo != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "::error::secrets.SUPABASE_ACCESS_TOKEN nao configurado - sem ele nao ha como publicar edge."
+            exit 1
+          fi
+          npx supabase functions deploy ${{ steps.alvo.outputs.alvo }} --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Conferir que nenhuma ficou quebrada
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const tok = process.env.SUPABASE_ACCESS_TOKEN;
+          const ref = process.env.SUPABASE_PROJECT_REF;
+          (async () => {
+            const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/functions`, {
+              headers: { Authorization: `Bearer ${tok}` },
+            });
+            if (!r.ok) throw new Error(`listar funcoes falhou: ${r.status}`);
+            const fns = await r.json();
+            const quebradas = fns.filter((f) => f.status !== 'ACTIVE');
+            console.log(`${fns.length} funcoes; ${fns.length - quebradas.length} ACTIVE`);
+            if (quebradas.length) {
+              for (const f of quebradas) console.log(`::error::${f.slug} esta ${f.status}`);
+              process.exit(1);
+            }
+          })().catch((e) => {
+            console.log(`::error::${e.message}`);
+            process.exit(1);
+          });
+          NODE
