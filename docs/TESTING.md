@@ -2,12 +2,16 @@
 
 ## Estrutura de Testes
 
-```
-src/
-├── components/__tests__/   # Testes de componentes
-├── hooks/__tests__/        # Testes de hooks
-└── test/setup.ts           # Configuração global
-```
+Quatro suítes independentes:
+
+| Suíte | Onde | Runner | Comando |
+| --- | --- | --- | --- |
+| Unitário e componente | `src/**/__tests__/`, `src/**/*.test.ts(x)` | Vitest + Testing Library | `npm run test` |
+| Ponta a ponta no navegador | `tests/e2e/*.spec.ts` | Playwright | `npm run test:e2e` |
+| Edge functions (Deno) | `supabase/functions/**/*_test.ts` | `deno test` | `deno test supabase/functions` |
+| Isolamento de dados (RLS) | `tests/rls/` | Vitest contra o banco local | `npm run db:check:rls` |
+
+Configuração global do Vitest: `src/test/setup.ts`.
 
 ## Executando Testes
 
@@ -52,9 +56,17 @@ describe('useHook', () => {
 });
 ```
 
-## Coverage Mínimo
+## Cobertura — a trava real
 
-- Statements: 80%
-- Branches: 75%
-- Functions: 80%
-- Lines: 80%
+Não existe meta aspiracional de 80%: a cobertura é travada pelo **piso medido**, gravado em
+`coverage-baseline.json` (versionado). O CI roda `npm run coverage:ci` e depois
+`npm run coverage:check`, que compara o resultado com o piso de cada métrica e falha se a queda
+passar de `tolerancePp` pontos percentuais.
+
+Para subir o piso depois de uma melhora real de cobertura:
+
+```bash
+npm run coverage:baseline   # regrava coverage-baseline.json
+```
+
+O piso nunca é reduzido para fazer o CI passar — se a cobertura caiu, o código perdeu teste.
