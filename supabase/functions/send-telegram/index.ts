@@ -6,7 +6,11 @@ import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.t
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
-import { veioDoServidor, usuarioDoToken, destinatariosDoUsuario } from '../_shared/destinatarios.ts';
+import {
+  veioDoServidor,
+  usuarioDoToken,
+  destinatariosDoUsuario,
+} from '../_shared/destinatarios.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -47,10 +51,10 @@ serve(async (req) => {
     if (!veioDoServidor(req)) {
       const userId = await usuarioDoToken(req);
       if (!userId) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'unauthorized' }),
-          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
+        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
       const doUsuario = await destinatariosDoUsuario(userId);
       if (!doUsuario.telegram) {

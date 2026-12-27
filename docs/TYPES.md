@@ -32,14 +32,14 @@ interface Rule          { /* ver arquivo */ }
 Os tipos de banco vêm gerados, não são reescritos à mão:
 
 ```typescript
-type DbRule        = Tables<'rules'>;
-type DbRuleInsert  = TablesInsert<'rules'>;
-type DbRuleUpdate  = TablesUpdate<'rules'>;
+type DbRule = Tables<'rules'>;
+type DbRuleInsert = TablesInsert<'rules'>;
+type DbRuleUpdate = TablesUpdate<'rules'>;
 
-type RuleCategory          = Database['public']['Enums']['rule_category'];
-type RuleSeverity          = Database['public']['Enums']['rule_severity'];
-type RuleActionType        = Database['public']['Enums']['rule_action'];
-type RuleConditionType     = Database['public']['Enums']['condition_type'];
+type RuleCategory = Database['public']['Enums']['rule_category'];
+type RuleSeverity = Database['public']['Enums']['rule_severity'];
+type RuleActionType = Database['public']['Enums']['rule_action'];
+type RuleConditionType = Database['public']['Enums']['condition_type'];
 type RuleConditionOperator = Database['public']['Enums']['condition_operator'];
 ```
 
@@ -73,7 +73,7 @@ Interfaces: `Clip`, `ClipMetadata`, `ClipRecordingConfig`, `ClipFilter`, `ClipEx
 ## 5. Temas — `src/types/themes.ts`
 
 ```typescript
-type ThemeMode    = 'light' | 'dark' | 'system';
+type ThemeMode = 'light' | 'dark' | 'system';
 type ThemeVariant = 'default' | 'soc' | 'midnight' | 'contrast' | 'industrial';
 ```
 
@@ -92,11 +92,11 @@ types `CoverageMetricKey` (= `keyof CoverageTotals`), `CoverageStatus` = `'good'
 
 Cada um tem `types.ts` + `helpers.ts` + `index.ts`; importe sempre pelo caminho do módulo:
 
-| Módulo | Entrada |
-|---|---|
-| Análise contínua | `src/types/continuousAnalysis/` |
-| Zonas | `src/types/zones/` |
-| Reconhecimento facial | `src/types/faceRecognition/` |
+| Módulo                | Entrada                         |
+| --------------------- | ------------------------------- |
+| Análise contínua      | `src/types/continuousAnalysis/` |
+| Zonas                 | `src/types/zones/`              |
+| Reconhecimento facial | `src/types/faceRecognition/`    |
 
 ## 9. API e eventos (declarações globais)
 
