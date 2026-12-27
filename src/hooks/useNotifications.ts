@@ -166,6 +166,29 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
     }
   }, [notifications]);
 
+  const deleteNotification = useCallback(async (id: string) => {
+    try {
+      const { error } = await supabase.from('alerts').delete().eq('id', id);
+      if (error) throw error;
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+    } catch {
+      toast.error('Não foi possível excluir a notificação');
+    }
+  }, []);
+
+  const clearAll = useCallback(async () => {
+    try {
+      const ids = notifications.map((n) => n.id);
+      if (!ids.length) return;
+      const { error } = await supabase.from('alerts').delete().in('id', ids);
+      if (error) throw error;
+      setNotifications([]);
+      toast.success('Notificações limpas');
+    } catch {
+      toast.error('Não foi possível limpar as notificações');
+    }
+  }, [notifications]);
+
   const playAlertSound = useCallback(() => {
     if (!soundEnabled || !audioRef.current) return;
     try {
@@ -301,6 +324,8 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
     saveConfig,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
+    clearAll,
     requestPushPermission,
     sendTestNotification,
     playAlertSound,
