@@ -156,6 +156,8 @@ Ao auditar, sempre rode os `grep` sugeridos antes de remover.
 
 A saída de `audit:deadcode:check` é anexada ao `GITHUB_STEP_SUMMARY` automaticamente.
 
+**`knip.yml` roda só como aviso:** nenhuma etapa do workflow retorna erro por encontrar dead code, dependência não usada ou export órfão. Ele nunca aparece entre os checks obrigatórios da `main` (ver `CI-CD.md`) e não trava merge.
+
 ---
 
 ## Fluxo de limpeza recomendado
