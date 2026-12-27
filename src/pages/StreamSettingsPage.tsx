@@ -30,6 +30,7 @@ import { useMediaMTX } from '@/hooks/useMediaMTX';
 import { supabase } from '@/integrations/supabase/client';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+import { cameraNoAr } from '@/lib/cameraStatus';
 
 /** Valores aceitos pelo enum `public.stream_protocol` do banco. */
 const PROTOCOLOS_DE_STREAM = ['hls', 'rtsp', 'webrtc', 'mjpeg'] as const;
@@ -229,7 +230,7 @@ export default function StreamSettingsPage() {
                 ) : (
                   cameras.map((camera) => {
                     const isSelected = selectedCamera?.id === camera.id;
-                    const isOnline = camera.status === 'online' || camera.status === 'alert';
+                    const isOnline = cameraNoAr(camera.status);
                     const hasStream = !!camera.substream_url;
 
                     return (
