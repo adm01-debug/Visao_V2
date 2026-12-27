@@ -2,7 +2,7 @@
  * A análise comportamental fabricava resultado quando a edge falhava e
  * PERSISTIA o resultado inventado em `behavior_analyses`, onde ele ficava
  * indistinguível de análise real no histórico. E a edge falha sempre hoje:
- * `detect-behavior` lê `SILICONFLOW_API_KEY`, segredo que não existe em produção
+ * `detect-behavior` lê `LOVABLE_API_KEY`, segredo que não existe em produção
  * (medido: 9 segredos de edge, nenhum é esse).
  *
  * O caminho de upload era o pior: dizia `toast.success('Análise de upload
@@ -112,7 +112,7 @@ beforeEach(() => {
 
 describe('useBehaviorAnalysis — edge indisponível', () => {
   it('NÃO grava nada em behavior_analyses quando a edge falha', async () => {
-    invoke.mockResolvedValue({ data: null, error: { message: 'SILICONFLOW_API_KEY ausente' } });
+    invoke.mockResolvedValue({ data: null, error: { message: 'LOVABLE_API_KEY ausente' } });
     const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
 
     await act(async () => {
@@ -134,7 +134,7 @@ describe('useBehaviorAnalysis — edge indisponível', () => {
   });
 
   it('diz a verdade: erro com o motivo, nunca sucesso', async () => {
-    invoke.mockResolvedValue({ data: null, error: { message: 'SILICONFLOW_API_KEY ausente' } });
+    invoke.mockResolvedValue({ data: null, error: { message: 'LOVABLE_API_KEY ausente' } });
     const { result } = renderHook(() => useBehaviorAnalysis(), { wrapper });
 
     await act(async () => {
@@ -145,7 +145,7 @@ describe('useBehaviorAnalysis — edge indisponível', () => {
     expect(toastError).toHaveBeenCalledWith(
       expect.stringContaining('Análise de comportamento indisponível')
     );
-    expect(toastError.mock.calls[0]?.[0]).toContain('SILICONFLOW_API_KEY ausente');
+    expect(toastError.mock.calls[0]?.[0]).toContain('LOVABLE_API_KEY ausente');
   });
 
   it('para de analisar (isAnalyzing volta a false) em vez de travar o botão', async () => {
@@ -326,7 +326,7 @@ describe('useBehaviorAnalysis — causa real da falha da edge', () => {
         super('Edge Function returned a non-2xx status code');
         this.name = 'FunctionsHttpError';
         this.context = new Response(
-          JSON.stringify({ error: 'SILICONFLOW_API_KEY is not configured' }),
+          JSON.stringify({ error: 'LOVABLE_API_KEY is not configured' }),
           { status: 500 }
         );
       }
@@ -338,7 +338,7 @@ describe('useBehaviorAnalysis — causa real da falha da edge', () => {
       await result.current.analyzeCamera('cam-1', 'Portaria', 'https://exemplo/snap.jpg');
     });
 
-    expect(toastError.mock.calls[0]?.[0]).toContain('SILICONFLOW_API_KEY is not configured');
+    expect(toastError.mock.calls[0]?.[0]).toContain('LOVABLE_API_KEY is not configured');
     expect(toastError.mock.calls[0]?.[0]).not.toContain('non-2xx status code');
   });
 });

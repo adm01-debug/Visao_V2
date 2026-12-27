@@ -1,21 +1,20 @@
 /**
  * VISÃO - Configuração de Modelos face-api.js
  *
- * Os modelos saem do próprio site (`/models`), servidos de `public/models`.
- * Antes vinham de uma CDN pública de terceiro: se ela caísse, mudasse o
- * arquivo ou bloqueasse o acesso, o reconhecimento facial parava sem aviso.
+ * Por padrão, o sistema usa CDN (jsdelivr) para carregar os modelos.
+ * Isso elimina a necessidade de hospedar modelos localmente.
  *
- * Os 3 modelos usados pela tela de rosto somam ~7 MB e estão versionados com
- * SHA-256 conferido em `public/models/README.md` (E154 / D24).
- *
- * Para voltar à CDN, troque `source` para 'cdn' — a URL continua aqui.
+ * Para usar modelos locais (offline):
+ * 1. Baixe os modelos de: https://github.com/justadudewhohacks/face-api.js/tree/master/weights
+ * 2. Copie para: /public/models/
+ * 3. Altere MODEL_SOURCE para 'local'
  */
 
 export type ModelSource = 'cdn' | 'local';
 
 export const MODEL_CONFIG = {
-  // Fonte dos modelos: 'local' (padrão, sem terceiro) ou 'cdn'
-  source: 'local' as ModelSource,
+  // Fonte dos modelos: 'cdn' (recomendado) ou 'local'
+  source: 'cdn' as ModelSource,
 
   // URLs das fontes
   urls: {
@@ -57,18 +56,6 @@ export const MODEL_CONFIG = {
     },
   },
 };
-
-/**
- * Nomes de arquivo (sem sufixo) dos 3 modelos que a tela de rosto carrega:
- * detector, landmarks e descriptor. É o que precisa existir em `public/models`
- * — o teste `models_config.test.ts` confere cada manifesto e os shards que ele
- * cita, então um arquivo faltando não passa despercebido.
- */
-export const MODELOS_LOCAIS = [
-  'tiny_face_detector_model',
-  'face_landmark_68_model',
-  'face_recognition_model',
-] as const;
 
 export function getModelUrl(): string {
   return MODEL_CONFIG.urls[MODEL_CONFIG.source];

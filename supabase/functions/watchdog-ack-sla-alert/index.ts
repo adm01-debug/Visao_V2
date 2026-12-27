@@ -142,23 +142,19 @@ Deno.serve(async (req) => {
       deliveryError = 'telegram_not_configured';
     }
 
-    log.info(
-      String(
-        JSON.stringify({
-          level: 'warn',
-          fn: 'watchdog-ack-sla-alert',
-          msg: 'sla_breach',
-          total,
-          ack,
-          ack_rate: ackRate,
-          mtta_seconds: mtta,
-          breach_ack: breachAck,
-          breach_mtta: breachMtta,
-          delivered,
-          delivery_error: deliveryError,
-        })
-      )
-    );
+    log.info(String(JSON.stringify({
+        level: 'warn',
+        fn: 'watchdog-ack-sla-alert',
+        msg: 'sla_breach',
+        total,
+        ack,
+        ack_rate: ackRate,
+        mtta_seconds: mtta,
+        breach_ack: breachAck,
+        breach_mtta: breachMtta,
+        delivered,
+        delivery_error: deliveryError,
+      })));
 
     return json({
       ok: true,
@@ -170,15 +166,11 @@ Deno.serve(async (req) => {
       mtta_seconds: mtta,
     });
   } catch (e) {
-    log.error(
-      String(
-        JSON.stringify({
-          level: 'error',
-          fn: 'watchdog-ack-sla-alert',
-          error: e instanceof Error ? e.message : String(e),
-        })
-      )
-    );
+    log.error(String(JSON.stringify({
+        level: 'error',
+        fn: 'watchdog-ack-sla-alert',
+        error: e instanceof Error ? e.message : String(e),
+      })));
     return json({ ok: false, error: e instanceof Error ? e.message : 'unknown' }, 500);
   }
 });

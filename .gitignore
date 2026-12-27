@@ -122,7 +122,3 @@ reports/mobile-nav/report.json
 # timestamp interno do PDF. O README passa a linkar o .md, que já estava lá,
 # é a fonte e ainda renderiza direto no GitHub.
 audit_report.pdf
-
-# Relatorios gerados pelo Playwright
-playwright-report/
-test-results/

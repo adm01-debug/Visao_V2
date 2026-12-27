@@ -17,15 +17,20 @@ Visao_V2/
 │   ├── contexts/         # React contexts
 │   ├── data/             # Catálogos/estáticos do app
 │   ├── hooks/            # Custom hooks
+│   ├── i18n/             # Internationalization
 │   │   └── locales/      # Translation files (pt-BR.json, en-US.json)
 │   ├── integrations/     # Cliente Supabase e tipos gerados
+│   ├── layouts/          # Layouts de página
 │   ├── lib/              # Utilities, regras de domínio e integrações
+│   ├── middleware/       # Guardas de rota/permissão
 │   ├── pages/            # Page components (uma por rota)
-│   ├── providers/        # Provider de persistência de filtros
+│   ├── providers/        # Context providers
 │   ├── sdk/              # SDK gerado (public/openapi.yaml → visao-api-client)
-│   ├── services/         # Serviço de webhook (resto virou hooks)
+│   ├── services/         # API services
+│   ├── stores/           # Zustand stores
 │   ├── test/             # Setup/suporte de testes
-│   └── types/            # TypeScript types
+│   ├── types/            # TypeScript types
+│   └── utils/            # Utility functions
 ├── supabase/
 │   ├── functions/        # Edge functions (Deno)
 │   └── migrations/       # Database migrations
@@ -36,12 +41,10 @@ Visao_V2/
 ```
 
 > **Não crie** `src/styles/`, `src/assets/`, `src/routes/`, `src/api/`,
-> `src/features/`, `src/stores/`, `src/middleware/`, `src/layouts/`, `src/utils/`,
-> `components/feedback/` nem `tests/integration/`: docs antigas
-> citavam essas pastas, mas o projeto nunca as teve (ou elas foram removidas).
-> Estilos ficam em `src/index.css` + Tailwind; assets em `public/`; rotas em
-> `src/App.tsx`; chamadas de API em `src/services/`/`src/integrations/`; utilitários em
-> `src/lib/`.
+> `src/features/`, `components/feedback/` nem `tests/integration/`: docs antigas
+> citavam essas pastas, mas o projeto nunca as teve. Estilos ficam em
+> `src/index.css` + Tailwind; assets em `public/`; rotas em `src/App.tsx`;
+> chamadas de API em `src/services/`/`src/integrations/`.
 
 ## Conventions
 

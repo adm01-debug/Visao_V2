@@ -6,7 +6,7 @@
  *   - nome do componente skeleton/lazy que falhou (extraído da componentStack)
  *   - label opcional do boundary
  */
-import { Component, ReactNode, ErrorInfo } from 'react';
+import React, { Component, ReactNode, ErrorInfo } from 'react';
 import { logger } from '@/lib/logger';
 import { SkeletonFallback, type SkeletonFallbackVariant } from './SkeletonFallback';
 

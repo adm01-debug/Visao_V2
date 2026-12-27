@@ -11,7 +11,6 @@ import {
   buildTestModeResponse,
   recordTestModeSuppression,
 } from '../_shared/testMode.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 
 const log = createLogger('send-telegram');
 
@@ -36,45 +35,8 @@ serve(async (req) => {
     const validation = validateInput(sendTelegramSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
 
-    const { botToken: tokenDoCorpo, chatId, message, photo, testContext } = validation.data;
-    const parseMode = validation.data.parseMode ?? 'HTML';
+    const { botToken, chatId, message, parseMode, photo, testContext } = validation.data;
     const idempotencyKey = req.headers.get('x-idempotency-key');
-
-    /**
-     * E056 — o token não vive mais no navegador. Quando o corpo não traz
-     * `botToken`, o servidor usa o do vault do próprio usuário logado.
-     */
-    let botToken = tokenDoCorpo?.trim() ?? '';
-    if (!botToken) {
-      const claims = await claimsDoToken(req.headers.get('Authorization'));
-      const userId = claims?.sub ?? null;
-      if (!userId) {
-        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      const url = Deno.env.get('SUPABASE_URL');
-      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (!url || !key) {
-        return new Response(JSON.stringify({ success: false, error: 'servidor_sem_credencial' }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      const admin = createClient(url, key, { auth: { persistSession: false } });
-      const { data: credencial } = await admin.rpc('telegram_credential_para_envio', {
-        p_user_id: userId,
-      });
-      const linha = Array.isArray(credencial) ? credencial[0] : credencial;
-      botToken = linha?.bot_token ?? '';
-      if (!botToken) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'bot_token_ausente_no_servidor' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-    }
 
     // Short-circuit dry-run: se o escopo estiver em modo teste, não chama a
     // API do Telegram e devolve resposta sintética marcada como suprimida.

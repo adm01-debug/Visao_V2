@@ -3,7 +3,7 @@
  * Notification Center - Centro de notificações avançado
  */
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Check, CheckCheck, X, AlertTriangle, Info, AlertCircle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';

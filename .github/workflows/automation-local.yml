@@ -8,28 +8,8 @@ name: Automação local
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'scripts/**'
-      - '.github/**'
-      - '.husky/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'AGENTS.md'
-      - '*.config.*'
-      - '.automation/**'
-      - '.graphify*'
   push:
     branches: [main]
-    paths:
-      - 'scripts/**'
-      - '.github/**'
-      - '.husky/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'AGENTS.md'
-      - '*.config.*'
-      - '.automation/**'
-      - '.graphify*'
   workflow_dispatch:
 
 permissions:

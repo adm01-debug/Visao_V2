@@ -10,15 +10,13 @@
 
 ## Diagnóstico
 
-1. Listar restaurações travadas (tabela `media_assets`, coluna `restore_status`):
+1. Listar restaurações travadas:
 
 ```sql
-select id, bucket, object_key, storage_tier, restore_status,
-       restore_requested_at, restore_expires_at
-from public.media_assets
-where restore_status = 'in_progress'
-  and restore_requested_at < now() - interval '12 hours'
-order by restore_requested_at asc;
+select id, media_asset_id, requested_at, status, provider_job_id, retries
+from public.get_glacier_restore_status(50)
+where requested_at < now() - interval '12 hours' and status <> 'completed'
+order by requested_at asc;
 ```
 
 2. Confirmar status real no AWS S3:
@@ -32,13 +30,9 @@ aws s3api head-object --bucket "$COLD_BUCKET" --key "<object-key>" \
 
 ## Mitigação
 
-- **Job existe na AWS mas nosso registro está travado:** marcar a linha do asset como disponível:
+- **Job existe na AWS mas nosso registro está stuck:** re-sincronizar status manualmente:
 
 ```sql
-update public.media_assets
-set restore_status = 'available', restore_expires_at = now() + interval '7 days'
-where id = '<uuid>';
-
 -- não existe tabela de restores: o estado mora em media_assets
 update public.media_assets
 set restore_status = 'available',
@@ -46,8 +40,7 @@ set restore_status = 'available',
 where id = '<asset-id>';
 ```
 
-- **Job nunca foi aceito:** pedir a restauração de novo pela edge `resolve-media-url`. O corpo
-  aceita só `asset_id` e `restore_tier` (`Bulk` ou `Expedited`, com maiúscula):
+- **Job nunca foi aceito:** re-submeter a restauração:
 
 ```bash
 curl -sS -X POST "$SUPABASE_URL/functions/v1/resolve-media-url" \
