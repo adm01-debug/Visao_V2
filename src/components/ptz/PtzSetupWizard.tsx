@@ -317,7 +317,6 @@ export function PtzSetupWizard({
     setTimeout(() => void ptz.stopMove(), 350);
   };
 
-
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   const nextPresetNumber = useMemo(() => {

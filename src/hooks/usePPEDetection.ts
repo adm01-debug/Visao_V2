@@ -228,7 +228,9 @@ export function usePPEDetection(options: UsePPEDetectionOptions = {}) {
           // Menor confianca entre os itens que faltaram (null = IA nao soube dizer).
           // Antes gravava o LIMIAR, como se a deteccao tivesse essa certeza exata.
           const confiancas = items
-            .filter((i) => i.status === 'missing' && i.confidence !== null && i.confidence !== undefined)
+            .filter(
+              (i) => i.status === 'missing' && i.confidence !== null && i.confidence !== undefined
+            )
             .map((i) => i.confidence as number);
           const confiancaViolacao = confiancas.length > 0 ? Math.min(...confiancas) : null;
           const isCompliant =

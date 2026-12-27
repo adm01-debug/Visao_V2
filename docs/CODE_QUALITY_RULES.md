@@ -232,18 +232,18 @@ Idealmente, rodar essas auditorias mensalmente ou adicionar como check no
 
 ## 6. Configuração de referência
 
-| Regra                                   | Configuração atual                                               | Local                                |
-| --------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ |
-| `unused-imports/no-unused-imports`      | `error`                                                          | `eslint.config.js`                   |
-| `unused-imports/no-unused-vars`         | `error` com `argsIgnorePattern: '^_'`, `varsIgnorePattern: '^_'` | `eslint.config.js`                   |
-| `noUnusedLocals` / `noUnusedParameters` | `true`                                                           | `tsconfig.strict.json`               |
-| `noImplicitAny`                         | `true`                                                           | `tsconfig.app.json` (E172)           |
-| `@typescript-eslint/no-explicit-any`    | `error` (exceto `supabase/functions/**` e testes, Deno/mocks)     | `eslint.config.js` (E172)            |
-| `@typescript-eslint/no-floating-promises` | `off` — ver seção 8                                             | `eslint.config.js`                   |
-| `exactOptionalPropertyTypes`            | `true`                                                           | `tsconfig.strict.json`               |
-| `noPropertyAccessFromIndexSignature`    | `true`                                                           | `tsconfig.strict.json`               |
-| Auto-fix em PRs                         | habilitado para `unused-imports`                                 | `.github/workflows/lint-autofix.yml` |
-| Gates pre-commit/pre-push               | `lint:ci` + `type-check:strict`                                  | `.husky/{pre-commit,pre-push}`       |
+| Regra                                     | Configuração atual                                               | Local                                |
+| ----------------------------------------- | ---------------------------------------------------------------- | ------------------------------------ |
+| `unused-imports/no-unused-imports`        | `error`                                                          | `eslint.config.js`                   |
+| `unused-imports/no-unused-vars`           | `error` com `argsIgnorePattern: '^_'`, `varsIgnorePattern: '^_'` | `eslint.config.js`                   |
+| `noUnusedLocals` / `noUnusedParameters`   | `true`                                                           | `tsconfig.strict.json`               |
+| `noImplicitAny`                           | `true`                                                           | `tsconfig.app.json` (E172)           |
+| `@typescript-eslint/no-explicit-any`      | `error` (exceto `supabase/functions/**` e testes, Deno/mocks)    | `eslint.config.js` (E172)            |
+| `@typescript-eslint/no-floating-promises` | `off` — ver seção 8                                              | `eslint.config.js`                   |
+| `exactOptionalPropertyTypes`              | `true`                                                           | `tsconfig.strict.json`               |
+| `noPropertyAccessFromIndexSignature`      | `true`                                                           | `tsconfig.strict.json`               |
+| Auto-fix em PRs                           | habilitado para `unused-imports`                                 | `.github/workflows/lint-autofix.yml` |
+| Gates pre-commit/pre-push                 | `lint:ci` + `type-check:strict`                                  | `.husky/{pre-commit,pre-push}`       |
 
 ---
 
@@ -263,14 +263,14 @@ As flags abaixo estão **temporariamente desligadas** em `tsconfig.strict.json`
 para destravar feature work. Devem ser reativadas incrementalmente, uma de cada
 vez, em PRs dedicados.
 
-| Flag                                 | Status       | Estimativa de cleanup                                                              |
-| ------------------------------------ | ------------ | ---------------------------------------------------------------------------------- |
-| `exactOptionalPropertyTypes`         | ❌ desligada | ~40 ocorrências (props com `?:` vs `\| undefined`)                                 |
-| `noPropertyAccessFromIndexSignature` | ❌ desligada | ~25 ocorrências (`obj.foo` → `obj['foo']` em record types)                         |
-| `noUnusedLocals`                     | ✅ ligada (E172) | 45 imports `React` removidos + 16 símbolos tratados (2 eram funcionalidade perdida) |
-| `noImplicitAny`                      | ✅ ligada (E172) | já coberta por `strict`; ligada explicitamente em `tsconfig.app.json` |
-| `@typescript-eslint/no-explicit-any` | ✅ `error` (E172) | exceções: `supabase/functions/**` (Deno sem resolução de tipos) e `tests/**`/`*.test.*` (mocks) |
-| `@typescript-eslint/no-floating-promises` | ❌ desligada | regra com custo de reescrita alto (exige `void`/`await` em ~centenas de handlers); ligar depois de fechar E173–E175 |
+| Flag                                      | Status            | Estimativa de cleanup                                                                                               |
+| ----------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `exactOptionalPropertyTypes`              | ❌ desligada      | ~40 ocorrências (props com `?:` vs `\| undefined`)                                                                  |
+| `noPropertyAccessFromIndexSignature`      | ❌ desligada      | ~25 ocorrências (`obj.foo` → `obj['foo']` em record types)                                                          |
+| `noUnusedLocals`                          | ✅ ligada (E172)  | 45 imports `React` removidos + 16 símbolos tratados (2 eram funcionalidade perdida)                                 |
+| `noImplicitAny`                           | ✅ ligada (E172)  | já coberta por `strict`; ligada explicitamente em `tsconfig.app.json`                                               |
+| `@typescript-eslint/no-explicit-any`      | ✅ `error` (E172) | exceções: `supabase/functions/**` (Deno sem resolução de tipos) e `tests/**`/`*.test.*` (mocks)                     |
+| `@typescript-eslint/no-floating-promises` | ❌ desligada      | regra com custo de reescrita alto (exige `void`/`await` em ~centenas de handlers); ligar depois de fechar E173–E175 |
 
 Mantidas ativas: `strict`, `noUnusedParameters`, `noImplicitReturns`,
 `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noImplicitAny`,

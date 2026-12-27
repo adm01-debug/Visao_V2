@@ -54,8 +54,11 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
   });
 
 // Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
-const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
-  log[level](msg, meta);
+const logEvento = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  meta: Record<string, unknown> = {}
+) => log[level](msg, meta);
 
 Deno.serve(async (req) => {
   const cors = getCorsHeaders(req);
@@ -106,7 +109,8 @@ Deno.serve(async (req) => {
       p_kek: KEK_V1,
     });
     if (!v2.error && typeof v2.data === 'string' && v2.data) url = v2.data;
-    else if (v2.error) logEvento('warn', 'v2_failed_fallback', { camera_id, err: v2.error.message });
+    else if (v2.error)
+      logEvento('warn', 'v2_failed_fallback', { camera_id, err: v2.error.message });
   }
   if (!url) {
     // A funcao no banco declara `_camera_id`/`_key`; PostgREST resolve RPC por nome
