@@ -37,10 +37,13 @@ const DEFINICOES_PRESERVADAS = [
   'src/hooks/useAlerts.ts',
   'src/hooks/useNotifications.ts',
   'src/hooks/useCameras.ts',
-  'src/hooks/usePlateDetections.ts',
   'src/hooks/clip-recorder/useClipStorage.ts',
   'src/hooks/useDetectionReviews.ts',
   'src/hooks/useCameraDetectionRules.ts',
+  'src/hooks/usePlateDetections.ts',
+  'src/components/people/usePeopleData.ts',
+  'src/components/license-plate/useLicensePlateData.ts',
+  'src/components/settings/useSettingsData.ts',
 ];
 
 /** Chamadas de exportação que tiram dado da tela. */
