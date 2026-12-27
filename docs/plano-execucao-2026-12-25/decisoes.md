@@ -370,7 +370,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque depois da troca do login nada do sistema depende dele.
 - **Etapas bloqueadas:** E193
 - **Sem resposta:** Não apagar nada; registrar no plano o que ainda depende da Lovable.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta** — caminho seguro aplicado (E193, 2026-12-27): não apagar nada e registrar em `docs/MIGRATION_PLAN.md` o que ainda depende da Lovable (login Google e fallback de IA).
 
 ## D32 — Quer pagar uma ferramenta externa (Sentry) para acompanhar erros da tela?
 

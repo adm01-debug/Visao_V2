@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-27] - Encerramento do plano de migração da Lovable
+
+### Changed
+
+- **`docs/MIGRATION_PLAN.md` encerrado como registro histórico** — o topo antigo afirmava "paridade
+  total com Lovable" e, na mesma página, marcava as fases 3 e 4 como não iniciadas. Agora há uma tabela
+  por fase com evidência e os critérios que faltam antes de apagar o projeto antigo (decisão D31, sem
+  resposta do dono — caminho seguro seguido: não apagar nada).
+- A `LOVABLE_API_KEY` **já não é lida por nenhuma edge**; o único resquício é o teste que prova a
+  remoção. A IA usa `SILICONFLOW_API_KEY`.
+
 ## [2026-12-13] - Model thresholds, regras de deteccao visual e fila offline em cameras
 
 ### Added
