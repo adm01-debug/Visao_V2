@@ -74,7 +74,8 @@ export function useMultiCameraRecognition() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('registered_persons')
-        .select('id, name, list_type, photo_url');
+        .select('id, name, list_type, photo_url')
+        .eq('is_active', true);
       if (error) throw error;
       data?.forEach((p) =>
         personsCache.current.set(p.id, {
