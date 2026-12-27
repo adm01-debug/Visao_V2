@@ -48,3 +48,18 @@ Deno.test('chave de servico correta -> libera', async () => {
   );
   assertEquals(res, null);
 });
+
+Deno.test('anon key -> 401, com ou sem service_role configurada', async () => {
+  Deno.env.set('SUPABASE_URL', 'https://exemplo.invalido');
+  Deno.env.set('SUPABASE_ANON_KEY', 'anon-de-teste');
+  for (const servico of ['chave-servico-de-teste', '']) {
+    Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', servico);
+    const res = await exigirUsuarioOuServico(
+      new Request('http://x', {
+        headers: { Authorization: 'Bearer anon-de-teste', apikey: 'anon-de-teste' },
+      }),
+      cors
+    );
+    assertEquals(res?.status, 401);
+  }
+});
