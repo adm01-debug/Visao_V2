@@ -15,5 +15,3 @@ export { PeopleCountWidget } from './PeopleCountWidget';
 export { SystemHealthWidget } from './SystemHealthWidget';
 export { AlertsChartWidget } from './AlertsChartWidget';
 export { CameraMapWidget } from './CameraMapWidget';
-export * from './EnhancedWidgetCatalog';
-export * from './EnhancedWidgets';

@@ -70,7 +70,7 @@ E068,"Fazer o envio de alertas reportar falha de WhatsApp e de canal sem entrega
 E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E056 E059 E065 E070,D23,não,pendente,,,,
 E070,Avisar por issue quando o site ou o banco ficarem fora do ar,3,N-322,ci,R3,M,E006,E065 E067 E068 E069,D01,sim,pendente,,,,
 E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (20 itens, ver a matriz)",verificação,R0,M,E052 a E070,,,não,pendente,,,,
-E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,pendente,,,,
+E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,pendente,,,,
 E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,pendente,,,,
 E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,pendente,,,,
