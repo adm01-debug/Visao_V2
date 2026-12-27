@@ -211,6 +211,32 @@ publica). O limite de tentativas eu deliberadamente **nao** testei: provar signi
 vezes seguidas contra uma conta real, e o efeito colateral (bloqueio temporario para o dono) e pior que a
 informacao. Ficam para a E042, que ja precisa abrir o painel para aplicar os valores.
 
+### 5.4 Leitura direta pela API de gestao — refeita em 2026-12-27 (E041)
+
+O token pessoal que faltava em 26/12 **existe agora** em `~/.supabase/access-token`, entao a leitura foi
+refeita pela fonte oficial, sem inferencia:
+
+```bash
+curl -s -H "Authorization: Bearer $(cat ~/.supabase/access-token)" \
+  https://api.supabase.com/v1/projects/pmzxbffnbenkmzpnbehb/config/auth
+```
+
+| Valor                            | Lido em 2026-12-27 | Situacao frente a regra do front (`src/lib/passwordPolicy.ts`: 8 chars, 3 de 5 classes) |
+| -------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `password_min_length`            | **6**              | ❌ abaixo dos 8 exigidos na tela                                                        |
+| `password_required_characters`   | **`null`**         | ❌ nenhuma classe exigida no servidor                                                   |
+| `maximum_password_length`        | **`null`**         | sem teto (aceitavel)                                                                    |
+| `jwt_exp`                        | **3600 s** (1 h)   | ✅ igual ao documentado                                                                 |
+| `refresh_token_rotation_enabled` | **`true`**         | ✅ rotacao ligada                                                                       |
+| `refresh_token_reuse_interval`   | **`null`**         | reuso nao bloqueado                                                                     |
+| `security_captcha_enabled`       | **`false`**        | ❌ sem captcha no cadastro                                                              |
+| `mailer_autoconfirm`             | **`false`**        | ✅ confirmacao de e-mail exigida                                                        |
+| `disable_signup`                 | **`false`**        | ❌ cadastro aberto para a internet                                                      |
+
+**Confirmado o que a medicao indireta de 26/12 suspeitava:** a regra de senha do navegador **nao** esta
+valendo no servidor, e o cadastro esta aberto. A rotacao de refresh e a validade de 1 h **estao** certas.
+O item de limite de tentativas continua sem teste (ver 5.3) e vai para a E042.
+
 ## 6. Como foi medido
 
 ```bash

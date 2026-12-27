@@ -100,10 +100,10 @@
 - **Escopo, NÃO fazer:** Não tomar o 202 como prova: só a linha no banco conta.
 - **Arquivos/objetos:** `supabase/functions/perf-metrics-sink/index.ts`, `docs/SLO.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] POST em /functions/v1/perf-metrics-sink → HTTP 202
-  - [ ] `select count(*) from web_vitals_events where received_at > now() - interval '7 days'` → maior que 0
-  - [ ] `grep -n "p75" docs/SLO.md` → 3 linhas (LCP, INP, CLS)
+  - [x] 🔄 Evidência reconfirmada na `main` do dia
+  - [x] POST em /functions/v1/perf-metrics-sink → **HTTP 202** `{"ok":true}` e a linha foi gravada (`id 447264`, `value 1234`)
+  - [x] `select count(*) from web_vitals_events where received_at > now() - interval '7 days'` → **329.957**
+  - [x] `grep -n "p75" docs/SLO.md` → **4 linhas** (tabela + referência de FCP/TTFB): LCP 760 ms, INP 112 ms, CLS 0,0
   - [ ] Resultado registrado no plano, com a decisão de fluxo: seguir ou fechar o item
   - [ ] PR do registro mergeada, com os 2 checks obrigatórios verdes
   - [ ] Em produção: `web_vitals_events` tem linhas novas com kind web-vital no dia da verificação
@@ -111,6 +111,8 @@
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Apagar só a linha de teste pelo id; republicar a edge anterior se foi trocada.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
+
+- **Resultado (2026-12-27):** ✅ caminho completo provado (navegador → edge → banco). Números em `docs/SLO.md`.
 
 ### E066 — Aplicar em produção a rotina que alimenta o mapa de calor
 
