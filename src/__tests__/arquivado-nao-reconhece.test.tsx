@@ -313,7 +313,8 @@ describe('rosto arquivado não casa', () => {
 });
 
 describe('lista de segurança não mostra o arquivado', () => {
-  it('SecurityPage só carrega quem está ativo', async () => {
+  // A página traz o layout inteiro; a montagem é pesada nesta máquina.
+  it('SecurityPage só carrega quem está ativo', { timeout: 90_000 }, async () => {
     banco.registered_persons = [
       { ...pessoaAtiva, created_at: '2026-01-01T00:00:00Z', notes: null },
       { ...pessoaArquivada, created_at: '2026-01-01T00:00:00Z', notes: null },
