@@ -170,7 +170,7 @@ E168,"Criar E2E de alertas, regras e análise de reconhecimento sem gravar em pr
 E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-347 OBS-E-04,ci,R3,M,E114,E165 E166 E167 E168,D21,sim,pendente,,,,
 E170,Verificar a onda 7 no sistema em produção,7,"IDs das etapas E162 a E169 (12 itens, ver a matriz)",verificação,R0,M,E162 a E169,,,não,pendente,,,,
 E171,"Evitar redesenhar todos os cartões de alerta, câmera e pessoa a cada atualização",8,N-267,código-front,R1,M,E005,E172 E173 E174 E175,,não,pendente,,,,
-E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código-front,R1,M,E117,E171 E173 E174 E175,,não,pendente,,,,
+E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código-front,R1,M,E117,E171 E173 E174 E175,,não,concluida,#PENDENTE,2026-12-27,,
 E173,Tirar os restos de tradução e de pastas removidas do código e dos guias,8,N-225 N-410 N-411 N-433,limpeza,R0,P,E005,E171 E172 E176 E177,,não,pendente,,,,
 E174,Apagar os guias de estado e hooks removidos e corrigir os READMEs de src,8,N-246 OBS-A3-02 OBS-A3-03 OBS-ESTADO-01,docs,R0,M,E076 E173,E171 E172 E175 E176,,não,pendente,,,,
 E175,Corrigir os guias de banco e os runbooks que citam tabelas e colunas inexistentes,8,N-273 N-415 N-416,docs,R0,M,E005,E171 E172 E174 E177,,não,pendente,,,,

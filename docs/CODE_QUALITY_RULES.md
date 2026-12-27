@@ -237,6 +237,9 @@ Idealmente, rodar essas auditorias mensalmente ou adicionar como check no
 | `unused-imports/no-unused-imports`      | `error`                                                          | `eslint.config.js`                   |
 | `unused-imports/no-unused-vars`         | `error` com `argsIgnorePattern: '^_'`, `varsIgnorePattern: '^_'` | `eslint.config.js`                   |
 | `noUnusedLocals` / `noUnusedParameters` | `true`                                                           | `tsconfig.strict.json`               |
+| `noImplicitAny`                         | `true`                                                           | `tsconfig.app.json` (E172)           |
+| `@typescript-eslint/no-explicit-any`    | `error` (exceto `supabase/functions/**` e testes, Deno/mocks)     | `eslint.config.js` (E172)            |
+| `@typescript-eslint/no-floating-promises` | `off` — ver seção 8                                             | `eslint.config.js`                   |
 | `exactOptionalPropertyTypes`            | `true`                                                           | `tsconfig.strict.json`               |
 | `noPropertyAccessFromIndexSignature`    | `true`                                                           | `tsconfig.strict.json`               |
 | Auto-fix em PRs                         | habilitado para `unused-imports`                                 | `.github/workflows/lint-autofix.yml` |
@@ -264,7 +267,10 @@ vez, em PRs dedicados.
 | ------------------------------------ | ------------ | ---------------------------------------------------------------------------------- |
 | `exactOptionalPropertyTypes`         | ❌ desligada | ~40 ocorrências (props com `?:` vs `\| undefined`)                                 |
 | `noPropertyAccessFromIndexSignature` | ❌ desligada | ~25 ocorrências (`obj.foo` → `obj['foo']` em record types)                         |
-| `noUnusedLocals`                     | ❌ desligada | ~80 ocorrências (imports `React` não usados em arquivos JSX-only, vars `_*` órfãs) |
+| `noUnusedLocals`                     | ✅ ligada (E172) | 45 imports `React` removidos + 16 símbolos tratados (2 eram funcionalidade perdida) |
+| `noImplicitAny`                      | ✅ ligada (E172) | já coberta por `strict`; ligada explicitamente em `tsconfig.app.json` |
+| `@typescript-eslint/no-explicit-any` | ✅ `error` (E172) | exceções: `supabase/functions/**` (Deno sem resolução de tipos) e `tests/**`/`*.test.*` (mocks) |
+| `@typescript-eslint/no-floating-promises` | ❌ desligada | regra com custo de reescrita alto (exige `void`/`await` em ~centenas de handlers); ligar depois de fechar E173–E175 |
 
 Mantidas ativas: `strict`, `noUnusedParameters`, `noImplicitReturns`,
 `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noImplicitAny`,
