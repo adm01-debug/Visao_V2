@@ -143,6 +143,33 @@ export function usePeopleData() {
     }
   };
 
+  /** Cadastro arquivado volta a valer (reconhecer/autorizar) sem perder o histórico. */
+  const handleRestorePerson = async (person: DbPerson) => {
+    if (estaOffline()) {
+      await enfileirarSeOffline({
+        type: 'update',
+        table: 'registered_persons',
+        data: { id: person.id, is_active: true },
+      });
+      toast.info(MENSAGEM_NA_FILA);
+      setSelectedPerson(null);
+      return;
+    }
+    try {
+      const { error } = await supabase
+        .from('registered_persons')
+        .update({ is_active: true })
+        .eq('id', person.id);
+      if (error) throw error;
+      toast.success('Pessoa reativada');
+      await loadPeople();
+    } catch {
+      toast.error('Erro ao reativar');
+    } finally {
+      setSelectedPerson(null);
+    }
+  };
+
   const stats = useMemo(
     () => ({
       total: people.length,
@@ -176,5 +203,6 @@ export function usePeopleData() {
     loadPeople,
     handleSavePerson,
     handleDeletePerson,
+    handleRestorePerson,
   };
 }
