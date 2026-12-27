@@ -176,7 +176,8 @@ funcionar**, não a linha no registro. Quem tentar `supabase db push` contra pro
 
 A API de gestao (`GET /v1/projects/pmzxbffnbenkmzpnbehb/config/auth`) **nao** pode ser usada: sem token
 pessoal ela responde `401 {"message":"No access token provided"}`, e nao existe token de gestao no
-ambiente. Entao esta secao foi medida **por fora**: pelos endpoints publicos do GoTrue
+ambiente na epoca (o token apareceu em 27/12 — ver 5.4, que refaz a leitura pela fonte oficial).
+Entao esta secao foi medida **por fora**: pelos endpoints publicos do GoTrue
 (`/auth/v1/settings` com a chave publicavel de producao, e o proprio `/auth/v1/signup` respondendo o
 motivo da recusa).
 
@@ -236,6 +237,21 @@ curl -s -H "Authorization: Bearer $(cat ~/.supabase/access-token)" \
 **Confirmado o que a medicao indireta de 26/12 suspeitava:** a regra de senha do navegador **nao** esta
 valendo no servidor, e o cadastro esta aberto. A rotacao de refresh e a validade de 1 h **estao** certas.
 O item de limite de tentativas continua sem teste (ver 5.3) e vai para a E042.
+
+## 5.4 Token pessoal de gestao (Management API) - E046
+
+Medido em 2026-12-26.
+
+| Item                                          | Resultado         | Como foi medido                                                                                                               |
+| --------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Token antigo citado no `MIGRATION_PLAN.md`    | **nao vale mais** | `~/.supabase/access-token.old` (21/11, 44 bytes) -> `GET /v1/projects/pmzxbffnbenkmzpnbehb` -> **401 `Invalid access token`** |
+| `SUPABASE_ACCESS_TOKEN` no ambiente           | **ausente**       | `env` sem a variavel                                                                                                          |
+| `sbp_*` real em algum arquivo do repo         | **nenhum**        | grep do prefixo em todo o repositorio                                                                                         |
+| `migrate-helper` no codigo e no `config.toml` | **removida**      | pasta inexistente; sem entrada no `config.toml`                                                                               |
+
+**O que nao da para medir daqui:** data de criacao e ultimo uso dos demais tokens da conta. Isso so aparece em
+Dashboard > Account > Access Tokens; a Management API nao expoe a lista. Se houver token alem do antigo, ele precisa
+ser revogado no painel - passo do dono.
 
 ## 6. Como foi medido
 
