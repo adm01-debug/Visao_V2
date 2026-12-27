@@ -53,6 +53,7 @@ export default function PeoplePage() {
     loadPeople,
     handleSavePerson,
     handleDeletePerson,
+    handleRestorePerson,
   } = usePeopleData();
 
   return (
@@ -289,6 +290,10 @@ export default function PeoplePage() {
           setSelectedPerson(null);
         }}
         onConsentChanged={() => void loadPeople()}
+        onRestore={(person) => {
+          setSelectedPerson(null);
+          void handleRestorePerson(person);
+        }}
       />
 
       <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>

@@ -51,7 +51,6 @@ export function usePlateDetections() {
   const fetchRegisteredPlates = useCallback(async () => {
     if (!user) return;
     try {
-      // Arquivo não é cadastro: placa arquivada não autoriza nem bloqueia.
       const { data, error } = await supabase
         .from('registered_plates')
         .select('*')
@@ -225,7 +224,6 @@ export function usePlateDetections() {
             color: plate.color,
             notes: plate.notes,
             list_type: plate.list_type,
-            is_active: true,
           })
           .select()
           .single();
@@ -273,24 +271,6 @@ export function usePlateDetections() {
     }
   }, []);
 
-  /** Cadastro arquivado volta a valer (reconhecer/autorizar) sem perder o histórico. */
-  const restoreRegisteredPlate = useCallback(
-    async (id: string) => {
-      try {
-        const { error } = await supabase
-          .from('registered_plates')
-          .update({ is_active: true })
-          .eq('id', id);
-        if (error) throw error;
-        await fetchRegisteredPlates();
-        toast.success('Placa reativada');
-      } catch {
-        toast.error('Erro ao reativar placa');
-      }
-    },
-    [fetchRegisteredPlates]
-  );
-
   const stats = {
     totalDetections: detections.length,
     todayDetections: detections.filter(
@@ -318,7 +298,6 @@ export function usePlateDetections() {
     addRegisteredPlate,
     updateRegisteredPlate,
     deleteRegisteredPlate,
-    restoreRegisteredPlate,
     checkPlateStatus,
     refresh: () => Promise.all([fetchDetections(), fetchRegisteredPlates()]),
   };

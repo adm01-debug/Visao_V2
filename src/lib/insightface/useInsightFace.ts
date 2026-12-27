@@ -26,14 +26,10 @@ export function useInsightFace() {
   const embeddings = useQuery({
     queryKey: ['face_embeddings', 'arcface_r100_v1'],
     queryFn: async (): Promise<PersonEmbeddingRow[]> => {
-      // Cadastro arquivado não serve de galeria: não reconhece nem autoriza.
       const { data, error } = await supabase
         .from('face_embeddings')
-        .select(
-          'id, person_id, embedding, model_version, quality_score, registered_persons!inner(is_active)'
-        )
-        .eq('model_version', 'arcface_r100_v1')
-        .eq('registered_persons.is_active', true);
+        .select('id, person_id, embedding, model_version, quality_score')
+        .eq('model_version', 'arcface_r100_v1');
       if (error) throw error;
       return (data ?? []) as PersonEmbeddingRow[];
     },
@@ -47,9 +43,8 @@ export function useInsightFace() {
     queryFn: async (): Promise<number> => {
       const { count, error } = await supabase
         .from('face_embeddings')
-        .select('id, registered_persons!inner(is_active)', { count: 'exact', head: true })
-        .eq('model_version', 'arcface_r100_v1')
-        .eq('registered_persons.is_active', true);
+        .select('id', { count: 'exact', head: true })
+        .eq('model_version', 'arcface_r100_v1');
       if (error) throw error;
       return count ?? 0;
     },
@@ -62,7 +57,6 @@ export function useInsightFace() {
       const { count, error } = await supabase
         .from('registered_persons')
         .select('id', { count: 'exact', head: true })
-        .eq('is_active', true)
         .neq('encoding_version', 'arcface_r100_v1');
       if (error) throw error;
       return count ?? 0;
