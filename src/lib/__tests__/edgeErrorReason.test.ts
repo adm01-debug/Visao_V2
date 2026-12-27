@@ -2,7 +2,7 @@
  * `supabase.functions.invoke` devolve `FunctionsHttpError` com mensagem
  * genérica; a causa real fica no corpo da resposta, em `context`. Estes testes
  * travam a leitura desse corpo — sem ela o usuário vê "Edge Function returned a
- * non-2xx status code" no lugar de "LOVABLE_API_KEY is not configured".
+ * non-2xx status code" no lugar de "SILICONFLOW_API_KEY is not configured".
  */
 import { describe, it, expect } from 'vitest';
 import { motivoDeErroDeEdge, motivoSincronoDeErro } from '@/lib/edgeErrorReason';
@@ -18,8 +18,8 @@ class ErroHttpFalso extends Error {
 
 describe('motivoDeErroDeEdge', () => {
   it('extrai a causa do campo `error` do corpo, não a mensagem genérica', async () => {
-    const err = new ErroHttpFalso(JSON.stringify({ error: 'LOVABLE_API_KEY is not configured' }));
-    expect(await motivoDeErroDeEdge(err)).toBe('LOVABLE_API_KEY is not configured');
+    const err = new ErroHttpFalso(JSON.stringify({ error: 'SILICONFLOW_API_KEY is not configured' }));
+    expect(await motivoDeErroDeEdge(err)).toBe('SILICONFLOW_API_KEY is not configured');
   });
 
   it('aceita `message`, `detail` e `hint` como campos de causa', async () => {

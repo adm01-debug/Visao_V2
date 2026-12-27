@@ -171,14 +171,15 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não ler nem devolver `cameras.stream_url` ao navegador; não gravar URL com senha.
 - **Arquivos/objetos:** `src/components/dashboard/types.ts`, `src/components/cameras/AddCameraDialog.tsx`, `scripts/check-no-plain-rtsp.mjs`, `src/components/dashboard/__tests__/mapDbCameraToUI.test.ts` (novo)
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npm run check:no-plain-rtsp` → OK com a exceção removida
-  - [ ] `npx vitest run src/components/dashboard` → passa com os 3 casos
-  - [ ] `grep -n "stream_url" src/components/dashboard/types.ts` → só `substream_url`
+  - [x] 🔄 Evidência reconfirmada (2026-12-27: os 4 itens do escopo já estavam na `main`) na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `npm run check:no-plain-rtsp` → OK com a exceção removida
+  - [x] `npx vitest run src/components/dashboard` → passa com os 3 casos
+  - [x] `grep -n "stream_url" src/components/dashboard/types.ts` → só `substream_url`
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: Câmera com `substream_url` HLS toca no /dashboard; câmera só com RTSP mostra o espaço "sem vídeo"
-  - [ ] Inventário atualizado: N-012 → parcial, fecha em E150
+  - [x] Inventário atualizado: N-012 → parcial, fecha em E150
+- **Fechada como "resolvido por terceiros" em 2026-12-27:** os 4 itens do escopo já estavam na `main` — `types.ts:31-32` só expõe `substream_url` http(s), `dashboard/types.ts` não está mais em `ALLOW_FILES`, `AddCameraDialog.tsx:878-895` grava o substream só quando é tocável e avisa quando não é, e `mapDbCameraToUI.test.ts` cobre os 4 casos (11/11 verdes).
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** git revert do commit da PR; a Vercel republica o front anterior.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

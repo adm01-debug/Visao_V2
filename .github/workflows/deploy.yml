@@ -1,8 +1,7 @@
 name: Deploy
 
+# So manual: nao publica nada (quem publica e a Vercel); a checagem de tipos e o build ja rodam no ci.yml.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

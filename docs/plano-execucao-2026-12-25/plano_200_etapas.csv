@@ -9,7 +9,7 @@ E007,Corrigir os guias que todo agente lê antes de executar este plano,1,N-302 
 E008,Fazer o teste de canal dizer se o aviso realmente saiu,1,N-053 N-372,código-front,R1,P,E005,E006 E007 E009 E010,,não,concluida,copilot,#739,,2026-12-25
 E009,Tirar os falsos sucessos de teste e de reinício de stream,1,N-040 N-041 N-367 N-372,código-front,R1,M,E005,E007 E008 E010 E011,,não,concluida,claude,739,,2026-12-25
 E010,"Mostrar a confiança medida, o erro real e o histórico completo na detecção de EPI",1,N-072 N-073 N-367,código-front,R1,M,E005,E008 E009 E011 E012,,não,concluida,claude,742,,2026-12-25
-E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,pendente,,,,
+E011,Fazer painel e cadastro usarem o campo do vídeo que o navegador toca,1,N-012,código-front,R1,M,E005,E009 E010 E012 E013,,não,concluida,copilot,,n/a,2026-12-27
 E012,Fazer Configurações salvar sem duplicar e avisar quando o banco recusa,1,N-062 N-054,código-front,R1,M,E005,E010 E011 E013 E014,,não,concluida,claude,743,,2026-12-25
 E013,Parar de dar nota a colaboradores sem medição em Metas e Alertas,1,N-108,código-front,R1,M,E005,E010 E011 E012 E015,,não,concluida,claude,744,,2026-12-25
 E014,Tirar Produtividade e Metas do menu até existir medição real,1,N-108,código-front,R1,P,E013,E011 E012 E015 E016,D07,não,concluida,claude,759,,2026-12-25
@@ -36,25 +36,25 @@ E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E0
 E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
 E036,Aplicar o limite por usuário em produção e publicar as edges,2,N-149,banco,R3,P,E035,,,sim,pendente,,,,
 E037,Buscar no servidor os destinatários dos avisos enviados pela tela,2,N-160,edge,R2,M,E033,E034 E035 E038 E040,,não,pendente,,,,
-E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,pendente,,,,
+E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E039,Mascarar segredo e dado pessoal em todo registro das edges,2,N-152,edge,R2,M,E005,E038 E041 E042 E043,,não,pendente,,,,
 E040,Deixar só os endereços atuais na lista de origens aceitas pelas edges,2,OBS-10-05,edge,R2,M,E006,E037 E038 E041 E042,,não,pendente,,,,
 E041,Ler a configuração real do login no Supabase Auth,2,N-129 N-145 N-147 N-149,verificação,R0,P,E005,E038 E039 E040 E043,,não,pendente,,,,
 E042,"Aplicar no Supabase Auth a política de senha, sessão e tentativas",2,N-129 N-145 N-147,infra,R3,P,E041,E039 E040 E043 E044,D14,sim,pendente,,,,
 E043,"Cobrir com teste a sessão, a rota protegida e a tela de erro que envolvem o app",2,N-369 N-375,teste,R0,M,E005,E041 E042 E044 E045,,não,pendente,,,,
-E044,Provar em E2E que um visualizador não abre as páginas de administrador,2,N-398,teste,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
+E044,Provar em E2E que um visualizador não abre as páginas de administrador,concluida,#PENDENTE,2026-12-27,R0,M,E005,E042 E043 E045 E046,,não,pendente,,,,
 E045,"Fazer auditoria de dependências, CodeQL e revisão de dependências reprovarem de verdade",2,N-351 N-353 N-352,ci,R3,M,E005,E043 E044 E046 E047,,sim,concluida,copilot,778,aguardando-ci,2026-12-26
 E046,Confirmar a troca do token de gestão e das chaves citadas no plano antigo,2,N-156,infra,R3,P,E005,E043 E044 E045 E047,,sim,pendente,,,,
-E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,pendente,,,,
+E047,Deixar um só provedor de IA recebendo imagens e tirar o caminho Lovable,2,N-118 N-172,edge,R2,M,E005,E045 E046 E048 E049,D19,não,concluida,copilot,#PENDENTE,,2026-12-27
 E048,"Configurar o Google direto no Supabase, sem passar pela Lovable",2,N-146,infra,R3,M,E005,E044 E045 E047 E050,D08,sim,pendente,,,,
-E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,pendente,,,,
+E049,Trocar o botão do Google para o login nativo e remover o pacote da Lovable,2,N-146,código-front,R1,P,E048,E045 E046 E047 E050,D08,não,concluida,copilot,#PENDENTE,,2026-12-27
 E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-01,código-front,R3,M,E005,E046 E047 E048 E049,D36,sim,pendente,,,,
 E051,Verificar a onda 2 no sistema em produção,2,"IDs das etapas E028 a E050 (25 itens, ver a matriz)",verificação,R0,M,E028 a E050,,,não,pendente,,,,
-E052,Fazer os avisos de alerta não fingirem sucesso nem reassinarem o canal sem parar,3,N-367,código-front,R1,M,E005,E053 E054 E055 E056,,não,pendente,,,,
+E052,Fazer os avisos de alerta não fingirem sucesso nem reassinarem o canal sem parar,3,N-367,código-front,R1,M,E005,E053 E054 E055 E056,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E053,"Ligar a ação ""gravar"" das regras à edge de aviso que existe",3,N-085 N-087 N-053 OBS-D-02 OBS-A2-02,edge,R2,P,E005,E052 E058 E061 E065,,não,pendente,,,,
 E054,Unificar a leitura das configurações de aviso nas 3 edges que notificam,3,N-053 N-054,edge,R2,M,E053,E052 E065 E070,,não,pendente,,,,
 E055,Fazer os avisos automáticos usarem o Telegram salvo pelo usuário,3,N-055 N-053,edge,R2,M,E054,E052 E061 E065 E070,,não,pendente,,,,
-E056,Tirar o token do Telegram do navegador e religar o aviso de placa,3,N-055 N-069,código-front,R2,M,E055,E052 E057 E058 E059,,não,pendente,,,,
+E056,Tirar o token do Telegram do navegador e religar o aviso de placa,3,N-055 N-069,código-front,R2,M,E055,E052 E057 E058 E059,,não,concluida,copilot,#PENDENTE,,2026-12-27
 E057,Fazer o bot do Telegram responder pelo bot e pelos dados de cada dono,3,N-052,edge,R2,M,E055,E052 E056 E059 E063,,não,pendente,,,,
 E058,Criar o envio dos e-mails de incidente e tornar o remetente configurável,3,N-058 N-056,edge,R2,M,E005,E052 E053 E056 E063,,não,pendente,,,,
 E059,Configurar as chaves dos canais e provar um envio real em cada um,3,N-053 N-055 N-056 N-052,verificação,R3,P,E008 E055 E058,E056 E057 E061 E063,D12,sim,pendente,,,,
@@ -89,7 +89,7 @@ E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,pendente,,,,
 E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do código",5,N-291 N-431,código-front,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
 E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
-E091,Baixar a biblioteca de rosto só quando a detecção for ligada,5,N-263,código-front,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
+E091,Baixar a biblioteca de rosto só quando a detecção for ligada,concluida,#PENDENTE,2026-12-27,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26
 E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,pendente,,,,
@@ -152,7 +152,7 @@ E150,"Cadastrar a primeira câmera real e homologar cofre, vídeo, PTZ e ONVIF",
 E151,"Provar download, conversão e gravação por regra com um NVR real",6,N-023 N-085 N-087 N-091,verificação,R2,M,E053 E150,E146 E152 E154 E155,,não,pendente,,,,
 E152,"Medir velocidade, travamento e acerto da IA com a primeira câmera real",6,N-120 N-111 N-121,verificação,R0,M,E005 E150,E151 E154 E155 E156,,não,pendente,,,,
 E153,Coletar no servidor o consumo de banda de cada câmera,6,N-338,banco,R3,M,E150,,,sim,pendente,,,,
-E154,Servir os modelos de rosto pelo próprio site em vez de um CDN de terceiro,6,N-119,código-front,R1,P,E005,E151 E152 E155 E156,D24,não,pendente,,,,
+E154,Servir os modelos de rosto pelo próprio site em vez de um CDN de terceiro,concluida,#PENDENTE,2026-12-27,R1,P,E005,E151 E152 E155 E156,D24,não,pendente,,,,
 E155,Cadastrar o rosto com o mesmo modelo que faz o reconhecimento,6,N-061 N-065 N-367,código-front,R2,M,E005,E152 E154 E157 E158,D04,não,pendente,,,,
 E156,Usar no reconhecimento ao vivo a configuração salva pelo usuário,6,N-062,código-front,R1,P,E012 E155,E154 E157 E158 E159,,não,pendente,,,,
 E157,Ligar a leitura de placas ao acompanhamento contínuo de câmera,6,N-122,código-front,R2,G,E005 E150,E155 E156 E158 E159,D25,não,pendente,,,,

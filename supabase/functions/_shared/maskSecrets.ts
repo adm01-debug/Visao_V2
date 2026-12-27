@@ -85,7 +85,10 @@ function maskEmailInText(text: string): string {
 
 function maskPlacasInText(text: string): string {
   return text
-    .replace(PLATE_MERCOSUL_RE, (_m, a: string, d: string, meio: string, fim: string) => `${a}${d}**${fim}`)
+    .replace(
+      PLATE_MERCOSUL_RE,
+      (_m, a: string, d: string, meio: string, fim: string) => `${a}${d}**${fim}`
+    )
     .replace(PLATE_ANTIGA_RE, (_m, a: string, d: string) => `${a}${d.slice(0, 2)}**`);
 }
 
