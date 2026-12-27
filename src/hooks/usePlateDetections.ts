@@ -12,6 +12,8 @@ import {
   RegisteredPlate,
   PlateDetectionInsert,
   RegisteredPlateInsert,
+  TelegramConfig,
+  TELEGRAM_CONFIG_KEY,
   ALERT_COOLDOWN_MS,
 } from './plate-detections/plateDetectionTypes';
 
@@ -97,12 +99,15 @@ export function usePlateDetections() {
       const last = lastAlertTime.current.get(plate);
       if (last && now - last < ALERT_COOLDOWN_MS) return;
       lastAlertTime.current.set(plate, now);
-      // E056 — sem token no navegador: a edge resolve a credencial no vault do dono.
+      const configStr = localStorage.getItem(TELEGRAM_CONFIG_KEY);
+      if (!configStr) return;
       try {
+        const config: TelegramConfig = JSON.parse(configStr);
+        if (!config.enabled || !config.botToken || !config.chatId) return;
         const msg = ownerName
           ? `Veículo na blacklist detectado: ${plate} (Proprietário: ${ownerName})`
           : `Veículo na blacklist detectado: ${plate}`;
-        const { data, error } = await supabase.functions.invoke('send-alert-notification', {
+        await supabase.functions.invoke('send-alert-notification', {
           body: {
             alertId: `alpr-${plate}-${Date.now()}`,
             type: 'security',
@@ -112,13 +117,11 @@ export function usePlateDetections() {
             timestamp: new Date().toISOString(),
             snapshotUrl: imageUrl,
             channels: ['telegram'],
+            telegram: { botToken: config.botToken, chatId: config.chatId },
           },
         });
-        if (error || (data as { results?: { telegram?: { success?: boolean } } })?.results?.telegram?.success !== true) {
-          toast.error('Veículo bloqueado detectado, mas o aviso no Telegram não foi enviado');
-        }
       } catch {
-        toast.error('Veículo bloqueado detectado, mas o aviso no Telegram não foi enviado');
+        /* silently fail */
       }
     },
     []

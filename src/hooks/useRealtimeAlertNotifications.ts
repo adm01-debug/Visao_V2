@@ -21,23 +21,17 @@ import { SONS_DE_ALERTA, VOLUME_PADRAO } from '@/lib/alertSoundAssets';
 interface AlertPayload {
   id: string;
   message: string;
-  severity: AlertSeverity;
+  severity: 'low' | 'medium' | 'high' | 'critical';
   camera_name: string;
   type: string;
   timestamp: string;
 }
 
-const SEVERIDADES_PADRAO: AlertSeverity[] = ['high', 'critical'];
-/** `onAlert` default tambem precisa ser estavel: callback inline refazia `showAlertToast` a cada render e a assinatura do canal junto. */
-const semAvisoExtra = () => {};
-
-type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
-
 interface RealtimeAlertOptions {
   enabled?: boolean;
   soundEnabled?: boolean;
   pushEnabled?: boolean;
-  severityFilter?: AlertSeverity[];
+  severityFilter?: ('low' | 'medium' | 'high' | 'critical')[];
   onAlert?: (alert: AlertPayload) => void;
 }
 
@@ -70,8 +64,8 @@ export function useRealtimeAlertNotifications(
     enabled = true,
     soundEnabled: initialSoundEnabled = true,
     pushEnabled: initialPushEnabled = true,
-    severityFilter = SEVERIDADES_PADRAO,
-    onAlert = semAvisoExtra,
+    severityFilter = ['high', 'critical'],
+    onAlert,
   } = options;
 
   const queryClient = useQueryClient();
@@ -162,16 +156,9 @@ export function useRealtimeAlertNotifications(
     }
   };
 
-  // Refs espelho: o efeito do canal depende de `showAlertToast`, entao qualquer
-  // estado lido dentro dele recriava o callback e reassinava o canal.
-  const pushAtivoRef = useRef(false);
-  const pushPermissaoRef = useRef<NotificationPermissionStatus>('denied');
-  pushAtivoRef.current = isPushEnabled;
-  pushPermissaoRef.current = pushPermission;
-
   const showPushNotification = useCallback(
     (alert: AlertPayload) => {
-      if (!pushAtivoRef.current || pushPermissaoRef.current !== 'granted') return;
+      if (!isPushEnabled || pushPermission !== 'granted') return;
 
       showBrowserNotification({
         title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
@@ -184,7 +171,7 @@ export function useRealtimeAlertNotifications(
         },
       });
     },
-    []
+    [isPushEnabled, pushPermission]
   );
 
   const showAlertToast = useCallback(

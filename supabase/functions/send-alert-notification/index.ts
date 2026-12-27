@@ -48,27 +48,6 @@ serve(async (req) => {
     if (!validation.success) return validation.response;
     const notification = validation.data;
 
-    /** Dono do chamado (JWT). Usado só para achar a credencial do Telegram no vault. */
-    const userId = (await claimsDoToken(req.headers.get('Authorization')))?.sub ?? null;
-
-    const credencialDoVault = async (
-      id: string | null
-    ): Promise<{ botToken: string; chatId: string } | null> => {
-      if (!id) return null;
-      const url = Deno.env.get('SUPABASE_URL');
-      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      if (!url || !key) return null;
-      const admin = createClient(url, key, { auth: { persistSession: false } });
-      const { data, error } = await admin.rpc('telegram_credential_para_envio', { p_user_id: id });
-      if (error) {
-        log.warn('telegram_vault_unreadable', { err: error.message });
-        return null;
-      }
-      const linha = Array.isArray(data) ? data[0] : data;
-      if (!linha?.bot_token || !linha?.chat_id) return null;
-      return { botToken: linha.bot_token, chatId: linha.chat_id };
-    };
-
     const idempotencyKey = req.headers.get('x-idempotency-key') || notification.alertId;
     const traceId = req.headers.get('x-request-id') || undefined;
 
@@ -190,21 +169,7 @@ serve(async (req) => {
 
       // TELEGRAM
       if (notification.channels.includes('telegram')) {
-        /**
-         * E056 — o navegador não guarda mais o token do bot. Quando o corpo não
-         * traz `telegram`, a credencial vem do vault do dono do alerta (a mesma
-         * porta que o despachante de rotina usa, `telegram_credential_para_envio`).
-         */
-        let telegramConfig = notification.telegram;
-        if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
-          const credencial = await credencialDoVault(userId);
-          if (credencial) {
-            telegramConfig = {
-              botToken: credencial.botToken,
-              chatId: credencial.chatId,
-            };
-          }
-        }
+        const telegramConfig = notification.telegram;
 
         if (telegramConfig?.botToken && telegramConfig?.chatId) {
           try {

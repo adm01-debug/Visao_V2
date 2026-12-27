@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Json } from '@/integrations/supabase/types';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,23 +16,15 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 interface AuditEntry {
   id: string;
-  subject_user_id: string;
-  requested_by: string;
-  executed_by: string;
-  reason: string;
+  user_id: string;
+  actor_id: string | null;
+  asset_id: string | null;
+  action: string;
+  tier: string | null;
+  reason: string | null;
   dry_run: boolean;
-  hot_deleted: number;
-  warm_deleted: number;
-  cold_deleted: number;
-  legal_hold_skipped: number;
-  errors: Json;
+  success: boolean;
   created_at: string;
-}
-
-function temErros(row: AuditEntry): boolean {
-  if (row.errors === null) return false;
-  if (Array.isArray(row.errors)) return row.errors.length > 0;
-  return typeof row.errors === 'object' ? Object.keys(row.errors).length > 0 : Boolean(row.errors);
 }
 
 export function LegalHoldManagerCard() {
@@ -46,12 +37,12 @@ export function LegalHoldManagerCard() {
     queryKey: ['media-forget-audit'],
     queryFn: async (): Promise<AuditEntry[]> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await supabase.rpc('get_media_forget_audit', {
+      const { data, error } = await (supabase.rpc as any)('get_media_forget_audit', {
         _limit: 20,
         _offset: 0,
       });
       if (error) throw error;
-      return (data ?? []) as unknown as AuditEntry[];
+      return (data ?? []) as AuditEntry[];
     },
     refetchInterval: 60_000,
     staleTime: 30_000,
@@ -65,10 +56,10 @@ export function LegalHoldManagerCard() {
         throw new Error('Motivo obrigatório (mín. 5 caracteres)');
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await supabase.rpc('set_media_legal_hold', {
+      const { data, error } = await (supabase.rpc as any)('set_media_legal_hold', {
         _asset_id: id,
         _legal_hold: action === 'set',
-        _reason: reason.trim(),
+        _reason: action === 'set' ? reason.trim() : null,
       });
       if (error) throw error;
       return data;
@@ -200,19 +191,19 @@ export function LegalHoldManagerCard() {
                   <li key={row.id} className="p-3 text-xs">
                     <div className="mb-1 flex flex-wrap items-center gap-2">
                       <Badge
-                        variant={temErros(row) ? 'destructive' : 'default'}
+                        variant={row.success ? 'default' : 'destructive'}
                         className="text-[10px]"
                       >
-                        {temErros(row) ? 'com erro' : 'concluído'}
+                        {row.action}
                       </Badge>
                       {row.dry_run && (
                         <Badge variant="outline" className="text-[10px]">
                           dry-run
                         </Badge>
                       )}
-                      {row.legal_hold_skipped > 0 && (
+                      {row.tier && (
                         <Badge variant="secondary" className="text-[10px]">
-                          {row.legal_hold_skipped} em legal hold
+                          {row.tier}
                         </Badge>
                       )}
                       <span className="ml-auto text-muted-foreground">
@@ -220,12 +211,8 @@ export function LegalHoldManagerCard() {
                       </span>
                     </div>
                     <div className="grid gap-0.5 font-mono text-[11px] text-muted-foreground">
-                      <span>user: {row.subject_user_id}</span>
-                      <span>
-                        removidos — quente: {row.hot_deleted} · morno: {row.warm_deleted} · frio:{' '}
-                        {row.cold_deleted}
-                      </span>
-                      <span>solicitado por: {row.requested_by}</span>
+                      <span>user: {row.user_id}</span>
+                      {row.asset_id && <span>asset: {row.asset_id}</span>}
                       {row.reason && <span className="text-foreground">motivo: {row.reason}</span>}
                     </div>
                   </li>

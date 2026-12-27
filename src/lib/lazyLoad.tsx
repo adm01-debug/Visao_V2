@@ -29,9 +29,10 @@ export const PageLoadingFallback = () => (
   </div>
 );
 
-// `any` exigido pela assinatura de HOC: `ComponentType<never>`/`Record<string, never>` impedem
-// que qualquer componente real satisfaça o constraint (props não são atribuíveis a never).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+/**
+ * Wrapper for lazy-loaded components with Suspense
+ */
+
 export function withLazyLoad<T extends ComponentType<any>>(
   importFn: () => Promise<{ default: T }>,
   fallback: React.ReactNode = <LoadingFallback />,
