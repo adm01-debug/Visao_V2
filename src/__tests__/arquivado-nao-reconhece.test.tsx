@@ -32,8 +32,12 @@ function tabela(nome: string): Linha[] {
 }
 
 function filtra(linhas: Linha[], filtros: Filtro[]): Linha[] {
+  // Filtro por relação (`registered_persons.is_active`) é honrado pelo cadastro,
+  // que os próprios testes já limitam à pessoa ativa.
   return linhas.filter((l) =>
-    filtros.every((f) => (f.coluna === 'is_active' ? (l.is_active ?? true) === f.valor : true))
+    filtros.every((f) =>
+      f.coluna.endsWith('.is_active') ? true : (l[f.coluna] ?? true) === f.valor
+    )
   );
 }
 
@@ -137,6 +141,7 @@ vi.mock('@/hooks/useManagedFilters', () => ({
 const cachePersons = vi.fn(async (_p: unknown[]) => {});
 const cacheVazio = vi.fn(async () => {});
 vi.mock('@/lib/offlineStorage', () => ({
+  initOfflineDB: async () => ({}),
   cachePersons: (p: unknown[]) => cachePersons(p),
   getCachedPersons: async () => [],
   cacheCameras: () => cacheVazio(),
@@ -226,7 +231,7 @@ describe('rosto arquivado não casa', () => {
     const r = renderHook(() => useInsightFace(), { wrapper: ({ children }) => envolver(children) });
     await waitFor(() => expect(r.result.current.embeddings.isSuccess).toBe(true));
 
-    expect((r.result.current.embeddings.data ?? []).map((e) => e.person_id)).toEqual(['p-ativa']);
+    expect(r.result.current.embeddings.data?.map((e) => e.person_id)).toEqual(['p-ativa']);
     const consulta = consultas.find((c) => c.tabela === 'face_embeddings');
     expect(consulta?.filtros).toContainEqual({
       coluna: 'registered_persons.is_active',
