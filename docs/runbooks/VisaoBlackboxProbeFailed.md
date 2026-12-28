@@ -57,4 +57,4 @@ dig +short pmzxbffnbenkmzpnbehb.supabase.co
 
 - Adicionar/ajustar targets em `observability/blackbox/prometheus-scrape.yml`.
 - Se o incidente foi por certificado, agendar lembrete de renovação 30 dias antes.
-- RCA em `reports/incidents/`.
+- RCA em `docs/postmortems/` seguindo o [`MODELO.md`](../postmortems/MODELO.md).

@@ -18,7 +18,9 @@ class ErroHttpFalso extends Error {
 
 describe('motivoDeErroDeEdge', () => {
   it('extrai a causa do campo `error` do corpo, não a mensagem genérica', async () => {
-    const err = new ErroHttpFalso(JSON.stringify({ error: 'SILICONFLOW_API_KEY is not configured' }));
+    const err = new ErroHttpFalso(
+      JSON.stringify({ error: 'SILICONFLOW_API_KEY is not configured' })
+    );
     expect(await motivoDeErroDeEdge(err)).toBe('SILICONFLOW_API_KEY is not configured');
   });
 

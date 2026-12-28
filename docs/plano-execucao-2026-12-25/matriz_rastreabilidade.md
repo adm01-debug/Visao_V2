@@ -77,7 +77,7 @@
 | N-133 | Lista de IPs autorizados (painel, hook, log) | 🟨 | E085 |
 | N-137 | Varredura OWASP com ZAP | ❌ | E188 |
 | N-138 | Repositório privado | ⚠️ | D43 (E197) |
-| N-143 | CSP sem unsafe-inline | 🟨 | E032 |
+| N-143 | CSP sem unsafe-inline | ✅ | E032 (resolvido por terceiros, provado) |
 | N-144 | Upload de avatar | ✅ | excluído, ver excluidos.md |
 | N-145 | Confirmação automática de e-mail | ⚠️ | E041, E042 · D14 |
 | N-146 | Entrar com Google | ❌ | E048, E049 · D08 |
@@ -158,8 +158,8 @@
 | N-300 | Registros de erro das edges | ⚠️ | E004, E199 |
 | N-301 | `config.toml` declara as edges | 🟨 | E102 |
 | N-302 | Deploy funcionando (Vercel) | 🟨 | E006, E007, E199 · D06 |
-| N-303 | Ambientes dev/staging/prod com domínios visao.app | ❌ | E180, E181 |
-| N-305 | Volumes /app/recordings, /app/logs, /app/models | ❌ | E180 |
+| N-303 | Ambientes dev/staging/prod com domínios visao.app | 🟨 | E180 (guias sem domínio falso), fecha em E181 |
+| N-305 | Volumes /app/recordings, /app/logs, /app/models | ✅ | E180 |
 | N-306 | Dockerfile.dev, Dockerfile.prod, `docker-compose.test.yml`,… | ⬛ | excluído, ver excluidos.md |
 | N-307 | Deploy automático por GitHub Actions | ❌ | E116 |
 | N-308 | Alvos de deploy alternativos | ❌ | E086 · D02 |
@@ -167,11 +167,11 @@
 | N-310 | docker-compose dev e prod | ❌ | E126 · D02 |
 | N-311 | Kubernetes | ❌ | E086 · D02 |
 | N-313 | nx, turbo, pnpm-workspace, Renovate em dobro | ❌ | E083 |
-| N-314 | Versão de Node unificada | 🟨 | E007, E180 |
+| N-314 | Versão de Node unificada | ✅ | E007, E180 |
 | N-315 | Sentry | ❌ | E084 · D32 |
 | N-316 | APM e tracing (Datadog, OpenTelemetry, Better Stack, Vercel Analytics) | ❌ | E189 |
 | N-317 | Alertas de CPU, RAM, disco e taxa de erro | ❌ | E189 |
-| N-318 | Pasta e modelo de post-mortem | ❌ | E179 |
+| N-318 | Pasta e modelo de post-mortem | ✅ | E179 |
 | N-319 | Métrica por estágio (primeiro resultado × total) | ❌ | E166 |
 | N-320 | Detecção de travamento e queda de sessão | ❌ | E162 |
 | N-321 | Logs centralizados | ❌ | E189 |
@@ -181,7 +181,7 @@
 | N-325 | `runbook_url` dos alertas | ❌ | E129 |
 | N-326 | SLO e runbooks medem o site de produção | 🟨 | E127 · D06 |
 | N-327 | Silences do Alertmanager na tela /operations | ❌ | E025 · D01 |
-| N-328 | Runbooks de tiering e Glacier executáveis | ❌ | E179 |
+| N-328 | Runbooks de tiering e Glacier executáveis | ✅ | E179 |
 | N-329 | Watchdog do cofre avisa no Telegram | 🟨 | E008, E053, E054, E055, E059, E056 (mesmo assunto de N-053, N-055) |
 | N-330 | SLOs de produto medidos | ❌ | E133, E166 |
 | N-331 | Web Vitals com telemetria de campo | 🟨 | E065 |
@@ -233,12 +233,12 @@
 | N-382 | E2E de análise de reconhecimento e stream | ❌ | E167, E168 |
 | N-383 | Suíte de integração com banco descartável | ❌ | E099, E125 |
 | N-384 | Testes de performance (stress, render, memória) | ❌ | excluído, ver excluidos.md |
-| N-385 | Cobertura mínima | 🟨 | E112, E183 |
+| N-385 | Cobertura mínima | ✅ | E112, E183 |
 | N-386 | Stories do Storybook | ❌ | E087 · D16 |
 | N-387 | Temas, decorator e play functions do Storybook | ❌ | E087 · D16 |
-| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ❌ | E183 |
-| N-389 | MSW | ❌ | E080, E183 |
-| N-390 | Extras do teste de carga | ❌ | E183 |
+| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ✅ | E183 |
+| N-389 | MSW | ✅ | E080, E183 |
+| N-390 | Extras do teste de carga | ✅ | E183 |
 | N-391 | Cypress E2E | 🟨 | E167, E168, E182 |
 | N-392 | E2E funcional por página | 🟨 | E167, E168 |
 | N-394 | Regressão visual com imagens de referência | 🟨 | D41 (E197) |
@@ -341,10 +341,10 @@
 | OBS-D-01 | `CODE_MARKERS_TRACKING` com 25 pendências já resolvidas (D §Grep atual) | ❌ | E191 |
 | OBS-D-02 | Ação Gravar da regra chama função inexistente (D §Regras,… | ❌ | E053 |
 | OBS-E-01 | docs/agentes com fatos vencidos (E seção 1 e tabela CI/CD) | ❌ | E007 |
-| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ❌ | E116, E180 |
+| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ✅ | E116, E180 |
 | OBS-E-03 | `version.json` do build (E, linha Deploy automático e item 4 dos… | ❌ | E019 |
 | OBS-E-04 | Checklist de release aponta o preview Lovable (E, tabela Testes) | ❌ | E169 |
-| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ❌ | E180 |
+| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ✅ | E180 |
 | OBS-ESTADO-01 | READMEs de src descrevem código apagado | ❌ | E174 |
 | OBS-ESTADO-02 | Veredito e próximos passos do `ESTADO_ATUAL` superados | 🟨 | E001, E194, E200 |
 | OBS-ESTADO-03 | Registros de demonstração em placas e comportamento | ⚠️ | E003 |

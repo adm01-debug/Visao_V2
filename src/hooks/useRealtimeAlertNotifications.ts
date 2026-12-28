@@ -169,23 +169,20 @@ export function useRealtimeAlertNotifications(
   pushAtivoRef.current = isPushEnabled;
   pushPermissaoRef.current = pushPermission;
 
-  const showPushNotification = useCallback(
-    (alert: AlertPayload) => {
-      if (!pushAtivoRef.current || pushPermissaoRef.current !== 'granted') return;
+  const showPushNotification = useCallback((alert: AlertPayload) => {
+    if (!pushAtivoRef.current || pushPermissaoRef.current !== 'granted') return;
 
-      showBrowserNotification({
-        title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
-        body: alert.message,
-        tag: `alert-${alert.id}`,
-        requireInteraction: alert.severity === 'critical',
-        onClick: () => {
-          // Navigate to alerts page when clicked
-          window.location.href = '/alerts';
-        },
-      });
-    },
-    []
-  );
+    showBrowserNotification({
+      title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
+      body: alert.message,
+      tag: `alert-${alert.id}`,
+      requireInteraction: alert.severity === 'critical',
+      onClick: () => {
+        // Navigate to alerts page when clicked
+        window.location.href = '/alerts';
+      },
+    });
+  }, []);
 
   const showAlertToast = useCallback(
     (alert: AlertPayload) => {

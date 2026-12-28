@@ -2512,3 +2512,21 @@ Mudam estrutura, fluxo ou conteúdo, então não viraram etapa. Só títulos, pa
 - Subir "Rotinas de expurgo" e agrupar os 12 cartões da Manutenção por assunto
 - Abrir o alerta de origem ao clicar numa notificação do sino
 - Manter um só botão de tema
+
+---
+
+## Registro de limpeza — plano de 200 etapas, etapa E072 (2026-12-27)
+
+Apagados por não terem uso vivo (o `/dashboard` usa `pages/DashboardV2.tsx` + `WidgetBoard`):
+
+- `src/components/dashboard/DashboardAlerts.tsx`, `DashboardCameraGrid.tsx`, `DashboardControlsBar.tsx`,
+  `DashboardSkeleton.tsx` (o vivo é `components/skeletons/DashboardSkeleton.tsx`), `DashboardStats.tsx` e
+  `StreamCameraCard.tsx`;
+- `src/components/cameras/CameraCard.tsx` da raiz (o vivo é `cameras/CameraCard.tsx`);
+- `src/components/CameraLayoutControls.tsx`;
+- `widgets/EnhancedWidgetCatalog.tsx`, `EnhancedWidgets.tsx`, `EnhancedWidgetWrapper.tsx`, `StatCard.tsx`,
+  `MiniChart.tsx` e suas 3 stories;
+- `cameras/EnhancedCameraGrid.tsx` e sua story.
+
+Linhas antigas deste plano que citam esses arquivos ficam como registro histórico.
+

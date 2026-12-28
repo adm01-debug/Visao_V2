@@ -176,7 +176,8 @@ funcionar**, não a linha no registro. Quem tentar `supabase db push` contra pro
 
 A API de gestao (`GET /v1/projects/pmzxbffnbenkmzpnbehb/config/auth`) **nao** pode ser usada: sem token
 pessoal ela responde `401 {"message":"No access token provided"}`, e nao existe token de gestao no
-ambiente. Entao esta secao foi medida **por fora**: pelos endpoints publicos do GoTrue
+ambiente na epoca (o token apareceu em 27/12 — ver 5.4, que refaz a leitura pela fonte oficial).
+Entao esta secao foi medida **por fora**: pelos endpoints publicos do GoTrue
 (`/auth/v1/settings` com a chave publicavel de producao, e o proprio `/auth/v1/signup` respondendo o
 motivo da recusa).
 
@@ -210,6 +211,47 @@ sistema, mesmo sem convite.
 publica). O limite de tentativas eu deliberadamente **nao** testei: provar significa errar a senha varias
 vezes seguidas contra uma conta real, e o efeito colateral (bloqueio temporario para o dono) e pior que a
 informacao. Ficam para a E042, que ja precisa abrir o painel para aplicar os valores.
+
+### 5.4 Leitura direta pela API de gestao — refeita em 2026-12-27 (E041)
+
+O token pessoal que faltava em 26/12 **existe agora** em `~/.supabase/access-token`, entao a leitura foi
+refeita pela fonte oficial, sem inferencia:
+
+```bash
+curl -s -H "Authorization: Bearer $(cat ~/.supabase/access-token)" \
+  https://api.supabase.com/v1/projects/pmzxbffnbenkmzpnbehb/config/auth
+```
+
+| Valor                            | Lido em 2026-12-27 | Situacao frente a regra do front (`src/lib/passwordPolicy.ts`: 8 chars, 3 de 5 classes) |
+| -------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
+| `password_min_length`            | **6**              | ❌ abaixo dos 8 exigidos na tela                                                        |
+| `password_required_characters`   | **`null`**         | ❌ nenhuma classe exigida no servidor                                                   |
+| `maximum_password_length`        | **`null`**         | sem teto (aceitavel)                                                                    |
+| `jwt_exp`                        | **3600 s** (1 h)   | ✅ igual ao documentado                                                                 |
+| `refresh_token_rotation_enabled` | **`true`**         | ✅ rotacao ligada                                                                       |
+| `refresh_token_reuse_interval`   | **`null`**         | reuso nao bloqueado                                                                     |
+| `security_captcha_enabled`       | **`false`**        | ❌ sem captcha no cadastro                                                              |
+| `mailer_autoconfirm`             | **`false`**        | ✅ confirmacao de e-mail exigida                                                        |
+| `disable_signup`                 | **`false`**        | ❌ cadastro aberto para a internet                                                      |
+
+**Confirmado o que a medicao indireta de 26/12 suspeitava:** a regra de senha do navegador **nao** esta
+valendo no servidor, e o cadastro esta aberto. A rotacao de refresh e a validade de 1 h **estao** certas.
+O item de limite de tentativas continua sem teste (ver 5.3) e vai para a E042.
+
+## 5.4 Token pessoal de gestao (Management API) - E046
+
+Medido em 2026-12-26.
+
+| Item                                          | Resultado         | Como foi medido                                                                                                               |
+| --------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Token antigo citado no `MIGRATION_PLAN.md`    | **nao vale mais** | `~/.supabase/access-token.old` (21/11, 44 bytes) -> `GET /v1/projects/pmzxbffnbenkmzpnbehb` -> **401 `Invalid access token`** |
+| `SUPABASE_ACCESS_TOKEN` no ambiente           | **ausente**       | `env` sem a variavel                                                                                                          |
+| `sbp_*` real em algum arquivo do repo         | **nenhum**        | grep do prefixo em todo o repositorio                                                                                         |
+| `migrate-helper` no codigo e no `config.toml` | **removida**      | pasta inexistente; sem entrada no `config.toml`                                                                               |
+
+**O que nao da para medir daqui:** data de criacao e ultimo uso dos demais tokens da conta. Isso so aparece em
+Dashboard > Account > Access Tokens; a Management API nao expoe a lista. Se houver token alem do antigo, ele precisa
+ser revogado no painel - passo do dono.
 
 ## 6. Como foi medido
 

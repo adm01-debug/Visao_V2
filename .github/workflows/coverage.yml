@@ -3,7 +3,7 @@ name: Coverage Report
 on:
   push:
     branches: [main]
-  pull_request:
+  # Fora de PR: o `pr-test-suite.yml` já roda a suíte com cobertura e reprova queda.
   workflow_dispatch:
 
 concurrency:

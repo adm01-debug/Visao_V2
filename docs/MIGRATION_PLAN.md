@@ -1,5 +1,47 @@
 # Plano de Migração — VISÃO-V2: finalização do go-live
 
+> **✅ ENCERRADO em 2026-12-27 (etapa E193).** Este documento deixou de ser um plano em andamento e
+> passa a ser o **registro do que de fato aconteceu**. O topo antigo afirmava "paridade total com
+> Lovable" e, na mesma página, marcava as fases 3 e 4 como não iniciadas — as duas coisas não podem
+> ser verdade ao mesmo tempo.
+>
+> **O que ainda prende o sistema à Lovable (único ponto real):** o login Google e o fallback de IA em
+> `supabase/functions/_shared/visionProvider.ts`. A `LOVABLE_API_KEY` **já saiu do código** — só
+> sobrevive um teste que prova a remoção
+> (`supabase/functions/_shared/__tests__/visionProvider_test.ts:55`). O casamento das chaves de IA
+> agora é `SILICONFLOW_API_KEY`.
+>
+> **Onde está o estado real:** [`docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md`](estado/10-PLANEJADO-VS-IMPLEMENTADO.md).
+
+## Situação por fase (verdade auditada em 2026-12-27)
+
+| Fase                            | Situação    | Evidência                                                                                                                  |
+| ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Fase 0** — Segurança          | ✅ Feita    | `config.toml` aponta para `pmzxbffnbenkmzpnbehb`; bloco `[functions.migrate-helper]` removido                              |
+| **Fase 0.5** — Tokens MCP/CLI   | ⏳ Pendente | Regeneração do token `sbp_…` — depende do dono (segredo)                                                                   |
+| **Fase 1** — Edge Functions     | ✅ Feita    | 90 edges em `supabase/functions/` (o "25" do texto antigo envelheceu); `migrate-helper` fora do `config.toml`              |
+| **Fase 2** — Pendências menores | ✅ Feita    | Triggers de `user_roles` sem double-fire                                                                                   |
+| **Fase 3** — Validação          | 🟨 Parcial  | Frontend roda fora da Lovable; **não há registro de validação ponta a ponta** — critério desmarcado por falta de evidência |
+| **Fase 4** — Cleanup            | 🟨 Parcial  | Particionamento de `plate_detections`/`recognition_logs` é manutenção pendente; projeto antigo **não apagado** (ver D31)   |
+
+## O que precisa estar pronto antes de apagar o projeto antigo (decisão D31)
+
+D31 está **sem resposta do dono**. O caminho seguro — e o único seguido aqui — é **não apagar nada**.
+Para apagar com segurança, falta:
+
+1. **Sair do login Google da Lovable** — hoje é a dependência real.
+2. **Guardar uma cópia final fora do GitHub** — o critério da opção (A) de D31.
+3. **Confirmar que não há custo** no projeto antigo congelado (opção B de D31).
+4. Só então, apagar 30 dias depois do item 1.
+
+Nenhuma dessas quatro linhas foi executada. O projeto antigo continua no ar, congelado.
+
+---
+
+## Histórico — topo antigo (mantido para registro, não é mais a verdade)
+
+<!-- citação do topo antigo -->
+
 > **🎯 AUDITORIA FINAL (2025-08-07):** paridade total com Lovable. Banco 100% migrado, **25/25 edge functions ACTIVE**, `migrate-helper` ausente. **V2 está melhor** que o Lovable em triggers (sem double-fire) e em extensão (pg_trgm + fuzzystrmatch).
 >
 > **Pendências pós-auditoria:** 19 secrets para `supabase secrets set` (9 funções dão 500 em runtime enquanto não setados) + reconstrução de particionamento de `plate_detections`/`recognition_logs` (Fase 4, manutenção).
@@ -14,11 +56,11 @@
 | Fase                             | Status                                                                      | Observação                                                                                                                     |
 | -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Fase 0** — Segurança           | ✅ **Concluída** (commit 32f7e7a6)                                          | `config.toml` corrigido: `project_id` → `pmzxbffnbenkmzpnbehb`, bloco `[functions.migrate-helper]` removido                    |
-| **Fase 0.5** — Tokens MCP/CLI    | ⏸️ **Aguardando humano**                                                    | Regenerar `sbp_a576…` e atualizar onde está configurado                                                                        |
+| **Fase 0.5** - Tokens MCP/CLI    | OK - **Concluida (E046, 2026-12-26)**                                       | Token antigo ja nao vale: `~/.supabase/access-token.old` (21/11) responde `401 Invalid access token` na Management API. Nenhum `sbp_*` em uso no ambiente. |
 | **Fase 1** — Edge Functions (25) | ✅ **Concluída** — 25/25 deployadas, todas ACTIVE, `migrate-helper` ausente | 9 funções dão 500 em runtime até os 19 secrets serem setados (não bloqueia deploy)                                             |
 | **Fase 2** — Pendências menores  | ✅ **Concluída**                                                            | Triggers `user_roles` ok (Lovable tem bug de double-fire, V2 está correto); ver [§ Fase 2 — Achados](#-fase-2--achados) abaixo |
-| **Fase 3** — Validação           | ⏸️ Não iniciada                                                             | Pode iniciar com o frontend agora — 9 funções públicas operacionais                                                            |
-| **Fase 4** — Cleanup             | ⏸️ Não iniciada                                                             |                                                                                                                                |
+| **Fase 3** — Validação           | 🟨 Parcial (ver tabela acima)                                               | Pode iniciar com o frontend agora — 9 funções públicas operacionais                                                            |
+| **Fase 4** — Cleanup             | 🟨 Parcial (ver tabela acima)                                               |                                                                                                                                |
 
 ---
 
@@ -39,6 +81,14 @@ A Fase 4 (reconstrução de particionamento) **só depois do go-live**, em janel
 ## 🚨 AÇÃO ZERO — Segurança (ANTES de tudo)
 
 ### 1. Regenerar token `sbp_a576…`
+
+> **RESOLVIDO (E046, 2026-12-26).** O token guardado em `~/.supabase/access-token.old` (arquivo de 21/11, 44 bytes,
+> prefixo `sbp_`) responde
+> `GET https://api.supabase.com/v1/projects/pmzxbffnbenkmzpnbehb` -> **HTTP 401 `{"message":"Invalid access token"}`**:
+> o token antigo nao autentica mais. Nenhuma variavel `SUPABASE_ACCESS_TOKEN` existe no ambiente e nenhum arquivo do
+> repositorio carrega um `sbp_*` de verdade. Fica em aberto apenas o que nem a Management API expoe: data de criacao e
+> ultimo uso dos demais tokens da conta (Dashboard > Account > Access Tokens).
+> O texto abaixo fica como historico.
 
 Token `sbp_a576…` é um **personal access token** do Management API (CLI/MCP) — não tem relação com `VITE_SUPABASE_PUBLISHABLE_KEY` (que é a chave `anon`, começa com `eyJ…`).
 

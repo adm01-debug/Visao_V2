@@ -13,7 +13,7 @@ const canal = vi.hoisted(() => ({ chamadas: 0 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    channel: (nome: string) => {
+    channel: (_nome: string) => {
       canal.chamadas += 1;
       const ch = { on: () => ch, subscribe: () => ch };
       return ch;
@@ -23,7 +23,12 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 vi.mock('sonner', () => ({
-  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), info: vi.fn(), warning: vi.fn() }),
+  toast: Object.assign(vi.fn(), {
+    error: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+  }),
 }));
 
 import { useRealtimeAlertNotifications } from '@/hooks/useRealtimeAlertNotifications';
