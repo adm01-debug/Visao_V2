@@ -101,7 +101,7 @@
 - **Arquivos/objetos:** `src/lib/analytics.ts`, `src/lib/errorTracking.ts`, `src/test/lib/analytics.test.ts`, `src/test/lib/errorTracking.test.ts`, `src/hooks/useRouteCLS.ts`, `src/types/env.d.ts`, `.env.development`, `.env.production`, `.env.example`, `src/lib/README.md`, `src/utils/README.md`, `src/test/lib/featureFlags.test.ts`, `docs/V20_IMPLEMENTATION.md`
 - **Checklist de conclusão:**
   - [x] 🔄 Reconferido em 27/12/2026 na `main`: `analytics.ts` (trackEvent no-op), `errorTracking.ts` (só o teste consumia), `featureFlags.test.ts` (classe só no teste) e as 4 vars sem leitor seguiam vivos
-  - [x] Resposta de D32 registrada em `decisoes.md` — opção (A), sem terceiro
+  - [ ] Resposta de D32 registrada em `decisoes.md` — em aberto; seguido o caminho seguro (A)
   - [x] `grep -rnE "from '@/lib/(analytics|errorTracking)'" src` → 0 linhas
   - [x] `grep -rnE "VITE_(SENTRY_DSN|ENABLE_ANALYTICS|ENABLE_ERROR_TRACKING|ENABLED_FEATURES)" src .env*` → 0 linhas
   - [x] `npm run check:env-contract && npm run type-check:strict` → exit 0

@@ -11,6 +11,7 @@
 
 -- ROLLBACK:
 --   BEGIN;
+--     SELECT cron.unschedule('limpa-rate-limit-diario');
 --     DROP FUNCTION IF EXISTS public.consume_rate_limit(TEXT, INTEGER, INTEGER, TIMESTAMPTZ);
 --     DROP FUNCTION IF EXISTS public.limpar_rate_limit_expirados(TIMESTAMPTZ);
 --     DROP TABLE IF EXISTS public.rate_limit_hits;
@@ -118,10 +119,24 @@ COMMENT ON FUNCTION public.limpar_rate_limit_expirados(TIMESTAMPTZ) IS
   'Remove janelas de rate limit ja vencidas. Chamada pelo cron diario.';
 
 -- Nenhum papel do cliente executa as duas funcoes: so service_role (edge) e
--- o cron interno.
-REVOKE ALL ON FUNCTION public.consume_rate_limit(TEXT, INTEGER, INTEGER, TIMESTAMPTZ) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.limpar_rate_limit_expirados(TIMESTAMPTZ) FROM PUBLIC;
+-- o cron interno. Tirar so de PUBLIC nao basta: a permissao padrao do schema
+-- entrega EXECUTE direto a authenticated.
+REVOKE ALL ON FUNCTION public.consume_rate_limit(TEXT, INTEGER, INTEGER, TIMESTAMPTZ)
+  FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.limpar_rate_limit_expirados(TIMESTAMPTZ)
+  FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.consume_rate_limit(TEXT, INTEGER, INTEGER, TIMESTAMPTZ) TO service_role;
 GRANT EXECUTE ON FUNCTION public.limpar_rate_limit_expirados(TIMESTAMPTZ) TO service_role;
+
+-- Limpeza diaria so dos contadores de janelas vencidas.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    PERFORM cron.schedule(
+      'limpa-rate-limit-diario', '25 4 * * *', 'SELECT public.limpar_rate_limit_expirados()'
+    );
+  END IF;
+END;
+$$;
 
 COMMIT;
