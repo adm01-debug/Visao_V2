@@ -80,10 +80,9 @@ export function AccountDeletionCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Antes de excluir, use <span className="font-medium">&quot;Exportar meus dados&quot;</span>{' '}
-          acima: a exportação entrega exatamente as mesmas tabelas que esta exclusão apaga. A
-          operação também remove a conta de acesso{' '}
-          <span className="font-medium">{user?.email ?? 'vinculada a este usuário'}</span>.
+          <span className="font-medium">&quot;Baixar meus dados&quot;</span>, acima, leva só os seus
+          dados pessoais, e não câmeras, alertas nem gravações. A exclusão também remove a conta de
+          acesso <span className="font-medium">{user?.email ?? 'vinculada a este usuário'}</span>.
         </p>
         <Button variant="destructive" onClick={() => setOpen(true)}>
           <Trash2 className="w-4 h-4 mr-2" />

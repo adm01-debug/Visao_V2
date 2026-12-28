@@ -1,35 +1,17 @@
 /**
- * Exportação dos dados do titular — N-171 da auditoria (LGPD art. 18, V).
+ * Cópia dos dados da própria pessoa (LGPD, art. 18, V).
  *
- * Por que existe: `src/components/security/AccountDeletionCard.tsx:82` manda o
- * usuário "Exportar antes o que precisar guardar" e não havia exportação
- * nenhuma. Instrução morta numa tela de LGPD é pior que ausência de instrução.
- *
- * Desenho:
- *   - O titular exporta os PRÓPRIOS dados. O JWT define de quem são; não há
- *     parâmetro de usuário, então não há como pedir os dados de outro.
- *   - A lista de tabelas é a MESMA que `delete_user_data` apaga
- *     (`_shared/portability.ts`), com as mesmas colunas de dono. Exportar menos
- *     do que se apaga seria dizer ao titular que ele levou tudo.
- *   - Inventário do Storage reaproveita `collectAllUserStorage`, de
- *     `_shared/storagePurge.ts`, que já sabe o layout `{user_id}/` dos 10
- *     buckets. Só os CAMINHOS entram: o binário é baixado pela própria conta,
- *     e embutir vídeo em JSON estouraria qualquer limite.
- *   - Tabela com mais de `LIMITE_POR_TABELA` linhas sai marcada com
- *     `truncado: true` e a contagem real. O JSON nunca finge estar completo.
+ *   - O login define de quem são os dados. Não há parâmetro de usuário.
+ *   - Só sai o que é da pessoa, pelas colunas listadas em `_shared/portability.ts`. Dado de outra
+ *     pessoa guardado na conta (rosto, placa, destinatário) e dado do sistema (câmera, equipamento,
+ *     arquivo) não entram.
  */
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { checkRateLimit } from '../_shared/rateLimiter.ts';
-import { collectAllUserStorage } from '../_shared/storagePurge.ts';
-import {
-  TABELAS_DO_TITULAR,
-  LIMITE_POR_TABELA,
-  PAGINA,
-  filtroDeDono,
-} from '../_shared/portability.ts';
+import { DADOS_DA_PESSOA, LIMITE_POR_TABELA } from '../_shared/portability.ts';
 
 const log = createLogger('export-my-data');
 
@@ -44,8 +26,7 @@ serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
-  // Exportação completa é caro: 54 tabelas mais o inventário de 10 buckets.
-  // 3 por hora por IP é suficiente para o titular e não serve de alavanca.
+  // 3 por hora por IP é suficiente para a pessoa e não serve de alavanca.
   const rl = checkRateLimit(
     req,
     { maxRequests: 3, windowMs: 60 * 60 * 1000 },
@@ -89,47 +70,23 @@ serve(async (req) => {
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
     const tabelas: Record<string, BlocoDeTabela> = {};
-    for (const alvo of TABELAS_DO_TITULAR) {
+    for (const alvo of DADOS_DA_PESSOA) {
       const bloco: BlocoDeTabela = { linhas: [], total: 0, truncado: false };
-      const ou = filtroDeDono(alvo, userId);
-      try {
-        for (let inicio = 0; inicio < LIMITE_POR_TABELA; inicio += PAGINA) {
-          let q = admin.from(alvo.tabela).select('*');
-          q = ou ? q.or(ou) : q.eq(alvo.colunas[0] as string, userId);
-          const { data, error } = await q.range(inicio, inicio + PAGINA - 1);
-          if (error) throw new Error(error.message);
-          const pagina = data ?? [];
-          bloco.linhas.push(...pagina);
-          if (pagina.length < PAGINA) break;
-        }
-        bloco.total = bloco.linhas.length;
-
-        // Com o teto cheio, há chance de haver mais: conta de verdade para o
-        // titular saber o tamanho do que ficou de fora.
-        if (bloco.linhas.length >= LIMITE_POR_TABELA) {
-          let c = admin.from(alvo.tabela).select('*', { count: 'exact', head: true });
-          c = ou ? c.or(ou) : c.eq(alvo.colunas[0] as string, userId);
-          const { count } = await c;
-          bloco.total = count ?? bloco.linhas.length;
-          bloco.truncado = bloco.total > bloco.linhas.length;
-        }
-      } catch (err) {
-        // Tabela que falha não derruba a exportação inteira: o titular leva o
-        // resto e vê exatamente o que faltou.
-        bloco.erro = err instanceof Error ? err.message : 'erro desconhecido';
-        log.warn('tabela não exportada', { tabela: alvo.tabela, erro: bloco.erro });
+      const { data, error, count } = await admin
+        .from(alvo.tabela)
+        .select(alvo.colunas.join(','), { count: 'exact' })
+        .eq('user_id', userId)
+        .limit(LIMITE_POR_TABELA);
+      if (error) {
+        // Tabela que falha não derruba o resto: a pessoa vê exatamente o que faltou.
+        bloco.erro = 'não foi possível ler';
+        log.warn('tabela não exportada', { tabela: alvo.tabela, erro: error.message });
+      } else {
+        bloco.linhas = data ?? [];
+        bloco.total = count ?? bloco.linhas.length;
+        bloco.truncado = bloco.total > bloco.linhas.length;
       }
       tabelas[alvo.tabela] = bloco;
-    }
-
-    // Só os caminhos: o binário é baixado pela própria conta, com a sessão dela.
-    let arquivos: Record<string, string[]> = {};
-    let erroDeStorage: string | undefined;
-    try {
-      arquivos = await collectAllUserStorage(admin.storage, userId);
-    } catch (err) {
-      erroDeStorage = err instanceof Error ? err.message : 'erro desconhecido';
-      log.warn('inventário de storage não concluído', { erro: erroDeStorage });
     }
 
     const comErro = Object.entries(tabelas)
@@ -147,18 +104,16 @@ serve(async (req) => {
     });
 
     return json({
-      formato: 'visao-portabilidade-v1',
+      formato: 'visao-portabilidade-v2',
       geradoEm: new Date().toISOString(),
       titular: { id: userId, email: user.email ?? null },
+      conta: { criadaEm: user.created_at, ultimoAcesso: user.last_sign_in_at ?? null },
       aviso:
-        'Exportação dos dados pessoais do titular (LGPD art. 18, V). A lista de tabelas é a mesma que a exclusão de conta apaga. ' +
-        'Em `arquivos` vão apenas os CAMINHOS no Storage: o conteúdo é baixado pela própria conta.',
+        'Só os dados da própria pessoa (LGPD, art. 18, V). Câmeras, alertas, reconhecimentos, pessoas e placas cadastradas não fazem parte desta cópia.',
       limitePorTabela: LIMITE_POR_TABELA,
       tabelasTruncadas: truncadas,
       tabelasComErro: comErro,
       tabelas,
-      arquivos,
-      ...(erroDeStorage ? { erroDeStorage } : {}),
     });
   } catch (err) {
     log.error('falha na exportação', { erro: err instanceof Error ? err.message : String(err) });

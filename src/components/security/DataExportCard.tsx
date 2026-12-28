@@ -1,13 +1,8 @@
 /**
- * Exportação dos dados do titular — N-171 (LGPD art. 18, V).
+ * Baixar os dados da própria pessoa (LGPD, art. 18, V).
  *
- * `AccountDeletionCard.tsx:82` mandava "Exporte antes o que precisar guardar" e
- * não havia exportação nenhuma. Este card é o destino dessa frase.
- *
- * O arquivo é gerado pela edge `export-my-data`, que lê as MESMAS tabelas que a
- * exclusão de conta apaga. Em `arquivos` vão só os caminhos no Storage: o
- * binário é baixado pela própria conta, e embutir vídeo em JSON estouraria
- * qualquer limite de resposta.
+ * O arquivo é gerado pela edge `export-my-data`, que só entrega as colunas listadas em
+ * `supabase/functions/_shared/portability.ts`.
  */
 import { useCallback, useState } from 'react';
 import { Download, FileJson, Loader2 } from 'lucide-react';
@@ -22,7 +17,6 @@ interface ResumoDaExportacao {
   tabelas?: Record<string, { total?: number; truncado?: boolean; erro?: string }>;
   tabelasTruncadas?: string[];
   tabelasComErro?: string[];
-  arquivos?: Record<string, string[]>;
 }
 
 /**
@@ -61,10 +55,6 @@ function contarLinhas(resumo: ResumoDaExportacao): number {
   return Object.values(resumo.tabelas ?? {}).reduce((s, t) => s + (t.total ?? 0), 0);
 }
 
-function contarArquivos(resumo: ResumoDaExportacao): number {
-  return Object.values(resumo.arquivos ?? {}).reduce((s, l) => s + l.length, 0);
-}
-
 export function DataExportCard() {
   const { user } = useAuth();
   const [exportando, setExportando] = useState(false);
@@ -89,15 +79,11 @@ export function DataExportCard() {
       URL.revokeObjectURL(url);
 
       setUltimo(resumo);
-      const linhas = contarLinhas(resumo);
-      const arquivos = contarArquivos(resumo);
-      toast.success(
-        `Exportação pronta: ${linhas.toLocaleString('pt-BR')} registro(s) e ${arquivos} arquivo(s) listado(s).`
-      );
+      toast.success(`Arquivo pronto: ${contarLinhas(resumo).toLocaleString('pt-BR')} registro(s).`);
     } catch (err) {
       const motivo = await motivoDaFalha(err);
       logger.warn('exportação de dados falhou', { motivo });
-      toast.error(`Não foi possível exportar: ${motivo}`);
+      toast.error(`Não foi possível baixar: ${motivo}`);
     } finally {
       setExportando(false);
     }
@@ -111,19 +97,18 @@ export function DataExportCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileJson className="w-5 h-5 text-primary" aria-hidden="true" />
-          Exportar meus dados
+          Baixar meus dados
         </CardTitle>
         <CardDescription>
-          Baixa, em um arquivo JSON, os dados pessoais ligados a esta conta — os mesmos que a
-          exclusão de conta apaga. Direito de portabilidade (LGPD, art. 18, V).
+          Baixa, em um arquivo, só os seus dados pessoais. Direito de portabilidade (LGPD, art. 18,
+          V).
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Inclui câmeras, alertas, reconhecimentos, regras, preferências e a lista de arquivos
-          guardados no Storage. Os arquivos entram como <span className="font-medium">caminho</span>
-          : o conteúdo é baixado pela própria conta
-          {user?.email ? ` (${user.email})` : ''}.
+          Inclui nome, papel, permissões, preferências de aviso e seus acionamentos de pânico. Não
+          inclui câmeras, alertas, reconhecimentos nem pessoas e placas cadastradas
+          {user?.email ? `. Conta: ${user.email}` : ''}.
         </p>
 
         <Button onClick={() => void exportar()} disabled={exportando}>
@@ -132,14 +117,13 @@ export function DataExportCard() {
           ) : (
             <Download className="w-4 h-4 mr-2" aria-hidden="true" />
           )}
-          {exportando ? 'Preparando arquivo…' : 'Exportar meus dados'}
+          {exportando ? 'Preparando arquivo…' : 'Baixar meus dados'}
         </Button>
 
         {ultimo && (
           <div className="rounded-lg border bg-muted/30 p-3 text-xs space-y-1" role="status">
             <p className="font-medium text-foreground">
-              {contarLinhas(ultimo).toLocaleString('pt-BR')} registro(s) · {contarArquivos(ultimo)}{' '}
-              arquivo(s) listado(s)
+              {contarLinhas(ultimo).toLocaleString('pt-BR')} registro(s)
             </p>
             {truncadas.length > 0 && (
               <p className="text-warning">
