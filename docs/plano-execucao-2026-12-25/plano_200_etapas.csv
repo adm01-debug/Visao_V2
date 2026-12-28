@@ -33,7 +33,7 @@ E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,
 E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,copilot,resolvido-por-terceiros,herdado,2026-12-27
 E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,pendente,,,,
 E034,Exigir usuário logado nas edges de análise de imagem,2,N-160,edge,R2,M,E033,E030 E032 E037 E038,,não,pendente,,,,
-E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,pendente,,,,
+E035,Preparar o limite de uso por usuário guardado no banco,2,N-149,banco,R2,M,E022 E034,E030 E032 E037 E038,,não,concluida,,,,
 E036,Aplicar o limite por usuário em produção e publicar as edges,2,N-149,banco,R3,P,E035,,,sim,pendente,,,,
 E037,Buscar no servidor os destinatários dos avisos enviados pela tela,2,N-160,edge,R2,M,E033,E034 E035 E038 E040,,não,pendente,,,,
 E038,Fazer as permissões finas valerem em alertas e PTZ,2,N-166,edge,R2,M,E005,E035 E037 E039 E040,,não,concluida,copilot,#785,,2026-12-27
@@ -92,7 +92,7 @@ E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,
 E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,pendente,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26
-E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,pendente,,,,
+E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,concluida,,,,
 E095,Registrar em produção as migrations que já estão valendo,5,N-280,banco,R3,M,E094,,,sim,pendente,,,,
 E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,E095,,,sim,pendente,,,,
 E097,Remover dados fictícios e scripts avulsos que apontam para a produção,5,N-288,limpeza,R1,P,E005,E092 E094 E100 E101,,não,pendente,,,,
