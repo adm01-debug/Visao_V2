@@ -71,6 +71,7 @@ async function soap(
   try {
     const res = await fetch(url, {
       method: 'POST',
+      redirect: 'manual', // o endereço conferido é este, e não o de um redirecionamento
       headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
       body: `<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"

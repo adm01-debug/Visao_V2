@@ -13,7 +13,8 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { type ClienteDeServico, recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { recusaPorEndereco } from '../_shared/enderecoDaCamera.ts';
 import { createLogger } from '../_shared/logger.ts';
 
 const log = createLogger('nvr-recording-download');
@@ -59,6 +60,8 @@ const MAX_BYTES = 2 * 1024 * 1024 * 1024; // 2 GiB por trecho
 const PROGRESS_EVERY = 512 * 1024; // atualiza a cada 512 KiB
 const CHUNK_SIZE = 5 * 1024 * 1024; // limite por bloco aceito pelo storage do Supabase
 const DEFAULT_MAX_ATTEMPTS = 3;
+
+const enderecoDoGravador = (nvr: NvrCreds) => `http://${nvr.host}:${nvr.http_port ?? 80}`;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -262,9 +265,11 @@ async function cgiFetch(
   urlPath: string,
   user: string,
   pass: string,
-  init?: RequestInit
+  opcoes?: RequestInit
 ): Promise<Response> {
   const url = `${base}${urlPath}`;
+  // O endereço conferido é este: um redirecionamento levaria a outro, sem conferência.
+  const init: RequestInit = { ...opcoes, redirect: 'manual' };
   const first = await fetch(url, init);
   if (first.status !== 401) return first;
   const wa = first.headers.get('www-authenticate') ?? '';
@@ -274,14 +279,14 @@ async function cgiFetch(
     const basic = 'Basic ' + btoa(`${user}:${pass}`);
     return fetch(url, {
       ...init,
-      headers: { ...(init?.headers ?? {}), Authorization: basic },
+      headers: { ...(init.headers ?? {}), Authorization: basic },
     });
   }
   const challenge = parseChallenge(wa.slice(7));
-  const auth = await digestAuthHeader(init?.method ?? 'GET', urlPath, user, pass, challenge);
+  const auth = await digestAuthHeader(init.method ?? 'GET', urlPath, user, pass, challenge);
   return fetch(url, {
     ...init,
-    headers: { ...(init?.headers ?? {}), Authorization: auth },
+    headers: { ...(init.headers ?? {}), Authorization: auth },
   });
 }
 
@@ -328,7 +333,7 @@ async function listRecordings(
   start: string,
   end: string
 ): Promise<Recording[]> {
-  const base = `http://${nvr.host}:${nvr.http_port ?? 80}`;
+  const base = enderecoDoGravador(nvr);
   const user = nvr.username;
   const pass = nvr.password;
   // 1) factory.create
@@ -483,7 +488,7 @@ async function downloadStream(
   remoteFilePath: string | null,
   maxAttempts: number
 ): Promise<{ storage_path: string; bytes: number }> {
-  const base = `http://${nvr.host}:${nvr.http_port ?? 80}`;
+  const base = enderecoDoGravador(nvr);
   const user = nvr.username;
   const pass = nvr.password;
 
@@ -624,6 +629,21 @@ async function downloadStream(
   throw lastErr ?? new Error('Falha desconhecida');
 }
 
+// -------- Quem pede e para onde ----------------------------------------
+async function recusaDeGravador(
+  admin: ClienteDeServico,
+  nvrId: string,
+  userId: string
+): Promise<Response | null> {
+  const recusa = await recusaPorDono(admin, 'nvrs', nvrId, userId);
+  return recusa && json({ error: recusa.error }, recusa.status);
+}
+
+function recusaDeEndereco(nvr: NvrCreds): Response | null {
+  const recusa = recusaPorEndereco(enderecoDoGravador(nvr));
+  return recusa && json(recusa, 400);
+}
+
 // -------- Handler ------------------------------------------------------
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -661,6 +681,10 @@ Deno.serve(async (req) => {
       if (!body.nvr?.host || !body.nvr.username || !body.nvr.password) {
         return json({ error: 'Credenciais do NVR ausentes' }, 400);
       }
+      if (!body.nvr_id) return json({ error: 'Campos obrigatórios ausentes' }, 400);
+      const recusa =
+        (await recusaDeGravador(supabaseAdmin, body.nvr_id, user.id)) ?? recusaDeEndereco(body.nvr);
+      if (recusa) return recusa;
       const items = await listRecordings(
         body.nvr,
         body.channel,
@@ -685,6 +709,8 @@ Deno.serve(async (req) => {
       if (!body.nvr?.host || !body.nvr.username || !body.nvr.password) {
         return json({ error: 'Credenciais do NVR ausentes' }, 400);
       }
+      const enderecoRecusado = recusaDeEndereco(body.nvr);
+      if (enderecoRecusado) return enderecoRecusado;
 
       let downloadId = body.download_id;
       let channel = body.channel ?? 0;
@@ -702,6 +728,8 @@ Deno.serve(async (req) => {
           .eq('user_id', user.id)
           .maybeSingle();
         if (error || !row) return json({ error: 'Download não encontrado' }, 404);
+        const recusa = await recusaDeGravador(supabaseAdmin, row.nvr_id, user.id);
+        if (recusa) return recusa;
         channel = row.channel;
         streamType = row.stream_type;
         startIso = row.start_time;
@@ -711,8 +739,8 @@ Deno.serve(async (req) => {
         if (!body.nvr_id || !body.start_time || !body.end_time || body.channel === undefined) {
           return json({ error: 'Campos obrigatórios ausentes' }, 400);
         }
-        const recusa = await recusaPorDono(supabaseAdmin, 'nvrs', body.nvr_id, user.id);
-        if (recusa) return json({ error: recusa.error }, recusa.status);
+        const recusa = await recusaDeGravador(supabaseAdmin, body.nvr_id, user.id);
+        if (recusa) return recusa;
         const { data: created, error } = await supabaseAdmin
           .from('nvr_recording_downloads')
           .insert({
