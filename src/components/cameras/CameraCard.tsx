@@ -18,6 +18,7 @@ import {
   AlertTriangle,
   ScanFace,
   Clock,
+  Brain,
 } from 'lucide-react';
 import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
 import { CameraPlaceholder } from './CameraPlaceholder';
@@ -50,6 +51,8 @@ interface CameraCardProps {
   onExpand: () => void;
   onSettings: () => void;
   enableContinuousAnalysis?: boolean;
+  /** Liga e desliga a análise contínua por IA desta câmera. */
+  onToggleIa?: () => void;
   analysisRules?: DbRule[];
 }
 
@@ -62,6 +65,7 @@ export function CameraCard({
   onExpand,
   onSettings,
   enableContinuousAnalysis,
+  onToggleIa,
   analysisRules,
 }: CameraCardProps) {
   const [isPlaying, setIsPlaying] = useState(true);
@@ -164,13 +168,19 @@ export function CameraCard({
               </p>
             </TooltipContent>
           </Tooltip>
+          {enableContinuousAnalysis && isOnline && (
+            <Badge variant="secondary" className="text-[10px] px-2 py-0.5 gap-1">
+              <Brain className="w-3 h-3" aria-hidden="true" />
+              IA ligada
+            </Badge>
+          )}
         </div>
 
         {/* Controls Overlay */}
         <div
           className={cn(
             'absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent',
-            'opacity-0 group-hover:opacity-100 transition-opacity duration-200'
+            'opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-200'
           )}
         >
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between">
@@ -201,6 +211,25 @@ export function CameraCard({
               >
                 {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </Button>
+              {onToggleIa && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    'h-7 w-7 text-foreground/90 hover:text-foreground hover:bg-background/15 rounded-lg',
+                    enableContinuousAnalysis &&
+                      'bg-primary text-primary-foreground hover:bg-primary/90'
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleIa();
+                  }}
+                  aria-label={`Análise por IA em ${camera.name}`}
+                  aria-pressed={Boolean(enableContinuousAnalysis)}
+                >
+                  <Brain className="w-4 h-4" />
+                </Button>
+              )}
             </div>
             <div className="flex items-center gap-1">
               <ClipRecorderControls cameraId={camera.id} cameraName={camera.name} compact />
@@ -254,6 +283,17 @@ export function CameraCard({
                   <Settings className="w-4 h-4 mr-2" />
                   Configurações
                 </DropdownMenuItem>
+                {onToggleIa && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleIa();
+                    }}
+                  >
+                    <Brain className="w-4 h-4 mr-2" />
+                    {enableContinuousAnalysis ? 'Desligar IA' : 'Ligar IA'}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive">
                   <Trash2 className="w-4 h-4 mr-2" />

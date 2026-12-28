@@ -22,3 +22,41 @@ export function assertCronSecret(
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
+
+/** Compara as duas chaves inteiras, sem parar na primeira diferença. */
+function chavesIguais(recebida: string, esperada: string): boolean {
+  if (!recebida || !esperada || recebida.length !== esperada.length) return false;
+  let diferenca = 0;
+  for (let i = 0; i < esperada.length; i++) {
+    diferenca |= recebida.charCodeAt(i) ^ esperada.charCodeAt(i);
+  }
+  return diferenca === 0;
+}
+
+/**
+ * A chamada vem de outra edge, com a service_role? Com chave `sb_secret_...` o supabase-js
+ * manda so `apikey`, sem Authorization; com a chave antiga manda os dois.
+ */
+export function trazChaveDeServico(req: Request): boolean {
+  const servico = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const portador = (req.headers.get('Authorization') ?? '').match(/^Bearer (.+)$/)?.[1] ?? '';
+  return chavesIguais(portador, servico) || chavesIguais(req.headers.get('apikey') ?? '', servico);
+}
+
+/**
+ * Para edge que age no sistema a partir do corpo recebido. Passa a rotina do banco, com
+ * `x-cron-secret`, ou outra edge, com a service_role (`admin.functions.invoke`).
+ * Ao contrário de `assertCronSecret`, segredo não configurado recusa em vez de liberar.
+ */
+export function assertChamadaInterna(
+  req: Request,
+  corsHeaders: Record<string, string>
+): Response | null {
+  const segredo = Deno.env.get('RETENTION_SECRET') ?? '';
+  if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
+  if (trazChaveDeServico(req)) return null;
+  return new Response(JSON.stringify({ error: 'unauthorized' }), {
+    status: 401,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
