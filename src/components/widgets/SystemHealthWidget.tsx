@@ -3,6 +3,7 @@ import { Activity, Wifi, Database, Cpu } from 'lucide-react';
 import { useCameras } from '@/hooks/useCameras';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { cn } from '@/lib/utils';
+import { cameraNoAr } from '@/lib/cameraStatus';
 
 export function SystemHealthWidget() {
   const { cameras, loading, error } = useCameras();
@@ -10,8 +11,7 @@ export function SystemHealthWidget() {
 
   const healthStatus = React.useMemo(() => {
     const totalCameras = cameras?.length || 0;
-    const onlineCameras =
-      cameras?.filter((c) => c.status === 'online' || c.status === 'alert').length || 0;
+    const onlineCameras = cameras?.filter((c) => cameraNoAr(c.status)).length || 0;
     const cameraHealth = totalCameras > 0 ? (onlineCameras / totalCameras) * 100 : 100;
 
     // Banco: a propria consulta de cameras e a sonda. Se ela falhou, o app nao

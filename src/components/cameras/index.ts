@@ -5,4 +5,5 @@
 
 export * from './CameraCard';
 export * from './CameraDetailView';
+export * from './EnhancedCameraGrid';
 export * from './types';

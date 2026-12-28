@@ -2,6 +2,7 @@ import { Camera, CheckCircle2, XCircle } from 'lucide-react';
 import { useCameras } from '@/hooks/useCameras';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { cameraNoAr } from '@/lib/cameraStatus';
 import { useNavigate } from 'react-router-dom';
 
 export function CamerasGridWidget() {
@@ -23,7 +24,7 @@ export function CamerasGridWidget() {
   return (
     <div className="grid grid-cols-2 gap-2 h-full">
       {displayCameras.map((camera) => {
-        const isOnline = camera.status === 'online' || camera.status === 'alert';
+        const isOnline = cameraNoAr(camera.status);
         const hasAlert = camera.status === 'alert';
 
         return (
