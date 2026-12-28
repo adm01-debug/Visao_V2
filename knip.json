@@ -51,7 +51,8 @@
     "@storybook/.*",
     "workbox-.*",
     "vite-plugin-pwa",
-    "@vitejs/plugin-react-swc"
+    "@vitejs/plugin-react-swc",
+    "react-is"
   ],
   "ignoreBinaries": ["supabase", "act", "gh", "docker", "docker-compose"]
 }

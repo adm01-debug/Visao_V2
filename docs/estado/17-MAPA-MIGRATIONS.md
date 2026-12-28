@@ -7,18 +7,19 @@
 
 | Medida                          | Valor   |
 | ------------------------------- | ------- |
-| Arquivos no repositório         | **473** |
-| Versões registradas em produção | **54**  |
+| Arquivos no repositório         | **475** |
+| Versões registradas em produção | **59**  |
 | Sem classificação (meta: 0)     | **0**   |
 | Versões repetidas após esta PR  | **0**   |
+| Arquivos só em produção         | **1**   |
 
 | Situação    | Arquivos |
 | ----------- | -------- |
-| aplicado    | 26       |
-| substituido | 271      |
+| aplicado    | 29       |
+| substituido | 269      |
 | parcial     | 38       |
 | ausente     | 21       |
-| so-ddl      | 117      |
+| so-ddl      | 118      |
 
 Leitura das categorias:
 
@@ -67,7 +68,9 @@ supabase migration repair --status applied <versao> ...
 
 ## 5. Versões em produção sem arquivo no repositório
 
-Nenhuma: toda versão registrada em produção tem arquivo no repositório.
+**Uma:** `20261227183000`. Criada direto no banco, fora do repositório — nenhum arquivo a
+reproduz. Registrada aqui para que não se perca; quem for reconstruir a base do zero por migration
+precisa extraí-la do histórico do banco antes.
 
 ## 6. Como reproduzir
 
@@ -78,4 +81,4 @@ node scripts/mapa-migrations.mjs --json   # mapa completo por arquivo
 node scripts/mapa-migrations.mjs --entrada resposta.json   # offline
 ```
 
-_Medido em 2026-12-26._
+_Medido em 2026-12-28._

@@ -2528,5 +2528,8 @@ Apagados por não terem uso vivo (o `/dashboard` usa `pages/DashboardV2.tsx` + `
   `MiniChart.tsx` e suas 3 stories;
 - `cameras/EnhancedCameraGrid.tsx` e sua story.
 
-Linhas antigas deste plano que citam esses arquivos ficam como registro histórico.
+Restaurados no mesmo dia, por serem trabalho não ligado e não cópia: `DashboardAlerts`, `DashboardCameraGrid`,
+`DashboardControlsBar`, `StreamCameraCard`, `CameraCard` da raiz, `CameraLayoutControls` e `EnhancedCameraGrid`. Motivo e
+o que falta em cada um: fim de `docs/estado/15-ORFAOS-2026-12-17.md`.
 
+Linhas antigas deste plano que citam esses arquivos ficam como registro histórico.
