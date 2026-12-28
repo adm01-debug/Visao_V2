@@ -19,7 +19,13 @@ import { PageMeta } from '@/components/PageMeta';
 import { PasswordStrength } from '@/components/ui/PasswordStrength';
 import { getPasswordStrength, SENHA_MINIMA } from '@/lib/passwordPolicy';
 
+/** Convite trazido pelo link que o administrador gera em Usuários. */
+const lerConvite = () =>
+  new URLSearchParams(window.location.hash.replace(/^#/, '')).get('convite') ?? null;
+
 export default function ResetPasswordPage() {
+  const [convite] = useState(lerConvite);
+  const [conviteAceito, setConviteAceito] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -60,6 +66,18 @@ export default function ResetPasswordPage() {
 
     setIsLoading(true);
     try {
+      // O convite só é gasto aqui, com a senha já escolhida: abrir o link não o consome.
+      if (convite && !conviteAceito) {
+        const { error: conviteError } = await supabase.auth.verifyOtp({
+          type: 'invite',
+          token_hash: convite,
+        });
+        if (conviteError) {
+          setError('Convite vencido ou já usado. Peça um novo ao administrador.');
+          return;
+        }
+        setConviteAceito(true);
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
 
@@ -103,14 +121,20 @@ export default function ResetPasswordPage() {
             </div>
             <div>
               <h1 className="font-bold text-2xl text-foreground">VISÃO</h1>
-              <p className="text-xs text-muted-foreground">Redefinir Senha</p>
+              <p className="text-xs text-muted-foreground">
+                {convite ? 'Criar acesso' : 'Redefinir Senha'}
+              </p>
             </div>
           </div>
 
           <Card>
             <CardHeader>
-              <CardTitle>Nova Senha</CardTitle>
-              <CardDescription>Digite sua nova senha abaixo</CardDescription>
+              <CardTitle>{convite ? 'Crie sua senha' : 'Nova Senha'}</CardTitle>
+              <CardDescription>
+                {convite
+                  ? 'Você foi convidado para o VISÃO. Escolha a senha que vai usar para entrar.'
+                  : 'Digite sua nova senha abaixo'}
+              </CardDescription>
             </CardHeader>
             <form onSubmit={handleSubmit}>
               <CardContent className="space-y-4">

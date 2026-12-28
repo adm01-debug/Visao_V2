@@ -2,6 +2,8 @@
 
 Lista, cria e altera papéis de usuários. Exige papel `admin`; toda escrita passa por validação de entrada e rate limit.
 
+`{ action: 'invite', email, full_name?, role }` cria a conta e devolve `{ user_id, link }`. O link vale por 1 hora e um uso; vai na tela do administrador, nunca no log. Não há envio de e-mail.
+
 ## Contrato
 
 - **Método:** `POST` (CORS tratado por `_shared/cors.ts`).

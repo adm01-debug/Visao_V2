@@ -1,8 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { adminUsersUpdateRoleSchema, validateInput } from '../_shared/validation.ts';
+import {
+  adminUsersInviteSchema,
+  adminUsersUpdateRoleSchema,
+  validateInput,
+} from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { convidarPessoa, type ClienteDoServidor } from './convite.ts';
 
 const log = createLogger('admin-users');
 
@@ -157,9 +162,28 @@ Deno.serve(async (req) => {
       });
     }
 
-    // UPDATE ROLE
     if (req.method === 'POST') {
       const rawBody = await req.json();
+
+      // INVITE
+      if (rawBody?.action === 'invite') {
+        const convite = validateInput(adminUsersInviteSchema, rawBody, corsHeaders);
+        if (!convite.success) return convite.response;
+        const { status, corpo } = await convidarPessoa(
+          adminClient as unknown as ClienteDoServidor,
+          convite.data,
+          caller.id,
+          corsHeaders['Access-Control-Allow-Origin']
+        );
+        // O link é uma credencial: nunca vai para o log.
+        log.info('User invite', { adminId: caller.id, targetUser: corpo.user_id, status });
+        return new Response(JSON.stringify(corpo), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // UPDATE ROLE
       const validation = validateInput(adminUsersUpdateRoleSchema, rawBody, corsHeaders);
       if (!validation.success) return validation.response;
       const { user_id, new_role } = validation.data;

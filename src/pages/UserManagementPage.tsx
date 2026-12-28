@@ -32,6 +32,7 @@ import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { CapabilityGrantsCard } from '@/components/permissions/CapabilityGrantsCard';
 import { usePresence } from '@/hooks/usePresence';
+import { ConvidarPessoa } from '@/components/users/ConvidarPessoa';
 
 interface ManagedUser {
   id: string;
@@ -175,10 +176,13 @@ const UserManagementPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={fetchUsers} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
-          Atualizar
-        </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={fetchUsers} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+            Atualizar
+          </Button>
+          <ConvidarPessoa papeis={ROLE_LABELS} onConvidada={() => void fetchUsers()} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
