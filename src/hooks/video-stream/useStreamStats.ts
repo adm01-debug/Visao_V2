@@ -28,6 +28,35 @@ export function useStreamStats(options: UseStreamStatsOptions) {
   } = options;
   const statsIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Tempo até a primeira imagem. Fica 0 enquanto o player não mostra quadro;
+  // é recalculado quando o `connectionStartRef` muda de valor (nova conexão ou
+  // reconexão), porque o ref é o mesmo objeto e não dá para depender dele.
+  const firstFrameTimeRef = useRef(0);
+  const firstFrameForStartRef = useRef<number | null>(null);
+
+  const marcarPrimeiraImagem = useCallback(() => {
+    const startedAt = connectionStartRef.current;
+    if (!startedAt) return;
+    if (firstFrameForStartRef.current === startedAt) return;
+    firstFrameForStartRef.current = startedAt;
+    firstFrameTimeRef.current = Date.now() - startedAt;
+  }, [connectionStartRef]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    // Os testes montam objetos parciais no lugar do <video>; sem a checagem o
+    // hook quebraria neles sem que nada de real estivesse errado.
+    if (!video || typeof video.addEventListener !== 'function') return;
+    // `loadeddata` é o primeiro momento com um quadro decodificado disponível.
+    // `playing` cobre navegadores/streams que só disparam o evento depois.
+    video.addEventListener('loadeddata', marcarPrimeiraImagem);
+    video.addEventListener('playing', marcarPrimeiraImagem);
+    return () => {
+      video.removeEventListener('loadeddata', marcarPrimeiraImagem);
+      video.removeEventListener('playing', marcarPrimeiraImagem);
+    };
+  }, [videoRef, marcarPrimeiraImagem]);
+
   // Bitrate adaptativo: ciclos consecutivos de buffer baixo degradam (autoLevelCapping);
   // buffer estável recupera. Ignora fase inicial e qualidade manual.
   const lowBufferCountRef = useRef(0);
@@ -49,6 +78,7 @@ export function useStreamStats(options: UseStreamStatsOptions) {
       droppedFrames: 0,
       buffered: 0,
       connectionTime: connectionStartRef.current ? Date.now() - connectionStartRef.current : 0,
+      firstFrameTime: firstFrameTimeRef.current,
       reconnectAttempts,
     };
 
@@ -164,5 +194,5 @@ export function useStreamStats(options: UseStreamStatsOptions) {
     };
   }, [isPlaying, updateStats]);
 
-  return { updateStats, statsIntervalRef };
+  return { updateStats, statsIntervalRef, firstFrameTimeRef };
 }
