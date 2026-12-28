@@ -95,7 +95,9 @@ jobs:
           # Sem pai: o PR carrega só `inventario/estado/`. Partindo de main o commit
           # arrastaria todo o conteúdo da main para dentro da branch do PR.
           git checkout --orphan "$BRANCH"
-          git rm -r --cached . --quiet
+          # -f: o gerador sobrescreve o arquivo na árvore, e sem a flag o
+          # git recusa remover do índice (exit 1) sempre que o inventário mudou.
+          git rm -r -f --cached . --quiet
           git add -- inventario/estado
           if git diff --cached --quiet; then
             echo "Nada em inventario/estado para commitar."; exit 0
