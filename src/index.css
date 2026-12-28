@@ -30,7 +30,12 @@
     /* 51% permanece para o fundo sólido (branco sobre ele dá 4,80:1). Como cor de
        texto sobre --card o 51% dá 3,69:1, então o texto usa --destructive-soft. */
     --destructive: 0 72% 51%;
-    --destructive-soft: 0 72% 70%;
+    /* 76% (era 70%): sobre --card dava 6,40:1, mas os badges usam
+       bg-destructive/10, e aí a razão caía para 5,57:1 no papel e 3,7:1 no axe,
+       reprovando o E2E de acessibilidade (a11y-axe-critical-routes.spec.ts).
+       76% dá 7,91:1 sobre --card e 6,05:1 sobre o tint /15. Mesma regra que
+       --primary acima, que também foi fixado em 64% por AA sobre os tints. */
+    --destructive-soft: 0 72% 76%;
     --destructive-foreground: 0 0% 100%;
     --success: 142 71% 45%;
     --success-foreground: 0 0% 100%;
@@ -165,7 +170,8 @@
     --secondary: 220 16% 16%;
     --secondary-foreground: 0 0% 90%;
     --muted: 220 16% 14%;
-    --muted-foreground: 220 10% 55%;
+    --muted-foreground: 220 10% 56%;
+    /* 56% (era 55%): 55% dava 4,51:1 sobre --muted, sem margem para o axe. */
     --accent: 220 16% 18%;
     --accent-foreground: 0 0% 95%;
     --destructive: 0 70% 50%;
@@ -202,7 +208,9 @@
     --secondary: 230 18% 17%;
     --secondary-foreground: 210 30% 85%;
     --muted: 230 18% 15%;
-    --muted-foreground: 210 20% 52%;
+    --muted-foreground: 210 20% 55%;
+    /* 55% (era 52%): 52% dava 4,13:1 sobre --muted, abaixo do minimo AA de
+       4,5:1 exigido pelo E2E de acessibilidade. */
     --accent: 280 70% 55%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 65% 50%;
@@ -298,7 +306,8 @@
     --secondary: 30 8% 17%;
     --secondary-foreground: 30 5% 85%;
     --muted: 30 8% 15%;
-    --muted-foreground: 30 5% 50%;
+    --muted-foreground: 30 5% 55%;
+    /* 55% (era 50%): 50% dava 3,82:1 sobre --muted, abaixo do minimo AA. */
     --accent: 45 90% 50%;
     --accent-foreground: 30 12% 7%;
     --destructive: 0 70% 50%;
