@@ -5,7 +5,6 @@ import { format, startOfDay, endOfDay, subDays, differenceInMinutes } from 'date
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
-const _loadJsPDF = () => import('jspdf').then((m) => m.default);
 
 export interface JourneyEntry {
   personId: string;
@@ -413,7 +412,9 @@ export function useJourneyData() {
       }
       if (journeyData.length > 10) msg += `... e mais ${journeyData.length - 10} colaboradores`;
       const { error } = await supabase.functions.invoke('send-telegram', {
-        body: { message: msg, parse_mode: 'Markdown' },
+        // E037: o schema da edge e `parseMode`; `parse_mode` fazia a validacao
+        // recusar antes de qualquer envio. Destino vem da config do usuario.
+        body: { message: msg, parseMode: 'Markdown' },
       });
       if (error) throw error;
       toast.success('Relatório enviado via Telegram!');

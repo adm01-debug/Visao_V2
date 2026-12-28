@@ -6,7 +6,7 @@
 tests/
 ├── unit/           # Testes unitários
 ├── integration/    # Testes de integração
-├── e2e/           # Testes end-to-end (Cypress)
+├── e2e/           # Testes end-to-end (Playwright)
 └── performance/   # Testes de performance
 ```
 
@@ -25,15 +25,26 @@ npm run test -- --watch
 npm run coverage
 ```
 
-### E2E Tests (Cypress)
+### E2E Tests (Playwright)
 
 ```bash
 # Interface gráfica
-npm run cypress:open
+npx playwright test --ui
 
 # Headless
-npm run cypress:run
+npm run test:e2e
+
+npm run test:ui
+
+# Headless (inclui autenticação, exige E2E_TEST_EMAIL/E2E_TEST_PASSWORD)
+npm run test:e2e:ci
 ```
+
+### Cobertura
+
+`npm run coverage` roda o Vitest e gera o relatório; `npm run coverage:check`
+compara com `coverage-baseline.json` e reprova regressão acima de 0,50 pp.
+Não existe piso fixo — o baseline é o piso.
 
 ## Padrões de Teste
 
@@ -87,15 +98,23 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 ```
 
-### API Calls
+### Chamadas ao backend
+
+Não há servidor de mock HTTP: o padrão é mockar o cliente Supabase com `vi.mock` e devolver a
+resposta que o teste precisa:
+
+### Chamadas ao Supabase
+
+O projeto não usa biblioteca de mock HTTP. Mocke o cliente do Supabase com `vi.mock`:
 
 ```typescript
-import { server } from '@/mocks/server';
-import { rest } from 'msw';
-
-server.use(
-  rest.get('/api/cameras', (req, res, ctx) => {
-    return res(ctx.json([{ id: 1, name: 'Camera 1' }]));
-  })
-);
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn().mockResolvedValue({ data: [], error: null }),
+    })),
+  },
+}));
 ```
+
+Para ponta a ponta de verdade, use o Playwright em `tests/e2e` — nada de servidor de mock.

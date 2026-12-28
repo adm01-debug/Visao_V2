@@ -4,7 +4,6 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { User, Shield, Camera, Bell, Save, Loader2, Upload, Trash2, ImagePlus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,10 +21,9 @@ import { logger } from '@/lib/logger';
 import { reassinarUrlDoAvatar } from '@/lib/avatarUrl';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
-import { AccountDeletionCard, DataExportCard } from '@/components/security';
+import { AccountDeletionCard } from '@/components/security';
 
 export default function ProfilePage() {
-  const _navigate = useNavigate();
   const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { uploading, uploadAvatar, removeAvatar, avatarUrl, setAvatarUrl } = useAvatarUpload();
@@ -317,7 +315,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <DataExportCard />
       <AccountDeletionCard />
     </PageContent>
   );

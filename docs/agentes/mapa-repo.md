@@ -60,7 +60,6 @@ npm run audit:deadcode:check       # dead code com baseline
 node scripts/ci/check-agents-md-integrity.mjs   # guard destas instruções
 ```
 
-
 Node: **22** em todo lugar ? CI (`pr-test-suite.yml`), `.nvmrc` e `.node-version` (os tres medidos em
 2026-12-25). `package.json` nao fixa `engines`; quem nao tiver Node 22 instalado troca com `nvm use`.
 Para refazer a medicao: `cat .nvmrc .node-version` e `grep -rn "node-version" .github/workflows | head`.

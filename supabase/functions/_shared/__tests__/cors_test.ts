@@ -22,14 +22,14 @@ Deno.test('previa da Vercel devolve ela mesma (E040)', () => {
 Deno.test('localhost devolve ele mesmo (E040)', () => {
   assertEquals(
     getCorsHeaders(comOrigem('http://localhost:5173'))['Access-Control-Allow-Origin'],
-    'http://localhost:5173',
+    'http://localhost:5173'
   );
 });
 
 Deno.test('origem desconhecida recebe a de producao (E040)', () => {
   assertEquals(
     getCorsHeaders(comOrigem('https://site-qualquer.example.com'))['Access-Control-Allow-Origin'],
-    PRODUCAO,
+    PRODUCAO
   );
 });
 
@@ -43,7 +43,7 @@ Deno.test('enderecos abandonados do Lovable nao sao mais aceitos (E040)', () => 
     assertEquals(
       getCorsHeaders(comOrigem(abandonada))['Access-Control-Allow-Origin'],
       PRODUCAO,
-      abandonada + ' nao deveria receber a propria origem',
+      abandonada + ' nao deveria receber a propria origem'
     );
   }
 });
