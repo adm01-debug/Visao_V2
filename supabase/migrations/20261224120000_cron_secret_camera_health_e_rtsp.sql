@@ -14,8 +14,10 @@
 -- que a 20261211120000 existe para corrigir e que
 -- `npm run check:cron-secret-parity` vigia.
 --
--- ROLLBACK: restaurar o corpo anterior de `edge_function_cron_extra_headers`
--- (copiado no cabecalho de 20261211120000_crons_entregam_segredo_a_todas_as_edges.sql).
+-- ROLLBACK: reaplicar o CREATE OR REPLACE de `edge_function_cron_extra_headers`
+-- que esta no CORPO de 20261211120000_crons_entregam_segredo_a_todas_as_edges.sql.
+-- Nao usar o texto do cabecalho daquele arquivo: e uma versao mais antiga e
+-- tiraria o segredo de outras edges. Nao usar DROP: perderia as permissoes.
 
 BEGIN;
 
