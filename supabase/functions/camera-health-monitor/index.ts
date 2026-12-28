@@ -6,7 +6,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
 import { createLogger } from '../_shared/logger.ts';
 
-const log = createLogger('camera-health-monitor');
+const registro = createLogger('camera-health-monitor');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -51,17 +51,7 @@ type StateRow = {
 type CameraRow = { id: string; user_id: string; name: string };
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
-  log.info(
-    String(
-      JSON.stringify({
-        level,
-        fn: 'camera-health-monitor',
-        msg,
-        ...meta,
-        ts: new Date().toISOString(),
-      })
-    )
-  );
+  registro[level](msg, meta);
 };
 
 async function sendNotification(payload: {

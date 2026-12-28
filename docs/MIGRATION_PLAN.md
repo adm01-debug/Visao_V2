@@ -53,14 +53,14 @@ Nenhuma dessas quatro linhas foi executada. O projeto antigo continua no ar, con
 
 ## 📊 Progresso
 
-| Fase                             | Status                                                                      | Observação                                                                                                                     |
-| -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase 0** — Segurança           | ✅ **Concluída** (commit 32f7e7a6)                                          | `config.toml` corrigido: `project_id` → `pmzxbffnbenkmzpnbehb`, bloco `[functions.migrate-helper]` removido                    |
+| Fase                             | Status                                                                      | Observação                                                                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase 0** — Segurança           | ✅ **Concluída** (commit 32f7e7a6)                                          | `config.toml` corrigido: `project_id` → `pmzxbffnbenkmzpnbehb`, bloco `[functions.migrate-helper]` removido                                                |
 | **Fase 0.5** - Tokens MCP/CLI    | OK - **Concluida (E046, 2026-12-26)**                                       | Token antigo ja nao vale: `~/.supabase/access-token.old` (21/11) responde `401 Invalid access token` na Management API. Nenhum `sbp_*` em uso no ambiente. |
-| **Fase 1** — Edge Functions (25) | ✅ **Concluída** — 25/25 deployadas, todas ACTIVE, `migrate-helper` ausente | 9 funções dão 500 em runtime até os 19 secrets serem setados (não bloqueia deploy)                                             |
-| **Fase 2** — Pendências menores  | ✅ **Concluída**                                                            | Triggers `user_roles` ok (Lovable tem bug de double-fire, V2 está correto); ver [§ Fase 2 — Achados](#-fase-2--achados) abaixo |
-| **Fase 3** — Validação           | 🟨 Parcial (ver tabela acima)                                               | Pode iniciar com o frontend agora — 9 funções públicas operacionais                                                            |
-| **Fase 4** — Cleanup             | 🟨 Parcial (ver tabela acima)                                               |                                                                                                                                |
+| **Fase 1** — Edge Functions (25) | ✅ **Concluída** — 25/25 deployadas, todas ACTIVE, `migrate-helper` ausente | 9 funções dão 500 em runtime até os 19 secrets serem setados (não bloqueia deploy)                                                                         |
+| **Fase 2** — Pendências menores  | ✅ **Concluída**                                                            | Triggers `user_roles` ok (Lovable tem bug de double-fire, V2 está correto); ver [§ Fase 2 — Achados](#-fase-2--achados) abaixo                             |
+| **Fase 3** — Validação           | 🟨 Parcial (ver tabela acima)                                               | Pode iniciar com o frontend agora — 9 funções públicas operacionais                                                                                        |
+| **Fase 4** — Cleanup             | 🟨 Parcial (ver tabela acima)                                               |                                                                                                                                                            |
 
 ---
 

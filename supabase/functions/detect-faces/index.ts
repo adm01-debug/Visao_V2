@@ -113,7 +113,7 @@ serve(async (req: Request) => {
 
   const rl = await checkRateLimitPersistente(
     req,
-    RATE_LIMITS.ai,
+    RATE_LIMITS.rostoAoVivo,
     'detect-faces',
     corsHeaders,
     (r) => claimsDoToken(r.headers.get('Authorization')).then((c) => c?.sub ?? null)

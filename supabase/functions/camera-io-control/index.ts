@@ -15,6 +15,7 @@
 // antes de chegar ao hardware. Recusa não registrada é recusa invisível, e
 // auditoria de alarme físico que só grava sucesso não serve como prova.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { trazChaveDeServico } from '../_shared/cronGuard.ts';
 import { decideActuation, type IoPortConfig } from '../_shared/ioSafety.ts';
 import { extractDigitalInputs, extractRelayOutputs } from '../_shared/onvifIo.ts';
 
@@ -113,7 +114,6 @@ Deno.serve(async (req) => {
 
   try {
     const authHeader = req.headers.get('Authorization') ?? '';
-    const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
     const userClient = createClient(supabaseUrl, anon, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     // quando o operador a criou. O que NÃO muda é o resto: a decisão de
     // segurança do pulso continua sendo a mesma função, e o log continua
     // registrando origem `rule`. Sistema não ganha passe livre no ioSafety.
-    const isSystemCall = bearer !== '' && bearer === service;
+    const isSystemCall = trazChaveDeServico(req);
 
     // 1. autenticação
     const {
