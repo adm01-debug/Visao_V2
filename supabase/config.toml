@@ -109,7 +109,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.export-my-data]
-verify_jwt = false  # preflight OPTIONS precisa passar; JWT validado dentro da funcao (auth.getUser)
+verify_jwt = false  # recurso desligado: responde 410 a qualquer chamada, sem ler nada
 
 [functions.webhook-test]
 verify_jwt = false  # preflight OPTIONS precisa passar; admin e checado dentro da funcao (requireAuth + isAdmin)
