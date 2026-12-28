@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       (cfg.capabilities as { profile_token?: string } | null)?.profile_token ??
       `Profile_${channel}`;
     const ptzUrl = `http://${cfg.endpoint}:${port}/onvif/ptz_service`;
-    const enderecoRecusado = recusaPorEndereco(ptzUrl);
+    const enderecoRecusado = recusaPorEndereco(cfg.endpoint, port);
     if (enderecoRecusado) return j(enderecoRecusado, 200);
     // A coluna guarda a senha cifrada; a câmera precisa dela aberta.
     let senha: string;

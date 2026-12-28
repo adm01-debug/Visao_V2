@@ -640,7 +640,7 @@ async function recusaDeGravador(
 }
 
 function recusaDeEndereco(nvr: NvrCreds): Response | null {
-  const recusa = recusaPorEndereco(enderecoDoGravador(nvr));
+  const recusa = recusaPorEndereco(nvr.host, nvr.http_port ?? 80);
   return recusa && json(recusa, 400);
 }
 
