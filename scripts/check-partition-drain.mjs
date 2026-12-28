@@ -45,6 +45,26 @@ const isTrue = (v) => v === 't' || v === 'true';
 
 const errors = [];
 const warnings = [];
+/* 0) Particionamento descontinuado? ----------------------------------- */
+// Mesma regra do check-partition-coverage: quando as tabelas alvo são heap
+// simples, o particionamento nunca existiu neste banco (dump/restore lógico)
+// e os objetos que existiam para mantê-lo não devem reprovar o gate.
+const alvoHeaps = query(`
+  SELECT c.relname, c.relkind::text
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relname IN ('plate_detections', 'recognition_logs')
+    AND c.relkind = 'r';
+`);
+const discontinued = alvoHeaps.length > 0;
+if (discontinued) {
+  warnings.push(
+    'Particionamento descontinuado: plate_detections/recognition_logs são tabelas heap. ' +
+      'Os objetos de manutenção por partição não se aplicam; o gate segue ativo caso volte.'
+  );
+}
+
 
 /* 1) Existência e blindagem da rotina --------------------------------- */
 const proc = query(`
@@ -58,7 +78,7 @@ const proc = query(`
 `);
 
 if (proc.length === 0) {
-  errors.push(
+  if (!discontinued) errors.push(
     'Procedure `public.drain_default_partitions` ausente — a partição DEFAULT nunca é esvaziada.'
   );
 } else {
@@ -159,7 +179,7 @@ try {
     WHERE command ILIKE '%drain_default_partitions%';
   `);
   if (jobs.filter((j) => isTrue(j[2])).length === 0) {
-    errors.push(
+    if (!discontinued) errors.push(
       'Nenhum job pg_cron ativo chamando `drain_default_partitions` — a DEFAULT cresceria sem limite.'
     );
   }

@@ -61,6 +61,25 @@ const isTrue = (v) => v === 't' || v === 'true';
 const errors = [];
 /** @type {string[]} */
 const warnings = [];
+/* 0) Particionamento descontinuado? ----------------------------------- */
+// Mesma regra do check-partition-coverage: quando as tabelas alvo sao heap
+// simples, o particionamento nunca existiu neste banco (dump/restore logico)
+// e os objetos que existiam para mante-lo nao devem reprovar o gate.
+const alvoHeaps = query(`
+  SELECT c.relname, c.relkind::text
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relname IN ('plate_detections', 'recognition_logs')
+    AND c.relkind = 'r';
+`);
+const discontinued = alvoHeaps.length > 0;
+if (discontinued) {
+  warnings.push(
+    'Particionamento descontinuado: plate_detections/recognition_logs sao tabelas heap. ' +
+      'Os objetos de manutencao por particao nao se aplicam; o gate segue ativo caso volte.'
+  );
+}
 
 /* 1) Blindagem da rotina coletora ------------------------------------- */
 try {
@@ -72,7 +91,7 @@ try {
      WHERE n.nspname = 'public' AND p.proname = 'sample_partition_backlog';
   `);
   if (proc.length === 0) {
-    errors.push('Rotina `public.sample_partition_backlog` não encontrada.');
+    if (!discontinued) errors.push('Rotina `public.sample_partition_backlog` não encontrada.');
   } else {
     const [secdef, anonExec] = proc[0];
     if (!isTrue(secdef)) errors.push('`sample_partition_backlog` não é SECURITY DEFINER.');
@@ -92,7 +111,7 @@ try {
      WHERE n.nspname = 'public' AND c.relname = 'partition_backlog_samples';
   `);
   if (tbl.length === 0) {
-    errors.push('Tabela `public.partition_backlog_samples` não encontrada.');
+    if (!discontinued) errors.push('Tabela `public.partition_backlog_samples` não encontrada.');
   } else {
     const [rls, anonRead] = tbl[0];
     if (!isTrue(rls)) errors.push('`partition_backlog_samples` está sem RLS habilitada.');
