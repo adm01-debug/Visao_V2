@@ -13,6 +13,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { createLogger } from '../_shared/logger.ts';
 
 const log = createLogger('nvr-recording-download');
@@ -710,6 +711,8 @@ Deno.serve(async (req) => {
         if (!body.nvr_id || !body.start_time || !body.end_time || body.channel === undefined) {
           return json({ error: 'Campos obrigatórios ausentes' }, 400);
         }
+        const recusa = await recusaPorDono(supabaseAdmin, 'nvrs', body.nvr_id, user.id);
+        if (recusa) return json({ error: recusa.error }, recusa.status);
         const { data: created, error } = await supabaseAdmin
           .from('nvr_recording_downloads')
           .insert({

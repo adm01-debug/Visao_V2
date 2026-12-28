@@ -51,6 +51,7 @@ Deno.test('item inexistente responde 404, até para administrador', async () => 
     status: 404,
   });
   assertEquals((await recusaPorDono(cliente, 'nvrs', 'n', 'u'))?.error, 'nvr_not_found');
+  assertEquals((await recusaPorDono(cliente, 'alerts', 'a', 'u'))?.error, 'alert_not_found');
 });
 
 Deno.test('falha de leitura lança: nunca libera', async () => {
