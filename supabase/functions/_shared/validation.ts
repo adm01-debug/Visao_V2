@@ -223,6 +223,11 @@ export const adminUsersInviteSchema = z.object({
   role: z.enum(['admin', 'manager', 'operator', 'viewer']),
 });
 
+export const adminUsersNewLinkSchema = z.object({
+  action: z.literal('new_link'),
+  user_id: z.string().uuid('user_id must be a valid UUID'),
+});
+
 // ==========================================
 // Validation helper
 // ==========================================

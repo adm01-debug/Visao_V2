@@ -1,11 +1,20 @@
 import { assert, assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { convidarPessoa, type ClienteDoServidor } from '../../admin-users/convite.ts';
-import { adminUsersInviteSchema } from '../validation.ts';
+import {
+  convidarPessoa,
+  convitePendente,
+  novoLinkDeConvite,
+  type ClienteDoServidor,
+  type Conta,
+} from '../../admin-users/convite.ts';
+import { adminUsersInviteSchema, adminUsersNewLinkSchema } from '../validation.ts';
 
 const APP = 'https://app.exemplo';
 type Erro = { message: string; code?: string } | null;
 
-function servidorDeTeste(erros: { link?: Erro; papel?: Erro; auditoria?: Erro } = {}) {
+function servidorDeTeste(
+  erros: { link?: Erro; papel?: Erro; auditoria?: Erro } = {},
+  conta: Conta | null = null
+) {
   const chamadas: unknown[] = [];
   const servidor: ClienteDoServidor = {
     auth: {
@@ -19,6 +28,11 @@ function servidorDeTeste(erros: { link?: Erro; papel?: Erro; auditoria?: Erro } 
             error: erros.link ?? null,
           });
         },
+        getUserById: () =>
+          Promise.resolve({
+            data: { user: conta },
+            error: conta ? null : { message: 'User not found', code: 'user_not_found' },
+          }),
       },
     },
     rpc: (nome, args) => {
@@ -99,3 +113,61 @@ Deno.test('convite: o corpo aceita só e-mail e papel válidos', () => {
     assertEquals(adminUsersInviteSchema.safeParse(ruim).success, false);
   }
 });
+
+const convidada: Conta = {
+  id: 'nova',
+  email: 'ana@exemplo.com',
+  invited_at: '2026-12-28T12:00:00Z',
+  user_metadata: { full_name: 'Ana' },
+};
+
+Deno.test('novo link: não muda o papel, registra e serve a quem já gastou o convite', async () => {
+  const { servidor, chamadas } = servidorDeTeste({}, convidada);
+  const { status, corpo } = await novoLinkDeConvite(servidor, 'nova', 'admin-1', APP);
+  assertEquals(status, 200);
+  assertEquals(corpo, {
+    user_id: 'nova',
+    link: `${APP}/reset-password#convite=abc123&tipo=recovery`,
+  });
+  assertEquals(chamadas, [
+    ['link', { type: 'recovery', email: 'ana@exemplo.com' }],
+    [
+      'audit_logs',
+      {
+        user_id: 'admin-1',
+        action: 'user_invite_renewed',
+        entity_type: 'users',
+        entity_id: 'nova',
+      },
+    ],
+  ]);
+});
+
+Deno.test('novo link: só para convidada sem senha; ninguém mais recebe link', async () => {
+  const recusas: [Conta | null, number][] = [
+    [{ ...convidada, user_metadata: { senha_criada: true } }, 409],
+    [{ ...convidada, invited_at: null }, 409],
+    [{ id: 'antiga', email: 'velha@exemplo.com' }, 409],
+    [null, 404],
+  ];
+  for (const [conta, esperado] of recusas) {
+    const { servidor, chamadas } = servidorDeTeste({}, conta);
+    const { status, corpo } = await novoLinkDeConvite(servidor, 'x', 'admin-1', APP);
+    assertEquals(status, esperado);
+    assertEquals(corpo.link, undefined);
+    assertEquals(chamadas.length, 0);
+  }
+  assert(convitePendente(convidada));
+});
+
+Deno.test(
+  'novo link: falha na auditoria não devolve link, e o corpo pede uma conta válida',
+  async () => {
+    const { servidor } = servidorDeTeste({ auditoria: { message: 'x' } }, convidada);
+    await assertRejects(() => novoLinkDeConvite(servidor, 'nova', 'admin-1', APP), Error);
+    assertEquals(
+      adminUsersNewLinkSchema.safeParse({ action: 'new_link', user_id: 'nova' }).success,
+      false
+    );
+  }
+);

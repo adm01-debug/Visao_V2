@@ -4,6 +4,8 @@ Lista, cria e altera papéis de usuários. Exige papel `admin`; toda escrita pas
 
 `{ action: 'invite', email, full_name?, role }` cria a conta e devolve `{ user_id, link }`. O link vale por 1 hora e um uso; vai na tela do administrador, nunca no log. Não há envio de e-mail.
 
+`{ action: 'new_link', user_id }` devolve outro `{ user_id, link }` para conta convidada que ainda não criou a senha (`convite_pendente` na lista). Não muda o papel; quem já criou a senha recebe 409.
+
 ## Contrato
 
 - **Método:** `POST` (CORS tratado por `_shared/cors.ts`).

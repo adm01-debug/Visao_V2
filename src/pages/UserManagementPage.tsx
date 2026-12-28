@@ -32,7 +32,7 @@ import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { CapabilityGrantsCard } from '@/components/permissions/CapabilityGrantsCard';
 import { usePresence } from '@/hooks/usePresence';
-import { ConvidarPessoa } from '@/components/users/ConvidarPessoa';
+import { ConvidarPessoa, NovoLinkDeConvite } from '@/components/users/ConvidarPessoa';
 
 interface ManagedUser {
   id: string;
@@ -43,6 +43,8 @@ interface ManagedUser {
   created_at: string;
   last_sign_in_at: string | null;
   email_confirmed_at: string | null;
+  /** Convidada que ainda não criou a senha. */
+  convite_pendente?: boolean;
 }
 
 const ROLE_LABELS: Record<AppRole, string> = {
@@ -257,6 +259,12 @@ const UserManagementPage: React.FC = () => {
                           <div>
                             <div className="font-medium">{u.full_name || 'Sem nome'}</div>
                             <div className="text-sm text-muted-foreground">{u.email}</div>
+                            {u.convite_pendente && (
+                              <div className="mt-1 flex items-center gap-2">
+                                <Badge variant="secondary">Convite pendente</Badge>
+                                <NovoLinkDeConvite userId={u.id} email={u.email} />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </TableCell>

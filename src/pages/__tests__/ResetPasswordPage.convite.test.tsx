@@ -55,8 +55,22 @@ describe('ResetPasswordPage com convite', () => {
   it('usa o convite ao confirmar a senha', async () => {
     abre();
     await envia();
-    await waitFor(() => expect(m.updateUser).toHaveBeenCalledWith({ password: SENHA }));
+    await waitFor(() =>
+      expect(m.updateUser).toHaveBeenCalledWith({
+        password: SENHA,
+        data: { senha_criada: true },
+      })
+    );
     expect(m.verifyOtp).toHaveBeenCalledWith({ type: 'invite', token_hash: 'abc123' });
+  });
+
+  it('o segundo link entra como troca de senha', async () => {
+    window.location.hash = '#convite=def456&tipo=recovery';
+    abre();
+    expect(screen.getByText('Crie sua senha')).toBeInTheDocument();
+    await envia();
+    await waitFor(() => expect(m.updateUser).toHaveBeenCalled());
+    expect(m.verifyOtp).toHaveBeenCalledWith({ type: 'recovery', token_hash: 'def456' });
   });
 
   it('convite vencido explica o que fazer e não troca senha de ninguém', async () => {

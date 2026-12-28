@@ -13,6 +13,22 @@ export interface PedidoDeConvite {
   role: Papel;
 }
 
+/** O que o servidor de login devolve de uma conta e interessa ao convite. */
+export interface Conta {
+  id: string;
+  email?: string;
+  invited_at?: string | null;
+  user_metadata?: Record<string, unknown> | null;
+}
+
+/**
+ * Convidada que ainda não criou a senha. `last_sign_in_at` não serve de prova: usar o link já conta
+ * como entrada, mesmo que a senha não tenha sido gravada. `senha_criada` é gravado pela tela junto
+ * com a senha, na mesma chamada. Conta que não nasceu de convite nunca é pendente.
+ */
+export const convitePendente = (conta: Conta): boolean =>
+  Boolean(conta.invited_at) && conta.user_metadata?.senha_criada !== true;
+
 interface Erro {
   message: string;
   code?: string;
@@ -23,13 +39,14 @@ export interface ClienteDoServidor {
   auth: {
     admin: {
       generateLink(pedido: {
-        type: 'invite';
+        type: 'invite' | 'recovery';
         email: string;
         options?: { data?: Record<string, unknown> };
       }): Promise<{
         data: { user: { id: string } | null; properties: { hashed_token: string } | null };
         error: Erro | null;
       }>;
+      getUserById(id: string): Promise<{ data: { user: Conta | null }; error: Erro | null }>;
     };
   };
   rpc(nome: string, args: Record<string, unknown>): PromiseLike<{ error: Erro | null }>;
@@ -55,7 +72,10 @@ export async function convidarPessoa(
     ...(pedido.full_name ? { options: { data: { full_name: pedido.full_name } } } : {}),
   });
   if (error?.code === 'email_exists') {
-    return { status: 409, corpo: { error: 'Essa pessoa já tem conta. Mude o papel na lista.' } };
+    return {
+      status: 409,
+      corpo: { error: 'Essa pessoa já está na lista. Mude o papel ou gere um novo link por lá.' },
+    };
   }
   if (error) throw new Error(`convite: ${error.message}`);
   const convite = data.properties?.hashed_token;
@@ -83,5 +103,50 @@ export async function convidarPessoa(
     status: 200,
     // No fragmento (#), o convite não vai para o registro de acesso do site.
     corpo: { user_id: userId, link: `${enderecoDoApp}/reset-password#convite=${convite}` },
+  };
+}
+
+/**
+ * Outro link para conta convidada que ainda não criou a senha. O papel não muda. O convite original
+ * só vale para conta não confirmada; a troca de senha (`recovery`) vale nos dois casos.
+ */
+export async function novoLinkDeConvite(
+  servidor: ClienteDoServidor,
+  userId: string,
+  quemConvida: string,
+  enderecoDoApp: string
+): Promise<ResultadoDoConvite> {
+  const { data: achada, error: erroConta } = await servidor.auth.admin.getUserById(userId);
+  if (erroConta && erroConta.code !== 'user_not_found') {
+    throw new Error(`conta do convite: ${erroConta.message}`);
+  }
+  const conta = achada?.user;
+  if (!conta?.email) return { status: 404, corpo: { error: 'Conta não encontrada.' } };
+  if (!convitePendente(conta)) {
+    return { status: 409, corpo: { error: 'Essa pessoa já criou a senha.' } };
+  }
+
+  const { data, error } = await servidor.auth.admin.generateLink({
+    type: 'recovery',
+    email: conta.email,
+  });
+  if (error) throw new Error(`novo link: ${error.message}`);
+  const convite = data.properties?.hashed_token;
+  if (!convite) throw new Error('novo link: o servidor de login não devolveu o link');
+
+  const auditoria = await servidor.from('audit_logs').insert({
+    user_id: quemConvida,
+    action: 'user_invite_renewed',
+    entity_type: 'users',
+    entity_id: userId,
+  });
+  if (auditoria.error) throw new Error(`auditoria do convite: ${auditoria.error.message}`);
+
+  return {
+    status: 200,
+    corpo: {
+      user_id: userId,
+      link: `${enderecoDoApp}/reset-password#convite=${convite}&tipo=recovery`,
+    },
   };
 }

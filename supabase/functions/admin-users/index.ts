@@ -2,12 +2,18 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   adminUsersInviteSchema,
+  adminUsersNewLinkSchema,
   adminUsersUpdateRoleSchema,
   validateInput,
 } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
-import { convidarPessoa, type ClienteDoServidor } from './convite.ts';
+import {
+  convidarPessoa,
+  convitePendente,
+  novoLinkDeConvite,
+  type ClienteDoServidor,
+} from './convite.ts';
 
 const log = createLogger('admin-users');
 
@@ -152,6 +158,7 @@ Deno.serve(async (req) => {
           created_at: u.created_at,
           last_sign_in_at: u.last_sign_in_at,
           email_confirmed_at: u.email_confirmed_at,
+          convite_pendente: convitePendente(u),
         };
       });
 
@@ -177,6 +184,27 @@ Deno.serve(async (req) => {
         );
         // O link é uma credencial: nunca vai para o log.
         log.info('User invite', { adminId: caller.id, targetUser: corpo.user_id, status });
+        return new Response(JSON.stringify(corpo), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // NOVO LINK para quem foi convidado e ainda não criou a senha; o papel não muda.
+      if (rawBody?.action === 'new_link') {
+        const pedido = validateInput(adminUsersNewLinkSchema, rawBody, corsHeaders);
+        if (!pedido.success) return pedido.response;
+        const { status, corpo } = await novoLinkDeConvite(
+          adminClient as unknown as ClienteDoServidor,
+          pedido.data.user_id,
+          caller.id,
+          corsHeaders['Access-Control-Allow-Origin']
+        );
+        log.info('New invite link', {
+          adminId: caller.id,
+          targetUser: pedido.data.user_id,
+          status,
+        });
         return new Response(JSON.stringify(corpo), {
           status,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
