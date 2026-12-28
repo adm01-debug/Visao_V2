@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -35,22 +35,36 @@ interface RouteInfo {
 }
 
 /** Rotas declaradas em App.tsx, com o guard `minRole` do proprio bloco. */
+const sourceOf = (relative: string): string =>
+  readFileSync(resolve(process.cwd(), relative), 'utf8');
+
+/** App.tsx mais os arquivos de rota por area (E185), que passaram a declarar as <Route>. */
+const routeFiles = (): string[] => {
+  const dir = resolve(process.cwd(), 'src/routes');
+  const arquivos = readdirSync(dir)
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => `src/routes/${f}`);
+  return ['src/App.tsx', ...arquivos];
+};
+
 const appRoutes = (() => {
-  const source = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
-  const starts = [...source.matchAll(/<Route\b/g)].map((m) => m.index ?? 0);
   const routes: RouteInfo[] = [];
-  starts.forEach((start, i) => {
-    const block = source.slice(start, starts[i + 1] ?? source.length);
-    const path = /path="([^"]+)"/.exec(block);
-    if (!path) return;
-    const guard = /minRole="(viewer|operator|manager|admin)"/.exec(block);
-    const destino = /<Navigate\b[^>]*\bto="([^"]+)"/.exec(block);
-    routes.push({
-      path: path[1],
-      minRole: guard ? (guard[1] as AppRole) : undefined,
-      redirectTo: destino ? destino[1] : undefined,
+  for (const relative of routeFiles()) {
+    const source = sourceOf(relative);
+    const starts = [...source.matchAll(/<Route\b/g)].map((m) => m.index ?? 0);
+    starts.forEach((start, i) => {
+      const block = source.slice(start, starts[i + 1] ?? source.length);
+      const path = /path="([^"]+)"/.exec(block);
+      if (!path) return;
+      const guard = /minRole="(viewer|operator|manager|admin)"/.exec(block);
+      const destino = /<Navigate\b[^>]*\bto="([^"]+)"/.exec(block);
+      routes.push({
+        path: path[1],
+        minRole: guard ? (guard[1] as AppRole) : undefined,
+        redirectTo: destino ? destino[1] : undefined,
+      });
     });
-  });
+  }
   return routes;
 })();
 
