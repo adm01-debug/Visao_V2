@@ -5,13 +5,13 @@
 
 ## 1. Resumo
 
-| Medida                          | Valor    |
-| ------------------------------- | -------- |
-| Arquivos no repositório         | **475**  |
-| Versões registradas em produção | **59**   |
-| Sem classificação (meta: 0)     | **0**    |
-| Versões repetidas após esta PR  | **0**    |
-| Arquivos só em produção         | **1**    |
+| Medida                          | Valor   |
+| ------------------------------- | ------- |
+| Arquivos no repositório         | **475** |
+| Versões registradas em produção | **59**  |
+| Sem classificação (meta: 0)     | **0**   |
+| Versões repetidas após esta PR  | **0**   |
+| Arquivos só em produção         | **1**   |
 
 | Situação    | Arquivos |
 | ----------- | -------- |
