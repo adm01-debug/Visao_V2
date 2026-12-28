@@ -72,17 +72,21 @@ Deno.serve(async (req) => {
     const dedupSkipped = !force && shouldAlert && Date.now() - lastAlertAt < DEDUP_MS;
 
     if (!shouldAlert || dedupSkipped) {
-      log.info(String(JSON.stringify({
-          level: 'info',
-          fn: 'preview-telemetry-alert',
-          msg: 'evaluated',
-          should_alert: shouldAlert,
-          dedup_skipped: dedupSkipped,
-          started: row.total_started,
-          failed: row.total_failed,
-          rate: row.success_rate,
-          threshold: row.threshold_used,
-        })));
+      log.info(
+        String(
+          JSON.stringify({
+            level: 'info',
+            fn: 'preview-telemetry-alert',
+            msg: 'evaluated',
+            should_alert: shouldAlert,
+            dedup_skipped: dedupSkipped,
+            started: row.total_started,
+            failed: row.total_failed,
+            rate: row.success_rate,
+            threshold: row.threshold_used,
+          })
+        )
+      );
       return json({ ok: true, alerted: false, dedup_skipped: dedupSkipped, row });
     }
 
@@ -118,22 +122,30 @@ Deno.serve(async (req) => {
       deliveryError = 'telegram_not_configured';
     }
 
-    log.info(String(JSON.stringify({
-        level: delivered ? 'warn' : 'error',
-        fn: 'preview-telemetry-alert',
-        msg: 'alert_fired',
-        delivered,
-        deliveryError,
-        rate: row.success_rate,
-        threshold: row.threshold_used,
-        started: row.total_started,
-        failed: row.total_failed,
-      })));
+    log.info(
+      String(
+        JSON.stringify({
+          level: delivered ? 'warn' : 'error',
+          fn: 'preview-telemetry-alert',
+          msg: 'alert_fired',
+          delivered,
+          deliveryError,
+          rate: row.success_rate,
+          threshold: row.threshold_used,
+          started: row.total_started,
+          failed: row.total_failed,
+        })
+      )
+    );
 
     return json({ ok: true, alerted: true, delivered, deliveryError, row });
   } catch (e) {
     const err = e instanceof Error ? e.message : String(e);
-    log.error(String(JSON.stringify({ level: 'error', fn: 'preview-telemetry-alert', msg: 'monitor_error', err })));
+    log.error(
+      String(
+        JSON.stringify({ level: 'error', fn: 'preview-telemetry-alert', msg: 'monitor_error', err })
+      )
+    );
     return json({ ok: false, error: err }, 500);
   }
 });

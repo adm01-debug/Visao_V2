@@ -29,16 +29,16 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não apagar EventSimulator, CameraStreamCard, SettingsSheet, WidgetBoard, WidgetLayoutConfig, DashboardTypes nem `GRID_CLASSES` (`cameras/types.ts`): estão vivos.
 - **Arquivos/objetos:** `src/components/dashboard/DashboardAlerts.tsx`, `src/components/dashboard/DashboardCameraGrid.tsx`, `src/components/dashboard/DashboardControlsBar.tsx`, `src/components/dashboard/DashboardSkeleton.tsx`, `src/components/dashboard/DashboardStats.tsx`, `src/components/dashboard/StreamCameraCard.tsx`, `src/components/dashboard/types.ts`, `src/components/CameraLayoutControls.tsx`, `src/components/CameraCard.tsx`, `src/components/widgets/EnhancedWidget*.tsx` (3 arquivos e 2 stories), `src/components/widgets/MiniChart.tsx`, `src/components/widgets/StatCard.tsx`, `src/components/cameras/EnhancedCameraGrid.tsx`, `src/components/cameras/EnhancedCameraGrid.stories.tsx`, `src/components/cameras/index.ts`, `src/__tests__/components/controlesInertes.test.tsx`, `docs/estado/15-ORFAOS-2026-12-17.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `ls src/components/dashboard/DashboardAlerts.tsx src/components/widgets/MiniChart.tsx src/components/cameras/EnhancedCameraGrid.tsx` → nenhum existe
-  - [ ] `grep -rn "EnhancedCameraGrid" src` → 0 linhas
-  - [ ] `npm run type-check:strict` → sai 0
-  - [ ] `npx vitest run src/__tests__/components src/components/widgets src/pages/__tests__/CamerasPage.monitorGroups.test.tsx` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: o /dashboard abre com câmeras, alertas e painel personalizado como antes
-  - [ ] Inventário atualizado: N-259, N-002, N-011, OBS-15-04 → resolvido (E072)
-  - [ ] Inventário atualizado: N-247 → parcial, fecha em E076
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `ls src/components/dashboard/DashboardAlerts.tsx src/components/widgets/MiniChart.tsx src/components/cameras/EnhancedCameraGrid.tsx` → nenhum existe
+  - [x] `grep -rn "EnhancedCameraGrid" src` → 0 linhas
+  - [x] `npm run type-check:strict` → sai 0
+  - [x] `npx vitest run src/__tests__/components src/components/widgets src/pages/__tests__/CamerasPage.monitorGroups.test.tsx` → 0 falhas
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] Publicação da Vercel READY no sha do merge → id registrado
+  - [x] Em produção: o /dashboard abre com câmeras, alertas e painel personalizado como antes
+  - [x] Inventário atualizado: N-259, N-002, N-011, OBS-15-04 → resolvido (E072)
+  - [x] Inventário atualizado: N-247 → parcial, fecha em E076
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter o commit.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

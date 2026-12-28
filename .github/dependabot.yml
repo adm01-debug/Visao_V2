@@ -38,7 +38,6 @@ updates:
           - 'vitest*'
           - '@testing-library/*'
           - 'playwright*'
-          - 'cypress*'
       storybook:
         patterns:
           - '@storybook/*'
@@ -56,7 +55,7 @@ updates:
       # uma PR cada, um por semana — foi exatamente essa enxurrada (20+ PRs
       # simultâneas) que motivou este arquivo a ganhar grupos em primeiro
       # lugar. Restrito a minor/patch: majors continuam vindo em PR própria,
-      # para revisão individual (foi assim que recharts 2→3 e cypress 15→16
+      # para revisão individual (foi assim que recharts 2→3 e playwright
       # pegaram breaking changes reais).
       routine:
         patterns:

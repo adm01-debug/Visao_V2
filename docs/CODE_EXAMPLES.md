@@ -92,18 +92,23 @@ const safeText = stripHtml(unsafeInput); // "Olá Mundo"
 const safeHtml = sanitizeHtml(unsafeInput); // "&lt;script&gt;..."
 ```
 
-### Circuit Breaker (Resiliência)
+### Chamada externa com espera limitada (Timeouts)
+
+`src/lib/queryTimeout.ts` guarda o teto de tempo das consultas:
 
 ```ts
-import { withCircuitBreaker } from '@/lib/resilience';
+import { querySignal, QUERY_TIMEOUT_MS } from '@/lib/queryTimeout';
 
-async function riskyOperation() {
-  return await withCircuitBreaker('external-api', async () => {
-    const res = await fetch('https://api.external.com/data');
-    return res.json();
-  });
+async function buscarDados() {
+  const res = await fetch('https://api.exemplo.com/dados', { signal: querySignal() });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
 }
+// QUERY_TIMEOUT_MS = 20_000 (20 s)
 ```
+
+Não existe circuit breaker no projeto: a tentativa que falha deve tratar o erro e
+avisar o operador (ver `src/lib/edgeErrorReason.ts`), em vez de repetir sozinha.
 
 ## 5. Streaming (HLS)
 

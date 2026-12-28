@@ -17,6 +17,12 @@ import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { renderAlertEmail } from '../_shared/emailTemplates.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { claimsDoToken } from '../_shared/auth.ts';
+import {
+  veioDoServidor,
+  usuarioDoToken,
+  destinatariosDoUsuario,
+} from '../_shared/destinatarios.ts';
 import {
   isTestModeActive,
   buildTestModeResponse,
@@ -41,8 +47,72 @@ serve(async (req) => {
     if (!validation.success) return validation.response;
     const notification = validation.data;
 
+    // E037: com JWT, o corpo nao escolhe destinatario. Vale o que o usuario
+    // cadastrou em Notificacoes - e-mail/telefone/webhook so saem pelos
+    // enderecos dele, e o Telegram pelo bot dele. Servidor (service_role)
+    // continua mandando pelo corpo, que e o contrato das regras e do cron.
+    if (!veioDoServidor(req)) {
+      const userId = await usuarioDoToken(req);
+      if (!userId) {
+        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const doUsuario = await destinatariosDoUsuario(userId);
+      notification.recipients = {
+        emails: doUsuario.emails,
+        phones: doUsuario.phones,
+        webhookUrls: doUsuario.webhookUrls,
+      };
+      notification.telegram = doUsuario.telegram ?? undefined;
+      const canalPedidoInvalido = notification.channels.filter(
+        (c) => !doUsuario.canaisLigados.includes(c)
+      );
+      if (canalPedidoInvalido.length === notification.channels.length) {
+        log.info('Nenhum canal configurado para o usuario', {
+          userId,
+          canais: notification.channels,
+        });
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'sem_canal_configurado',
+            message: 'Nenhum dos canais pedidos esta ligado na sua configuracao de notificacoes.',
+            canaisLigados: doUsuario.canaisLigados,
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     const idempotencyKey = req.headers.get('x-idempotency-key') || notification.alertId;
     const traceId = req.headers.get('x-request-id') || undefined;
+
+    /** Dono do chamado (JWT). Usado só para achar a credencial do Telegram no vault. */
+    const userId = (await claimsDoToken(req.headers.get('Authorization')))?.sub ?? null;
+
+    /**
+     * E056 — credencial do Telegram do dono do alerta, lida do vault. Usada
+     * quando o corpo não traz bot/chat id (ex.: alerta criado por rotina).
+     */
+    const credencialDoVault = async (
+      id: string | null
+    ): Promise<{ botToken: string; chatId: string } | null> => {
+      if (!id) return null;
+      const url = Deno.env.get('SUPABASE_URL');
+      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (!url || !key) return null;
+      const admin = createClient(url, key, { auth: { persistSession: false } });
+      const { data, error } = await admin.rpc('telegram_credential_para_envio', { p_user_id: id });
+      if (error) {
+        log.warn('telegram_vault_unreadable', { err: error.message });
+        return null;
+      }
+      const linha = Array.isArray(data) ? data[0] : data;
+      if (!linha?.bot_token || !linha?.chat_id) return null;
+      return { botToken: linha.bot_token, chatId: linha.chat_id };
+    };
 
     // Short-circuit dry-run: quando modo teste está ativo para o escopo desta
     // notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra
@@ -162,7 +232,14 @@ serve(async (req) => {
 
       // TELEGRAM
       if (notification.channels.includes('telegram')) {
-        const telegramConfig = notification.telegram;
+        let telegramConfig = notification.telegram;
+
+        // Corpo sem credencial (ex.: alerta criado por rotina, sem bot/chat no
+        // payload): cai para a credencial do dono do alerta guardada no vault.
+        if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
+          const doVault = await credencialDoVault(userId);
+          if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
+        }
 
         if (telegramConfig?.botToken && telegramConfig?.chatId) {
           try {

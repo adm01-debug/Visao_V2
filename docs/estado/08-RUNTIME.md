@@ -141,15 +141,22 @@ em massa.
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** (o pipeline existe como arquivos, não como processo)
 
-> **Confirmado contra o banco de produção — 2026-11-28, run `46198906977`.**
-> `SELECT count(*) FROM supabase_migrations.schema_migrations` → **`3`**. Os 373 arquivos de
-> `supabase/migrations/` não construíram este banco. O diagnóstico abaixo deixou de ser
-> inferência de arquivo: é medido.
+> **Reconfirmado contra o banco de producao — 2026-12-26, Management API (`/v1/projects/pmzxbffnbenkmzpnbehb/database/query`).**
+> `SELECT count(*) FROM supabase_migrations.schema_migrations` = **`54`** (era `3` em 2026-11-28: outras rotinas
+> passaram a registrar migrations). Continua muito menos que os arquivos versionados — o schema real nasceu fora
+> do CLI e o historico e reconstruido aos poucos.
+>
+> **O que NAO esta registrado (e por isso nao pode ser assumido como aplicado):** as 5 migrations de 2025-12-19
+> (`streaming_support`, `continuous_analysis`, `clips`, `facial_recognition`, `zones`), renumeradas com hora
+> exata pela PR #788. Das 18 tabelas que elas criam, so `zones`, `zone_events` e `video_clips` existem em
+> producao (criadas por fora). **Renomear nao forca reexecucao em producao nesta rodada; se um `db push` for
+> rodado, essas 15 tabelas entram pela primeira vez.** Antes de qualquer `db push`, listar o que falta com
+> `supabase migration list --linked` e revisar por nome.
 
-| Medida                                            | Valor            |
-| ------------------------------------------------- | ---------------- |
-| Migrations versionadas em `supabase/migrations/`  | **361 arquivos** |
-| Linhas em `supabase_migrations.schema_migrations` | **3**            |
+| Medida                                            | Valor (2026-12-26) |
+| ------------------------------------------------- | ------------------ |
+| Migrations versionadas em `supabase/migrations/`  | **472 arquivos**   |
+| Linhas em `supabase_migrations.schema_migrations` | **54**             |
 
 As três registradas, todas do mesmo dia:
 

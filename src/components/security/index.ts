@@ -5,4 +5,3 @@ export * from './SecurityListsPanel';
 export * from './SecurityMFAPanel';
 export * from './AccountDeletionCard';
 export * from './SecurityTypes';
-export * from './DataExportCard';

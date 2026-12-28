@@ -1,27 +1,12 @@
-# Docker Guide
+# Docker — guia rápido
 
-## Development
-
-```bash
-docker-compose -f docker-compose.dev.yml up
-```
-
-## Production
+O guia completo, com o que cada compose faz e as portas reais, é
+**[DOCKER.md](DOCKER.md)**.
 
 ```bash
-docker-compose -f docker-compose.prod.yml up -d
+docker compose up -d                                    # stack completa
+docker compose -f docker-compose.dev.yml up             # desenvolvimento
+docker compose -f docker-compose.prod.yml up -d         # produção local
 ```
 
-## Build Image
-
-```bash
-docker build -t vis-o:latest .
-```
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and configure.
-
----
-
-_Last updated: January 2026_
+Copie `.env.example` para `.env` e preencha as variáveis `VITE_*`.

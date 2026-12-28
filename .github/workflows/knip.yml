@@ -1,8 +1,7 @@
 name: Knip — Dead Code Audit
 
 on:
-  pull_request:
-    branches: [main]
+  # Fora de PR: o `ci.yml` já reprova código morto novo (`audit:deadcode:check`).
   push:
     branches: [main]
   schedule:

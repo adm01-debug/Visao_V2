@@ -64,4 +64,4 @@ supabase functions deploy metrics-prometheus
 
 - Adicionar smoke test do exporter em `scripts/simulate-wave-storage-20-scenarios.mjs`.
 - Revisar frequência de scrape (default 30s) e `for` do alerta.
-- Registrar RCA em `reports/incidents/`.
+- Registrar RCA em `docs/postmortems/` seguindo o [`MODELO.md`](../postmortems/MODELO.md).

@@ -9,12 +9,12 @@
     "strictPropertyInitialization": true,
     "noImplicitThis": true,
     "alwaysStrict": true,
-    "noUnusedLocals": false,
+    "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true
-    // NOTE: exactOptionalPropertyTypes, noPropertyAccessFromIndexSignature e noUnusedLocals
+    // NOTE: exactOptionalPropertyTypes e noPropertyAccessFromIndexSignature
     // estão temporariamente desligadas — backlog em docs/CODE_QUALITY_RULES.md (seção 8).
   },
   "include": ["src", "tests"],

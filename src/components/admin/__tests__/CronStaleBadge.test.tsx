@@ -76,6 +76,27 @@ describe('CronStaleBadge', () => {
     expect(container.textContent ?? '').not.toContain('atrasado');
   });
 
+  it('não conta rotina pausada como atrasada', async () => {
+    roleMock.mockReturnValue({ isAdmin: true, loading: false });
+    const parada = {
+      schedule: '30 3 * * *',
+      failed_7d: 0,
+      last_run: staleDay,
+      last_status: 'succeeded',
+    };
+    rpcMock.mockResolvedValue({
+      data: {
+        cron_health: [
+          { ...parada, jobname: 'visao-pausada', active: false },
+          { ...parada, jobname: 'visao-atrasada', active: true },
+        ],
+      },
+      error: null,
+    });
+    renderBadge();
+    await waitFor(() => expect(screen.getByText(/1 cron atrasado/)).toBeInTheDocument());
+  });
+
   it('renderiza contagem singular', async () => {
     roleMock.mockReturnValue({ isAdmin: true, loading: false });
     rpcMock.mockResolvedValue({

@@ -37,9 +37,18 @@ jobs:
     name: Tipagem & formatação
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    outputs:
+      interface: ${{ steps.escopo.outputs.rodar }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # o escopo compara a PR com a main
+      - name: Ver se a PR muda a interface
+        id: escopo
+        uses: ./.github/actions/escopo
+        with:
+          dispensa: '^docs/|^supabase/|\.md$|^\.github/(ISSUE|PULL|README|labeler)'
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -63,6 +72,10 @@ jobs:
         run: npm run type-check:strict
       - name: Prettier
         run: npm run format:check
+      # Informativo, como no lint.yml da main: hoje ha avisos herdados.
+      - name: ESLint (informativo)
+        continue-on-error: true
+        run: npm run lint:ci
       - name: Lint de migrations (RLS + GRANT + search_path)
         run: npm run check:migrations
       # Caos de rede real (servidores locais): timeouts, RST, corpo truncado,
@@ -94,7 +107,15 @@ jobs:
             primary: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # o escopo compara a PR com a main
+      - name: Ver se a mudança exige esta verificação
+        id: escopo
+        uses: ./.github/actions/escopo
+        with:
+          dispensa: '^docs/|\.md$|^\.github/(ISSUE|PULL|README|labeler)'
       - uses: actions/setup-node@v4
+        if: steps.escopo.outputs.rodar == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
           # Cache do tarball store do npm (~/.npm): acelera o `npm ci` de fallback.
@@ -104,6 +125,7 @@ jobs:
       # lockfile não mudou. A chave inclui SO + versão do Node porque binários
       # nativos (esbuild/swc/rollup) não são portáveis entre ambientes.
       - name: Cache node_modules
+        if: steps.escopo.outputs.rodar == 'true'
         id: cache-node-modules
         uses: actions/cache@v4
         with:
@@ -111,12 +133,13 @@ jobs:
           key: node-modules-${{ runner.os }}-node${{ env.NODE_VERSION }}-${{ hashFiles('package-lock.json') }}
 
       - name: Instalar dependências
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
+        if: steps.escopo.outputs.rodar == 'true' && steps.cache-node-modules.outputs.cache-hit != 'true'
         run: npm ci --ignore-scripts
 
       # 1ª execução sem retry (gera cobertura). Só os testes que falharem são
       # reexecutados — flaky é reportado, falha real reprova o job.
       - name: Vitest (suíte completa + retry apenas de testes flaky)
+        if: steps.escopo.outputs.rodar == 'true'
         run: node scripts/vitest-flaky-retry.mjs
         env:
           CI: true
@@ -124,7 +147,7 @@ jobs:
           FLAKY_MAX_ALLOWED: '5'
 
       - name: Upload relatório de flaky
-        if: always()
+        if: steps.escopo.outputs.rodar == 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: flaky-report-${{ matrix.os }}
@@ -134,13 +157,13 @@ jobs:
 
       # Falha se a cobertura cair além da tolerância ou abaixo do piso absoluto.
       - name: Gate de regressão de cobertura
-        if: matrix.primary
+        if: steps.escopo.outputs.rodar == 'true' && matrix.primary
         run: npm run coverage:check
         env:
           COVERAGE_TOLERANCE_PP: ${{ env.COVERAGE_TOLERANCE_PP }}
 
       - name: Resumo de cobertura (totais + arquivos que mais mudaram)
-        if: always() && matrix.primary
+        if: steps.escopo.outputs.rodar == 'true' && (always() && matrix.primary)
         run: |
           if [ ! -f coverage/coverage-summary.json ]; then
             echo '## ⚠️ Cobertura' >> "$GITHUB_STEP_SUMMARY"
@@ -154,7 +177,7 @@ jobs:
 
       # Comentário idempotente: procura o marcador e atualiza em vez de duplicar.
       - name: Comentar cobertura no PR
-        if: always() && matrix.primary && github.event_name == 'pull_request'
+        if: steps.escopo.outputs.rodar == 'true' && (always() && matrix.primary && github.event_name == 'pull_request')
         uses: actions/github-script@v7
         with:
           script: |
@@ -179,7 +202,7 @@ jobs:
             }
 
       - name: Upload relatórios (cobertura + JUnit)
-        if: always()
+        if: steps.escopo.outputs.rodar == 'true' && always()
         uses: actions/upload-artifact@v4
         with:
           name: pr-test-reports-${{ matrix.os }}
@@ -191,7 +214,7 @@ jobs:
 
   e2e-tests:
     name: E2E (${{ matrix.os }})
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false && needs.static-analysis.outputs.interface == 'true'
     runs-on: ${{ matrix.os }}
     needs: static-analysis
     timeout-minutes: 30
@@ -393,6 +416,7 @@ jobs:
           E2E_RESULT: ${{ needs.e2e-tests.result }}
           DB_RESULT: ${{ needs.db-guardrails.result }}
           IS_DRAFT: ${{ github.event.pull_request.draft }}
+          INTERFACE: ${{ needs.static-analysis.outputs.interface }}
         run: |
           set -euo pipefail
           echo "static-analysis: $STATIC_RESULT"
@@ -419,7 +443,11 @@ jobs:
           # E2E é gate obrigatório: qualquer resultado diferente de success
           # (failure, cancelled ou skipped) bloqueia o merge. "skipped" também
           # falha para impedir que um smoke desligado por engano libere o merge.
-          if [ "$E2E_RESULT" != "success" ]; then
+          # Exceção medida pelo escopo: PR que só mexe em docs/ ou supabase/ não
+          # muda a interface, e o job é pulado de propósito.
+          if [ "$E2E_RESULT" = "skipped" ] && [ "$INTERFACE" = "false" ]; then
+            echo "Smoke E2E pulado: a PR não muda a interface." | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$E2E_RESULT" != "success" ]; then
             echo "::error::Smoke E2E (Playwright) terminou como '$E2E_RESULT' — merge bloqueado."
             failed=1
           fi

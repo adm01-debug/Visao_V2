@@ -41,7 +41,7 @@ export function PreviewAlertStatusCard() {
     refetchInterval: 60_000,
     queryFn: async (): Promise<AlertRow | null> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data: rows, error: err } = await (supabase as any).rpc('preview_success_alert', {
+      const { data: rows, error: err } = await supabase.rpc('preview_success_alert', {
         p_window_hours: windowHours,
         p_min_events: minEvents,
         p_threshold: threshold,
