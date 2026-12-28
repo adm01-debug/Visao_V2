@@ -7,7 +7,7 @@ import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 
-const log = createLogger('camera-credentials-vault');
+const registro = createLogger('camera-credentials-vault');
 
 const VAULT_KEY = Deno.env.get('CAMERA_VAULT_KEY') ?? '';
 const KEK_V1 = Deno.env.get('CAMERA_VAULT_KEK_V1') ?? '';
@@ -56,13 +56,7 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
   // never log keys/passwords
-  log.info(String(JSON.stringify({
-      level,
-      fn: 'camera-credentials-vault',
-      msg,
-      ...meta,
-      ts: new Date().toISOString(),
-    })));
+  registro[level](msg, meta);
 };
 
 // Onda 6 — log imutável em public.camera_vault_audit
@@ -225,6 +219,32 @@ Deno.serve(async (req) => {
     }
     return null;
   };
+  // A checagem de dono dentro de `set_camera_credentials` e `set_ptz_password` é inerte
+  // aqui: a RPC roda pelo client `service_role`, onde `auth.uid()` é NULL, então
+  // `owner <> auth.uid()` vira NULL e o RAISE nunca dispara (medido em produção).
+  // Por isso o dono é conferido na função, antes de gravar.
+  const denyNotOwner = async (action: string, cameraId: string): Promise<Response | null> => {
+    const { data: dono, error: donoErr } = await admin
+      .from('cameras')
+      .select('user_id')
+      .eq('id', cameraId)
+      .maybeSingle();
+    if (donoErr) throw donoErr;
+    const recusa = !dono
+      ? { error_code: 'camera_not_found', status: 404 }
+      : dono.user_id !== userId && userRole !== 'admin'
+        ? { error_code: 'forbidden_not_owner', status: 403 }
+        : null;
+    if (!recusa) return null;
+    await logVaultAudit({
+      ...auditBase,
+      action,
+      success: false,
+      error_code: recusa.error_code,
+      camera_id: cameraId,
+    });
+    return j({ error: recusa.error_code }, recusa.status, cors);
+  };
   const denyKek = async (action: string): Promise<Response | null> => {
     if (!KEK_V1 || KEK_V1.length < 16) {
       await logVaultAudit({
@@ -267,37 +287,8 @@ Deno.serve(async (req) => {
       }
 
       case 'store': {
-        // A checagem de dono dentro de `set_camera_credentials` é inerte aqui: a
-        // RPC roda pelo client `service_role`, onde `auth.uid()` é NULL, então
-        // `owner <> auth.uid()` vira NULL e o RAISE nunca dispara (medido em
-        // produção). Sem esta checagem qualquer usuário autenticado podia
-        // sobrescrever a credencial e a `stream_url` da câmera de outro tenant.
-        const { data: dono, error: donoErr } = await admin
-          .from('cameras')
-          .select('user_id')
-          .eq('id', body.camera_id)
-          .maybeSingle();
-        if (donoErr) throw donoErr;
-        if (!dono) {
-          await logVaultAudit({
-            ...auditBase,
-            action: 'store',
-            success: false,
-            error_code: 'camera_not_found',
-            camera_id: body.camera_id,
-          });
-          return j({ error: 'camera_not_found' }, 404, cors);
-        }
-        if (dono.user_id !== userId && userRole !== 'admin') {
-          await logVaultAudit({
-            ...auditBase,
-            action: 'store',
-            success: false,
-            error_code: 'forbidden_not_owner',
-            camera_id: body.camera_id,
-          });
-          return j({ error: 'forbidden_not_owner' }, 403, cors);
-        }
+        const denied = await denyNotOwner('store', body.camera_id);
+        if (denied) return denied;
 
         const { data, error } = await admin.rpc('set_camera_credentials', {
           _camera_id: body.camera_id,
@@ -391,6 +382,8 @@ Deno.serve(async (req) => {
       }
 
       case 'store_ptz': {
+        const denied = await denyNotOwner('store_ptz', body.camera_id);
+        if (denied) return denied;
         // Senha PTZ nunca vai para `camera_ptz_config` em claro: o RPC cifra com
         // envelope (DEK + KEK) igual ao cofre de stream. N-017.
         if (!KEK_V1 || KEK_V1.length < 16) {

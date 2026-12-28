@@ -1,91 +1,27 @@
-# 🔗 Integrações do VISÃO
+# Integrações — `src/integrations/`
 
-> ⚠️ **Correção (2026-12-07, N-206): a lista "24 integrações" abaixo NÃO existe.**
-> `src/integrations/` contém apenas `supabase/client.ts` e `supabase/types.ts`.
-> Não há `import { slack, discord, whatsapp } from '@/integrations'`, nem
-> adaptadores de AWS, Azure, GCP, Firebase, Stripe, MercadoPago, Twitch,
-> YouTube, Zoom, Bitrix24, Google Calendar ou MS Graph — grep = 0 em todo o repo.
->
-> **Bitrix24 (2026-12-24):** fora do ecossistema. Nada novo deve ser construido
-> em cima dele - CRM, pipeline e automacao sao do proprio VISAO. Ver
+Esta pasta tem **apenas** o cliente do Supabase:
+
+| Arquivo              | Papel                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `supabase/client.ts` | cliente `supabase-js` configurado com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| `supabase/types.ts`  | tipos gerados do banco (178 tabelas em `public`)                                            |
+
+Não existe `@/integrations` reexportando Slack, Discord, WhatsApp, AWS, Azure,
+GCP, Firebase, Stripe, MercadoPago, Twitch, YouTube, Zoom, Google Calendar,
+Microsoft Graph ou Bitrix24 — nenhum desses aparece no código.
+
+> **Bitrix24:** fora do ecossistema. Nada novo deve ser construído em cima dele;
+> CRM, pipeline e automação são do próprio VISÃO. Ver
 > `docs/estado/06-INTEGRACOES.md`.
->
-> Integrações **reais**: Supabase (Postgres + Auth + Storage + Realtime), Telegram
-> (`notify-alert`), Resend (e-mail), MediaMTX (streaming), Mapbox
-> (`get-mapbox-token`) e NVR Dahua por CGI (`nvr-recording-download`).
-> O catálogo completo com estado está em `docs/INTEGRATIONS.md`.
 
----
+As integrações reais (Telegram, Resend, MediaMTX, Mapbox, NVR Dahua, S3/R2,
+webhooks de saída) vivem nas edge functions, nunca no front. O catálogo com
+estado, segredo e onde cada uma roda está em `docs/INTEGRATIONS.md`.
 
-## (histórico) lista original, mantida como referência do que foi planejado
+## Regra
 
-## Integrações Disponíveis (24)
-
-### ☁️ Cloud Providers
-
-- **AWS** - Amazon Web Services (S3, Rekognition)
-- **Azure** - Microsoft Azure (Cognitive Services)
-- **GCP** - Google Cloud Platform
-- **Firebase** - Backend as a Service
-
-### 💰 Pagamentos
-
-- **Stripe** - Processamento de pagamentos
-- **MercadoPago** - Pagamentos no Brasil
-
-### 💬 Comunicação
-
-- **Slack** - Notificações para equipes
-- **Discord** - Alertas em servidores
-- **WhatsApp** - Mensagens via API
-- **SMS** - Notificações por SMS
-- **Email** - Notificações por email
-
-### 🤖 IA
-
-- **OpenAI** - GPT e análise de imagem
-- **Anthropic** - Claude API
-
-### 📹 Video/Streaming
-
-- **Twitch** - Streaming ao vivo
-- **YouTube** - Upload e streaming
-- **Zoom** - Videoconferência
-- **WebRTC** - Comunicação em tempo real
-
-### 🔧 Ferramentas
-
-- **Google Calendar** - Agendamento
-- **Microsoft Graph** - Office 365
-
-### 📁 Armazenamento
-
-- **S3** - Object storage
-- **Supabase** - Backend completo
-
-### 🎥 Processamento de Vídeo
-
-- **FFmpeg** - Transcodificação
-- **GStreamer** - Pipeline de mídia
-
-## Como Usar
-
-```typescript
-import { slack, discord, whatsapp } from '@/integrations';
-
-// Enviar notificação para Slack
-await slack.sendNotification({
-  channel: '#alerts',
-  message: 'Novo alerta detectado',
-});
-
-// Enviar para WhatsApp
-await whatsapp.sendMessage({
-  to: '+5511999999999',
-  message: 'Alerta de segurança',
-});
-```
-
----
-
-_Atualizado em 10/01/2026_
+Nada de segredo no front. Chave de API, token de bot e credencial de serviço
+ficam como segredo do Supabase e são usadas só dentro de `supabase/functions/`.
+O que o navegador precisa receber passa por uma edge (`get-mapbox-token`,
+`resolve-media-url`), nunca pelo `VITE_*` que vai no bundle.

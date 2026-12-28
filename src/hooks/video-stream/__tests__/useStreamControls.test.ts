@@ -150,7 +150,7 @@ describe('useStreamControls', () => {
 
   it('setQuality usa -1 para auto e o indice do nivel para qualidade fixa', () => {
     const hls = { levels: [{ height: 1080 }, { height: 720 }, { height: 480 }], currentLevel: -1 };
-    const { result, updateState, onQualityChange } = renderControls({
+    const { result, updateState } = renderControls({
       hlsRef: { current: hls },
       onQualityChange: vi.fn(),
     });

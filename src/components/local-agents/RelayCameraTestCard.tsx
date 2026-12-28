@@ -114,7 +114,10 @@ export function RelayCameraTestCard() {
           ...(useRelay ? { relay_agent_id: agentId } : {}),
         },
       });
+      // Resposta crua da edge de teste do agente (formato varia por tipo de teste).
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload =
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (data as Record<string, any> | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (payload?.error) {
         partial.probe = {
@@ -145,7 +148,10 @@ export function RelayCameraTestCard() {
           ...(useRelay ? { relay_agent_id: agentId } : {}),
         },
       });
+      // Resposta crua da edge de teste do agente (formato varia por tipo de teste).
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload =
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (data as Record<string, any> | null) ?? (error ? await readFunctionErrorBody(error) : null);
       if (payload?.error) {
         partial.onvif = {

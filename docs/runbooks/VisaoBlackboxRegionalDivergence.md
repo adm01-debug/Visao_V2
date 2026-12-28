@@ -61,5 +61,5 @@ ssh blackbox-<region> mtr -r -c 20 visao-v2-kappa.vercel.app
 ## Pós-incidente
 
 - Anexar prints do dashboard `visao-blackbox` filtrado por `region`.
-- Registrar RCA em `reports/incidents/`.
+- Registrar RCA em `docs/postmortems/` seguindo o [`MODELO.md`](../postmortems/MODELO.md).
 - Se região específica repete falha, avaliar mudar de provider PoP.

@@ -30,6 +30,7 @@ import { useMediaMTX } from '@/hooks/useMediaMTX';
 import { supabase } from '@/integrations/supabase/client';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+import { cameraNoAr } from '@/lib/cameraStatus';
 
 /** Valores aceitos pelo enum `public.stream_protocol` do banco. */
 const PROTOCOLOS_DE_STREAM = ['hls', 'rtsp', 'webrtc', 'mjpeg'] as const;
@@ -62,7 +63,6 @@ export default function StreamSettingsPage() {
     lerQuadro: frameTap.ultima,
     ativo: Boolean(selectedCamera),
   });
-  const [testingStream, setTestingStream] = useState(false);
 
   useEffect(() => {
     const cameraId = searchParams.get('camera');
@@ -128,7 +128,6 @@ export default function StreamSettingsPage() {
    */
   const handleTestStream = async (url: string): Promise<StreamTestState> => {
     const aplicar = (estado: StreamTestState) => estado;
-    setTestingStream(true);
     try {
       if (url.startsWith('rtsp://') || url.startsWith('rtsps://')) {
         // So a edge tem credencial e rede para abrir o RTSP; o navegador nao consegue.
@@ -166,8 +165,6 @@ export default function StreamSettingsPage() {
     } catch {
       // Bloqueio de CORS cai aqui: o servidor pode estar bom, mas o navegador nao tem como provar.
       return aplicar('unknown');
-    } finally {
-      setTestingStream(false);
     }
   };
 
@@ -233,7 +230,7 @@ export default function StreamSettingsPage() {
                 ) : (
                   cameras.map((camera) => {
                     const isSelected = selectedCamera?.id === camera.id;
-                    const isOnline = camera.status === 'online' || camera.status === 'alert';
+                    const isOnline = cameraNoAr(camera.status);
                     const hasStream = !!camera.substream_url;
 
                     return (

@@ -10,6 +10,7 @@ import {
 } from '../_shared/relayTransport.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 import { createLogger } from '../_shared/logger.ts';
 
@@ -338,6 +339,20 @@ async function driverOnvif(tx: Transport, cfg: any, cmd: PtzCommand, p: any): Pr
  * Usa regex tolerante (sem dependência XML) para extrair posição normalizada
  * PanTilt/Zoom e o `MoveStatus`. Retorna `null` para campos ausentes.
  */
+/**
+ * E038 — decisão de acesso ao PTZ a partir do resultado de `has_capability`.
+ * Só `true` libera: `false` é negação explícita ou papel sem a permissão, e
+ * erro na RPC é falha de autorização (503), nunca liberação por omissão.
+ */
+export function decidirPermissaoPtz(
+  concedido: unknown,
+  erro: string | null
+): { status: number; erro: string | null } {
+  if (erro) return { status: 503, erro: `autorizacao_indisponivel: ${erro}` };
+  if (concedido !== true) return { status: 403, erro: 'papel_insuficiente' };
+  return { status: 200, erro: null };
+}
+
 export function parsePtzStatus(xml: string): {
   position: { pan: number | null; tilt: number | null; zoom: number | null };
   moving: { pan_tilt: boolean | null; zoom: boolean | null };
@@ -468,21 +483,26 @@ Deno.serve(async (req) => {
       _user_id: user.id,
       _capability: 'cameras.ptz.control',
     });
-    if (ptzErr) {
-      log.error('falha ao conferir cameras.ptz.control', { erro: ptzErr.message });
-      return new Response(JSON.stringify({ error: 'autorizacao_indisponivel' }), {
-        status: 503,
-        headers: { ...cors, 'Content-Type': 'application/json' },
-      });
-    }
-    if (podePtz !== true) {
-      return new Response(JSON.stringify({ error: 'papel_insuficiente' }), {
-        status: 403,
+    const permissao = decidirPermissaoPtz(podePtz, ptzErr ? ptzErr.message : null);
+    if (permissao.status !== 200) {
+      if (permissao.status === 503) {
+        log.error('falha ao conferir cameras.ptz.control', { erro: permissao.erro });
+      }
+      return new Response(JSON.stringify({ error: permissao.erro }), {
+        status: permissao.status,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
 
     // Load config
+    const recusa = await recusaPorDono(admin, 'cameras', camera_id, user.id);
+    if (recusa) {
+      return new Response(JSON.stringify({ error: recusa.error }), {
+        status: recusa.status,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: cfg, error: cfgErr } = await admin
       .from('camera_ptz_config')
       .select('*')

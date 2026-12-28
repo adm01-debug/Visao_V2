@@ -17,7 +17,7 @@ import { MonitoringCenterDispatchSchemaV1 } from '../_shared/webhookSchemas.ts';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
 import { createLogger } from '../_shared/logger.ts';
 
-const log = createLogger('monitoring-center-dispatch');
+const registro = createLogger('monitoring-center-dispatch');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -30,8 +30,13 @@ const json = (payload: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const log = (level: 'info' | 'warn' | 'error', msg: string, extra: Record<string, unknown> = {}) =>
-  log.info(String(JSON.stringify({ level, fn: 'monitoring-center-dispatch', msg, ...extra })));
+const log = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  extra: Record<string, unknown> = {}
+) => {
+  registro[level](msg, extra);
+};
 
 interface DispatchRow {
   id: string;

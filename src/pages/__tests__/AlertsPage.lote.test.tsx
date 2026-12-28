@@ -67,7 +67,7 @@ vi.mock('@/hooks/useAlerts', () => ({
   }),
 }));
 
-import { TooltipProvider } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { AlertsPage } from '@/pages/AlertsPage';
 
 const renderPagina = () =>

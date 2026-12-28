@@ -120,10 +120,10 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não trocar de biblioteca nem mexer nos limites de detecção.
 - **Arquivos/objetos:** `src/hooks/useFaceAPI.ts`, `src/hooks/__tests__/useFaceAPI.test.tsx`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npx vitest run src/hooks/__tests__/useFaceAPI.test.tsx` → 0 falhas
-  - [ ] `grep -n "import \* as faceapi" src/hooks/useFaceAPI.ts` → 0 linhas
-  - [ ] `npm run build` → sai com código 0 e o chunk de FaceRecognitionPage não lista vendor-ml em imports do manifest
+  - [x] 🔄 Reconferido em 27/12/2026: import fixo em `useFaceAPI.ts:13` e `/face-recognition` no prefetch do Dashboard e das Câmeras seguiam vivos
+  - [x] `npx vitest run src/hooks/__tests__/useFaceAPI.test.tsx` → 9/9 (o `src/lib/__tests__` inteiro: 50 arquivos, 510/510)
+  - [x] `grep -n "import \* as faceapi" src/hooks/useFaceAPI.ts` → 0 linhas
+  - [x] `npm run build` → exit 0; `src/pages/FaceRecognitionPage.tsx` no manifest não lista vendor-ml em `imports`. **Ressalva honesta:** o estado ANTES (medido com `git stash`) também já não listava — a `main` já entrega o vendor-ml por `dynamicImports`. O que esta etapa mudou de fato foi o próprio chunk `useFaceAPI` passar a pedir `face-api.js` sob demanda, e `/face-recognition` sair do prefetch do Dashboard, das Câmeras e do idle
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: Abrir /dashboard e esperar 10 s: a aba Rede não mostra vendor-ml; em /face-recognition, ele aparece ao carregar os modelos

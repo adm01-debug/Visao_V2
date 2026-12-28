@@ -2,77 +2,56 @@
 
 ## Overview
 
-VIS-O uses Zustand for state management.
+VIS-O does not use a global store library: nothing in `src/` imports one. State is split in two layers:
 
-## Stores
+| Layer             | Tool                                  | Where                              |
+| ----------------- | ------------------------------------- | ---------------------------------- |
+| Server data       | React Query (`@tanstack/react-query`) | `src/hooks/` — one hook per domain |
+| App/session state | React Context                         | `src/contexts/`                    |
 
-### Location
+## Server data — React Query
 
-All stores are in `src/stores/`
-
-### Structure
+Every read from Supabase happens inside a hook in `src/hooks/` that wraps
+`useQuery`/`useMutation`. The client is created once in `src/App.tsx` (`queryClient`) and
+provided at the top of the tree with `QueryClientProvider`.
 
 ```ts
-import { create } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
-
-interface MyStore {
-  data: Data[];
-  loading: boolean;
-  fetchData: () => Promise<void>;
-}
-
-export const useMyStore = create<MyStore>()(
-  devtools(
-    persist(
-      (set) => ({
-        data: [],
-        loading: false,
-        fetchData: async () => {
-          set({ loading: true });
-          const data = await api.getData();
-          set({ data, loading: false });
-        },
-      }),
-      { name: 'my-store' }
-    )
-  )
-);
-```
-
-## Usage in Components
-
-```tsx
-function MyComponent() {
-  const { data, loading, fetchData } = useMyStore();
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  if (loading) return <Loading />;
-  return <DataList data={data} />;
+// src/hooks/useCameras.ts (shape used by the hooks in this repo)
+export function useCameras() {
+  return useQuery({
+    queryKey: ['cameras'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('cameras').select('*');
+      if (error) throw error;
+      return data;
+    },
+  });
 }
 ```
 
-## Best Practices
+Rules that follow from that:
 
-1. Keep stores small and focused
-2. Use selectors for derived state
-3. Avoid storing computed values
-4. Use devtools in development
-5. Persist only necessary data
+1. Do not copy server data into local state. Read the query result where it is used.
+2. Invalidate the query key after a mutation instead of patching the cache by hand.
+3. Realtime updates (`supabase.channel(...)`) invalidate the same keys — see
+   `useRealtimeAlerts.ts` for the pattern.
+4. Loading, empty and error states are rendered from `isLoading`, `data.length === 0` and
+   `isError`; never with a separate boolean in a store.
 
-## Available Stores
+## App and session state — React Context
 
-| Store         | Description               |
-| ------------- | ------------------------- |
-| authStore     | Authentication state      |
-| cameraStore   | Camera management         |
-| alertStore    | Alert notifications       |
-| uiStore       | UI state (theme, sidebar) |
-| settingsStore | User settings             |
+The live contexts, all in `src/contexts/`:
 
----
+| Context                     | Owns                                        |
+| --------------------------- | ------------------------------------------- |
+| `AuthContext.tsx`           | user, session, role, sign-in/sign-out       |
+| `ThemeContext.tsx`          | dark/light and accessibility theme settings |
+| `NotificationContext.tsx`   | in-app notifications                        |
+| `HistoryContext.tsx`        | navigation history for back actions         |
+| `SkeletonToggleContext.tsx` | loading-skeleton simulation used in QA      |
 
-_Last updated: January 2026_
+They are mounted in `src/App.tsx`; `src/providers/FilterPersistenceProvider.tsx` is the only
+other provider and keeps filter selections per route.
+
+Use a context when the value is owned by the client (session, theme, UI preference). Use a
+query hook when the value comes from the database. Nothing in between.
