@@ -61,7 +61,8 @@ function buildReport(
     componentStack: extra?.componentStack?.slice(0, 1000),
     source,
     routeName: extra?.routeName,
-    url: window.location.href,
+    // Sem query nem fragmento: o link de convite leva a credencial depois do #.
+    url: window.location.origin + window.location.pathname,
     userAgent: navigator.userAgent,
     timestamp: new Date().toISOString(),
     metadata: extra?.metadata,
