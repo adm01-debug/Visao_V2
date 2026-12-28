@@ -950,3 +950,41 @@ marcados como **NAO_VERIFICADO**. Nenhuma verificação foi simulada.
 12. **Contagem de `scripts/`.** O escopo citava 319 arquivos; a medição real deu **333**. A
     diferença de 14 não foi investigada (possível recontagem em data diferente, ou exclusão de
     `.md`/`.json`/`.sql`). Todos os percentuais deste documento usam o denominador medido de 333.
+
+---
+
+## 9. **[medido 2026-12-27]** Publicacao de edge functions: 47 das 90 estavam desatualizadas
+
+> **Resolvido em 2026-12-27.** As 47 foram republicadas com `supabase functions deploy --use-api`
+> no projeto `pmzxbffnbenkmzpnbehb`, preservando `verify_jwt` de cada uma pelo `supabase/config.toml`.
+> Depois do deploy: **90 de 90 ACTIVE**, **0 em drift**, nenhuma devolvendo `503 BOOT_ERROR`.
+> O workflow `.github/workflows/deploy-functions.yml` impede a recaida: ao entrar em `main`, publica
+> as funcoes que mudaram no ultimo push (ou todas, quando `_shared/` ou `config.toml` mudam, porque
+> o helper entra no bundle de cada funcao) e falha se alguma deixar de ficar `ACTIVE`.
+
+**Metodo.** `GET /v1/projects/pmzxbffnbenkmzpnbehb/functions` da Management API da o `updated_at` de
+cada funcao; `git log -1 --format=%ct origin/main -- supabase/functions/<dir>` da a data do ultimo
+commit que tocou o diretorio. Funcao cujo `updated_at` antecede o commit esta publicada com codigo
+mais antigo que a `main`.
+
+**Resultado da medicao:** 47 de 90 funcoes nessa condicao, com atraso de 1 a 45 dias. Casos com
+efeito de negocio direto:
+
+| Funcao                                        | Ultimo commit na `main` | Publicado em  | O que ficou fora do ar                                                    |
+| --------------------------------------------- | ----------------------- | ------------- | ------------------------------------------------------------------------- |
+| `send-telegram`, `send-alert-notification`    | 2026-12-26              | 2026-12-02/13 | E037 (destinatario decidido no servidor), E039 (mascara de segredo), E056 |
+| `process-frame`, `detect-behavior`            | 2026-12-26              | 2026-12-13    | E034 (exigir usuario logado nas edges de IA)                              |
+| `cron-watchdog`, `monitoring-center-dispatch` | 2026-12-26              | 2026-12-05    | protecao por `x-cron-secret` (qualquer um na internet acionava o cron)    |
+| `admin-users`                                 | 2026-12-26              | 2026-12-13    | assinatura em lote dos avatares                                           |
+| `insightface-*` (6 funcoes), `mediamtx-proxy` | 2026-12-26              | 2026-11-14    | limpeza de URL assinada, correcoes de PTZ e de reconhecimento facial      |
+
+**Prova de que o codigo novo foi para o ar.** Amostragem de linhas distintivas do `index.ts` local
+contra o bundle ESZIP devolvido por `GET /v1/projects/<ref>/functions/<slug>/body` antes do deploy:
+`send-telegram` 71% das linhas presentes no bundle, `send-alert-notification` 85%. Depois do deploy,
+`s GET /functions/v1/<slug>` responde 400 de validacao de payload (handler novo) e `detect-behavior`
+passou a responder `401 UNAUTHORIZED` — assinatura do E034 em producao.
+
+**Por que aconteceu.** Nenhum dos 45 workflows executava `supabase functions deploy` (conferido com
+`grep -rn "functions deploy" .github/ scripts/`): o merge de uma correcao em `supabase/functions/`
+publicava o codigo no repositorio e nada em producao. O `Deploy` (`deploy.yml:4`) e `workflow_dispatch`
+manual e publica so o front.

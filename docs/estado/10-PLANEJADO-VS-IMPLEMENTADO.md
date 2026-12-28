@@ -745,6 +745,23 @@ de testes de código morto ficam aqui só porque os planos as prometiam.
 
 | N-437 | Canonical e robots corretos para um SaaS privado | 🟨 | [B2a] V19:1150-1161,1364 | `index.html:41` = `https://vis-o.app/` (domínio antigo, NÃO VERIFICADO se é do dono); `:43-44` `index, follow` pede indexação de um sistema de vigilância | Confirmar o domínio; considerar `noindex` |
 
+**E027 (2026-12-27):** verificacao da onda 1 em producao, feita por medicao direta e nao por leitura
+de relatorio.
+
+| Medicao                                        | Antes           | Depois                   | Fonte                                                       |
+| ---------------------------------------------- | --------------- | ------------------------ | ----------------------------------------------------------- |
+| Edges ACTIVE no projeto `pmzxbffnbenkmzpnbehb`  | 90 de 90        | 90 de 90                 | `GET /v1/projects/<ref>/functions` (Management API)         |
+| Edges com codigo anterior ao ultimo commit      | **47**          | **0**                    | `updated_at` da funcao x `git log -1 -- supabase/functions` |
+| Edge devolvendo `503 BOOT_ERROR`                | 0               | 0                        | probe `POST /functions/v1/<slug>` em 7 amostras             |
+| `detect-behavior` exige autenticacao (E034)     | nao (13/12)     | sim (`401 UNAUTHORIZED`) | probe com a chave publica                                   |
+| Prettier em `src/**/*.{ts,tsx}`                 | 6 arquivos fora | 0 fora                   | `npx prettier --check`, corrigido na PR #840                |
+| Workflow que publique `supabase/functions`      | nenhum (45 wf)  | `deploy-functions.yml`   | `grep -rn "functions deploy" .github/`                      |
+
+Conclusao: as correcoes de edge mergeadas entre 26/11 e 26/12 **estavam no repositorio e nao em
+producao**. A causa nao era uma etapa mal feita — era a ausencia de publicacao. Corrigido; o workflow
+novo impede a recaida. Detalhe completo em `docs/estado/05-INFRA-CI.md` secao 9.
+
+
 ## 5. Itens ⚪ obsoletos — resumo
 
 São **1.428 itens ⚪ brutos**, que não entram na listagem. O detalhe, um a um, com o commit de remoção quando há, está
