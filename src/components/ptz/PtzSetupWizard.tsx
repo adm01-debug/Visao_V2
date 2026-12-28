@@ -197,7 +197,7 @@ export function PtzSetupWizard({
         },
       });
       if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (data?.error) throw new Error(data.hint ?? data.error);
       return data as {
         ok: boolean;
         capabilities: Record<string, unknown>;
