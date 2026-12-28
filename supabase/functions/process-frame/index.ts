@@ -19,6 +19,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
@@ -218,6 +219,13 @@ serve(async (req) => {
     if (!membership) {
       return new Response(JSON.stringify({ error: 'not a member of organization' }), {
         status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const recusa = await recusaPorDono(admin, 'cameras', cameraId, userId);
+    if (recusa) {
+      return new Response(JSON.stringify({ error: recusa.error }), {
+        status: recusa.status,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

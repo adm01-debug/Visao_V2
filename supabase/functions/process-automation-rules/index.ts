@@ -33,6 +33,7 @@
 import { serve } from 'https://deno.land/std@0.190.0/http/server.ts';
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { assertChamadaInterna } from '../_shared/cronGuard.ts';
 import { createLogger } from '../_shared/logger.ts';
 import {
   fetchZonesById,
@@ -709,6 +710,9 @@ async function processAlert(
 const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  // Rotina do banco (`x-cron-secret`) ou replay-rule-execution (service_role).
+  const recusa = assertChamadaInterna(req, corsHeaders);
+  if (recusa) return recusa;
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'method_not_allowed' }), {
       status: 405,
