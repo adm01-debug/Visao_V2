@@ -4,6 +4,7 @@ import {
   classifyNetworkError,
   isRetryableKind,
   NetworkError,
+  semCaminho,
   toNetworkError,
 } from '../networkError.ts';
 
@@ -83,4 +84,15 @@ Deno.test('NetworkError de classe determinística não é marcado repetível', (
   const err = new NetworkError('redirect_loop', 'loop');
   assertEquals(err.retryable, false);
   assertEquals(err.name, 'NetworkError');
+});
+
+Deno.test('mensagem de erro leva só protocolo e host do endereço chamado', () => {
+  const erro = toNetworkError(
+    new TypeError(
+      'error sending request for url (https://api.exemplo.com/bot1:chave/envia?token=x)'
+    )
+  );
+  assertEquals(erro.message, 'unknown: error sending request for url (https://api.exemplo.com)');
+  assertEquals(semCaminho('fetch rtsp://u:s@cam:554/live falhou'), 'fetch rtsp://cam:554 falhou');
+  assertEquals(semCaminho('sem endereço'), 'sem endereço');
 });
