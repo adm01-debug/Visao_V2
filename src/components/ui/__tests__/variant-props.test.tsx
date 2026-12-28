@@ -6,7 +6,8 @@
  *  2. Caem no default esperado quando a prop é omitida.
  *  3. Falham (via checagem estática expect-error + runtime CVA) para valores inválidos.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, expectTypeOf } from 'vitest';
+import type { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -111,13 +112,16 @@ describe('SheetContent — prop `side`', () => {
   });
 
   it('side inválido é rejeitado pelo TypeScript', () => {
-    // Este bloco não é executado — a asserção acontece em tempo de compilação.
-    // Se a assinatura de SheetContent regredir, o @ts-expect-error falhará o build.
+    // A asserção acontece em tempo de compilação: se a assinatura de SheetContent
+    // regredir, o @ts-expect-error falhará o build. A checagem de tipo abaixo garante
+    // que o valor aceito continua sendo o union declarado, não `string` solto.
     const _guard = () => (
       // @ts-expect-error - 'diagonal' não é um lado válido
       <SheetContent side="diagonal" />
     );
     void _guard;
-    expect(true).toBe(true);
+    expectTypeOf<ComponentProps<typeof SheetContent>['side']>().toEqualTypeOf<
+      'top' | 'right' | 'bottom' | 'left' | undefined
+    >();
   });
 });
