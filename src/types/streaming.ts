@@ -140,6 +140,13 @@ export interface StreamStats {
   /** Tempo de conexão (ms) */
   connectionTime: number;
 
+  /**
+   * Tempo até a primeira imagem (ms), contado do início da conexão até o
+   * navegador mostrar o primeiro quadro. Fica 0 até a primeira imagem
+   * aparecer e é recontado a cada nova conexão.
+   */
+  firstFrameTime: number;
+
   /** Tentativas de reconexão */
   reconnectAttempts: number;
 }

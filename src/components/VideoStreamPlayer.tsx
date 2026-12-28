@@ -444,6 +444,7 @@ export function VideoStreamPlayer({
             latency={state.stats.latency}
             resolution={state.stats.resolution}
             droppedFrames={state.stats.droppedFrames}
+            firstFrameTime={state.stats.firstFrameTime}
           />
         )}
 
