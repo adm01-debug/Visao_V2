@@ -3,7 +3,8 @@
  */
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from '@/components/people/PersonPhoto';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { RecognitionResult } from '@/hooks/useMultiCameraRecognition';
@@ -35,7 +36,9 @@ export function DetectionSidebar({ results, personsCache }: DetectionSidebarProp
               <div className="flex items-start gap-3">
                 <Avatar className="h-10 w-10">
                   {result.personId && personsCache.current.get(result.personId)?.photoUrl ? (
-                    <AvatarImage src={personsCache.current.get(result.personId)!.photoUrl!} />
+                    <PersonAvatarImage
+                      photo={personsCache.current.get(result.personId)!.photoUrl}
+                    />
                   ) : null}
                   <AvatarFallback
                     className={

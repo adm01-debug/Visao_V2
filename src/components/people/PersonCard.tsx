@@ -1,7 +1,8 @@
 import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from './PersonPhoto';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -30,7 +31,7 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           <Avatar className="w-16 h-16">
-            <AvatarImage src={person.photo_url || undefined} />
+            <PersonAvatarImage photo={person.photo_url} />
             <AvatarFallback className="text-lg bg-primary/10">
               {person.name
                 .split(' ')
