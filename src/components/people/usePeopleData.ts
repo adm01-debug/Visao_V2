@@ -30,11 +30,8 @@ export function usePeopleData() {
   const loadPeople = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('registered_persons')
-        .select('*')
-        .eq('is_active', true)
-        .order('name');
+      // Arquivado continua carregado (marcado na tela) para poder ser reativado.
+      const { data, error } = await supabase.from('registered_persons').select('*').order('name');
 
       if (error) throw error;
       setPeople(data || []);
@@ -143,6 +140,36 @@ export function usePeopleData() {
     }
   };
 
+  /** Cadastro arquivado volta a valer (reconhecer/autorizar) sem perder o histórico. */
+  const handleRestorePerson = useCallback(
+    async (person: DbPerson) => {
+      if (estaOffline()) {
+        await enfileirarSeOffline({
+          type: 'update',
+          table: 'registered_persons',
+          data: { id: person.id, is_active: true },
+        });
+        setPeople((antigas) =>
+          antigas.map((p) => (p.id === person.id ? { ...p, is_active: true } : p))
+        );
+        toast.info(MENSAGEM_NA_FILA);
+        return;
+      }
+      try {
+        const { error } = await supabase
+          .from('registered_persons')
+          .update({ is_active: true })
+          .eq('id', person.id);
+        if (error) throw error;
+        toast.success('Pessoa reativada');
+        await loadPeople();
+      } catch {
+        toast.error('Erro ao reativar');
+      }
+    },
+    [loadPeople]
+  );
+
   const stats = useMemo(
     () => ({
       total: people.length,
@@ -176,5 +203,6 @@ export function usePeopleData() {
     loadPeople,
     handleSavePerson,
     handleDeletePerson,
+    handleRestorePerson,
   };
 }

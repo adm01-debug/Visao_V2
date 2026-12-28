@@ -136,7 +136,13 @@ export function useLicensePlateData() {
 
   // Registro nunca é apagado: sai da lista ativa e continua no banco para auditoria.
   const handleDeleteVehicle = async (id: string) => {
-    if (!confirm('Tem certeza que deseja arquivar este veículo?')) return;
+    // Placa de bloqueio: arquivar desliga o alerta dela. Quem confirma precisa saber.
+    const alvo = vehicles.find((v) => v.id === id);
+    const aviso =
+      alvo?.list_type === 'blacklist'
+        ? 'Este veículo está na lista de bloqueio: arquivá-lo faz o alerta dele parar. Arquivar este veículo?'
+        : 'Tem certeza que deseja arquivar este veículo?';
+    if (!confirm(aviso)) return;
     try {
       const { error } = await supabase
         .from('registered_plates')

@@ -55,6 +55,7 @@ export default function PeoplePage() {
     loadPeople,
     handleSavePerson,
     handleDeletePerson,
+    handleRestorePerson,
   } = usePeopleData();
 
   // Callbacks estáveis: sem isto o `memo` do PersonCard nunca aproveita nada,
@@ -303,6 +304,10 @@ export default function PeoplePage() {
           setSelectedPerson(null);
         }}
         onConsentChanged={() => void loadPeople()}
+        onRestore={(person) => {
+          setSelectedPerson(null);
+          void handleRestorePerson(person);
+        }}
       />
 
       <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
@@ -322,11 +327,7 @@ export default function PeoplePage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeletePerson}
-            >
-              Arquivar
-            </AlertDialogAction>
+            <AlertDialogAction onClick={handleDeletePerson}>Arquivar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
