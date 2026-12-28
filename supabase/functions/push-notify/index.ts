@@ -4,7 +4,8 @@
  *
  * Autenticação: JWT de usuário (qualquer perfil pode testar o próprio
  * dispositivo) OU `x-cron-secret`/`service_role` para o disparo automático do
- * banco. Sem VAPID configurado responde 501 e não envia nada — a ausência de
+ * banco. O aviso vai para a conta de quem chama; no disparo do banco, para o dono
+ * do alerta. Sem VAPID configurado responde 501 e não envia nada — a ausência de
  * chave não pode virar erro em cascata.
  *
  * A criptografia (RFC 8291 + VAPID) fica em `webpush` do deno.land; a
@@ -13,6 +14,7 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { createLogger } from '../_shared/logger.ts';
 import {
   type AssinaturaDoBanco,
@@ -86,27 +88,37 @@ serve(async (req) => {
     return json({ error: 'json_invalido' }, 400, cors);
   }
 
+  if (usuarioAutenticado && corpo.userId && corpo.userId !== usuarioAutenticado) {
+    return json({ error: 'destinatario_de_outra_conta' }, 403, cors);
+  }
+
   let alerta = corpo.alert;
+  let donoDoAlerta: string | undefined;
   if (!alerta && corpo.alertId) {
+    if (usuarioAutenticado) {
+      const recusa = await recusaPorDono(admin, 'alerts', corpo.alertId, usuarioAutenticado);
+      if (recusa) return json({ error: recusa.error }, recusa.status, cors);
+    }
     const { data } = await admin
       .from('alerts')
-      .select('id, message, severity, camera_name, camera_id, created_at')
+      .select('id, message, severity, camera_name, camera_id, created_at, user_id')
       .eq('id', corpo.alertId)
       .maybeSingle();
     alerta = (data as DadosDoAlerta | null) ?? undefined;
+    donoDoAlerta = (data as { user_id?: string } | null)?.user_id;
   }
   if (!alerta?.id || !alerta.message || !alerta.severity) {
     return json({ error: 'alerta_ausente', detalhe: 'informe alert ou alertId' }, 400, cors);
   }
 
-  let consulta = admin
+  const destinatario = usuarioAutenticado ?? corpo.userId ?? donoDoAlerta;
+  if (!destinatario) return json({ error: 'destinatario_ausente' }, 400, cors);
+
+  const { data: assinaturas, error: erroConsulta } = await admin
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth, user_id')
+    .eq('user_id', destinatario)
     .order('criado_em', { ascending: true });
-  const alvo = corpo.userId ?? usuarioAutenticado;
-  if (alvo) consulta = consulta.eq('user_id', alvo);
-
-  const { data: assinaturas, error: erroConsulta } = await consulta;
   if (erroConsulta) {
     log.error('falha ao ler assinaturas', { erro: erroConsulta.message });
     return json({ error: 'consulta_falhou', detalhe: erroConsulta.message }, 500, cors);

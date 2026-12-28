@@ -7,6 +7,8 @@
 // edge functions PTZ), sem exigir que o cliente passe usuário/senha em claro.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { recusaPorEndereco } from '../_shared/enderecoDaCamera.ts';
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -173,7 +175,16 @@ Deno.serve(async (req) => {
       (cfg.capabilities as { profile_token?: string } | null)?.profile_token ??
       `Profile_${channel}`;
     const ptzUrl = `http://${cfg.endpoint}:${port}/onvif/ptz_service`;
-    const header = await wsseHeader(cfg.username, cfg.password_encrypted);
+    const enderecoRecusado = recusaPorEndereco(ptzUrl);
+    if (enderecoRecusado) return j(enderecoRecusado, 200);
+    // A coluna guarda a senha cifrada; a câmera precisa dela aberta.
+    let senha: string;
+    try {
+      senha = await resolvePtzPassword(admin, camera_id, cfg.password_encrypted);
+    } catch (e) {
+      return j({ error: 'ptz_senha_indisponivel', detail: (e as Error).message }, 409);
+    }
+    const header = await wsseHeader(cfg.username, senha);
 
     const presRes = await soap(
       ptzUrl,

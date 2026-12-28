@@ -6,6 +6,7 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 
@@ -116,11 +117,19 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const admin = createClient(supabaseUrl, serviceRole);
+    const recusa = await recusaPorDono(admin, 'cameras', cameraId, userId);
+    if (recusa) {
+      return new Response(JSON.stringify({ error: recusa.error }), {
+        status: recusa.status,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
     const bytes = new Uint8Array(await file.arrayBuffer());
     const checksum = await sha256Hex(bytes);
 
     // Idempotência: se já existe pelo checksum + user + camera, retorna existente
-    const admin = createClient(supabaseUrl, serviceRole);
     const { data: existing } = await admin
       .from('media_assets')
       .select('id, bucket, object_key, storage_tier')

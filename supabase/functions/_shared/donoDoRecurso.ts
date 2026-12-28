@@ -1,5 +1,5 @@
 /**
- * Dono da câmera ou do gravador, conferido na função.
+ * Dono da câmera, do gravador ou do alerta, conferido na função.
  *
  * Com a chave de serviço a RLS não vale: quem recebe um id no corpo e grava com ela precisa
  * conferir aqui, antes de agir. Passa o dono ou um administrador, a mesma regra das policies
@@ -13,7 +13,11 @@ export interface ClienteDeServico {
   rpc: (funcao: string, args: Record<string, unknown>) => any;
 }
 
-const NAO_ENCONTRADO = { cameras: 'camera_not_found', nvrs: 'nvr_not_found' } as const;
+const NAO_ENCONTRADO = {
+  cameras: 'camera_not_found',
+  nvrs: 'nvr_not_found',
+  alerts: 'alert_not_found',
+} as const;
 
 /** `null` quando pode seguir. Erro de leitura lança: nunca libera por falha. */
 export async function recusaPorDono(

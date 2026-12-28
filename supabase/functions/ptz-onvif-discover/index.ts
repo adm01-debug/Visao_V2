@@ -3,6 +3,8 @@
 // Usado pelo AddCameraDialog e pelo painel PTZ para validar credenciais e importar presets.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { recusaPorEndereco } from '../_shared/enderecoDaCamera.ts';
+import { isEnvelopedSecret, resolvePtzPassword } from '../_shared/ptzSecret.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -141,7 +143,8 @@ Deno.serve(async (req) => {
     }
 
     const payload = (await req.json()) as DiscoverPayload;
-    const { endpoint, username, password } = payload;
+    const { endpoint, username } = payload;
+    let password = payload.password;
     const port = payload.port ?? 80;
     const channel = payload.channel ?? 1;
     if (!endpoint || !username || !password) return j({ error: 'missing_fields' }, 400);
@@ -149,11 +152,21 @@ Deno.serve(async (req) => {
     if (payload.camera_id) {
       const recusa = await recusaPorDono(admin, 'cameras', payload.camera_id, user.id);
       if (recusa) return j({ error: recusa.error }, recusa.status);
+      // Câmera já cadastrada: a tela só tem a senha cifrada, que a câmera não entende.
+      if (isEnvelopedSecret(password)) {
+        try {
+          password = await resolvePtzPassword(admin, payload.camera_id, password);
+        } catch (e) {
+          return j({ error: 'ptz_senha_indisponivel', detail: (e as Error).message }, 409);
+        }
+      }
     }
 
     const deviceUrl = `http://${endpoint}:${port}/onvif/device_service`;
     const mediaUrl = `http://${endpoint}:${port}/onvif/media_service`;
     const ptzUrl = `http://${endpoint}:${port}/onvif/ptz_service`;
+    const enderecoRecusado = recusaPorEndereco(deviceUrl);
+    if (enderecoRecusado) return j(enderecoRecusado, 200);
 
     const header = await wsseHeader(username, password);
 
