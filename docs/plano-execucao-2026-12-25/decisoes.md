@@ -381,8 +381,8 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque o registro próprio já existe e evita mandar dado de sistema de segurança para fora.
 - **Etapas bloqueadas:** E084
 - **Sem resposta:** Seguir com (A) e remover a variável sem uso.
-- **Resposta:** (A) — aplicado em E084, 27/12/2026. Nenhum dado de erro sai para
-  terceiro: o `errorReporter.ts` já grava em `query_telemetry`. As 4 variáveis sem
+- **Resposta:** em aberto. O dono ainda não respondeu; em 27/12/2026 a E084 seguiu só o caminho
+  previsto para "sem resposta". Situação hoje: nenhum dado de erro sai para terceiro; o `errorReporter.ts` já grava em `query_telemetry`. As 4 variáveis sem
   leitor (`VITE_SENTRY_DSN`, `VITE_ENABLE_ANALYTICS`, `VITE_ENABLE_ERROR_TRACKING`,
   `VITE_ENABLED_FEATURES`), o `analytics.ts` no-op e o `errorTracking.ts` saíram de
   `src` e dos `.env` versionados. Caminho de volta para (B): registrar o DSN e
