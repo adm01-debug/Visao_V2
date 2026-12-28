@@ -12,6 +12,7 @@ import {
   matchLocalFace,
   type LocalFaceGalleryEntry,
 } from '@/lib/faces/localFaceMatch';
+import { useFaceRecognitionConfig } from './useFaceRecognitionConfig';
 import { toast } from 'sonner';
 import { playAlertSound } from '@/lib/alertSounds';
 import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
@@ -49,6 +50,8 @@ export function useStreamFaceDetection({
     at: 0,
     entries: [],
   });
+  // E156: a config salva em Configuracoes vale tambem aqui.
+  const { config: configReconhecimento } = useFaceRecognitionConfig();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const processingTimesRef = useRef<number[]>([]);
   const lastAlertTimeRef = useRef<Map<string, number>>(new Map());
@@ -71,6 +74,8 @@ export function useStreamFaceDetection({
   const matchFaceWithRegistered = useCallback(
     async (
       faceEncoding: unknown,
+      // Padrao so para chamada direta: o detector sempre passa a tolerancia
+      // configurada pelo usuario (E156).
       thresholdDistance = 0.6
     ): Promise<{
       personId?: string;
@@ -166,7 +171,8 @@ export function useStreamFaceDetection({
               const [x, y, width, height] = face.bbox;
               const descriptor = face.descriptor;
               const matchResult = await matchFaceWithRegistered(
-                descriptor ? Array.from(descriptor) : null
+                descriptor ? Array.from(descriptor) : null,
+                configReconhecimento.matchThreshold
               );
               return {
                 id: `${cameraId}-face-${index}-${Date.now()}`,
@@ -235,6 +241,7 @@ export function useStreamFaceDetection({
       captureFrame,
       isProcessing,
       matchFaceWithRegistered,
+      configReconhecimento.matchThreshold,
       faceAPI,
       minConfidence,
       enableAlertSound,
