@@ -43,6 +43,8 @@ export interface RateLimitConfig {
 export const RATE_LIMITS = {
   /** AI-heavy endpoints (analyze-image, detect-behavior, etc.) */
   ai: { maxRequests: 10, windowMs: 60_000 } as RateLimitConfig,
+  /** Detecção de rosto no vídeo: a tela chama a cada 3 s (20 por minuto). */
+  rostoAoVivo: { maxRequests: 30, windowMs: 60_000 } as RateLimitConfig,
   /** Standard CRUD / read endpoints */
   standard: { maxRequests: 60, windowMs: 60_000 } as RateLimitConfig,
   /** Sensitive endpoints (admin-users, send notifications) */
@@ -149,7 +151,7 @@ function clienteServico() {
   const url = Deno.env.get('SUPABASE_URL');
   const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !chave) return null;
-  return createClient(url, chave, { auth: { persistSession: false } });
+  return createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
@@ -158,10 +160,7 @@ const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
  * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
  * o chamador decide cair para a memoria.
  */
-async function consumirNoBanco(
-  chave: string,
-  config: RateLimitConfig
-): Promise<boolean | null> {
+async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<boolean | null> {
   const supabase = clienteServico();
   if (!supabase) return null;
   try {

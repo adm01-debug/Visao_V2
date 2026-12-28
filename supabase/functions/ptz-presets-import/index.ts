@@ -6,6 +6,7 @@
 // Usa as credenciais persistidas em camera_ptz_config (mesmo padrão dos demais
 // edge functions PTZ), sem exigir que o cliente passe usuário/senha em claro.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -140,6 +141,8 @@ Deno.serve(async (req) => {
     const camera_id = body.camera_id;
     const mode = body.mode ?? 'list';
     if (!camera_id) return j({ error: 'camera_id_obrigatorio' }, 400);
+    const recusa = await recusaPorDono(admin, 'cameras', camera_id, user.id);
+    if (recusa) return j({ error: recusa.error }, recusa.status);
 
     // 1) Config PTZ (endpoint/porta/credenciais)
     const { data: cfg, error: cfgErr } = await admin
