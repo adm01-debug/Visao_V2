@@ -22,7 +22,8 @@
  * Uso: `npm run db:check:maintenance-console`
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { sep } from 'node:path';
 
 const failures = [];
 const query = (sql) =>
@@ -147,8 +148,17 @@ check(
   hook.includes('acknowledge_maintenance_alert'),
   'o hook do console parou de chamar o RPC de reconhecimento'
 );
-const app = readFileSync('src/App.tsx', 'utf8');
-check('UI', app.includes('/manutencao'), 'a rota /manutencao sumiu do App.tsx');
+// E185/D03: as rotas saíram do App.tsx para src/routes/ — o gate lê os dois.
+const app = ['src/App.tsx', ...(readdirSync('src/routes', { recursive: true }) || [])]
+  .filter((f) => typeof f === 'string' && f.endsWith('.tsx'))
+  .map((f) => (f.startsWith('src/') ? f : `src/routes/${f.split(sep).join('/')}`))
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
+check(
+  'UI',
+  app.includes('/manutencao'),
+  'a rota /manutencao sumiu das rotas (src/routes/ + App.tsx)'
+);
 check(
   'UI',
   /path="\/manutencao"[\s\S]{0,200}minRole="admin"/.test(app),
