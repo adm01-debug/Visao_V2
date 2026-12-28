@@ -96,6 +96,9 @@ export default tseslint.config(
     files: [
       'src/contexts/**/*.{ts,tsx}',
       'src/providers/**/*.{ts,tsx}',
+      // Arquivos de rota só exportam `lazy(() => import(...))` — não há componente
+      // local para o Fast Refresh preservar, então a regra não se aplica.
+      'src/routes/**/*.{ts,tsx}',
       'src/components/ui/**/*.{ts,tsx}',
       'src/lib/lazyLoad.tsx',
       'src/components/LazyComponent.tsx',
