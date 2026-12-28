@@ -373,7 +373,7 @@ A protecao de cada funcao vem de `supabase/config.toml`: `JWT exigido` = `verify
 | `device-connect`                | Conexao de dispositivo                 | padrao do projeto (JWT exigido) |
 | `evidence-seal`                 | Selagem de evidencia                   | padrao do projeto (JWT exigido) |
 | `evidence-share`                | Compartilhamento de evidencia          | padrao do projeto (JWT exigido) |
-| `export-my-data`                | Exportacao de dados (LGPD)             | JWT desligado                   |
+| `export-my-data`                | Desligada: responde 410                | JWT desligado                   |
 | `firmware-fingerprint`          | Fingerprint de firmware                | padrao do projeto (JWT exigido) |
 | `fleet-health`                  | Saude da frota de cameras              | JWT exigido                     |
 | `forget-user-media`             | Esquecimento de midia do usuario       | JWT exigido                     |
