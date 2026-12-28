@@ -28,8 +28,7 @@ Catálogo de widgets reutilizáveis do painel. O que está exportado aqui é o q
 
 Os blocos de layout (`WidgetWrapper`, `WidgetGrid`, `StatsCard`) e o seletor `WidgetCatalog` são os
 vivos. Os `Enhanced*` (`EnhancedWidgetWrapper`, `EnhancedWidgets`, `EnhancedWidgetCatalog`),
-`StatCard`, `MiniChart` e `EnhancedCameraGrid` foram apagados na E072: eram cópias que nenhuma tela
-usava. Os 9 widgets acima vêm de
+`StatCard` e `MiniChart` foram apagados na E072: eram cópias que nenhuma tela usava. Os 9 widgets acima vêm de
 `WIDGET_CATALOG` em `src/types/widgets.ts`.
 
 ## Uso
