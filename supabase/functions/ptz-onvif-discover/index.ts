@@ -2,6 +2,7 @@
 // Faz GetCapabilities + GetProfiles + GetPresets via SOAP com WS-UsernameToken (digest PasswordDigest).
 // Usado pelo AddCameraDialog e pelo painel PTZ para validar credenciais e importar presets.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -145,6 +146,10 @@ Deno.serve(async (req) => {
     const channel = payload.channel ?? 1;
     if (!endpoint || !username || !password) return j({ error: 'missing_fields' }, 400);
     if (!/^[a-zA-Z0-9.\-_:]+$/.test(endpoint)) return j({ error: 'invalid_endpoint' }, 400);
+    if (payload.camera_id) {
+      const recusa = await recusaPorDono(admin, 'cameras', payload.camera_id, user.id);
+      if (recusa) return j({ error: recusa.error }, recusa.status);
+    }
 
     const deviceUrl = `http://${endpoint}:${port}/onvif/device_service`;
     const mediaUrl = `http://${endpoint}:${port}/onvif/media_service`;
