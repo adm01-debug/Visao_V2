@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   ShieldX,
+  RotateCcw,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,8 @@ interface PersonDetailsDialogProps {
   onDelete: () => void;
   /** N-170: chamado depois de revogar/registrar consentimento, para recarregar a lista. */
   onConsentChanged?: () => void;
+  /** Cadastro arquivado volta a valer (reconhecer/autorizar) sem perder o histórico. */
+  onRestore?: (person: DbPerson) => void;
 }
 
 export function PersonDetailsDialog({
@@ -52,6 +55,7 @@ export function PersonDetailsDialog({
   onEdit,
   onDelete,
   onConsentChanged,
+  onRestore,
 }: PersonDetailsDialogProps) {
   const [recognitionLogs, setRecognitionLogs] = useState<DbRecognitionLog[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
@@ -304,10 +308,17 @@ export function PersonDetailsDialog({
             <Edit className="w-4 h-4 mr-2" />
             Editar
           </Button>
-          <Button variant="outline" onClick={onDelete}>
-            <Archive className="w-4 h-4 mr-2" />
-            Arquivar
-          </Button>
+          {person?.is_active === false && onRestore ? (
+            <Button variant="outline" onClick={() => person && onRestore(person)}>
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Reativar cadastro
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={onDelete}>
+              <Archive className="w-4 h-4 mr-2" />
+              Arquivar
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
