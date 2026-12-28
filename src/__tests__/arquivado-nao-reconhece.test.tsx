@@ -260,7 +260,7 @@ describe('rosto arquivado não casa', () => {
     banco.face_embeddings = embeddings;
     banco.registered_persons = [pessoaAtiva, pessoaArquivada];
     const { useReferenceFaceMatch } = await import('@/hooks/useReferenceFaceMatch');
-    const r = renderHook(() => useReferenceFaceMatch(), {
+    renderHook(() => useReferenceFaceMatch(), {
       wrapper: ({ children }) => envolver(children),
     });
     await waitFor(() => expect(consultas.some((c) => c.tabela === 'face_embeddings')).toBe(true));

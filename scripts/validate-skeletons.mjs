@@ -18,7 +18,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const SKIP_BUILD = process.argv.includes('--skip-build');
@@ -208,15 +208,22 @@ console.log(`\n🔎 Skeleton Validation Pipeline${SKIP_BUILD ? ' (--skip-build)'
 // 1. TypeScript
 run('type-check (tsc --noEmit)', 'npx', ['tsc', '--noEmit', '-p', 'tsconfig.json']);
 
-// 2. ESLint focado (não-fatal: alguns ambientes podem ter deps faltando)
+// 2. ESLint focado. Falha do ESLint reprova; só pula se o pacote nao existir.
 const lintTargets = [...TARGET_PAGES, `${SKELETON_DIR}`];
-const lintRes = spawnSync('npx', ['eslint', '--max-warnings', '0', ...lintTargets], {
-  encoding: 'utf8',
-  shell: process.platform === 'win32',
-});
-if (lintRes.status !== 0) {
-  console.log('▶ lint focado (eslint --max-warnings 0)… ⚠ (skipped — eslint indisponível)');
+const eslintInstalado = existsSync(join(process.cwd(), 'node_modules', 'eslint', 'package.json'));
+if (!eslintInstalado) {
+  console.log('▶ lint focado (eslint --max-warnings 0)… ⚠ (pulado — eslint nao instalado)');
 } else {
+  const lintRes = spawnSync('npx', ['eslint', '--max-warnings', '0', ...lintTargets], {
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
+  if (lintRes.status !== 0) {
+    console.log('▶ lint focado (eslint --max-warnings 0)… ✗');
+    if (lintRes.stdout) console.log(lintRes.stdout);
+    if (lintRes.stderr) console.error(lintRes.stderr);
+    process.exit(1);
+  }
   console.log('▶ lint focado (eslint --max-warnings 0)… ✓');
 }
 

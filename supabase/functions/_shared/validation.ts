@@ -216,6 +216,18 @@ export const adminUsersUpdateRoleSchema = z.object({
   new_role: z.enum(['admin', 'manager', 'operator', 'viewer']),
 });
 
+export const adminUsersInviteSchema = z.object({
+  action: z.literal('invite'),
+  email: z.string().trim().toLowerCase().email('E-mail inválido').max(255),
+  full_name: z.string().trim().max(100).optional(),
+  role: z.enum(['admin', 'manager', 'operator', 'viewer']),
+});
+
+export const adminUsersNewLinkSchema = z.object({
+  action: z.literal('new_link'),
+  user_id: z.string().uuid('user_id must be a valid UUID'),
+});
+
 // ==========================================
 // Validation helper
 // ==========================================

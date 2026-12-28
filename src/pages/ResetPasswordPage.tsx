@@ -19,7 +19,19 @@ import { PageMeta } from '@/components/PageMeta';
 import { PasswordStrength } from '@/components/ui/PasswordStrength';
 import { getPasswordStrength, SENHA_MINIMA } from '@/lib/passwordPolicy';
 
+/** Convite trazido pelo link que o administrador gera em Usuários. */
+const lerConvite = () => {
+  const dados = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const codigo = dados.get('convite');
+  if (!codigo) return null;
+  // Segundo link de quem já usou o convite: o servidor de login só aceita como troca de senha.
+  const tipo: 'invite' | 'recovery' = dados.get('tipo') === 'recovery' ? 'recovery' : 'invite';
+  return { codigo, tipo };
+};
+
 export default function ResetPasswordPage() {
+  const [convite] = useState(lerConvite);
+  const [conviteAceito, setConviteAceito] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -60,7 +72,23 @@ export default function ResetPasswordPage() {
 
     setIsLoading(true);
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
+      // O convite só é gasto aqui, com a senha já escolhida: abrir o link não o consome.
+      if (convite && !conviteAceito) {
+        const { error: conviteError } = await supabase.auth.verifyOtp({
+          type: convite.tipo,
+          token_hash: convite.codigo,
+        });
+        if (conviteError) {
+          setError('Convite vencido ou já usado. Peça um novo ao administrador.');
+          return;
+        }
+        setConviteAceito(true);
+      }
+      // `senha_criada` vai na mesma chamada: é o que diz ao administrador que o convite foi concluído.
+      const { error: updateError } = await supabase.auth.updateUser({
+        password,
+        data: { senha_criada: true },
+      });
       if (updateError) throw updateError;
 
       setIsSuccess(true);
@@ -103,14 +131,20 @@ export default function ResetPasswordPage() {
             </div>
             <div>
               <h1 className="font-bold text-2xl text-foreground">VISÃO</h1>
-              <p className="text-xs text-muted-foreground">Redefinir Senha</p>
+              <p className="text-xs text-muted-foreground">
+                {convite ? 'Criar acesso' : 'Redefinir Senha'}
+              </p>
             </div>
           </div>
 
           <Card>
             <CardHeader>
-              <CardTitle>Nova Senha</CardTitle>
-              <CardDescription>Digite sua nova senha abaixo</CardDescription>
+              <CardTitle>{convite ? 'Crie sua senha' : 'Nova Senha'}</CardTitle>
+              <CardDescription>
+                {convite
+                  ? 'Você foi convidado para o VISÃO. Escolha a senha que vai usar para entrar.'
+                  : 'Digite sua nova senha abaixo'}
+              </CardDescription>
             </CardHeader>
             <form onSubmit={handleSubmit}>
               <CardContent className="space-y-4">

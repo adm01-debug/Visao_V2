@@ -47,6 +47,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 import { CameraStreamCard } from '@/components/dashboard/CameraStreamCard';
+import { FiltroDeCameraAtivo } from '@/components/dashboard/FiltroDeCameraAtivo';
 import { PageContent } from '@/components/layout/MainLayout';
 import type { UICameraData } from '@/components/dashboard/CameraStreamCard';
 import { SettingsSheet } from '@/components/dashboard/SettingsSheet';
@@ -487,6 +488,12 @@ export function DashboardV2() {
                 )}
               </div>
             </div>
+            {alertFilters.cameraId !== 'all' && (
+              <FiltroDeCameraAtivo
+                nomeDaCamera={uiCameras.find((c) => c.id === alertFilters.cameraId)?.name}
+                onLimpar={() => setAlertFilters((prev) => ({ ...prev, cameraId: 'all' }))}
+              />
+            )}
             <div className="space-y-2">
               {paginatedAlerts.map((alert) => (
                 <AlertCard
@@ -506,7 +513,11 @@ export function DashboardV2() {
                     <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
                   </div>
                   <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
-                  <p className="text-xs text-muted-foreground">Nenhum alerta no momento</p>
+                  <p className="text-xs text-muted-foreground">
+                    {alertFilters.cameraId === 'all'
+                      ? 'Nenhum alerta no momento'
+                      : 'Nenhum alerta nesta câmera'}
+                  </p>
                 </div>
               )}
             </div>

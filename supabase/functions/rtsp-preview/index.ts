@@ -10,6 +10,7 @@
  *  - Requer JWT autenticado.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -103,6 +104,17 @@ Deno.serve(async (req) => {
     if (!rtspUrl && cameraId) {
       const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
       if (!serviceKey) return json(500, { error: 'service_role_not_configured' });
+      try {
+        const recusa = await recusaPorDono(
+          createClient(supabaseUrl, serviceKey),
+          'cameras',
+          cameraId,
+          userId
+        );
+        if (recusa) return json(recusa.status, { error: recusa.error });
+      } catch {
+        return json(500, { error: 'owner_check_failed' });
+      }
       try {
         const resolved = await fetch(`${supabaseUrl}/functions/v1/resolve-camera-url`, {
           method: 'POST',

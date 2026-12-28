@@ -1,7 +1,7 @@
 /**
  * VISÃO - Alert filtering utility
  */
-import { startOfDay, endOfDay, subDays, subHours, isWithinInterval } from 'date-fns';
+import { startOfDay, endOfDay, subDays, subHours } from 'date-fns';
 import type { AlertFilters } from './alertFilterTypes';
 
 export function filterAlerts<
@@ -30,16 +30,11 @@ export function filterAlerts<
           if (alertDate < subDays(now, 30)) return false;
           break;
         case 'custom':
-          if (filters.customDateStart && filters.customDateEnd) {
-            if (
-              !isWithinInterval(alertDate, {
-                start: startOfDay(filters.customDateStart),
-                end: endOfDay(filters.customDateEnd),
-              })
-            ) {
-              return false;
-            }
+          // Cada data vale sozinha: só a inicial é "de lá para cá", só a final é "até lá".
+          if (filters.customDateStart && alertDate < startOfDay(filters.customDateStart)) {
+            return false;
           }
+          if (filters.customDateEnd && alertDate > endOfDay(filters.customDateEnd)) return false;
           break;
       }
     }

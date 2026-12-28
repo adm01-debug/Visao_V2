@@ -158,7 +158,7 @@
 | N-300 | Registros de erro das edges | ⚠️ | E004, E199 |
 | N-301 | `config.toml` declara as edges | 🟨 | E102 |
 | N-302 | Deploy funcionando (Vercel) | 🟨 | E006, E007, E199 · D06 |
-| N-303 | Ambientes dev/staging/prod com domínios visao.app | 🟨 | E180 (guias sem domínio falso), fecha em E181 |
+| N-303 | Ambientes dev/staging/prod com domínios visao.app | ✅ | E180, E181 |
 | N-305 | Volumes /app/recordings, /app/logs, /app/models | ✅ | E180 |
 | N-306 | Dockerfile.dev, Dockerfile.prod, `docker-compose.test.yml`,… | ⬛ | excluído, ver excluidos.md |
 | N-307 | Deploy automático por GitHub Actions | ❌ | E116 |
@@ -167,11 +167,11 @@
 | N-310 | docker-compose dev e prod | ❌ | E126 · D02 |
 | N-311 | Kubernetes | ❌ | E086 · D02 |
 | N-313 | nx, turbo, pnpm-workspace, Renovate em dobro | ❌ | E083 |
-| N-314 | Versão de Node unificada | ✅ | E007, E180 |
+| N-314 | Versão de Node unificada | 🟨 | E007, E180 |
 | N-315 | Sentry | ❌ | E084 · D32 |
 | N-316 | APM e tracing (Datadog, OpenTelemetry, Better Stack, Vercel Analytics) | ❌ | E189 |
 | N-317 | Alertas de CPU, RAM, disco e taxa de erro | ❌ | E189 |
-| N-318 | Pasta e modelo de post-mortem | ✅ | E179 |
+| N-318 | Pasta e modelo de post-mortem | ❌ | E179 |
 | N-319 | Métrica por estágio (primeiro resultado × total) | ❌ | E166 |
 | N-320 | Detecção de travamento e queda de sessão | ❌ | E162 |
 | N-321 | Logs centralizados | ❌ | E189 |
@@ -181,7 +181,7 @@
 | N-325 | `runbook_url` dos alertas | ❌ | E129 |
 | N-326 | SLO e runbooks medem o site de produção | 🟨 | E127 · D06 |
 | N-327 | Silences do Alertmanager na tela /operations | ❌ | E025 · D01 |
-| N-328 | Runbooks de tiering e Glacier executáveis | ✅ | E179 |
+| N-328 | Runbooks de tiering e Glacier executáveis | ❌ | E179 |
 | N-329 | Watchdog do cofre avisa no Telegram | 🟨 | E008, E053, E054, E055, E059, E056 (mesmo assunto de N-053, N-055) |
 | N-330 | SLOs de produto medidos | ❌ | E133, E166 |
 | N-331 | Web Vitals com telemetria de campo | 🟨 | E065 |
@@ -193,24 +193,24 @@
 | N-338 | FPS, latência e consumo por câmera | ❌ | E153 |
 | N-339 | CD falha quando o build falha | ❌ | E116 |
 | N-341 | Validação do título da PR | ❌ | E169 · D21 |
-| N-342 | Comandos npm documentados que não existem | 🟨 | E181 |
+| N-342 | Comandos npm documentados que não existem | ✅ | E181 |
 | N-343 | Regras estritas de lint e TypeScript | ❌ | E172 |
 | N-344 | Hooks prepare-commit-msg, post-merge, post-checkout | ⬛ | excluído, ver excluidos.md |
-| N-345 | Proteção da main descrita como é | 🟨 | E181 |
+| N-345 | Proteção da main descrita como é | ✅ | E181 |
 | N-347 | Processo de release e versão | ❌ | E169 · D21 |
-| N-348 | Template de issue Documentation | ❌ | E181 |
-| N-349 | Secrets do GitHub documentados | ❌ | E181 |
+| N-348 | Template de issue Documentation | ✅ | E181 |
+| N-349 | Secrets do GitHub documentados | ✅ | E181 |
 | N-350 | ESLint como trava | ❌ | E117, E130 · D15 |
 | N-351 | Workflows que só fingem | 🟨 | E045, E114, E116 |
 | N-352 | Workflows reais com passos que não bloqueiam | ❌ | E045, E115, E130 · D15 |
 | N-353 | npm audit bloqueando high+ | ❌ | E045, E130 · D15 |
 | N-354 | Scripts npm quebrados | ❌ | E078 |
 | N-356 | Gates de layout estritos | ❌ | E118 |
-| N-357 | Gates do pre-push conforme o doc | ❌ | E181 |
+| N-357 | Gates do pre-push conforme o doc | ✅ | E181 |
 | N-358 | Guardrails de banco protegem o merge | ❌ | E124, E125, E198 · D10 |
 | N-359 | Trava de deploy por SLO | ❌ | E128 · D01 |
-| N-360 | Dead code estrito no semanal | ❌ | E181 |
-| N-361 | Notificação de CI no Slack | ❌ | E181 |
+| N-360 | Dead code estrito no semanal | ✅ | E181 |
+| N-361 | Notificação de CI no Slack | ✅ | E181 |
 | N-362 | Verificações da fase 3 da migração | 🟨 | E118 |
 | N-363 | TypeScript estrito em 100% | 🟨 | E172 |
 | N-364 | qa:gates ligado no CI | ❌ | excluído, ver excluidos.md |
@@ -233,12 +233,12 @@
 | N-382 | E2E de análise de reconhecimento e stream | ❌ | E167, E168 |
 | N-383 | Suíte de integração com banco descartável | ❌ | E099, E125 |
 | N-384 | Testes de performance (stress, render, memória) | ❌ | excluído, ver excluidos.md |
-| N-385 | Cobertura mínima | ✅ | E112, E183 |
+| N-385 | Cobertura mínima | 🟨 | E112, E183 |
 | N-386 | Stories do Storybook | ❌ | E087 · D16 |
 | N-387 | Temas, decorator e play functions do Storybook | ❌ | E087 · D16 |
-| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ✅ | E183 |
-| N-389 | MSW | ✅ | E080, E183 |
-| N-390 | Extras do teste de carga | ✅ | E183 |
+| N-388 | `UPDATE_VISUAL_BASELINES`=1 | ❌ | E183 |
+| N-389 | MSW | ❌ | E080, E183 |
+| N-390 | Extras do teste de carga | ❌ | E183 |
 | N-391 | Cypress E2E | 🟨 | E167, E168, E182 |
 | N-392 | E2E funcional por página | 🟨 | E167, E168 |
 | N-394 | Regressão visual com imagens de referência | 🟨 | D41 (E197) |
@@ -275,7 +275,7 @@
 | DIV-01 | Guia de CI diz que o repositório é privado | 🟨 | E007 |
 | DIV-02 | Guia de deploy diz que a Vercel falha na main | 🟨 | E006, E007, E199 (mesmo assunto de N-302) |
 | DIV-03 | Guias dizem que os lockfiles estão fora de paridade | 🟨 | E007 |
-| DIV-04 | Inventário de edges desatualizado | 🟨 | E184 |
+| DIV-04 | Inventário de edges desatualizado | ✅ | E184 |
 | DIV-05 | fleet-health marcada como pronta sem chamador | 🟨 | E085 (mesmo assunto de N-298) |
 | DIV-06 | Guia do banco diz que 14 crons chamam o host morto | 🟨 | E007 |
 | DIV-07 | migrate-helper dito removido mas presente | ✅ | excluído, ver excluidos.md |
@@ -341,10 +341,10 @@
 | OBS-D-01 | `CODE_MARKERS_TRACKING` com 25 pendências já resolvidas (D §Grep atual) | ❌ | E191 |
 | OBS-D-02 | Ação Gravar da regra chama função inexistente (D §Regras,… | ❌ | E053 |
 | OBS-E-01 | docs/agentes com fatos vencidos (E seção 1 e tabela CI/CD) | ❌ | E007 |
-| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ✅ | E116, E180 |
+| OBS-E-02 | Voltar versão em produção (E, tabela Infra, linha Rollback) | ❌ | E116, E180 |
 | OBS-E-03 | `version.json` do build (E, linha Deploy automático e item 4 dos… | ❌ | E019 |
 | OBS-E-04 | Checklist de release aponta o preview Lovable (E, tabela Testes) | ❌ | E169 |
-| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ✅ | E180 |
+| OBS-E-05 | Docs mandam clonar adm01-debug/vis-o (E, tabela Infra) | ❌ | E180 |
 | OBS-ESTADO-01 | READMEs de src descrevem código apagado | ❌ | E174 |
 | OBS-ESTADO-02 | Veredito e próximos passos do `ESTADO_ATUAL` superados | 🟨 | E001, E194, E200 |
 | OBS-ESTADO-03 | Registros de demonstração em placas e comportamento | ⚠️ | E003 |
