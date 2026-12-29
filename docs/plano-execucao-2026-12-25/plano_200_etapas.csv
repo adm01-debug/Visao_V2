@@ -66,7 +66,7 @@ E064,Aplicar a lista de segredos no banco e só depois publicar as edges de roti
 E065,Provar que as métricas de velocidade da tela chegam ao banco,3,N-331,verificação,R0,P,E005,E061 E063 E067 E068,,não,concluida,copilot,medido-em-producao,herdado,2026-12-27
 E066,Aplicar em produção a rotina que alimenta o mapa de calor,3,N-109,banco,R3,M,E016,,,sim,pendente,,,,
 E067,"Rodar no CI todos os testes das edges, não só os de uma pasta",3,N-374,ci,R3,P,E005,E059 E061 E065 E070,,sim,pendente,,,,
-E068,"Fazer o envio de alertas reportar falha de WhatsApp e de canal sem entrega, com teste",3,N-374,edge,R2,M,E067,E059 E063 E065 E070,,não,pendente,,,,
+E068,"Fazer o envio de alertas reportar falha de WhatsApp e de canal sem entrega, com teste",3,N-374,edge,R2,M,E067,E059 E063 E065 E070,,não,entregue,,938,send-alert-notification 2026-12-29,2026-12-29
 E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E056 E059 E065 E070,D23,não,entregue,,938,,2026-12-29
 E070,Avisar por issue quando o site ou o banco ficarem fora do ar,3,N-322,ci,R3,M,E006,E065 E067 E068 E069,D01,sim,pendente,,,,
 E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (20 itens, ver a matriz)",verificação,R0,M,E052 a E070,,,não,pendente,,,,
