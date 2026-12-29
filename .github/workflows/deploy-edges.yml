@@ -120,10 +120,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Pelo npm: `supabase/setup-cli` nao esta na lista de actions permitidas do repositorio, e o
+      # GitHub recusa o workflow inteiro antes do primeiro passo.
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@2.115.0
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
 
       - name: Recusar quando houver migration pendente
         env:
