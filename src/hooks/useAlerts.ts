@@ -123,7 +123,8 @@ export function useAlerts() {
       const { error } = await supabase.from('alerts').delete().eq('id', id);
 
       if (error) throw error;
-      // Don't update state here - realtime will handle it
+      // O banco arquiva em vez de apagar: não chega evento de exclusão para tirar da lista.
+      setAlerts((prev) => prev.filter((a) => a.id !== id));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao excluir alerta';
       toast.error(message);

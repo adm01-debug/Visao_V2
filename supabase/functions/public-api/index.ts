@@ -1280,12 +1280,14 @@ Deno.serve(async (req: Request) => {
     if (alertByIdMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('alerts')
-        .delete()
-        .eq('id', alertByIdMatch[1])
         .select('id')
+        .eq('id', alertByIdMatch[1])
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
+      // O banco arquiva em vez de apagar e por isso não devolve a linha: a leitura vem antes.
+      const { error: deleteError } = await supabase.from('alerts').delete().eq('id', data.id);
+      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
