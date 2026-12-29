@@ -45,12 +45,7 @@
     "size-limit",
     "@size-limit/file",
     "bundlesize",
-    "source-map-explorer",
-    "jest-axe",
-    "msw",
     "@storybook/.*",
-    "workbox-.*",
-    "vite-plugin-pwa",
     "@vitejs/plugin-react-swc",
     "react-is"
   ],
