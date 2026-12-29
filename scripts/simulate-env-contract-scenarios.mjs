@@ -23,9 +23,10 @@ const BASE = {
     'VITE_SUPABASE_URL="https://x.supabase.co"',
     'VITE_SUPABASE_PUBLISHABLE_KEY="k"',
     'VITE_SUPABASE_PROJECT_ID="pid"',
-    'VITE_MEDIAMTX_HLS_URL="https://s/hls"',
-    'VITE_MEDIAMTX_WEBRTC_URL="https://s/webrtc"',
-    'VITE_MEDIAMTX_RTSP_URL="rtsp://s:8554"',
+    'VITE_MEDIAMTX_HLS_URL="https://stream.vis-o.app"',
+    'VITE_MEDIAMTX_WEBRTC_URL="https://webrtc.vis-o.app"',
+    'VITE_MEDIAMTX_RTSP_URL="rtsp://stream.vis-o.app:8554"',
+    'VITE_MEDIA_INGEST_HOST="ingest.vis-o.app"',
   ].join('\n'),
   '.env.development': [
     'VITE_MEDIAMTX_HLS_URL=http://localhost:8888',
@@ -37,13 +38,15 @@ const BASE = {
     'VITE_SUPABASE_URL=https://x.supabase.co',
     'VITE_SUPABASE_PUBLISHABLE_KEY=',
     'VITE_SUPABASE_PROJECT_ID=pid',
-    'VITE_MEDIAMTX_HLS_URL=https://s/hls',
-    'VITE_MEDIAMTX_WEBRTC_URL=https://s/webrtc',
-    'VITE_MEDIAMTX_RTSP_URL=rtsp://s:8554',
+    'VITE_MEDIAMTX_HLS_URL=https://stream.vis-o.app',
+    'VITE_MEDIAMTX_WEBRTC_URL=https://webrtc.vis-o.app',
+    'VITE_MEDIAMTX_RTSP_URL=rtsp://stream.vis-o.app:8554',
+    'VITE_MEDIA_INGEST_HOST=ingest.vis-o.app',
   ].join('\n'),
   'src/hooks/useMediaMTX.ts':
     'const a=import.meta.env.VITE_MEDIAMTX_HLS_URL;const b=import.meta.env.VITE_MEDIAMTX_WEBRTC_URL;' +
-    'const c=import.meta.env.VITE_MEDIAMTX_RTSP_URL;export{a,b,c};',
+    'const c=import.meta.env.VITE_MEDIAMTX_RTSP_URL;' +
+    'const d=import.meta.env.VITE_MEDIA_INGEST_HOST;export{a,b,c,d};',
   'src/lib/supa.ts':
     'export const u=import.meta.env.VITE_SUPABASE_URL;export const k=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;',
 };
@@ -82,6 +85,32 @@ const scenarios = [
         '.env.production':
           'VITE_SUPABASE_URL=https://x.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=\nVITE_SUPABASE_PROJECT_ID=pid\n' +
           'VITE_MEDIAMTX_HLS_URL=https://s/hls\nVITE_MEDIAMTX_WEBRTC_URL=https://s/webrtc',
+      }),
+  },
+  {
+    name: 'E141: produção com host de exemplo (seudominio.com.br) → falha',
+    expect: 1,
+    build: () =>
+      makeWorkspace({
+        '.env.production':
+          'VITE_SUPABASE_URL=https://x.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=\n' +
+          'VITE_SUPABASE_PROJECT_ID=pid\nVITE_MEDIA_INGEST_HOST=ingest.vis-o.app\n' +
+          'VITE_MEDIAMTX_HLS_URL=https://stream.seudominio.com.br\n' +
+          'VITE_MEDIAMTX_WEBRTC_URL=https://webrtc.vis-o.app\n' +
+          'VITE_MEDIAMTX_RTSP_URL=rtsp://stream.vis-o.app:8554',
+      }),
+  },
+  {
+    name: 'E141: VITE_MEDIA_INGEST_HOST ausente em produção → falha',
+    expect: 1,
+    build: () =>
+      makeWorkspace({
+        '.env.production':
+          'VITE_SUPABASE_URL=https://x.supabase.co\nVITE_SUPABASE_PUBLISHABLE_KEY=\n' +
+          'VITE_SUPABASE_PROJECT_ID=pid\n' +
+          'VITE_MEDIAMTX_HLS_URL=https://stream.vis-o.app\n' +
+          'VITE_MEDIAMTX_WEBRTC_URL=https://webrtc.vis-o.app\n' +
+          'VITE_MEDIAMTX_RTSP_URL=rtsp://stream.vis-o.app:8554',
       }),
   },
   {

@@ -22,12 +22,24 @@ import { useMjpegConnection } from './video-stream/useMjpegConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
 import { logPreviewEvent } from '@/lib/previewTelemetry';
-import { useBandwidthMonitor } from '@/hooks/useBandwidthMonitor';
 import { useBandwidthSampler } from './video-stream/useBandwidthSampler';
 
 // ============================================
 // TIPOS DO HOOK
 // ============================================
+
+/**
+ * E145 — uma amostra de banda por minuto de reprodução. Formato idêntico ao
+ * `recordSample` do `useBandwidthMonitor`, para o player só repassar.
+ */
+export interface AmostraBanda {
+  camera_id: string;
+  bytes_received: number;
+  bitrate_kbps: number;
+  window_seconds: number;
+  resolution?: string;
+  stream_type?: 'main' | 'sub' | 'hls' | 'webrtc';
+}
 
 interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
   url: string;
@@ -37,6 +49,11 @@ interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
   cameraId?: string | null;
   /** E145: desliga a medição de banda quando o player não deve gravar amostra. */
   medirBanda?: boolean;
+  /**
+   * E145: quem grava a amostra (`recordSample` do `useBandwidthMonitor`). O
+   * player não importa o monitor para não exigir AuthProvider em todo lugar.
+   */
+  gravarAmostraBanda?: (input: AmostraBanda) => Promise<unknown>;
 }
 
 interface UseVideoStreamReturn {
@@ -72,6 +89,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     externalVideoRef,
     cameraId = null,
     medirBanda = true,
+    gravarAmostraBanda,
     onConnect,
     onDisconnect,
     onPlay,
@@ -130,14 +148,13 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // recebe um ref porque play/pause muda a cada momento e nao pode recriar o HLS.
   const medicaoAtivaRef = useRef(false);
   medicaoAtivaRef.current = medirBanda && state.status === 'playing' && !document.hidden;
-  const { recordSample } = useBandwidthMonitor();
   const { registrarFragmento } = useBandwidthSampler({
     ativoRef: medicaoAtivaRef,
     cameraId: medirBanda ? cameraId : null,
     resolution: state.stats.resolution
       ? `${state.stats.resolution.width}x${state.stats.resolution.height}`
       : null,
-    gravar: recordSample,
+    gravar: gravarAmostraBanda,
   });
 
   // Stats

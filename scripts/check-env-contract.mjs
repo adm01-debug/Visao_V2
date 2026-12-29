@@ -25,6 +25,31 @@ const SRC = 'src';
 
 // ── Contrato declarado ────────────────────────────────────────────────────
 // Cada grupo lista as vars e em quais .env elas SÃO OBRIGATÓRIAS.
+/**
+ * E141 — endereco oficial do servidor de video. O placeholder `seudominio.com.br`
+ * chegou ao build de producao e o site publicado falava com um host inexistente.
+ * Estes sao os unicos hosts aceitos em .env.production para o grupo de video.
+ */
+const PRODUCTION_MEDIA_HOST = 'vis-o.app';
+
+/**
+ * Host do valor de uma var de video: aceita URL completa (rtsp/https/wss) ou
+ * so o host, como VITE_MEDIA_INGEST_HOST.
+ */
+function hostDeUrl(valor) {
+  const bruto = String(valor ?? '')
+    .replace(/^["']|["']$/g, '')
+    .trim()
+    .replace(/\/+$/, '');
+  const m = bruto.match(/^[a-z0-9+]+:\/\/(?:[^@/]*@)?([^/:?#]+)/i);
+  if (m) return m[1].toLowerCase();
+  return /^[a-z0-9.-]+$/i.test(bruto) ? bruto.toLowerCase() : null;
+}
+
+function ehHostOficial(host) {
+  return !!host && (host === PRODUCTION_MEDIA_HOST || host.endsWith(`.${PRODUCTION_MEDIA_HOST}`));
+}
+
 const CONTRACT = [
   {
     group: 'streaming',
@@ -33,6 +58,16 @@ const CONTRACT = [
     requiredIn: ['.env.example', '.env.development', '.env.production'],
     mustBeUsed: true, // cada var precisa ser lida em src/ (sem órfão)
     governCode: true, // src só pode ler VITE_MEDIAMTX_* que estejam no contrato
+    hostOficial: true, // E141: em produção só vale o domínio oficial de vídeo
+  },
+  {
+    group: 'video-ingest',
+    prefix: /^VITE_MEDIA_INGEST_/,
+    vars: ['VITE_MEDIA_INGEST_HOST'],
+    requiredIn: ['.env.example', '.env.production'],
+    mustBeUsed: true,
+    governCode: true,
+    hostOficial: true, // E141: em produção só vale o domínio oficial de vídeo
   },
   {
     group: 'supabase',
@@ -158,6 +193,29 @@ if (existsSync(SRC))
       }
     }
   }
+
+// D) E141) .env.production nao pode voltar a apontar para host de exemplo.
+if (declared['.env.production']) {
+  const prodValores = new Map();
+  for (const raw of readFileSync('.env.production', 'utf8').split('\n')) {
+    const m = raw.trim().match(/^(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)$/);
+    if (m) prodValores.set(m[1], m[2]);
+  }
+  for (const c of CONTRACT) {
+    if (!c.hostOficial) continue;
+    for (const v of c.vars) {
+      const valor = prodValores.get(v);
+      if (valor === undefined) continue;
+      const host = hostDeUrl(valor);
+      if (!ehHostOficial(host)) {
+        errors.push(
+          `[${c.group}] .env.production:${v} aponta para "${host ?? valor}", ` +
+            `fora do dominio oficial ${PRODUCTION_MEDIA_HOST}.`
+        );
+      }
+    }
+  }
+}
 
 // ── Relatório ──────────────────────────────────────────────────────────────
 if (errors.length) {

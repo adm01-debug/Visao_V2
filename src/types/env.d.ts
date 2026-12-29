@@ -23,6 +23,8 @@ interface ImportMetaEnv {
   readonly VITE_MEDIAMTX_HLS_URL: string;
   readonly VITE_MEDIAMTX_WEBRTC_URL: string;
   readonly VITE_MEDIAMTX_RTSP_URL: string;
+  /** E141: host de ENVIO (push) da camera, lido em CameraIngestPushCard. */
+  readonly VITE_MEDIA_INGEST_HOST: string;
 
   // WebRTC/WHEP (N-027) — JSON de RTCIceServer[] (STUN/TURN). Opcional: sem ela
   // o player usa STUN público padrão.
