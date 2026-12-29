@@ -91,6 +91,8 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // `failed` por erro, sem repetir enquanto o estado nao mudar.
   const inicioConexaoRef = useRef<number>(0);
   const telemetriaRef = useRef({ started: false, failed: false });
+  // `onConnect` so pode avisar sucesso de verdade (E134), nao o fim da tentativa.
+  const avisouConectadoRef = useRef(false);
 
   // State management
   const { state, updateState, setStatus, setError, clearError, resetState } =
@@ -246,6 +248,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const connect = useCallback(async () => {
     inicioConexaoRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
     telemetriaRef.current = { started: false, failed: false };
+    avisouConectadoRef.current = false;
     switch (protocol) {
       case 'hls':
         await connectHLS();
@@ -260,8 +263,14 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
         await connectNative();
         break;
     }
+  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, url]);
+
+  useEffect(() => {
+    if (state.status !== 'playing') return;
+    if (avisouConectadoRef.current) return;
+    avisouConectadoRef.current = true;
     onConnect?.();
-  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, onConnect, url]);
+  }, [state.status, onConnect]);
 
   useEffect(() => {
     connectRef.current = connect;
