@@ -28,7 +28,7 @@ E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e u
 E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,pendente,,,,
 E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,pendente,,,,
 E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,
-E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,pendente,,,,
+E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,implementado,,https://github.com/adm01-debug/Visao_V2/pull/902,,2026-12-29
 E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,,,sim,pendente,,,,
 E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,copilot,resolvido-por-terceiros,herdado,2026-12-27
 E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,pendente,,,,
@@ -71,14 +71,14 @@ E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E0
 E070,Avisar por issue quando o site ou o banco ficarem fora do ar,3,N-322,ci,R3,M,E006,E065 E067 E068 E069,D01,sim,pendente,,,,
 E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (20 itens, ver a matriz)",verificação,R0,M,E052 a E070,,,não,pendente,,,,
 E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,concluida,copilot,#815,,2026-12-27
-E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,pendente,,,,
-E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,pendente,,,,
+E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/901,,2026-12-29
+E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/903,,2026-12-29
 E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,pendente,,,,
 E076,Apagar componentes duplicados de ui/ e 3 da raiz que nenhuma tela usa,4,N-247 N-221,limpeza,R1,M,E075,E073 E074 E077 E078,,não,pendente,,,,
 E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,pendente,,,,
 E078,Remover comandos npm e scripts de shell que não fazem o que dizem,4,N-354 N-365,limpeza,R1,P,E005,E075 E076 E077 E079,,não,concluida,copilot,789,aguardando-ci,2026-12-26
-E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,pendente,,,,
-E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,concluida,copilot,791,aguardando-ci,2026-12-26
+E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/904,,2026-12-29
+E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,implementado,copilot,https://github.com/adm01-debug/Visao_V2/pull/905,aguardando-ci,2026-12-29
 E081,"Apagar 3 módulos sem uso de src/lib, os índices sem importador e corrigir o guia de tipos",4,N-399 N-430 N-435 OBS-15-05 N-434 OBS-A3-03,limpeza,R0,M,E005,E079 E080 E082 E083,,não,concluida,copilot,#884,,2026-12-30
 E082,"Remover 7 pastas de componente duplicado, a tela antiga de aviso e as peças soltas",4,OBS-15-02 OBS-15-03,limpeza,R0,P,E005,E080 E081 E083 E084,,não,concluida,implementado,,2026-12-27,
 E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313,limpeza,R0,P,E005,E081 E082 E084 E085,,não,concluida,implementado,,2026-12-27,
@@ -142,7 +142,7 @@ E140,Subir o servidor de vídeo e provar com uma câmera sintética,6,N-033,infr
 E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,pendente,,,,
 E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,implementado,,897,,
 E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,implementado,,https://github.com/adm01-debug/Visao_V2/pull/899,,2026-12-29
-E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,pendente,,,,
+E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,implementado,,,,
 E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,pendente,,,,
 E146,Executar de fato os reinícios de stream e registrar o resultado,6,N-041,edge,R3,M,E009 E144,E145 E147 E148 E149,,sim,pendente,,,,
 E147,Publicar a imagem do agente local por workflow,6,N-406,ci,R3,M,E018,E143 E144 E145 E146,,sim,pendente,,,,
