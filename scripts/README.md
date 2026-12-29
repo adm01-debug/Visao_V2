@@ -20,6 +20,22 @@ Utility scripts for VIS-O development and operations.
 | `check-supabase-build-env.mjs`        | Gate de build: resolve as `VITE_SUPABASE_*` como o Vite resolve (arquivos `.env` + `process.env`, com `process.env` ganhando) e falha (exit 1) se `VITE_SUPABASE_URL` ou `VITE_SUPABASE_PUBLISHABLE_KEY` vierem vazias ou com forma invalida. Existe porque o bundle de producao saiu sem elas e o site servia tela branca (`supabaseUrl is required`); o `check-env-contract` confere nome nos arquivos `.env`, nao o valor resolvido. Roda dentro de `npm run build`, antes do `vite build`                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `check-edge-deployed.mjs`             | Gate da ponte cron ? edge: chama cada diretoria de `supabase/functions/` em producao (POST com a chave publicavel de `.env.production`, sobrescrevivel por `SUPABASE_URL`/`SUPABASE_ANON_KEY`) e falha (exit 1) quando alguma tem codigo no repo mas responde 404 `NOT_FOUND` em producao. Existe porque o `pg_cron` conta sucesso quando o `net.http_post` e despachado, mesmo com 404: em 2026-12-13 o `net._http_response` registrava 126 respostas 404 por hora (3.024/dia) enquanto `cron.job_run_details` mostrava 485 execucoes `succeeded` e zero falhas. Exit 2 = nao deu para medir (sem URL/chave, timeout, erro de rede) ? erro de medicao nunca vira `ok`. `npm run db:check:edge-deployed`                                                                                                                                                                                                          |
 
+### `check-edge-version.mjs` — edge publicada atrás do repositório (E098)
+
+`check-edge-deployed` diz se a edge **existe** em produção; esta diz se está
+**atualizada**. Compara o `updated_at` de cada função publicada (API de gestão)
+com o último commit que tocou a pasta da edge e os `_shared` que ela importa.
+
+```bash
+export SUPABASE_ACCESS_TOKEN=...   # ver docs/runbooks/DeployEdgeFunctions.md
+npm run db:check:edge-version
+npm run db:check:edge-version -- --json
+```
+
+Exit `1` com edge atrasada ou `verify_jwt` divergente do `supabase/config.toml`,
+exit `2` quando não dá para medir (sem token, sem git, erro de rede).
+Não publica nada e nunca imprime o token.
+
 ### Gates de banco (`npm run db:check:*`)
 
 Cada guard `scripts/check-*.mjs` valida um contrato do banco real (o apontado por `SUPABASE_DB_URL`) rodando
