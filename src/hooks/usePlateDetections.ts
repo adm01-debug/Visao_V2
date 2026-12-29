@@ -202,7 +202,7 @@ export function usePlateDetections() {
       const { error } = await supabase.from('plate_detections').delete().eq('id', id);
       if (error) throw error;
       setDetections((prev) => prev.filter((d) => d.id !== id));
-      toast.success('Detecção removida');
+      toast.success('Detecção arquivada');
     } catch {
       toast.error('Erro ao remover detecção');
     }
@@ -266,7 +266,7 @@ export function usePlateDetections() {
       const { error } = await supabase.from('registered_plates').delete().eq('id', id);
       if (error) throw error;
       setRegisteredPlates((prev) => prev.filter((p) => p.id !== id));
-      toast.success('Placa removida');
+      toast.success('Placa arquivada');
     } catch {
       toast.error('Erro ao remover placa');
     }

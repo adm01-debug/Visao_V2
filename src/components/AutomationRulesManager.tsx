@@ -221,7 +221,8 @@ export function AutomationRulesManager() {
           <DialogHeader>
             <DialogTitle>Excluir Regra</DialogTitle>
             <DialogDescription>
-              Tem certeza que deseja excluir esta regra? Esta ação não pode ser desfeita.
+              A regra para de agir e sai da lista. Ela fica arquivada, e um administrador consegue
+              desfazer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

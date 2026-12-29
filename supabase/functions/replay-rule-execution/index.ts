@@ -103,6 +103,7 @@ serve(async (req) => {
     .from('rule_executions')
     .select('id, rule_id, alert_id, user_id')
     .eq('id', executionId)
+    .is('archived_at', null)
     .maybeSingle();
   if (execErr) {
     log.error('execution_lookup_failed', { error: execErr.message });
