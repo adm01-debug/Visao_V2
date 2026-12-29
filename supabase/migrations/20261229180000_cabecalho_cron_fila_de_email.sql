@@ -49,6 +49,6 @@ AS $function$
     )
     else '{}'::jsonb
   end
-$function$
+$function$;
 
 COMMIT;
