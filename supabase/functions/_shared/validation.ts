@@ -233,6 +233,11 @@ export const adminUsersNewLinkSchema = z.object({
   user_id: z.string().uuid('user_id must be a valid UUID'),
 });
 
+export const adminUsersUnblockSchema = z.object({
+  action: z.literal('unblock'),
+  user_id: z.string().uuid('user_id must be a valid UUID'),
+});
+
 // ==========================================
 // Validation helper
 // ==========================================

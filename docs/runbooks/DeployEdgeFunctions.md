@@ -17,6 +17,7 @@ Comportamento sem configuracao:
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Segredo `SUPABASE_ACCESS_TOKEN` ausente   | avisa e **nao publica**; este runbook continua valendo                                                                               |
 | Schema do banco divergente do repositorio | **para antes** de publicar, porque a edge pode depender de coluna que ainda nao existe. Migration nunca e aplicada por este workflow |
+| Ambiente `production` sem aprovador       | avisa no comeco e **pula a publicacao**; cadastre em Settings, Environments, production, Required reviewers                          |
 | Ambiente `production` com aprovacao       | cada execucao espera o clique de quem tem permissao                                                                                  |
 
 Depois de publicar, o job roda `npm run db:check:edge-version` e falha se alguma edge ficou atrasada.
