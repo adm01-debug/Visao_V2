@@ -265,7 +265,7 @@ vis-o/
 
 | Função                  | Endpoint                   | Descrição                    |
 | ----------------------- | -------------------------- | ---------------------------- |
-| analyze-image           | `/analyze-image`           | Análise de imagem com GPT-4V |
+| analyze-image           | `/analyze-image`           | Análise de imagem (SiliconFlow) |
 | detect-faces            | `/detect-faces`            | Detecção de rostos           |
 | compare-faces           | `/compare-faces`           | Comparação facial            |
 | generate-face-encoding  | `/generate-face-encoding`  | Gerar encoding 128D          |
