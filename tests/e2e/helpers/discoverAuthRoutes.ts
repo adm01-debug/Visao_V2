@@ -93,6 +93,10 @@ function parseRoutes(src: string): RouteEntry[] {
     // varrer o preview de build resultaria em 404 garantido.
     const prefix = cleaned.slice(Math.max(0, m.index - 80), m.index);
     if (/\{[A-Z_]*DEV[A-Z_]*\s*&&\s*\(?\s*$/.test(prefix)) continue;
+    // Segunda forma de porteiro dev (N-167): a propria pagina e uma const que
+    // nasce `null` fora do dev, ex. `{CoveragePage && (<Route path="/coverage"`.
+    // Sem isto a varredura pedia /coverage no preview de build e tomava 404.
+    if (/\{\s*[A-Z]\w*\s*&&\s*\(?\s*$/.test(prefix)) continue;
     if (/Protected(Layout)?Route/.test(element)) {
       out.push({ path, hasLayout: /ProtectedLayoutRoute/.test(element) });
     }
