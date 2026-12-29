@@ -100,7 +100,7 @@ E098,Mostrar quais edges em produção estão atrás do repositório,5,N-297,inf
 E099,Criar o comando que roda as provas de permissão do banco num Postgres descartável,5,N-383,teste,R1,G,E005,E094 E100 E101 E103,,não,concluida,copilot,,,2026-12-29
 E100,Validar com schema o corpo das edges de equipamento,5,N-151,edge,R2,M,E005,E098 E099 E101 E102,,não,pendente,,,,
 E101,"Validar com schema o corpo das edges de mídia, evidência e administração",5,N-151,edge,R2,M,E005,E099 E100 E102 E103,,não,concluida,copilot,,,2026-12-29
-E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N-301,infra,R2,M,E005,E100 E101 E104 E106,,não,pendente,,,,
+E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N-301,infra,R2,M,E005,E100 E101 E104 E106,,não,concluida,copilot,,,2026-12-29
 E103,Publicar as edges alteradas automaticamente após o merge,5,N-297,ci,R3,M,E098 E102,E100 E101 E104 E105,D30,sim,pendente,,,,
 E104,Neutralizar a migration de agendamento que já foi superada,5,OBS-BANCO-01,banco,R2,P,E005,E101 E102 E103 E107,,não,pendente,,,,
 E105,Preparar um banco local descartável para os testes de tela,5,OBS-12-01,teste,R2,G,E104,E101 E103 E107 E108,D11,não,concluida,copilot,#927,n/a,2026-12-29
