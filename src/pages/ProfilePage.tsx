@@ -4,17 +4,18 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { User, Shield, Camera, Bell, Save, Loader2, Upload, Trash2, ImagePlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { User, Shield, Bell, Save, Loader2, Upload, Trash2, ImagePlus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
-import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAvatarUpload } from '@/hooks/useAvatarUpload';
+import { useUserRole, type AppRole } from '@/hooks/useUserRole';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
@@ -22,16 +23,23 @@ import { reassinarUrlDoAvatar } from '@/lib/avatarUrl';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { AccountDeletionCard } from '@/components/security';
+import { ResumoDoPerfil } from '@/components/profile/ResumoDoPerfil';
+
+const PAPEIS: Record<AppRole, string> = {
+  admin: 'Administrador',
+  manager: 'Gerente',
+  operator: 'Operador',
+  viewer: 'Visualizador',
+};
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const { role, loading: carregandoPapel } = useUserRole();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { uploading, uploadAvatar, removeAvatar, avatarUrl, setAvatarUrl } = useAvatarUpload();
 
   const [isLoading, setIsLoading] = useState(false);
   const [fullName, setFullName] = useState('');
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [pushNotifications, setPushNotifications] = useState(true);
 
   // Load profile data
   useEffect(() => {
@@ -176,7 +184,7 @@ export default function ProfilePage() {
             <div className="flex items-center justify-center gap-2">
               <Badge variant="secondary">
                 <Shield className="mr-1 h-3 w-3" />
-                Administrador
+                {carregandoPapel ? 'Carregando…' : PAPEIS[role]}
               </Badge>
             </div>
 
@@ -251,69 +259,20 @@ export default function ProfilePage() {
                 <Bell className="h-4 w-4" />
                 Preferências de Notificação
               </h4>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label htmlFor="emailNotifications">Notificações por E-mail</Label>
-                    <p className="text-sm text-muted-foreground">
-                      Receba alertas importantes por e-mail
-                    </p>
-                  </div>
-                  <Switch
-                    id="emailNotifications"
-                    checked={emailNotifications}
-                    onCheckedChange={setEmailNotifications}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label htmlFor="pushNotifications">Notificações Push</Label>
-                    <p className="text-sm text-muted-foreground">
-                      Receba notificações no navegador
-                    </p>
-                  </div>
-                  <Switch
-                    id="pushNotifications"
-                    checked={pushNotifications}
-                    onCheckedChange={setPushNotifications}
-                  />
-                </div>
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-sm text-muted-foreground">
+                  Escolha por onde e em que horário receber alertas.
+                </p>
+                <Button variant="outline" asChild>
+                  <Link to="/notification-settings">Configurar notificações</Link>
+                </Button>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Stats Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Camera className="h-5 w-5" />
-            Estatísticas de Uso
-          </CardTitle>
-          <CardDescription>Seu resumo de atividade no sistema</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-4">
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-3xl font-bold text-primary">12</p>
-              <p className="text-sm text-muted-foreground">Câmeras Monitoradas</p>
-            </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-3xl font-bold text-warning">47</p>
-              <p className="text-sm text-muted-foreground">Alertas Hoje</p>
-            </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-3xl font-bold text-success">98%</p>
-              <p className="text-sm text-muted-foreground">Taxa de Detecção</p>
-            </div>
-            <div className="text-center p-4 bg-muted/50 rounded-lg">
-              <p className="text-3xl font-bold text-foreground">30</p>
-              <p className="text-sm text-muted-foreground">Dias Ativos</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <ResumoDoPerfil userId={user?.id} contaDesde={user?.created_at} />
 
       <AccountDeletionCard />
     </PageContent>

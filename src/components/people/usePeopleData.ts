@@ -124,7 +124,7 @@ export function usePeopleData() {
         .delete()
         .eq('id', deleteConfirm.id);
       if (error) throw error;
-      toast.success('Pessoa removida');
+      toast.success('Pessoa arquivada');
       loadPeople();
     } catch {
       toast.error('Erro ao remover');

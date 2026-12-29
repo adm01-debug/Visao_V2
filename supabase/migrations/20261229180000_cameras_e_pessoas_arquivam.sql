@@ -1,7 +1,7 @@
 -- Excluir câmera ou pessoa passa a arquivar. Continua a 20261229170000 (mesmos gatilhos e funções).
 --
--- Câmera arquivada: sai das telas e das rotinas; gravações, eventos, zonas, credencial e o resto do
--- que é dela ficam como estão, porque a linha não some e a cascata não dispara.
+-- Câmera arquivada: sai das telas e das rotinas, com as zonas dela; alertas, gravações, credencial e o
+-- resto do que é dela ficam como estão, porque a linha não some e a cascata não dispara.
 -- Pessoa arquivada: sai do reconhecimento na hora, junto com os rostos dela. Rosto, foto e registro
 -- de consentimento ficam guardados.
 --
@@ -18,8 +18,8 @@
 --   DROP TRIGGER trg_aa_arquivo_so_pelo_servidor ON public.face_embeddings;
 --   DROP FUNCTION public.tg_recusa_item_arquivado() CASCADE;
 --   DROP FUNCTION public.listar_arquivados();
---   e recriar, da 20261229170000: tg_arquivo_so_pelo_servidor, tg_arquivar_no_lugar_de_excluir,
---   resumo_arquivados, listar_arquivados e desarquivar; nas três rotinas do item 5, tirar o filtro. As colunas podem ficar.
+--   e recriar, da 20261229170000: tg_arquivar_no_lugar_de_excluir, resumo_arquivados,
+--   listar_arquivados e desarquivar; nas três rotinas do item 5, tirar o filtro. As colunas podem ficar.
 
 BEGIN;
 
@@ -46,29 +46,6 @@ CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channe
   WHERE nvr_id IS NOT NULL AND archived_at IS NULL;
 
 -- 2. Excluir vira arquivar --------------------------------------------------------------------------
--- Novo aqui: linha arquivada não se edita. A regra de leitura só a esconde de quem filtra; uma edição
--- sem filtro ainda a alcançaria. Vale também para as tabelas da 20261229170000.
-CREATE OR REPLACE FUNCTION public.tg_arquivo_so_pelo_servidor()
-RETURNS trigger
-LANGUAGE plpgsql
-SET search_path = ''
-AS $$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    IF num_nonnulls(NEW.archived_at, NEW.archived_by, NEW.archived_reason) = 0 THEN
-      RETURN NEW;
-    END IF;
-  ELSIF OLD.archived_at IS NOT NULL THEN
-    RETURN NULL;
-  ELSIF (NEW.archived_at, NEW.archived_by, NEW.archived_reason)
-        IS NOT DISTINCT FROM (OLD.archived_at, OLD.archived_by, OLD.archived_reason) THEN
-    RETURN NEW;
-  END IF;
-  RAISE EXCEPTION 'Arquivar é pela exclusão ou por limpar_dados' USING ERRCODE = '42501';
-END;
-$$;
-REVOKE ALL ON FUNCTION public.tg_arquivo_so_pelo_servidor() FROM PUBLIC, anon, authenticated;
-
 CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -81,8 +58,22 @@ BEGIN
       WHERE id = $1 AND archived_at IS NULL', TG_TABLE_NAME)
     USING OLD.id, 'Excluído na lista';
 
-  -- Os rostos vão junto, com a mesma marca: é por ela que voltam com a pessoa.
-  IF TG_TABLE_NAME = 'registered_persons' THEN
+  -- O que é da linha vai junto, com a mesma marca: é por ela que volta. Câmera leva as zonas, zona leva
+  -- os eventos, pessoa leva os rostos.
+  IF TG_TABLE_NAME = 'cameras' THEN
+    UPDATE public.zone_events e
+       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+      FROM public.zones z
+     WHERE z.id = e.zone_id AND z.camera_id = OLD.id
+       AND z.archived_at IS NULL AND e.archived_at IS NULL;
+    UPDATE public.zones
+       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+     WHERE camera_id = OLD.id AND archived_at IS NULL;
+  ELSIF TG_TABLE_NAME = 'zones' THEN
+    UPDATE public.zone_events
+       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+     WHERE zone_id = OLD.id AND archived_at IS NULL;
+  ELSIF TG_TABLE_NAME = 'registered_persons' THEN
     UPDATE public.face_embeddings
        SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
      WHERE person_id = OLD.id AND archived_at IS NULL;
@@ -179,6 +170,9 @@ AS $$
     SELECT 'zone_events', "timestamp", archived_at, archived_by, archived_reason
       FROM public.zone_events WHERE archived_at IS NOT NULL AND user_id = auth.uid()
     UNION ALL
+    SELECT 'zones', NULL, archived_at, archived_by, archived_reason
+      FROM public.zones WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
     SELECT 'cameras', NULL, archived_at, archived_by, archived_reason
       FROM public.cameras WHERE archived_at IS NOT NULL AND user_id = auth.uid()
     UNION ALL
@@ -225,8 +219,17 @@ BEGIN
     SELECT 'recognition_logs', r.user_id, r.archived_at, r.archived_by, r.archived_reason, NULL
       FROM public.recognition_logs r WHERE r.archived_at IS NOT NULL
     UNION ALL
-    SELECT 'zone_events', z.user_id, z.archived_at, z.archived_by, z.archived_reason, NULL
-      FROM public.zone_events z WHERE z.archived_at IS NOT NULL
+    -- Evento arquivado por si; o que foi com a zona volta com ela.
+    SELECT 'zone_events', e.user_id, e.archived_at, e.archived_by, e.archived_reason, NULL
+      FROM public.zone_events e
+      LEFT JOIN public.zones z ON z.id = e.zone_id
+     WHERE e.archived_at IS NOT NULL AND z.archived_at IS DISTINCT FROM e.archived_at
+    UNION ALL
+    -- Zona arquivada por si; a que foi com a câmera volta com ela.
+    SELECT 'zones', z.user_id, z.archived_at, z.archived_by, z.archived_reason, z.name
+      FROM public.zones z
+      LEFT JOIN public.cameras c ON c.id = z.camera_id
+     WHERE z.archived_at IS NOT NULL AND c.archived_at IS DISTINCT FROM z.archived_at
     UNION ALL
     SELECT 'cameras', c.user_id, c.archived_at, c.archived_by, c.archived_reason, c.name
       FROM public.cameras c WHERE c.archived_at IS NOT NULL
@@ -265,13 +268,28 @@ BEGIN
     RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
   END IF;
   IF _tabela IS NULL OR _tabela NOT IN (
-    'alerts', 'analysis_history', 'recognition_logs', 'zone_events',
+    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events',
     'cameras', 'registered_persons', 'face_embeddings'
   ) THEN
     RAISE EXCEPTION 'Tabela desconhecida' USING ERRCODE = '22023';
   END IF;
 
-  IF _tabela = 'registered_persons' THEN
+  IF _tabela IN ('cameras', 'zones') THEN
+    UPDATE public.zone_events e
+       SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
+      FROM public.zones z
+      LEFT JOIN public.cameras c ON c.id = z.camera_id
+     WHERE z.id = e.zone_id AND z.archived_at = _arquivado_em AND e.archived_at = _arquivado_em
+       AND CASE _tabela WHEN 'zones' THEN z.user_id = _dono
+                        ELSE c.user_id = _dono AND c.archived_at = _arquivado_em END;
+  END IF;
+  IF _tabela = 'cameras' THEN
+    UPDATE public.zones z
+       SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
+      FROM public.cameras c
+     WHERE c.id = z.camera_id AND c.user_id = _dono
+       AND c.archived_at = _arquivado_em AND z.archived_at = _arquivado_em;
+  ELSIF _tabela = 'registered_persons' THEN
     UPDATE public.face_embeddings f
        SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
       FROM public.registered_persons g

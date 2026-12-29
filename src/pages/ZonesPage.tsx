@@ -303,7 +303,9 @@ export function ZonesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir a zona <strong>{deleteConfirm?.name}</strong>?
+              A zona <strong>{deleteConfirm?.name}</strong> e os eventos dela saem das listas, e as
+              regras ligadas a ela param de disparar. Tudo fica arquivado, e um administrador
+              consegue desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

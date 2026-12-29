@@ -4,6 +4,7 @@ import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsSection } from './SettingsSection';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import type {
@@ -13,6 +14,8 @@ import type {
   AnalysisSettings,
   FaceRecognitionSettings,
 } from './types';
+
+const TABELAS_DO_AVISO = ['cameras', 'alerts', 'registered_persons'] as const;
 
 interface Props {
   stats: SystemStats;
@@ -83,6 +86,8 @@ export function SystemSettingsTab({
           </Card>
         ))}
       </div>
+
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
 
       <SettingsSection
         title="Armazenamento"
