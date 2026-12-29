@@ -18,6 +18,10 @@ verify_jwt = true
 [functions.camera-health-monitor]
 verify_jwt = true
 
+# E058: leitor da fila de e-mail de notification_dispatches (chamado por cron).
+[functions.notification-email-dispatch]
+verify_jwt = false
+
 [functions.camera-io-control]
 verify_jwt = true
 
