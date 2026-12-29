@@ -2,13 +2,10 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Activity, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { ExportMenu } from '@/components/ExportMenu';
 import { LazyCameraMap as CameraMap } from '@/components/LazyCameraMap';
 import { StreamCameraCard } from './StreamCameraCard';
 import { UICameraData } from './types';
 import { CameraLayout } from '@/components/CameraLayoutControls';
-import type { DbCamera } from '@/hooks/useCameras';
-import { exportCameras } from '@/lib/exportUtils';
 
 interface DashboardCameraGridProps {
   uiCameras: UICameraData[];
@@ -16,7 +13,6 @@ interface DashboardCameraGridProps {
   normalCameras: UICameraData[];
   onlineCameras: number;
   totalCameras: number;
-  cameras: DbCamera[];
   cameraLayout: CameraLayout;
   enableStreams: boolean;
   showMap: boolean;
@@ -44,7 +40,6 @@ function DashboardCameraGridComponent({
   normalCameras,
   onlineCameras,
   totalCameras,
-  cameras,
   cameraLayout,
   enableStreams,
   showMap,
@@ -76,11 +71,6 @@ function DashboardCameraGridComponent({
             {onlineCameras}/{totalCameras} online
           </Badge>
         </div>
-        <ExportMenu
-          onExportCSV={() => exportCameras(cameras, 'csv')}
-          onExportPDF={() => exportCameras(cameras, 'pdf')}
-          disabled={cameras.length === 0}
-        />
       </div>
 
       {priorityCameras.length > 0 && (

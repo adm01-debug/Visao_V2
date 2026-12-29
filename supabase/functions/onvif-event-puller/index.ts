@@ -131,6 +131,7 @@ Deno.serve(async (req) => {
   const { data: cameras } = await admin
     .from('cameras')
     .select('id, user_id, is_active')
+    .is('archived_at', null)
     .in('id', [...configById.keys()]);
 
   const cameraById = new Map<string, CameraRow>();

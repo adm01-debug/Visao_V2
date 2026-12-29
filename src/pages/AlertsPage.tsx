@@ -31,11 +31,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
-import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
 import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { PageMeta } from '@/components/PageMeta';
-import { exportAlerts } from '@/lib/exportUtils';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -274,10 +272,6 @@ export function AlertsPage() {
                 Marcar todos como lidos
               </Button>
             )}
-            <ExportMenu
-              onExportCSV={() => exportAlerts(filteredAlerts, 'csv')}
-              onExportPDF={() => exportAlerts(filteredAlerts, 'pdf')}
-            />
           </div>
         </div>
 

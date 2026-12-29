@@ -156,6 +156,7 @@ Deno.serve(async (req) => {
     const { data: camera } = await scopedClient
       .from('cameras')
       .select('id, user_id')
+      .is('archived_at', null)
       .eq('id', payload.camera_id)
       .maybeSingle();
     if (!camera) return j({ error: 'camera_not_found' }, 404);

@@ -6,16 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  FlaskConical,
-  Camera,
-  Shield,
-  RefreshCw,
-  Trash2,
-  Download,
-  BellOff,
-  Repeat2,
-} from 'lucide-react';
+import { FlaskConical, Camera, Shield, RefreshCw, Trash2, BellOff, Repeat2 } from 'lucide-react';
 import { PageContent } from '@/components/layout/MainLayout';
 import { PageMeta } from '@/components/PageMeta';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,13 +52,6 @@ interface ShadowExecution {
 }
 
 const ALL = '__all__';
-
-function toCsvCell(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  const s = String(value).replace(/\r?\n/g, ' ').trim();
-  if (/[",;]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
 
 export default function TestModePage() {
   const { activeSession, stop, refetch: refetchSession } = useTestMode();
@@ -170,59 +154,6 @@ export default function TestModePage() {
       return true;
     });
   }, [executions, cameraFilter, ruleFilter, zoneFilter]);
-
-  const handleExportCsv = () => {
-    if (filtered.length === 0) {
-      toast.info('Nada para exportar', {
-        description: 'Ajuste os filtros ou aguarde novas detecções.',
-      });
-      return;
-    }
-    const headers = [
-      'triggered_at',
-      'execution_id',
-      'rule_id',
-      'rule_name',
-      'category',
-      'severity',
-      'camera_id',
-      'camera_name',
-      'zone_id',
-      'zone_name',
-      'status',
-      'actions_executed',
-      'match_reason',
-      'snapshot_url',
-    ];
-    const rows = filtered.map((e) => [
-      e.triggered_at,
-      e.id,
-      e.rule_id,
-      e.rule?.name ?? '',
-      e.rule?.category ?? '',
-      e.rule?.severity ?? '',
-      e.alert?.camera_id ?? '',
-      e.alert?.camera_name ?? '',
-      e.rule?.zone_id ?? '',
-      e.rule?.zone_id ? (zonesMap[e.rule.zone_id] ?? '') : '',
-      e.status,
-      (e.actions_executed ?? []).join('|'),
-      e.alert?.message ?? e.error_message ?? '',
-      e.alert?.thumbnail ?? '',
-    ]);
-    const csv = [headers, ...rows].map((r) => r.map(toCsvCell).join(',')).join('\n');
-    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    a.href = url;
-    a.download = `test-mode-detections-${stamp}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    toast.success('CSV exportado', { description: `${filtered.length} detecção(ões).` });
-  };
 
   const invokePromote = async (payload: { executionIds?: string[]; sessionId?: string }) => {
     const { data, error } = await supabase.functions.invoke('promote-test-executions', {
@@ -535,16 +466,6 @@ export default function TestModePage() {
               >
                 <Repeat2 className={`mr-2 h-4 w-4 ${isBatchReplaying ? 'animate-spin' : ''}`} />
                 {isBatchReplaying ? 'Reprocessando…' : `Replay filtradas (${filtered.length})`}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleExportCsv}
-                disabled={filtered.length === 0}
-                title="Exportar detecções filtradas em CSV"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Exportar CSV ({filtered.length})
               </Button>
             </div>
           </CardTitle>
