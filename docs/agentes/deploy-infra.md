@@ -44,6 +44,16 @@ Porta do container: o `Dockerfile` e `nginx-unprivileged` e escuta em **8080** (
 **Dominios mortos:** `vis-o.app` nao resolve (DNS sem registro) e `visao.app` nao e do dono. Nao cite
 nenhum dos dois como endereco do sistema.
 
+Medido de novo em 2026-12-29: `visao-v2-kappa.vercel.app` -> **200**; `vis-o.app`, `staging.vis-o.app`,
+`app.vis-o.app` e `dev.vis-o.app` -> **000** (falha de DNS); `visao.app` -> 200, mas serve o site de CAD de
+terceiro (`<title>Enhance any CAD drawing easily...`), **nao** o Visao. Nenhum subdominio `*.vis-o.app`
+existe.
+
+Por isso `k8s/ingress.yaml`, que ainda aponta para `vis-o.app` / `www.vis-o.app`, nao esta publicando nada:
+o cluster nao e usado (o deploy real e Vercel) e o host do ingress e inexistente. Se algum dia o cluster for
+ligado, o host tem de ser preenchido com um dominio registrado de verdade. Os dois alvos que respondem estao
+listados em `scripts/ci/check-uptime.mjs` (`ALVOS_OFICIAIS`) e sao os unicos a usar em monitoracao.
+
 ## 2. Oito alvos declarados, zero automatizados
 
 `docs/estado/05-INFRA-CI.md:305-330` mediu os arquivos de plataforma na raiz. Resumo e as contradições

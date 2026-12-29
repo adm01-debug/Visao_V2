@@ -1,8 +1,13 @@
 # VISAO - E070: verificacao externa de disponibilidade (decisao D01-A).
 #
-# Consulta a cada 15 min a edge publica `health` e a pagina inicial. Se as 3
-# tentativas falharem, abre (ou comenta) uma issue com a label `uptime`; quando
-# voltar, comenta e fecha a mesma issue. Nao usa service_role nem JWT.
+# Consulta a cada 15 min as duas URLs de `ALVOS_OFICIAIS` em
+# `scripts/ci/check-uptime.mjs`: a pagina inicial em `visao-v2-kappa.vercel.app`
+# e a edge publica `health`. Se as 3 tentativas falharem, abre (ou comenta) uma
+# issue com a label `uptime`; quando voltar, comenta e fecha a mesma issue. Nao
+# usa service_role nem JWT.
+#
+# Nao aponte para `vis-o.app`: o dominio nao resolve em DNS (medido 29/12/2026).
+# `visao.app` existe, mas e site de CAD de terceiro.
 name: Uptime
 
 on:

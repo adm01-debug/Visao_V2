@@ -18,6 +18,18 @@ import process from 'node:process';
 
 // Endereco oficial conferido em 29/12/2026: `vis-o.app` nao resolve em DNS.
 export const ALVO_PADRAO = 'https://visao-v2-kappa.vercel.app';
+
+/**
+ * Os dois enderecos publicos de verdade. `vis-o.app`, que aparece em
+ * `k8s/ingress.yaml`, na documentacao e nos planos antigos, NAO resolve em DNS
+ * (conferido em 29/12/2026: `curl` devolve 000 e `getent hosts` nao acha).
+ * `visao.app` responde 200, mas e de terceiro (site de CAD), nao do dono.
+ * Nao acrescente nenhum dos dois aqui.
+ */
+export const ALVOS_OFICIAIS = [
+  'https://visao-v2-kappa.vercel.app',
+  'https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/health',
+];
 export const TENTATIVAS = 3;
 export const ESPERA_MS = 20_000;
 export const TIMEOUT_MS = 10_000;
