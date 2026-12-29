@@ -4,8 +4,8 @@
  *
  * Por que existe: `.env.test` aponta para `http://localhost:54321`, mas nada
  * subia esse banco. Sem ele, `tests/e2e/global-setup.ts` cria usuario de teste e
- * troca o papel dele pelo `service_role` no projeto que estiver configurado — e
- * em 02/12/2026 esse projeto era o de producao (12-SESSAO §5.5).
+ * troca o papel dele pelo `service_role` no projeto que estiver configurado â€” e
+ * em 02/12/2026 esse projeto era o de producao (12-SESSAO Â§5.5).
  *
  * Travas:
  *   * Nunca aponta para a nuvem: recusa se `VITE_SUPABASE_URL`/`SUPABASE_URL`
@@ -149,8 +149,7 @@ function montarWorkdir() {
 conferirAmbiente();
 
 const versao = spawnSync(CLI, ['--version'], { encoding: 'utf8' });
-if (versao.status !== 0)
-  falhar(`CLI do Supabase nao encontrada no PATH (esperado ${CLI} ${VERSION}).`, 2);
+if (versao.status !== 0) falhar(`CLI do Supabase nao encontrada no PATH (esperado ${CLI} ${VERSION}).`, 2);
 
 if (parar) {
   rodar('stop', ['--no-backup']);
@@ -160,9 +159,13 @@ if (parar) {
 
 montarWorkdir();
 
-// ── 1. Subir o banco e aplicar todas as migrations ──────────────────────────
+// â”€â”€ 1. Subir o banco e aplicar todas as migrations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 rodar('start');
-rodar('db', ['reset', '--local']);
+
+// `db push --local` aplica migrations por cima do banco ja de pe: se uma
+// migration para no meio, as anteriores ficam gravadas e a causa aparece no
+// erro em vez de derrubar os containers (o que `start` fazia).
+const migrations = rodar('db', ['push', '--local'], true);
 
 const saida = rodar('status', ['-o', 'json']);
 let chaves;
@@ -191,7 +194,5 @@ if (json) {
     // A service key e segredo: mostra so o prefixo.
     console.log(`  ${k}=${k === 'SUPABASE_SERVICE_ROLE_KEY' ? `${v.slice(0, 12)}...` : v}`);
   }
-  console.log(
-    `\nPara rodar as specs contra ele: VITE_SUPABASE_URL=${env.VITE_SUPABASE_URL} npx playwright test`
-  );
+  console.log(`\nPara rodar as specs contra ele: VITE_SUPABASE_URL=${env.VITE_SUPABASE_URL} npx playwright test`);
 }
