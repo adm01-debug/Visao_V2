@@ -54,3 +54,43 @@ export interface PortProbeState {
   nextStep: string | null;
   error: string | null;
 }
+
+/** Resultado do "Testar & descobrir" do PTZ. */
+export interface DiscoverState {
+  loading: boolean;
+  ok: boolean | null;
+  message: string | null;
+  model?: string | null;
+  presets?: number;
+}
+
+/** Resposta de `onvif-autodiscover` (só os campos lidos no formulário). */
+export interface AutodiscoverResult {
+  rtsp_primary?: string | null;
+  rtsp_substream?: string | null;
+  ptz_capable?: boolean | null;
+  profile_id?: string | null;
+  profiles?: number | null;
+  onvif?: { port?: number | null } | null;
+  device?: { manufacturer?: string | null; model?: string | null } | null;
+}
+
+export interface PortProbeResult {
+  port: number;
+  reachable: boolean;
+  latency_ms: number | null;
+  http_status: number | null;
+  reason: string | null;
+}
+
+export interface PortProbePayload {
+  error?: string | null;
+  hint?: string | null;
+  results?: PortProbeResult[];
+  summary?: {
+    open: number[];
+    suggested_onvif: number[];
+    suggested_rtsp: number[];
+  } | null;
+  next_step?: string | null;
+}

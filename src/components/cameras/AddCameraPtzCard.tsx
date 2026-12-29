@@ -5,7 +5,9 @@
  * mesmo JSX, agora com estado e ações chegando por props.
  */
 import type { UseFormReturn } from 'react-hook-form';
-import { Eye, EyeOff, Gamepad2 } from 'lucide-react';
+import { Eye, EyeOff, Gamepad2, Loader2, Search, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -17,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PTZ_PROTOCOLS, type AddCameraFormValues, type PtzProtocol } from './addCameraSchema';
+import type { DiscoverState } from './addCameraDiscoverTypes';
 
 export interface AddCameraPtzCardProps {
   form: UseFormReturn<AddCameraFormValues>;
@@ -24,6 +27,8 @@ export interface AddCameraPtzCardProps {
   ptzSpeed: number;
   showPtzPass: boolean;
   onTogglePtzPass: () => void;
+  discover: DiscoverState;
+  onDiscoverPtz: () => void;
 }
 
 export function AddCameraPtzCard({
@@ -32,6 +37,8 @@ export function AddCameraPtzCard({
   ptzSpeed,
   showPtzPass,
   onTogglePtzPass,
+  discover,
+  onDiscoverPtz,
 }: AddCameraPtzCardProps) {
   return (
     <div className="space-y-3 rounded-md border border-primary/30 bg-primary/5 p-3">
@@ -151,7 +158,7 @@ export function AddCameraPtzCard({
           type="button"
           size="sm"
           variant="secondary"
-          onClick={handleDiscoverPtz}
+          onClick={onDiscoverPtz}
           disabled={discover.loading}
         >
           {discover.loading ? (

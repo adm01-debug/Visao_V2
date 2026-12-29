@@ -36,8 +36,11 @@ import { PrivateHostBlockedWizard, type PrivateHostResolution } from './PrivateH
 import { AddCameraDiscoverCard } from './AddCameraDiscoverCard';
 import { AddCameraPtzCard } from './AddCameraPtzCard';
 import type {
+  AutodiscoverResult,
   AutoDiscoverErrorDetail,
   AutoDiscoverState,
+  DiscoverState,
+  PortProbePayload,
   RelayAgentOption,
 } from './addCameraDiscoverTypes';
 
@@ -127,14 +130,6 @@ const DEFAULTS: AddCameraFormValues = {
     default_speed: 0.5,
   },
 };
-
-interface DiscoverState {
-  loading: boolean;
-  ok: boolean | null;
-  message: string | null;
-  model?: string | null;
-  presets?: number;
-}
 
 /** Mascara qualquer credencial antes de aparecer em toast/log. */
 function safeErrorMessage(err: unknown): string {
@@ -1340,6 +1335,8 @@ export function AddCameraDialog({
               ptzSpeed={ptzSpeed}
               showPtzPass={showPtzPass}
               onTogglePtzPass={() => setShowPtzPass((v) => !v)}
+              discover={discover}
+              onDiscoverPtz={handleDiscoverPtz}
             />
           )}
 
