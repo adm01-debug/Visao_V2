@@ -49,7 +49,12 @@ import type { PersonStay, PersonTimeline, PersonTransit } from './personTimeline
 /* ========================================================================== */
 
 export const ATTESTATION_FORMAT = 'visao.timeline.attestation';
-export const ATTESTATION_VERSION = 1;
+/**
+ * v2 (E163/N-093): acrescenta `provenanceSummary` — de onde veio cada leitura.
+ * Documento v1, sem o campo, continua conferindo como íntegro.
+ */
+export const ATTESTATION_VERSION = 2;
+export const ATTESTATION_VERSION_V1 = 1;
 export const ATTESTATION_ALGORITHM = 'SHA-256';
 
 /**
@@ -102,7 +107,11 @@ export type AttestationCaveatCode =
   | 'truncated_result'
   | 'subject_mismatch'
   | 'no_observation'
-  | 'single_camera';
+  | 'single_camera'
+  /** E163: parte das leituras veio de modelo ou IA, não de pessoa ou sensor. */
+  | 'provenance_unusable'
+  /** E163: não é possível dizer de onde veio a leitura. */
+  | 'provenance_unknown';
 
 export interface AttestationCaveat {
   readonly code: AttestationCaveatCode;
@@ -120,6 +129,8 @@ const WEAKENING: ReadonlySet<AttestationCaveatCode> = new Set<AttestationCaveatC
   'excluded_spoof_suspect',
   'excluded_unidentified',
   'truncated_result',
+  'provenance_unusable',
+  'provenance_unknown',
 ]);
 
 /** Ressalvas que tornam a trajetória autocontraditória. */
@@ -170,6 +181,41 @@ export interface AttestationInput {
   readonly issuance: AttestationIssuance;
   /** Selo de um manifesto de vídeo relacionado. Referência, nunca reafirmação (D1). */
   readonly relatedExportRootHash?: string | null;
+  /** E163: de onde veio cada leitura. Ausente = procedência não informada. */
+  readonly provenance?: readonly ReadingSource[] | Readonly<Record<string, number>> | null;
+}
+
+/* ========================================================================== */
+/*  Procedência das leituras (E163 / N-093)                                   */
+/* ========================================================================== */
+
+/**
+ * Origem declarada de uma leitura. Os mesmos quatro valores que o selo da tela
+ * usa (`src/lib/provenance/readingProvenance.ts`); `unknown` é ausência de
+ * declaração, nunca um palpite.
+ */
+export type ReadingSource = 'human' | 'sensor' | 'model' | 'llm' | 'unknown';
+
+export const READING_SOURCES: readonly ReadingSource[] = ['human', 'sensor', 'model', 'llm', 'unknown'];
+
+/**
+ * Origens que servem como prova de trajetória. Modelo e IA participam da
+ * leitura, mas não sustentam sozinhos uma afirmação sobre onde alguém esteve.
+ */
+const ATTESTABLE_SOURCES: ReadonlySet<ReadingSource> = new Set<ReadingSource>([
+  'human',
+  'sensor',
+]);
+
+/** Resumo de procedência que entra no documento e no selo. */
+export interface ProvenanceSummary {
+  /** Contagem por origem — sempre com as quatro origens medidas mais `unknown`. */
+  readonly bySource: Readonly<Record<ReadingSource, number>>;
+  readonly total: number;
+  /** Origens que aparecem na leitura; vazio quando não há declaração. */
+  readonly sources: readonly ReadingSource[];
+  /** Todas as leituras vieram de origem aceitável como prova. */
+  readonly attestable: boolean;
 }
 
 /** Permanência em forma canônica — o que a corrente cobre. */
@@ -209,6 +255,11 @@ export interface TimelineAttestation {
   readonly stays: readonly AttestedStay[];
   readonly transits: readonly AttestedTransit[];
   readonly relatedExportRootHash: string | null;
+  /**
+   * E163: de onde veio cada leitura. Ausente em documentos v1 — um v1 íntegro
+   * continua conferindo como íntegro, só não declara procedência.
+   */
+  readonly provenanceSummary?: ProvenanceSummary | null;
   /** Fora do selo do vídeo; dentro do selo deste documento. */
   readonly issuance: AttestationIssuance;
   readonly howToVerify: readonly string[];
@@ -247,7 +298,8 @@ function pushCaveat(
  */
 export function assessTimeline(
   timeline: PersonTimeline,
-  subject: AttestationSubject
+  subject: AttestationSubject,
+  provenance?: ProvenanceSummary | null
 ): { verdict: AttestationVerdict; caveats: readonly AttestationCaveat[] } {
   const caveats: AttestationCaveat[] = [];
 
@@ -332,6 +384,7 @@ export function assessTimeline(
     );
   }
 
+  caveats.push(...provenanceCaveats(provenance ?? null));
   caveats.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
 
   const contested = caveats.some((c) => CONTESTING.has(c.code));
@@ -339,6 +392,93 @@ export function assessTimeline(
   if (timeline.stays.length === 0) return { verdict: 'inconclusive', caveats };
   const weakened = caveats.some((c) => WEAKENING.has(c.code));
   return { verdict: weakened ? 'partial' : 'corroborated', caveats };
+}
+
+/**
+ * Normaliza a procedência declarada. Aceita a lista solta de origens (uma por
+ * leitura) ou um resumo já contado. Ordem das chaves é fixa, então o JSON que
+ * entra no documento é sempre canônico.
+ */
+export function summarizeProvenance(
+  input:
+    | readonly ReadingSource[]
+    | Readonly<Record<string, number>>
+    | ProvenanceSummary
+    | null
+    | undefined
+): ProvenanceSummary | null {
+  if (input == null) return null;
+  if (typeof (input as ProvenanceSummary).bySource === 'object' && (input as ProvenanceSummary).total) {
+    const normalized = summarizeProvenance({
+      ...(input as ProvenanceSummary).bySource,
+    } as Readonly<Record<string, number>>);
+    return normalized;
+  }
+  const counts: Record<ReadingSource, number> = {
+    human: 0,
+    sensor: 0,
+    model: 0,
+    llm: 0,
+    unknown: 0,
+  };
+
+  if (Array.isArray(input)) {
+    for (const source of input) {
+      if ((READING_SOURCES as readonly string[]).includes(source)) {
+        counts[source as ReadingSource] += 1;
+      } else {
+        counts.unknown += 1;
+      }
+    }
+  } else {
+    for (const source of READING_SOURCES) {
+      const raw = (input as Readonly<Record<string, number>>)[source];
+      const value = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+      counts[source] = value;
+    }
+  }
+
+  const total = READING_SOURCES.reduce((sum, source) => sum + counts[source], 0);
+  if (total === 0) return null;
+
+  const sources = READING_SOURCES.filter((source) => counts[source] > 0);
+  const attestable = sources.every((source) => ATTESTABLE_SOURCES.has(source));
+
+  return { bySource: counts, total, sources, attestable };
+}
+
+/**
+ * Ressalvas de procedência. Ausência de declaração **não** vira sensor: a
+ * trajetória fica parcial e o documento diz por quê.
+ */
+export function provenanceCaveats(summary: ProvenanceSummary | null): AttestationCaveat[] {
+  if (!summary) {
+    return [
+      {
+        code: 'provenance_unknown',
+        count: 1,
+        detail:
+          'Nenhuma leitura trouxe a origem declarada: não é possível dizer se veio de pessoa, sensor, modelo ou IA.',
+      },
+    ];
+  }
+  const out: AttestationCaveat[] = [];
+  if (summary.bySource.unknown > 0) {
+    out.push({
+      code: 'provenance_unknown',
+      count: summary.bySource.unknown,
+      detail: `${summary.bySource.unknown} de ${summary.total} leituras sem origem declarada.`,
+    });
+  }
+  const derived = summary.bySource.model + summary.bySource.llm;
+  if (derived > 0) {
+    out.push({
+      code: 'provenance_unusable',
+      count: derived,
+      detail: `${derived} de ${summary.total} leituras vieram de modelo ou IA, não de pessoa ou sensor.`,
+    });
+  }
+  return out;
 }
 
 function computeStats(timeline: PersonTimeline): TimelineEvidenceStats {
@@ -439,6 +579,9 @@ function attestationBody(a: Omit<TimelineAttestation, 'rootHash'>): string {
     genesis: a.genesis,
     howToVerify: a.howToVerify,
     issuance: a.issuance,
+    ...(a.version >= ATTESTATION_VERSION && a.provenanceSummary != null
+      ? { provenanceSummary: a.provenanceSummary }
+      : {}),
     relatedExportRootHash: a.relatedExportRootHash,
     stats: a.stats,
     stays: a.stays.map((s) => JSON.parse(stayPayload(s)) as unknown),
@@ -455,7 +598,8 @@ export async function buildTimelineAttestation(
   input: AttestationInput,
   hashFn: HashFn = sha256Hex
 ): Promise<TimelineAttestation> {
-  const { verdict, caveats } = assessTimeline(input.timeline, input.subject);
+  const provenanceSummary = summarizeProvenance(input.provenance);
+  const { verdict, caveats } = assessTimeline(input.timeline, input.subject, provenanceSummary);
   const stays = input.timeline.stays.map(toAttestedStay);
   const transits = input.timeline.transits.map(toAttestedTransit);
   const chain = await buildAttestationChain(stays, hashFn);
@@ -474,6 +618,7 @@ export async function buildTimelineAttestation(
     stays,
     transits,
     relatedExportRootHash: input.relatedExportRootHash ?? null,
+    provenanceSummary,
     issuance: input.issuance,
     howToVerify: ATTESTATION_HOW_TO_VERIFY,
     disclosure: ATTESTATION_DISCLOSURE,
@@ -556,6 +701,8 @@ const CAVEAT_LABEL: Record<AttestationCaveatCode, string> = {
   subject_mismatch: 'Permanência de outra pessoa',
   no_observation: 'Nenhuma permanência na janela',
   single_camera: 'Câmera única',
+  provenance_unusable: 'Leitura vinda de modelo ou IA',
+  provenance_unknown: 'Origem da leitura não declarada',
 };
 
 export function describeCaveat(code: AttestationCaveatCode): string {
