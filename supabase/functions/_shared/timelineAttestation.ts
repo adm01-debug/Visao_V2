@@ -579,9 +579,7 @@ function attestationBody(a: Omit<TimelineAttestation, 'rootHash'>): string {
     genesis: a.genesis,
     howToVerify: a.howToVerify,
     issuance: a.issuance,
-    ...(a.version >= ATTESTATION_VERSION && a.provenanceSummary != null
-      ? { provenanceSummary: a.provenanceSummary }
-      : {}),
+    ...(a.provenanceSummary != null ? { provenanceSummary: a.provenanceSummary } : {}),
     relatedExportRootHash: a.relatedExportRootHash,
     stats: a.stats,
     stays: a.stays.map((s) => JSON.parse(stayPayload(s)) as unknown),
@@ -649,6 +647,8 @@ export async function verifyTimelineAttestation(
   }
 
   const { rootHash: _ignored, ...body } = attestation;
+  // O selo cobre o que o documento declara — inclusive a ausência de
+  // procedência num v1 antigo. O conferente não inventa campo (E163).
   const rootMatches = (await hashText(attestationBody(body), hashFn)) === attestation.rootHash;
 
   const recomputed = recomputeVerdictFromDocument(attestation);

@@ -6,6 +6,7 @@ import {
   buildTimelineAttestation,
   describeAttestationVerdict,
   describeCaveat,
+  summarizeProvenance,
   verifyTimelineAttestation,
   type AttestationInput,
 } from '../timelineAttestation';
@@ -50,7 +51,11 @@ const timeline = (over: Partial<PersonTimeline> = {}): PersonTimeline => ({
   ...over,
 });
 
-const input = (tl: PersonTimeline, personId: string | null = 'p1'): AttestationInput => ({
+const input = (
+  tl: PersonTimeline,
+  personId: string | null = 'p1',
+  provenance: AttestationInput['provenance'] = ['sensor', 'sensor', 'human', 'sensor']
+): AttestationInput => ({
   attestationId: 'att-1',
   subject: { personId, label: 'Fulano' },
   window: { fromUtc: '2026-07-01T00:00:00.000Z', toUtc: '2026-07-01T01:00:00.000Z' },
@@ -60,13 +65,59 @@ const input = (tl: PersonTimeline, personId: string | null = 'p1'): AttestationI
     issuedBy: 'operador@visao',
     sourceSystem: 'visao/1.0',
   },
+  provenance,
 });
 
 describe('assessTimeline', () => {
   it('corrobora trajetória limpa', () => {
-    const { verdict, caveats } = assessTimeline(timeline(), { personId: 'p1', label: null });
+    const { verdict, caveats } = assessTimeline(
+      timeline(),
+      { personId: 'p1', label: null },
+      summarizeProvenance(['sensor', 'human'])
+    );
     expect(verdict).toBe('corroborated');
     expect(caveats).toHaveLength(0);
+  });
+
+  it('nunca presume sensor quando a origem da leitura não foi declarada', () => {
+    const { verdict, caveats } = assessTimeline(timeline(), { personId: 'p1', label: null });
+    expect(verdict).toBe('partial');
+    expect(caveats.map((c) => c.code)).toEqual(['provenance_unknown']);
+  });
+
+  it('trata leitura de modelo ou de IA como não probatória', () => {
+    const summary = summarizeProvenance(['sensor', 'llm', 'model']);
+    expect(summary).toMatchObject({ total: 3, attestable: false });
+    const { verdict, caveats } = assessTimeline(
+      timeline(),
+      { personId: 'p1', label: null },
+      summary
+    );
+    expect(verdict).toBe('partial');
+    const derived = caveats.find((c) => c.code === 'provenance_unusable');
+    expect(derived?.count).toBe(2);
+  });
+
+  it('resume a procedência com as cinco origens, sempre na mesma ordem', () => {
+    const summary = summarizeProvenance({ llm: 1, sensor: '3' as unknown as number, human: 2 });
+    expect(summary?.bySource).toEqual({ human: 2, sensor: 0, model: 0, llm: 1, unknown: 0 });
+    expect(summary?.sources).toEqual(['human', 'llm']);
+    expect(summarizeProvenance([])).toBeNull();
+    expect(summarizeProvenance(null)).toBeNull();
+  });
+
+  it('documento v1 sem procedência continua conferindo como íntegro', async () => {
+    // v1 não tinha o campo e o selo também não o cobria: um documento antigo,
+    // com o selo que ele recebeu, nunca pode passar a ser acusado de alterado.
+    const semProcedencia = await buildTimelineAttestation({ ...input(timeline()), provenance: null });
+    const v1 = { ...semProcedencia, version: 1 } as typeof semProcedencia;
+    expect(v1.version).toBe(1);
+
+    expect(semProcedencia.provenanceSummary).toBeNull();
+    const conferido = await verifyTimelineAttestation(semProcedencia);
+    expect(conferido.firstBrokenIndex).toBeNull();
+    expect(conferido.rootMatches).toBe(true);
+    expect(conferido.intact).toBe(true);
   });
 
   it('trata ausência de permanência como inconclusiva, nunca como ausência da pessoa', () => {
@@ -102,7 +153,11 @@ describe('assessTimeline', () => {
       transits: [],
       camerasVisited: 1,
     });
-    const { verdict, caveats } = assessTimeline(tl, { personId: 'p1', label: null });
+    const { verdict, caveats } = assessTimeline(
+      tl,
+      { personId: 'p1', label: null },
+      summarizeProvenance(['sensor', 'sensor'])
+    );
     expect(verdict).toBe('corroborated');
     expect(caveats.map((c) => c.code)).toEqual(['single_camera']);
   });
