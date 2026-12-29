@@ -2,7 +2,7 @@ import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/asser
 import { recusaPorDono, type ClienteDeServico } from '../donoDoRecurso.ts';
 
 function admin(
-  item: { user_id: string } | null,
+  item: { user_id: string; archived_at?: string | null } | null,
   ehAdmin: unknown = false,
   erros: { leitura?: Error; papel?: Error } = {}
 ) {
@@ -52,6 +52,15 @@ Deno.test('item inexistente responde 404, até para administrador', async () => 
   });
   assertEquals((await recusaPorDono(cliente, 'nvrs', 'n', 'u'))?.error, 'nvr_not_found');
   assertEquals((await recusaPorDono(cliente, 'alerts', 'a', 'u'))?.error, 'alert_not_found');
+});
+
+Deno.test('item arquivado responde 404, para o dono e para administrador', async () => {
+  const arquivada = { user_id: 'u1', archived_at: '2026-12-29T00:00:00Z' };
+  const naoAchou = { error: 'camera_not_found', status: 404 as const };
+  assertEquals(await recusaPorDono(admin(arquivada).cliente, 'cameras', 'c', 'u1'), naoAchou);
+  assertEquals(await recusaPorDono(admin(arquivada, true).cliente, 'cameras', 'c', 'u2'), naoAchou);
+  const ativa = { user_id: 'u1', archived_at: null };
+  assertEquals(await recusaPorDono(admin(ativa).cliente, 'cameras', 'c', 'u1'), null);
 });
 
 Deno.test('falha de leitura lança: nunca libera', async () => {

@@ -92,6 +92,7 @@ Deno.serve(async (req) => {
     const { data: cams, error } = await supabase
       .from('cameras')
       .select('id, user_id, substream_url')
+      .is('archived_at', null)
       .limit(batchSize);
     if (error) throw error;
 

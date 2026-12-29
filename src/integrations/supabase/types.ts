@@ -10715,6 +10715,7 @@ export type Database = {
           dono: string
           dono_nome: string
           motivo: string
+          nomes: string
           quantidade: number
           tabela: string
         }[]

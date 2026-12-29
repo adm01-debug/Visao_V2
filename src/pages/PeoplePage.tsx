@@ -310,8 +310,8 @@ export default function PeoplePage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir <strong>{deleteConfirm?.name}</strong>? Esta ação não
-              pode ser desfeita.
+              <strong>{deleteConfirm?.name}</strong> sai das listas e do reconhecimento na hora. O
+              cadastro fica arquivado, e um administrador consegue desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

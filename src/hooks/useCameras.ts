@@ -135,7 +135,7 @@ export function useCameras() {
 
       if (error) throw error;
       await invalidate();
-      toast.success('Câmera excluída com sucesso');
+      toast.success('Câmera arquivada');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao excluir câmera';
       toast.error(message);

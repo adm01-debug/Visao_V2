@@ -141,7 +141,8 @@ Deno.serve(async (req) => {
 
     const { data: cameras, error: camErr } = await supabase
       .from('cameras')
-      .select('id, user_id, name');
+      .select('id, user_id, name')
+      .is('archived_at', null);
     if (camErr) throw camErr;
     const camList = (cameras ?? []) as CameraRow[];
     if (camList.length === 0) {

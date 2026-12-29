@@ -286,6 +286,7 @@ Deno.serve(async (req) => {
     const { data: dono, error: donoErr } = await admin
       .from('cameras')
       .select('user_id')
+      .is('archived_at', null)
       .eq('id', cameraId)
       .maybeSingle();
     if (donoErr) throw donoErr;

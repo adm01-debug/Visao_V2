@@ -11,6 +11,8 @@ import { SettingsSection } from './SettingsSection';
 interface LoteDoSistema extends LoteArquivado {
   dono: string;
   dono_nome: string | null;
+  /** Quais câmeras, pessoas ou zonas; vazio para registros, que são muitos. */
+  nomes: string | null;
 }
 
 const CHAVE = ['arquivados', 'sistema'];
@@ -42,12 +44,13 @@ export function ArquivadosCard() {
     });
     setVoltando(null);
     if (error) {
-      toast.error('Não foi possível desfazer');
+      // 23505: outra câmera ocupou o canal do gravador; a mensagem do banco diz isso.
+      toast.error(error.code === '23505' ? error.message : 'Não foi possível desfazer');
       return;
     }
     toast.success(`De volta às listas: ${contarRegistros(lote.tabela, linhas ?? 0)}`);
-    // Alcança também os avisos nas telas de números.
-    void queryClient.invalidateQueries({ queryKey: ['arquivados'] });
+    // Câmeras, pessoas e números voltam em várias telas: todas leem de novo.
+    void queryClient.invalidateQueries();
   };
 
   return (
@@ -73,8 +76,8 @@ export function ArquivadosCard() {
             <li key={idDoLote(lote)} className="flex items-center justify-between gap-3 py-3">
               <div>
                 <p className="text-sm font-medium">
-                  {contarRegistros(lote.tabela, lote.quantidade)} de{' '}
-                  {lote.dono_nome ?? 'conta sem nome'}
+                  {contarRegistros(lote.tabela, lote.quantidade)}
+                  {lote.nomes ? ` (${lote.nomes})` : ''} de {lote.dono_nome ?? 'conta sem nome'}
                 </p>
                 <p className="text-xs text-muted-foreground">Arquivado {quandoEPorQuem(lote)}</p>
               </div>

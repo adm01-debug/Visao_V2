@@ -22,6 +22,7 @@ const LOTE = {
   motivo: 'fim dos testes',
   dono: 'u2',
   dono_nome: 'Bia',
+  nomes: null,
 };
 
 const abrir = () =>
@@ -68,6 +69,18 @@ describe('ArquivadosCard', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Desfazer' }));
     await waitFor(() => expect(h.erro).toHaveBeenCalled());
     expect(screen.getByText('3 alertas de Bia')).toBeInTheDocument();
+  });
+
+  it('diz qual câmera e, se o canal foi ocupado, por que não voltou', async () => {
+    h.rpc.mockImplementation(async (nome: string) =>
+      nome === 'listar_arquivados'
+        ? { data: [{ ...LOTE, tabela: 'cameras', quantidade: 1, nomes: 'Doca' }], error: null }
+        : { data: null, error: { code: '23505', message: 'O canal já está em uso' } }
+    );
+    abrir();
+    expect(await screen.findByText('1 câmera (Doca) de Bia')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Desfazer' }));
+    await waitFor(() => expect(h.erro).toHaveBeenCalledWith('O canal já está em uso'));
   });
 
   it('quem não é administrador não vê nem consulta', () => {
