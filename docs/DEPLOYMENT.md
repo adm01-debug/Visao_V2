@@ -215,9 +215,22 @@ O que roda em cada PR, quais checks são obrigatórios e quais segredos o CI usa
 
 ### Health check
 
+O endereco real e a edge `health` do Supabase, nao uma rota do site:
+
 ```bash
-curl https://<seu-dominio>/health
+curl https://<projeto>.supabase.co/functions/v1/health
 ```
+
+### Monitoramento depois do deploy
+
+- **Erros e lentidao do front:** painel de logs do deploy na Vercel.
+- **Edge Functions:** painel de logs do projeto no Supabase.
+- **App rapido para o usuario:** tabela `web_vitals_events` (numeros no `docs/SLO.md`).
+- **Consulta lenta no banco:** tabela `query_telemetry`.
+- **Sistema de pe:** o endpoint `health` acima.
+
+Sentry, Datadog e Better Stack **nao** estao contratados; nenhum guia deve pedir a configuracao deles.
+O tempo de retencao de log de cada painel depende do plano e nao esta registrado no repositorio.
 
 ## Suporte
 

@@ -38,11 +38,24 @@ todos com p75 abaixo de 145 ms; nenhum está no caminho crítico.
 
 ## 📊 Monitoramento
 
-Os SLOs são monitorados via:
+## Situação de cada meta: medida ou não
 
-- **Sentry Performance:** Para latência de frontend e edge functions.
-- **Better Stack:** Para uptime externo e health checks.
-- **Query Telemetry (Tabela):** Para latência de queries SQL complexas.
+| Meta                                        | Está medida? | Com o quê                                                                 |
+| ------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| Web Vitals (LCP, INP, CLS, FCP, TTFB)       | **Sim**      | `web_vitals_events`, números na seção acima                               |
+| Disponibilidade da edge                     | **Não**      | a edge `health` responde, mas ninguém faz polling e grava série histórica |
+| Latência de alerta (detecção → notificação) | **Não**      | não há tabela com carimbo nas duas pontas                                 |
+| Carregamento de HLS (first frame)           | **Não**      | não há medição publicada                                                  |
+| Tempo de resposta do dashboard              | **Parcial**  | aparece como LCP/TTFB, não como tempo de resposta por rota                |
+| Uptime do banco                             | **Não**      | depende do painel do Supabase; sem série no repositório                   |
+| Taxa de sucesso de notificação              | **Não**      | não há contador de entregue/falhou por canal                              |
+
+As linhas "Não" são meta aspiracional: não cite como número medido a cliente até existir a
+consulta que as calcula.
+
+## Monitoramento
+
+O guia único das fontes reais, com o caminho de cada uma, é **[MONITORING.md](MONITORING.md)**.
 
 ---
 
