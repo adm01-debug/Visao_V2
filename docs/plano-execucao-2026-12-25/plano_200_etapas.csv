@@ -108,7 +108,7 @@ E106,Trocar o CI dos testes de tela para o banco de teste,5,OBS-12-01,ci,R3,M,E1
 E107,Medir em produção quais telas de câmera e alarme já têm uso real,5,N-023 N-024 N-025 N-026 N-049 N-095,verificação,R0,P,E005,E105 E106 E108 E109,,não,pendente,,,,
 E108,Confirmar o backup do banco e corrigir os guias de recuperação,5,N-293 N-278,verificação,R0,P,E005,E105 E106 E107 E110,,não,pendente,,,,
 E109,Restaurar um backup em projeto descartável e medir o tempo,5,N-278,infra,R3,M,E108,E106 E107 E110 E111,D20,sim,pendente,,,,
-E110,Ler os avisos de segurança e desempenho do Supabase,5,N-292,verificação,R0,P,E005,E108 E109 E111 E112,,não,pendente,,,,
+E110,Ler os avisos de segurança e desempenho do Supabase,5,N-292,verificação,R0,P,E005,E108 E109 E111 E112,,não,concluida,copilot,#931,,2026-12-29
 E111,Trocar por testes reais os que só conferem uma cópia do código dentro do próprio teste,5,N-403 N-402,teste,R0,M,E005,E108 E109 E110 E113,,não,concluida,copilot,#879,,2026-12-30
 E112,Atualizar a base de cobertura e fixar um piso que reprove queda,5,N-385 N-403,teste,R1,P,E111,E109 E110 E113 E114,,não,concluida,copilot,#884,,2026-12-30
 E113,Medir se o E2E está estável na main e abrir correção só para o que falhar,5,N-405,verificação,R0,P,E005,E110 E111 E112 E115,,não,pendente,,,,

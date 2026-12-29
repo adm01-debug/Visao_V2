@@ -263,3 +263,49 @@ O código está inteiro e publicado. Falta, em ordem de custo:
    Sem isso, mesmo com provedor, o `process-frame` não tem imagem para analisar.
 3. **Cadastrar zonas e regras de detecção** (`zones` e `camera_detection_rules` estão zeradas) → sem
    nenhuma regra, não há alerta a gerar.
+
+## E110 — avisos de seguranca e desempenho do Supabase (medido em 29/12/2026)
+
+Fonte: API de gestao, `GET /v1/projects/pmzxbffnbenkmzpnbehb/advisors/security` e `.../advisors/performance`, com o token de gestao da conta. As duas chamadas responderam HTTP 200. So a contagem esta aqui; a lista detalhada nao entra no repositorio.
+
+### Seguranca — 109 avisos
+
+| Nivel | Achados |
+| ----- | ------- |
+| ERROR | 2       |
+| WARN  | 101     |
+| INFO  | 6       |
+
+| Tipo                                                 | Nivel     | Quantos |
+| ---------------------------------------------------- | --------- | ------- |
+| `authenticated_security_definer_function_executable` | WARN      | 97      |
+| `rls_enabled_no_policy`                              | INFO      | 6       |
+| `extension_in_public`                                | WARN      | 3       |
+| `security_definer_view`                              | **ERROR** | 2       |
+| `auth_leaked_password_protection`                    | WARN      | 1       |
+
+Os dois ERROR apontam para views: `public.camera_bandwidth_hourly` e `public.camera_vault_coverage_alerts`, ambas definidas com `SECURITY DEFINER`.
+
+### Desempenho — 708 avisos
+
+| Nivel | Achados |
+| ----- | ------- |
+| ERROR | 0       |
+| WARN  | 290     |
+| INFO  | 418     |
+
+| Tipo                           | Nivel | Quantos |
+| ------------------------------ | ----- | ------- |
+| `unused_index`                 | INFO  | 393     |
+| `auth_rls_initplan`            | WARN  | 272     |
+| `unindexed_foreign_keys`       | INFO  | 23      |
+| `multiple_permissive_policies` | WARN  | 11      |
+| `duplicate_index`              | WARN  | 7       |
+| `no_primary_key`               | INFO  | 1       |
+| `auth_db_connections_absolute` | INFO  | 1       |
+
+### O que fica decidido
+
+- **ERROR de seguranca → abre etapa propria.** As 2 views com `SECURITY DEFINER` rodam com o privilegio de quem as criou; quem tem `SELECT` nelas le linha que a policy nao deixaria ler.
+- **Desempenho sem ERROR → registrar e escalonar por tipo**, sem etapa aberta agora. `auth_rls_initplan` (272) e o de maior efeito real: a expressao de RLS e reavaliada por linha.
+- Nada foi corrigido nesta etapa, de proposito.
