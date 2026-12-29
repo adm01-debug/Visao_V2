@@ -112,8 +112,8 @@ E110,Ler os avisos de segurança e desempenho do Supabase,5,N-292,verificação,
 E111,Trocar por testes reais os que só conferem uma cópia do código dentro do próprio teste,5,N-403 N-402,teste,R0,M,E005,E108 E109 E110 E113,,não,concluida,copilot,#879,,2026-12-30
 E112,Atualizar a base de cobertura e fixar um piso que reprove queda,5,N-385 N-403,teste,R1,P,E111,E109 E110 E113 E114,,não,concluida,copilot,#884,,2026-12-30
 E113,Medir se o E2E está estável na main e abrir correção só para o que falhar,5,N-405,verificação,R0,P,E005,E110 E111 E112 E115,,não,concluida,copilot,#909,,2026-12-29
-E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-233,ci,R3,P,E005,E111 E112 E116 E117,,sim,entregue,copilot,#881,,2026-12-30
-E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,entregue,copilot,#882,,2026-12-30
+E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-233,ci,R3,P,E005,E111 E112 E116 E117,,sim,concluida,copilot,#938 commit 1f2645d6f,aguarda-aplicacao,2026-12-30
+E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,concluida,copilot,#938 commit df6c80828,aguarda-aplicacao,2026-12-30
 E116,"Apagar os workflows que fingem publicar, voltar versão ou aprovar PR",5,N-307 N-339 N-351 OBS-E-02,ci,R3,P,E005,E114 E115 E117 E118,,sim,pendente,,,,
 E117,Religar o ESLint como trava única e apagar as cópias que não bloqueiam,5,N-350,ci,R3,M,E005,E114 E116 E119 E120,,sim,pendente,,,,
 E118,Consertar três verificações locais que aprovam ou reprovam errado,5,N-356 N-362,teste,R1,P,E117,E114 E116 E119 E120,,não,concluida,copilot,#878,local,2026-12-30
