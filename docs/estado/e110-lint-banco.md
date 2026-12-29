@@ -75,3 +75,48 @@ Observação: três funções (`apply_camera_setup`, `get_media_forget_audit`, `
 ## Rollback
 
 `DROP FUNCTION` das versões novas e recriar as anteriores — a migration só faz `CREATE OR REPLACE` das duas funções, sem tocar dados.
+---
+
+## Segunda rodada: as funcoes que gravam em coluna inexistente
+
+Depois do cofre, as tres funcoes **com consumidor real** tambem estavam quebradas. Cada uma escrevia em colunas que nao existem no banco — nomes de uma versao anterior das tabelas.
+
+### `apply_camera_setup` (edge `wizard-apply-camera-setup`)
+
+| | |
+|---|---|
+| A funcao usa | `audit_logs (user_id, action, resource_type, resource_id, metadata)` |
+| A tabela tem | `user_id, action, entity_type, entity_id, new_values, severity` (medido em producao: `GET /rest/v1/audit_logs?limit=1`) |
+| Erro | `column "resource_type" of relation "audit_logs" does not exist` |
+
+O wizard de camera aplicava zonas e regras e **quebrava no ultimo passo**, ao tentar auditar. Provavelmente gravava as zonas e depois falhava — o usuario via erro mesmo com o trabalho feito.
+
+### `set_media_legal_hold` e `get_media_forget_audit`
+
+| | |
+|---|---|
+| As funcoes usam | `media_forget_audit (user_id, actor_id, asset_id, action, tier, success)` |
+| A tabela tem | `requested_by, executed_by, subject_user_id, reason, hot_deleted, warm_deleted, cold_deleted, legal_hold_skipped, errors, dry_run` (`20260717195647_...sql:1`) |
+| Erro | `column "user_id" of relation "media_forget_audit" does not exist` |
+
+Como a tabela nao tem coluna de ativo nem de acao, o evento vai em `errors` (jsonb) com `event` e `asset_id`. Os contadores ficam em zero, que e o correto para legal hold (nada foi apagado).
+
+`requested_by`/`executed_by` sao `NOT NULL` e `auth.uid()` pode ser nulo em contextos de service role — por isso o autor cai para o dono do ativo com `COALESCE`.
+
+### Prova A/B (banco descartavel limpo)
+
+| Passo | Resultado |
+|---|---|
+| INSERT com os nomes antigos em `audit_logs` | ❌ `column "resource_type" … does not exist` |
+| INSERT com os nomes antigos em `media_forget_audit` | ❌ `column "user_id" … does not exist` |
+| Migration `20261229161000` aplicada | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT` |
+| INSERT corrigido em `audit_logs` | ✅ `INSERT 0 1`; linha lida como `wizard.camera_setup.applied \| camera \| info` |
+| `set_media_legal_hold(..., true, 'ordem judicial 123')` | ✅ `asset\_id \| t \| t` |
+| Auditoria resultante | ✅ `ordem judicial 123 \| legal_hold_set` |
+| `get_media_forget_audit(10,0,NULL)` | ✅ devolve 1 linha |
+| `media_assets.legal_hold` | ✅ `t` |
+| Filtro por usuario no reader | ✅ 1 linha |
+
+### Restantes
+
+19 funcoes com erro, todas de diagnostico/selftest — nenhuma chamada pela UI ou por edge. Ficam registradas na tabela acima para a proxima rodada.
