@@ -156,6 +156,7 @@
     "db:check:definer": "node scripts/check-definer-exposure.mjs",
     "db:check:rls": "node scripts/check-rls-exposure.mjs",
     "db:check:dba": "node scripts/check-dba-privileges.mjs",
+    "test:rls:scratch": "node scripts/test-rls-scratch.mjs",
     "db:check:grants-tabelas": "node scripts/check-grants-tabelas.mjs",
     "db:check:delete-account": "node scripts/check-delete-account-lgpd.mjs",
     "db:check:settings-backup": "node scripts/check-settings-backup-import.mjs",
