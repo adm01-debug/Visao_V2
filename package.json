@@ -48,8 +48,6 @@
     "db:generate": "bash scripts/generate-types.sh",
     "db:migrate": "supabase db push",
     "db:push": "supabase db push",
-    "db:seed": "supabase db seed",
-    "db:studio": "supabase studio",
     "sdk:generate": "node scripts/generate-api-sdk.mjs",
     "sdk:check": "node scripts/generate-api-sdk.mjs --check",
     "dev": "vite",

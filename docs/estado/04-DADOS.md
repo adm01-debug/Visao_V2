@@ -224,38 +224,34 @@ Policies com nome idêntico recriadas em arquivos diferentes — as 4 policies d
 
 ---
 
-## 5. 🟦 Seeds: 5 dos 7 arquivos não são aplicados por ninguém
+## 5. Seeds: removidos na E097
 
-| Arquivo                          |  Bytes | `INSERT` | Tabelas alvo                                                                                                                                                                                           | Quem aplica                                                                             |
-| -------------------------------- | -----: | -------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| `seed.sql`                       |    356 |        1 | `cameras` (2 câmeras demo)                                                                                                                                                                             | `db:seed` → `supabase db seed` (convenção CLI: só este arquivo, só em `db reset` local) |
-| `seed_gestao.sql`                | 25.181 |       13 | `organizations`, `organization_members`, `user_roles`, `zones`, `zone_events`, `site_plans`, `site_plan_placements`, `collab_networks`, `collab_memberships`, `collab_invitations`, `evidence_exports` | **ninguém**                                                                             |
-| `seed_intelligence.sql`          | 15.535 |       10 | `alerts`, `analysis_history`, `event_alerts`, `panic_events`, `plate_detections`, `recognition_logs`, `registered_persons`, `registered_plates`, `organizations`, `organization_members`               | **ninguém**                                                                             |
-| `seed_ppe.sql`                   | 15.188 |        4 | `cameras`, `ppe_configs`, `ppe_violations`, `ppe_zones`                                                                                                                                                | **ninguém**                                                                             |
-| `seed_behavior.sql`              | 13.165 |        1 | `behavior_analyses`                                                                                                                                                                                    | **ninguém**                                                                             |
-| `seed-automation-rules.sql`      |  5.092 |        1 | `rules`                                                                                                                                                                                                | **ninguém** (mas ver abaixo)                                                            |
-| `fix_journey_rls.sql`            |  1.854 |        0 | — (correção de RLS avulsa)                                                                                                                                                                             | **ninguém**                                                                             |
-| `check_notification_configs.sql` |     99 |        0 | — (query de diagnóstico)                                                                                                                                                                               | **ninguém**                                                                             |
+Os 5 seeds temáticos (`seed_gestao.sql`, `seed_intelligence.sql`, `seed_ppe.sql`,
+`seed_behavior.sql`, `seed-automation-rules.sql`), o `seed.sql`, o `fix_journey_rls.sql` e o
+`check_notification_configs.sql` **foram apagados** na E097. Eram arquivos mortos: nenhum
+`package.json`, workflow, script ou Makefile os aplicava.
 
-Busca por `seed*.sql` em `package.json`, `scripts/`, `.github/`, `Makefile`, `*.yml`, `*.ts`, `*.mjs`, `*.sh`, `*.toml`: as únicas referências fora de `docs/` são **`db:seed` → `supabase db seed`** (`package.json:48`), que na convenção do CLI carrega apenas `supabase/seed.sql`. Os scripts `seed:e2e-user` / `seed:healing-ci-user` são `.mjs` e não tocam estes `.sql`.
+Por que saíram:
 
-🟦 **Os 5 seeds temáticos (74 KB, 29 `INSERT`) são arquivos mortos.** Não há evidência de aplicação automatizada em nenhum ponto do repositório.
+- **Apagavam e inseriam dado fictício** no projeto oficial (câmeras, pessoas, placas e alertas
+  inventados) e rodariam sem aviso se alguém os aplicasse à mão.
+- **`seed.sql` estava quebrado**: usava `cameras.url`, coluna que não existe na tabela.
+- **`fix_journey_rls.sql`** era correção de RLS avulsa que nada chamava. Toda regra de RLS nasce
+  como migration, nunca como script solto.
+- **`check_notification_configs.sql`** era consulta de diagnóstico de 99 bytes, sem chamador.
 
-### 5.1 Os seeds apontam para o projeto certo — o `config.toml` não
+Também saíram `scripts/seed-rules.mjs`, `scripts/seed.sh` e as duas entradas deles em
+`scripts/automation.config.json`, mais os comandos `db:seed` e `db:studio` do `package.json`
+(nenhum dos dois é subcomando válido do Supabase CLI).
 
-Os seeds carregam o cabeçalho `-- Projeto: pmzxbffnbenkmzpnbehb` (`seed_gestao.sql:3`) e `scripts/seed-rules.mjs:6` usa `https://pmzxbffnbenkmzpnbehb.supabase.co` — o projeto **de produção**, o que medi. Já `supabase/config.toml:1` diz:
+### Fonte única das regras de automação
 
-```toml
-project_id = "fsisdfdwlbfeadwfqpir"
-```
+As regras vêm **exclusivamente da migration `20260808150000`**. Não há segundo arquivo, seed ou
+script que escreva em `rules`: se precisar de regra nova, ela nasce como migration.
 
-que é o **projeto Lovable antigo** (`MIGRATION_PLAN.md:8`). Um `supabase db push` a partir deste repositório, sem `--linked` explícito, aponta para o projeto errado.
-
-### 5.2 Divergência `seed-automation-rules.sql` vs. migration homônima
-
-`supabase/seed-automation-rules.sql` (5.092 B) e `supabase/migrations/20260808150000_seed_automation_rules.sql` (4.788 B) populam a mesma tabela `rules` e **diferem** em conteúdo. Duas fontes de verdade para os mesmos dados, sem indicação de qual prevalece.
-
----
+Os seeds que continuam existindo são só os de identidade de teste:
+`scripts/seed-e2e-user.mjs` e `scripts/seed-healing-ci-user.mjs`, ambos com `manual:` explícito no
+`automation.config.json` e sem tocar dado de negócio.
 
 ## 6. ⬛ Particionamento: as 22 "partições" são tabelas órfãs
 

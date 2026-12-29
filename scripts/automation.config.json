@@ -1152,22 +1152,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-8a61e18c4f2c28f9",
-      "kind": "legacy",
-      "files": ["scripts/seed-rules.mjs"],
-      "manual": ["node", "scripts/seed-rules.mjs"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-ac362ec294c2f263",
-      "kind": "legacy",
-      "files": ["scripts/seed.sh"],
-      "manual": ["sh", "scripts/seed.sh"],
-      "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
       "id": "legacy-ce435f38623d032d",
       "kind": "legacy",
       "files": ["scripts/setup.sh"],
