@@ -3,6 +3,8 @@
 // não-destrutiva (stop) e retorna sucesso/erro + latência por protocolo.
 // Usado pelo PtzSetupWizard na etapa de detecção quando o perfil OEM
 // (ex.: XiongMai) expõe múltiplos backends em `ptz_backends`.
+import { ptzBackendsTestSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
   resolveRelayTransport,
@@ -92,13 +94,15 @@ Deno.serve(async (req) => {
       });
     }
 
+    const entrada = validateInput(ptzBackendsTestSchema, await req.json(), corsHeaders);
+    if (!entrada.success) return entrada.response;
     const {
       camera_id,
       backends,
       relay_agent_id = null,
       profile_id = null,
       source = 'backends_test',
-    } = (await req.json()) as {
+    } = entrada.data as {
       camera_id: string;
       backends?: Backend[];
       relay_agent_id?: string | null;

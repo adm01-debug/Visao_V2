@@ -10,6 +10,8 @@
  *  - Requer JWT autenticado.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { rtspPreviewSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { adicionarCaminho, lerConfigMediamtx, removerCaminho } from '../_shared/mediamtxClient.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -125,12 +127,15 @@ Deno.serve(async (req) => {
 
   if (!rateLimit(userId)) return json(429, { error: 'rate_limited' });
 
-  let body: Record<string, unknown>;
+  let corpo: unknown;
   try {
-    body = await req.json();
+    corpo = await req.json();
   } catch {
     return json(400, { error: 'invalid_json' });
   }
+  const entrada = validateInput(rtspPreviewSchema, corpo, corsHeaders);
+  if (!entrada.success) return entrada.response;
+  const body = entrada.data as Record<string, unknown>;
 
   const action = String(body.action || '');
 
