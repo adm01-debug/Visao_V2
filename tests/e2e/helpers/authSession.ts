@@ -322,6 +322,11 @@ export function getLastAuthStrategy(): AuthStrategy | null {
  *   - `E2E_AUTH_REQUIRED=1` → throw em vez de skip se não autenticar
  *   - `MOBILE_NAV_CLASS_AUTH_BYPASS=1` → skip explícito (compat)
  */
+/** Sessão de verdade entregue ao navegador nesta navegação? */
+function isSessionReady(strategy: AuthStrategy | null): boolean {
+  return strategy === 'storage-state' || strategy === 'rest-login';
+}
+
 export async function gotoAuthenticated(
   page: Page,
   path: string,
@@ -362,6 +367,26 @@ export async function gotoAuthenticated(
   }
 
   if (!isAuthRedirect(page.url())) {
+    // Sem sessão E sem redirect para /auth: o app ainda pode estar montando
+    // (ou a rota pode estar protegida de outro jeito). Sem esta checagem o
+    // helper devolvia `true` com a tela em branco e quem chama aprovava a rota
+    // sem ter medido nada — foi o que fez o gate de menu móvel contar como
+    // aprovado para dezenas de rotas que nunca montaram.
+    if (!isSessionReady(strategy)) {
+      const montou = await page
+        .waitForSelector('[data-app-scroll]', { state: 'attached', timeout: 10000 })
+        .then(() => true)
+        .catch(() => false);
+      if (!montou) {
+        authLog(path, 'SEM-MEDICAO', `${page.url()} sem sessão e sem tela montada`);
+        test.skip(
+          true,
+          `[authSession] ${path}: sem sessão e a tela não montou (ficou em ${page.url()}). ` +
+            'Nada foi medido, então a rota não conta como aprovada.'
+        );
+        return false;
+      }
+    }
     // Sucesso: log mostra qual estratégia entregou a sessão
     if (strategy === 'storage-state') authLog(path, 'OK storage-state');
     else if (strategy === 'rest-login') authLog(path, 'OK rest-login');
