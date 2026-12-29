@@ -1,6 +1,7 @@
-import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertMatch } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
   compareValues,
+  EDGE_DE_AVISO,
   evaluateCondition,
   evaluateRule,
   isWithinSchedule,
@@ -253,4 +254,55 @@ Deno.test('evaluateCondition: operations casa com alerta operations', () => {
     ),
     true
   );
+});
+
+Deno.test('EDGE_DE_AVISO aponta para a edge que existe (E053)', async () => {
+  // A ação `record` chamava `notify-alert`, que não existe em supabase/functions:
+  // toda regra com ação de gravar terminava em HTTP 404.
+  assertEquals(EDGE_DE_AVISO, 'send-alert-notification');
+  const pasta = new URL('../', import.meta.url);
+  const existe = await Deno.stat(new URL(`${EDGE_DE_AVISO}/index.ts`, pasta))
+    .then(() => true)
+    .catch(() => false);
+  assertEquals(existe, true, `${EDGE_DE_AVISO} precisa existir em supabase/functions`);
+});
+
+Deno.test('nenhuma edge ou documento cita notify-alert (E053)', async () => {
+  const raiz = new URL('../../../', import.meta.url); // raiz do repo
+  const alvos = [
+    'supabase/functions',
+    'docs/WEBHOOKS.md',
+    'docs/INTEGRATIONS.md',
+    'src/integrations/README.md',
+  ];
+  const achados: string[] = [];
+  const varrer = async (caminho: string) => {
+    const stat = await Deno.stat(new URL(caminho, raiz)).catch(() => null);
+    if (!stat) return;
+    if (stat.isFile) {
+      const txt = await Deno.readTextFile(new URL(caminho, raiz));
+      // Só a chamada real conta; comentário de contexto não é regressão.
+      if (/functions\/v1\/notify-alert/.test(txt)) achados.push(caminho);
+      return;
+    }
+    for await (const e of Deno.readDir(new URL(caminho, raiz))) {
+      if (e.name === 'node_modules') continue;
+      await varrer(`${caminho}/${e.name}`);
+    }
+  };
+  for (const a of alvos) await varrer(a);
+  // Comentários que explicam o bug antigo (engine.ts e este teste) são permitidos.
+  const permitidos = new Set([
+    'supabase/functions/process-automation-rules/engine.ts',
+    'supabase/functions/process-automation-rules/engine.test.ts',
+  ]);
+  const reais = achados.filter((a) => !permitidos.has(a));
+  assertEquals(reais, []);
+});
+
+Deno.test('a mesma constante é usada pelas duas ações (E053)', async () => {
+  const url = new URL('./index.ts', import.meta.url);
+  const fonte = await Deno.readTextFile(url);
+  assertMatch(fonte, /functions\/v1\/\$\{EDGE_DE_AVISO\}/);
+  assertEquals(fonte.includes('functions/v1/send-alert-notification'), false);
 });

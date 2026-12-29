@@ -125,6 +125,13 @@ export const CONDITION_EVENT_MAP: Record<string, ConditionMap> = {
 };
 
 /** Minutos em que o mesmo alerta já avaliado não gera efeito externo de novo. */
+/**
+ * Edge que entrega os avisos das regras. Fica aqui para que as ações `notify`
+ * e `record` usem o mesmo endereço — antes `record` chamava `notify-alert`,
+ * que nunca existiu, e toda regra com ação de gravar falhava com HTTP 404.
+ */
+export const EDGE_DE_AVISO = 'send-alert-notification';
+
 export const DEDUP_WINDOW_MINUTES = 10;
 
 export function normalizeConditions(raw: unknown): RuleCondition[] {

@@ -9,7 +9,7 @@ Bitrix24, que está fora do ecossistema.
 | Integração                | Para que serve                        | Onde vive                                                     | Segredo                                                                           |
 | ------------------------- | ------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Supabase                  | banco, login, storage, realtime, cron | `src/integrations/supabase/`, `supabase/migrations/`          | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| Telegram                  | alerta imediato no celular            | edges `notify-alert`, `send-alert-notification`, `telegram-*` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`               |
+| Telegram                  | alerta imediato no celular            | edges `send-alert-notification`, `telegram-*` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`               |
 | E-mail (Resend)           | relatório e resumo por e-mail         | `send-alert-notification`, edges de relatório                 | `RESEND_API_KEY`, `REPORT_EMAIL_FROM`, `REPORT_EMAIL_TO`                          |
 | MediaMTX                  | vídeo ao vivo (HLS/WebRTC)            | painel e edges `mediamtx-*`                                   | `MEDIAMTX_API_URL`, `MEDIAMTX_API_USER`, `MEDIAMTX_API_PASS`, `MEDIAMTX_HLS_BASE` |
 | Mapbox                    | mapa com posição das câmeras          | edge `get-mapbox-token`                                       | `MAPBOX_PUBLIC_TOKEN`                                                             |
