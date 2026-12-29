@@ -44,7 +44,8 @@ BEGIN
 END $$;
 
 -- 2. A marca só é escrita pelo banco ---------------------------------------------------------------
--- Quem edita a própria linha não pode forjar nem apagar quem arquivou.
+-- Quem edita a própria linha não pode forjar nem apagar quem arquivou. E linha arquivada não se edita:
+-- a regra de leitura só a esconde de quem filtra; uma edição sem filtro ainda a alcançaria.
 CREATE OR REPLACE FUNCTION public.tg_arquivo_so_pelo_servidor()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -55,6 +56,8 @@ BEGIN
     IF num_nonnulls(NEW.archived_at, NEW.archived_by, NEW.archived_reason) = 0 THEN
       RETURN NEW;
     END IF;
+  ELSIF OLD.archived_at IS NOT NULL THEN
+    RETURN NULL;
   ELSIF (NEW.archived_at, NEW.archived_by, NEW.archived_reason)
         IS NOT DISTINCT FROM (OLD.archived_at, OLD.archived_by, OLD.archived_reason) THEN
     RETURN NEW;

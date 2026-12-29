@@ -265,6 +265,10 @@ type QueryResult = { data: unknown; error: unknown };
 function mockSupabase(result: QueryResult, capture?: { calls: unknown[] }) {
   const builder: Record<string, unknown> = {};
   builder.select = (_cols: string) => builder;
+  builder.is = (col: string, val: unknown) => {
+    capture?.calls.push({ op: 'is', col, val });
+    return builder;
+  };
   builder.eq = (col: string, val: unknown) => {
     capture?.calls.push({ op: 'eq', col, val });
     return builder;
@@ -287,6 +291,15 @@ Deno.test('fetchZonesById: devolve mapa vazio quando zoneIds é vazio', async ()
   const map = await fetchZonesById(client, 'user-1', []);
   assertEquals(map.size, 0);
   assertEquals(capture.calls.length, 0, 'não deve chamar o banco quando não há ids');
+});
+
+Deno.test('fetchZonesById: zona arquivada fica de fora', async () => {
+  const capture = { calls: [] as unknown[] };
+  await fetchZonesById(mockSupabase({ data: [], error: null }, capture), 'user-1', ['a']);
+  assertEquals(
+    capture.calls.some((c) => JSON.stringify(c) === '{"op":"is","col":"archived_at","val":null}'),
+    true
+  );
 });
 
 Deno.test('fetchZonesById: deduplica ids repetidos antes de consultar', async () => {
