@@ -71,10 +71,16 @@ Deno.test('recusa o resto, em qualquer método', () => {
 });
 
 Deno.test('segredo não configurado recusa, e a outra edge continua passando', () => {
+  // E063: sem secret no servidor nao e "senha errada" (401): e configuracao
+  // faltando (503), para o operador nao procurar um segredo que o cliente
+  // nunca teve.
   const sem = { RETENTION_SECRET: '' };
-  assertEquals(resposta({}, sem), 401);
-  assertEquals(resposta({ 'x-cron-secret': '' }, sem), 401);
-  assertEquals(resposta({ 'x-cron-secret': SEGREDO }, sem), 401);
+  assertEquals(resposta({}, sem), 503);
+  assertEquals(resposta({ 'x-cron-secret': '' }, sem), 503);
+  assertEquals(resposta({ 'x-cron-secret': SEGREDO }, sem), 503);
+  assertEquals(resposta({ apikey: SEGREDO }, sem), 503);
+  assertEquals(resposta({ Authorization: `Bearer ${PUBLICA}` }, sem), 503);
+  // A chave de servico nao depende do secret da rotina.
   assertEquals(resposta({ Authorization: `Bearer ${SERVICO}` }, sem), null);
   const semServico = { SUPABASE_SERVICE_ROLE_KEY: '' };
   assertEquals(resposta({ Authorization: 'Bearer ', apikey: '' }, semServico), 401);

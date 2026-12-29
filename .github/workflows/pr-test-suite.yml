@@ -86,8 +86,10 @@ jobs:
       - uses: denoland/setup-deno@v1
         with:
           deno-version: v1.x
-      - name: Testes Deno dos utilitários compartilhados
-        run: deno test --allow-all supabase/functions/_shared/__tests__/
+      # E067: a arvore inteira, nao so `_shared`. Os testes de chamada HTTP real
+      # contra um projeto publicado ficam em `*.integration.ts` e nao entram aqui.
+      - name: Testes Deno das Edge Functions
+        run: deno test --allow-all --no-check supabase/functions/
 
   unit-tests:
     name: Unit (${{ matrix.os }})
