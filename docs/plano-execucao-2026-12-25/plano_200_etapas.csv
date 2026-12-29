@@ -116,9 +116,9 @@ E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-
 E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,pendente,,,,
 E116,"Apagar os workflows que fingem publicar, voltar versão ou aprovar PR",5,N-307 N-339 N-351 OBS-E-02,ci,R3,P,E005,E114 E115 E117 E118,,sim,pendente,,,,
 E117,Religar o ESLint como trava única e apagar as cópias que não bloqueiam,5,N-350,ci,R3,M,E005,E114 E116 E119 E120,,sim,pendente,,,,
-E118,Consertar três verificações locais que aprovam ou reprovam errado,5,N-356 N-362,teste,R1,P,E117,E114 E116 E119 E120,,não,pendente,,,,
+E118,Consertar três verificações locais que aprovam ou reprovam errado,5,N-356 N-362,teste,R1,P,E117,E114 E116 E119 E120,,não,concluida,copilot,#875,local,2026-12-30
 E119,Publicar a versão atual da API pública e provar que as rotas novas respondem,5,N-439,edge,R3,P,E005,E116 E117 E118 E120,,sim,pendente,,,,
-E120,Preparar a remoção das 108 tabelas mensais vazias,5,N-277,banco,R1,M,E005,E117 E118 E119 E122,D09,não,pendente,,,,
+E120,Preparar a remoção das 108 tabelas mensais vazias,5,N-277,banco,R1,M,E005,E117 E118 E119 E122,D09,não,em_andamento,copilot,#877,,
 E121,Remover em produção as tabelas mensais vazias,5,N-277,banco,R3,P,E108 E120,,D09,sim,pendente,,,,
 E122,Escrever a regra de separação de dados escolhida e cobrá-la no lint,5,N-158,infra,R1,M,E005,E119 E120 E124 E125,D28,não,pendente,,,,
 E123,Aplicar a tabela de metas para o gestor parar de perder o que configura,5,N-108 OBS-16-01,banco,R3,P,E003 E013,,D07,sim,pendente,,,,
@@ -154,7 +154,7 @@ E152,"Medir velocidade, travamento e acerto da IA com a primeira câmera real",6
 E153,Coletar no servidor o consumo de banda de cada câmera,6,N-338,banco,R3,M,E150,,,sim,pendente,,,,
 E154,Servir os modelos de rosto pelo proprio site em vez de um CDN de terceiro,8,,código-front,R1,P,E005,E151 E152 E155 E156,D24,não,concluida,copilot,,,2026-12-29
 E155,Cadastrar o rosto com o mesmo modelo que faz o reconhecimento,6,N-061 N-065 N-367,código-front,R2,M,E005,E152 E154 E157 E158,D04,não,pendente,,,,
-E156,Usar no reconhecimento ao vivo a configuração salva pelo usuário,6,N-062,código-front,R1,P,E012 E155,E154 E157 E158 E159,,não,pendente,,,,
+E156,Usar no reconhecimento ao vivo a configuração salva pelo usuário,6,N-062,código-front,R1,P,E012 E155,E154 E157 E158 E159,,não,concluida,copilot,#876,local,2026-12-30
 E157,Ligar a leitura de placas ao acompanhamento contínuo de câmera,6,N-122,código-front,R2,G,E005 E150,E155 E156 E158 E159,D25,não,pendente,,,,
 E158,Medir se a IA reconhece EPI antes de usar para cobrar alguém,6,N-071 N-072,verificação,R0,M,E005 E010,E156 E157 E159 E160,D18,não,pendente,,,,
 E159,Fazer a gravação contínua aparecer no sistema,6,N-086,infra,R3,M,E140 E150,E155 E156 E157 E158,D17,sim,pendente,,,,
