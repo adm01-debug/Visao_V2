@@ -98,7 +98,7 @@ E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,
 E097,Remover dados fictícios e scripts avulsos que apontam para a produção,5,N-288,limpeza,R1,P,E005,E092 E094 E100 E101,,não,entregue,copilot,#888,,2026-12-30
 E098,Mostrar quais edges em produção estão atrás do repositório,5,N-297,infra,R1,M,E005,E092 E094 E100 E101,,não,pendente,,,,
 E099,Criar o comando que roda as provas de permissão do banco num Postgres descartável,5,N-383,teste,R1,G,E005,E094 E100 E101 E103,,não,concluida,copilot,,,2026-12-29
-E100,Validar com schema o corpo das edges de equipamento,5,N-151,edge,R2,M,E005,E098 E099 E101 E102,,não,pendente,,,,
+E100,Validar com schema o corpo das edges de equipamento,5,N-151,edge,R2,M,E005,E098 E099 E101 E102,,não,concluida,copilot,pendente,,2026-12-29
 E101,"Validar com schema o corpo das edges de mídia, evidência e administração",5,N-151,edge,R2,M,E005,E099 E100 E102 E103,,não,pendente,,,,
 E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N-301,infra,R2,M,E005,E100 E101 E104 E106,,não,pendente,,,,
 E103,Publicar as edges alteradas automaticamente após o merge,5,N-297,ci,R3,M,E098 E102,E100 E101 E104 E105,D30,sim,pendente,,,,
