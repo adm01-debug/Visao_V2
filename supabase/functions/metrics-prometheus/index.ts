@@ -163,7 +163,56 @@ Deno.serve(async (req) => {
     blocks.push('# glacier_stuck_alerts_unavailable');
   }
 
-  // 4) Heartbeat sintético — dead-man's switch (Onda Storage 20).
+  // 4) Reconhecimento — volume revisado e taxa de falso positivo por tipo.
+  //    E165: sem isso o operador não sabe se o modelo está errando mais.
+  try {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { data, error } = await supabase
+      .from('detection_reviews')
+      .select('risk_type, verdict')
+      .gte('reviewed_at', since)
+      .limit(20_000);
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const total = new Map<string, number>();
+    const fp = new Map<string, number>();
+    for (const r of rows as Array<{ risk_type: string; verdict: string }>) {
+      const tipo = r.risk_type || 'desconhecido';
+      total.set(tipo, (total.get(tipo) ?? 0) + 1);
+      if (r.verdict === 'false_positive') fp.set(tipo, (fp.get(tipo) ?? 0) + 1);
+    }
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_revisoes_24h',
+        'Revisoes humanas de deteccao nas ultimas 24h, por tipo de risco.',
+        'gauge',
+        Array.from(total.entries()).map(([risk_type, value]) => ({ labels: { risk_type }, value }))
+      )
+    );
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_falsos_positivos_24h',
+        'Revisoes marcadas como falso positivo nas ultimas 24h, por tipo de risco.',
+        'gauge',
+        Array.from(fp.entries()).map(([risk_type, value]) => ({ labels: { risk_type }, value }))
+      )
+    );
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_taxa_falso_positivo',
+        'Fracao das revisoes marcadas como falso positivo nas ultimas 24h (0..1), por tipo.',
+        'gauge',
+        Array.from(total.entries()).map(([risk_type, n]) => ({
+          labels: { risk_type },
+          value: n > 0 ? (fp.get(risk_type) ?? 0) / n : 0,
+        }))
+      )
+    );
+  } catch (_e) {
+    blocks.push('# reconhecimento_revisoes_unavailable');
+  }
+
+  // 5) Heartbeat sintético — dead-man's switch (Onda Storage 20).
   //    Sempre emitido, independente das fontes acima. Se este valor ficar stale
   //    no Prometheus, o alerta VisaoMetricsExporterHeartbeatStale dispara.
   blocks.push(

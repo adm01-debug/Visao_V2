@@ -196,16 +196,19 @@ export interface AttestationInput {
  */
 export type ReadingSource = 'human' | 'sensor' | 'model' | 'llm' | 'unknown';
 
-export const READING_SOURCES: readonly ReadingSource[] = ['human', 'sensor', 'model', 'llm', 'unknown'];
+export const READING_SOURCES: readonly ReadingSource[] = [
+  'human',
+  'sensor',
+  'model',
+  'llm',
+  'unknown',
+];
 
 /**
  * Origens que servem como prova de trajetória. Modelo e IA participam da
  * leitura, mas não sustentam sozinhos uma afirmação sobre onde alguém esteve.
  */
-const ATTESTABLE_SOURCES: ReadonlySet<ReadingSource> = new Set<ReadingSource>([
-  'human',
-  'sensor',
-]);
+const ATTESTABLE_SOURCES: ReadonlySet<ReadingSource> = new Set<ReadingSource>(['human', 'sensor']);
 
 /** Resumo de procedência que entra no documento e no selo. */
 export interface ProvenanceSummary {
@@ -408,7 +411,10 @@ export function summarizeProvenance(
     | undefined
 ): ProvenanceSummary | null {
   if (input == null) return null;
-  if (typeof (input as ProvenanceSummary).bySource === 'object' && (input as ProvenanceSummary).total) {
+  if (
+    typeof (input as ProvenanceSummary).bySource === 'object' &&
+    (input as ProvenanceSummary).total
+  ) {
     const normalized = summarizeProvenance({
       ...(input as ProvenanceSummary).bySource,
     } as Readonly<Record<string, number>>);
@@ -433,7 +439,8 @@ export function summarizeProvenance(
   } else {
     for (const source of READING_SOURCES) {
       const raw = (input as Readonly<Record<string, number>>)[source];
-      const value = typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+      const value =
+        typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
       counts[source] = value;
     }
   }

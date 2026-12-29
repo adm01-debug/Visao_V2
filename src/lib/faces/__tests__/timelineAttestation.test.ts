@@ -109,7 +109,10 @@ describe('assessTimeline', () => {
   it('documento v1 sem procedência continua conferindo como íntegro', async () => {
     // v1 não tinha o campo e o selo também não o cobria: um documento antigo,
     // com o selo que ele recebeu, nunca pode passar a ser acusado de alterado.
-    const semProcedencia = await buildTimelineAttestation({ ...input(timeline()), provenance: null });
+    const semProcedencia = await buildTimelineAttestation({
+      ...input(timeline()),
+      provenance: null,
+    });
     const v1 = { ...semProcedencia, version: 1 } as typeof semProcedencia;
     expect(v1.version).toBe(1);
 
