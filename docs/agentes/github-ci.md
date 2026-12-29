@@ -55,8 +55,15 @@ A conta tem um limite único de execuções simultâneas para todos os repositó
 - Dez rotinas que só refaziam o build com `|| true` a cada merge (`feature-flags`, `bundle-size`, `size`,
   `chromatic`, `e2e-coverage`, `cd`, `visual-regression`, `semantic-release`, `accessibility`, `performance`) e o
   `deploy.yml` ficaram só no disparo manual. Para voltarem ao automático precisam verificar algo de verdade.
+- **E114 (30/12) apagou 10 workflows que terminavam verdes por construção:** os 8 acima que só existiam no
+  disparo manual (`accessibility`, `bundle-size`, `chromatic`, `e2e-coverage`, `feature-flags`, `performance`,
+  `size`, `visual-regression`), mais `stress-test.yml` (só buildava e escrevia "ready for stress testing" sem
+  medir nada) e `docker-security.yml` (escrevia `⚠️ Considere usuário não-root` e saía verde de qualquer jeito).
+  Nenhum deles era check exigido. `a11y-axe.yml` foi **mantido**: a spec `a11y-axe-critical-routes.spec.ts` roda
+  dentro do `e2e-playwright.yml`, mas lá é pulada quando a rota cai em `/auth` — apagar o arquivo perderia a
+  única medição de acessibilidade autenticada. Total em `.github/workflows/`: 48 → 38.
 
-## 3. Workflows (48 arquivos em `.github/workflows/`)
+## 3. Workflows (38 arquivos em `.github/workflows/`)
 
 Medição da auditoria (`docs/estado/05-INFRA-CI.md`): **0 workflows protegem algo hoje**, 18 executariam um
 gate real se a instalação de dependências funcionasse, 24 não protegeriam nada nem assim. Não confira

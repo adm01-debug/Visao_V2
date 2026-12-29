@@ -26,14 +26,12 @@ Quais travam o merge, quais só avisam e quais segredos existem:
 ### Qualidade
 
 `ci.yml`, `lint.yml`, `test.yml`, `pr-verify.yml`, `coverage.yml`, `knip.yml`,
-`size.yml`, `bundle-size.yml`, `chromatic.yml`, `visual-regression.yml`,
-`a11y-axe.yml`, `accessibility.yml`, `lighthouse.yml`, `performance.yml`,
-`stress-test.yml`, `qa-console-full.yml`, `e2e-playwright.yml`, `e2e-coverage.yml`
+`a11y-axe.yml`, `lighthouse.yml`, `qa-console-full.yml`, `e2e-playwright.yml`
 
 ### Segurança
 
 `codeql.yml`, `security.yml`, `security-scan.yml`, `dependency-audit.yml`,
-`dependency-review.yml`, `docker-security.yml`
+`dependency-review.yml`
 
 ### Deploy e release
 
@@ -46,7 +44,7 @@ Quais travam o merge, quais só avisam e quais segredos existem:
 `ci-failure-alert.yml`, `auto-merge.yml`, `labeler.yml`, `stale.yml`,
 `automation-local.yml`, `lint-autofix.yml`, `sync-bot-lockfiles.yml`,
 `contexto.yml`, `graphify-diario.yml`, `inventario-estado-semanal.yml`,
-`verifica-r1-producao.yml`, `feature-flags.yml`
+`verifica-r1-producao.yml`
 
 ## Templates
 

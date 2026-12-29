@@ -390,13 +390,10 @@ Hooks inventariados: `.husky/_` era o hooksPath observado. A tabela registra os 
 Workflows anteriores preservados: 43. Os gatilhos e condições de cada arquivo continuam definidos no YAML original; esta listagem não os promove ao novo pipeline e não executa suas operações.
 
 - `.github/workflows/a11y-axe.yml`
-- `.github/workflows/accessibility.yml`
 - `.github/workflows/auto-merge.yml`
 - `.github/workflows/blue-green.yml`
-- `.github/workflows/bundle-size.yml`
 - `.github/workflows/canary-deploy.yml`
 - `.github/workflows/cd.yml`
-- `.github/workflows/chromatic.yml`
 - `.github/workflows/ci-failure-alert.yml`
 - `.github/workflows/ci.yml`
 - `.github/workflows/codeql.yml`
@@ -405,17 +402,13 @@ Workflows anteriores preservados: 43. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/dependency-review.yml`
 - `.github/workflows/deploy-freeze-check.yml`
 - `.github/workflows/deploy.yml`
-- `.github/workflows/docker-security.yml`
-- `.github/workflows/e2e-coverage.yml`
 - `.github/workflows/e2e-playwright.yml`
-- `.github/workflows/feature-flags.yml`
 - `.github/workflows/k8s-deploy.yml`
 - `.github/workflows/knip.yml`
 - `.github/workflows/labeler.yml`
 - `.github/workflows/lighthouse.yml`
 - `.github/workflows/lint-autofix.yml`
 - `.github/workflows/lint.yml`
-- `.github/workflows/performance.yml`
 - `.github/workflows/pr-test-suite.yml`
 - `.github/workflows/pr-verify.yml`
 - `.github/workflows/preview.yml`
@@ -425,11 +418,8 @@ Workflows anteriores preservados: 43. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/security-scan.yml`
 - `.github/workflows/security.yml`
 - `.github/workflows/semantic-release.yml`
-- `.github/workflows/size.yml`
 - `.github/workflows/stale.yml`
-- `.github/workflows/stress-test.yml`
 - `.github/workflows/terraform.yml`
 - `.github/workflows/test.yml`
-- `.github/workflows/visual-regression.yml`
 
 Os helpers dos corretores anteriores são cobertos por suites de regressão em fixtures; a chamada operacional original continua no respectivo hook/workflow. Os quatro registros principais e helpers ficam explícitos no JSON, sem globs para novos arquivos.
