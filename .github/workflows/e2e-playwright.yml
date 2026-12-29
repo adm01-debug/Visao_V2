@@ -181,7 +181,16 @@ jobs:
               exit 1
               ;;
           esac
-          host=$(echo "$url" | sed -E 's#^https?://([^/]+).*#\1#')
+          # Recorte por expansao de shell, nao por sed: em 2026-12-29 (run 52572924655)
+          # o sed daqui devolvia "localhost:54531" com a porta, e o getent recusava a
+          # rodada. O banco local de teste mora em localhost:<porta> e nao tem DNS.
+          host="${url#http://}"
+          host="${host#https://}"
+          host="${host%%/*}"
+          host="${host%%:*}"
+          case "$host" in
+            localhost|127.0.0.1|0.0.0.0) host='' ;;
+          esac
           if [ -n "$host" ] && ! getent hosts "$host" > /dev/null; then
             echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (corrija o banco local de teste do job)."
             exit 1

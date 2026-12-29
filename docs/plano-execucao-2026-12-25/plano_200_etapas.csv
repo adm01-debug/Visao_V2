@@ -89,7 +89,7 @@ E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,concluida,copilot,,verificado-em-producao,2026-12-30
 E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do código",5,N-291 N-431,código-front,R1,M,E005,E091 E092 E094 E100,,não,entregue,,938,,2026-12-29
 E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,entregue,,938,,2026-12-29
-E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,entregue,,938,,2026-12-29
+E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26
 E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,concluida,,,,
@@ -139,11 +139,11 @@ E137,Testar as edges de IA e impedir comparação facial aprovada abaixo do cort
 E138,Dar ao servidor de vídeo de produção uma configuração com API e login,6,N-033 N-086,infra,R3,M,E005,E134 E135 E136 E137,,sim,pendente,,,,
 E139,Adaptar a autorização de envio ao formato que o MediaMTX manda,6,N-034,edge,R2,M,E138,E133 E134 E135 E136,,não,pendente,,,,
 E140,Subir o servidor de vídeo e provar com uma câmera sintética,6,N-033,infra,R3,M,E138 E139,E134 E135 E136 E137,D05,sim,pendente,,,,
-E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,entregue,,938,,2026-12-29
-E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,implementado,,897,,
+E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
+E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,concluida,copilot,897,verificado-por-inspecao,2026-12-30
 E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,concluida,copilot,#899,,2026-12-29
-E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,implementado,,,,
-E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,entregue,,938,,2026-12-29
+E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,concluida,copilot,,verificado-por-inspecao,2026-12-30
+E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
 E146,Executar de fato os reinícios de stream e registrar o resultado,6,N-041,edge,R3,M,E009 E144,E145 E147 E148 E149,,sim,pendente,,,,
 E147,Publicar a imagem do agente local por workflow,6,N-406,ci,R3,M,E018,E143 E144 E145 E146,,sim,pendente,,,,
 E148,Parear um agente real e ver uma câmera descoberta na tela,6,N-406,verificação,R0,P,E147,E143 E144 E145 E146,D33,não,pendente,,,,
@@ -161,13 +161,13 @@ E159,Fazer a gravação contínua aparecer no sistema,6,N-086,infra,R3,M,E140 E1
 E160,Empacotar o uploader que registra as gravações no sistema,6,N-407,infra,R3,M,E150,E155 E156 E157 E158,D34,sim,pendente,,,,
 E161,Verificar a onda 6 no sistema em produção,6,"IDs das etapas E132 a E160 (35 itens, ver a matriz)",verificação,R0,M,E132 a E160,,,não,pendente,,,,
 E162,Registrar travamento e fechamento inesperado da tela,7,N-320,código-front,R1,M,E065,E163 E165 E166 E167,,não,concluida,,#892,,
-E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,entregue,,E163-procedencia-atestado,,2026-12-29
+E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,concluida,copilot,E163-procedencia-atestado,verificado-por-inspecao,2026-12-30
 E164,Aplicar a procedência do atestado em produção e emitir um de prova,7,N-093,banco,R3,P,E155 E163,,,sim,pendente,,,,
-E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,entregue,,938,,2026-12-29
-E166,Medir o tempo entre o alerta e o aviso entregue,7,N-319 N-330,edge,R2,M,E059,E163 E165 E167 E168,,não,entregue,,938,,2026-12-29
-E167,"Criar E2E de câmeras, zonas e configuração de stream sem gravar em produção",7,N-382 N-391 N-392,teste,R0,G,E113,E163 E165 E166 E169,,não,entregue,,938,,2026-12-29
-E168,"Criar E2E de alertas, regras e análise de reconhecimento sem gravar em produção",7,N-382 N-391 N-392 N-372,teste,R0,M,E167,E163 E165 E166 E169,,não,entregue,,938,,2026-12-29
-E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-347 OBS-E-04,ci,R3,M,E114,E165 E166 E167 E168,D21,sim,entregue,,938,,2026-12-29
+E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
+E166,Medir o tempo entre o alerta e o aviso entregue,7,N-319 N-330,edge,R2,M,E059,E163 E165 E167 E168,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
+E167,"Criar E2E de câmeras, zonas e configuração de stream sem gravar em produção",7,N-382 N-391 N-392,teste,R0,G,E113,E163 E165 E166 E169,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
+E168,"Criar E2E de alertas, regras e análise de reconhecimento sem gravar em produção",7,N-382 N-391 N-392 N-372,teste,R0,M,E167,E163 E165 E166 E169,,não,concluida,copilot,938,verificado-por-inspecao,2026-12-30
+E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-347 OBS-E-04,ci,R3,M,E114,E165 E166 E167 E168,D21,sim,concluida,copilot,938,verificado-por-inspecao,2026-12-30
 E170,Verificar a onda 7 no sistema em produção,7,"IDs das etapas E162 a E169 (12 itens, ver a matriz)",verificação,R0,M,E162 a E169,,,não,pendente,,,,
 E171,"Evitar redesenhar todos os cartões de alerta, câmera e pessoa a cada atualização",8,N-267,código-front,R1,M,E005,E172 E173 E174 E175,,não,concluida,copilot,,,2026-12-29
 E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código-front,R1,M,E117,E171 E173 E174 E175,,não,concluida,copilot,#873,,2026-12-30
