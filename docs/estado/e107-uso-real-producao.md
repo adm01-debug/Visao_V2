@@ -10,16 +10,16 @@ curl -s -I "$URL/rest/v1/<tabela>?select=id" \
   -H "Prefer: count=exact" -H "Range: 0-0" | grep -i content-range
 ```
 
-| Tabela | Linhas | `max(created_at)` | Área (N-) | Situação |
-|---|---|---|---|---|
-| `nvrs` | 0 | — | N-023 | **pronto sem uso** — fecha em E151 |
-| `monitor_groups` | 0 | — | N-024 | **pronto sem uso** — resolvido |
-| `camera_schedules` | 0 | — | N-026 | **pronto sem uso** — resolvido |
-| `camera_schedule_runs` | 0 | — | N-026 | **pronto sem uso** — resolvido |
-| `motion_masks` | 0 | — | N-026 | **pronto sem uso** — resolvido |
-| `device_registrations` | 0 | — | N-049 | **pronto sem uso** — resolvido |
-| `event_alert_treatments` | 0 | — | N-095 | **pronto sem uso** — resolvido |
-| `timeline_attestations` | 0 | — | N-025 | **pronto sem uso** — fecha em E149 |
+| Tabela                   | Linhas | `max(created_at)` | Área (N-) | Situação                           |
+| ------------------------ | ------ | ----------------- | --------- | ---------------------------------- |
+| `nvrs`                   | 0      | —                 | N-023     | **pronto sem uso** — fecha em E151 |
+| `monitor_groups`         | 0      | —                 | N-024     | **pronto sem uso** — resolvido     |
+| `camera_schedules`       | 0      | —                 | N-026     | **pronto sem uso** — resolvido     |
+| `camera_schedule_runs`   | 0      | —                 | N-026     | **pronto sem uso** — resolvido     |
+| `motion_masks`           | 0      | —                 | N-026     | **pronto sem uso** — resolvido     |
+| `device_registrations`   | 0      | —                 | N-049     | **pronto sem uso** — resolvido     |
+| `event_alert_treatments` | 0      | —                 | N-095     | **pronto sem uso** — resolvido     |
+| `timeline_attestations`  | 0      | —                 | N-025     | **pronto sem uso** — fecha em E149 |
 
 `camera_schedule_runs` e `timeline_attestations` não têm coluna `created_at` (a consulta responderia `42703`); ambas devolveram `content-range: */0`, logo também estão vazias.
 
@@ -27,11 +27,11 @@ curl -s -I "$URL/rest/v1/<tabela>?select=id" \
 
 Para descartar a hipótese "a contagem está sempre zerada por falta de permissão":
 
-| Tabela | Linhas | `max(created_at)` |
-|---|---|---|
-| `cameras` | **2** | 2026-12-14T18:50:46Z |
-| `alerts` | **38** | 2026-12-29T02:37:01Z |
-| `camera_events` | 0 | — |
+| Tabela          | Linhas | `max(created_at)`    |
+| --------------- | ------ | -------------------- |
+| `cameras`       | **2**  | 2026-12-14T18:50:46Z |
+| `alerts`        | **38** | 2026-12-29T02:37:01Z |
+| `camera_events` | 0      | —                    |
 
 Ou seja: o sistema **tem** 2 câmeras e **38 alertas reais**, mas 0 eventos de câmera, 0 grupos de monitoramento, 0 máscaras de movimento, 0 agendamentos e 0 tratamentos de alerta. O volume de alertas sem nenhum tratamento registrado significa que o fluxo de alerta funciona na geração e **não** é usado no tratamento.
 

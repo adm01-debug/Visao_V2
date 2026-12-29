@@ -61,18 +61,18 @@ export default function PeoplePage() {
   // porque cada render do grid criava três funções novas por cartão.
   const handleViewPerson = useCallback(
     (person: DbPerson) => setSelectedPerson(person),
-    [setSelectedPerson],
+    [setSelectedPerson]
   );
   const handleEditPerson = useCallback(
     (person: DbPerson) => {
       setEditingPerson(person);
       setIsFormOpen(true);
     },
-    [setEditingPerson, setIsFormOpen],
+    [setEditingPerson, setIsFormOpen]
   );
   const handleAskDeletePerson = useCallback(
     (person: DbPerson) => setDeleteConfirm(person),
-    [setDeleteConfirm],
+    [setDeleteConfirm]
   );
 
   return (

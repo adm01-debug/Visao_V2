@@ -10,8 +10,8 @@
 supabase backups list --project-ref pmzxbffnbenkmzpnbehb
 ```
 
-| Região | Tipo | Status | Criado (UTC) |
-|---|---|---|---|
+| Região                    | Tipo     | Status    | Criado (UTC)        |
+| ------------------------- | -------- | --------- | ------------------- |
 | South America (São Paulo) | PHYSICAL | COMPLETED | 2026-12-28 09:47:15 |
 | South America (São Paulo) | PHYSICAL | COMPLETED | 2026-12-27 09:47:19 |
 | South America (São Paulo) | PHYSICAL | COMPLETED | 2026-12-26 09:47:26 |
@@ -38,14 +38,14 @@ Como o backup do banco não inclui arquivos, hoje **não há nada a perder no St
 
 Conferido contra o repositório e o projeto:
 
-| Item do documento antigo | Situação |
-|---|---|
-| Scripts de backup | nenhum no repositório (`ls scripts \| grep -i backup` → 0 antes) |
-| Cron em `/opt/visao/scripts/` | máquina inexistente |
-| RPO < 1 h | real é ~24 h |
-| Cópia local com retenção de 30 dias | não existe |
-| Exportação das codificações faciais | a tabela não existe no banco |
-| Alertas de "backup falhou / atrasado / espaço < 10%" | não implementados |
+| Item do documento antigo                             | Situação                                                         |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| Scripts de backup                                    | nenhum no repositório (`ls scripts \| grep -i backup` → 0 antes) |
+| Cron em `/opt/visao/scripts/`                        | máquina inexistente                                              |
+| RPO < 1 h                                            | real é ~24 h                                                     |
+| Cópia local com retenção de 30 dias                  | não existe                                                       |
+| Exportação das codificações faciais                  | a tabela não existe no banco                                     |
+| Alertas de "backup falhou / atrasado / espaço < 10%" | não implementados                                                |
 
 ## Consequência para a decisão do dono
 

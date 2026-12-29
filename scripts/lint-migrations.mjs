@@ -35,10 +35,7 @@ const OWNER_COLS = ['user_id', 'owner_id', 'organization_id', 'owner_org_id', 'o
 // `organization_id`), por isso o sufixo `_id` e a alternativa `org_id`.
 // O `(?!\w)` fecha o identificador — `\b` nao serve depois de `_`.
 const OWNER_COL_RE = '(?:user_id|owner_id|organization_id|owner_org_id|org_id)(?!\\w)';
-const POLICY_OWNER_RE = new RegExp(
-  '(?:USING|WITH\\s+CHECK)\\s*\\([\\s\\S]*' + OWNER_COL_RE,
-  'i'
-);
+const POLICY_OWNER_RE = new RegExp('(?:USING|WITH\\s+CHECK)\\s*\\([\\s\\S]*' + OWNER_COL_RE, 'i');
 const files = readdirSync(MIG_DIR)
   .filter((f) => f.endsWith('.sql'))
   .sort();
@@ -58,7 +55,9 @@ const isNewTxn = (f) => f.slice(0, 8) >= BASELINE_TXN;
 // janela de linhas imediatamente antes do CREATE.
 const linhaR9Ignorada = (arquivo, linhaCreate) => {
   const linhas = readFileSync(join(MIG_DIR, arquivo), 'utf8').split('\n');
-  for (let i = linhaCreate - 1; i >= Math.max(0, linhaCreate - 12); i--) {
+  // Sobe a partir da linha do CREATE; o comentario pode estar a varias linhas
+  // de distancia (contexto no meio) e para no CREATE anterior, se houver.
+  for (let i = linhaCreate - 2; i >= Math.max(0, linhaCreate - 12); i--) {
     const l = linhas[i] ?? '';
     if (/^\s*CREATE\s+TABLE/i.test(l)) break;
     if (/--\s*lint-ignore:\s*R9/i.test(l)) return true;
@@ -121,7 +120,10 @@ for (const file of files) {
   // depois por ADD COLUMN; a coluna pode viver em qualquer migracao.
   for (const [nome, t] of tables) {
     const criacao = raw.match(
-      new RegExp(`CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?public\\.${nome}\\b[\\s\\S]*?\\);`, 'i')
+      new RegExp(
+        `CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?public\\.${nome}\\b[\\s\\S]*?\\);`,
+        'i'
+      )
     );
     if (criacao) {
       for (const col of OWNER_COLS) {

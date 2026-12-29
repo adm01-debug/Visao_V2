@@ -8,11 +8,11 @@ Regras curtas em `AGENTS.md`.
 O isolamento do produto e por dono do dado. Cada tabela nova em `public` declara
 **uma** coluna de dono e uma policy que a usa como condicao de acesso:
 
-| Caso | Coluna de dono | Policy de referencia |
-| --- | --- | --- |
-| Dado de uma organizacao | `organization_id` | `organization_id IN (SELECT public.collab_user_orgs(auth.uid()))` |
-| Dado de uma pessoa | `user_id` | `user_id = auth.uid()` |
-| Registro de quem agiu | `user_id` ou `owner_id` | leitura pelo proprio autor, escrita so por `service_role` |
+| Caso                    | Coluna de dono          | Policy de referencia                                              |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------- |
+| Dado de uma organizacao | `organization_id`       | `organization_id IN (SELECT public.collab_user_orgs(auth.uid()))` |
+| Dado de uma pessoa      | `user_id`               | `user_id = auth.uid()`                                            |
+| Registro de quem agiu   | `user_id` ou `owner_id` | leitura pelo proprio autor, escrita so por `service_role`         |
 
 Toda tabela nova tambem:
 
