@@ -103,16 +103,7 @@ npm run coverage
 
 ---
 
-## 9. Storybook
-
-```bash
-# Criar story para novo componente
-npm run storybook
-```
-
----
-
-## 10. Dúvidas?
+## 9. Dúvidas?
 
 - Issues: GitHub Issues
 - Discussões: GitHub Discussions

@@ -119,8 +119,6 @@ import { FocusTrap } from 'focus-trap-react';
 ## 10. Testing
 
 ```bash
-# Addon Storybook
-@storybook/addon-a11y
 
 # Lighthouse
 npm run lighthouse
