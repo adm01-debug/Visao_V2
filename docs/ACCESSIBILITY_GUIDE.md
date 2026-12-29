@@ -25,7 +25,11 @@ import { trapFocus, getFocusableElements } from '@/lib/accessibility';
 
 ## Color Contrast
 
-Minimum 4.5:1 for normal text, 3:1 for large text.
+Minimum 4.5:1 for normal text, 3:1 for large text. Medido hoje nos tokens:
+texto/fundo 15,92:1, texto secundário/fundo 5,88:1, botão primário 5,98:1;
+o par de sucesso (2,30:1) está na lista de correção da E073. Rode
+`npx vitest run src/__tests__/lib/contrasteDosTemas.test.ts` após mexer em
+`src/index.css`.
 
 ```tsx
 import { meetsContrastAA } from '@/lib/accessibility';
