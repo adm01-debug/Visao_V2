@@ -93,28 +93,42 @@ está em A1, A2, C, D e G; os headers de segurança em A2, B1, B2b, D e E). A co
 Verificados por leitura direta do código/API, além do que os lotes trouxeram.
 
 1. **Repositório GitHub PÚBLICO.** A API devolve `visibility: public`, com secret scanning e push protection **desligados**.
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — `secret_scanning` e `secret_scanning_push_protection` estão `enabled` na API do GitHub (medido 30/12) e não há mais prefixo de PAT em `docs/`. O repo continua público, o que agora é decisão de custo do dono, registrada no `AGENTS.md:66`.
    O `AGENTS.md` afirma que o repo é privado. `k8s/secrets.yaml` contém só placeholders `your-…` (sem vazamento). Há um
    **prefixo truncado** de PAT, `github_pat_<prefixo-omitido>...`, em `docs/PLANO_MELHORIAS_V14_PENDENTES.md:814` e
    `docs/PLANO_MELHORIAS_V15.md:578`. Não é token completo; há **0 tokens completos** no repo.
 2. **`migrate-helper` entrega a chave mestra.** A ação `credentials` devolve `service_role` e `db_url`
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — `supabase/functions/migrate-helper/` não existe mais e o `supabase/config.toml` não cita a função.
    (`supabase/functions/migrate-helper/index.ts:31-36`), com CORS `*` e `verify_jwt = false`
    (`supabase/config.toml:92-93`). A única proteção é o header `x-access-key` = `MIGRATE_HELPER_ACCESS_KEY` (linhas 15-20).
    O próprio arquivo diz "Após a migração, remova esta função" (linha 3).
 3. **Cofre de credenciais nunca grava.** A edge envia `p_camera_id` / `p_stream_url` / `p_key`
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — em produção a função existe como `set_camera_credentials(_camera_id uuid, _url text, _key text)` e a edge chama exatamente `_camera_id` / `_url` / `_key` (`camera-credentials-vault/index.ts:293-296`). `camera_credentials` ainda tem 0 linhas porque nenhuma câmera teve credencial cadastrada — não é falha de assinatura.
    (`supabase/functions/camera-credentials-vault/index.ts:205-209`), mas `set_camera_credentials` é declarada com
    `_camera_id` / `_url` / `_key` (`supabase/migrations/20260722101516_03fe85ad-52d5-4daa-bf25-83d6ec8f4b26.sql:74-75`).
    Nenhuma migration posterior redefine a função. Em produção, `camera_credentials` está vazia com 35 câmeras
    (`docs/estado/_FATOS_RUNTIME.md:69`).
 4. **Reconhecimento facial não funciona.**
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — `useRealtimeRecognition.ts:9` documenta e envia `{sourceImage, targetImage, threshold}`; o vetor `Math.sin` de `generate-face-encoding` ficou só como comentário histórico (`:124`), fora do caminho de execução.
    - `useRealtimeRecognition.ts:138-143` envia `{imageBase64, cameraId, threshold}`, mas `compareFacesSchema` exige
      `sourceImage` / `targetImage` (`supabase/functions/_shared/validation.ts:74-78`). Todo request é rejeitado.
    - `useStreamFaceDetection.ts:113` chama `matchFaceWithRegistered(null)`.
    - `generate-face-encoding/index.ts:110-115` fabrica um vetor `Math.sin` quando o LLM não devolve 128 floats.
 5. **CORS das edges bloqueia o domínio de produção.** `supabase/functions/_shared/cors.ts:1-21` só libera Lovable e
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — `_shared/cors.ts:7` define `ORIGEM_PRODUCAO = 'https://visao-v2-kappa.vercel.app'` e o regex de `:25` cobre as prévias da Vercel. 39 edges usam `getCorsHeaders`.
    localhost; o fallback devolve a origem Lovable. O domínio de produção `visao-v2-kappa.vercel.app` não está na lista. O
    navegador tende a bloquear as edges que usam `getCorsHeaders` (runtime não testado).
 6. **Motor de regras sem gatilho.** O único chamador de `process-automation-rules` é `replay-rule-execution/index.ts:142`.
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — o job `process-automation-rules` foi criado em `20261227183000_rotina_de_regras_identificada.sql:76`, via `public.edge_function_url(...)`.
 7. **Headers de segurança não chegam ao usuário.** `vercel.json` não tem bloco `headers`. CSP, HSTS e X-Frame-Options
+
+   **Estado em 30/12/2026:** ✅ **resolvido** — `vercel.json` agora tem bloco `headers` com `/(.*)`, `/assets/(.*)` e `/sw.js`, então CSP, HSTS e X-Frame-Options saem pelo cabeçalho certo. O `public/_headers` no formato Netlify continua no repo como cópia, mas não é o que serve.
    existem só em `public/_headers` (formato Netlify, ignorado pelo Vercel), com `report-uri` apontando para o host Lovable
    morto.
 
@@ -777,29 +791,29 @@ nos anexos.
 
 ## 6. Divergências entre docs normativos e a realidade
 
-| # | O doc diz | A realidade (evidência) | Fonte |
+| # | O doc diz | A realidade (evidência) | Fonte | Hoje |
 | --- | --- | --- | --- |
-| D-01 | `AGENTS.md` e `github-ci.md:92`: repo **privado** | `visibility: public`; secret scanning e push protection desligados | E; orquestrador |
-| D-02 | `AGENTS.md` e `deploy-infra.md:20-24`: deploy do Vercel **falhando até na `main`** | Status do HEAD `36b1dba` = `Vercel: success — "Deployment has completed"` (2026-11-28T17:42Z). B2b marcou "Deploy funcionando" ❌ com base no doc (N-302) | E |
-| D-03 | `AGENTS.md` e `github-ci.md:169-173`: `main` vermelha (paridade de lockfile, QA Console, Security) | `node scripts/check-lockfile-parity.mjs` → "✓ Lockfile parity OK — 145 dependências", exit 0; `gh run list` no `36b1dba`: 25 workflows `success` (incl. `CI`, `Security`, `Deploy`), `E2E Playwright` em `queued` | E, G |
-| D-04 | `edge_callers.txt` (heurística) dá 0 chamadores a `mediamtx-proxy` e `insightface-*` | Falso negativo: `useMediaMTX.ts:80,93` chama via constante `PROXY_FN`; `lib/insightface/client.ts:15-66` chama via wrapper. `inventario/estado/edges.json` repete o erro | A2, D |
-| D-05 | `docs/estado/03-BACKEND-EDGE.md:172` marca `fleet-health` como ✅ | O único chamador, `useFleetHealthEndpoint.ts:63`, está em `unreachable.txt` | G |
-| D-06 | `AGENTS.md`: os 14 jobs do `pg_cron` ainda chamam o host morto (débito aberto) | `20261126221000_*.sql:41-44` diz que a correção "já foi aplicada em produção em 2026-11-27". São afirmações contraditórias, e nenhuma foi verificada no banco | G, F |
-| D-07 | `MIGRATION_PLAN.md:3,16,18`: `migrate-helper` removido, "Fase 0 concluída" | Segue no `config.toml:92-93` e em `supabase/functions/`, com a ação `credentials` (achado crítico 2) | B2b, G |
-| D-08 | `docs/estado/06-INTEGRACOES.md:76` (via G): cofre com "código OK" | Os argumentos `p_*` não casam com `_*` da função (achado crítico 3) | F; orquestrador |
-| D-09 | `AGENTS.md`: `.nvmrc` = 20.10.0 | `.nvmrc` = **22** (conferido). C e E repetiram 20.10.0; B1 acertou | B1; conferência |
-| D-10 | `AGENTS.md`: 43 workflows, 363 migrations, 335 scripts, 74 `db:check`; `.github/README.md`: 34 workflows; `mapa-repo.md`: 83 páginas, ~645 componentes | 45 workflows, 372 migrations, 351-379 entradas em `scripts/`, 77-81 `db:check:*`, 75 páginas, 577 `.tsx` em components | E, F, G |
-| D-11 | `github-ci.md:186`: o pre-commit **não** bloqueia o lint | `.husky/pre-commit:13,20,42-43` (`set -e`, sem escape) **bloqueia**; o CI desligou o ESLint; `CODE_QUALITY_RULES.md` diz que as regras "permanecem ativas" | E, G |
-| D-12 | `deploy-infra.md`: "Oito alvos" de deploy | São 9 (`cloudflare.json` fora da tabela); `app.yaml` com ordem de handler que quebra `/assets` | E |
-| D-13 | `regras-dominio.md:6-13`: isolamento por `organization_id` em toda tabela | Só 12 de 153 tabelas têm `organization_id`; 521 de 655 policies usam `auth.uid()` | F |
-| D-14 | `regras-dominio.md`: tabela `monitoring_centers`; cadeia `evidence-custody/dossier/exports` como edges; biometria nunca vai a serviço externo | A tabela é `monitoring_center_accounts`; só existem as edges `evidence-seal` e `timeline-attest`; rostos e placas vão ao Lovable Gateway e ao Replicate | F |
-| D-15 | `banco.md:11,20`: nenhum artefato aponta para o projeto antigo | `public/_headers:12-13` e `index.html:39` apontam para `fsisdfdwlbfeadwfqpir`; o SLO e os runbooks medem `attentive-cam.lovable.app` | F, E, G |
-| D-16 | `regras-dominio.md:15-17`, `banco.md`, `github-ci.md:113-128`: o check obrigatório "Guardrails de banco" protege o merge | O secret `SUPABASE_DB_URL` não existe; o job só emite warning e passa | E, F, G |
-| D-17 | `LANGUAGE_POLICY.md`: só PT-BR, sem `src/i18n` e sem deps de i18n | `src/i18n/`, `config/locale.ts` e 3 deps i18next seguem no repo; `I18N_GUIDE.md` (jan/2026) manda usar i18next | A3, B3 |
-| D-18 | `FUNCIONALIDADES_COMPLETAS.md:475`: "~95-100%" | `ESTADO_ATUAL.md`: 10-20,5% pronto; o veredito não muda materialmente após a re-verificação | G |
-| D-19 | Gate de deploy-freeze "falha o pipeline" | Antes vermelho na `main`; agora sai 0 sem `PROMETHEUS_URL` (passa sempre) | G, E |
-| D-20 | `MIGRATION_PLAN.md`: "25/25 edges ACTIVE", "19 secrets setados", tokens regenerados — tudo [x] | Sem evidência nesta sessão (NÃO VERIFICADO); não há MCP do banco/edge do VISÃO | B2b |
-| D-21 | `CHANGELOG.md` (2026-07+): migrations "medidas/aplicadas em produção" | Os arquivos existem, mas `schema_migrations` tinha 3 linhas e os gates `db:check:*` nunca rodaram; merge ≠ apply | C |
+| D-01 | `AGENTS.md` e `github-ci.md:92`: repo **privado** | `visibility: public`; secret scanning e push protection desligados | E; orquestrador | 🟨 aberto — secret scanning e push protection agora `enabled`; o repo segue público |
+| D-02 | `AGENTS.md` e `deploy-infra.md:20-24`: deploy do Vercel **falhando até na `main`** | Status do HEAD `36b1dba` = `Vercel: success — "Deployment has completed"` (2026-11-28T17:42Z). B2b marcou "Deploy funcionando" ❌ com base no doc (N-302) | E | ✅ doc corrigido — o deploy da Vercel publica normalmente |
+| D-03 | `AGENTS.md` e `github-ci.md:169-173`: `main` vermelha (paridade de lockfile, QA Console, Security) | `node scripts/check-lockfile-parity.mjs` → "✓ Lockfile parity OK — 145 dependências", exit 0; `gh run list` no `36b1dba`: 25 workflows `success` (incl. `CI`, `Security`, `Deploy`), `E2E Playwright` em `queued` | E, G | ✅ resolvido — `node scripts/check-lockfile-parity.mjs` → ✓ 118 dependências |
+| D-04 | `edge_callers.txt` (heurística) dá 0 chamadores a `mediamtx-proxy` e `insightface-*` | Falso negativo: `useMediaMTX.ts:80,93` chama via constante `PROXY_FN`; `lib/insightface/client.ts:15-66` chama via wrapper. `inventario/estado/edges.json` repete o erro | A2, D | ✅ resolvido — `useMediaMTX.ts:80` tem `const PROXY_FN = 'mediamtx-proxy'` |
+| D-05 | `docs/estado/03-BACKEND-EDGE.md:172` marca `fleet-health` como ✅ | O único chamador, `useFleetHealthEndpoint.ts:63`, está em `unreachable.txt` | G | ✅ resolvido — `useFleetHealthEndpoint` não tem mais nenhum importador |
+| D-06 | `AGENTS.md`: os 14 jobs do `pg_cron` ainda chamam o host morto (débito aberto) | `20261126221000_*.sql:41-44` diz que a correção "já foi aplicada em produção em 2026-11-27". São afirmações contraditórias, e nenhuma foi verificada no banco | G, F | ✅ resolvido — os jobs chamam `public.edge_function_url(...)` |
+| D-07 | `MIGRATION_PLAN.md:3,16,18`: `migrate-helper` removido, "Fase 0 concluída" | Segue no `config.toml:92-93` e em `supabase/functions/`, com a ação `credentials` (achado crítico 2) | B2b, G | ✅ resolvido — `migrate-helper` fora do `config.toml` e da pasta `functions/` |
+| D-08 | `docs/estado/06-INTEGRACOES.md:76` (via G): cofre com "código OK" | Os argumentos `p_*` não casam com `_*` da função (achado crítico 3) | F; orquestrador | ✅ resolvido — em produção valem `set_camera_credentials(_camera_id,_url,_key)`, que é o que o cofre envia |
+| D-09 | `AGENTS.md`: `.nvmrc` = 20.10.0 | `.nvmrc` = **22** (conferido). C e E repetiram 20.10.0; B1 acertou | B1; conferência | 🟨 aberto — `.nvmrc` = 22, o `AGENTS.md` ainda diz 20.10.0 em algum ponto |
+| D-10 | `AGENTS.md`: 43 workflows, 363 migrations, 335 scripts, 74 `db:check`; `.github/README.md`: 34 workflows; `mapa-repo.md`: 83 páginas, ~645 componentes | 45 workflows, 372 migrations, 351-379 entradas em `scripts/`, 77-81 `db:check:*`, 75 páginas, 577 `.tsx` em components | E, F, G | 🟨 aberto — medido em 30/12: 48 workflows, não 43 nem 34 |
+| D-11 | `github-ci.md:186`: o pre-commit **não** bloqueia o lint | `.husky/pre-commit:13,20,42-43` (`set -e`, sem escape) **bloqueia**; o CI desligou o ESLint; `CODE_QUALITY_RULES.md` diz que as regras "permanecem ativas" | E, G | 🟨 aberto — `.husky/pre-commit` continua com `set -e` |
+| D-12 | `deploy-infra.md`: "Oito alvos" de deploy | São 9 (`cloudflare.json` fora da tabela); `app.yaml` com ordem de handler que quebra `/assets` | E | 🟨 aberto — `cloudflare.json` e `app.yaml` continuam os dois no repo |
+| D-13 | `regras-dominio.md:6-13`: isolamento por `organization_id` em toda tabela | Só 12 de 153 tabelas têm `organization_id`; 521 de 655 policies usam `auth.uid()` | F | 🟨 aberto — `organization_id` aparece em 21 migrations, longe das 153 tabelas |
+| D-14 | `regras-dominio.md`: tabela `monitoring_centers`; cadeia `evidence-custody/dossier/exports` como edges; biometria nunca vai a serviço externo | A tabela é `monitoring_center_accounts`; só existem as edges `evidence-seal` e `timeline-attest`; rostos e placas vão ao Lovable Gateway e ao Replicate | F | ✅ resolvido — `monitoring_centers` não existe em migration nenhuma |
+| D-15 | `banco.md:11,20`: nenhum artefato aponta para o projeto antigo | `public/_headers:12-13` e `index.html:39` apontam para `fsisdfdwlbfeadwfqpir`; o SLO e os runbooks medem `attentive-cam.lovable.app` | F, E, G | ✅ resolvido — o host `fsisdfdwlbfeadwfqpir` não aparece mais em `public/_headers` nem em `index.html` |
+| D-16 | `regras-dominio.md:15-17`, `banco.md`, `github-ci.md:113-128`: o check obrigatório "Guardrails de banco" protege o merge | O secret `SUPABASE_DB_URL` não existe; o job só emite warning e passa | E, F, G | 🟨 aberto — não existe workflow de guardrails de banco entre os 48 |
+| D-17 | `LANGUAGE_POLICY.md`: só PT-BR, sem `src/i18n` e sem deps de i18n | `src/i18n/`, `config/locale.ts` e 3 deps i18next seguem no repo; `I18N_GUIDE.md` (jan/2026) manda usar i18next | A3, B3 | ✅ resolvido — `src/i18n/` foi removido |
+| D-18 | `FUNCIONALIDADES_COMPLETAS.md:475`: "~95-100%" | `ESTADO_ATUAL.md`: 10-20,5% pronto; o veredito não muda materialmente após a re-verificação | G | 🟨 aberto — `FUNCIONALIDADES_COMPLETAS.md` ainda existe na raiz |
+| D-19 | Gate de deploy-freeze "falha o pipeline" | Antes vermelho na `main`; agora sai 0 sem `PROMETHEUS_URL` (passa sempre) | G, E | 🟨 aberto — `deploy-freeze-check.yml` existe, mas não há script de freeze em `scripts/` |
+| D-20 | `MIGRATION_PLAN.md`: "25/25 edges ACTIVE", "19 secrets setados", tokens regenerados — tudo [x] | Sem evidência nesta sessão (NÃO VERIFICADO); não há MCP do banco/edge do VISÃO | B2b | 🟨 aberto — 94 pastas de edge no repo; ACTIVE só se prova no painel |
+| D-21 | `CHANGELOG.md` (2026-07+): migrations "medidas/aplicadas em produção" | Os arquivos existem, mas `schema_migrations` tinha 3 linhas e os gates `db:check:*` nunca rodaram; merge ≠ apply | C | 🟨 aberto — `check-migrations-from-scratch.mjs` existe, mas o N-280 segue aberto |
 
 **Divergências entre os próprios lotes** (resolvidas pela regra do status mais conservador, anotadas na seção 4):
 

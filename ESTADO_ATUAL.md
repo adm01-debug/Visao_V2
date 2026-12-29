@@ -125,7 +125,11 @@ mas o número real de ✅ é **menor que 45**, e o leitor deve tratá-lo como te
 
 ## Riscos estruturais, por gravidade
 
-### 1. A ponte cron → Edge Functions está 100% quebrada ⬛
+### 1. A ponte cron → Edge Functions estava 100% quebrada — ✅ **corrigido**
+
+> **Estado em 30/12/2026: resolvido.** Os jobs deixaram de gravar host fixo e passam a chamar
+> `public.edge_function_url(...)`, que resolve o ref do projeto atual. A migration que corrigiu
+> está em `supabase/migrations/` e o texto abaixo fica como registro do que foi medido em 16/08.
 
 `net._http_response`: 1.536 de 1.536 chamadas com `Couldn't resolve host name`, `status_code` nulo
 em todas. Os 14 jobs apontam para o ref do projeto antigo. Derruba de uma vez: monitor de saúde de
@@ -167,7 +171,14 @@ Duas falhas somadas:
   > `|| true` no install faz o audit rodar sobre árvore possivelmente vazia.
   > **São 11 workflows de falso-verde relevantes, não 9 — e os 2 adicionais são os de segurança.**
 
-### 3. O ambiente não é reconstruível a partir do repositório ⬛
+### 3. O ambiente não é reconstruível a partir do repositório 🟨
+
+> **Estado em 30/12/2026, parcial.** A PR #662 trouxe o `scripts/check-migrations-from-scratch.mjs`,
+> que recria o banco do zero só com o que está no repositório e reprova quando uma migration depende
+> de objeto que nenhuma migration cria. Ele roda no CI. **O que ainda falta é o N-280**: as tabelas
+> `profiles`, `query_telemetry` e `behavior_analyses` seguem sem `CREATE TABLE` em migration alguma —
+> o check acusa, mas ninguém escreveu as migrations que faltam. Enquanto o N-280 estiver aberto, um
+> `supabase db push` num banco limpo continua abortando.
 
 361 migrations versionadas, 3 registradas. Um único commit (`e9bc5c4`) trouxe todas de uma vez —
 é um despejo, não um histórico. `profiles`, `query_telemetry` e `behavior_analyses` existem em
@@ -281,24 +292,24 @@ Declarado, não escondido:
 
 ### Barato, seguro e reversível — posso fazer sozinho se você autorizar
 
-| #   | Ação                                                                                                                                                                                   | Efeito                                |
+| # | Ação | Efeito | Estado | Estado |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 1   | **Remover `"@swc/core-win32-x64-msvc"` de `dependencies` em `package.json:352`** e regenerar o lockfile em Linux. Mexer só no lock não resolve — o `npm install` seguinte o reintroduz | Destrava **todo** o CI do repositório |
-| 2   | Remover ou implementar os 9 workflows `\|\| true`                                                                                                                                      | Elimina 9 fontes de falso-verde       |
-| 3   | Alinhar `supabase/config.toml:1` e `.env.production` para o projeto correto                                                                                                            | Pré-requisito do item 5               |
-| 4   | Apagar as 22 tabelas-partição órfãs vazias e seus 110 índices                                                                                                                          | Remove ilusão de particionamento      |
-| 5   | Corrigir a documentação invertida (`FUNCIONALIDADES_COMPLETAS.md`, os 5 READMEs ficcionais)                                                                                            | Para de contaminar quem lê primeiro   |
+| 1 | **Remover `"@swc/core-win32-x64-msvc"` de `dependencies` em `package.json:352`** e regenerar o lockfile em Linux. Mexer só no lock não resolve — o `npm install` seguinte o reintroduz | Destrava **todo** o CI do repositório | ✅ resolvido — `@swc/core-win32-x64-msvc` não está mais no `package.json` |
+| 2 | Remover ou implementar os 9 workflows `\|\| true` | Elimina 9 fontes de falso-verde | 🟨 aberto — 24 arquivos em `.github/workflows/` ainda têm `\|\| true`; 29 dentro de `run:` |
+| 3 | Alinhar `supabase/config.toml:1` e `.env.production` para o projeto correto | Pré-requisito do item 5 | ✅ resolvido — `supabase/config.toml:1` = `pmzxbffnbenkmzpnbehb`, igual a `.env.production:5` |
+| 4 | Apagar as 22 tabelas-partição órfãs vazias e seus 110 índices | Remove ilusão de particionamento | 🟨 aberto — medido em 30/12: são **18** tabelas mensais vazias, não 22; migration pronta na PR #877 |
+| 5 | Corrigir a documentação invertida (`FUNCIONALIDADES_COMPLETAS.md`, os 5 READMEs ficcionais) | Para de contaminar quem lê primeiro | 🟨 aberto — `FUNCIONALIDADES_COMPLETAS.md` ainda existe na raiz |
 
 ### Toca produção — decisão sua, não minha
 
-| #   | Ação                                                                       | Risco                                                                                                                                                                            |
+| # | Ação | Risco | Estado | Estado |
 | --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 6   | **Reapontar os 14 cron jobs para o host correto**                          | É _a_ correção de maior impacto. Cuidado: ao voltar a funcionar, 14 rotinas adormecidas passam a executar de uma vez sobre 26.879 alertas abertos (19 `critical`, 26.821 `high`) |
-| 7   | Corrigir `evaluate_maintenance_alerts()` linha 226 (qualificar `severity`) | Uma linha; volta a emitir alertas represados                                                                                                                                     |
-| 8   | Configurar canal de notificação (Telegram ou outro)                        | Sem isso, itens 6 e 7 detectam e continuam sem avisar ninguém                                                                                                                    |
-| 9   | Alinhar `get_camera_stream_url` (nome de parâmetro `p_` × `_`)             | Restaura o fallback hoje inoperante                                                                                                                                              |
-| 10  | Remover os 3 caminhos que fabricam dado e gravam no banco                  | Elimina risco de ficção apresentada como detecção real                                                                                                                           |
-| 11  | Fechar `verify_jwt` das 6 funções com `service_role`                       | Superfície exposta                                                                                                                                                               |
+| 6 | **Reapontar os 14 cron jobs para o host correto** | É _a_ correção de maior impacto. Cuidado: ao voltar a funcionar, 14 rotinas adormecidas passam a executar de uma vez sobre 26.879 alertas abertos (19 `critical`, 26.821 `high`) | ✅ resolvido — os jobs chamam `public.edge_function_url(...)` em vez de host fixo |
+| 7 | Corrigir `evaluate_maintenance_alerts()` linha 226 (qualificar `severity`) | Uma linha; volta a emitir alertas represados | ✅ resolvido — a variável virou `alert_severity` (`20261213140000`), sem ambiguidade |
+| 8 | Configurar canal de notificação (Telegram ou outro) | Sem isso, itens 6 e 7 detectam e continuam sem avisar ninguém | 🟨 aberto — não há job de notificação no `cron.job`; é o risco 7 |
+| 9 | Alinhar `get_camera_stream_url` (nome de parâmetro `p_` × `_`) | Restaura o fallback hoje inoperante | ✅ resolvido — produção tem `get_camera_stream_url(_camera_id, _key)` e `_v2(p_camera_id, p_kek)`; o cofre chama `set_camera_credentials(_camera_id, _url, _key)` e a função existe assim |
+| 10 | Remover os 3 caminhos que fabricam dado e gravam no banco | Elimina risco de ficção apresentada como detecção real | 🟨 aberto — `generate-face-encoding` ainda fabrica vetor com `Math.sin` |
+| 11 | Fechar `verify_jwt` das 6 funções com `service_role` | Superfície exposta | ✅ resolvido — `supabase/config.toml` declara `verify_jwt = true` por padrão; o `false` fica só nas exceções nomeadas |
 
 **Ordem recomendada:** 1 → 3 → 8 → 6 → 7. Destravar o CI primeiro dá rede de segurança para o
 resto; configurar notificação antes de religar o cron evita que a enxurrada de alertas volte a
