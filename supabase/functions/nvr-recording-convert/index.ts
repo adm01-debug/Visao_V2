@@ -23,6 +23,8 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { nvrRecordingConvertSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { createLogger } from '../_shared/logger.ts';
 
 const log = createLogger('nvr-recording-convert');
@@ -201,7 +203,9 @@ Deno.serve(async (req) => {
       userId = userData.user.id;
     }
 
-    const body = await req.json();
+    const entrada = validateInput(nvrRecordingConvertSchema, await req.json(), corsHeaders);
+    if (!entrada.success) return entrada.response;
+    const body = entrada.data;
     const action = body?.action as string;
     const downloadId = body?.download_id as string | undefined;
     if (!downloadId) return json({ error: 'download_id obrigatório' }, 400);

@@ -8,6 +8,8 @@ import {
   type Transport,
   type HttpResult,
 } from '../_shared/relayTransport.ts';
+import { cameraPtzControlSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
@@ -468,7 +470,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    const payload = (await req.json()) as PtzPayload;
+    const entrada = validateInput(cameraPtzControlSchema, await req.json(), cors);
+    if (!entrada.success) return entrada.response;
+    const payload = entrada.data as PtzPayload;
     const { camera_id, command, params = {}, relay_agent_id = null } = payload;
     if (!camera_id || !command) {
       return new Response(JSON.stringify({ error: 'camera_id e command são obrigatórios' }), {
