@@ -20,7 +20,7 @@ const NAO_ENCONTRADO = {
 } as const;
 
 /** Tabelas em que excluir é arquivar. Arquivado responde como inexistente, até para administrador. */
-const ARQUIVAVEIS: readonly string[] = ['cameras', 'alerts'];
+const ARQUIVAVEIS: readonly string[] = ['cameras', 'nvrs', 'alerts'];
 
 /** `null` quando pode seguir. Erro de leitura lança: nunca libera por falha. */
 export async function recusaPorDono(

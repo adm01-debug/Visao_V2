@@ -92,8 +92,11 @@ Deno.serve(async (req) => {
    */
   let query = admin
     .from('timelapse_configs')
-    .select('id, user_id, camera_id, capture_interval_minutes, last_capture_at, timezone')
+    .select(
+      'id, user_id, camera_id, capture_interval_minutes, last_capture_at, timezone, cameras!inner(archived_at)'
+    )
     .eq('enabled', true)
+    .is('cameras.archived_at', null)
     .not('last_capture_at', 'is', null)
     .order('last_capture_at', { ascending: true })
     .limit(batch);

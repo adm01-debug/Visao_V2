@@ -59,6 +59,10 @@ Deno.test('item arquivado responde 404, para o dono e para administrador', async
   const naoAchou = { error: 'camera_not_found', status: 404 as const };
   assertEquals(await recusaPorDono(admin(arquivada).cliente, 'cameras', 'c', 'u1'), naoAchou);
   assertEquals(await recusaPorDono(admin(arquivada, true).cliente, 'cameras', 'c', 'u2'), naoAchou);
+  assertEquals(
+    (await recusaPorDono(admin(arquivada).cliente, 'nvrs', 'n', 'u1'))?.error,
+    'nvr_not_found'
+  );
   const ativa = { user_id: 'u1', archived_at: null };
   assertEquals(await recusaPorDono(admin(ativa).cliente, 'cameras', 'c', 'u1'), null);
 });

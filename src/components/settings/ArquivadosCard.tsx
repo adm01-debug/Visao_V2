@@ -44,8 +44,10 @@ export function ArquivadosCard() {
     });
     setVoltando(null);
     if (error) {
-      // 23505: outra câmera ocupou o canal do gravador; a mensagem do banco diz isso.
-      toast.error(error.code === '23505' ? error.message : 'Não foi possível desfazer');
+      // 23505: outra câmera ocupou o canal do gravador. 55000: o dono do item também está arquivado.
+      // Nos dois, a mensagem do banco diz o que fazer.
+      const explicado = error.code === '23505' || error.code === '55000';
+      toast.error(explicado ? error.message : 'Não foi possível desfazer');
       return;
     }
     toast.success(`De volta às listas: ${contarRegistros(lote.tabela, linhas ?? 0)}`);

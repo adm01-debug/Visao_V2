@@ -9,6 +9,7 @@ export type TabelaArquivavel =
   | 'zones'
   | 'zone_events'
   | 'cameras'
+  | 'nvrs'
   | 'registered_persons'
   | 'face_embeddings';
 
@@ -28,6 +29,7 @@ const NOMES: Record<TabelaArquivavel, readonly [string, string]> = {
   zones: ['zona', 'zonas'],
   zone_events: ['evento de zona', 'eventos de zona'],
   cameras: ['câmera', 'câmeras'],
+  nvrs: ['gravador', 'gravadores'],
   registered_persons: ['pessoa', 'pessoas'],
   face_embeddings: ['rosto', 'rostos'],
 };
