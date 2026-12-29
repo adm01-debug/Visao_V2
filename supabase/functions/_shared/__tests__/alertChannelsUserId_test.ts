@@ -37,7 +37,7 @@ Deno.test('E055: userId precisa ser uuid', () => {
  */
 Deno.test('E055: userId do corpo e ignorado sem service key', () => {
   const decide = (doServidor: boolean, userIdDoCorpo: string, subDoToken: string) =>
-    doServidor ? userIdDoCorpo : (subDoToken ?? null);
+    doServidor ? userIdDoCorpo : subDoToken ? subDoToken : null;
   assertEquals(decide(false, outro, dono), dono);
   assertEquals(decide(false, outro, ''), null);
   assertEquals(decide(true, outro, ''), outro);

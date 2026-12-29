@@ -278,8 +278,8 @@ serve(async (req) => {
         // payload): cai para a credencial do dono do alerta guardada no vault.
         if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
           // JWT do usuario manda; sem ele (chamada do servidor) vale o dono que
-      // veio no corpo. Com os dois ausentes, cai no comportamento anterior.
-      const doVault = await credencialDoVault(userIdDoCorpo ?? userId);
+          // veio no corpo. Com os dois ausentes, cai no comportamento anterior.
+          const doVault = await credencialDoVault(userIdDoCorpo ?? userId);
           if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
         }
 
