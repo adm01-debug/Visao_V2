@@ -79,6 +79,20 @@ export const IngestAuthSchemaV2 = z
   })
   .strict();
 
+// E142/N-033 — LEITURA do stream. O MediaMTX pede autenticacao no
+// `read` hook; a decisao fica em `authorize_stream_read`. O caminho chega
+// como MediaMTX monta (`<nome>/<caminho>`), por isso o formato e livre.
+export const StreamReadSchema = z
+  .object({
+    action: z.literal('read'),
+    path: z.string().min(1, 'path é obrigatório').max(512, 'path excede 512 caracteres'),
+    protocol: z.string().max(32).optional(),
+    client_ip: z.string().max(64).optional(),
+  })
+  .strict();
+
+export type StreamReadPayload = z.infer<typeof StreamReadSchema>;
+
 export type IngestAuthPayloadV1 = z.infer<typeof IngestAuthSchemaV1>;
 export type IngestAuthPayloadV2 = z.infer<typeof IngestAuthSchemaV2>;
 

@@ -8,6 +8,7 @@
  * WebRTC.
  */
 import { useCallback, useRef } from 'react';
+import { cabecalhosDeLeitura, origensDeVideoAceitas } from '@/lib/leituraVideo';
 import {
   montarEndpointWhep,
   lerIceServers,
@@ -122,9 +123,15 @@ export function useWhepConnection(options: UseWhepConnectionOptions) {
       const oferta = await pc.createOffer();
       await pc.setLocalDescription(oferta);
 
+      // E142/N-033: mesma credencial do HLS, so no dominio de video configurado.
+      const cabecalhosVideo = await cabecalhosDeLeitura(
+        endpoint,
+        origensDeVideoAceitas(import.meta.env.VITE_VIDEO_AUTH_ORIGINS)
+      );
+
       const resposta = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/sdp' },
+        headers: { 'Content-Type': 'application/sdp', ...cabecalhosVideo },
         body: oferta.sdp ?? '',
       });
 

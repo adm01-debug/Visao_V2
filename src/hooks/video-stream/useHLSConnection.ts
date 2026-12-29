@@ -2,6 +2,7 @@
  * VISÃO - HLS Connection Handler (lazy-loaded hls.js)
  */
 import { useCallback, useRef } from 'react';
+import { cabecalhosDeLeitura, origensDeVideoAceitas } from '@/lib/leituraVideo';
 import type HlsType from 'hls.js';
 import { StreamQuality, StreamConfig } from '@/types/streaming';
 import { getHls } from '@/lib/lazyHls';
@@ -79,7 +80,22 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
       return;
     }
 
+    // E142/N-033: o MediaMTX endurecido exige credencial para ler o stream.
+    // O token so vai para os dominios listados em VITE_VIDEO_AUTH_ORIGINS.
+    const origensVideo = origensDeVideoAceitas(import.meta.env.VITE_VIDEO_AUTH_ORIGINS);
+
     const hls = new Hls({
+      xhrSetup: (xhr, _url) => {
+        void cabecalhosDeLeitura(url, origensVideo).then((cabecalhos) => {
+          for (const [chave, valor] of Object.entries(cabecalhos)) {
+            try {
+              xhr.setRequestHeader(chave, valor);
+            } catch {
+              /* requisicao ja enviada: segue sem o header */
+            }
+          }
+        });
+      },
       enableWorker: true,
       lowLatencyMode: true,
       backBufferLength: bufferLength,
