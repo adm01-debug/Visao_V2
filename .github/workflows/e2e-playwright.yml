@@ -114,6 +114,10 @@ jobs:
       # `VITE_SUPABASE_URL` e caia no arquivo de ambiente de producao: os testes de tela
       # escreviam no projeto de producao. Agora o job sobe um stack local com
       # `scripts/e2e-banco-local.mjs` e usa o que ele imprime.
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
       - name: Subir banco local de teste
         run: |
           node scripts/e2e-banco-local.mjs --json > "$RUNNER_TEMP/e2e-env.json"
