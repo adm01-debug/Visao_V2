@@ -931,7 +931,20 @@ export function AddCameraDialog({
       createdId = camera.id;
 
       // 2. Envia credenciais para o cofre (envelope encryption)
-      await storeCredentials(camera.id, finalUrl);
+      // E144: publica a câmera no servidor de vídeo e grava o HLS em substream_url.
+      // O servidor fora do ar não desfaz o cadastro: a câmera entra e a tela oferece repetir.
+      const vaultRes = await storeCredentials(camera.id, finalUrl);
+      if (!vaultRes.published) {
+        toast.warning('Câmera cadastrada, mas o vídeo ainda não foi publicado.', {
+          description: 'O servidor de vídeo não respondeu. Use "Tentar de novo" na tela da câmera.',
+          action: {
+            label: 'Tentar de novo',
+            onClick: () => {
+              void storeCredentials(camera.id, finalUrl);
+            },
+          },
+        });
+      }
 
       // 3. PTZ config (se habilitado)
       if (values.ptzEnabled && values.ptzConfig) {

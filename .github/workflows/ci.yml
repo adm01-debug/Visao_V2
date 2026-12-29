@@ -131,19 +131,29 @@ jobs:
           CI: true
           MOBILE_NAV_CLASS_AUTH_BYPASS: '1'
 
-      - name: Mobile Nav Overlap (Visual Snapshot)
+      # E115 — as suítes abaixo só medem com sessão. Sem E2E_TEST_EMAIL/PASSWORD
+      # a rota cai em /auth, `gotoAuthenticated` devolve false, a spec faz
+      # `if (!ready) return;` e o teste era CONTADO COMO APROVADO sem medir nada
+      # (medido em 30/12: 0 passed, 15 failed rodando a suíte localmente sem
+      # credenciais). Agora a spec chama `test.skip` explicitamente nesse
+      # caminho, então o relatório mostra motivo em vez de verde falso.
+      - name: Mobile Nav Overlap (só avisa)
         if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-overlap -- --project=mobile-safari --workers=2
         continue-on-error: true
         env:
           CI: true
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
 
-      - name: Mobile Nav Visual Regression (full suite)
+      - name: Mobile Nav Visual Regression (só avisa — sem baseline versionada)
         if: steps.escopo.outputs.rodar == 'true'
         run: npm run test:mobile-nav-visual -- --workers=2
         continue-on-error: true
         env:
           CI: true
+          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
 
       - name: Upload Visual Diff Artifacts
         if: steps.escopo.outputs.rodar == 'true' && failure()

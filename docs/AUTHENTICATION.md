@@ -8,12 +8,18 @@ Sistema de autenticação baseado em Supabase Auth com suporte a múltiplos mét
 
 ## 1. Métodos de Autenticação
 
-| Método         | Descrição            |
-| -------------- | -------------------- |
-| Email/Password | Login tradicional    |
-| Magic Link     | Link por email       |
-| OAuth          | Google, GitHub, etc. |
-| API Key        | Para integrações     |
+| Método                       | Existe? | Onde está no código                  |
+| ---------------------------- | ------- | ------------------------------------ |
+| E-mail + senha               | **sim** | `src/contexts/AuthContext.tsx:72`    |
+| Código por e-mail (OTP)      | **sim** | `src/pages/Auth.tsx:148`             |
+| Cadastro                     | **sim** | `src/contexts/AuthContext.tsx:57`    |
+| API Key                      | **sim** | edge `public-api`, ver abaixo        |
+| OAuth (Google, GitHub, etc.) | **não** | nenhuma tela chama `signInWithOAuth` |
+| 2FA (TOTP/SMS)               | **não** | não existe no código                 |
+
+O guia antigo anunciava OAuth com Google e GitHub. Nao existe: o unico caminho de login com
+provedor externo seria `supabase.auth.signInWithOAuth`, e ele nao e chamado em nenhum arquivo de
+`src/`. Nao prometa login social a cliente.
 
 ### API Key (integrações)
 

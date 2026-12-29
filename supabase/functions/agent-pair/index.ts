@@ -2,6 +2,8 @@
 // Chamado do frontend com JWT do usuário; devolve o token EM CLARO uma única vez.
 // O banco armazena apenas SHA-256 do token.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { agentPairSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -46,15 +48,20 @@ Deno.serve(async (req) => {
   if (claimsErr || !claimsData?.claims?.sub) return j({ error: 'unauthorized' }, 401);
   const userId = claimsData.claims.sub as string;
 
-  let payload: { name?: string; network_cidr?: string };
+  let payload: { name: string; network_cidr?: string | null };
   try {
-    payload = await req.json();
+    const bruto = await req.json();
+    const validado = validateInput(agentPairSchema, bruto, corsHeaders);
+    if (!validado.success) {
+      const erro = bruto?.name === undefined ? 'invalid_json' : 'invalid_name';
+      return j({ error: erro }, 400);
+    }
+    payload = validado.data;
   } catch {
     return j({ error: 'invalid_json' }, 400);
   }
-  const name = (payload.name ?? '').trim();
+  const name = payload.name;
   const cidr = (payload.network_cidr ?? '').trim() || null;
-  if (name.length < 1 || name.length > 80) return j({ error: 'invalid_name' }, 400);
 
   const token = generateToken();
   const tokenHash = await sha256Hex(token);

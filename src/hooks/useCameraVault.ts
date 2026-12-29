@@ -9,6 +9,13 @@ export interface EmbeddedCredentialRow {
   stream_url: string;
 }
 
+/** E144: o cadastro vale mesmo com o servidor de video fora; a tela oferece repetir. */
+export interface PublishResult {
+  published: boolean;
+  substream_url: string | null;
+  motivo?: string;
+}
+
 export function useCameraVault() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +48,14 @@ export function useCameraVault() {
 
   const storeCredentials = useCallback(
     (camera_id: string, stream_url: string) =>
-      invoke<{ ok: boolean }>({ action: 'store', camera_id, stream_url }),
+      invoke<{ ok: boolean } & PublishResult>({ action: 'store', camera_id, stream_url }),
+    [invoke]
+  );
+
+  /** Remove o caminho `cam_<id>` do servidor de video ao excluir a camera. */
+  const unpublishCamera = useCallback(
+    (camera_id: string) =>
+      invoke<{ ok: boolean; removed: boolean }>({ action: 'unpublish', camera_id }),
     [invoke]
   );
 
@@ -61,5 +75,13 @@ export function useCameraVault() {
     [invoke]
   );
 
-  return { loading, error, audit, storeCredentials, storePtzPassword, migrateBatch };
+  return {
+    loading,
+    error,
+    audit,
+    storeCredentials,
+    unpublishCamera,
+    storePtzPassword,
+    migrateBatch,
+  };
 }

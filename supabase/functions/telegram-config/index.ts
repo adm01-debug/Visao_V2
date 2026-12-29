@@ -15,6 +15,8 @@
  */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from '../_shared/cors.ts';
+import { telegramConfigSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -73,7 +75,10 @@ Deno.serve(async (req) => {
 
   let corpo: Record<string, unknown>;
   try {
-    corpo = await req.json();
+    const bruto = await req.json();
+    const validado = validateInput(telegramConfigSchema, bruto, corsHeaders);
+    if (!validado.success) return json({ ok: false, error: 'invalid_json' }, 400);
+    corpo = validado.data as Record<string, unknown>;
   } catch {
     return json({ ok: false, error: 'invalid_json' }, 400);
   }

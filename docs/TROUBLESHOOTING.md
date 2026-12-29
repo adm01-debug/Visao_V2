@@ -35,7 +35,7 @@ ffprobe rtsp://ip:554/stream
 
 ```typescript
 // Verificar modelos
-await faceapi.nets.ssdMobilenetv1.loadFromUri('/models');
+await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
 ```
 
 ---

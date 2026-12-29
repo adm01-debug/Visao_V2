@@ -91,6 +91,8 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   // `failed` por erro, sem repetir enquanto o estado nao mudar.
   const inicioConexaoRef = useRef<number>(0);
   const telemetriaRef = useRef({ started: false, failed: false });
+  // `onConnect` so pode avisar sucesso de verdade (E134), nao o fim da tentativa.
+  const avisouConectadoRef = useRef(false);
 
   // State management
   const { state, updateState, setStatus, setError, clearError, resetState } =
@@ -246,6 +248,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
   const connect = useCallback(async () => {
     inicioConexaoRef.current = typeof performance !== 'undefined' ? performance.now() : Date.now();
     telemetriaRef.current = { started: false, failed: false };
+    avisouConectadoRef.current = false;
     switch (protocol) {
       case 'hls':
         await connectHLS();
@@ -260,8 +263,14 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
         await connectNative();
         break;
     }
+  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, url]);
+
+  useEffect(() => {
+    if (state.status !== 'playing') return;
+    if (avisouConectadoRef.current) return;
+    avisouConectadoRef.current = true;
     onConnect?.();
-  }, [protocol, connectHLS, connectWhep, connectMjpeg, connectNative, onConnect, url]);
+  }, [state.status, onConnect]);
 
   useEffect(() => {
     connectRef.current = connect;
@@ -272,10 +281,16 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     telemetriaRef.current.started = true;
     const video = videoRef.current;
     const agora = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const latenciaMs = inicioConexaoRef.current
+      ? Math.round(agora - inicioConexaoRef.current)
+      : null;
     void logPreviewEvent({
       eventType: 'started',
       cameraId,
-      durationMs: inicioConexaoRef.current ? Math.round(agora - inicioConexaoRef.current) : null,
+      // latencyMs alimenta a media/P95 de `get_preview_telemetry_summary`;
+      // durationMs fica para leitura antiga.
+      latencyMs: latenciaMs,
+      durationMs: latenciaMs,
       width: video?.videoWidth ?? null,
       height: video?.videoHeight ?? null,
       metadata: { origem: 'player', protocol, qualidade: state.currentQuality },

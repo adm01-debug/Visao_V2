@@ -263,15 +263,15 @@ vis-o/
 
 ### Edge Functions Disponíveis
 
-| Função                  | Endpoint                   | Descrição                    |
-| ----------------------- | -------------------------- | ---------------------------- |
-| analyze-image           | `/analyze-image`           | Análise de imagem com GPT-4V |
-| detect-faces            | `/detect-faces`            | Detecção de rostos           |
-| compare-faces           | `/compare-faces`           | Comparação facial            |
-| generate-face-encoding  | `/generate-face-encoding`  | Gerar encoding 128D          |
-| send-alert-notification | `/send-alert-notification` | Enviar notificações          |
-| send-telegram           | `/send-telegram`           | Enviar para Telegram         |
-| analyze-license-plate   | `/analyze-license-plate`   | OCR de placas                |
+| Função                  | Endpoint                   | Descrição                       |
+| ----------------------- | -------------------------- | ------------------------------- |
+| analyze-image           | `/analyze-image`           | Análise de imagem (SiliconFlow) |
+| detect-faces            | `/detect-faces`            | Detecção de rostos              |
+| compare-faces           | `/compare-faces`           | Comparação facial               |
+| generate-face-encoding  | `/generate-face-encoding`  | Gerar encoding 128D             |
+| send-alert-notification | `/send-alert-notification` | Enviar notificações             |
+| send-telegram           | `/send-telegram`           | Enviar para Telegram            |
+| analyze-license-plate   | `/analyze-license-plate`   | OCR de placas                   |
 
 ### Tabelas do Banco
 

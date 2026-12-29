@@ -10,6 +10,28 @@ Definição de indicadores críticos para garantir a qualidade da experiência d
 | **Latência de Alerta (Detecção → Notificação)** | P95 < 5s               | Crítico para segurança em tempo real.         |
 | **Carregamento de Stream HLS**                  | P90 < 3s (First Frame) | Experiência de monitoramento fluida.          |
 
+### Como o primeiro quadro é medido (E133)
+
+A meta **Carregamento de Stream HLS — P90 < 3 s** é verificada em `public.preview_telemetry_events`,
+no campo `latency_ms` dos eventos `event_type = 'started'` emitidos pelo player principal
+(`src/hooks/useVideoStream.ts`). O mesmo valor também vai em `duration_ms`, para leitura antiga.
+
+Antes da E133 o evento saía apenas com `duration_ms`, e a função `get_preview_telemetry_summary`
+(migration `20260723134311:109-111`) calcula média e P95 justamente por `latency_ms` — o player
+principal ficava de fora do cartão de telemetria.
+
+```sql
+-- P90 de abertura do player principal nos últimos 7 dias
+select
+  round(percentile_cont(0.9) within group (order by latency_ms)) as p90_ms,
+  round(percentile_cont(0.95) within group (order by latency_ms)) as p95_ms,
+  count(*) as amostras
+from public.preview_telemetry_events
+where event_type = 'started'
+  and latency_ms is not null
+  and created_at >= now() - interval '7 days';
+```
+
 ## 🛡️ Confiabilidade (Disponibilidade)
 
 | Indicador (SLI)                     | Alvo (SLO) | Justificativa                                |
@@ -38,11 +60,24 @@ todos com p75 abaixo de 145 ms; nenhum está no caminho crítico.
 
 ## 📊 Monitoramento
 
-Os SLOs são monitorados via:
+## Situação de cada meta: medida ou não
 
-- **Sentry Performance:** Para latência de frontend e edge functions.
-- **Better Stack:** Para uptime externo e health checks.
-- **Query Telemetry (Tabela):** Para latência de queries SQL complexas.
+| Meta                                        | Está medida? | Com o quê                                                                 |
+| ------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| Web Vitals (LCP, INP, CLS, FCP, TTFB)       | **Sim**      | `web_vitals_events`, números na seção acima                               |
+| Disponibilidade da edge                     | **Não**      | a edge `health` responde, mas ninguém faz polling e grava série histórica |
+| Latência de alerta (detecção → notificação) | **Não**      | não há tabela com carimbo nas duas pontas                                 |
+| Carregamento de HLS (first frame)           | **Não**      | não há medição publicada                                                  |
+| Tempo de resposta do dashboard              | **Parcial**  | aparece como LCP/TTFB, não como tempo de resposta por rota                |
+| Uptime do banco                             | **Não**      | depende do painel do Supabase; sem série no repositório                   |
+| Taxa de sucesso de notificação              | **Não**      | não há contador de entregue/falhou por canal                              |
+
+As linhas "Não" são meta aspiracional: não cite como número medido a cliente até existir a
+consulta que as calcula.
+
+## Monitoramento
+
+O guia único das fontes reais, com o caminho de cada uma, é **[MONITORING.md](MONITORING.md)**.
 
 ---
 

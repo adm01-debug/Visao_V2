@@ -22,7 +22,7 @@ function montar(startedAt: number) {
       isPlaying: false,
       updateState: vi.fn(),
       onStatsUpdate: undefined,
-    }),
+    })
   );
 
   return { video, connectionStartRef, result };

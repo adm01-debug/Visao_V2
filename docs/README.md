@@ -16,7 +16,9 @@
 
 ### 🔒 Segurança
 
-- SECURITY.md, AUTHENTICATION.md
+A política de segurança é única e fica na raiz: **[../SECURITY.md](../SECURITY.md)**.
+
+- [AUTHENTICATION.md](AUTHENTICATION.md) — como as pessoas entram e como o papel é lido
 
 ### 🤖 Features
 

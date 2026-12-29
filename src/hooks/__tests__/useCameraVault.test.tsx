@@ -210,4 +210,48 @@ describe('useCameraVault', () => {
 
     expect(result.current.loading).toBe(false);
   });
+
+  describe('E144 — publicar a câmera no servidor de vídeo', () => {
+    it('devolve published:false quando o servidor de vídeo não respondeu', async () => {
+      invokeMock.mockResolvedValue({
+        data: {
+          ok: true,
+          credential_id: 'cred-1',
+          published: false,
+          substream_url: null,
+          motivo: 'media_server_unavailable',
+        },
+        error: null,
+      });
+      const { result } = renderHook(() => useCameraVault());
+
+      let res: { published: boolean; motivo?: string } | undefined;
+      await act(async () => {
+        res = await result.current.storeCredentials('cam-1', 'rtsp://10.0.0.5/stream');
+      });
+
+      // O cadastro não falha: a credencial foi guardada e a tela oferece "Tentar de novo".
+      expect(res?.published).toBe(false);
+      expect(res?.motivo).toBe('media_server_unavailable');
+      expect(result.current.error).toBeNull();
+      expect(invokeMock).toHaveBeenCalledWith('camera-credentials-vault', {
+        body: { action: 'store', camera_id: 'cam-1', stream_url: 'rtsp://10.0.0.5/stream' },
+      });
+    });
+
+    it('despublica a camera no servidor de video ao solicitar a remocao', async () => {
+      invokeMock.mockResolvedValue({ data: { ok: true, removed: true }, error: null });
+      const { result } = renderHook(() => useCameraVault());
+
+      let res: { ok: boolean; removed: boolean } | undefined;
+      await act(async () => {
+        res = await result.current.unpublishCamera('cam-2');
+      });
+
+      expect(res?.removed).toBe(true);
+      expect(invokeMock).toHaveBeenCalledWith('camera-credentials-vault', {
+        body: { action: 'unpublish', camera_id: 'cam-2' },
+      });
+    });
+  });
 });

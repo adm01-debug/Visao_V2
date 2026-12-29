@@ -1,95 +1,74 @@
 # 🔒 Política de Segurança — VISÃO
 
-## Versões Suportadas
+Este é o **único** documento de segurança do produto. Cada item abaixo tem o arquivo onde a
+regra está implementada. Se uma afirmação não tem arquivo:linha, ela não está aqui.
 
-| Versão | Suportada                             |
-| ------ | ------------------------------------- |
-| 2.x    | :white_check_mark:                    |
-| 1.x    | :white_check_mark: (patches críticos) |
-| < 1.0  | :x:                                   |
+## Reportando uma vulnerabilidade
 
-## Reportando uma Vulnerabilidade
+**Não abra Issue pública.** Escreva para **seguranca@promobrindes.com.br** — o mesmo endereço
+publicado em `public/.well-known/security.txt`.
 
-Se você tem informações sobre um problema ou vulnerabilidade de segurança no VISÃO, **não abra uma Issue pública**. Envie um e-mail para:
+Inclua: o que permite reproduzir, quem consegue explorar e o que ganharia, componente afetado
+(front, edge function, RLS, integração) e impacto (LGPD, exposição de dado, escalada). Se tiver
+sugestão de correção, mande junto.
 
-**security@visao.app**
+**Meta de primeira resposta: 48 h úteis.** Isso é meta, não garantia contratual.
 
-Forneça o máximo de informação possível:
+Não há chave PGP. O antigo `docs/security/pgp-public-key.asc` era um marcador (`This file is a
+PLACEHOLDER`) e foi apagado — uma chave falsa dá a quem reporta a impressão errada de que o
+relato está cifrado. Envie o relato em texto normal; se o assunto exigir canal cifrado, a
+combinação é feita por e-mail antes do envio do conteúdo.
 
-- **Descrição detalhada** que permita reproduzir a vulnerabilidade.
-- **Quem pode explorar** e o que ganharia. Cenário de ataque.
-- **Exploits conhecidos**, se houver.
-- **Componente afetado** (frontend, edge function, RLS, integração).
-- **Impacto potencial** (LGPD, exposição de dados, escalada de privilégio).
-- **Sugestão de correção**, se tiver.
+## Como as pessoas entram no sistema
 
-Um membro do Time de Segurança revisará o e-mail e entrará em contato para colaborar na resolução. Meta de primeira resposta: **48 horas úteis**.
+| Forma                         | Onde está                         | Observação                                                    |
+| ----------------------------- | --------------------------------- | ------------------------------------------------------------- |
+| E-mail + senha                | `src/contexts/AuthContext.tsx:72` | fluxo principal                                               |
+| Código por e-mail (OTP)       | `src/pages/Auth.tsx:148`          | login sem senha                                               |
+| Cadastro                      | `src/contexts/AuthContext.tsx:57` | sujeito a confirmação                                         |
+| Login social (Google, GitHub) | **não existe**                    | o guia antigo anunciava; nenhuma tela chama `signInWithOAuth` |
 
-### Divulgação responsável
+**Não há 2FA.** O guia antigo prometia TOTP e SMS; nenhum dos dois está no código.
 
-Pedimos que você **não divulgue publicamente** a vulnerabilidade até que uma correção esteja disponível. Reconhecemos publicamente pesquisadores no `CHANGELOG.md` mediante consentimento.
+## Autorização
 
-### Chave PGP
+- **Papel vive em `user_roles`** e é lido por `public.has_role(auth.uid(), 'admin')`. Toda RLS
+  que separa admin de usuário comum usa essa função — nunca um e-mail ou flag no front.
+- **A RLS é a trava real.** O front esconde botão por conveniência; quem protege o dado é a
+  policy. Toda tabela de `public` nasce com GRANT + RLS + policy na mesma migration.
+- Conferência automática: `npm run db:check:all`, que cobre RLS, GRANT e `SECURITY DEFINER`.
 
-Para relatórios com informação extremamente sensível, criptografe usando nossa chave PGP pública. A fingerprint e a chave completa ficam publicadas em `docs/security/pgp-public-key.asc` e podem ser importadas via:
+## O que roda em cada PR
 
-```bash
-gpg --import docs/security/pgp-public-key.asc
-```
+O próprio CI é a verificação contínua de segurança: `npm audit` no `dependency-audit.yml`,
+varredura de segredo, `db:check:all` e o ESLint com as regras de segurança. A lista completa e
+completa está em `docs/CI-CD.md`.
 
-> Nota operacional: a chave é gerada e rotacionada pelo time de segurança do workspace; a versão versionada neste repositório é a **pública** apenas.
+## Calendário — o que rodar e com que frequência
 
-## Práticas de Segurança em Runtime
+| Quando                 | O que                                               | Comando                          |
+| ---------------------- | --------------------------------------------------- | -------------------------------- |
+| Cada PR                | Audit de dependência, varredura de segredo, RLS     | automático no CI                 |
+| Mensal                 | `npm audit` completo e leitura de aviso do Supabase | `npm audit` · painel do Supabase |
+| Trimestral             | Varredura passiva no próprio site deployado         | ZAP passivo na URL da Vercel     |
+| A cada feature de auth | Reler as policies da tabela nova                    | `npm run db:check:all`           |
 
-### Autenticação e autorização
+Datas e contagens reais das execuções ficam na aba **Actions** do repositório. Este documento
+**não** guarda histórico de execução: número copiado para cá envelhece e vira promessa falsa.
 
-- Supabase Auth; política de senha forte aplicada no front (`src/lib/passwordPolicy.ts`: mínimo 8, 3 de 5 requisitos, lista de vazadas, padrões óbvios). O espelho dessa política no servidor (HIBP e `password_required_characters` do Supabase Auth) está **NÃO VERIFICADO** — a Management API devolveu 403 para `/config/auth` em 2026-12-02.
-- Row Level Security (RLS) em 100% das tabelas públicas — isolamento por `auth.uid()`.
-- RBAC via `user_roles` (admin/manager/operator/viewer) + função `has_role` `SECURITY DEFINER`.
-- Rotas protegidas via `ProtectedLayoutRoute` / `ProtectedRoute`.
+## Fora de escopo / não implementado
 
-### Dados sensíveis
+Não prometa a cliente, em proposta ou questionário de segurança:
 
-- Nunca commitar `.env` (bloqueado por `.gitignore`).
-- Segredos server-side apenas em Supabase Vault / env vars de edge functions.
-- `service_role` **nunca** exposto no frontend.
+- 2FA (TOTP ou SMS);
+- login por Google ou GitHub;
+- chave PGP para relato cifrado;
+- SOC 2, ISO 27001 ou qualquer certificação;
+- pentest contratado.
 
-### Edge Functions
+Nenhum desses existe hoje. Se algum for contratado, ele entra aqui com o arquivo ou o certificado
+que comprova.
 
-- CORS com allowlist dinâmica.
-- Rate limiting sliding window por IP.
-- Validação Zod obrigatória em toda entrada.
-- Logs estruturados JSON com scrubbing de PII.
+---
 
-### Frontend
-
-- Sanitização de inputs (Zod + DOMPurify onde aplicável).
-- CSP headers e HTTPS obrigatório em produção.
-- Sem `dangerouslySetInnerHTML` sem sanitização explícita.
-
-### Observabilidade
-
-- `audit_logs` imutável (via triggers) para ações sensíveis.
-- Sentry para erros de runtime.
-- Alertas em `panic_events`, mudança de role e falha de auth.
-
-## Atualizações de Segurança
-
-- Dependabot alerts semanais.
-- `npm audit` em CI (bloqueia merge em `high`+).
-- Revisão manual de PRs que tocam RLS, auth ou edge functions.
-- Migração de signing keys do Supabase acompanhada.
-
-## Resposta a Incidentes
-
-1. **Identificação e isolamento** — desabilitar chave/rota/função afetada.
-2. **Análise de impacto** — dados expostos, usuários afetados, janela temporal.
-3. **Correção e deploy** — patch + verificação em staging antes de prod.
-4. **Comunicação** — notificar afetados dentro do prazo LGPD (72h se aplicável).
-5. **Post-mortem** — documentar em `docs/postmortems/` seguindo o [`MODELO.md`](docs/postmortems/MODELO.md) e criar ações preventivas.
-
-## Escopo
-
-**Em escopo:** vulnerabilidades no código deste repositório, edge functions, políticas RLS, migrations e integrações oficiais.
-
-**Fora de escopo:** vulnerabilidades em dependências upstream já reportadas ao mantenedor, engenharia social contra usuários finais, DoS volumétrico contra infraestrutura de terceiros.
+_Última atualização: 30/12/2026 (etapa E188)._

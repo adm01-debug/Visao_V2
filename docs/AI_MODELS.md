@@ -16,11 +16,13 @@ Biblioteca JavaScript para detecção e reconhecimento facial no navegador.
 
 | Modelo               | Descrição            | Tamanho |
 | -------------------- | -------------------- | ------- |
-| `ssdMobilenetv1`     | Detecção de faces    | ~5.4 MB |
+| `tinyFaceDetector`   | Detecção de faces    | ~190 KB |
 | `faceLandmark68Net`  | 68 pontos faciais    | ~350 KB |
 | `faceRecognitionNet` | Encoding facial 128D | ~6.2 MB |
-| `faceExpressionNet`  | 7 expressões         | ~310 KB |
-| `ageGenderNet`       | Idade e gênero       | ~420 KB |
+
+São os três que o app carrega de fato (`src/hooks/useFaceAPI.ts:109-112`). Os modelos de expressão e de
+idade/gênero **não** são usados e foram tirados de `src/config/models_config.ts`: não há finalidade
+declarada para coletar esse dado pessoal.
 
 ### Configuração
 
@@ -28,7 +30,7 @@ Biblioteca JavaScript para detecção e reconhecimento facial no navegador.
 import * as faceapi from 'face-api.js';
 
 // Carregar modelos
-await faceapi.nets.ssdMobilenetv1.loadFromUri('/models');
+await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
 await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
 await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
 ```

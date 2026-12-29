@@ -23,6 +23,7 @@ import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { maskSecrets } from '../_shared/maskSecrets.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { sanitizePathName, validatePathBody } from '../_shared/mediamtxPath.ts';
+import { lerConfigMediamtx, mtxFetch as mtxFetchShared } from '../_shared/mediamtxClient.ts';
 
 const FN = 'mediamtx-proxy';
 
@@ -48,20 +49,15 @@ function json(body: unknown, status: number, req: Request): Response {
   return addCorsHeaders(res, req);
 }
 
-// Fetch para o MediaMTX com Basic auth (injetado no servidor) e timeout defensivo.
-async function mtxFetch(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const auth = 'Basic ' + btoa(`${MEDIAMTX_API_USER}:${MEDIAMTX_API_PASS}`);
-    return await fetch(MEDIAMTX_API_URL + path, {
-      ...init,
-      signal: ctrl.signal,
-      headers: { ...(init.headers ?? {}), Authorization: auth },
-    });
-  } finally {
-    clearTimeout(t);
-  }
+// Cliente unico da Control API (E143): a mesma peca que o `rtsp-preview` usa
+// para abrir o caminho do preview. O Basic auth fica no servidor.
+const MTX = lerConfigMediamtx();
+
+function mtxFetch(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
+  // MTX nulo ja e barrado abaixo por missing-upstream-config; o fallback so
+  // evita o `!` espalhado pelo arquivo.
+  const cfg = MTX ?? { url: MEDIAMTX_API_URL, user: MEDIAMTX_API_USER, pass: MEDIAMTX_API_PASS };
+  return mtxFetchShared(cfg, path, init, timeoutMs);
 }
 
 interface Payload {

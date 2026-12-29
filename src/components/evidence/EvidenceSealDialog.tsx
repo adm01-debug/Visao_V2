@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useResolveMediaUrl, type ResolveMediaUrlResult } from '@/hooks/useResolveMediaUrl';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -42,6 +43,7 @@ import {
   checkSealWindow,
   SEAL_MAX_SEGMENTS,
   SEAL_SKIP_LABEL,
+  type MediaAssetCandidate,
   type SealSkipReason,
 } from '@/lib/evidence/sealFromMediaAssets';
 import type { TransformationKind } from '@/lib/evidence/custodyManifest';
@@ -365,6 +367,7 @@ export function EvidenceSealDialog({ open, onOpenChange, onSealed }: EvidenceSea
                     </p>
                   </div>
                 )}
+                <SealFilePreview assets={candidates.data?.assets ?? []} />
                 {skipSummary.length > 0 && (
                   <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                     {skipSummary.map(([reason, count]) => (
@@ -500,5 +503,93 @@ export function EvidenceSealDialog({ open, onOpenChange, onSealed }: EvidenceSea
         )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * E077 — abrir a gravação arquivada sem sair do selo.
+ *
+ * Mostra os arquivos que entram na prova (no máximo oito, os primeiros da
+ * janela) com um botão "Ver". O desfecho vem de `resolve-media-url`: vídeo
+ * quando pronto, aviso de recuperação em curso com a previsão, ou o erro do
+ * servidor.
+ */
+function SealFilePreview({ assets }: { assets: readonly MediaAssetCandidate[] }) {
+  const resolver = useResolveMediaUrl();
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [resultado, setResultado] = useState<ResolveMediaUrlResult | null>(null);
+
+  if (assets.length === 0) return null;
+  const visiveis = assets.slice(0, 8);
+
+  const ver = async (assetId: string) => {
+    setAberto(assetId);
+    setResultado(null);
+    const r = await resolver
+      .mutateAsync(assetId)
+      .catch((e: Error) => ({ status: 'error', error: e.message }) as ResolveMediaUrlResult);
+    setResultado(r);
+  };
+
+  const previsao = (r: ResolveMediaUrlResult | null): string | null => {
+    if (!r) return null;
+    if (r.status === 'restore_initiated') {
+      const h = r.eta_hours ?? 12;
+      return `Recuperação pedida. Previsão: ${h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h'}.`;
+    }
+    if (r.status === 'restore_in_progress') {
+      return 'Recuperando do arquivo. A previsão depende da classe pedida; volte em instantes.';
+    }
+    return null;
+  };
+
+  return (
+    <div className="mt-3 space-y-2 border-t pt-3">
+      <Label className="text-xs">Arquivos desta prova</Label>
+      <ul className="max-h-40 space-y-1 overflow-y-auto text-xs">
+        {visiveis.map((a) => {
+          const ativo = aberto === a.id;
+          return (
+            <li key={a.id} className="flex items-center justify-between gap-2">
+              <span className="truncate text-muted-foreground">
+                {formatBytes(Number(a.size_bytes ?? 0))}
+                {a.captured_at ? ` · ${new Date(a.captured_at).toLocaleString('pt-BR')}` : ''}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={resolver.isPending && ativo}
+                onClick={() => void ver(a.id)}
+              >
+                {resolver.isPending && ativo ? (
+                  <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden="true" />
+                ) : null}
+                Ver
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {aberto && resultado?.status === 'ready' && (
+        <video
+          key={resultado.url}
+          src={resultado.url}
+          controls
+          autoPlay
+          className="w-full rounded-md border"
+        />
+      )}
+      {aberto && previsao(resultado) && (
+        <p className="text-xs text-muted-foreground" role="status">
+          {previsao(resultado)}
+        </p>
+      )}
+      {aberto && resultado?.status === 'error' && (
+        <p className="text-xs text-destructive" role="alert">
+          {resultado.error}
+        </p>
+      )}
+    </div>
   );
 }

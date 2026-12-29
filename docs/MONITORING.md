@@ -1,195 +1,77 @@
-# 📊 Monitoring Guide - Projeto VISÃO
+# Monitoramento — o que existe de verdade
 
-## Visão Geral
+Este é o **único** guia de monitoramento do VISÃO. Ele lista só o que está no código, com o
+caminho de cada fonte. Se uma ferramenta não aparece aqui, ela não existe no sistema.
 
-Monitoramento de saúde, performance e métricas do sistema VISÃO.
+> Guias antigos citavam Sentry, Datadog, Better Stack, OpenTelemetry e endpoints `/health/live` e
+> `/health/ready`. **Nada disso está no repositório** e nenhum desses serviços foi contratado.
+> O que existe são as quatro fontes abaixo.
 
----
+## As quatro fontes reais
 
-## 1. Health Checks
+### 1. Edge `health` — o sistema está de pé?
 
-### Endpoints
+`supabase/functions/health/index.ts`. É pública, sem auth, com rate limit de 60 req/min por IP e
+probe de banco com teto de 3 s. É o endereço para um monitor externo de uptime fazer polling.
 
-| Endpoint        | Descrição       |
-| --------------- | --------------- |
-| `/health`       | Status geral    |
-| `/health/live`  | Liveness probe  |
-| `/health/ready` | Readiness probe |
-
-### Response
-
-```json
-{
-  "status": "healthy",
-  "timestamp": "2026-01-06T12:00:00Z",
-  "services": {
-    "database": "up",
-    "redis": "up",
-    "mediamtx": "up"
-  },
-  "version": "11.1.0"
-}
+```
+GET https://<projeto>.supabase.co/functions/v1/health
 ```
 
----
+Resposta: status resumido do sistema. Nunca expõe segredo, ID de usuário nem dado de negócio.
 
-## 2. Métricas de Sistema
+### 2. `query_telemetry` — as consultas ao banco estão lentas?
 
-### Recursos
+Tabela criada em `supabase/migrations/20260404150500_cria_profiles_e_query_telemetry_antes_do_uso.sql:68`,
+com índice por `created_at` (`:86-87`). Serve para achar consulta SQL complexa que demora.
 
-| Métrica | Alvo  | Crítico |
-| ------- | ----- | ------- |
-| CPU     | < 70% | > 90%   |
-| RAM     | < 80% | > 95%   |
-| Disk    | < 80% | > 95%   |
-| Network | < 70% | > 90%   |
-
-### Coletores
-
-```typescript
-// Performance monitoring
-const metrics = {
-  fps: performance.now(),
-  memory: performance.memory?.usedJSHeapSize,
-  timing: performance.timing,
-};
+```sql
+select created_at, query_name, duration_ms
+from public.query_telemetry
+where created_at > now() - interval '1 day'
+order by duration_ms desc
+limit 20;
 ```
 
----
+### 3. `web_vitals_events` — o app está rápido na máquina do usuário?
 
-## 3. Application Metrics
+Tabela criada em `supabase/migrations/20261214140000_web_vitals_events.sql:8`. O navegador mede
+LCP, INP, CLS, FCP e TTFB em `src/lib/perfMetrics.ts:111` e grava por PostgREST; a edge
+`perf-metrics-sink` é o sink público que responde 202. RLS: só o admin lê.
 
-### React Performance
+Os números medidos ficam no `docs/SLO.md`, seção "Web Vitals medidos em produção".
 
-| Métrica          | Descrição               |
-| ---------------- | ----------------------- |
-| Render time      | Tempo de renderização   |
-| Component mounts | Montagens de componente |
-| Re-renders       | Re-renderizações        |
-| Hydration        | Tempo de hidratação     |
-
-### API Metrics
-
-| Métrica         | Descrição              |
-| --------------- | ---------------------- |
-| Request latency | Latência de requisição |
-| Error rate      | Taxa de erros          |
-| Throughput      | Requisições/segundo    |
-| Queue depth     | Fila de processamento  |
-
----
-
-## 4. Logging
-
-### Níveis
-
-| Nível | Uso                |
-| ----- | ------------------ |
-| ERROR | Erros críticos     |
-| WARN  | Alertas            |
-| INFO  | Informações gerais |
-| DEBUG | Desenvolvimento    |
-| TRACE | Detalhado          |
-
-### Formato
-
-```json
-{
-  "timestamp": "2026-01-06T12:00:00Z",
-  "level": "INFO",
-  "service": "recognition",
-  "message": "Face detected",
-  "metadata": {
-    "cameraId": "uuid",
-    "confidence": 0.95
-  }
-}
+```sql
+select name, count(*) as amostras, percentile_cont(0.75) within group (order by value) as p75
+from public.web_vitals_events
+where kind = 'web-vital' and received_at > now() - interval '7 days'
+group by name
+order by name;
 ```
 
----
+### 4. Checks do CI — o código continua saudável?
 
-## 5. Alertas
+Cada push passa pelos workflows de `.github/workflows/`. O resultado fica na aba **Actions** do
+repositório. Um check vermelho é a primeira coisa a olhar quando algo quebrou.
 
-### Configuração
+## O que **não** existe
 
-| Condição        | Severidade | Ação          |
-| --------------- | ---------- | ------------- |
-| CPU > 90%       | Critical   | Page on-call  |
-| Error rate > 5% | High       | Slack + Email |
-| Latency > 2s    | Medium     | Slack         |
-| Disk > 80%      | Low        | Email         |
+| Ferramenta citada em guias antigos | Situação                                             |
+| ---------------------------------- | ---------------------------------------------------- |
+| Sentry (erros e performance)       | não contratado, sem SDK no repo                      |
+| Datadog                            | não contratado, sem SDK no repo                      |
+| Better Stack                       | não contratado, sem SDK no repo                      |
+| OpenTelemetry                      | sem `@opentelemetry/*` no `package.json`             |
+| `/health/live` e `/health/ready`   | não existem; a edge `health` é o endereço real       |
+| Painel de memória e CPU no app     | não existe                                           |
+| Retenção de 30 dias de métrica     | **não definido**; a tabela não tem rotina de limpeza |
 
-### Canais
+Erro de aplicação vai por `src/lib/errorReporter.ts`; ele não é enviado a serviço externo.
 
-- Slack
-- Email
-- PagerDuty
-- Telegram
+## Logs em produção
 
----
+- **Edge Functions:** painel de logs do projeto no Supabase.
+- **Front-end (Vercel):** painel de logs do deploy.
 
-## 6. Dashboards
-
-### Grafana
-
-```yaml
-# Métricas sugeridas
-- System overview
-- API performance
-- Recognition metrics
-- Alert statistics
-- Camera status
-```
-
-### Datadog
-
-```yaml
-# APM Configuration
-DD_APM_ENABLED: true
-DD_TRACE_SAMPLE_RATE: 1.0
-DD_SERVICE: visao
-```
-
----
-
-## 7. Tracing
-
-### OpenTelemetry
-
-```typescript
-import { trace } from '@opentelemetry/api';
-
-const tracer = trace.getTracer('visao');
-const span = tracer.startSpan('face-detection');
-// ... operação
-span.end();
-```
-
----
-
-## 8. Sentry (Error Tracking)
-
-```typescript
-import * as Sentry from '@sentry/react';
-
-Sentry.init({
-  dsn: 'https://xxx@sentry.io/xxx',
-  environment: 'production',
-  tracesSampleRate: 0.1,
-});
-```
-
----
-
-## 9. Uptime Monitoring
-
-| Serviço  | Check Interval |
-| -------- | -------------- |
-| App      | 1 min          |
-| API      | 30s            |
-| Database | 1 min          |
-| MediaMTX | 30s            |
-
----
-
-**Última atualização:** 06/01/2026
+O tempo de retenção de cada painel depende do plano contratado. Isso **não** está registrado no
+repositório e não deve ser prometido a cliente antes de ser confirmado.
