@@ -1,5 +1,6 @@
--- "Limpar dados" e excluir passam a arquivar: alertas, histórico de análise, reconhecimentos e
--- eventos de zona. Nenhuma linha some. Câmeras e pessoas vêm na migration seguinte.
+-- "Limpar dados" e excluir passam a arquivar: alertas, histórico de análise, reconhecimentos, zonas e
+-- eventos de zona. Nenhuma linha some. Câmeras e pessoas vêm na migration seguinte; até ela, excluir
+-- uma câmera ainda leva em cascata os alertas, as análises e as zonas dela.
 --
 -- Como funciona: quem hoje pode excluir continua mandando DELETE (tela, API ou aba antiga aberta),
 -- e um gatilho troca a exclusão por marca de arquivado, com quem, quando e por quê. A linha
@@ -17,6 +18,7 @@
 --   DROP POLICY "Arquivado fica fora das listas" ON public.alerts;
 --   DROP POLICY "Arquivado fica fora das listas" ON public.analysis_history;
 --   DROP POLICY "Arquivado fica fora das listas" ON public.recognition_logs;
+--   DROP POLICY "Arquivado fica fora das listas" ON public.zones;
 --   DROP POLICY "Arquivado fica fora das listas" ON public.zone_events;
 --   e, nas três rotinas do item 6, tirar o filtro `archived_at IS NULL`. As colunas podem ficar.
 
@@ -27,7 +29,9 @@ DO $$
 DECLARE
   _t text;
 BEGIN
-  FOREACH _t IN ARRAY ARRAY['alerts', 'analysis_history', 'recognition_logs', 'zone_events'] LOOP
+  FOREACH _t IN ARRAY ARRAY[
+    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events'
+  ] LOOP
     EXECUTE format(
       'ALTER TABLE public.%I
          ADD COLUMN IF NOT EXISTS archived_at timestamptz,
@@ -73,6 +77,13 @@ BEGIN
     'UPDATE public.%I SET archived_at = now(), archived_by = auth.uid(), archived_reason = $2
       WHERE id = $1 AND archived_at IS NULL', TG_TABLE_NAME)
     USING OLD.id, 'Excluído na lista';
+
+  -- Os eventos iam embora em cascata com a zona. Vão junto, com a mesma marca: é por ela que voltam.
+  IF TG_TABLE_NAME = 'zones' THEN
+    UPDATE public.zone_events
+       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+     WHERE zone_id = OLD.id AND archived_at IS NULL;
+  END IF;
   RETURN NULL; -- a exclusão não acontece
 END;
 $$;
@@ -82,7 +93,9 @@ DO $$
 DECLARE
   _t text;
 BEGIN
-  FOREACH _t IN ARRAY ARRAY['alerts', 'analysis_history', 'recognition_logs', 'zone_events'] LOOP
+  FOREACH _t IN ARRAY ARRAY[
+    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events'
+  ] LOOP
     -- current_user na condição é o papel de quem mandou o comando.
     EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
     EXECUTE format(
@@ -152,7 +165,8 @@ END;
 $$;
 
 -- 5. Explicar, ver e desfazer -----------------------------------------------------------------------
--- Quantos registros DA PRÓPRIA PESSOA, com data no período, estão fora dos números, e por quê.
+-- Quantos registros DA PRÓPRIA PESSOA, com data no período, estão fora dos números, e por quê. Zona
+-- não tem data própria: conta em qualquer período.
 CREATE OR REPLACE FUNCTION public.resumo_arquivados(
   _tabelas text[],
   _desde timestamptz DEFAULT NULL,
@@ -176,13 +190,16 @@ AS $$
     UNION ALL
     SELECT 'zone_events', user_id, "timestamp", archived_at, archived_by, archived_reason
       FROM public.zone_events WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
+    SELECT 'zones', user_id, NULL, archived_at, archived_by, archived_reason
+      FROM public.zones WHERE archived_at IS NOT NULL AND user_id = auth.uid()
   )
   SELECT l.t, count(*), l.archived_at, CASE WHEN l.archived_by IS NULL THEN 'API' ELSE coalesce(max(p.full_name), 'conta sem nome') END, l.archived_reason
     FROM linhas l
     LEFT JOIN public.profiles p ON p.user_id = l.archived_by
    WHERE l.t = ANY (_tabelas)
-     AND (_desde IS NULL OR l.quando >= _desde)
-     AND (_ate IS NULL OR l.quando <= _ate)
+     AND (_desde IS NULL OR l.quando IS NULL OR l.quando >= _desde)
+     AND (_ate IS NULL OR l.quando IS NULL OR l.quando <= _ate)
    GROUP BY l.t, l.archived_at, l.archived_by, l.archived_reason
    ORDER BY l.archived_at DESC;
 $$;
@@ -213,8 +230,14 @@ BEGIN
     SELECT 'recognition_logs', r.user_id, r.archived_at, r.archived_by, r.archived_reason
       FROM public.recognition_logs r WHERE r.archived_at IS NOT NULL
     UNION ALL
-    SELECT 'zone_events', z.user_id, z.archived_at, z.archived_by, z.archived_reason
-      FROM public.zone_events z WHERE z.archived_at IS NOT NULL
+    SELECT 'zones', z.user_id, z.archived_at, z.archived_by, z.archived_reason
+      FROM public.zones z WHERE z.archived_at IS NOT NULL
+    UNION ALL
+    -- Evento arquivado por si; o que foi com a zona volta com ela.
+    SELECT 'zone_events', e.user_id, e.archived_at, e.archived_by, e.archived_reason
+      FROM public.zone_events e
+      LEFT JOIN public.zones z ON z.id = e.zone_id
+     WHERE e.archived_at IS NOT NULL AND z.archived_at IS DISTINCT FROM e.archived_at
   )
   SELECT l.t, count(*), l.em, CASE WHEN l.por IS NULL THEN 'API' ELSE coalesce(max(q.full_name), 'conta sem nome') END, l.pq, l.u, max(d.full_name)
     FROM linhas l
@@ -240,8 +263,15 @@ BEGIN
     RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
   END IF;
   IF _tabela IS NULL
-     OR _tabela NOT IN ('alerts', 'analysis_history', 'recognition_logs', 'zone_events') THEN
+     OR _tabela NOT IN ('alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events') THEN
     RAISE EXCEPTION 'Tabela desconhecida' USING ERRCODE = '22023';
+  END IF;
+  IF _tabela = 'zones' THEN
+    UPDATE public.zone_events e
+       SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
+      FROM public.zones z
+     WHERE z.id = e.zone_id AND z.user_id = _dono
+       AND z.archived_at = _arquivado_em AND e.archived_at = _arquivado_em;
   END IF;
   EXECUTE format(
     'UPDATE public.%I SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
