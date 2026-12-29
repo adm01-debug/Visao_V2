@@ -163,11 +163,11 @@ E161,Verificar a onda 6 no sistema em produção,6,"IDs das etapas E132 a E160 (
 E162,Registrar travamento e fechamento inesperado da tela,7,N-320,código-front,R1,M,E065,E163 E165 E166 E167,,não,concluida,,#892,,
 E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,entregue,,E163-procedencia-atestado,,2026-12-29
 E164,Aplicar a procedência do atestado em produção e emitir um de prova,7,N-093,banco,R3,P,E155 E163,,,sim,pendente,,,,
-E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,pendente,,,,
-E166,Medir o tempo entre o alerta e o aviso entregue,7,N-319 N-330,edge,R2,M,E059,E163 E165 E167 E168,,não,pendente,,,,
-E167,"Criar E2E de câmeras, zonas e configuração de stream sem gravar em produção",7,N-382 N-391 N-392,teste,R0,G,E113,E163 E165 E166 E169,,não,pendente,,,,
-E168,"Criar E2E de alertas, regras e análise de reconhecimento sem gravar em produção",7,N-382 N-391 N-392 N-372,teste,R0,M,E167,E163 E165 E166 E169,,não,pendente,,,,
-E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-347 OBS-E-04,ci,R3,M,E114,E165 E166 E167 E168,D21,sim,pendente,,,,
+E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,entregue,,938,,2026-12-29
+E166,Medir o tempo entre o alerta e o aviso entregue,7,N-319 N-330,edge,R2,M,E059,E163 E165 E167 E168,,não,entregue,,938,,2026-12-29
+E167,"Criar E2E de câmeras, zonas e configuração de stream sem gravar em produção",7,N-382 N-391 N-392,teste,R0,G,E113,E163 E165 E166 E169,,não,entregue,,938,,2026-12-29
+E168,"Criar E2E de alertas, regras e análise de reconhecimento sem gravar em produção",7,N-382 N-391 N-392 N-372,teste,R0,M,E167,E163 E165 E166 E169,,não,entregue,,938,,2026-12-29
+E169,Adotar um único esquema de versão e validar o título das PRs,7,N-341 N-347 OBS-E-04,ci,R3,M,E114,E165 E166 E167 E168,D21,sim,entregue,,938,,2026-12-29
 E170,Verificar a onda 7 no sistema em produção,7,"IDs das etapas E162 a E169 (12 itens, ver a matriz)",verificação,R0,M,E162 a E169,,,não,pendente,,,,
 E171,"Evitar redesenhar todos os cartões de alerta, câmera e pessoa a cada atualização",8,N-267,código-front,R1,M,E005,E172 E173 E174 E175,,não,concluida,copilot,,,2026-12-29
 E172,Proibir any novo e variável sem uso no gate de tipos,8,N-343 N-363,código-front,R1,M,E117,E171 E173 E174 E175,,não,concluida,copilot,#873,,2026-12-30
