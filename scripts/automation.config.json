@@ -1112,6 +1112,22 @@
       "reason": "Compara o updated_at da edge publicada com o ultimo commit que tocou a pasta e os _shared importados; nunca publica nada. Referencias literais: package.json:scripts.db:check:edge-version."
     },
     {
+      "id": "legacy-lib-scratch-db",
+      "kind": "legacy",
+      "files": ["scripts/lib-scratch-db.mjs"],
+      "manual": ["node", "scripts/test-rls-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Modulo comum que monta e derruba o Postgres descartavel a partir das migrations do repo. Importado por scripts/test-rls-scratch.mjs; nao roda sozinho."
+    },
+    {
+      "id": "legacy-test-rls-scratch",
+      "kind": "legacy",
+      "files": ["scripts/test-rls-scratch.mjs"],
+      "manual": ["node", "scripts/test-rls-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Roda tests/rls/*.sql num Postgres descartavel (PG_SCRATCH_URL), recusa alvo de producao e derruba o banco no finally. Referencias literais: package.json:scripts.test:rls:scratch."
+    },
+    {
       "id": "legacy-daf6c6cbb9aa58db",
       "kind": "legacy",
       "files": ["scripts/pre-commit.sh"],

@@ -83,6 +83,32 @@ Rodam no job "Guardrails de banco" do CI e localmente pelo npm:
 | `db:check:rls`             | `check-rls-exposure.mjs`           | Tabela com RLS desligada ou política permissiva em `public`                                                                 |
 | `db:check:dba`             | `check-dba-privileges.mjs`         | Privilégio de DBA concedido a role de aplicação                                                                             |
 
+## Prova de permissão em banco descartável (`test:rls:scratch`)
+
+Roda `tests/rls/*.sql` num Postgres descartável montado a partir das migrations
+do repositório, em vez de depender do banco de produção.
+
+```bash
+npm run test:rls:scratch                 # usa PG_SCRATCH_URL
+npm run test:rls:scratch -- --json       # saída legível por máquina
+```
+
+Variáveis:
+
+| Variável         | Papel                                         |
+| ---------------- | --------------------------------------------- |
+| `PG_SCRATCH_URL` | URL do banco descartável (obrigatória)        |
+| `PGPASSWORD`     | senha do usuário da URL, quando não vier nela |
+
+Recusa explicitamente (exit 2) URL de produção (`*.supabase.co`), banco sem
+migration aplicada e migration do repo com erro de sintaxe — sem isso a suíte
+verde não provaria nada. `scripts/lib-scratch-db.mjs` é o módulo comum de
+montagem/derrubada reaproveitado por `check-migrations-from-scratch.mjs`.
+
+Existem suítes que só passam no Cloud (papel admin real, GRANT aplicado pela
+plataforma, fuso IANA completo da imagem, pgTAP). Elas são **puladas com motivo
+impresso**, nunca contadas como aprovadas.
+
 Um guardrail novo só entra em `package.json` **e** nesta tabela. Ele precisa
 funcionar em transação com `ROLLBACK` (não deixa resíduo no banco alvo) e
 reportar **exit 3** quando o banco alvo ainda não tem a migration da PR aplicada
