@@ -16,6 +16,7 @@ import { useFaceRecognitionConfig } from './useFaceRecognitionConfig';
 import { toast } from 'sonner';
 import { playAlertSound } from '@/lib/alertSounds';
 import { motivoDeErroDeEdge } from '@/lib/edgeErrorReason';
+import { logger } from '@/lib/logger';
 import type {
   FaceDetectionResult,
   UseStreamFaceDetectionOptions,
@@ -24,6 +25,9 @@ import type {
 } from './stream-face-detection/streamFaceTypes';
 
 export type { UseStreamFaceDetectionOptions, UseStreamFaceDetectionReturn };
+
+/** Texto mostrado na tela quando a lista de pessoas bloqueadas nao carregou. */
+export const ERRO_LISTA_INDISPONIVEL = 'Lista de pessoas bloqueadas indisponivel';
 
 export function useStreamFaceDetection({
   cameraId,
@@ -83,6 +87,8 @@ export function useStreamFaceDetection({
       listType: ListType;
       isKnown: boolean;
       similarity?: number;
+      /** A lista de pessoas nao pode ser lida: o rosto nao foi comparado. */
+      falhaAoConsultarLista?: boolean;
     }> => {
       // Sem descritor não há o que comparar: recusa declarada, não "desconhecido".
       if (!Array.isArray(faceEncoding) || faceEncoding.length === 0) {
@@ -111,8 +117,12 @@ export function useStreamFaceDetection({
           isKnown: true,
           similarity: best.similarity ?? undefined,
         };
-      } catch {
-        return { listType: 'unknown', isKnown: false };
+      } catch (err) {
+        // Sem a lista de pessoas nao da para afirmar que o rosto e desconhecido:
+        // pessoa bloqueada passaria como anonima. O erro sobe para a tela.
+        setError(ERRO_LISTA_INDISPONIVEL);
+        logger.warn('[useStreamFaceDetection] lista indisponivel:', await motivoDeErroDeEdge(err));
+        return { listType: 'unknown', isKnown: false, falhaAoConsultarLista: true };
       }
     },
     []
@@ -122,7 +132,8 @@ export function useStreamFaceDetection({
     async (videoElement: HTMLVideoElement): Promise<DetectedFace[]> => {
       if (isProcessing) return [];
       setIsProcessing(true);
-      setError(null);
+      // O erro de lista e do ciclo anterior; processFrame o repoe se falhar de novo.
+      setError((anterior) => (anterior === ERRO_LISTA_INDISPONIVEL ? anterior : null));
       const startTime = performance.now();
       try {
         // O casamento 1:N exige o descritor do rosto. A edge `detect-faces`
