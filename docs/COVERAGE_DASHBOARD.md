@@ -1,5 +1,9 @@
 # Dashboard de Cobertura de Código
 
+> **Produção (E079):** a rota `/coverage` só existe em desenvolvimento (`DEV_ROUTES_ENABLED`), porque
+> o `public/coverage-report.json` não é publicado: na Vercel o desvio geral devolveria o HTML do app e
+> a leitura falharia. Em produção o relatório é o artefato `coverage-report` gerado pelo CI.
+
 Dashboard interno em `/coverage` (acesso restrito a `admin`) que exibe o percentual de cobertura de testes por arquivo, ajudando a priorizar onde adicionar novos testes.
 
 ## Como rodar local

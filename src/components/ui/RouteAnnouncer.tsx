@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { DEV_ROUTES_ENABLED } from '@/routes/_interno/flags';
 
 const ROUTE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -37,7 +38,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/collaborator-flow': 'Fluxo de Colaboradores',
   '/productivity': 'Produtividade',
   '/help': 'Ajuda',
-  '/coverage': 'Cobertura de Testes',
+  ...(DEV_ROUTES_ENABLED ? { '/coverage': 'Cobertura de Testes' } : {}),
 };
 
 export const RouteAnnouncer = React.forwardRef<HTMLDivElement, Record<string, never>>(

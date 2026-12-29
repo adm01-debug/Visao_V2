@@ -350,13 +350,6 @@ export const createSidebarCategories = (status: SidebarStatus): NavCategory[] =>
         minRole: 'admin',
       },
       {
-        id: 'coverage',
-        label: 'Cobertura',
-        icon: TestTube2,
-        path: '/coverage',
-        minRole: 'admin',
-      },
-      {
         id: 'local-agents',
         label: 'Agentes Locais',
         icon: Server,

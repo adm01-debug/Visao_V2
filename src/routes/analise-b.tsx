@@ -3,13 +3,15 @@ import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { DEV_ROUTES_ENABLED } from './_interno/flags';
 
 const AlarmSchemesPage = lazy(() => import('@/pages/AlarmSchemesPage'));
 const BandwidthMonitorPage = lazy(() => import('@/pages/BandwidthMonitorPage'));
 const BehaviorDetectionPage = lazy(() => import('@/pages/BehaviorDetectionPage'));
 const CollabNetworkPage = lazy(() => import('@/pages/CollabNetworkPage'));
 const CollaboratorFlowMapPage = lazy(() => import('@/pages/CollaboratorFlowMapPage'));
-const CoveragePage = lazy(() => import('@/pages/CoveragePage'));
+// E079: fora de desenvolvimento o chunk nem entra no bundle (mesmo padrao do CLSBadge).
+const CoveragePage = DEV_ROUTES_ENABLED ? lazy(() => import('@/pages/CoveragePage')) : null;
 const JourneyReportsPage = lazy(() => import('@/pages/JourneyReportsPage'));
 const LocalAgentsPage = lazy(() => import('@/pages/LocalAgentsPage'));
 const MaintenanceConsolePage = lazy(() => import('@/pages/MaintenanceConsolePage'));
@@ -70,16 +72,20 @@ export const analiseBRoutes = (
         </ProtectedLayoutRoute>
       }
     />
-    <Route
-      path="/coverage"
-      element={
-        <ProtectedLayoutRoute>
-          <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(<CoveragePage />, 'Cobertura de Testes')}
-          </ProtectedRoute>
-        </ProtectedLayoutRoute>
-      }
-    />
+    {/* E079: a tela le /coverage-report.json, que so existe como artefato do CI.
+        Em producao a Vercel devolve o HTML do app e a leitura falha; fica so no dev. */}
+    {CoveragePage && (
+      <Route
+        path="/coverage"
+        element={
+          <ProtectedLayoutRoute>
+            <ProtectedRoute minRole="admin">
+              {withRouteErrorBoundary(<CoveragePage />, 'Cobertura de Testes')}
+            </ProtectedRoute>
+          </ProtectedLayoutRoute>
+        }
+      />
+    )}
     <Route
       path="/operations"
       element={

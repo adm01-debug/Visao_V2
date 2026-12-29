@@ -8,6 +8,8 @@ import { useLocation, Link } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+// E079: /coverage so existe como rota em desenvolvimento.
+import { DEV_ROUTES_ENABLED } from '@/routes/_interno/flags';
 
 const ROUTE_LABELS: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -40,7 +42,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/goals-alerts': 'Metas e Alertas',
   '/users': 'Gestão de Usuários',
   '/admin/feedback': 'Feedback',
-  '/coverage': 'Cobertura de Testes',
+  ...(DEV_ROUTES_ENABLED ? { '/coverage': 'Cobertura de Testes' } : {}),
 };
 
 const ROUTE_CATEGORIES: Record<string, string> = {
@@ -56,7 +58,7 @@ const ROUTE_CATEGORIES: Record<string, string> = {
   '/behavior-detection': 'Inteligência',
   '/people': 'Gestão',
   '/users': 'Administração',
-  '/coverage': 'Administração',
+  ...(DEV_ROUTES_ENABLED ? { '/coverage': 'Administração' } : {}),
   '/settings': 'Sistema',
   '/security': 'Sistema',
   '/stream-settings': 'Sistema',
@@ -208,7 +210,9 @@ const ROUTE_DESCRIPTIONS: Record<string, string> = {
   '/panic-events': 'Monitore eventos de pânico em tempo real',
   '/automation-rules': 'Configure regras de automação',
   '/notification-settings': 'Gerencie canais e regras de notificação',
-  '/coverage': 'Percentual de cobertura de testes por arquivo',
+  ...(DEV_ROUTES_ENABLED
+    ? { '/coverage': 'Percentual de cobertura de testes por arquivo' }
+    : {}),
 };
 
 export const PageTitle = React.forwardRef<HTMLDivElement, { className?: string }>(
