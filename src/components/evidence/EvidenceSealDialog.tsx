@@ -525,9 +525,9 @@ function SealFilePreview({ assets }: { assets: readonly MediaAssetCandidate[] })
   const ver = async (assetId: string) => {
     setAberto(assetId);
     setResultado(null);
-    const r = await resolver.mutateAsync(assetId).catch(
-      (e: Error) => ({ status: 'error', error: e.message }) as ResolveMediaUrlResult
-    );
+    const r = await resolver
+      .mutateAsync(assetId)
+      .catch((e: Error) => ({ status: 'error', error: e.message }) as ResolveMediaUrlResult);
     setResultado(r);
   };
 
