@@ -172,7 +172,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque é a mesma regra que a tela já mostra ao usuário e não atrapalha quem já tem conta.
 - **Etapas bloqueadas:** E042
 - **Sem resposta:** Aplicar só o que não muda a vida de ninguém: registrar os valores atuais e não alterar.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E042 (E197, 2026-12-29): Aplicar só o que não muda a vida de ninguém: registrar os valores atuais e não alterar.
 
 ## D15 — Posso exigir mais testes aprovados antes de qualquer mudança ir ao ar?
 
@@ -315,7 +315,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque a conta de administrador controla usuários e câmeras e a tela de cadastro já existe.
 - **Etapas bloqueadas:** E029
 - **Sem resposta:** Entregar o painel com dois dispositivos e deixar a exigência pronta, mas desligada.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E029 (E197, 2026-12-29): Entregar o painel com dois dispositivos e deixar a exigência pronta, mas desligada.
 
 ## D27 — Qual e-mail recebe avisos de falha de segurança?
 
@@ -326,7 +326,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque já é o endereço publicado; basta garantir que a caixa existe.
 - **Etapas bloqueadas:** E188
 - **Sem resposta:** Usar (A) em todos os documentos e avisar que a caixa precisa ser testada.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E188 (E197, 2026-12-29): Usar (A) em todos os documentos e avisar que a caixa precisa ser testada.
 
 ## D28 — Quem deve ver as câmeras: só quem cadastrou ou toda a equipe da empresa?
 
@@ -348,7 +348,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (B), porque ninguém usa e a forma atual não serve a um painel sem usuário logado.
 - **Etapas bloqueadas:** E085
 - **Sem resposta:** Remover só check-ip e deixar fleet-health como está.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E085 (E197, 2026-12-29): Remover só check-ip e deixar fleet-health como está.
 
 ## D30 — As correções de servidor podem ir ao ar sozinhas depois do merge?
 
