@@ -11,11 +11,6 @@ verify_jwt = false
 [functions.admin-slow-queries]
 verify_jwt = true
 
-[functions.fleet-health]
-# Consulta somente leitura da frota: assinatura do JWT validada pela plataforma,
-# papel e recorte de dados validados dentro da função (RLS do chamador).
-verify_jwt = true
-
 [functions.collab-entries]
 # Escrita na rede colaborativa de placas (compartilhar/revogar). O JWT e validado
 # aqui dentro (getUser) porque a escrita usa service role apos checar a org.
@@ -145,10 +140,6 @@ verify_jwt = false
 
 [functions.camera-credentials-vault]
 # Login conferido na funcao (getUser); revelar credencial so com service_role.
-verify_jwt = false
-
-[functions.check-ip]
-# Consulta sem login: devolve so o IP de quem chama e se ele esta na lista.
 verify_jwt = false
 
 [functions.csp-report]

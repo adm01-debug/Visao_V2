@@ -26,7 +26,6 @@ supabase/
 
 ### 🔧 Sistema
 
-- `check-ip/` - Verificação de IP
 - `get-mapbox-token/` - Token do Mapbox
 - `process-automation-rules/` - Processamento de regras
 

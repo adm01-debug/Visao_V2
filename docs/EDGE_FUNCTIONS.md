@@ -29,7 +29,6 @@ indice unico: nao existe mais `EDGE_FUNCTIONS.md` (fundido aqui).
 | `camera-io-control`             | Acionamento de IO da camera            | padrao do projeto (JWT exigido) |
 | `camera-port-probe`             | Sonda de portas da camera              | padrao do projeto (JWT exigido) |
 | `camera-ptz-control`            | Controle PTZ                           | JWT exigido                     |
-| `check-ip`                      | Verificacao de IP                      | padrao do projeto (JWT exigido) |
 | `collab-entries`                | Colaboracao entre redes                | JWT desligado                   |
 | `compare-faces`                 | Comparacao 1:1 de faces                | padrao do projeto (JWT exigido) |
 | `connectivity-resolution-alert` | Alerta de conectividade                | padrao do projeto (JWT exigido) |
@@ -46,7 +45,6 @@ indice unico: nao existe mais `EDGE_FUNCTIONS.md` (fundido aqui).
 | `evidence-share`                | Compartilhamento de evidencia          | padrao do projeto (JWT exigido) |
 | `export-my-data`                | Desligada: responde 410                | JWT desligado                   |
 | `firmware-fingerprint`          | Fingerprint de firmware                | padrao do projeto (JWT exigido) |
-| `fleet-health`                  | Saude da frota de cameras              | JWT exigido                     |
 | `forget-user-media`             | Esquecimento de midia do usuario       | JWT exigido                     |
 | `frame-producer`                | Produtor de frames                     | padrao do projeto (JWT exigido) |
 | `generate-face-encoding`        | Geracao de encoding facial             | padrao do projeto (JWT exigido) |
