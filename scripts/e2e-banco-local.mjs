@@ -44,7 +44,7 @@ import {
 import { join, resolve } from 'node:path';
 
 const CLI = 'supabase';
-const VERSION = '3.4.0'; // versao que o repo usa; fixa para o banco nao mudar sozinho
+const VERSION = '2.115.0'; // versao que o repo usa; fixa para o banco nao mudar sozinho
 const WORKDIR = join('supabase', '.temp', 'e2e-local');
 const PROJECT_ID = 'visao-e2e-local';
 const SEED = 'tests/e2e/seed.local.sql';
