@@ -1,11 +1,12 @@
 // Camera Credentials Vault — Onda Fortress 2 + 5 + 6
-// Ações: store | reveal | audit | migrate_batch | rotate_key | rotate_dek | rewrap_kek | backfill_envelope | stats
+// Ações: store | unpublish | reveal | audit | migrate_batch | rotate_key | rotate_dek | rewrap_kek | backfill_envelope | stats
 // Toda ação é auditada em public.camera_vault_audit (append-only) — Onda 6.
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { z } from 'https://deno.land/x/zod@v3.23.8/mod.ts';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { adicionarCaminho, lerConfigMediamtx, removerCaminho } from '../_shared/mediamtxClient.ts';
 
 const registro = createLogger('camera-credentials-vault');
 
@@ -22,6 +23,7 @@ const bodySchema = z.discriminatedUnion('action', [
     stream_url: z.string().min(4).max(2048),
   }),
   z.object({ action: z.literal('reveal'), camera_id: z.string().uuid() }),
+  z.object({ action: z.literal('unpublish'), camera_id: z.string().uuid() }),
   z.object({
     action: z.literal('store_ptz'),
     camera_id: z.string().uuid(),
@@ -53,6 +55,63 @@ const j = (payload: unknown, status: number, cors: Record<string, string>) =>
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
+
+/**
+ * E144/N-012: cadastrar a camera basta para ela tocar. Depois de guardar a
+ * credencial, o caminho `cam_<id>` e publicado no servidor de video e a camera
+ * recebe o HLS dele em `substream_url` (sem usuario nem senha na URL).
+ *
+ * O servidor fora do ar NAO desfaz o cadastro: devolvemos `published: false` e a
+ * tela oferece "Tentar de novo".
+ */
+interface ResultadoPublicacao {
+  published: boolean;
+  substream_url: string | null;
+  motivo?: string;
+}
+
+function origemDoStream(streamUrl: string, streamKey: string | null): string {
+  if (/^rtmp:/i.test(streamUrl) || /^srt:/i.test(streamUrl)) {
+    // A chave de ingest nunca vai ao navegador; o caminho puxa do proprio MediaMTX.
+    return streamKey ? `rtmp://localhost/ingest/${streamKey}` : streamUrl;
+  }
+  return streamUrl;
+}
+
+async function publicarCamera(
+  admin: SupabaseClient,
+  cameraId: string,
+  streamUrl: string,
+  streamKey: string | null
+): Promise<ResultadoPublicacao> {
+  const cfg = lerConfigMediamtx();
+  if (!cfg) return { published: false, substream_url: null, motivo: 'media_server_unconfigured' };
+
+  const caminho = `cam_${cameraId}`;
+  const aberto = await adicionarCaminho(cfg, caminho, origemDoStream(streamUrl, streamKey));
+  if (!aberto.ok) {
+    log('warn', 'publicar_camera_falhou', { camera_id: cameraId, status: aberto.status });
+    return { published: false, substream_url: null, motivo: 'media_server_unavailable' };
+  }
+
+  const base = (Deno.env.get('MEDIAMTX_HLS_BASE') || '').trim().replace(/\/$/, '');
+  if (!base) return { published: true, substream_url: null, motivo: 'hls_base_unconfigured' };
+
+  const substreamUrl = `${base}/${caminho}/index.m3u8`;
+  const { error } = await admin
+    .from('cameras')
+    .update({
+      substream_url: substreamUrl,
+      substream_enabled: true,
+      substream_protocol: 'hls',
+    })
+    .eq('id', cameraId);
+  if (error) {
+    log('error', 'publicar_camera_update_falhou', { camera_id: cameraId });
+    return { published: false, substream_url: null, motivo: 'camera_update_failed' };
+  }
+  return { published: true, substream_url: substreamUrl };
+}
 
 const log = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) => {
   // never log keys/passwords
@@ -296,13 +355,45 @@ Deno.serve(async (req) => {
           _key: VAULT_KEY,
         });
         if (error) throw error;
+
+        const { data: camera } = await admin
+          .from('cameras')
+          .select('stream_key')
+          .eq('id', body.camera_id)
+          .maybeSingle();
+        const publicacao = await publicarCamera(
+          admin,
+          body.camera_id,
+          body.stream_url,
+          (camera?.stream_key as string | null) ?? null
+        );
+
         await logVaultAudit({
           ...auditBase,
           action: 'store',
           success: true,
           camera_id: body.camera_id,
         });
-        return j({ ok: true, credential_id: data }, 200, cors);
+        return j({ ok: true, credential_id: data, ...publicacao }, 200, cors);
+      }
+
+      case 'unpublish': {
+        // E144: camera excluida nao pode continuar publicada no servidor de video.
+        const denied = await denyNotOwner('unpublish', body.camera_id);
+        if (denied) return denied;
+        const cfg = lerConfigMediamtx();
+        let removed = false;
+        if (cfg) {
+          const r = await removerCaminho(cfg, `cam_${body.camera_id}`);
+          removed = r.ok;
+        }
+        await logVaultAudit({
+          ...auditBase,
+          action: 'unpublish',
+          success: true,
+          camera_id: body.camera_id,
+        });
+        return j({ ok: true, removed }, 200, cors);
       }
 
       case 'migrate_batch': {

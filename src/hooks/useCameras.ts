@@ -122,6 +122,15 @@ export function useCameras() {
     }
 
     try {
+      // E144: tira a câmera do servidor de vídeo antes de apagar a linha; se o
+      // servidor não responder, a exclusão segue (o caminho órfão é inofensivo).
+      try {
+        await supabase.functions.invoke('camera-credentials-vault', {
+          body: { action: 'unpublish', camera_id: id },
+        });
+      } catch {
+        /* servidor de vídeo fora: não bloqueia a exclusão */
+      }
       const { error } = await supabase.from('cameras').delete().eq('id', id);
 
       if (error) throw error;
