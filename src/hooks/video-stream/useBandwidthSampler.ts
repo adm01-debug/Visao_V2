@@ -44,12 +44,12 @@ export function useBandwidthSampler({
   agora = Date.now,
 }: UseBandwidthSamplerOptions) {
   const bytesRef = useRef(0);
-  const inicioJanelaRef = useRef(0);
+  const inicioJanelaRef = useRef<number | null>(null);
 
   // Cada troca de câmera começa uma janela nova com o contador zerado.
   useEffect(() => {
     bytesRef.current = 0;
-    inicioJanelaRef.current = 0;
+    inicioJanelaRef.current = null;
   }, [cameraId]);
 
   /** Chamado a cada fragmento carregado; `bytes` é o tamanho do segmento. */
@@ -57,7 +57,9 @@ export function useBandwidthSampler({
     (bytes: number) => {
       if (!cameraId || !ativoRef.current || !Number.isFinite(bytes) || bytes <= 0) return;
       const t = agora();
-      if (!inicioJanelaRef.current) inicioJanelaRef.current = t;
+      // Relógio injetável pode devolver 0 (início do teste): só um sentinela
+      // marca "janela ainda não aberta", senão 0 seria lido como ausente.
+      if (inicioJanelaRef.current === null) inicioJanelaRef.current = t;
       bytesRef.current += bytes;
 
       const decorrido = t - inicioJanelaRef.current;
