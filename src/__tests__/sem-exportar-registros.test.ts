@@ -15,13 +15,10 @@ const DEFINICOES = [
   'src/components/journey/useJourneyData.ts',
 ];
 
-/** Execuções de teste de regra: não são registro de pessoa. */
-const FORA_DA_REGRA = ['src/pages/TestModePage.tsx'];
-
 const telas = readdirSync(RAIZ, { recursive: true, encoding: 'utf8' })
   .filter((nome) => /\.tsx?$/.test(nome) && !/(^|[\\/])__tests__[\\/]|\.test\.tsx?$/.test(nome))
   .map((nome) => join(RAIZ, nome))
-  .filter((c) => ![...DEFINICOES, ...FORA_DA_REGRA].includes(relative(process.cwd(), c)));
+  .filter((c) => !DEFINICOES.includes(relative(process.cwd(), c)));
 
 describe('nenhuma tela exporta registro', () => {
   it.each([
