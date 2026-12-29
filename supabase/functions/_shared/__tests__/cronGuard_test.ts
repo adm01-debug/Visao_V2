@@ -2,7 +2,8 @@ import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { assertChamadaInterna, semSegredoConfigurado } from '../cronGuard.ts';
 
 const cors = { 'Access-Control-Allow-Origin': '*' };
-const comSegredo = (valor: string) => new Request('https://x/', { headers: { 'x-cron-secret': valor } });
+const comSegredo = (valor: string) =>
+  new Request('https://x/', { headers: { 'x-cron-secret': valor } });
 
 function comEnv(vars: Record<string, string | undefined>, corpo: () => void | Promise<void>) {
   const antes: Record<string, string | undefined> = {};

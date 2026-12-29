@@ -182,12 +182,12 @@ Se você está **intencionalmente** encurtando as instruções, o gate vai barra
 (`https://visao-v2-kappa.vercel.app`) e a edge `health`. São 3 tentativas com 20 s entre elas
 (`scripts/ci/check-uptime.mjs`, testado em `scripts/ci/check-uptime.test.mjs`).
 
-| Situação | O que acontece |
-|---|---|
-| falhou tudo e não há issue | abre issue com a label `uptime` citando endereço, status, motivo e horário |
-| falhou tudo e há issue | comenta na issue aberta |
-| voltou a responder e há issue | comenta e fecha a issue |
-| no ar e sem issue | não faz nada |
+| Situação                      | O que acontece                                                             |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| falhou tudo e não há issue    | abre issue com a label `uptime` citando endereço, status, motivo e horário |
+| falhou tudo e há issue        | comenta na issue aberta                                                    |
+| voltou a responder e há issue | comenta e fecha a issue                                                    |
+| no ar e sem issue             | não faz nada                                                               |
 
 Não usa service_role nem JWT: se o sistema estiver fora, uma sonda autenticada também falharia.
 Para provar em ensaio: `gh workflow run uptime.yml -f urls=https://endereco-invalido.test -f tentativas=1`

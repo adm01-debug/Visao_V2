@@ -4,16 +4,16 @@ Medição feita em 30/12/2026 sobre as últimas 400 execuções do repositório
 (`gh run list --repo adm01-debug/Visao_V2 --limit 400`). Taxa = aprovações ÷
 (aprovações + falhas), descontando execuções canceladas e puladas.
 
-| Workflow | Execuções | OK | Falha | Taxa |
-| --- | ---: | ---: | ---: | ---: |
-| CI | 87 | 46 | 4 | 92% |
-| Dependency Review | 42 | 40 | 0 | 100% |
-| Security | 3 | 3 | 0 | 100% |
-| Lint | 3 | 3 | 0 | 100% |
-| CodeQL | 3 | 3 | 0 | 100% |
-| PR Test Suite | 42 | 10 | 5 | 67% |
-| E2E Playwright | 43 | 3 | 11 | 21% |
-| Automação local | 38 | 6 | 17 | 26% |
+| Workflow          | Execuções |  OK | Falha | Taxa |
+| ----------------- | --------: | --: | ----: | ---: |
+| CI                |        87 |  46 |     4 |  92% |
+| Dependency Review |        42 |  40 |     0 | 100% |
+| Security          |         3 |   3 |     0 | 100% |
+| Lint              |         3 |   3 |     0 | 100% |
+| CodeQL            |         3 |   3 |     0 | 100% |
+| PR Test Suite     |        42 |  10 |     5 |  67% |
+| E2E Playwright    |        43 |   3 |    11 |  21% |
+| Automação local   |        38 |   6 |    17 |  26% |
 
 ## Decisão
 
