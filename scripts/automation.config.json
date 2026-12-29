@@ -656,6 +656,14 @@
       "reason": "Gate de producao: verifica que cada edge do repo responde (nao 404) no projeto publicado. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-5f1d9c0e7a2b4c63",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-config.mjs"],
+      "manual": ["node", "scripts/check-edge-config.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de declaracao: toda pasta de edge tem bloco [functions.<nome>] com verify_jwt no supabase/config.toml, e todo bloco tem pasta. Com --api compara o valor declarado com a API de gestao. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-0c45aacba3ec0565",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-alerts.mjs"],

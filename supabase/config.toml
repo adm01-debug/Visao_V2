@@ -1,5 +1,83 @@
 project_id = "pmzxbffnbenkmzpnbehb"
 
+[functions.admin-users]
+verify_jwt = true
+
+[functions.agent-ingest]
+verify_jwt = true
+
+[functions.agent-pair]
+verify_jwt = true
+
+[functions.analyze-image]
+verify_jwt = true
+
+[functions.analyze-license-plate]
+verify_jwt = true
+
+[functions.camera-health-monitor]
+verify_jwt = true
+
+[functions.camera-io-control]
+verify_jwt = true
+
+[functions.camera-port-probe]
+verify_jwt = true
+
+[functions.compare-faces]
+verify_jwt = true
+
+[functions.connectivity-resolution-alert]
+verify_jwt = true
+
+[functions.cron-watchdog]
+verify_jwt = true
+
+[functions.cron-watchdog-escalate]
+verify_jwt = true
+
+[functions.delete-my-account]
+verify_jwt = true
+
+[functions.detect-behavior]
+verify_jwt = true
+
+[functions.detect-faces]
+verify_jwt = true
+
+[functions.device-commands]
+verify_jwt = true
+
+[functions.device-connect]
+verify_jwt = true
+
+[functions.evidence-seal]
+verify_jwt = true
+
+[functions.firmware-fingerprint]
+verify_jwt = true
+
+[functions.generate-face-encoding]
+verify_jwt = true
+
+[functions.ingest-auth]
+verify_jwt = true
+
+[functions.insightface-analyze]
+verify_jwt = true
+
+[functions.insightface-detect]
+verify_jwt = true
+
+[functions.insightface-encode]
+verify_jwt = true
+
+[functions.insightface-liveness]
+verify_jwt = true
+
+[functions.insightface-migrate-batch]
+verify_jwt = true
+
 [functions.mediamtx-proxy]
 # Proxy autenticado para a Control API do MediaMTX (plano de controle).
 # verify_jwt=true: a plataforma valida a ASSINATURA do JWT antes da função rodar.
@@ -17,6 +95,39 @@ verify_jwt = true
 verify_jwt = false
 [functions.csp-anomaly-notify]
 verify_jwt = false
+
+[functions.monitoring-center-test-event]
+verify_jwt = true
+
+[functions.onvif-autodiscover]
+verify_jwt = true
+
+[functions.onvif-event-puller]
+verify_jwt = true
+
+[functions.promote-test-executions]
+verify_jwt = true
+
+[functions.ptz-onvif-discover]
+verify_jwt = true
+
+[functions.replay-rule-execution]
+verify_jwt = true
+
+[functions.resolve-camera-url]
+verify_jwt = true
+
+[functions.rtsp-revalidate-scheduler]
+verify_jwt = true
+
+[functions.run-retention]
+verify_jwt = true
+
+[functions.send-telegram]
+verify_jwt = true
+
+[functions.settings-backup]
+verify_jwt = true
 
 [functions.storage-purge]
 # Drenada pelo cron `storage-purge-dispatch`; auth por x-cron-secret.
@@ -45,6 +156,12 @@ verify_jwt = true
 
 
 
+
+[functions.telegram-config]
+verify_jwt = true
+
+[functions.timeline-attest]
+verify_jwt = true
 
 [functions.upload-media]
 verify_jwt = true
@@ -77,6 +194,9 @@ verify_jwt = false
 
 [functions.stream-health-probe]
 verify_jwt = false
+
+[functions.validate-rtsp-stream]
+verify_jwt = true
 
 [functions.vault-coverage-watchdog]
 verify_jwt = false
