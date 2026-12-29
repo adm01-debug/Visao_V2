@@ -11,6 +11,10 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { adicionarCaminho, lerConfigMediamtx, removerCaminho } from '../_shared/mediamtxClient.ts';
+import { createLogger } from '../_shared/logger.ts';
+
+const log = createLogger('rtsp-preview');
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -63,6 +67,45 @@ function buildHlsUrl(base: string, pathName: string): string {
   return `${base}/${pathName}/index.m3u8`;
 }
 
+/**
+ * E143/N-042: o caminho `prev_<id>` existe no servidor de video, entao cada
+ * sessao expirada que ficou para tras precisa ser removida la tambem — senao o
+ * MediaMTX acumula caminhos de cameras que ninguem mais assiste.
+ */
+/** Forma minima do cliente usada pelos helpers que varrem sessoes expiradas. */
+type SupabaseClientLike = {
+  from: (tabela: string) => {
+    select: (colunas: string) => {
+      lt: (
+        coluna: string,
+        valor: string
+      ) => { limit: (n: number) => PromiseLike<{ data: unknown[] | null }> };
+    };
+    delete: () => { eq: (coluna: string, valor: string) => PromiseLike<unknown> };
+  };
+};
+
+async function limparCaminhosExpirados(supabase: SupabaseClientLike): Promise<void> {
+  const cfg = lerConfigMediamtx();
+  if (!cfg) return;
+  const { data: expiradas } = await supabase
+    .from('rtsp_preview_sessions')
+    .select('id, path_name')
+    .lt('expires_at', new Date().toISOString())
+    .limit(20);
+  for (const sessao of expiradas ?? []) {
+    const nome = String((sessao as { path_name?: string }).path_name ?? '');
+    if (!nome) continue;
+    const remocao = await removerCaminho(cfg, nome);
+    if (remocao.ok) {
+      await supabase
+        .from('rtsp_preview_sessions')
+        .delete()
+        .eq('id', (sessao as { id: string }).id);
+    }
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
@@ -96,6 +139,8 @@ Deno.serve(async (req) => {
     // orfa e o cliente receberia um HLS quebrado.
     const base = hlsBase();
     if (!base) return json(503, { error: 'media_server_not_configured' });
+    const mtx = lerConfigMediamtx();
+    if (!mtx) return json(503, { error: 'media_server_not_configured' });
     let rtspUrl = String(body.rtspUrl || '');
     const cameraId = String(body.camera_id || '');
     // Câmera já cadastrada: o browser não tem a URL RTSP (fica só no cofre).
@@ -144,6 +189,26 @@ Deno.serve(async (req) => {
       .select('id')
       .single();
     if (error) return json(500, { error: 'session_create_failed' });
+
+    // E143/N-042: sem este passo o caminho nao existe no MediaMTX e o HLS
+    // devolvido abaixo responde 404 para sempre.
+    const abertura = await adicionarCaminho(mtx, pathName, rtspUrl);
+    if (!abertura.ok) {
+      log.error(
+        JSON.stringify({
+          msg: 'preview_path_not_created',
+          status: abertura.status,
+          motivo: abertura.motivo ?? null,
+        })
+      );
+      // Sessao sem caminho e sessao orfa: apaga antes de responder.
+      await supabase.from('rtsp_preview_sessions').delete().eq('id', data.id);
+      return json(502, { error: 'media_server_unavailable' });
+    }
+
+    // Best effort: nao atrasa a resposta do instalador.
+    void limparCaminhosExpirados(supabase);
+
     return json(200, {
       sessionId: data.id,
       hlsUrl: buildHlsUrl(base, pathName),
@@ -178,6 +243,21 @@ Deno.serve(async (req) => {
   if (action === 'stop') {
     const sessionId = String(body.sessionId || '');
     if (!sessionId) return json(400, { error: 'session_id_required' });
+    // E143/N-042: apaga o caminho no servidor de video antes de perder o nome.
+    const { data: sessao } = await supabase
+      .from('rtsp_preview_sessions')
+      .select('id, path_name')
+      .eq('id', sessionId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    const caminho = String((sessao as { path_name?: string } | null)?.path_name ?? '');
+    const mtx = lerConfigMediamtx();
+    if (mtx && caminho) {
+      const remocao = await removerCaminho(mtx, caminho);
+      if (!remocao.ok) {
+        log.warn(JSON.stringify({ msg: 'preview_path_not_removed', status: remocao.status }));
+      }
+    }
     await supabase.from('rtsp_preview_sessions').delete().eq('id', sessionId);
     return json(200, { sessionId, stopped: true });
   }
