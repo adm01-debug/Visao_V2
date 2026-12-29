@@ -169,7 +169,8 @@ test.describe('Mobile nav — sobreposição visual de conteúdo (heurístico)',
   for (const route of CRITICAL_ROUTES) {
     test(`${route} — nenhum elemento interativo/texto coberto pela BottomNav`, async ({ page }) => {
       const ready = await gotoAuthenticated(page, route, { waitUntil: 'domcontentloaded' });
-      if (!ready) return;
+      // E115: sem sessão o teste era contado como aprovado sem medir nada.
+      test.skip(!ready, 'Sem sessão autenticada: a rota caiu em /auth e nada foi medido.');
 
       await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
       await page.waitForSelector('[data-app-scroll]', { timeout: 10000 }).catch(() => {});

@@ -50,7 +50,8 @@ test.describe('Mobile nav padding (runtime)', () => {
     test(`${route} aplica padding-bottom ≥ ${MIN_PADDING_PX}px`, async ({ page }) => {
       // Tenta autenticar via helper; faz skip controlado se não houver sessão.
       const ready = await gotoAuthenticated(page, route, { waitUntil: 'domcontentloaded' });
-      if (!ready) return;
+      // E115: sem sessão o teste era contado como aprovado sem medir nada.
+      test.skip(!ready, 'Sem sessão autenticada: a rota caiu em /auth e nada foi medido.');
 
       // Sem credenciais o helper retorna `true` (`OK anon-or-public`) e a
       // página pública monta sem `[data-app-scroll]`. Medir aí reprovava por
