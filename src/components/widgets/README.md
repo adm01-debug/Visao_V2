@@ -1,7 +1,7 @@
 # Widgets do Dashboard VISÃO
 
 Catálogo de widgets reutilizáveis do painel. O que está exportado aqui é o que existe:
-`src/components/widgets/index.ts` é a fonte da verdade.
+os arquivos desta pasta são a fonte da verdade.
 
 ## Widgets disponíveis
 
