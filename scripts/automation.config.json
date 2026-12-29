@@ -1104,6 +1104,14 @@
       "reason": "Aplica as migrations do zero num Postgres descartavel (PG_SCRATCH_URL) e relata o que falha; mede se um ambiente novo consegue ser reconstruido. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-check-edge-version",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-version.mjs"],
+      "manual": ["node", "scripts/check-edge-version.mjs"],
+      "triggers": ["manual"],
+      "reason": "Compara o updated_at da edge publicada com o ultimo commit que tocou a pasta e os _shared importados; nunca publica nada. Referencias literais: package.json:scripts.db:check:edge-version."
+    },
+    {
       "id": "legacy-daf6c6cbb9aa58db",
       "kind": "legacy",
       "files": ["scripts/pre-commit.sh"],
