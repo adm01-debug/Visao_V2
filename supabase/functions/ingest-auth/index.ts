@@ -58,10 +58,7 @@ function safeEqual(a: string, b: string): boolean {
 /** `x-visao-leitura` traz o JWT da sessao do navegador (E142/N-033). */
 const HEADER_LEITURA = 'x-visao-leitura';
 
-async function tratarLeitura(
-  req: Request,
-  bruto: { action?: unknown }
-): Promise<Response> {
+async function tratarLeitura(req: Request, bruto: { action?: unknown }): Promise<Response> {
   const validacao = StreamReadSchema.safeParse(bruto);
   if (!validacao.success) {
     return j({ allowed: false, reason: 'invalid_payload' }, 400);
