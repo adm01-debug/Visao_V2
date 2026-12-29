@@ -1112,14 +1112,6 @@
       "reason": "Sobe um Supabase local descartavel (workdir próprio, portas 54531/54532) e aplica as migrations para os testes de tela nao tocarem producao. Referencia literal: package.json:scripts.e2e:banco-local. O dispatcher nao executa esta operacao."
     },
     {
-      "id": "legacy-7b3d1a5c9e2f4d80",
-      "kind": "legacy",
-      "files": ["scripts/e2e-banco-local.mjs"],
-      "manual": ["node", "scripts/e2e-banco-local.mjs"],
-      "triggers": ["manual"],
-      "reason": "Sobe um Supabase local descartavel (workdir próprio, portas 54531/54532) e aplica as migrations para os testes de tela nao tocarem producao. Referencia literal: package.json:scripts.e2e:banco-local. O dispatcher nao executa esta operacao."
-    },
-    {
       "id": "legacy-42290f8ce8af8012",
       "kind": "legacy",
       "files": ["scripts/check-migrations-from-scratch.mjs"],
