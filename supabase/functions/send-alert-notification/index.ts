@@ -22,6 +22,7 @@ import {
 } from '../_shared/alertChannels.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { renderAlertEmail } from '../_shared/emailTemplates.ts';
+import { configDeEnvioDeEmail } from '../_shared/emailRemetente.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { claimsDoToken } from '../_shared/auth.ts';
@@ -245,7 +246,9 @@ serve(async (req) => {
                   'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                  from: 'VISÃO Alertas <alertas@visao.app>',
+                  // E058: remetente configuravel (ALERT_EMAIL_FROM), sem dominio fixo no codigo.
+                  from: configDeEnvioDeEmail((k) => Deno.env.get(k)).remetente,
+                  reply_to: configDeEnvioDeEmail((k) => Deno.env.get(k)).responderPara,
                   to: emails,
                   subject: email.subject,
                   html: email.html,

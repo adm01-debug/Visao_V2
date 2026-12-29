@@ -64,10 +64,13 @@ export function assertChamadaInterna(
   req: Request,
   corsHeaders: Record<string, string>
 ): Response | null {
+  // E063: a service_role nao depende de secret nenhum, entao e checada primeiro.
+  // Sem essa ordem, um secret apagado por engano bloqueava o motor de regras
+  // com 503 mesmo quando o chamador era outra edge autorizada.
+  if (trazChaveDeServico(req)) return null;
   const segredo = Deno.env.get('RETENTION_SECRET') ?? '';
   if (!segredo) return semSegredoConfigurado(corsHeaders);
   if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
-  if (trazChaveDeServico(req)) return null;
   return new Response(JSON.stringify({ error: 'unauthorized' }), {
     status: 401,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
