@@ -1041,12 +1041,28 @@
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-b39878160228b4f6",
+      "id": "legacy-check-version-scheme",
       "kind": "legacy",
-      "files": ["scripts/generate-types.sh"],
-      "manual": ["sh", "scripts/generate-types.sh"],
+      "files": ["scripts/check-version-scheme.mjs"],
+      "manual": ["node", "scripts/check-version-scheme.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+      "reason": "E169 — confere que a versao em package.json é a mesma em qualquer arquivo versionado que a exponha. Execucao manual."
+    },
+    {
+      "id": "legacy-check-uptime",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-uptime.mjs"],
+      "manual": ["node", "scripts/ci/check-uptime.mjs"],
+      "triggers": ["manual"],
+      "reason": "E070 — quando o sistema cai, o aviso vira issue. Consulta so o que e publico (edge health e pagina inicial). Execucao manual."
+    },
+    {
+      "id": "legacy-check-uptime-test",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-uptime.test.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-uptime.test.mjs"],
+      "triggers": ["manual"],
+      "reason": "Testes do E070; a suite tambem roda pelo testSuites do runner."
     },
     {
       "id": "gen-og-image",

@@ -129,11 +129,11 @@ Voltar o **arquivo** no git não volta o **banco**. Para reverter de verdade, ro
 
 Ordem de volta por migration:
 
-| Migration | O que desfaz |
-| --- | --- |
-| `20261229160000_cofre_pgcrypto_no_search_path.sql` | `set_camera_credentials` e `get_camera_stream_url` voltam a `SET search_path = public` (e o cofre volta a falhar em produção, como estava) |
-| `20261229161000_media_forget_audit_schema_real.sql` | `set_media_legal_hold` e `get_media_forget_audit` voltam ao corpo que dá `column "user_id" does not exist` |
-| `20261229162000_apply_camera_setup_auditoria_real.sql` | `apply_camera_setup` volta a gravar em `resource_type`/`resource_id`/`metadata` e o wizard de câmera volta a falhar |
+| Migration                                              | O que desfaz                                                                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `20261229160000_cofre_pgcrypto_no_search_path.sql`     | `set_camera_credentials` e `get_camera_stream_url` voltam a `SET search_path = public` (e o cofre volta a falhar em produção, como estava) |
+| `20261229161000_media_forget_audit_schema_real.sql`    | `set_media_legal_hold` e `get_media_forget_audit` voltam ao corpo que dá `column "user_id" does not exist`                                 |
+| `20261229162000_apply_camera_setup_auditoria_real.sql` | `apply_camera_setup` volta a gravar em `resource_type`/`resource_id`/`metadata` e o wizard de câmera volta a falhar                        |
 
 ### Corpo integral no ar (29/12/2026)
 
@@ -311,65 +311,98 @@ Prova de leitura: [`docs/estado/e110-lint-banco.md`] medido por `pg_get_function
 
 ## Ensaio no pg-descartavel (ponto 2 do parecer)
 
-Banco `pgd-visao-912` (Postgres 17, memória), esquema mínimo com as tabelas reais de produção mais `pgcrypto` em `extensions` — que é onde ele vive neste projeto. Saída integral: `~/projetos/_tmp/copilot/prova912/ENSAIO-912.txt`.
+Banco **limpo**, criado do zero para este ensaio (`pg-descartavel`: `pgd-912-final`, banco `ensaio912`, Postgres 17.12,
+dados em memória, sem internet, sem agendador). O esquema **não** foi escrito de memória: colunas, chave primária,
+chave estrangeira e o `UNIQUE (camera_id)` de `camera_credentials` foram lidos da produção pela Management API em
+30/12/2026. Isso importa porque duas divergências do ensaio anterior escondiam erro real de execução:
 
-### Antes (corpos no ar, sem correção)
+| Detalhe                     | Se eu inventasse                     | A produção tem                                            |
+| --------------------------- | ------------------------------------ | --------------------------------------------------------- |
+| coluna do dono da câmera    | `cameras.owner_id`                   | **`cameras.user_id`**                                     |
+| unicidade do cofre          | (nenhuma)                            | **`camera_credentials_camera_unique UNIQUE (camera_id)`** |
+| coluna do alvo na auditoria | `entity_id text`                     | **`entity_id uuid`**                                      |
+| colunas de auditoria        | `resource_type/resource_id/metadata` | **`entity_type/entity_id/new_values/details`**            |
 
-| Passo | Resultado |
-| --- | --- |
-| `set_camera_credentials` com senha na URL | ❌ `function pgp_sym_encrypt(text, text) does not exist` (linha 14) |
-| `apply_camera_setup` com 1 zona | ❌ `column "resource_type" of relation "audit_logs" does not exist` (linha 65) |
-| Zonas criadas depois do erro | **0** — confirma que a transação desfazia o wizard inteiro |
+Sem o `UNIQUE (camera_id)` o `ON CONFLICT (camera_id)` da função falha com
+`there is no unique or exclusion constraint matching the ON CONFLICT specification` — erro que existe só no harness e
+que a primeira versão deste ensaio produziu. A tabela abaixo é da execução **depois** de o esquema ficar fiel.
 
-### 1ª aplicação
+Saída integral em arquivo: `~/projetos/_tmp/copilot/prova912/ENSAIO-912.txt` (87 linhas).
 
-| Passo | Resultado |
-| --- | --- |
-| `20261229160000` + `20261229162000` | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT` |
-| `set_camera_credentials` | ✅ devolve `8f83791d-…` |
-| `get_camera_stream_url` (chave certa) | ✅ `rtsp://admin:segredo123@10.0.0.9/stream` |
-| `get_camera_stream_url` (chave errada) | ✅ `key mismatch` |
-| `apply_camera_setup` | ✅ `{"ok": true, "zone_ids": ["4d6ab46f-…"]}` |
-| Zona gravada | ✅ 1 |
-| `audit_logs` | ✅ `camera/info` |
-| `cameras.stream_url` | ✅ `rtsp://10.0.0.9/stream` (senha removida) |
-| Cifrado | ✅ 76 bytes, **0 ocorrências** de `segredo123` |
+### 1. Antes — corpos que estão no ar hoje
 
-### 2ª aplicação (repetir)
+Instalados no banco de teste a partir de `pg_get_functiondef` da produção (`apply_camera_setup.no-ar.sql`,
+`set_camera_credentials.no-ar.sql`, `get_camera_stream_url.no-ar.sql`, `extract_url_credentials.no-ar.sql`).
 
-✅ As duas migrations aplicaram de novo sem erro; `get_camera_stream_url` continua devolvendo `rtsp://admin:segredo123@10.0.0.9/stream`.
+| Passo                                               | Resultado                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| `set_camera_credentials` com senha na URL           | ❌ `function pgp_sym_encrypt(text, text) does not exist`            |
+| `apply_camera_setup` com 1 zona                     | ❌ `column "resource_type" of relation "audit_logs" does not exist` |
+| Zonas / credenciais / `audit_logs` depois dos erros | **0 / 0 / 0** — a transação desfaz tudo                             |
 
-### Voltar
+### 2. Primeira aplicação das três migrations
 
-✅ O bloco "Arquivo de volta" acima rodou inteiro (`VOLTOU ao corpo no ar`). Depois de voltar:
+| Passo                                | Resultado                                            |
+| ------------------------------------ | ---------------------------------------------------- |
+| `20261229160000`, `161000`, `162000` | ✅ `exit=0` nas três                                 |
+| Dono grava credencial                | ✅ devolve `24ce47da-6f5a-4c0a-9942-8b80a94fbab9`    |
+| Dono lê com a chave certa            | ✅ `rtsp://admin:segredo123@10.0.0.9/stream`         |
+| Chave errada                         | ✅ `key mismatch`                                    |
+| Wizard aplica 1 zona                 | ✅ `{"ok": true, "zone_ids": ["1a7feeab-…"]}`        |
+| Zona gravada                         | ✅ 1                                                 |
+| `audit_logs`                         | ✅ `wizard.camera_setup.applied` / `camera` / `info` |
+| `cameras.stream_url`                 | ✅ `rtsp://10.0.0.9/stream` — senha removida         |
+| Cofre                                | ✅ 76 bytes cifrados, `sanitized_url` sem senha      |
+| `segredo123` em claro na tabela      | ✅ **0 ocorrências**                                 |
 
-- `set_camera_credentials` → ❌ `pgp_sym_encrypt does not exist` (o defeito original)
-- `apply_camera_setup` → ❌ `column "resource_type" … does not exist`
+### 3. Segunda aplicação (repetir)
 
-### Reaplicar
+✅ As três rodam de novo com `exit=0` e o dado sobrevive: a leitura continua devolvendo
+`rtsp://admin:segredo123@10.0.0.9/stream`.
 
-✅ `20261229160000` e `20261229162000` de novo; `set_camera_credentials` volta a devolver id e `get_camera_stream_url` volta a devolver a URL completa.
+### 4. Voltar
 
-### Quem pode e quem não pode
+O bloco "Arquivo de volta" deste documento rodou inteiro (4 arquivos, `exit=0`). Depois de voltar, os defeitos
+originais reaparecem — é a prova de que o arquivo de volta desfaz de verdade o que está no ar:
 
-Primeira passada com o `has_role` do harness fixo em `true` mascarou o "não pode"; repetida com `has_role = false` (usuário comum de verdade):
+- `set_camera_credentials` → ❌ `function pgp_sym_encrypt(text, text) does not exist`
+- `apply_camera_setup` → ❌ `column "resource_type" of relation "audit_logs" does not exist`
 
-| Autor | Ação | Resultado |
-| --- | --- | --- |
-| Dono | gravar credencial | ✅ id devolvido |
-| Outro usuário | gravar credencial | ✅ `forbidden` |
-| Outro usuário | ler stream | ✅ `forbidden` |
-| Dono | ler stream | ✅ URL completa |
-| Outro usuário | `apply_camera_setup` | ✅ `camera_not_found_or_forbidden` |
+### 5. Reaplicar
+
+✅ As três aplicam de novo (`exit=0`), o dono grava, o id volta a ser o mesmo (`24ce47da-…`) e a leitura devolve a URL
+completa. Ou seja: aplicar → voltar → aplicar não deixa o banco em estado intermediário.
+
+### 6. Quem pode e quem não pode
+
+`has_role` do harness alternado entre `true` (dono/admin) e `false` (usuário comum), com `auth.uid()` vindo de
+`request.jwt.claim.sub`:
+
+| Autor                     | Ação                             | Resultado                          |
+| ------------------------- | -------------------------------- | ---------------------------------- |
+| Dono                      | gravar credencial                | ✅ id devolvido                    |
+| Outro usuário             | gravar credencial                | ✅ `forbidden`                     |
+| Outro usuário             | ler stream                       | ✅ `forbidden`                     |
+| Outro usuário             | `apply_camera_setup`             | ✅ `camera_not_found_or_forbidden` |
+| Dono                      | ler stream depois das tentativas | ✅ URL completa, cofre intacto     |
+| Senha do invasor no cofre | —                                | ✅ **0 ocorrências**               |
+
+### O que este ensaio não cobre
+
+- **Não** foi rodado contra banco com Supabase Auth completo (JWT real, `auth.users`, RLS com `authenticated`): o
+  harness simula `auth.uid()` e `has_role`. As RLS policies em si não foram exercitadas.
+- **Não** cobre `storage.objects` nem o caminho de mídia (`media_assets` → Storage).
+- **Não** é o ensaio de liberação: é a prova de que as três migrations aplicam, repetem, voltam e reaplicam sem quebrar
+  e sem vazar senha. A conferência de liberação é nível 3 e passa pelo coordenador.
 
 ## As duas migrations antigas: por que não rodam junto
 
 Medido com o `supabase` CLI 2.115.0 contra o banco descartável, registro simulado com as **59 versões reais** de produção.
 
-| Situação | Resultado do `db push --dry-run` |
-| --- | --- |
+| Situação            | Resultado do `db push --dry-run`                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Sem `--include-all` | **Recusa** e sai com código 1: `Found local migration files to be inserted before the last migration on remote database.` |
-| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184) |
+| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184)  |
 
 Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **aplicaria** se alguém usar `--include-all`. Nenhum script do repositório usa `--include-all` (`scripts/db-migrate.sh` roda `npx supabase db push` puro; o workflow `deploy-edges.yml:8` diz "NUNCA aplica migration").
 
@@ -378,12 +411,12 @@ Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **a
 Medido em 30/12/2026 com `select version from supabase_migrations.schema_migrations order by 1` na Management API
 e comparado linha a linha com o `VALUES` desta migration:
 
-| Número | O que é |
-| --- | --- |
-| **59** | versões no registro de produção, de `00002` a `20261227210000` |
-| **42** | versões no `VALUES` de `20261229190000_registro_de_migrations_conciliado.sql` |
+| Número | O que é                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------------ |
+| **59** | versões no registro de produção, de `00002` a `20261227210000`                                   |
+| **42** | versões no `VALUES` de `20261229190000_registro_de_migrations_conciliado.sql`                    |
 | **44** | citações de versão no arquivo inteiro (42 do `VALUES` + 2 no comentário `ROLLBACK` do cabeçalho) |
-| **0** | versões em comum entre as duas listas |
+| **0**  | versões em comum entre as duas listas                                                            |
 
 A interseção zero é o fato importante e não é erro de medição: **nenhuma** versão de 10 a 18/12 está no registro
 de produção — é exatamente o buraco que esta migration existe para tapar — e **nenhuma** versão anterior a
@@ -472,12 +505,12 @@ Duas coisas distintas, que o cabeçalho da `20261229190000` já trata e que a me
 
 ### Sequência segura para a próxima aplicação
 
-| Passo | Ação | Por quê |
-| --- | --- | --- |
-| 1 | Aplicar `20261229190000` | Insere as 42 de 10–18/12 no registro, sem tocar nas 59 existentes |
-| 2 | Aplicar `20261229160000`, `161000`, `162000` | As correções de função desta PR |
-| 3 | Por último, as 3 realmente faltantes (18, 26 e 29/12) | Criam objeto novo (`kpi_goals`, `consume_rate_limit`, `limpar_dados`); entram por deploy normal |
-| 4 | Rodar `supabase db push --dry-run` antes de qualquer push | Prova de que não tenta reexecutar as antigas (tabela acima) |
+| Passo | Ação                                                      | Por quê                                                                                         |
+| ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 1     | Aplicar `20261229190000`                                  | Insere as 42 de 10–18/12 no registro, sem tocar nas 59 existentes                               |
+| 2     | Aplicar `20261229160000`, `161000`, `162000`              | As correções de função desta PR                                                                 |
+| 3     | Por último, as 3 realmente faltantes (18, 26 e 29/12)     | Criam objeto novo (`kpi_goals`, `consume_rate_limit`, `limpar_dados`); entram por deploy normal |
+| 4     | Rodar `supabase db push --dry-run` antes de qualquer push | Prova de que não tenta reexecutar as antigas (tabela acima)                                     |
 
 ## Ensaio no pg-descartavel (ponto 2 do parecer)
 
@@ -485,25 +518,25 @@ Banco `pgd-visao-912` (Postgres 17, memória), esquema mínimo com as tabelas re
 
 ### Antes (corpos no ar, sem correção)
 
-| Passo | Resultado |
-| --- | --- |
-| `set_camera_credentials` com senha na URL | ❌ `function pgp_sym_encrypt(text, text) does not exist` (linha 14) |
-| `apply_camera_setup` com 1 zona | ❌ `column "resource_type" of relation "audit_logs" does not exist` (linha 65) |
-| Zonas criadas depois do erro | **0** — confirma que a transação desfazia o wizard inteiro |
+| Passo                                     | Resultado                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------ |
+| `set_camera_credentials` com senha na URL | ❌ `function pgp_sym_encrypt(text, text) does not exist` (linha 14)            |
+| `apply_camera_setup` com 1 zona           | ❌ `column "resource_type" of relation "audit_logs" does not exist` (linha 65) |
+| Zonas criadas depois do erro              | **0** — confirma que a transação desfazia o wizard inteiro                     |
 
 ### 1ª aplicação
 
-| Passo | Resultado |
-| --- | --- |
-| `20261229160000` + `20261229162000` | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT` |
-| `set_camera_credentials` | ✅ devolve `8f83791d-…` |
-| `get_camera_stream_url` (chave certa) | ✅ `rtsp://admin:segredo123@10.0.0.9/stream` |
-| `get_camera_stream_url` (chave errada) | ✅ `key mismatch` |
-| `apply_camera_setup` | ✅ `{"ok": true, "zone_ids": ["4d6ab46f-…"]}` |
-| Zona gravada | ✅ 1 |
-| `audit_logs` | ✅ `camera/info` |
-| `cameras.stream_url` | ✅ `rtsp://10.0.0.9/stream` (senha removida) |
-| Cifrado | ✅ 76 bytes, **0 ocorrências** de `segredo123` |
+| Passo                                  | Resultado                                      |
+| -------------------------------------- | ---------------------------------------------- |
+| `20261229160000` + `20261229162000`    | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT`      |
+| `set_camera_credentials`               | ✅ devolve `8f83791d-…`                        |
+| `get_camera_stream_url` (chave certa)  | ✅ `rtsp://admin:segredo123@10.0.0.9/stream`   |
+| `get_camera_stream_url` (chave errada) | ✅ `key mismatch`                              |
+| `apply_camera_setup`                   | ✅ `{"ok": true, "zone_ids": ["4d6ab46f-…"]}`  |
+| Zona gravada                           | ✅ 1                                           |
+| `audit_logs`                           | ✅ `camera/info`                               |
+| `cameras.stream_url`                   | ✅ `rtsp://10.0.0.9/stream` (senha removida)   |
+| Cifrado                                | ✅ 76 bytes, **0 ocorrências** de `segredo123` |
 
 ### 2ª aplicação (repetir)
 
@@ -524,22 +557,22 @@ Banco `pgd-visao-912` (Postgres 17, memória), esquema mínimo com as tabelas re
 
 Primeira passada com o `has_role` do harness fixo em `true` mascarou o "não pode"; repetida com `has_role = false` (usuário comum de verdade):
 
-| Autor | Ação | Resultado |
-| --- | --- | --- |
-| Dono | gravar credencial | ✅ id devolvido |
-| Outro usuário | gravar credencial | ✅ `forbidden` |
-| Outro usuário | ler stream | ✅ `forbidden` |
-| Dono | ler stream | ✅ URL completa |
+| Autor         | Ação                 | Resultado                          |
+| ------------- | -------------------- | ---------------------------------- |
+| Dono          | gravar credencial    | ✅ id devolvido                    |
+| Outro usuário | gravar credencial    | ✅ `forbidden`                     |
+| Outro usuário | ler stream           | ✅ `forbidden`                     |
+| Dono          | ler stream           | ✅ URL completa                    |
 | Outro usuário | `apply_camera_setup` | ✅ `camera_not_found_or_forbidden` |
 
 ## As duas migrations antigas: por que não rodam junto
 
 Medido com o `supabase` CLI 2.115.0 contra o banco descartável, registro simulado com as **59 versões reais** de produção.
 
-| Situação | Resultado do `db push --dry-run` |
-| --- | --- |
+| Situação            | Resultado do `db push --dry-run`                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Sem `--include-all` | **Recusa** e sai com código 1: `Found local migration files to be inserted before the last migration on remote database.` |
-| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184) |
+| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184)  |
 
 Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **aplicaria** se alguém usar `--include-all`. Nenhum script do repositório usa `--include-all` (`scripts/db-migrate.sh` roda `npx supabase db push` puro; o workflow `deploy-edges.yml:8` diz "NUNCA aplica migration").
 
@@ -622,9 +655,9 @@ Duas coisas distintas, que o cabeçalho da `20261229190000` já trata e que a me
 
 A `20261229190000` sozinha resolve o buraco de 10–18/12, mas **não** as 17 de fora dessa janela — essas continuam ausentes do registro e o `db push` puro continuará recusando até que sejam cobertas. Sequência segura, nesta ordem:
 
-| Passo | Ação | Por quê |
-| --- | --- | --- |
-| 1 | Aplicar `20261229190000` | Insere as 42 de 10–18/12 no registro |
-| 2 | Cobrir as 17 restantes numa migration nova de registro | Só depois o `db push` puro para de recusar |
-| 3 | Aplicar `20261229160000`, `161000`, `162000` | As correções de função desta PR |
-| 4 | Por último, as 3 realmente faltantes (18, 26 e 29/12) | Criam objeto novo; entram por deploy normal |
+| Passo | Ação                                                   | Por quê                                     |
+| ----- | ------------------------------------------------------ | ------------------------------------------- |
+| 1     | Aplicar `20261229190000`                               | Insere as 42 de 10–18/12 no registro        |
+| 2     | Cobrir as 17 restantes numa migration nova de registro | Só depois o `db push` puro para de recusar  |
+| 3     | Aplicar `20261229160000`, `161000`, `162000`           | As correções de função desta PR             |
+| 4     | Por último, as 3 realmente faltantes (18, 26 e 29/12)  | Criam objeto novo; entram por deploy normal |
