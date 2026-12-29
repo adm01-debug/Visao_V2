@@ -75,7 +75,7 @@ E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-
 E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/903,,2026-12-29
 E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,concluida,,,,
 E076,Apagar componentes duplicados de ui/ e 3 da raiz que nenhuma tela usa,4,N-247 N-221,limpeza,R1,M,E075,E073 E074 E077 E078,,não,pendente,,,,
-E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,pendente,,,,
+E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,concluida,,,,
 E078,Remover comandos npm e scripts de shell que não fazem o que dizem,4,N-354 N-365,limpeza,R1,P,E005,E075 E076 E077 E079,,não,concluida,copilot,789,aguardando-ci,2026-12-26
 E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/904,,2026-12-29
 E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,implementado,copilot,https://github.com/adm01-debug/Visao_V2/pull/905,aguardando-ci,2026-12-29
