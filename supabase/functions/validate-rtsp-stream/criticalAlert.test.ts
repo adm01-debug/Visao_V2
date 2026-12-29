@@ -51,8 +51,12 @@ function buildMockClient(opts: MockOptions): { client: SupabaseClient; rec: Mock
           const resolve = () => {
             if (table === 'camera_health_state') return { data: rec.currentState, error: null };
             if (table === 'cameras') return { data: opts.camera ?? null, error: null };
+            // E054: a edge le todas as linhas ligadas de uma vez e junta.
             if (table === 'notification_configs')
-              return { data: opts.notifCfg ?? null, error: null };
+              return {
+                data: opts.notifCfg ? [{ ...opts.notifCfg, enabled: true }] : [],
+                error: null,
+              };
             if (table === 'stream_alert_thresholds') return { data: [], error: null };
             return { data: null, error: null };
           };

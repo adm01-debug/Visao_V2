@@ -11,8 +11,14 @@ import {
   type ConfigDeAvisoUnificada,
 } from '../_shared/notificationConfig.ts';
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Lido em tempo de chamada: com `const` no topo, o modulo congelava a variavel
+// do primeiro import e o teste passava a usar `undefined`.
+function baseDaEdge(): { url: string; service: string } {
+  return {
+    url: (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, ''),
+    service: Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  };
+}
 
 const DEFAULT_COOLDOWN_MIN = 30;
 const DEFAULT_CONSECUTIVE_THRESHOLD = 2;
@@ -136,10 +142,11 @@ export async function maybeAlertCriticalScore(
     .filter(Boolean)
     .join(' ');
 
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/send-alert-notification`, {
+  const edge = baseDaEdge();
+  const res = await fetch(`${edge.url}/functions/v1/send-alert-notification`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${SERVICE}`,
+      Authorization: `Bearer ${edge.service}`,
       'Content-Type': 'application/json',
       'x-idempotency-key': alertId,
     },

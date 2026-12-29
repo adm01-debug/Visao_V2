@@ -25,6 +25,77 @@ export function rotuloPeriodo(janelaHoras: number): string {
   return janelaHoras === 24 ? 'ultimas 24 horas' : `ultimas ${janelaHoras} horas`;
 }
 
+/**
+ * E061 — fechamento mensal. A janela e o mes civil anterior inteiro no horario
+ * de Brasilia (UTC-3, sem horario de verao desde 2019), do primeiro dia 00:00
+ * ate o ultimo dia 23:59:59.999. Como o corte e feito em UTC-3, virar o mes em
+ * Brasilia virar o mes no banco nao muda nada.
+ */
+export const FUSO_BRASILIA_MS = -3 * 3600_000;
+
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'marco',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+export interface PeriodoMensal {
+  /** Primeiro instante do mes, em ISO/UTC. */
+  desdeIso: string;
+  /** Ultimo instante do mes (inclusive), em ISO/UTC. */
+  ateIso: string;
+  /** Primeiro instante do mes anterior ao fechado, em ISO/UTC. */
+  comparacaoDesdeIso: string;
+  comparacaoAteIso: string;
+  /** "novembro de 2026" */
+  rotulo: string;
+  /** Ano e mes do fechamento, para conferencia: "2026-11". */
+  referencia: string;
+}
+
+/** Mes civil anterior a `agora`, no calendario de Brasilia. */
+export function periodoMensalAnterior(agora: Date): PeriodoMensal {
+  const local = new Date(agora.getTime() + FUSO_BRASILIA_MS);
+  const ano = local.getUTCFullYear();
+  const mes = local.getUTCMonth();
+  // `Date.UTC(ano, mes, 1)` aceita mes negativo e ano menor que 100 de forma
+  // correta: o mes -1 vira dezembro do ano anterior.
+  const inicioFechado = Date.UTC(ano, mes - 1, 1);
+  const inicioSeguinte = Date.UTC(ano, mes, 1);
+  const inicioComparacao = Date.UTC(ano, mes - 2, 1);
+  const emIso = (utcMeiaNoite: number) =>
+    new Date(utcMeiaNoite - FUSO_BRASILIA_MS).toISOString();
+  const fechado = new Date(inicioFechado);
+  return {
+    desdeIso: emIso(inicioFechado),
+    ateIso: new Date(inicioSeguinte - FUSO_BRASILIA_MS - 1).toISOString(),
+    comparacaoDesdeIso: emIso(inicioComparacao),
+    comparacaoAteIso: new Date(inicioFechado - FUSO_BRASILIA_MS - 1).toISOString(),
+    rotulo: `${MESES[fechado.getUTCMonth()]} de ${fechado.getUTCFullYear()}`,
+    referencia: `${fechado.getUTCFullYear()}-${String(fechado.getUTCMonth() + 1).padStart(2, '0')}`,
+  };
+}
+
+/** "mensal" no corpo pede fechamento do mes anterior; o resto segue a janela em horas. */
+export function pedePeriodoMensal(valor: unknown): boolean {
+  return typeof valor === 'string' && valor.trim().toLowerCase() === 'mensal';
+}
+
+/** Variacao percentual arredondada; sem base no mes anterior, nao inventa numero. */
+export function variacaoPercentual(atual: number, anterior: number): number | null {
+  if (!Number.isFinite(atual) || !Number.isFinite(anterior) || anterior <= 0) return null;
+  return Math.round(((atual - anterior) / anterior) * 1000) / 10;
+}
+
 /** Resultado de uma contagem no banco: numero ou falha explicita. */
 export type Contagem = { disponivel: true; valor: number } | { disponivel: false; erro: string };
 

@@ -19,9 +19,12 @@ import {
   type Contagem,
   destaquesDoRelatorio,
   normalizarJanela,
+  pedePeriodoMensal,
+  periodoMensalAnterior,
   rotuloPeriodo,
   totalDasContagens,
   valorContagem,
+  variacaoPercentual,
 } from '../_shared/reportAggregation.ts';
 import { SEVERITY_LABELS } from '../_shared/emailTemplates.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -52,11 +55,12 @@ async function contarExato(
   tabela: string,
   coluna: string,
   valor: string | null,
-  desdeColuna?: { coluna: string; desdeIso: string }
+  desdeColuna?: { coluna: string; desdeIso: string; ateIso?: string }
 ): Promise<Contagem> {
   let query = supabase.from(tabela).select(coluna, { count: 'exact', head: true });
   if (valor !== null) query = query.eq(coluna, valor);
   if (desdeColuna) query = query.gte(desdeColuna.coluna, desdeColuna.desdeIso);
+  if (desdeColuna?.ateIso) query = query.lt(desdeColuna.coluna, desdeColuna.ateIso);
   const { count, error } = await query;
   if (error) {
     logEvento('warn', 'falha_ao_contar', { tabela, coluna, valor, err: error.message });
@@ -69,9 +73,10 @@ async function contarExato(
 /** Conta alertas da janela e separa por severidade. */
 async function contarAlertas(
   supabase: SupabaseClient,
-  desdeIso: string
+  desdeIso: string,
+  ateIso?: string
 ): Promise<{ total: Contagem; bySeverity: Partial<Record<string, Contagem>> }> {
-  const janela = { coluna: 'timestamp', desdeIso };
+  const janela = { coluna: 'timestamp', desdeIso, ateIso };
   const severidades = Object.keys(SEVERITY_LABELS);
   const [total, ...porSeveridade] = await Promise.all([
     contarExato(supabase, 'alerts', 'severity', null, janela),
@@ -109,9 +114,10 @@ async function contarCameras(supabase: SupabaseClient): Promise<{
 /** Conta despachos das centrais de monitoramento na janela. */
 async function contarEntregas(
   supabase: SupabaseClient,
-  desdeIso: string
+  desdeIso: string,
+  ateIso?: string
 ): Promise<{ sent: Contagem; failed: Contagem; pending: Contagem }> {
-  const janela = { coluna: 'created_at', desdeIso };
+  const janela = { coluna: 'created_at', desdeIso, ateIso };
   const [enviados, falhas, pendentes, naFila] = await Promise.all([
     contarExato(supabase, 'monitoring_center_dispatches', 'status', 'delivered', janela),
     contarExato(supabase, 'monitoring_center_dispatches', 'status', 'failed', janela),
@@ -136,7 +142,17 @@ Deno.serve(async (req) => {
     logEvento('error', 'credenciais_do_banco_ausentes');
     return json({ ok: false, error: 'service_unavailable' }, 500);
   }
-  if (!RESEND_API_KEY || !destinatario) {
+  // Ensaio primeiro: `dry_run` nao envia nada, entao falta de chave ou de
+  // destinatario nao pode impedir a conferencia das contagens (E061).
+  let ensaio = false;
+  if (req.method === 'POST') {
+    try {
+      ensaio = Boolean((await req.clone().json())?.dry_run);
+    } catch {
+      /* corpo vazio e o caso normal do cron */
+    }
+  }
+  if ((!RESEND_API_KEY || !destinatario) && !ensaio) {
     logEvento('warn', 'email_nao_configurado', {
       tem_chave: Boolean(RESEND_API_KEY),
       tem_destinatario: Boolean(destinatario),
@@ -154,12 +170,14 @@ Deno.serve(async (req) => {
     );
   }
 
-  // Overrides opcionais para teste manual: { window_hours, dry_run }
+  // Overrides opcionais para teste manual: { periodo, window_hours, dry_run }
   let janelaHoras = normalizarJanela(undefined);
+  let mensal = false;
   let dryRun = false;
   if (req.method === 'POST') {
     try {
       const corpo = await req.json();
+      mensal = pedePeriodoMensal(corpo?.periodo);
       janelaHoras = normalizarJanela(corpo?.window_hours);
       dryRun = Boolean(corpo?.dry_run);
     } catch {
@@ -168,16 +186,36 @@ Deno.serve(async (req) => {
   }
 
   const agora = new Date();
-  const desdeIso = new Date(agora.getTime() - janelaHoras * 3600_000).toISOString();
+  // E061: "mensal" fecha o mes anterior inteiro (horario de Brasilia) e compara
+  // com o mes retrasado; sem isso, o relatorio so sabia falar em horas.
+  const fechamento = mensal ? periodoMensalAnterior(agora) : null;
+  const desdeIso =
+    fechamento?.desdeIso ?? new Date(agora.getTime() - janelaHoras * 3600_000).toISOString();
+  const ateIso = fechamento?.ateIso;
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-  const [cameras, alertas, entregas] = await Promise.all([
+  const [cameras, alertas, entregas, comparacao] = await Promise.all([
     contarCameras(supabase),
-    contarAlertas(supabase, desdeIso),
-    contarEntregas(supabase, desdeIso),
+    contarAlertas(supabase, desdeIso, ateIso),
+    contarEntregas(supabase, desdeIso, ateIso),
+    fechamento
+      ? contarAlertas(supabase, fechamento.comparacaoDesdeIso, fechamento.comparacaoAteIso)
+      : Promise.resolve(null),
   ]);
 
-  const periodLabel = rotuloPeriodo(janelaHoras);
+  const periodLabel = fechamento?.rotulo ?? rotuloPeriodo(janelaHoras);
+  const mesAnterior = fechamento ? periodoMensalAnterior(new Date(fechamento.desdeIso)) : null;
+  const comparison =
+    fechamento && comparacao
+      ? {
+          periodLabel: mesAnterior?.rotulo ?? 'mes anterior',
+          alertsTotal: valorContagem(comparacao.total),
+          alertsVariationPct: variacaoPercentual(
+            valorContagem(alertas.total) ?? 0,
+            valorContagem(comparacao.total) ?? 0
+          ),
+        }
+      : undefined;
   const destaques = destaquesDoRelatorio({
     cameras: {
       total: valorContagem(cameras.total) ?? 0,
@@ -207,11 +245,21 @@ Deno.serve(async (req) => {
       pending: valorContagem(entregas.pending),
     },
     highlights: destaques,
+    comparison,
   });
 
   const resumo = {
     templateId: email.templateId,
     periodLabel,
+    ...(fechamento
+      ? {
+          periodo: 'mensal',
+          referencia: fechamento.referencia,
+          de: fechamento.desdeIso,
+          ate: fechamento.ateIso,
+          comparacao: comparison,
+        }
+      : {}),
     cameras,
     alerts: { total: alertas.total, bySeverity: alertas.bySeverity },
     deliveries: entregas,
@@ -226,6 +274,7 @@ Deno.serve(async (req) => {
       ['deliveries.sent', entregas.sent],
       ['deliveries.failed', entregas.failed],
       ['deliveries.pending', entregas.pending],
+      ...(comparacao ? ([['comparacao.total', comparacao.total]] as const) : []),
     ]
       .filter(([, c]) => !(c as Contagem).disponivel)
       .map(([nome]) => nome),

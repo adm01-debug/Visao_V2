@@ -51,6 +51,19 @@ serve(async (req) => {
 
   try {
     const rawBody = await req.json();
+    // Auth antes de validar o corpo: quem nao tem credencial nao precisa saber
+    // a forma do contrato. Servidor (service_role) passa direto, como antes.
+    const doServidor = veioDoServidor(req);
+    let userIdDoToken: string | null = null;
+    if (!doServidor) {
+      userIdDoToken = await usuarioDoToken(req);
+      if (!userIdDoToken) {
+        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
     const validation = validateInput(sendAlertNotificationSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
     const notification = validation.data;
@@ -62,16 +75,10 @@ serve(async (req) => {
     // E055: o corpo pode trazer o dono do alerta (caso das regras e da saude de
     // camera, que nao tem o token do usuario). So vale quando quem chama e o
     // servidor — com JWT comum o campo e descartado e vale o dono do token.
-    const userIdDoCorpo = veioDoServidor(req) ? (notification.userId ?? null) : null;
+    const userIdDoCorpo = doServidor ? (notification.userId ?? null) : null;
 
-    if (!veioDoServidor(req)) {
-      const userId = await usuarioDoToken(req);
-      if (!userId) {
-        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    if (!doServidor) {
+      const userId = userIdDoToken!;
       const doUsuario = await destinatariosDoUsuario(userId);
       notification.recipients = {
         emails: doUsuario.emails,

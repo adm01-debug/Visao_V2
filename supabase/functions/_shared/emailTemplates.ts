@@ -148,6 +148,26 @@ export interface ReportEmailInput {
   alertsBySeverity: Record<string, number | null>;
   deliveries: { sent: number | null; failed: number | null; pending: number | null };
   highlights?: string[];
+  /**
+   * E061: comparacao com o periodo anterior (fechamento mensal). Ausente no
+   * relatorio de janela em horas, que continua igual.
+   */
+  comparison?: ReportEmailComparison;
+}
+
+export interface ReportEmailComparison {
+  /** "outubro de 2026" */
+  periodLabel: string;
+  alertsTotal: number | null;
+  /** Variacao dos alertas em %, `null` quando o mes anterior estava zerado. */
+  alertsVariationPct: number | null;
+}
+
+/** "12%" / "+12%" / "-8%" — sinal explicito para nao passar queda por alta. */
+function rotuloVariacao(valor: number | null | undefined): string {
+  if (typeof valor !== 'number' || !Number.isFinite(valor)) return 'sem base no mes anterior';
+  const sinal = valor > 0 ? '+' : '';
+  return `${sinal}${valor}%`;
 }
 
 export function renderReportEmail(input: ReportEmailInput): RenderedEmail {
@@ -180,6 +200,13 @@ export function renderReportEmail(input: ReportEmailInput): RenderedEmail {
     `      <li>Falhas: <strong>${rotuloNumero(input.deliveries?.failed)}</strong></li>\n` +
     `      <li>Na fila: <strong>${rotuloNumero(input.deliveries?.pending)}</strong></li>\n` +
     `    </ul>` +
+    ((input.comparison ?? null)
+      ? `\n    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Comparacao com ${escapeHtml(input.comparison!.periodLabel)}</h2>\n` +
+        `    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
+        `      <li>Alertas no mes anterior: <strong>${rotuloNumero(input.comparison!.alertsTotal)}</strong></li>\n` +
+        `      <li>Variacao: <strong>${escapeHtml(rotuloVariacao(input.comparison!.alertsVariationPct))}</strong></li>\n` +
+        `    </ul>`
+      : '') +
     ((input.highlights ?? []).length
       ? `\n    <h2 style="font-size: 15px; margin: 16px 0 8px 0;">Destaques</h2>\n    <ul style="margin: 0 0 12px 18px; padding: 0;">\n` +
         (input.highlights ?? []).map((item) => `      <li>${escapeHtml(item)}</li>`).join('\n') +
@@ -198,6 +225,11 @@ export function renderReportEmail(input: ReportEmailInput): RenderedEmail {
         (chave) => `  ${SEVERITY_LABELS[chave]}: ${Number(input.alertsBySeverity?.[chave] ?? 0)}`
       ),
     `Centrais: ${rotuloNumero(input.deliveries?.sent)} enviadas, ${rotuloNumero(input.deliveries?.failed)} falhas, ${rotuloNumero(input.deliveries?.pending)} na fila`,
+    ...(input.comparison
+      ? [
+          `Comparacao com ${input.comparison.periodLabel}: ${rotuloNumero(input.comparison.alertsTotal)} alertas (${rotuloVariacao(input.comparison.alertsVariationPct)})`,
+        ]
+      : []),
   ].join('\n');
 
   return {

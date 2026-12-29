@@ -175,3 +175,21 @@ Roda em `ci.yml` como 3º step (depois de Checkout e Setup Node.js, antes de Loc
 com `AGENTS_MD_BASE=FETCH_HEAD` apontando para a `main`.
 Local: `node scripts/ci/check-agents-md-integrity.mjs` (compara com o `HEAD`).
 Se você está **intencionalmente** encurtando as instruções, o gate vai barrar — avise na PR e o dono decide.
+
+## 8. Disponibilidade externa (E070)
+
+`.github/workflows/uptime.yml` roda a cada 15 min e consulta apenas o que já é público: a página inicial
+(`https://visao-v2-kappa.vercel.app`) e a edge `health`. São 3 tentativas com 20 s entre elas
+(`scripts/ci/check-uptime.mjs`, testado em `scripts/ci/check-uptime.test.mjs`).
+
+| Situação | O que acontece |
+|---|---|
+| falhou tudo e não há issue | abre issue com a label `uptime` citando endereço, status, motivo e horário |
+| falhou tudo e há issue | comenta na issue aberta |
+| voltou a responder e há issue | comenta e fecha a issue |
+| no ar e sem issue | não faz nada |
+
+Não usa service_role nem JWT: se o sistema estiver fora, uma sonda autenticada também falharia.
+Para provar em ensaio: `gh workflow run uptime.yml -f urls=https://endereco-invalido.test -f tentativas=1`
+abre a issue; rodar de novo sem `urls` fecha. Endereço oficial conferido em 29/12/2026: `vis-o.app` não
+resolve em DNS, por isso o alvo é a URL da Vercel.
