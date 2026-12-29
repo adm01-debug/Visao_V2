@@ -9,6 +9,18 @@
  * a guarda é desligada (mesmo comportamento de `csp-anomaly-notify`) e nada
  * quebra. Com o secret configurado, só passa quem enviar `x-cron-secret`.
  */
+/**
+ * Resposta para quando `RETENTION_SECRET` não está configurado no projeto.
+ * 503 (e não 401): o chamador está certo, falta configuração — a distinção
+ * evita que o monitoramento confunda falta de secret com segredo errado.
+ */
+export function semSegredoConfigurado(corsHeaders: Record<string, string>): Response {
+  return new Response(
+    JSON.stringify({ error: 'secret_nao_configurado', detalhe: 'RETENTION_SECRET ausente' }),
+    { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
+}
+
 export function assertCronSecret(
   req: Request,
   corsHeaders: Record<string, string>
@@ -53,6 +65,7 @@ export function assertChamadaInterna(
   corsHeaders: Record<string, string>
 ): Response | null {
   const segredo = Deno.env.get('RETENTION_SECRET') ?? '';
+  if (!segredo) return semSegredoConfigurado(corsHeaders);
   if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
   if (trazChaveDeServico(req)) return null;
   return new Response(JSON.stringify({ error: 'unauthorized' }), {
