@@ -621,12 +621,14 @@ Deno.serve(async (req: Request) => {
     if (zoneMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('zones')
-        .delete()
-        .eq('id', zoneMatch[1])
         .select('id')
+        .eq('id', zoneMatch[1])
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Zone not found or not accessible' }, 404, cors));
+      // Arquiva: o banco não devolve a linha, por isso a leitura vem antes.
+      const { error: deleteError } = await supabase.from('zones').delete().eq('id', data.id);
+      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
