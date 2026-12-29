@@ -1,15 +1,11 @@
 /**
- * Exclusão da própria conta pelo titular (LGPD art. 18, VI).
- *
- * A edge function `delete-my-account` (com rate limit e cascata via
- * `delete_user_data`) existia sem nenhum consumidor: o direito de eliminação só
- * era exercível por fora do produto. Este card é o gatilho na interface —
- * confirmação digitada porque a operação apaga dados em cascata e a conta de
- * acesso, sem volta.
+ * A própria pessoa desativa a conta. A função `delete-my-account` bloqueia o acesso e não apaga
+ * nada; quem reativa é um administrador, em Gerenciamento de Usuários. Confirmação digitada porque
+ * a pessoa não consegue voltar sozinha.
  */
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Loader2, UserX } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { humanizeFunctionError } from '@/lib/edgeFunctionErrors';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,7 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 
-const CONFIRMATION_WORD = 'EXCLUIR';
+const CONFIRMATION_WORD = 'DESATIVAR';
 
 export function AccountDeletionCard() {
   const { user, signOut } = useAuth();
@@ -53,13 +49,13 @@ export function AccountDeletionCard() {
     try {
       const { error } = await supabase.functions.invoke('delete-my-account', { method: 'POST' });
       if (error) throw error;
-      toast.success('Sua conta foi excluída permanentemente.');
+      toast.success('Sua conta foi desativada. Nada foi apagado.');
       setOpen(false);
       setTyped('');
       await signOut();
       navigate('/auth', { replace: true });
     } catch (err) {
-      const { message } = await humanizeFunctionError(err, 'Não foi possível excluir a conta');
+      const { message } = await humanizeFunctionError(err, 'Não foi possível desativar a conta');
       toast.error(message);
     } finally {
       setDeleting(false);
@@ -71,30 +67,30 @@ export function AccountDeletionCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-destructive">
           <AlertTriangle className="w-5 h-5" />
-          Excluir minha conta
+          Desativar minha conta
         </CardTitle>
         <CardDescription>
-          Remove permanentemente a conta e os dados associados: câmeras, gravações, máscaras,
-          alertas e histórico. Não há como desfazer nem recuperar depois.
+          Bloqueia o seu acesso. Nada é apagado: câmeras, gravações, alertas e histórico continuam
+          guardados.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          A operação também remove a conta de acesso{' '}
-          <span className="font-medium">{user?.email ?? 'vinculada a este usuário'}</span>.
+          A conta <span className="font-medium">{user?.email ?? 'deste usuário'}</span> sai de todos
+          os aparelhos. Para voltar, fale com o administrador do sistema.
         </p>
         <Button variant="destructive" onClick={() => setOpen(true)}>
-          <Trash2 className="w-4 h-4 mr-2" />
-          Excluir minha conta
+          <UserX className="w-4 h-4 mr-2" />
+          Desativar minha conta
         </Button>
       </CardContent>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Excluir conta permanentemente</DialogTitle>
+            <DialogTitle>Desativar a conta</DialogTitle>
             <DialogDescription>
-              Esta ação apaga a conta, as câmeras, as gravações e as configurações. É irreversível.
+              Você deixa de entrar no sistema até um administrador reativar a conta. Nada é apagado.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -116,7 +112,7 @@ export function AccountDeletionCard() {
             </Button>
             <Button variant="destructive" onClick={deleteAccount} disabled={!confirmed || deleting}>
               {deleting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {deleting ? 'Excluindo…' : 'Excluir definitivamente'}
+              {deleting ? 'Desativando…' : 'Desativar conta'}
             </Button>
           </DialogFooter>
         </DialogContent>
