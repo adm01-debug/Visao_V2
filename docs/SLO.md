@@ -10,6 +10,28 @@ Definição de indicadores críticos para garantir a qualidade da experiência d
 | **Latência de Alerta (Detecção → Notificação)** | P95 < 5s               | Crítico para segurança em tempo real.         |
 | **Carregamento de Stream HLS**                  | P90 < 3s (First Frame) | Experiência de monitoramento fluida.          |
 
+### Como o primeiro quadro é medido (E133)
+
+A meta **Carregamento de Stream HLS — P90 < 3 s** é verificada em `public.preview_telemetry_events`,
+no campo `latency_ms` dos eventos `event_type = 'started'` emitidos pelo player principal
+(`src/hooks/useVideoStream.ts`). O mesmo valor também vai em `duration_ms`, para leitura antiga.
+
+Antes da E133 o evento saía apenas com `duration_ms`, e a função `get_preview_telemetry_summary`
+(migration `20260723134311:109-111`) calcula média e P95 justamente por `latency_ms` — o player
+principal ficava de fora do cartão de telemetria.
+
+```sql
+-- P90 de abertura do player principal nos últimos 7 dias
+select
+  round(percentile_cont(0.9) within group (order by latency_ms)) as p90_ms,
+  round(percentile_cont(0.95) within group (order by latency_ms)) as p95_ms,
+  count(*) as amostras
+from public.preview_telemetry_events
+where event_type = 'started'
+  and latency_ms is not null
+  and created_at >= now() - interval '7 days';
+```
+
 ## 🛡️ Confiabilidade (Disponibilidade)
 
 | Indicador (SLI)                     | Alvo (SLO) | Justificativa                                |
