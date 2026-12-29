@@ -95,6 +95,7 @@ async function contagem(supabase: SupabaseClient) {
     supabase
       .from('alerts')
       .select('id', { count: 'exact', head: true })
+      .is('archived_at', null)
       .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString()),
   ]);
   return { cameras: cameras.count ?? 0, alertas: alertas.count ?? 0 };
@@ -235,6 +236,7 @@ Deno.serve(async (req) => {
       const { data } = await supabase
         .from('alerts')
         .select('message, severity, created_at')
+        .is('archived_at', null)
         .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
         .order('created_at', { ascending: false })
         .limit(10);
