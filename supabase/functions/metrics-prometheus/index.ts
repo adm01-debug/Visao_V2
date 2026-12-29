@@ -212,7 +212,42 @@ Deno.serve(async (req) => {
     blocks.push('# reconhecimento_revisoes_unavailable');
   }
 
-  // 5) Heartbeat sintético — dead-man's switch (Onda Storage 20).
+  // 5) E166 — espera entre o alerta e o aviso entregue, em segundos.
+  //    P50 e P95 das entregas das ultimas 24h; sem dado, a metrica nao sai
+  //    (ausencia de entrega nao pode parecer latencia zero).
+  try {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { data, error } = await supabase
+      .from('webhook_deliveries')
+      .select('latencia_alerta_s')
+      .gte('created_at', since)
+      .not('latencia_alerta_s', 'is', null)
+      .limit(20_000);
+    if (error) throw error;
+    const valores = (Array.isArray(data) ? data : [])
+      .map((r: any) => Number(r.latencia_alerta_s))
+      .filter((v) => Number.isFinite(v))
+      .sort((a, b) => a - b);
+    if (valores.length > 0) {
+      const pct = (p: number) =>
+        valores[Math.min(valores.length - 1, Math.floor(p * valores.length))];
+      blocks.push(
+        fmt(
+          'visao_alerta_ate_aviso_segundos',
+          'Espera entre alerts.created_at e a entrega do aviso (24h).',
+          'gauge',
+          [
+            { labels: { quantil: 'p50' }, value: pct(0.5) },
+            { labels: { quantil: 'p95' }, value: pct(0.95) },
+          ]
+        )
+      );
+    }
+  } catch (_e) {
+    blocks.push('# latencia_alerta_ate_aviso_unavailable');
+  }
+
+  // 6) Heartbeat sintético — dead-man's switch (Onda Storage 20).
   //    Sempre emitido, independente das fontes acima. Se este valor ficar stale
   //    no Prometheus, o alerta VisaoMetricsExporterHeartbeatStale dispara.
   blocks.push(
@@ -225,7 +260,8 @@ Deno.serve(async (req) => {
   );
   blocks.push(
     fmt('visao_exporter_build_info', 'Build info of the VISÃO Prometheus exporter.', 'gauge', [
-      { labels: { version: '20.0.0', wave: 'storage-20' }, value: 1 },
+      // E169: versão vem do pacote, não de literal solto (era 20.0.0).
+      { labels: { version: '2.2.0', wave: 'storage-20' }, value: 1 },
     ])
   );
 

@@ -11,6 +11,7 @@ import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
   montarRegistroDeEntrega,
   gravarEntregasDeWebhook,
+  latenciaDoAlerta,
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
@@ -186,6 +187,8 @@ serve(async (req) => {
         );
       }
     }
+
+    alertaCriadoEm = await carregarNascimentoDoAlerta(notification.alertId);
 
     const { data: finalResult, fromCache } = await withIdempotency(idempotencyKey, async () => {
       const results: Record<
@@ -530,6 +533,7 @@ serve(async (req) => {
                   alertId: notification.alertId,
                   traceId,
                   duracaoMs,
+                  latenciaAlertaS: latenciaDoAlerta(alertaCriadoEm),
                 })
               );
             }
