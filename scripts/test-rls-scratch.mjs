@@ -17,6 +17,10 @@
  *
  * Uso:
  *   PG_SCRATCH_URL=postgres://postgres@127.0.0.1:5432/postgres npm run test:rls:scratch
+ *
+ * A conexao segue a mesma ordem dos outros checks (`PG_SCRATCH_URL`,
+ * `SUPABASE_DB_URL`, `DATABASE_URL`), sempre recusando *.supabase.co: o ponto e
+ * provar sem encostar em producao.
  *   PG_SCRATCH_URL=... npm run test:rls:scratch -- --json
  *
  * Saida: exit 0 quando todas as suites executaveis passam; exit 1 quando alguma
@@ -36,20 +40,44 @@ function sair(codigo, dados, texto) {
   process.exit(codigo);
 }
 
-const url = process.env.PG_SCRATCH_URL || '';
+const url =
+  process.env.PG_SCRATCH_URL || process.env.SUPABASE_DB_URL || process.env.DATABASE_URL || '';
 const recusa = recusaAlvo(url);
 if (recusa) sair(2, { erro: recusa }, `test-rls-scratch: ${recusa} — nada foi executado.`);
-if (!temPsql()) sair(2, { erro: 'psql ausente no PATH' }, 'test-rls-scratch: psql ausente no PATH.');
+if (!temPsql())
+  sair(2, { erro: 'psql ausente no PATH' }, 'test-rls-scratch: psql ausente no PATH.');
 
 const suites = existsSync(DIR_SUITES)
   ? readdirSync(DIR_SUITES)
       .filter((f) => f.endsWith('.sql'))
       .sort()
   : [];
-if (suites.length === 0) sair(2, { erro: `nenhuma suite em ${DIR_SUITES}` }, `Sem suites em ${DIR_SUITES}.`);
+if (suites.length === 0)
+  sair(2, { erro: `nenhuma suite em ${DIR_SUITES}` }, `Sem suites em ${DIR_SUITES}.`);
 
 /** Marcadores de pgTAP: sem a extensao, `plan`/`results_eq` nao existem. */
-const PGTAP = /\b(?:SELECT\s+plan\(|results_eq\(|is_empty\(|ok\(|is\(|finish\(\)|throws_ok\(|lives_ok\()/i;
+const PGTAP =
+  /\b(?:SELECT\s+plan\(|results_eq\(|is_empty\(|ok\(|is\(|finish\(\)|throws_ok\(|lives_ok\()/i;
+
+/**
+ * Suites que dependem do banco de verdade, nao do schema.
+ *
+ * Medido em 2026-12-29 com todas as 476 migrations aplicadas num postgres:17
+ * limpo: as quatro abaixo reprovam por falta de estado que so existe em
+ * producao (usuarios com papel real, cameras e agendamentos vivos, grants de
+ * tabela que a plataforma aplica por fora). Rodar aqui daria falso alarme, e
+ * falso alarme e o que faz o time parar de olhar o gate. O gate que prova
+ * contra producao continua sendo o `db:check:dba`, que exige `SUPABASE_DB_URL`.
+ */
+const EXIGE_PRODUCAO = {
+  'camera-schedules-executor.sql':
+    'precisa de usuario/cameras reais e do fuso IANA completo da imagem Cloud',
+  'capability-grant-console.sql':
+    'exige papel admin ja concedido a um usuario real (fora de RLS, o grant_capability recusa)',
+  'settings-backup-import.sql':
+    'exige GRANT de tabela aplicado pela plataforma Supabase, ausente nas migrations',
+  'cron-jobs-commands.sql': 'exige rotinas com EXECUTE de producao; o schema do repo nao concede',
+};
 
 /**
  * Os usuarios que as suites assumem existir. As suítes gravam os mesmos ids em
@@ -103,6 +131,10 @@ try {
       naoExecutadas.push({ suite: nome, motivo: 'usa pgTAP (plan/results_eq), indisponivel aqui' });
       continue;
     }
+    if (EXIGE_PRODUCAO[nome]) {
+      naoExecutadas.push({ suite: nome, motivo: EXIGE_PRODUCAO[nome] });
+      continue;
+    }
     const r = psql(banco.alvo, ['-f', caminho]);
     executadas.push({ suite: nome, ok: r.ok, erro: r.ok ? null : r.erro });
   }
@@ -126,7 +158,8 @@ try {
       ` PROVAS DE PERMISSAO \u00b7 ${relatorio.passaram}/${relatorio.executadas} passaram \u00b7 ${relatorio.naoExecutadas.length} nao executada(s)`
     );
     console.log(bar);
-    for (const s of executadas) console.log(` ${s.ok ? 'OK  ' : 'FALHA'} ${s.suite}${s.erro ? ` — ${s.erro}` : ''}`);
+    for (const s of executadas)
+      console.log(` ${s.ok ? 'OK  ' : 'FALHA'} ${s.suite}${s.erro ? ` — ${s.erro}` : ''}`);
     for (const s of naoExecutadas) console.log(` PULADA ${s.suite} — ${s.motivo}`);
     console.log(bar);
   }
