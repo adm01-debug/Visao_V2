@@ -43,6 +43,7 @@ import {
 } from '../_shared/zoneMatcher.ts';
 import { isTestModeActive } from '../_shared/testMode.ts';
 import { cooldownMinutesEfetivo, dentroDaJanela } from '../_shared/notificationWindow.ts';
+import { unificarConfigs, type ConfigDeAvisoUnificada } from '../_shared/notificationConfig.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import {
   acaoSujeitaAoArme,
@@ -74,18 +75,8 @@ interface ActionResult {
   detail: string;
 }
 
-interface NotifConfig {
-  channels: string[] | null;
-  email_recipients: string[] | null;
-  phone_recipients: string[] | null;
-  webhook_urls: string[] | null;
-  /** N-054: lidos da tela de agenda e aplicados aqui. */
-  cooldown_minutes: number | null;
-  schedule_enabled: boolean | null;
-  schedule_start_time: string | null;
-  schedule_end_time: string | null;
-  schedule_days: number[] | null;
-}
+/** E054: visao unica das linhas ligadas (a tela do Telegram cria uma segunda). */
+type NotifConfig = ConfigDeAvisoUnificada;
 
 const MAX_LOTE = 200;
 
@@ -604,15 +595,17 @@ async function getNotificationConfigCached(
   const existing = cache.get(userId);
   if (existing) return existing;
   const promise = (async (): Promise<NotifConfig | null> => {
-    const { data } = await supabase
+    // E054: todas as linhas ligadas, nao uma so — duas linhas viravam "sem configuracao".
+    const { data, error } = await supabase
       .from('notification_configs')
       .select(
-        'channels, email_recipients, phone_recipients, webhook_urls, severity_filter, cooldown_minutes, schedule_enabled, schedule_start_time, schedule_end_time, schedule_days'
+        'id, name, channels, email_recipients, phone_recipients, webhook_urls, severity_filter, cooldown_minutes, schedule_enabled, schedule_start_time, schedule_end_time, schedule_days, updated_at'
       )
       .eq('user_id', userId)
-      .eq('enabled', true)
-      .maybeSingle();
-    return (data as NotifConfig) ?? null;
+      .eq('enabled', true);
+    if (error) log.warn('leitura de notification_configs falhou', { error: error.message });
+    const config = unificarConfigs(data as never);
+    return config.linhas === 0 ? null : config;
   })();
   cache.set(userId, promise);
   return promise;

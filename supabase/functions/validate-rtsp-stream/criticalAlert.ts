@@ -3,6 +3,13 @@
 
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import type { Suggestion } from './suggestions.ts';
+import { dentroDaJanela } from '../_shared/notificationWindow.ts';
+import {
+  agendaDe,
+  severidadeAceita,
+  unificarConfigs,
+  type ConfigDeAvisoUnificada,
+} from '../_shared/notificationConfig.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -92,31 +99,29 @@ export async function maybeAlertCriticalScore(
   // Buscar câmera + configuração de notificação
   const [{ data: cam }, { data: cfg }] = await Promise.all([
     admin.from('cameras').select('id, name').eq('id', cameraId).maybeSingle(),
+    // E054: todas as linhas ligadas, juntadas (a tela do Telegram cria uma segunda).
     admin
       .from('notification_configs')
       .select(
-        'channels, email_recipients, phone_recipients, webhook_urls, enabled, severity_filter'
+        'id, name, channels, email_recipients, phone_recipients, webhook_urls, severity_filter, cooldown_minutes, schedule_enabled, schedule_start_time, schedule_end_time, schedule_days, updated_at'
       )
       .eq('user_id', userId)
-      .eq('enabled', true)
-      .limit(1)
-      .maybeSingle(),
+      .eq('enabled', true),
   ]);
 
-  const allChannels: string[] = Array.isArray(cfg?.channels)
-    ? (cfg!.channels as string[]).filter((c) =>
-        ['email', 'telegram', 'sms', 'webhook', 'push'].includes(c)
-      )
-    : [];
+  const config: ConfigDeAvisoUnificada | null =
+    Array.isArray(cfg) && cfg.length > 0 ? unificarConfigs(cfg) : null;
+
+  const allChannels: string[] = config?.channels ?? [];
   if (allChannels.length === 0) {
     return { alerted: false, reason: 'no_channels_configured', streak: nextStreak };
   }
-  if (
-    Array.isArray(cfg?.severity_filter) &&
-    cfg!.severity_filter.length > 0 &&
-    !(cfg!.severity_filter as string[]).includes('critical')
-  ) {
+  if (!severidadeAceita(config, 'critical')) {
     return { alerted: false, reason: 'severity_filtered_out', streak: nextStreak };
+  }
+  // E054: silencio configurado pelo usuario vale tambem para o alerta de stream.
+  if (!dentroDaJanela(agendaDe(config))) {
+    return { alerted: false, reason: 'fora_da_janela', streak: nextStreak };
   }
 
   const topSuggestion =
@@ -149,9 +154,9 @@ export async function maybeAlertCriticalScore(
       timestamp: new Date().toISOString(),
       channels: allChannels,
       recipients: {
-        emails: cfg?.email_recipients ?? [],
-        phones: cfg?.phone_recipients ?? [],
-        webhookUrls: cfg?.webhook_urls ?? [],
+        emails: config?.email_recipients ?? [],
+        phones: config?.phone_recipients ?? [],
+        webhookUrls: config?.webhook_urls ?? [],
       },
     }),
   });

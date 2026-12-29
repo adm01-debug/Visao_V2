@@ -52,7 +52,7 @@ E050,Mostrar o botão de apagar gravação só a quem tem a permissão,2,OBS-13-
 E051,Verificar a onda 2 no sistema em produção,2,"IDs das etapas E028 a E050 (25 itens, ver a matriz)",verificação,R0,M,E028 a E050,,,não,pendente,,,,
 E052,Fazer os avisos de alerta não fingirem sucesso nem reassinarem o canal sem parar,3,N-367,código-front,R1,M,E005,E053 E054 E055 E056,,não,concluida,copilot,#816,,2026-12-27
 E053,"Ligar a ação ""gravar"" das regras à edge de aviso que existe",3,N-085 N-087 N-053 OBS-D-02 OBS-A2-02,edge,R2,P,E005,E052 E058 E061 E065,,não,entregue,,938,process-automation-rules 2026-12-29,2026-12-29
-E054,Unificar a leitura das configurações de aviso nas 3 edges que notificam,3,N-053 N-054,edge,R2,M,E053,E052 E065 E070,,não,pendente,,,,
+E054,Unificar a leitura das configurações de aviso nas 3 edges que notificam,3,N-053 N-054,edge,R2,M,E053,E052 E065 E070,,não,entregue,copilot,938,sim,2026-12-29
 E055,Fazer os avisos automáticos usarem o Telegram salvo pelo usuário,3,N-055 N-053,edge,R2,M,E054,E052 E061 E065 E070,,não,entregue,copilot,938,sim,2026-12-29
 E056,Tirar o token do Telegram do navegador e religar o aviso de placa,3,N-055 N-069,código-front,R2,M,E055,E052 E057 E058 E059,,não,concluida,copilot,#814,,2026-12-27
 E057,Fazer o bot do Telegram responder pelo bot e pelos dados de cada dono,3,N-052,edge,R2,M,E055,E052 E056 E059 E063,,não,pendente,,,,

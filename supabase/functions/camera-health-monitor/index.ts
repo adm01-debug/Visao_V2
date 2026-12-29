@@ -5,6 +5,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { assertCronSecret } from '../_shared/cronGuard.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { dentroDaJanela } from '../_shared/notificationWindow.ts';
+import {
+  agendaDe,
+  severidadeAceita,
+  unificarConfigs,
+  type ConfigDeAvisoUnificada,
+} from '../_shared/notificationConfig.ts';
 
 const registro = createLogger('camera-health-monitor');
 
@@ -65,23 +72,18 @@ async function sendNotification(payload: {
   try {
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-    // Busca a primeira config habilitada do usuário
-    const { data: cfg } = await supabase
+    // E054: junta todas as linhas ligadas (a tela do Telegram cria uma segunda).
+    // `limit(1)` pegava uma linha qualquer e ignorava a janela de silencio.
+    const { data: linhas } = await supabase
       .from('notification_configs')
       .select(
-        'channels, email_recipients, phone_recipients, webhook_urls, enabled, severity_filter'
+        'id, name, channels, email_recipients, phone_recipients, webhook_urls, severity_filter, cooldown_minutes, schedule_enabled, schedule_start_time, schedule_end_time, schedule_days, updated_at'
       )
       .eq('user_id', payload.userId)
-      .eq('enabled', true)
-      .limit(1)
-      .maybeSingle();
+      .eq('enabled', true);
+    const cfg: ConfigDeAvisoUnificada | null = linhas?.length ? unificarConfigs(linhas) : null;
 
-    const channels: string[] =
-      Array.isArray(cfg?.channels) && cfg!.channels.length > 0
-        ? cfg!.channels.filter((c: string) =>
-            ['email', 'telegram', 'sms', 'webhook', 'push'].includes(c)
-          )
-        : [];
+    const channels: string[] = cfg?.channels ?? [];
 
     if (channels.length === 0) {
       log('info', 'no_channels_configured', { user_id: payload.userId });
@@ -89,12 +91,14 @@ async function sendNotification(payload: {
     }
 
     // Respeita severity_filter, se definido
-    if (
-      Array.isArray(cfg?.severity_filter) &&
-      cfg!.severity_filter.length > 0 &&
-      !cfg!.severity_filter.includes(payload.severity)
-    ) {
+    if (!severidadeAceita(cfg, payload.severity)) {
       log('info', 'severity_filtered_out', { severity: payload.severity });
+      return;
+    }
+
+    // E054: horario de silencio configurado pelo usuario vale para este aviso tambem.
+    if (!dentroDaJanela(agendaDe(cfg))) {
+      log('info', 'fora_da_janela', { severity: payload.severity });
       return;
     }
 
