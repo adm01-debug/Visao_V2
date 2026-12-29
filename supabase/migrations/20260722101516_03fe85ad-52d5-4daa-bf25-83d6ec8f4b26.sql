@@ -74,7 +74,7 @@ GRANT EXECUTE ON FUNCTION public.extract_url_credentials(text) TO authenticated,
 CREATE OR REPLACE FUNCTION public.set_camera_credentials(
   _camera_id uuid, _url text, _key text
 ) RETURNS uuid
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions
 AS $$
 DECLARE
   ex record; owner uuid; cred_id uuid;
