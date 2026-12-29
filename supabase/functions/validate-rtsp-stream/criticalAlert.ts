@@ -140,6 +140,8 @@ export async function maybeAlertCriticalScore(
     },
     body: JSON.stringify({
       alertId,
+      // E055: dono do alerta, para a edge buscar o Telegram dele no vault.
+      userId,
       type: 'stream_critical',
       severity: 'critical',
       message,

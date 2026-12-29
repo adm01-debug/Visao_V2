@@ -14,6 +14,12 @@ import {
   latenciaDoAlerta,
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
+import {
+  canalNaoImplementado,
+  resumoDoEnvio,
+  vereditoTelegram,
+  vereditoWhatsApp,
+} from '../_shared/alertChannels.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { renderAlertEmail } from '../_shared/emailTemplates.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
@@ -52,6 +58,11 @@ serve(async (req) => {
     // cadastrou em Notificacoes - e-mail/telefone/webhook so saem pelos
     // enderecos dele, e o Telegram pelo bot dele. Servidor (service_role)
     // continua mandando pelo corpo, que e o contrato das regras e do cron.
+    // E055: o corpo pode trazer o dono do alerta (caso das regras e da saude de
+    // camera, que nao tem o token do usuario). So vale quando quem chama e o
+    // servidor — com JWT comum o campo e descartado e vale o dono do token.
+    const userIdDoCorpo = veioDoServidor(req) ? (notification.userId ?? null) : null;
+
     if (!veioDoServidor(req)) {
       const userId = await usuarioDoToken(req);
       if (!userId) {
@@ -266,7 +277,9 @@ serve(async (req) => {
         // Corpo sem credencial (ex.: alerta criado por rotina, sem bot/chat no
         // payload): cai para a credencial do dono do alerta guardada no vault.
         if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
-          const doVault = await credencialDoVault(userId);
+          // JWT do usuario manda; sem ele (chamada do servidor) vale o dono que
+      // veio no corpo. Com os dois ausentes, cai no comportamento anterior.
+      const doVault = await credencialDoVault(userIdDoCorpo ?? userId);
           if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
         }
 
@@ -311,9 +324,10 @@ serve(async (req) => {
             }
 
             const telegramResult = await telegramResponse.json();
-            results.telegram = telegramResult.ok
-              ? { success: true }
-              : { success: false, error: telegramResult.description || 'Telegram API error' };
+            results.telegram = vereditoTelegram({
+              status: telegramResponse.status,
+              corpo: telegramResult,
+            });
           } catch (err) {
             results.telegram = {
               success: false,
@@ -340,19 +354,32 @@ serve(async (req) => {
           try {
             const whatsappMessage = `⚠️ *ALERTA VISÃO*\n*Severidade:* ${notification.severity.toUpperCase()}\n*Câmera:* ${notification.cameraName}\n*Mensagem:* ${notification.message}`;
 
+            // N-374: o status de cada telefone conta. Antes a resposta era
+            // descartada no laco e a edge dizia `success: true` mesmo com 400
+            // (numero invalido) ou instancia desconectada — o alerta critico
+            // nunca chegava e ninguem sabia.
+            const respostasWhatsApp: { telefone: string; status?: number; erro?: string }[] = [];
             for (const phone of phones) {
               const cleanPhone = phone.replace(/\D/g, '');
-              await fetchWithTimeout(
-                `${WHATSAPP_API_URL}/message/sendText/${WHATSAPP_INSTANCE}`,
-                {
-                  method: 'POST',
-                  headers: { apikey: WHATSAPP_API_KEY, 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ number: cleanPhone, text: whatsappMessage }),
-                },
-                DEFAULT_TIMEOUTS.webhook
-              );
+              try {
+                const respostaWa = await fetchWithTimeout(
+                  `${WHATSAPP_API_URL}/message/sendText/${WHATSAPP_INSTANCE}`,
+                  {
+                    method: 'POST',
+                    headers: { apikey: WHATSAPP_API_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ number: cleanPhone, text: whatsappMessage }),
+                  },
+                  DEFAULT_TIMEOUTS.webhook
+                );
+                respostasWhatsApp.push({ telefone: cleanPhone, status: respostaWa.status });
+              } catch (err) {
+                respostasWhatsApp.push({
+                  telefone: cleanPhone,
+                  erro: err instanceof Error ? err.message : 'Unknown error',
+                });
+              }
             }
-            results.whatsapp = { success: true };
+            results.whatsapp = vereditoWhatsApp(respostasWhatsApp);
           } catch (err) {
             results.whatsapp = {
               success: false,
@@ -598,7 +625,14 @@ serve(async (req) => {
         }
       }
 
-      return { results, allSuccessful: Object.values(results).every((r) => r.success) };
+      // N-374: canal pedido que esta edge nao entrega (push/sound sao do app)
+      // entra no resumo como `success: false`. Antes ele nem constava, o
+      // `.every()` rodava sobre lista vazia e devolvia `true`: alerta que nao
+      // saiu para ninguem era registrado como entregue.
+      for (const canal of notification.channels) {
+        if (!(canal in results)) results[canal] = canalNaoImplementado(canal);
+      }
+      return { results, ...resumoDoEnvio(results) };
     });
 
     if (fromCache) {

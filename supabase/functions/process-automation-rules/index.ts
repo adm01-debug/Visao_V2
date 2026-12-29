@@ -138,7 +138,30 @@ function toEvent(raw: unknown): EventLike | null {
   };
 }
 
-function hasDeliverableChannel(config: NotifConfig, severity: string): string[] {
+/**
+ * E055: o usuario tem Telegram configurado? Lido de `telegram_user_settings`
+ * — o token fica no vault e nunca passa por aqui.
+ */
+async function temTelegramConfigurado(
+  supabase: SupabaseClient,
+  userId: string,
+  cache: Map<string, Promise<boolean>>
+): Promise<boolean> {
+  const guardado = cache.get(userId);
+  if (guardado) return guardado;
+  // `Promise.resolve` porque o builder do supabase-js e `PromiseLike`.
+  const consulta = Promise.resolve(
+    supabase.from('telegram_user_settings').select('user_id').eq('user_id', userId).limit(1)
+  ).then(({ data, error }) => (error ? false : Array.isArray(data) && data.length > 0));
+  cache.set(userId, consulta);
+  return consulta;
+}
+
+function hasDeliverableChannel(
+  config: NotifConfig,
+  severity: string,
+  telegramDisponivel = false
+): string[] {
   const filter = (config as unknown as { severity_filter?: string[] }).severity_filter;
   if (Array.isArray(filter) && filter.length > 0 && !filter.includes(severity)) return [];
   const channels = Array.isArray(config.channels) ? config.channels : [];
@@ -149,6 +172,9 @@ function hasDeliverableChannel(config: NotifConfig, severity: string): string[] 
     // 'sms' e o valor gravado pela UI (rotulo "SMS/WhatsApp") — entrega por WhatsApp.
     if (c === 'whatsapp' || c === 'sms') return (config.phone_recipients ?? []).length > 0;
     if (c === 'webhook') return (config.webhook_urls ?? []).length > 0;
+    // E055: antes o Telegram era descartado aqui, entao quem ligava o canal na
+    // tela nunca recebia aviso das regras.
+    if (c === 'telegram') return telegramDisponivel;
     return false;
   });
 }
@@ -195,7 +221,8 @@ async function alreadyDelivered(
 async function requestNvrRecording(
   supabase: SupabaseClient,
   alert: AlertLike,
-  notifCache: Map<string, Promise<NotifConfig | null>>
+  notifCache: Map<string, Promise<NotifConfig | null>>,
+  telegramCache: Map<string, Promise<boolean>>
 ): Promise<ActionResult> {
   const action = 'record';
   if (!alert.camera_id) {
@@ -226,7 +253,8 @@ async function requestNvrRecording(
       detail: 'Sem canal de notificação configurado para avisar sobre a gravação',
     };
   }
-  const channels = hasDeliverableChannel(config, alert.severity ?? 'medium');
+  const temTelegram = await temTelegramConfigurado(supabase, alert.user_id, telegramCache);
+  const channels = hasDeliverableChannel(config, alert.severity ?? 'medium', temTelegram);
   if (channels.length === 0) {
     return { action, outcome: 'rejected', detail: 'Nenhum canal de notificação disponível' };
   }
@@ -293,6 +321,7 @@ async function executeActions(
   rule: RuleLike,
   alert: AlertLike,
   notifCache: Map<string, Promise<NotifConfig | null>>,
+  telegramCache: Map<string, Promise<boolean>>,
   ruleTestMode: boolean
 ): Promise<ActionResult[]> {
   const results: ActionResult[] = [];
@@ -341,7 +370,8 @@ async function executeActions(
             });
             break;
           }
-          const channels = hasDeliverableChannel(config, alert.severity ?? 'low');
+          const temTelegram = await temTelegramConfigurado(supabase, alert.user_id, telegramCache);
+          const channels = hasDeliverableChannel(config, alert.severity ?? 'low', temTelegram);
           if (channels.length === 0) {
             results.push({
               action,
@@ -413,7 +443,7 @@ async function executeActions(
         }
 
         case 'record': {
-          results.push(await requestNvrRecording(supabase, alert, notifCache));
+          results.push(await requestNvrRecording(supabase, alert, notifCache, telegramCache));
           break;
         }
 
@@ -662,6 +692,7 @@ async function processAlert(
     testContext?: TestContext;
     rulesByUser: Map<string, RuleLike[]>;
     notifCache: Map<string, Promise<NotifConfig | null>>;
+    telegramCache: Map<string, Promise<boolean>>;
   }
 ): Promise<{ alert_id: string; rules_evaluated: number; matched: unknown[] }> {
   let rules = opts.rulesByUser.get(alert.user_id);
@@ -731,7 +762,14 @@ async function processAlert(
       ruleId: opts.testContext?.ruleId ?? rule.id,
     };
     const isTest = alert.is_test === true || (await isTestModeActive(testContext));
-    const results = await executeActions(supabase, rule, alert, opts.notifCache, isTest);
+    const results = await executeActions(
+      supabase,
+      rule,
+      alert,
+      opts.notifCache,
+      opts.telegramCache,
+      isTest
+    );
     for (const result of results) {
       if (result.outcome !== 'skipped') await logAction(supabase, rule, alert, result, isTest);
     }
@@ -783,6 +821,8 @@ const handler = async (req: Request): Promise<Response> => {
 
   const rulesByUser = new Map<string, RuleLike[]>();
   const notifCache = new Map<string, Promise<NotifConfig | null>>();
+  // E055: uma consulta por usuario por lote, nao por alerta.
+  const telegramCache = new Map<string, Promise<boolean>>();
 
   // ── Modo lote (cron) ───────────────────────────────────────────────────────
   if (parsed && 'alerts' in parsed) {
@@ -797,7 +837,11 @@ const handler = async (req: Request): Promise<Response> => {
     }> = [];
     for (const alert of alerts) {
       try {
-        const out = await processAlert(supabase, alert, { rulesByUser, notifCache });
+        const out = await processAlert(supabase, alert, {
+          rulesByUser,
+          notifCache,
+          telegramCache,
+        });
         results.push({ ok: true, ...out });
         await supabase.rpc('finish_rule_alert', {
           p_alert_id: alert.id,
@@ -843,6 +887,7 @@ const handler = async (req: Request): Promise<Response> => {
       testContext: unitary.testContext,
       rulesByUser,
       notifCache,
+      telegramCache,
     });
     done();
     return new Response(
