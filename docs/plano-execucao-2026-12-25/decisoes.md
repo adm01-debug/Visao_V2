@@ -361,6 +361,18 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Sem resposta:** Entregar só o comparador e seguir publicando na mão.
 - **Resposta:** (quem, quando)
 
+## D30 — A publicacao das edges deve ser automatica ou continuar manual?
+
+- **Itens afetados:** N-297
+- **Opcoes:**
+  - (A) Automatica depois do merge, so nas edges alteradas, num ambiente com aprovacao e recusando quando houver migration pendente. Custa o segredo `SUPABASE_ACCESS_TOKEN` no GitHub.
+  - (B) Continuar manual pelo runbook. Sem custo, e a correcao de servidor so chega ao ar quando alguem lembrar.
+  - (C) Automatica sem aprovacao. Mais rapida, e uma edge quebrada vai ao ar sozinha.
+- **Recomendacao:** (A), porque resolve o risco de codigo mesclado ficar parado e mantem o portao humano em cada publicacao.
+- **Etapas bloqueadas:** E103
+- **Sem resposta:** Construir o workflow (feito), deixando-o inerte: sem o segredo ele avisa e nao publica.
+- **Resposta:** (A) construida em 29/12/2026 pelo responsavel tecnico. O workflow `deploy-edges.yml` existe e roda em `workflow_dispatch`/push, mas **para com aviso** enquanto o segredo `SUPABASE_ACCESS_TOKEN` nao for cadastrado. Cadastrar o segredo e aprovacao do dono.
+
 ## D31 — Quando apagar o projeto antigo da Lovable?
 
 - **Itens afetados:** N-279
