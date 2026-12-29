@@ -126,7 +126,7 @@ jobs:
             const { env } = require(process.env.RUNNER_TEMP + "/e2e-env.json");
             const fs = require("node:fs");
             const url = env.VITE_SUPABASE_URL || "";
-            if (!url || /supabase\\.co/.test(url)) {
+            if (!url || /supabase\.co/.test(url)) {
               console.log("::error::Banco de teste invalido (" + (url || "vazio") + "). Rodada recusada: os testes nao rodam sem banco local.");
               process.exit(1);
             }
@@ -134,8 +134,10 @@ jobs:
             console.log("Banco de teste: " + url);
           '
 
+      # `bun run build` só aceita o banco da nuvem (check:supabase-build-env), porque monta o site
+      # de produção. Aqui o banco é o local; as demais conferências já rodam no CI.
       - name: Build app
-        run: bun run build
+        run: bunx vite build && node scripts/generate-version-json.mjs
 
       # Diagnóstico — não decide nada sozinho. Com E2E_TEST_EMAIL/PASSWORD
       # presentes, rota autenticada que cair em /auth FALHA (authSession.ts) e o
