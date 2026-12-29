@@ -306,3 +306,137 @@ COMMIT;
 ```
 
 Prova de leitura: [`docs/estado/e110-lint-banco.md`] medido por `pg_get_functiondef` na Management API (`POST /v1/projects/pmzxbffnbenkmzpnbehb/database/query`) e guardado em `~/projetos/_tmp/copilot/prova912/*.no-ar.sql`.
+
+---
+
+## Ensaio no pg-descartavel (ponto 2 do parecer)
+
+Banco `pgd-visao-912` (Postgres 17, memória), esquema mínimo com as tabelas reais de produção mais `pgcrypto` em `extensions` — que é onde ele vive neste projeto. Saída integral: `~/projetos/_tmp/copilot/prova912/ENSAIO-912.txt`.
+
+### Antes (corpos no ar, sem correção)
+
+| Passo | Resultado |
+| --- | --- |
+| `set_camera_credentials` com senha na URL | ❌ `function pgp_sym_encrypt(text, text) does not exist` (linha 14) |
+| `apply_camera_setup` com 1 zona | ❌ `column "resource_type" of relation "audit_logs" does not exist` (linha 65) |
+| Zonas criadas depois do erro | **0** — confirma que a transação desfazia o wizard inteiro |
+
+### 1ª aplicação
+
+| Passo | Resultado |
+| --- | --- |
+| `20261229160000` + `20261229162000` | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT` |
+| `set_camera_credentials` | ✅ devolve `8f83791d-…` |
+| `get_camera_stream_url` (chave certa) | ✅ `rtsp://admin:segredo123@10.0.0.9/stream` |
+| `get_camera_stream_url` (chave errada) | ✅ `key mismatch` |
+| `apply_camera_setup` | ✅ `{"ok": true, "zone_ids": ["4d6ab46f-…"]}` |
+| Zona gravada | ✅ 1 |
+| `audit_logs` | ✅ `camera/info` |
+| `cameras.stream_url` | ✅ `rtsp://10.0.0.9/stream` (senha removida) |
+| Cifrado | ✅ 76 bytes, **0 ocorrências** de `segredo123` |
+
+### 2ª aplicação (repetir)
+
+✅ As duas migrations aplicaram de novo sem erro; `get_camera_stream_url` continua devolvendo `rtsp://admin:segredo123@10.0.0.9/stream`.
+
+### Voltar
+
+✅ O bloco "Arquivo de volta" acima rodou inteiro (`VOLTOU ao corpo no ar`). Depois de voltar:
+
+- `set_camera_credentials` → ❌ `pgp_sym_encrypt does not exist` (o defeito original)
+- `apply_camera_setup` → ❌ `column "resource_type" … does not exist`
+
+### Reaplicar
+
+✅ `20261229160000` e `20261229162000` de novo; `set_camera_credentials` volta a devolver id e `get_camera_stream_url` volta a devolver a URL completa.
+
+### Quem pode e quem não pode
+
+Primeira passada com o `has_role` do harness fixo em `true` mascarou o "não pode"; repetida com `has_role = false` (usuário comum de verdade):
+
+| Autor | Ação | Resultado |
+| --- | --- | --- |
+| Dono | gravar credencial | ✅ id devolvido |
+| Outro usuário | gravar credencial | ✅ `forbidden` |
+| Outro usuário | ler stream | ✅ `forbidden` |
+| Dono | ler stream | ✅ URL completa |
+| Outro usuário | `apply_camera_setup` | ✅ `camera_not_found_or_forbidden` |
+
+## As duas migrations antigas: por que não rodam junto
+
+Medido com o `supabase` CLI 2.115.0 contra o banco descartável, registro simulado com as **59 versões reais** de produção.
+
+| Situação | Resultado do `db push --dry-run` |
+| --- | --- |
+| Sem `--include-all` | **Recusa** e sai com código 1: `Found local migration files to be inserted before the last migration on remote database.` |
+| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184) |
+
+Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **aplicaria** se alguém usar `--include-all`. Nenhum script do repositório usa `--include-all` (`scripts/db-migrate.sh` roda `npx supabase db push` puro; o workflow `deploy-edges.yml:8` diz "NUNCA aplica migration").
+
+### O que isso significa para a próxima aplicação
+
+O registro de produção tem 59 versões; o arquivo `20261229190000_registro_de_migrations_conciliado.sql` cobre 44. **Faltam 17 versões** que existem em produção e não estão no arquivo:
+
+```
+00002
+20260404150000
+20260731000000
+20260731180000
+20260731200000
+20261202143000
+20261202180000
+20261202190000
+20261202201000
+20261203190000
+20261203210000
+20261204130000
+20261204160000
+20261204180000
+20261204190000
+20261204210000
+20261204220000
+20261204230000
+20261205010000
+20261205020000
+20261205120000
+20261205130000
+20261205132000
+20261205140000
+20261205160000
+20261205161000
+20261205170000
+20261205190000
+20261205220000
+20261205221000
+20261206000000
+20261206140000
+20261207100000
+20261207110000
+20261207140000
+20261207160000
+20261207180000
+20261208170000
+20261208180000
+20261208182000
+20261208184000
+20261208190000
+20261208192000
+20261208193000
+20261208194000
+20261208195000
+20261208200000
+20261208233000
+20261208234000
+20261208234100
+20261208235000
+20261209140000
+20261211140000
+20261224120000
+20261225120000
+20261226120000
+20261227183000
+20261227200000
+20261227210000
+```
+
+Enquanto faltarem, o `db push` puro continua recusando. É por isso que a `20261229190000` precisa cobrir as 59 — e não as 44 que estão nela.
