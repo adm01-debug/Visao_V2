@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE public.cron_watchdog_escalations (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   escalated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

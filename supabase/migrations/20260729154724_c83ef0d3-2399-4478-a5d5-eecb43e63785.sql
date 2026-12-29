@@ -1,3 +1,4 @@
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE public.maintenance_dispatch_runs (
   id             bigserial PRIMARY KEY,
   ran_at         timestamptz NOT NULL DEFAULT now(),

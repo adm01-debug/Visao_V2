@@ -2,6 +2,7 @@
 -- Onda 230 — Guarda de retenção do livro de admissão (espelho SQL das leis G1–G8)
 -- ============================================================================
 
+-- lint-ignore: R9 historico de rotina de limpeza (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.admission_ledger_purge_runs (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   executed_at       timestamptz NOT NULL DEFAULT now(),

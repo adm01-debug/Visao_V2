@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.storage_tiering_runs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   tier TEXT NOT NULL CHECK (tier IN ('hot_to_warm','warm_to_cold','orchestrator')),

@@ -1,5 +1,6 @@
 -- Onda 242 — Trilha do ruído evitado: persistência dos silêncios por condição.
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.maintenance_dispatch_suppressions (
   id                bigserial   PRIMARY KEY,
   alert_id          uuid,

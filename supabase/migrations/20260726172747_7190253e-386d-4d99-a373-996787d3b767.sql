@@ -20,6 +20,7 @@ CREATE INDEX IF NOT EXISTS maintenance_alert_events_open_idx
   ON public.maintenance_alert_events (severity, created_at)
   WHERE acknowledged_at IS NULL;
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.maintenance_alert_escalations (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   alert_id     UUID NOT NULL REFERENCES public.maintenance_alert_events(id) ON DELETE CASCADE,

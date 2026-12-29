@@ -2,6 +2,7 @@
 -- Onda 110 — Alertas críticos de manutenção do banco
 -- ============================================================
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.maintenance_alert_events (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   routine       text NOT NULL,

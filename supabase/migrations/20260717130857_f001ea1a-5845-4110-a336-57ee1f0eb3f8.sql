@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE public.csp_violation_reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   document_uri TEXT,

@@ -17,6 +17,7 @@ CREATE TABLE public.collab_networks (
 -- Chave HMAC por rede. Tabela SEM nenhum grant: só rotinas SECURITY DEFINER
 -- alcançam. Se a chave vazasse, um adversário reconstruiria as placas por força
 -- bruta (o espaço de placas brasileiras é pequeno demais para resistir).
+-- lint-ignore: R9 rede colaborativa: dono e a org; divida declarada na E122, migrar antes das outras
 CREATE TABLE public.collab_network_secrets (
   network_id uuid PRIMARY KEY REFERENCES public.collab_networks(id) ON DELETE CASCADE,
   hmac_key   bytea NOT NULL DEFAULT gen_random_bytes(32),

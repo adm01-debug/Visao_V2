@@ -10,6 +10,7 @@
 
 BEGIN;
 
+-- lint-ignore: R9 fila/estado de entregador de webhook do sistema (sem dono)
 CREATE TABLE IF NOT EXISTS public.webhook_deliveries (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   -- URL ja redigida (redactWebhookUrl): o segredo do webhook nunca e gravado.

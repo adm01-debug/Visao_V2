@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.cron_watchdog_runs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   ran_at TIMESTAMPTZ NOT NULL DEFAULT now(),

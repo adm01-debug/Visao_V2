@@ -10,6 +10,7 @@ BEGIN;
 -- a policy de INSERT e `TO authenticated` com `auth.uid() is not null`, nunca
 -- `true` para `anon` (o gate `db:check:rls` proibe as duas coisas).
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 create table if not exists public.web_vitals_events (
   id bigserial primary key,
   kind text not null check (kind in ('web-vital', 'chunk', 'feature')),
