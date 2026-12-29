@@ -1,0 +1,104 @@
+name: Migration em produção (manual)
+
+# Um arquivo por vez, só a partir da main, com o sha256 conferido:
+#   simular   roda tudo e desfaz
+#   aplicar   roda e registra a versão, na mesma transação
+#   conferir  compara o registro com o arquivo da main, sem escrever
+#
+# Depende de duas coisas que só o dono do repositório cadastra, em Settings, Environments, production:
+# um aprovador (Required reviewers) e o segredo SUPABASE_DB_URL do ambiente. Sem elas, para antes de
+# abrir conexão. Passo a passo em docs/runbooks/AplicarMigration.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: O que fazer
+        required: true
+        default: simular
+        type: choice
+        options: [simular, aplicar, conferir]
+      arquivo:
+        description: 'Nome do arquivo, sem a pasta. Ex.: 20261229170000_limpar_dados_arquiva.sql'
+        required: true
+        type: string
+      sha256:
+        description: sha256 completo do arquivo aprovado
+        required: true
+        type: string
+      confirmar_projeto:
+        description: Digite o identificador do projeto de produção
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read # ler a regra do ambiente `production`
+
+concurrency:
+  group: migrations-producao
+  cancel-in-progress: false
+
+env:
+  PROJETO: pmzxbffnbenkmzpnbehb
+
+jobs:
+  trava:
+    name: Conferir pedido, ramo e aprovador
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          CONFIRMADO: ${{ inputs.confirmar_projeto }}
+        run: |
+          set -euo pipefail
+          parar() { echo "::error::$1 Nada foi executado."; exit 1; }
+          [ "$REF" = "refs/heads/main" ] || parar "So a partir da main (veio de $REF)."
+          [ "$CONFIRMADO" = "$PROJETO" ] || parar "O projeto digitado nao e o de producao."
+          aprovadores=$(gh api "repos/$REPO/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length') \
+            || parar "Nao consegui ler a regra do ambiente production."
+          [[ "$aprovadores" =~ ^[1-9][0-9]*$ ]] || parar "O ambiente production nao tem aprovador."
+
+  migration:
+    name: ${{ inputs.modo }} em produção
+    needs: trava
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      # Entrada digitada chega como dado, nunca dentro do texto do comando.
+      MODO: ${{ inputs.modo }}
+      ARQUIVO: ${{ inputs.arquivo }}
+      SHA: ${{ inputs.sha256 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Montar o SQL a partir do arquivo da main
+        run: |
+          set -euo pipefail
+          node --test scripts/montar-migration.test.mjs
+          node scripts/montar-migration.mjs "$MODO" "$ARQUIVO" "$SHA" > "$RUNNER_TEMP/migration.sql"
+          node scripts/montar-migration.mjs conferir "$ARQUIVO" "$SHA" > "$RUNNER_TEMP/conferir.sql"
+
+      - name: Executar
+        env:
+          URL_DO_BANCO: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          [ -n "$URL_DO_BANCO" ] || { echo "::error::Falta o segredo SUPABASE_DB_URL no ambiente production."; exit 1; }
+          # A conexao precisa ser do projeto confirmado: o identificador vem no usuario ou no endereco.
+          [[ "$URL_DO_BANCO" == *"postgres.$PROJETO:"* || "$URL_DO_BANCO" == *"@db.$PROJETO.supabase.co"* ]] \
+            || { echo "::error::O SUPABASE_DB_URL aponta para outro projeto."; exit 1; }
+          psql "$URL_DO_BANCO" -X -q -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/migration.sql"
+          if [ "$MODO" = aplicar ]; then
+            psql "$URL_DO_BANCO" -X -q -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/conferir.sql"
+          fi
+          echo "$MODO: $ARQUIVO ($SHA) concluido." >> "$GITHUB_STEP_SUMMARY"
