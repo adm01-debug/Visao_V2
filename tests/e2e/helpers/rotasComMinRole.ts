@@ -72,7 +72,7 @@ export function getRotasComMinRole(): readonly RotaComMinRole[] {
       for (let anterior = Math.max(0, indice - 12); anterior < indice && !emBlocoDev; anterior++) {
         emBlocoDev = /(?:[A-Z_]*DEV[A-Z_]*|[A-Z]\w*)\s*&&\s*\(\s*$/.test(linhas[anterior]);
       }
-      if (emBlocoDev) return;
+      if (emBlocoDev) return; // sai só desta iteração, não do arquivo
 
       let componente: string | null = null;
       for (
