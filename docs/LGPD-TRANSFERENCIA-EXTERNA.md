@@ -33,7 +33,8 @@ provedor) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha
 - Consentimento explícito antes de qualquer foto/template: migration `20261212193000_consentimento_biometrico.sql`,
   trilha append-only `biometric_consent_events`, checkbox obrigatório em `PersonFormDialog` (N-170).
 - Portabilidade: pedido ao administrador do sistema. A edge `export-my-data` está desligada (410).
-- Exclusão ponta a ponta: `delete-my-account` (N-173) e `forget-user-media` (N-174).
+- Conta: `delete-my-account` (N-173) bloqueia o acesso e não apaga nada; eliminação de dados é pedido ao
+  administrador do sistema. Mídia de uma pessoa: `forget-user-media` (N-174).
 - Provedor único: só a SiliconFlow. O fallback pelo gateway da Lovable foi removido (E047); sem
   `SILICONFLOW_API_KEY` as edges de visão respondem 503 e nenhuma imagem sai.
 - `.env.example` declara as cinco variáveis de IA com comentário apontando para este documento.

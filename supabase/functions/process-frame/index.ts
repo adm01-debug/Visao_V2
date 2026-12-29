@@ -185,7 +185,7 @@ serve(async (req) => {
     // com o dono informado no corpo (`organizationId`), que o proprio servidor
     // tira de `cameras.user_id`.
     const chamadaDoServidor = veioDoServidor(req);
-    let userId: string | null = null;
+    let userId: string;
     if (!chamadaDoServidor) {
       const authHeader = req.headers.get('Authorization');
       if (!authHeader) {

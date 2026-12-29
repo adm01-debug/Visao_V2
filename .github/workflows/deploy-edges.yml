@@ -23,14 +23,50 @@ on:
 
 permissions:
   contents: read
+  actions: read # ler a regra do ambiente `production`
 
 concurrency:
   group: deploy-edges-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  trava:
+    name: Conferir aprovador do ambiente
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      pode: ${{ steps.conferir.outputs.pode }}
+    steps:
+      # Ambiente sem aprovador deixa o job seguir sozinho. Aqui o fluxo avisa e pula a
+      # publicacao, tambem quando nao conseguiu ler a regra. Nao e falha do codigo que
+      # entrou: por isso aviso, e nao erro.
+      - name: Conferir ramo e aprovador
+        id: conferir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          pular() {
+            echo "::warning::$1 Nada publicado."
+            echo "Publicacao pulada: $1" >> "$GITHUB_STEP_SUMMARY"
+            echo "pode=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [ "$REF" = "refs/heads/main" ] || pular "Publicacao so a partir da main (veio de $REF)."
+          aprovadores=$(gh api "repos/$REPO/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length') \
+            || pular "Nao consegui ler a regra do ambiente production."
+          [[ "$aprovadores" =~ ^[1-9][0-9]*$ ]] \
+            || pular "O ambiente production nao tem aprovador. Cadastre em Settings, Environments, production, Required reviewers."
+          echo "OK: $aprovadores aprovador(es) no ambiente production."
+          echo "pode=1" >> "$GITHUB_OUTPUT"
+
   alteradas:
     name: Descobrir edges alteradas
+    needs: trava
+    if: needs.trava.outputs.pode == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -77,18 +113,21 @@ jobs:
     if: needs.alteradas.outputs.vazia == '0'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # `production` e o ambiente protegido do repositorio: quem tem permissao
-    # precisa aprovar cada execucao. Sem aprovacao configurada, GitHub usa o
-    # padrao do ambiente.
+    # Quem esta como aprovador do ambiente `production` libera cada execucao. Sem
+    # aprovador, o job `trava` faz este ser pulado.
     environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Pelo npm: `supabase/setup-cli` nao esta na lista de actions permitidas do repositorio, e o
+      # GitHub recusa o workflow inteiro antes do primeiro passo.
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@2.115.0
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
 
       - name: Recusar quando houver migration pendente
         env:

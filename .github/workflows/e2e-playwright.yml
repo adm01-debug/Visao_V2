@@ -110,6 +110,35 @@ jobs:
             echo "Falha transitoria de rede ao instalar browsers - tentativa $n/5, aguardando 15s..."
             sleep 15
           done
+      # Banco de teste descartavel (E106). Antes disto o job usava o segredo
+      # `VITE_SUPABASE_URL` e caia no arquivo de ambiente de producao: os testes de tela
+      # escreviam no projeto de producao. Agora o job sobe um stack local com
+      # `scripts/e2e-banco-local.mjs` e usa o que ele imprime.
+      # Pelo npm: `supabase/setup-cli` nao esta na lista de actions permitidas
+      # deste repositorio. O GitHub recusa o workflow INTEIRO antes do primeiro
+      # passo (`startup_failure` sem nenhum job), e era isso que derrubava o
+      # E2E Playwright, inclusive na main. Mesmo caminho de `deploy-edges.yml`.
+      - name: Setup Supabase CLI
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@2.115.0
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
+      - name: Subir banco local de teste
+        run: |
+          node scripts/e2e-banco-local.mjs --json > "$RUNNER_TEMP/e2e-env.json"
+          node -e '
+            const { env } = require(process.env.RUNNER_TEMP + "/e2e-env.json");
+            const fs = require("node:fs");
+            const url = env.VITE_SUPABASE_URL || "";
+            if (!url || /supabase\\.co/.test(url)) {
+              console.log("::error::Banco de teste invalido (" + (url || "vazio") + "). Rodada recusada: os testes nao rodam sem banco local.");
+              process.exit(1);
+            }
+            fs.appendFileSync(process.env.GITHUB_ENV, Object.entries(env).map(([k, v]) => k + "=" + v).join("\n") + "\n");
+            console.log("Banco de teste: " + url);
+          '
+
       - name: Export Supabase env (secrets → build e testes)
         env:
           S_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -135,12 +164,18 @@ jobs:
           fi
           url="${VITE_SUPABASE_URL:-}"
           if [ -z "$url" ]; then
-            url=$(sed -n 's/^VITE_SUPABASE_URL=//p' .env.production | tr -d '"')
-            echo "::warning::Secret VITE_SUPABASE_URL ausente — build e testes usam o .env.production ($url)."
+            echo "::error::VITE_SUPABASE_URL ausente — o banco local de teste (scripts/e2e-banco-local.mjs) nao subiu. Rodada recusada em vez de cair no arquivo de ambiente de producao."
+            exit 1
           fi
+          case "$url" in
+            *supabase.co*)
+              echo "::error::VITE_SUPABASE_URL ($url) aponta para a nuvem. Os testes de tela nao escrevem mais em projeto de producao."
+              exit 1
+              ;;
+          esac
           host=$(echo "$url" | sed -E 's#^https?://([^/]+).*#\1#')
           if [ -n "$host" ] && ! getent hosts "$host" > /dev/null; then
-            echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (fix em .env.production ou no secret)."
+            echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (corrija o banco local de teste do job)."
             exit 1
           fi
 

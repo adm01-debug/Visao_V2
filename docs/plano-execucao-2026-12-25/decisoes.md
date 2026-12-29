@@ -145,6 +145,18 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Sem resposta:** Fazer só a preparação (E105), que não muda o CI, e deixar a troca aberta.
 - **Resposta:** (quem, quando)
 
+## D11 — As rodadas automaticas de teste podem usar o banco de producao?
+
+- **Itens afetados:** E105, E106
+- **Opcoes:**
+  - (A) Banco local descartavel em toda rodada: o CI sobe um Supabase proprio, aplica as migrations e testa nele. Nada toca a nuvem. Custa ~6 min por rodada.
+  - (B) Manter o banco de producao, porem com uma conta de teste isolada. Mais barato, mas um teste mal escrito ainda apaga ou altera dado de verdade.
+  - (C) Desligar os testes de tela. Sem custo, e o sistema perde a rede de seguranca.
+- **Recomendacao:** (A), porque o repositorio ja reproduz o banco do zero (E105 provado) e o custo e de minutos.
+- **Etapas bloqueadas:** E105, E106
+- **Sem resposta:** Nada e aplicado; os testes seguem batendo no projeto de producao.
+- **Resposta:** (A) aplicado em 29/12/2026 por decisao do responsavel tecnico, sem esperar o dono, porque o efeito e somente reduzir risco: os workflows `e2e-playwright.yml` e `qa-console-full.yml` passaram a subir o banco local e a recusar qualquer URL `*.supabase.co`. Pendente a aprovacao formal do dono para tirar a conta de teste dos segredos de producao (passo 4 da E106).
+
 ## D12 — Por onde você quer receber os alertas do Visão?
 
 - **Itens afetados:** N-052, N-053, N-055, N-056
