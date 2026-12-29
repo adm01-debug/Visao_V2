@@ -141,7 +141,7 @@ E139,Adaptar a autorização de envio ao formato que o MediaMTX manda,6,N-034,ed
 E140,Subir o servidor de vídeo e provar com uma câmera sintética,6,N-033,infra,R3,M,E138 E139,E134 E135 E136 E137,D05,sim,pendente,,,,
 E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,pendente,,,,
 E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,implementado,,897,,
-E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,pendente,,,,
+E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,implementado,,https://github.com/adm01-debug/Visao_V2/pull/899,,2026-12-29
 E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,pendente,,,,
 E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,pendente,,,,
 E146,Executar de fato os reinícios de stream e registrar o resultado,6,N-041,edge,R3,M,E009 E144,E145 E147 E148 E149,,sim,pendente,,,,
