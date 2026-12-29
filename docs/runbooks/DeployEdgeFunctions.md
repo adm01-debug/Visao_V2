@@ -7,6 +7,23 @@ código e não em produção**, e as edges correspondentes continuavam responden
 com o código antigo (ver `docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md`, N-297 e
 N-170).
 
+## Descobrir o que está atrás antes de publicar (E098)
+
+O `db:check:edge-deployed` responde só se a edge **existe**. Para saber se o que
+está no ar é o que está na `main`:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=...
+npm run db:check:edge-version          # lista em horas de atraso
+npm run db:check:edge-version -- --json
+```
+
+Exit `1` quando há edge publicada antes do último commit que tocou a pasta dela
+ou um `_shared` que ela importa (ou `verify_jwt` diferente do `config.toml`);
+exit `2` quando não dá para medir. Medido em 2026-12-29: **16 das 90 edges
+atrasadas**, a pior com 597 h (`export-my-data`), ou seja, correções mescladas
+que nunca chegaram ao ar.
+
 ## Ordem obrigatória
 
 1. **Migration primeiro**, sempre. A edge nova chama RPCs que precisam existir.
