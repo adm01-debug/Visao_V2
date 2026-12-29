@@ -194,7 +194,7 @@ E192,Alinhar os guias de desempenho ao que o código faz e ao que foi medido,9,N
 E193,Encerrar o plano de migração da Lovable com o estado verdadeiro,9,N-279,docs,R0,P,E046 E049,E192 E194,D31,não,concluida,implementado,,2026-12-27,
 E194,Marcar no ESTADO_ATUAL e na auditoria o que já foi resolvido,9,OBS-ESTADO-02,docs,R0,P,E003,E191 E192 E193,,não,concluida,,#891,,
 E195,"Reconciliar o inventário da auditoria, de N-001 a N-225",9,"N-001 a N-225, só os 112 em aberto (matriz)",docs,R0,M,E190 E194,,,não,pendente,,,,
-E196,"Reconciliar o inventário de N-226 em diante, as divergências e as observações",9,"N-226 a N-439 em aberto, DIV-01 a DIV-21 e todos os OBS (matriz)",docs,R0,M,E195,,,não,pendente,,,,
+E196,"Reconciliar o inventário de N-226 em diante, as divergências e as observações",9,"N-226 a N-439 em aberto, DIV-01 a DIV-21 e todos os OBS (matriz)",docs,R0,M,E195,,,não,concluida,copilot,pendente-PR,,2026-12-29
 E197,"Registrar as decisões respondidas, as adiadas e o caminho seguro aplicado",9,N-005 N-028 N-030 N-090 N-116 N-117 N-138 N-183 N-192 N-210 N-211 N-269 N-336 N-394 N-397 N-400 N-413 OBS-14-01 OBS-A1-01,docs,R0,P,E196,,,não,pendente,,,,
 E198,"Refazer a auditoria só dos itens tocados, lendo o código",9,N-414 N-358,verificação,R0,M,E196,,,não,pendente,,,,
 E199,"Refazer a conferência dos itens tocados em produção, só com leitura",9,N-302 N-300 N-277,verificação,R0,M,E198,,,não,pendente,,,,
