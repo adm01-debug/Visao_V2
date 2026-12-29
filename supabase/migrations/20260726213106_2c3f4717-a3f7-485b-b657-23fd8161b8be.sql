@@ -1,5 +1,6 @@
 -- Onda 132 — Retenção justa dos avisos da rede colaborativa.
 
+-- lint-ignore: R9 historico de rotina de limpeza (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.collab_notification_purge_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   executed_at timestamptz NOT NULL DEFAULT now(),

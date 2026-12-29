@@ -4,6 +4,7 @@
 -- aberta seria dar a qualquer um um martelo para bater nas câmeras. Guardamos
 -- então um segredo próprio, legível só por service_role, e o cron o apresenta.
 
+-- lint-ignore: R9 tabela interna: so service_role escreve e le, sem dono
 CREATE TABLE IF NOT EXISTS public.internal_cron_secrets (
   name text PRIMARY KEY,
   secret text NOT NULL,

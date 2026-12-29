@@ -9,6 +9,7 @@ ALTER TABLE public.agent_relay_tasks ADD CONSTRAINT agent_relay_tasks_kind_check
   CHECK (kind = ANY (ARRAY['http_request'::text, 'self_heal_ping'::text, 'self_heal_restart'::text]));
 
 -- 2) Telemetria das varreduras.
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.agent_healing_runs (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at            timestamptz NOT NULL DEFAULT now(),

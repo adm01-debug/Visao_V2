@@ -10,6 +10,8 @@
  *   R6) Migração sem BEGIN;/COMMIT; — DDL fora de transação pode deixar o
  *       schema em estado parcial se falhar no meio
  *   R7) Migração sem bloco "-- ROLLBACK:" documentando como reverter
+ *   R9) Tabela nova em public sem coluna de dono (user_id ou organization_id)
+ *       e sem policy em que a coluna de dono seja condicao de acesso
  *
  * Estado é acumulado ao longo do histórico ordenado por nome do arquivo,
  * refletindo o comportamento real do banco após todas as migrações rodarem.
@@ -24,6 +26,16 @@ const MIG_DIR = 'supabase/migrations';
 // do banco (grants default históricos do Supabase). O gate protege regressões
 // novas — arquivos ≥ baseline devem seguir as regras à risca.
 const BASELINE = '20260716';
+// Coluna de dono aceita: quem criou o dado (user_id / owner_id) ou a
+// organizacao dona (organization_id / owner_org_id / org_id).
+const OWNER_COLS = ['user_id', 'owner_id', 'organization_id', 'owner_org_id', 'org_id'];
+
+// Policy que separa dado por dono: USING/WITH CHECK citando uma coluna de
+// dono. A coluna pode estar no fim do identificador (`owner_org_id`,
+// `organization_id`), por isso o sufixo `_id` e a alternativa `org_id`.
+// O `(?!\w)` fecha o identificador — `\b` nao serve depois de `_`.
+const OWNER_COL_RE = '(?:user_id|owner_id|organization_id|owner_org_id|org_id)(?!\\w)';
+const POLICY_OWNER_RE = new RegExp('(?:USING|WITH\\s+CHECK)\\s*\\([\\s\\S]*' + OWNER_COL_RE, 'i');
 const files = readdirSync(MIG_DIR)
   .filter((f) => f.endsWith('.sql'))
   .sort();
@@ -37,8 +49,27 @@ const isNew = (f) => f.slice(0, 8) >= BASELINE;
 const BASELINE_TXN = '20260905';
 const isNewTxn = (f) => f.slice(0, 8) >= BASELINE_TXN;
 
-const tables = new Map(); // name -> { createdIn, createdLine, hasRls, roles:Set }
+// Supressao pelo motivo da tabela: o comentario fica acima do CREATE TABLE
+// e o numero de linha gravado no `ignores` pode nao ser o do CREATE (a
+// migration costuma ter comentario de contexto no meio). Procura em toda a
+// janela de linhas imediatamente antes do CREATE.
+const linhaR9Ignorada = (arquivo, linhaCreate) => {
+  const linhas = readFileSync(join(MIG_DIR, arquivo), 'utf8').split('\n');
+  // Sobe a partir da linha do CREATE; o comentario pode estar a varias linhas
+  // de distancia (contexto no meio) e para no CREATE anterior, se houver.
+  for (let i = linhaCreate - 2; i >= Math.max(0, linhaCreate - 12); i--) {
+    const l = linhas[i] ?? '';
+    if (/^\s*CREATE\s+TABLE/i.test(l)) break;
+    if (/--\s*lint-ignore:\s*R9/i.test(l)) return true;
+  }
+  return false;
+};
+
+const tables = new Map(); // name -> { createdIn, createdLine, hasRls, roles:Set, ownerCols:Set, ownerPolicy:boolean }
 const issues = [];
+// As regras por tabela rodam depois do loop, então a supressão de cada
+// migração precisa ficar guardada por arquivo.
+const fileIgnores = new Map();
 
 for (const file of files) {
   const raw = readFileSync(join(MIG_DIR, file), 'utf8');
@@ -47,6 +78,7 @@ for (const file of files) {
     const m = l.match(/--\s*lint-ignore:\s*(R\d+)/i);
     if (m) ignores.add(`${m[1].toUpperCase()}:${file}:${i + 1}`);
   });
+  fileIgnores.set(file, ignores);
 
   // CREATE TABLE public.X
   const tableRe = /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.(\w+)/gi;
@@ -56,7 +88,14 @@ for (const file of files) {
     if (/_(m\d{4}_\d{2}|y\d{4}_y\d{4}_pre)$/.test(name)) continue;
     if (!tables.has(name)) {
       const line = raw.slice(0, m.index).split('\n').length;
-      tables.set(name, { createdIn: file, createdLine: line, hasRls: false, roles: new Set() });
+      tables.set(name, {
+        createdIn: file,
+        createdLine: line,
+        hasRls: false,
+        roles: new Set(),
+        ownerCols: new Set(),
+        ownerPolicy: false,
+      });
     }
   }
 
@@ -74,6 +113,51 @@ for (const file of files) {
     const t = tables.get(m[1]);
     if (!t) continue;
     m[2].split(',').forEach((r) => t.roles.add(r.trim().toLowerCase()));
+  }
+
+  // R9 (coleta): coluna de dono e policy que a usa como condicao de acesso.
+  // Owner = user_id ou organization_id, declarado na criacao OU adicionado
+  // depois por ADD COLUMN; a coluna pode viver em qualquer migracao.
+  for (const [nome, t] of tables) {
+    const criacao = raw.match(
+      new RegExp(
+        `CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?public\\.${nome}\\b[\\s\\S]*?\\);`,
+        'i'
+      )
+    );
+    if (criacao) {
+      for (const col of OWNER_COLS) {
+        if (new RegExp(`\\b${col}\\b`, 'i').test(criacao[0])) t.ownerCols.add(col);
+      }
+    }
+    // ADD COLUMN so conta para a tabela certa: sem o nome antes, a coluna
+    // de outra tabela contaminava esta e a R9 passava em falso negativo.
+    const addCol = new RegExp(
+      `ALTER\\s+TABLE\\s+(?:IF\\s+EXISTS\\s+)?(?:ONLY\\s+)?public\\.${nome}\\b[\\s\\S]*?` +
+        `ADD\\s+COLUMN\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?(${OWNER_COLS.join('|')})\\b`,
+      'gi'
+    );
+    // Variavel propria: reaproveitar nome ja usado por um `while` externo
+    // (como `m`) faz o lao zerar o lastIndex do regex a cada iteracao.
+    let achadoColuna;
+    while ((achadoColuna = addCol.exec(raw))) t.ownerCols.add(achadoColuna[1].toLowerCase());
+  }
+
+  // Policy da tabela cujo USING/WITH CHECK faz a coluna de dono filtrar
+  // (auth.uid() = user_id, organization_id = current_org(), etc). Policy que
+  // so checa papel (is_admin()) nao separa dado de cada um: nao conta.
+  const polRe =
+    /CREATE\s+POLICY\s+[\s\S]*?ON\s+public\.(\w+)\s+FOR\s+[\s\S]*?(?=CREATE\s+\w|ALTER\s+POLICY|DROP\s+POLICY|$)/gi;
+  let pm;
+  while ((pm = polRe.exec(raw))) {
+    const t = tables.get(pm[1]);
+    if (!t) continue;
+    // `\b` antes de `org_id` nao serve: em `organization_id` o caractere
+    // anterior e `_`, que e "palavra", logo nao ha fronteira. O que interessa
+    // e o fim do identificador — por isso o `(?!\w)` na ponta direita.
+    if (POLICY_OWNER_RE.test(pm[0])) {
+      t.ownerPolicy = true;
+    }
   }
 
   // R3: SECURITY DEFINER sem search_path (apenas para migrações novas)
@@ -161,6 +245,7 @@ for (const file of files) {
 // Validar tabelas acumuladas — R1/R2 valem apenas se a tabela foi criada por migração nova
 for (const [name, t] of tables) {
   if (!isNew(t.createdIn)) continue;
+  const ignores = fileIgnores.get(t.createdIn) ?? new Set();
   if (!t.hasRls) {
     issues.push({
       rule: 'R1',
@@ -169,6 +254,28 @@ for (const [name, t] of tables) {
       msg: `Tabela public.${name} nunca teve RLS habilitado em migração alguma`,
     });
   }
+  // R9: tabela nova precisa de dono e de filtro por dono na policy. Tabela
+  // interna (catalogo, log de sistema) se justifica com -- lint-ignore: R9.
+  if (t.ownerCols.size === 0) {
+    if (!linhaR9Ignorada(t.createdIn, t.createdLine)) {
+      issues.push({
+        rule: 'R9',
+        file: t.createdIn,
+        line: t.createdLine,
+        msg: `Tabela public.${name} sem coluna de dono (user_id ou organization_id) — justifique com -- lint-ignore: R9 motivo`,
+      });
+    }
+  } else if (!t.ownerPolicy) {
+    if (!linhaR9Ignorada(t.createdIn, t.createdLine)) {
+      issues.push({
+        rule: 'R9',
+        file: t.createdIn,
+        line: t.createdLine,
+        msg: `Tabela public.${name} tem ${[...t.ownerCols].join('/')}, mas nenhuma policy usa a coluna para separar dado por dono`,
+      });
+    }
+  }
+
   const ok = t.roles.has('authenticated') || t.roles.has('service_role');
   if (!ok) {
     issues.push({

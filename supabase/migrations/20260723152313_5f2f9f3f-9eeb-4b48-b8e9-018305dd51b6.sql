@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 historico de rotina de limpeza (sem dono por natureza)
 CREATE TABLE public.agent_discoveries_purge_runs (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   executed_at TIMESTAMPTZ NOT NULL DEFAULT now(),

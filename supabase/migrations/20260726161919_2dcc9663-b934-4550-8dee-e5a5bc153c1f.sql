@@ -19,6 +19,7 @@
 --   G9 sentinel overflow .... sentinelas isolados, fora de qualquer caminho DDL
 -- ============================================================================
 
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.partition_quarantine_runs (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at             timestamptz NOT NULL DEFAULT now(),

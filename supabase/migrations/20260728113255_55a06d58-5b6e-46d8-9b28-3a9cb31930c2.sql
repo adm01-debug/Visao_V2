@@ -36,6 +36,7 @@ REVOKE ALL ON FUNCTION public.alarm_recurrence_retention_policy() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.alarm_recurrence_retention_policy() TO authenticated, service_role;
 
 -- --- Auditoria das execuções -------------------------------------------------
+-- lint-ignore: R9 historico de rotina de limpeza (sem dono por natureza)
 CREATE TABLE public.alarm_recurrence_purge_runs (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   executed_at       timestamptz NOT NULL DEFAULT now(),

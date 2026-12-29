@@ -14,6 +14,7 @@
 
 BEGIN;
 
+-- lint-ignore: R9 fila/estado de entregador de webhook do sistema (sem dono)
 CREATE TABLE IF NOT EXISTS public.webhook_retry_queue (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   webhook_url TEXT NOT NULL,

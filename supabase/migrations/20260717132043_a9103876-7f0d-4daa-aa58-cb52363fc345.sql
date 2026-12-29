@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.db_health_snapshots (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   captured_at timestamptz NOT NULL DEFAULT now(),

@@ -19,6 +19,7 @@
 
 BEGIN;
 
+-- lint-ignore: R9 fila/estado de entregador de webhook do sistema (sem dono)
 CREATE TABLE IF NOT EXISTS public.webhook_event_cursor (
   -- 'recognition_logs' | 'zone_events' | 'camera_events' | 'video_clips'
   source TEXT NOT NULL PRIMARY KEY,

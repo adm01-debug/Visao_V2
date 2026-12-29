@@ -41,6 +41,7 @@ BEGIN;
 -- alertas antigos não precise de backfill; (b) a marca de "já avaliado" não
 -- apareça no SELECT que o app faz de alerts; (c) o lease das tentativas fique
 -- isolado do dado de negócio.
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.rule_alert_queue (
   alert_id      uuid PRIMARY KEY REFERENCES public.alerts(id) ON DELETE CASCADE,
   user_id       uuid NOT NULL,
