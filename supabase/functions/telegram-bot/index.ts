@@ -22,6 +22,7 @@
  */
 
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { botAtivo, donoDoChat, type ClienteDeDono } from '../_shared/telegramDono.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -89,13 +90,20 @@ async function tokenDoVault(req: Request, botId: string): Promise<string | null>
   return token.startsWith(`${botId}:`) ? token : null;
 }
 
-async function contagem(supabase: SupabaseClient) {
+/**
+ * E057: filtrar pelo dono do chat. `user_id` nulo (chat do projeto, sem dono
+ * cadastrado na tela) mantem o comportamento antigo: conta o sistema inteiro.
+ */
+async function contagem(supabase: SupabaseClient, userId: string | null) {
+  const desde = new Date(Date.now() - 24 * 3600_000).toISOString();
+  const camerasQ = supabase.from('cameras').select('id', { count: 'exact', head: true });
+  const alertasQ = supabase
+    .from('alerts')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', desde);
   const [cameras, alertas] = await Promise.all([
-    supabase.from('cameras').select('id', { count: 'exact', head: true }),
-    supabase
-      .from('alerts')
-      .select('id', { count: 'exact', head: true })
-      .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString()),
+    userId ? camerasQ.eq('user_id', userId) : camerasQ,
+    userId ? alertasQ.eq('user_id', userId) : alertasQ,
   ]);
   return { cameras: cameras.count ?? 0, alertas: alertas.count ?? 0 };
 }
@@ -157,14 +165,20 @@ Deno.serve(async (req) => {
         ok: true,
         botId: idDoVault,
         comandos: ['/start', '/status', '/cameras', '/alerts'],
-        ativo: Boolean(Deno.env.get('TELEGRAM_BOT_TOKEN')?.startsWith(`${idDoVault}:`)),
+        // E057: ativo tambem quando o token esta no vault do dono (nao so na variavel).
+        ativo: botAtivo(
+          (linha?.bot_token as string | undefined) ?? null,
+          Deno.env.get('TELEGRAM_BOT_TOKEN') ?? null,
+          idDoVault
+        ),
       });
     }
     return json({
       // `origin` chega como http atras do proxy; o Telegram exige https.
       webhookUrl: `https://${url.host}/functions/v1/telegram-bot/${botId}`,
       comandos: ['/start', '/status', '/cameras', '/alerts'],
-      ativo: Boolean(Deno.env.get('TELEGRAM_BOT_TOKEN')?.startsWith(`${botId}:`)),
+      // Sem JWT nao ha como olhar o vault: vale o token do projeto.
+      ativo: botAtivo(null, Deno.env.get('TELEGRAM_BOT_TOKEN') ?? null, botId),
     });
   }
 
@@ -184,19 +198,25 @@ Deno.serve(async (req) => {
   const texto = (update.message?.text ?? '').trim();
   if (!chatId || !texto.startsWith('/')) return json({ ok: true });
 
-  // Só atende o chat configurado do dono: sem isso o bot responderia contagem
-  // de câmeras e alertas a qualquer pessoa que achasse o bot no Telegram.
-  const dono = chatDoDono();
-  if (!dono || String(chatId) !== dono) return json({ ok: true });
-
-  const botToken = tokenDoBot(botId);
-  if (!botToken) return json({ ok: true });
-
-  const comando = texto.split(/[\s@]/)[0].toLowerCase();
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL') ?? '',
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
   );
+
+  // Só atende o chat de um dono conhecido: sem isso o bot responderia contagem
+  // de câmeras e alertas a qualquer pessoa que achasse o bot no Telegram.
+  // E057: o dono vem de `telegram_user_settings`; a variavel do projeto
+  // continua valendo como alternativa.
+  const dono = await donoDoChat(supabase as unknown as ClienteDeDono, chatId, {
+    botId,
+    tokenDoProjeto: tokenDoBot(botId),
+    chatDoProjeto: chatDoDono(),
+  });
+  if (dono.origem === 'nenhuma' || !dono.token) return json({ ok: true });
+
+  const botToken = dono.token;
+  const donoId = dono.userId;
+  const comando = texto.split(/[\s@]/)[0].toLowerCase();
 
   try {
     if (comando === '/start') {
@@ -211,18 +231,15 @@ Deno.serve(async (req) => {
           '/alerts — alertas das últimas 24 h',
       });
     } else if (comando === '/status') {
-      const { cameras, alertas } = await contagem(supabase);
+      const { cameras, alertas } = await contagem(supabase, donoId);
       await telegram(botToken, 'sendMessage', {
         chat_id: chatId,
         parse_mode: 'HTML',
         text: `📊 <b>Status</b>\n\nCâmeras cadastradas: <b>${cameras}</b>\nAlertas em 24 h: <b>${alertas}</b>`,
       });
     } else if (comando === '/cameras') {
-      const { data } = await supabase
-        .from('cameras')
-        .select('name, status')
-        .order('name')
-        .limit(30);
+      const camerasQ = supabase.from('cameras').select('name, status').order('name').limit(30);
+      const { data } = await (donoId ? camerasQ.eq('user_id', donoId) : camerasQ);
       const lista = (data ?? []).map((c) => `• ${c.name} — ${c.status ?? 'sem status'}`);
       await telegram(botToken, 'sendMessage', {
         chat_id: chatId,
@@ -232,12 +249,13 @@ Deno.serve(async (req) => {
           : 'Nenhuma câmera cadastrada.',
       });
     } else if (comando === '/alerts') {
-      const { data } = await supabase
+      const alertasQ = supabase
         .from('alerts')
         .select('message, severity, created_at')
         .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
         .order('created_at', { ascending: false })
         .limit(10);
+      const { data } = await (donoId ? alertasQ.eq('user_id', donoId) : alertasQ);
       const lista = (data ?? []).map(
         (a) =>
           `• ${new Date(a.created_at as string).toLocaleString('pt-BR')} — ${a.severity}: ${a.message}`
