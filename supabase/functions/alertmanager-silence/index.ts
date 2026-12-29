@@ -16,6 +16,8 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createLogger } from '../_shared/logger.ts';
+import { alertmanagerSilenceSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const log = createLogger('alertmanager-silence');
 
@@ -362,7 +364,21 @@ Deno.serve(async (req) => {
     if (req.method === 'POST' && (action === 'create' || action === 'from_alert')) {
       let payload: Record<string, unknown> = {};
       try {
-        payload = await req.json();
+        const bruto = await req.json();
+        const acao = action === 'from_alert' ? 'from_alert' : 'create';
+        const validado = validateInput(
+          alertmanagerSilenceSchema,
+          { ...bruto, action: acao },
+          corsHeaders
+        );
+        if (!validado.success) {
+          // `from_alert` deriva os matchers do alerta; nos demais o codigo
+          // antigo dizia exatamente o que faltava.
+          const detalhe = validado.response;
+          if (acao === 'from_alert') return jsonR(400, { error: 'matchers_required' });
+          return detalhe;
+        }
+        payload = validado.data as Record<string, unknown>;
       } catch {
         return jsonR(400, { error: 'invalid_json' });
       }
