@@ -4,7 +4,12 @@
  * banco de PRODUÇÃO via gateway MCP do Supabase (JSON-RPC over HTTP).
  * Merge-patch: preserva blocos existentes (Relationships incluídos),
  * injeta colunas novas, gera blocos para tabelas novas.
- * Uso: VISAO_MCP_URL=<url> node scripts/gen-types-from-db.mjs [--write]
+ * Uso: VISAO_MCP_URL=<url> node scripts/gen-types-from-db.mjs [--write] [--prune]
+ *
+ * Por padrão os blocos fora do banco são preservados (merge-patch). Com
+ * `--prune` eles saem do arquivo: é o modo do `npm run db:generate`, porque
+ * bloco de tabela que não existe mais só produz falso positivo de tipo.
+ 
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +19,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const TYPES = join(HERE, '..', 'src', 'integrations', 'supabase', 'types.ts');
 const MCP = process.env.VISAO_MCP_URL;
 const WRITE = process.argv.includes('--write');
+const PRUNE = process.argv.includes('--prune');
 if (!MCP) {
   console.error('ERRO: defina VISAO_MCP_URL.');
   process.exit(1);
@@ -299,7 +305,9 @@ for (const [t, cs] of Object.entries(plan.addedCols)) console.log(`  ${t}: ${cs.
 console.log(`Views NOVAS (+${plan.newViews.length}):`, plan.newViews.join(', ') || '—');
 console.log(`Enums NOVOS (+${plan.newEnums.length}):`, plan.newEnums.join(', ') || '—');
 console.log(
-  `Extras preservados (no arquivo, fora do banco): ${extraTables.length} tabelas, ${extraViews.length} views`
+  `${PRUNE ? 'Extras REMOVIDOS' : 'Extras preservados'} (no arquivo, fora do banco): ${
+    extraTables.length
+  } tabelas [${extraTables.join(', ') || '—'}], ${extraViews.length} views [${extraViews.join(', ') || '—'}]`
 );
 
 if (!WRITE) {
@@ -310,11 +318,11 @@ if (!WRITE) {
 const out = [
   ...lines.slice(0, iTables + 1),
   ...mergedTables,
-  ...extraBlocks,
+  ...(PRUNE ? [] : extraBlocks),
   '    }',
   '    Views: {',
   ...mergedViews,
-  ...extraViews,
+  ...(PRUNE ? [] : extraViews),
   '    }',
   ...funcsBlock,
   '    Enums: {',

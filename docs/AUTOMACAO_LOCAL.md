@@ -151,7 +151,7 @@ Os registros `legacy` abaixo preservam ferramentas anteriores e seus chamadores;
 | `scripts/generate-api-sdk.mjs`                        | `node scripts/generate-api-sdk.mjs`                        | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
 | `scripts/generate-audit-pdf.mjs`                      | `node scripts/generate-audit-pdf.mjs`                      | package.json:scripts                                                                 |
 | `scripts/generate-icons.js`                           | `node scripts/generate-icons.js`                           | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
-| `scripts/generate-types.sh`                           | `sh scripts/generate-types.sh`                             | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
+| `scripts/gen-types-from-db.mjs`                       | `npm run db:generate`                                      | package.json:scripts (`--write --prune`, contra produção via `VISAO_MCP_URL`)        |
 | `scripts/generate-version-json.mjs`                   | `node scripts/generate-version-json.mjs`                   | package.json:scripts, .github/workflows/deploy.yml                                   |
 | `scripts/health-check.sh`                             | `sh scripts/health-check.sh`                               | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |
 | `scripts/install-all-deps.sh`                         | `sh scripts/install-all-deps.sh`                           | Sem chamador literal; manter manual e revisar parâmetros/ambiente antes de executar. |

@@ -18,7 +18,7 @@ if ('serviceWorker' in navigator) {
       updateViaCache: 'none',
     })
     .then((registration) => {
-      console.log('[SW] Registered:', registration.scope);
+      if (import.meta.env.DEV) console.log('[SW] Registered:', registration.scope);
       registration.addEventListener('updatefound', () => {
         const newWorker = registration.installing;
         if (newWorker) {
@@ -45,7 +45,7 @@ if ('serviceWorker' in navigator) {
       });
     })
     .catch((err) => {
-      console.warn('[SW] Registration failed:', err);
+      if (import.meta.env.DEV) console.warn('[SW] Registration failed:', err);
     });
 }
 
