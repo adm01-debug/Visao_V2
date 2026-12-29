@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { RelayAgentSelector } from '@/components/ptz/RelayAgentSelector';
 import { RelayHealthWatchdog } from '@/components/ptz/RelayHealthWatchdog';
-import type { AutoDiscoverState, RelayAgentOption } from './addCameraDiscoverTypes';
+import type { AutoDiscoverState, PortProbeState, RelayAgentOption } from './addCameraDiscoverTypes';
 
 export interface AddCameraDiscoverCardProps {
   autoDiscover: AutoDiscoverState;
@@ -20,6 +20,9 @@ export interface AddCameraDiscoverCardProps {
   relayAgents: RelayAgentOption[];
   onDiscover: () => void;
   onOpenConnectivityWizard: () => void;
+  /** Diagnóstico de portas — vive no diálogo porque alimenta o autodiscover. */
+  portProbe: PortProbeState;
+  onProbePorts: () => void;
 }
 
 export function AddCameraDiscoverCard({
@@ -28,6 +31,8 @@ export function AddCameraDiscoverCard({
   relayAgents,
   onDiscover,
   onOpenConnectivityWizard,
+  portProbe,
+  onProbePorts,
 }: AddCameraDiscoverCardProps) {
   return (
     <div className="space-y-2 rounded-md border border-dashed border-primary/40 bg-primary/5 p-3">
@@ -190,7 +195,7 @@ export function AddCameraDiscoverCard({
               type="button"
               size="sm"
               variant="outline"
-              onClick={handleProbePorts}
+              onClick={onProbePorts}
               disabled={portProbe.loading}
             >
               Testar portas agora
@@ -229,7 +234,7 @@ export function AddCameraDiscoverCard({
             type="button"
             size="sm"
             variant="outline"
-            onClick={handleProbePorts}
+            onClick={onProbePorts}
             disabled={portProbe.loading || !autoDiscover.host.trim()}
           >
             {portProbe.loading ? (

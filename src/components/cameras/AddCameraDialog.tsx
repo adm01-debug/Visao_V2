@@ -35,6 +35,13 @@ import { RelayHealthWatchdog } from '@/components/ptz/RelayHealthWatchdog';
 import { PrivateHostBlockedWizard, type PrivateHostResolution } from './PrivateHostBlockedWizard';
 import { AddCameraDiscoverCard } from './AddCameraDiscoverCard';
 import { AddCameraPtzCard } from './AddCameraPtzCard';
+import type {
+  AutoDiscoverErrorDetail,
+  AutoDiscoverState,
+  RelayAgentOption,
+} from './addCameraDiscoverTypes';
+
+export type { AutoDiscoverErrorDetail, AutoDiscoverState, RelayAgentOption };
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -127,70 +134,6 @@ interface DiscoverState {
   message: string | null;
   model?: string | null;
   presets?: number;
-}
-
-interface AutoDiscoverErrorDetail {
-  code: string;
-  title: string;
-  hint: string;
-  steps: string[];
-  isLanHost: boolean;
-  usedRelay: boolean;
-  testedPorts: number[];
-}
-
-export interface AutoDiscoverState {
-  loading: boolean;
-  ok: boolean | null;
-  message: string | null;
-  errorDetail: AutoDiscoverErrorDetail | null;
-  host: string;
-  allowPrivate: boolean;
-  manualMode: boolean;
-  manualPort: string;
-  relayAgentId: string;
-  /** Perfil ONVIF/OEM resolvido pelo edge (`onvif-autodiscover`). */
-  profileId: string | null;
-  /** Nome amigável (ex.: "XiongMai NVR NBD80X (Usecam OEM)"). */
-  profileDisplayName: string | null;
-}
-
-/** Resposta de `onvif-autodiscover` (só os campos lidos no formulário). */
-interface AutodiscoverResult {
-  rtsp_primary?: string | null;
-  rtsp_substream?: string | null;
-  ptz_capable?: boolean | null;
-  profile_id?: string | null;
-  profiles?: number | null;
-  onvif?: { port?: number | null } | null;
-  device?: { manufacturer?: string | null; model?: string | null } | null;
-}
-
-interface PortProbeResult {
-  port: number;
-  reachable: boolean;
-  latency_ms: number | null;
-  http_status: number | null;
-  reason: string | null;
-}
-
-interface PortProbePayload {
-  error?: string | null;
-  hint?: string | null;
-  results?: PortProbeResult[];
-  summary?: {
-    open: number[];
-    suggested_onvif: number[];
-    suggested_rtsp: number[];
-  } | null;
-  next_step?: string | null;
-}
-
-export interface RelayAgentOption {
-  id: string;
-  name: string;
-  last_seen_at: string | null;
-  network_cidr: string | null;
 }
 
 /** Mascara qualquer credencial antes de aparecer em toast/log. */
@@ -1176,6 +1119,8 @@ export function AddCameraDialog({
             relayAgents={relayAgents}
             onDiscover={handleAutoDiscover}
             onOpenConnectivityWizard={() => setConnectivityWizardOpen(true)}
+            portProbe={portProbe}
+            onProbePorts={handleProbePorts}
           />
 
           <FirmwareAutodetectCard onApply={handleApplyAutodetect} />

@@ -11,6 +11,8 @@ export interface AutoDiscoverErrorDetail {
   title: string;
   hint: string;
   steps: string[];
+  isLanHost: boolean;
+  usedRelay: boolean;
   testedPorts: number[];
 }
 
@@ -35,4 +37,20 @@ export interface RelayAgentOption {
   name: string;
   last_seen_at: string | null;
   network_cidr: string | null;
+}
+
+export interface PortProbeEntry {
+  port: number;
+  reachable: boolean;
+  latency_ms: number | null;
+  http_status: number | null;
+  reason: string | null;
+}
+
+export interface PortProbeState {
+  loading: boolean;
+  results: PortProbeEntry[];
+  summary: { open: number[]; suggested_onvif: number[]; suggested_rtsp: number[] } | null;
+  nextStep: string | null;
+  error: string | null;
 }
