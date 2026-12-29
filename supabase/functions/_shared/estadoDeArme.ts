@@ -14,8 +14,13 @@ export type EstadoArme = 'armed' | 'disarmed' | 'scheduled';
 export interface SupabaseLike {
   from(table: string): {
     select(cols: string): {
-      eq(col: string, val: string): {
-        maybeSingle(): Promise<{ data: unknown; error: { message: string } | null }>;
+      eq(
+        col: string,
+        val: string
+      ): {
+        // O PostgrestBuilder é thenable, não Promise: declarar Promise quebra
+        // com o cliente real do supabase-js.
+        maybeSingle(): PromiseLike<{ data: unknown; error: { message: string } | null }>;
       };
     };
   };

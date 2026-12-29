@@ -48,10 +48,12 @@ import {
   acaoSujeitaAoArme,
   cameraDesarmada,
   MOTIVO_DESARMADA,
+  type SupabaseLike,
 } from '../_shared/estadoDeArme.ts';
 import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
 import {
   DEDUP_WINDOW_MINUTES,
+  EDGE_DE_AVISO,
   evaluateRule,
   type AlertLike,
   type EventLike,
@@ -216,7 +218,7 @@ async function requestNvrRecording(
     };
   }
 
-  const config = await notifCache.get(alert.user_id);
+  const config = await getNotificationConfigCached(supabase, alert.user_id, notifCache);
   if (!config) {
     return {
       action,
@@ -228,6 +230,13 @@ async function requestNvrRecording(
   if (channels.length === 0) {
     return { action, outcome: 'rejected', detail: 'Nenhum canal de notificação disponível' };
   }
+  if (!dentroDaJanela(config)) {
+    return {
+      action,
+      outcome: 'skipped',
+      detail: 'Fora da janela de horário configurada para notificações',
+    };
+  }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -236,7 +245,7 @@ async function requestNvrRecording(
   const startTime = new Date(anchor - 10_000).toISOString();
   const endTime = new Date(anchor + 20_000).toISOString();
 
-  const res = await fetch(`${supabaseUrl}/functions/v1/notify-alert`, {
+  const res = await fetch(`${supabaseUrl}/functions/v1/${EDGE_DE_AVISO}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -259,8 +268,18 @@ async function requestNvrRecording(
     }),
   });
 
-  if (!res.ok) {
-    return { action, outcome: 'failed', detail: `HTTP ${res.status} ao avisar sobre a gravação` };
+  const payload = await res.json().catch(() => ({}));
+  const failed = Object.entries(
+    (payload?.results ?? {}) as Record<string, { success?: boolean; error?: string }>
+  )
+    .filter(([, r]) => !r.success)
+    .map(([ch, r]) => `${ch}: ${r.error ?? 'falhou'}`);
+  if (!res.ok || failed.length > 0) {
+    return {
+      action,
+      outcome: 'failed',
+      detail: `HTTP ${res.status} ao avisar sobre a gravação ${failed.join('; ')}`.trim(),
+    };
   }
   return {
     action,
@@ -285,7 +304,8 @@ async function executeActions(
   // alerta e mantendo lockdown. Lido uma vez por alerta, fora do laço.
   let desarmada: boolean | null = null;
   const estaDesarmada = async () => {
-    if (desarmada === null) desarmada = await cameraDesarmada(supabase, alert.camera_id);
+    if (desarmada === null)
+      desarmada = await cameraDesarmada(supabase as unknown as SupabaseLike, alert.camera_id);
     return desarmada;
   };
 
@@ -348,7 +368,7 @@ async function executeActions(
             });
             break;
           }
-          const res = await fetch(`${supabaseUrl}/functions/v1/send-alert-notification`, {
+          const res = await fetch(`${supabaseUrl}/functions/v1/${EDGE_DE_AVISO}`, {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${serviceKey}`,
