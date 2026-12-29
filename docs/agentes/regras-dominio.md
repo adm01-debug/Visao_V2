@@ -50,7 +50,7 @@ Reconhecimento facial, placas e comportamento produzem dado pessoal sensível:
 - Nunca envie imagem, embedding facial ou placa para serviço externo que não esteja já no
   `.env.example`/CSP.
 - Nunca relaxe RLS dessas tabelas "para debugar" — use `service_role` em query de diagnóstico, só leitura.
-- `delete-my-account` existe: exclusão de titular tem caminho próprio, não faça `DELETE` manual.
+- `delete-my-account` bloqueia o acesso e não apaga nada; quem reativa é o administrador (`admin-users`, `unblock`). Não faça `DELETE` manual.
 - CSP tem allowlist cobrada por `npm run check:csp`; host novo exige entrada lá e justificativa na PR.
 
 ## 5. Alarmes, zonas e admissão de evento

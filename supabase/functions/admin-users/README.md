@@ -6,6 +6,8 @@ Lista, cria e altera papéis de usuários. Exige papel `admin`; toda escrita pas
 
 `{ action: 'new_link', user_id }` devolve outro `{ user_id, link }` para conta convidada que ainda não criou a senha (`convite_pendente` na lista). Não muda o papel; quem já criou a senha recebe 409.
 
+`{ action: 'unblock', user_id }` reativa a conta que a própria pessoa desativou em Meu Perfil (`bloqueada` na lista). Conta já ativa recebe 409.
+
 ## Contrato
 
 - **Método:** `POST` (CORS tratado por `_shared/cors.ts`).
