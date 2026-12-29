@@ -17,10 +17,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageContent } from '@/components/layout/MainLayout';
 import { AlarmTreatmentDialog } from '@/components/alarms/AlarmTreatmentDialog';
+import {
+  EventAlertsVirtualList,
+  type EventAlertListItem,
+} from '@/components/events/EventAlertsVirtualList';
 import { DetectedRisksCard } from '@/components/scanner/DetectedRisksCard';
 import { detectedRisksFromAlerts } from '@/components/scanner/detected-risks/fromAlerts';
 import { useInView } from '@/hooks/usePerformance';
@@ -54,12 +57,6 @@ const SEVERITY_TONE: Record<Severity, string> = {
   high: 'bg-warning text-warning-foreground',
   medium: 'bg-primary/80 text-primary-foreground',
   low: 'bg-muted text-muted-foreground',
-};
-const STATUS_LABEL: Record<Status, string> = {
-  open: 'Aberto',
-  acknowledged: 'Em tratativa',
-  resolved: 'Resolvido',
-  dismissed: 'Descartado',
 };
 const RANGES = {
   '1h': 1,
@@ -364,43 +361,22 @@ export default function EventAlertsDashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-80 pr-3">
+            {isLoading && (
               <div className="space-y-2">
-                {isLoading &&
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-14 w-full" />
-                  ))}
-                {!isLoading && alerts.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Nenhum alerta encontrado.</p>
-                )}
-                {alerts.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => setTreating(a)}
-                    className="w-full text-left rounded-md border border-border p-3 hover:bg-accent/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{a.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {a.camera?.name ?? '—'} · {a.event?.event_type ?? 'evento'}
-                        </p>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <Badge className={SEVERITY_TONE[a.severity]}>
-                          {SEVERITY_LABEL[a.severity]}
-                        </Badge>
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          {STATUS_LABEL[a.status]} ·{' '}
-                          {format(new Date(a.triggered_at), 'dd/MM HH:mm', { locale: ptBR })}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} className="h-14 w-full" />
                 ))}
               </div>
-            </ScrollArea>
+            )}
+            {!isLoading && alerts.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nenhum alerta encontrado.</p>
+            )}
+            {!isLoading && alerts.length > 0 && (
+              <EventAlertsVirtualList
+                alerts={alerts as EventAlertListItem[]}
+                onSelect={(a) => setTreating(a as unknown as AlertRow)}
+              />
+            )}
           </CardContent>
         </Card>
       </div>
