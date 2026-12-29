@@ -17,18 +17,6 @@ services:
       - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
     command: npm run dev -- --host
 
-  storybook:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: development
-    volumes:
-      - .:/app
-      - /app/node_modules
-    ports:
-      - '6006:6006'
-    command: npm run storybook -- --host 0.0.0.0
-
   test:
     build:
       context: .

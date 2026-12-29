@@ -396,7 +396,6 @@ Workflows anteriores preservados: 43. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/bundle-size.yml`
 - `.github/workflows/canary-deploy.yml`
 - `.github/workflows/cd.yml`
-- `.github/workflows/chromatic.yml`
 - `.github/workflows/ci-failure-alert.yml`
 - `.github/workflows/ci.yml`
 - `.github/workflows/codeql.yml`

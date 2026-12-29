@@ -194,7 +194,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque há 16 exemplos em centenas de componentes, ninguém usa e o padrão visual já está em `docs/auditoria-design/PADRAO-ALVO.md`.
 - **Etapas bloqueadas:** E087
 - **Sem resposta:** Não apagar; só deixar o Storybook como está e não escrever exemplos novos.
-- **Resposta:** (quem, quando)
+- **Resposta:** (A), dada pelo dono no chat em 29/12/2026, na forma da autorizacao geral "tome todas as decisoes necessarias". Aplicada na PR #933: 16 stories, `.storybook/`, `docs/STORYBOOK.md`, `chromatic.yml`, o servico `storybook` do compose e os 4 pacotes removidos; os dois lockfiles regenerados e `check-lockfile-parity` verde.
 
 ## D17 — Você quer gravar as câmeras 24 horas ou só os trechos de alerta?
 

@@ -29,8 +29,8 @@ Rede própria `visao-network`. O healthcheck do `app` aponta para
 
 ## docker-compose.dev.yml — desenvolvimento
 
-`app` (comando `npm run dev -- --host`, porta 5173, código montado no container),
-`storybook` (6006) e `test` (`npm run test:coverage`). Os três usam
+`app` (comando `npm run dev -- --host`, porta 5173, código montado no container)
+e `test` (`npm run test:coverage`). Os dois usam
 `target: development`, estágio que **não existe** no `Dockerfile` atual — o compose
 de desenvolvimento precisa ser ajustado antes de voltar a ser usado.
 
