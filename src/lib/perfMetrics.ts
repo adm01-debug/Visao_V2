@@ -10,12 +10,16 @@
  *   um INSERT em `web_vitals_events` (migration 20261214140000) pelo cliente do
  *   app, so quando ha sessao: a policy e `to authenticated` e um POST anonimo
  *   volta 401 e suja o console. O envio para o Supabase e opt-in de proposito.
+ * - Travamento da thread (longtask > 2 s, no maximo 1 por minuto) e fechamento
+ *   inesperado da sessao vem de `sessionHeartbeat.ts`; aqui so entra o registro.
  * - `window.__perf.dump()` imprime tabela agregada em qualquer ambiente.
  *
  * Uso: chame `startPerfMetrics()` uma vez no bootstrap (main.tsx).
  * Para medir tempo até uma feature pesada renderizar, use `markFeatureReady("CameraMap")`
  * ou o hook `useFeatureReadyMark("FaceRecognition")`.
  */
+
+import { startSessionHeartbeat } from './sessionHeartbeat';
 
 type MetricKind = 'web-vital' | 'chunk' | 'feature';
 
@@ -193,6 +197,21 @@ export function markFeatureReady(name: string, detail?: Record<string, unknown>)
   });
 }
 
+/**
+ * Registra um evento de `feature` para quem precisa reportar sem importar o
+ * buffer inteiro -- e o gancho que `sessionHeartbeat.ts` usa.
+ */
+export function registrarFeaturePerf(nome: string, detalhe: Record<string, unknown>): void {
+  if (!isBrowser) return;
+  report({
+    kind: 'feature',
+    name: nome,
+    value: Math.round(performance.now()),
+    detail: detalhe,
+    ts: Date.now(),
+  });
+}
+
 export function getPerfBuffer(): readonly PerfMetric[] {
   return buffer;
 }
@@ -215,6 +234,7 @@ export function startPerfMetrics(): void {
   started = true;
   observeChunks();
   void observeWebVitals();
+  startSessionHeartbeat(registrarFeaturePerf);
   // Expor helpers globais para inspeção manual (DevTools).
   (window as unknown as { __perf: unknown }).__perf = {
     dump: dumpPerfMetrics,
