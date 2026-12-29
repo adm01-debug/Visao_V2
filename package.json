@@ -142,6 +142,7 @@
     "chunks:report:warn": "node scripts/chunk-size-report.mjs --warn-only",
     "build:chunks-report": "vite build && node scripts/chunk-size-report.mjs --warn-only",
     "check:critical-path": "node scripts/check-critical-path.mjs",
+    "e2e:banco-local": "node scripts/e2e-banco-local.mjs",
     "lint:advisory": "LINT_ADVISORY=1 eslint .",
     "simulate:mediamtxpath": "node scripts/simulate-mediamtxpath-scenarios.mjs",
     "check:mediamtx-path-contract": "node scripts/check-mediamtx-path-contract.mjs",
