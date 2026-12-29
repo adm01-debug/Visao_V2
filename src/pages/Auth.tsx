@@ -85,7 +85,9 @@ export default function Auth() {
         description:
           error.message === 'Invalid login credentials'
             ? 'Email ou senha incorretos'
-            : error.message,
+            : error.message === 'User is banned'
+              ? 'Sua conta está desativada. Fale com o administrador do sistema.'
+              : error.message,
         variant: 'destructive',
       });
   };
