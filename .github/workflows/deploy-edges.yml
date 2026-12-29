@@ -23,14 +23,45 @@ on:
 
 permissions:
   contents: read
+  actions: read # ler a regra do ambiente `production`
 
 concurrency:
   group: deploy-edges-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  trava:
+    name: Exigir aprovador no ambiente
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Ambiente sem aprovador deixa o job seguir sozinho. Aqui o fluxo para antes de
+      # tudo, tambem quando nao conseguiu ler a regra.
+      - name: Conferir ramo e aprovador
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Publicacao so a partir da main (veio de $REF)."
+            exit 1
+          fi
+          if ! aprovadores=$(gh api "repos/$REPO/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length'); then
+            echo "::error::Nao consegui ler a regra do ambiente production. Nada publicado."
+            exit 1
+          fi
+          if ! [ "$aprovadores" -ge 1 ] 2>/dev/null; then
+            echo "::error::O ambiente production nao tem aprovador. Cadastre em Settings, Environments, production, Required reviewers. Nada publicado."
+            exit 1
+          fi
+          echo "OK: $aprovadores aprovador(es) no ambiente production."
+
   alteradas:
     name: Descobrir edges alteradas
+    needs: trava
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -77,9 +108,8 @@ jobs:
     if: needs.alteradas.outputs.vazia == '0'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # `production` e o ambiente protegido do repositorio: quem tem permissao
-    # precisa aprovar cada execucao. Sem aprovacao configurada, GitHub usa o
-    # padrao do ambiente.
+    # Quem esta como aprovador do ambiente `production` libera cada execucao. O job
+    # `trava` garante que esse aprovador existe.
     environment: production
     steps:
       - name: Checkout
