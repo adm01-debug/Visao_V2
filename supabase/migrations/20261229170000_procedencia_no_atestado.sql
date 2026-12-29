@@ -25,6 +25,12 @@ BEGIN
   IF v_doc IS NULL THEN
     RAISE EXCEPTION 'documento_ausente: o atestado precisa do documento selado';
   END IF;
+  IF jsonb_typeof(v_doc) <> 'object' THEN
+    RAISE EXCEPTION 'documento_invalido: o atestado precisa ser um objeto JSON';
+  END IF;
+  IF v_doc->>'format' <> 'visao.timeline.attestation' THEN
+    RAISE EXCEPTION 'formato_desconhecido: %', COALESCE(v_doc->>'format', '(vazio)');
+  END IF;
   IF v_doc->>'rootHash' IS DISTINCT FROM NEW.root_hash THEN
     RAISE EXCEPTION 'selo_divergente: coluna e documento discordam do rootHash';
   END IF;
