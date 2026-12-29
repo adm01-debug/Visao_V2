@@ -103,7 +103,7 @@ E101,"Validar com schema o corpo das edges de mídia, evidência e administraç�
 E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N-301,infra,R2,M,E005,E100 E101 E104 E106,,não,pendente,,,,
 E103,Publicar as edges alteradas automaticamente após o merge,5,N-297,ci,R3,M,E098 E102,E100 E101 E104 E105,D30,sim,pendente,,,,
 E104,Neutralizar a migration de agendamento que já foi superada,5,OBS-BANCO-01,banco,R2,P,E005,E101 E102 E103 E107,,não,pendente,,,,
-E105,Preparar um banco local descartável para os testes de tela,5,OBS-12-01,teste,R2,G,E104,E101 E103 E107 E108,D11,não,pendente,,,,
+E105,Preparar um banco local descartável para os testes de tela,5,OBS-12-01,teste,R2,G,E104,E101 E103 E107 E108,D11,não,concluida,copilot,#927,n/a,2026-12-29
 E106,Trocar o CI dos testes de tela para o banco de teste,5,OBS-12-01,ci,R3,M,E105,E103 E107 E108 E109,D11,sim,pendente,,,,
 E107,Medir em produção quais telas de câmera e alarme já têm uso real,5,N-023 N-024 N-025 N-026 N-049 N-095,verificação,R0,P,E005,E105 E106 E108 E109,,não,pendente,,,,
 E108,Confirmar o backup do banco e corrigir os guias de recuperação,5,N-293 N-278,verificação,R0,P,E005,E105 E106 E107 E110,,não,pendente,,,,
