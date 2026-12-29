@@ -51,11 +51,24 @@ import { FocusTrap } from 'focus-trap-react';
 
 ## 5. Contraste de Cores
 
-| Combinação      | Ratio | Status |
-| --------------- | ----- | ------ |
-| Text/Background | 7:1   | ✅ AAA |
-| Large text      | 4.5:1 | ✅ AA  |
-| Icons           | 3:1   | ✅ AA  |
+Medido por `src/__tests__/lib/contrasteDosTemas.test.ts` sobre os tokens reais
+de `src/index.css` (tema padrão, calculado com `getContrastRatio`):
+
+| Combinação                 | Token                      | Ratio   | Status |
+| -------------------------- | -------------------------- | ------- | ------ |
+| Texto / fundo              | `--foreground`             | 15,92:1 | ✅ AAA |
+| Texto / cartão             | `--foreground`             | 14,95:1 | ✅ AAA |
+| Texto secundário / fundo   | `--muted-foreground`       | 5,88:1  | ✅ AA  |
+| Texto secundário / muted   | `--muted-foreground`       | 5,07:1  | ✅ AA  |
+| Texto do botão / botão     | `--primary-foreground`     | 5,98:1  | ✅ AA  |
+| Texto de erro / erro       | `--destructive-foreground` | 4,80:1  | ✅ AA  |
+| Texto de sucesso / sucesso | `--success-foreground`     | 2,30:1  | ❌     |
+
+O par de sucesso reprova em todos os 7 temas (1,70:1 a 3,17:1) e está travado
+na lista fechada do teste com a etapa E073, que revisa a paleta de alto
+contraste. Os demais temas também reprovam em `--primary` do midnight (3,37:1)
+e `--destructive` do tema de alto contraste (3,64:1), pelos mesmos motivos e
+com a mesma etapa. Qualquer par novo abaixo de 4,5:1 quebra o teste.
 
 ---
 

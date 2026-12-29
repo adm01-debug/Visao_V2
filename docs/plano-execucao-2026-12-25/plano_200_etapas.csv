@@ -88,7 +88,7 @@ E086,Apagar as configurações de Kubernetes e das 8 plataformas que nunca publi
 E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-387 N-404,limpeza,R3,M,E005,E083 E084 E085 E086,D16,sim,concluida,,,,2026-12-29
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,pendente,,,,
 E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do código",5,N-291 N-431,código-front,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
-E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
+E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,entregue,,938,,2026-12-29
 E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,concluida,,,,
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26

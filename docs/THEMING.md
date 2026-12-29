@@ -196,11 +196,19 @@ export default {
 
 ### Contraste
 
-| Combinação         | Ratio | Status      |
-| ------------------ | ----- | ----------- |
-| Text/Background    | 7:1   | ✅ AAA      |
-| Primary/Background | 4.5:1 | ✅ AA       |
-| Muted/Background   | 3:1   | ✅ AA Large |
+| Combinação           | Ratio          | Status  |
+| -------------------- | -------------- | ------- |
+| Combinação           | Ratio (medido) | Status  |
+| -------------------- | -------------- | ------  |
+| Text/Background      | 15,92:1        | ✅ AAA  |
+| Primary/Background   | 5,98:1         | ✅ AA   |
+| Muted/Background     | 5,88:1         | ✅ AA   |
+| Success/Background   | 2,30:1         | ❌ E073 |
+
+Os números vêm de `src/__tests__/lib/contrasteDosTemas.test.ts`, que lê os
+tokens de `src/index.css` e falha se algum par de texto/fundo cair abaixo de
+4,5:1 fora da lista fechada de reprovações conhecidas (cada uma com a etapa
+que corrige).
 
 ### Preferências do Usuário
 

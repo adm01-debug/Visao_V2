@@ -72,6 +72,7 @@
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
+    "test:a11y": "playwright test tests/e2e/a11y-axe-critical-routes.spec.ts",
     "test:mobile-nav-runtime": "playwright test mobile-nav-padding",
     "test:mobile-nav-overlap": "playwright test mobile-nav-overlap",
     "test:mobile-nav-visual": "playwright test mobile-nav-visual --project=mobile-safari",
