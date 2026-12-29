@@ -89,7 +89,7 @@ Depois do cofre, as tres funcoes **com consumidor real** tambem estavam quebrada
 | A tabela tem | `user_id, action, entity_type, entity_id, new_values, severity` (medido em producao: `GET /rest/v1/audit_logs?limit=1`) |
 | Erro | `column "resource_type" of relation "audit_logs" does not exist` |
 
-O wizard de camera aplicava zonas e regras e **quebrava no ultimo passo**, ao tentar auditar. Provavelmente gravava as zonas e depois falhava — o usuario via erro mesmo com o trabalho feito.
+Toda a funcao roda em uma unica transacao. O INSERT da auditoria e o ultimo comando antes do `RETURN`, entao o erro **desfazia zonas e regras tambem** — o wizard de camera nunca aplicou nada, nunca. Nao verificado: se a edge trata o erro e mostra mensagem ou se o usuario via um sucesso falso.
 
 ### `set_media_legal_hold` e `get_media_forget_audit`
 
