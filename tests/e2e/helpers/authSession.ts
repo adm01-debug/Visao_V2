@@ -102,6 +102,19 @@ export function isAuthRedirect(url: string): boolean {
   return /\/(auth|login)(\?|#|$|\/)/.test(url);
 }
 
+/**
+ * Rota para onde o app manda quem está logado mas não tem o papel exigido
+ * (`src/components/ProtectedRoute.tsx` redireciona para `/acesso-negado`).
+ *
+ * Sem isto a corrida de navegação só olhava `/auth`: nas rotas de administração
+ * o app ia para `/acesso-negado`, a corrida estourava os 5 s e o helper devolvia
+ * "sucesso" com a tela não montada — o teste então falhava adiante por falta de
+ * `[data-app-scroll]`, sem dizer que o problema era permissão.
+ */
+export function isAccessDeniedRedirect(url: string): boolean {
+  return /\/acesso-negado(\?|#|$|\/)/.test(url);
+}
+
 /** Obtém o "ref" do projeto Supabase a partir da URL pública. */
 function extractProjectRef(supabaseUrl: string): string | null {
   const m = supabaseUrl.match(/^https?:\/\/([^.]+)\.supabase\.co/);
@@ -332,12 +345,21 @@ export async function gotoAuthenticated(
   // path when we check. Wait for either the authenticated scaffold OR the auth
   // redirect to appear, whichever comes first, before deciding.
   await Promise.race([
-    page.waitForURL((url) => isAuthRedirect(url.href), { timeout: 5000 }),
+    page.waitForURL((url) => isAuthRedirect(url.href) || isAccessDeniedRedirect(url.href), {
+      timeout: 5000,
+    }),
     page.waitForSelector('[data-app-scroll]', { state: 'visible', timeout: 5000 }),
   ]).catch(() => {
     // Timeout: no redirect or scaffold appeared — proceed with current URL check
     // (handles public pages or very slow environments)
   });
+
+  // Rota de administração com sessão sem papel de admin: o app manda para
+  // `/acesso-negado`, que é redirect de permissão, não tela montada.
+  if (isAccessDeniedRedirect(page.url())) {
+    authLog(path, 'SEM-PAPEL', `app redirecionou para ${page.url()}`);
+    return false;
+  }
 
   if (!isAuthRedirect(page.url())) {
     // Sucesso: log mostra qual estratégia entregou a sessão
