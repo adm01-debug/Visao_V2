@@ -3,7 +3,14 @@ import { ptBR } from 'date-fns/locale';
 import { supabase } from '@/integrations/supabase/client';
 
 export type TabelaArquivavel =
-  'alerts' | 'analysis_history' | 'recognition_logs' | 'zones' | 'zone_events';
+  | 'alerts'
+  | 'analysis_history'
+  | 'recognition_logs'
+  | 'zones'
+  | 'zone_events'
+  | 'cameras'
+  | 'registered_persons'
+  | 'face_embeddings';
 
 export interface LoteArquivado {
   tabela: TabelaArquivavel;
@@ -20,6 +27,9 @@ const NOMES: Record<TabelaArquivavel, readonly [string, string]> = {
   recognition_logs: ['reconhecimento', 'reconhecimentos'],
   zones: ['zona', 'zonas'],
   zone_events: ['evento de zona', 'eventos de zona'],
+  cameras: ['câmera', 'câmeras'],
+  registered_persons: ['pessoa', 'pessoas'],
+  face_embeddings: ['rosto', 'rostos'],
 };
 
 export const contarRegistros = (tabela: TabelaArquivavel, quantidade: number) =>

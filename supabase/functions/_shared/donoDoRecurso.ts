@@ -19,6 +19,9 @@ const NAO_ENCONTRADO = {
   alerts: 'alert_not_found',
 } as const;
 
+/** Tabelas em que excluir é arquivar. Arquivado responde como inexistente, até para administrador. */
+const ARQUIVAVEIS: readonly string[] = ['cameras', 'alerts'];
+
 /** `null` quando pode seguir. Erro de leitura lança: nunca libera por falha. */
 export async function recusaPorDono(
   admin: ClienteDeServico,
@@ -28,11 +31,11 @@ export async function recusaPorDono(
 ): Promise<{ error: string; status: 403 | 404 } | null> {
   const { data: item, error } = await admin
     .from(tabela)
-    .select('user_id')
+    .select(ARQUIVAVEIS.includes(tabela) ? 'user_id, archived_at' : 'user_id')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
-  if (!item) return { error: NAO_ENCONTRADO[tabela], status: 404 };
+  if (!item || item.archived_at) return { error: NAO_ENCONTRADO[tabela], status: 404 };
   if (item.user_id === userId) return null;
   const { data: ehAdmin, error: erroPapel } = await admin.rpc('has_role', {
     _user_id: userId,

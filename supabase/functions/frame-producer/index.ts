@@ -125,7 +125,11 @@ Deno.serve(async (req) => {
   // Cameras cadastradas. A URL de stream nao e lida aqui: `stream_url` e
   // service_role only (gate check-no-plain-rtsp) e o frame sai pela URI ONVIF
   // ou pela URL ja revelada pelo cofre em `camera_ptz_config.endpoint`.
-  let query = admin.from('cameras').select('id, name, user_id').limit(limite);
+  let query = admin
+    .from('cameras')
+    .select('id, name, user_id')
+    .is('archived_at', null)
+    .limit(limite);
   if (cameraIdFiltro) query = query.eq('id', cameraIdFiltro);
 
   const { data: cameras, error: camErr } = await query;

@@ -216,7 +216,8 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
           <AlertDialogHeader>
             <AlertDialogTitle>Remover da lista?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja remover "{deleteConfirm?.name}" da lista?
+              "{deleteConfirm?.name}" sai das listas e do reconhecimento na hora. O cadastro fica
+              arquivado, e um administrador consegue desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

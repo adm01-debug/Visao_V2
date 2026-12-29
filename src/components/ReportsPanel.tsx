@@ -233,6 +233,7 @@ async function fetchReportData(
         ]),
       },
     });
+    sections.push(...(await secaoDeArquivados(['cameras'], range)));
     return {
       title: 'Relatório de Câmeras',
       subtitle: `Status de ${list.length} câmeras do sistema`,
@@ -270,7 +271,7 @@ async function fetchReportData(
       type: 'text',
       data: `Este relatório consolidado apresenta uma visão geral do sistema no período selecionado.`,
     });
-    sections.push(...(await secaoDeArquivados(['alerts', 'recognition_logs'], range)));
+    sections.push(...(await secaoDeArquivados(['alerts', 'recognition_logs', 'cameras'], range)));
     return {
       title: 'Relatório Analítico Consolidado',
       subtitle: 'Métricas e indicadores do sistema',
