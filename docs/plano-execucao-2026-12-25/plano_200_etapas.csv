@@ -131,7 +131,7 @@ E129,"Alinhar job, rotas e links dos alertas do Prometheus",5,N-323 N-324 N-325,
 E130,"Exigir lint, auditoria e suíte completa para mergear na main",5,N-350 N-352 N-353,ci,R3,P,E045 E117,E124 E126 E127 E129,D15,sim,pendente,,,,
 E131,Verificar a onda 5 no sistema em produção,5,"IDs das etapas E089 a E130 (53 itens, ver a matriz)",verificação,R0,M,E089 a E130,,,não,pendente,,,,
 E132,Fazer a foto da pessoa abrir em todas as telas,6,N-064,código-front,R1,P,E005,E133 E134 E135 E136,,não,concluida,copilot,793,,2026-12-29
-E133,Contar no painel o tempo até a primeira imagem do player principal,6,N-330,código-front,R1,P,E005,E132 E135 E136 E137,,não,pendente,,,,
+E133,Contar no painel o tempo até a primeira imagem do player principal,6,N-330,código-front,R1,P,E005,E132 E135 E136 E137,,não,entregue,,#893,,
 E134,"Cobrir com teste a conexão, a troca de protocolo e a reconexão do player",6,N-367 N-369,teste,R1,M,E005,E132 E135 E136 E137,,não,pendente,,,,
 E135,Cobrir o reconhecimento facial ao vivo e avisar quando a lista de pessoas não carregou,6,N-367,código-front,R1,M,E005,E133 E134 E136 E137,,não,pendente,,,,
 E136,Medir a leitura de placas com 30 fotos e uma câmera real,6,N-069,verificação,R2,M,E005 E056,E134 E135 E137 E138,,não,pendente,,,,
@@ -160,7 +160,7 @@ E158,Medir se a IA reconhece EPI antes de usar para cobrar alguém,6,N-071 N-072
 E159,Fazer a gravação contínua aparecer no sistema,6,N-086,infra,R3,M,E140 E150,E155 E156 E157 E158,D17,sim,pendente,,,,
 E160,Empacotar o uploader que registra as gravações no sistema,6,N-407,infra,R3,M,E150,E155 E156 E157 E158,D34,sim,pendente,,,,
 E161,Verificar a onda 6 no sistema em produção,6,"IDs das etapas E132 a E160 (35 itens, ver a matriz)",verificação,R0,M,E132 a E160,,,não,pendente,,,,
-E162,Registrar travamento e fechamento inesperado da tela,7,N-320,código-front,R1,M,E065,E163 E165 E166 E167,,não,pendente,,,,
+E162,Registrar travamento e fechamento inesperado da tela,7,N-320,código-front,R1,M,E065,E163 E165 E166 E167,,não,concluida,,#892,,
 E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,pendente,,,,
 E164,Aplicar a procedência do atestado em produção e emitir um de prova,7,N-093,banco,R3,P,E155 E163,,,sim,pendente,,,,
 E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,pendente,,,,
@@ -186,13 +186,13 @@ E184,Regerar o inventário das edges e achar por que a rotina semanal parou,8,DI
 E185,Separar a tabela de rotas do App.tsx por área,8,N-264,código-front,R1,M,E005,E182 E183 E184 E188,D03,não,concluida,copilot,862,,2026-12-29
 E186,"Dividir o cadastro de câmera (73 KB) por passo, com teste antes",8,N-264,código-front,R1,G,E185,E183 E184 E187 E188,D03,não,pendente,,,,
 E187,"Dividir a página do NVR (58 KB) em lista, mosaico e downloads",8,N-264,código-front,R1,G,E185,E184 E186 E188 E189,D03,não,pendente,,,,
-E188,"Juntar os guias de segurança em um só, fiel ao código, com contato e calendário reais",8,N-132 N-155 N-147 N-127 N-150 N-153 N-169 N-137,docs,R0,M,E041,E185 E186 E187 E189,D27,não,entregue,copilot,#889,,2026-12-30
+E188,"Juntar os guias de segurança em um só, fiel ao código, com contato e calendário reais",8,N-132 N-155 N-147 N-127 N-150 N-153 N-169 N-137,docs,R0,M,E041,E185 E186 E187 E189,D27,não,concluida,copilot,#889,,2026-12-30
 E189,Reescrever os guias de monitoramento com o que existe de verdade,8,N-316 N-317 N-321 N-332,docs,R0,P,E070,E185 E186 E187 E188,D01,não,entregue,copilot,#887,,2026-12-30
 E190,Verificar a onda 8 no sistema em produção,8,"IDs das etapas E171 a E189 (62 itens, ver a matriz)",verificação,R0,M,E171 a E189,,,não,pendente,,,,
 E191,Marcar como histórico os relatórios que afirmam entregas inexistentes,9,N-240 OBS-D-01,docs,R0,P,E084,E192 E194,,não,concluida,implementado,,2026-12-27,
 E192,Alinhar os guias de desempenho ao que o código faz e ao que foi medido,9,N-271 N-272 N-263,docs,R0,P,E092,E191 E193 E194,,não,entregue,copilot,#890,,2026-12-30
 E193,Encerrar o plano de migração da Lovable com o estado verdadeiro,9,N-279,docs,R0,P,E046 E049,E192 E194,D31,não,concluida,implementado,,2026-12-27,
-E194,Marcar no ESTADO_ATUAL e na auditoria o que já foi resolvido,9,OBS-ESTADO-02,docs,R0,P,E003,E191 E192 E193,,não,pendente,,,,
+E194,Marcar no ESTADO_ATUAL e na auditoria o que já foi resolvido,9,OBS-ESTADO-02,docs,R0,P,E003,E191 E192 E193,,não,concluida,,#891,,
 E195,"Reconciliar o inventário da auditoria, de N-001 a N-225",9,"N-001 a N-225, só os 112 em aberto (matriz)",docs,R0,M,E190 E194,,,não,pendente,,,,
 E196,"Reconciliar o inventário de N-226 em diante, as divergências e as observações",9,"N-226 a N-439 em aberto, DIV-01 a DIV-21 e todos os OBS (matriz)",docs,R0,M,E195,,,não,pendente,,,,
 E197,"Registrar as decisões respondidas, as adiadas e o caminho seguro aplicado",9,N-005 N-028 N-030 N-090 N-116 N-117 N-138 N-183 N-192 N-210 N-211 N-269 N-336 N-394 N-397 N-400 N-413 OBS-14-01 OBS-A1-01,docs,R0,P,E196,,,não,pendente,,,,
