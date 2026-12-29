@@ -20,6 +20,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { veioDoServidor } from '../_shared/destinatarios.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
@@ -164,13 +165,6 @@ serve(async (req) => {
       source = 'ai',
     } = body ?? {};
 
-    if (!cameraId || !organizationId || (!imageBase64 && !imageUrl)) {
-      return new Response(
-        JSON.stringify({ error: 'cameraId, organizationId and image are required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
     const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
     if (!SUPABASE_URL || !SERVICE_KEY) {
@@ -178,6 +172,48 @@ serve(async (req) => {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+
+    // Auth antes de validar o corpo: nao entrega a forma do contrato a quem nao
+    // tem credencial.
+    //
+    // N-074: o `frame-producer` (servidor, cron) chama esta edge com a
+    // service_role, nao com o token de um usuario. Antes este bloco exigia JWT
+    // de usuario sem excecao, entao `auth.getUser(<service_role>)` falhava e o
+    // servidor levava 401 sempre - a deteccao nunca rodava. Chamada do servidor
+    // pula so a checagem de token; as checagens de permissao abaixo continuam,
+    // com o dono informado no corpo (`organizationId`), que o proprio servidor
+    // tira de `cameras.user_id`.
+    const chamadaDoServidor = veioDoServidor(req);
+    let userId: string;
+    if (!chamadaDoServidor) {
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) {
+        return new Response(JSON.stringify({ error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      const userClient = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: userData, error: userErr } = await userClient.auth.getUser();
+      if (userErr || !userData.user) {
+        return new Response(JSON.stringify({ error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      userId = userData.user.id;
+    } else {
+      userId = organizationId;
+    }
+
+    if (!cameraId || !organizationId || (!imageBase64 && !imageUrl)) {
+      return new Response(
+        JSON.stringify({ error: 'cameraId, organizationId and image are required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     const provedor = resolverProvedorDeVisao();
@@ -189,25 +225,6 @@ serve(async (req) => {
       });
     }
 
-    // Auth: usuário autenticado + membership check
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userClient = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_ANON_KEY')!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !userData.user) {
-      return new Response(JSON.stringify({ error: 'unauthorized' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    const userId = userData.user.id;
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
 
     const { data: membership } = await admin
