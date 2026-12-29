@@ -28,7 +28,7 @@ E026,"Corrigir FAQ e guias que prometem câmera USB, precisão, criptografia e u
 E027,Verificar a onda 1 no sistema em produção,1,"IDs das etapas E006 a E026 (42 itens, ver a matriz)",verificação,R0,M,E006 a E026,,,não,pendente,,,,
 E028,Mostrar os fatores de 2FA reais e permitir um segundo dispositivo,2,N-165 N-130,código-front,R1,M,E005,E030 E032 E033 E034,,não,pendente,,,,
 E029,Exigir o segundo fator de administradores na tela e na edge de usuários,2,N-165,edge,R2,M,E028,E030 E032 E033 E034,D26,não,pendente,,,,
-E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,pendente,,,,
+E030,Preparar aviso aos administradores quando alguém muda de papel,2,N-154,banco,R1,P,E005,E028 E029 E032 E033,,não,implementado,,https://github.com/adm01-debug/Visao_V2/pull/902,,2026-12-29
 E031,Aplicar em produção o aviso de mudança de papel,2,N-154,banco,R3,P,E030,,,sim,pendente,,,,
 E032,Tirar o script embutido do index.html e fechar a CSP de scripts,2,N-143,código-front,R1,P,E005,E029 E030 E033 E034,,não,concluida,copilot,resolvido-por-terceiros,herdado,2026-12-27
 E033,Unificar a conferência de login usada pelas edges,2,N-148 N-296 N-160,edge,R2,M,E005,E028 E029 E030 E032,,não,pendente,,,,
@@ -71,7 +71,7 @@ E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E0
 E070,Avisar por issue quando o site ou o banco ficarem fora do ar,3,N-322,ci,R3,M,E006,E065 E067 E068 E069,D01,sim,pendente,,,,
 E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (20 itens, ver a matriz)",verificação,R0,M,E052 a E070,,,não,pendente,,,,
 E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,concluida,copilot,#815,,2026-12-27
-E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,pendente,,,,
+E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/901,,2026-12-29
 E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,pendente,,,,
 E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,pendente,,,,
 E076,Apagar componentes duplicados de ui/ e 3 da raiz que nenhuma tela usa,4,N-247 N-221,limpeza,R1,M,E075,E073 E074 E077 E078,,não,pendente,,,,
