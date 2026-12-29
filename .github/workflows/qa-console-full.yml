@@ -38,8 +38,7 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=4096
       E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
       E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      # SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY vem do banco local (step acima), nao de segredo.
       # Opt-in explicito para a elevacao da conta de teste a `admin`
       # (tests/e2e/global-setup.ts). Fora daqui a elevacao nao acontece.
       E2E_ALLOW_ADMIN_ROLE: '1'
@@ -85,6 +84,23 @@ jobs:
 
       - name: Install Playwright browsers (chromium + deps)
         run: bunx playwright install --with-deps chromium
+
+      # Banco de teste descartavel (E106): este job elevava a conta de teste a
+      # `admin` no projeto apontado por `SUPABASE_URL`.
+      - name: Subir banco local de teste
+        run: |
+          node scripts/e2e-banco-local.mjs --json > "$RUNNER_TEMP/e2e-env.json"
+          node -e '
+            const { env } = require(process.env.RUNNER_TEMP + "/e2e-env.json");
+            const fs = require("node:fs");
+            const url = env.VITE_SUPABASE_URL || "";
+            if (!url || /supabase\\.co/.test(url)) {
+              console.log("::error::Banco de teste invalido (" + (url || "vazio") + "). Rodada recusada: os testes nao rodam sem banco local.");
+              process.exit(1);
+            }
+            fs.appendFileSync(process.env.GITHUB_ENV, Object.entries(env).map(([k, v]) => k + "=" + v).join("\n") + "\n");
+            console.log("Banco de teste: " + url);
+          '
 
       - name: Build app
         run: bun run build
