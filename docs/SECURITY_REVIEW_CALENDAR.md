@@ -26,7 +26,7 @@ Este documento estabelece a cadência obrigatória de revisões de segurança pa
 
 - **Responsável:** DPO / Tech Lead
 - **Ações:**
-  - Validar o fluxo de "Direito ao Esquecimento" (`delete-my-account`).
+  - Validar o bloqueio da própria conta (`delete-my-account`) e a reativação (`admin-users`, `unblock`).
   - Revisar o inventário de PII (Personally Identifiable Information).
   - Auditoria de permissões em `user_roles` (quem tem acesso de `admin` e por quê).
   - Revisão do Plano de Disaster Recovery (DR).
