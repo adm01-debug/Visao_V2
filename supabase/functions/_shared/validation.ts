@@ -152,6 +152,11 @@ export const sendAlertNotificationSchema = z.object({
   // Vai no webhook como `data` e nao vaza para e-mail/telegram/whatsapp.
   payload: z.record(z.unknown()).optional(),
   alertId: z.string().min(1, 'alertId is required'),
+  // E055: dono do alerta, para a edge buscar o Telegram dele no vault quando
+  // o corpo nao traz bot/chat (caso das regras e da saude de camera). So e
+  // aceito quando quem chama e o servidor; com JWT de usuario a edge ignora
+  // este campo e usa o dono do proprio token.
+  userId: z.string().uuid().optional(),
   type: z.string().min(1),
   severity: z.enum(['low', 'medium', 'high', 'critical']),
   message: z.string().min(1).max(2000),

@@ -58,6 +58,11 @@ serve(async (req) => {
     // cadastrou em Notificacoes - e-mail/telefone/webhook so saem pelos
     // enderecos dele, e o Telegram pelo bot dele. Servidor (service_role)
     // continua mandando pelo corpo, que e o contrato das regras e do cron.
+    // E055: o corpo pode trazer o dono do alerta (caso das regras e da saude de
+    // camera, que nao tem o token do usuario). So vale quando quem chama e o
+    // servidor — com JWT comum o campo e descartado e vale o dono do token.
+    const userIdDoCorpo = veioDoServidor(req) ? (notification.userId ?? null) : null;
+
     if (!veioDoServidor(req)) {
       const userId = await usuarioDoToken(req);
       if (!userId) {
@@ -272,7 +277,9 @@ serve(async (req) => {
         // Corpo sem credencial (ex.: alerta criado por rotina, sem bot/chat no
         // payload): cai para a credencial do dono do alerta guardada no vault.
         if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
-          const doVault = await credencialDoVault(userId);
+          // JWT do usuario manda; sem ele (chamada do servidor) vale o dono que
+          // veio no corpo. Com os dois ausentes, cai no comportamento anterior.
+          const doVault = await credencialDoVault(userIdDoCorpo ?? userId);
           if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
         }
 

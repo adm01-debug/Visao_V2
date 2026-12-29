@@ -107,6 +107,9 @@ async function sendNotification(payload: {
       },
       body: JSON.stringify({
         alertId: payload.alertId,
+        // E055: dono do alerta — a edge busca o Telegram dele no vault quando o
+        // corpo nao traz bot/chat.
+        userId: payload.userId,
         type: `camera_${payload.type}`,
         severity: payload.severity,
         message: payload.message,
