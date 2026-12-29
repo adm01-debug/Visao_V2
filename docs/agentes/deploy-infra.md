@@ -49,8 +49,9 @@ Medido de novo em 2026-12-29: `visao-v2-kappa.vercel.app` -> **200**; `vis-o.app
 terceiro (`<title>Enhance any CAD drawing easily...`), **nao** o Visao. Nenhum subdominio `*.vis-o.app`
 existe.
 
-Por isso `k8s/ingress.yaml`, que ainda aponta para `vis-o.app` / `www.vis-o.app`, nao esta publicando nada:
-o cluster nao e usado (o deploy real e Vercel) e o host do ingress e inexistente. Se algum dia o cluster for
+Os manifestos de `k8s/` apontavam para `vis-o.app` / `www.vis-o.app` e nunca publicaram nada: o cluster nao e
+usado (o deploy real e Vercel) e o host do ingress era inexistente. Eles foram apagados em 2026-12-29 (E086),
+junto com `app.yaml`, `fly.toml`, `netlify.toml`, `railway.json` e `render.yaml`. Se algum dia o cluster for
 ligado, o host tem de ser preenchido com um dominio registrado de verdade. Os dois alvos que respondem estao
 listados em `scripts/ci/check-uptime.mjs` (`ALVOS_OFICIAIS`) e sao os unicos a usar em monitoracao.
 

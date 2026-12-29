@@ -331,12 +331,13 @@ Contradições materiais medidas:
   que hiberna, incompatível com o sistema de vigilância 24/7 descrito no repositório.
 
 `k8s/` (6 manifests: `deployment.yaml`, `service.yaml`, `ingress.yaml`, `hpa.yaml`,
-`configmap.yaml`, `secrets.yaml`) é o conjunto mais bem-feito do repositório — `securityContext`
+`configmap.yaml`, `secrets.yaml`) era o conjunto mais bem-feito do repositório — `securityContext`
 com `runAsNonRoot: true`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]`,
-probes em `/health`, `podAntiAffinity` (`k8s/deployment.yaml:20-82`) — e **nunca é aplicado
-por nada**. `k8s/ingress.yaml:14-18` aponta para `vis-o.app` / `www.vis-o.app`;
-`k8s/deployment.yaml:30` usa `image: vis-o:latest`, imagem que nenhum workflow constrói nem
-publica. Classe: 🟦 (bem-formado, sem evidência de uso).
+probes em `/health`, `podAntiAffinity` (`k8s/deployment.yaml:20-82`) — e **nunca foi aplicado
+por nada**. `k8s/ingress.yaml:14-18` apontava para `vis-o.app` / `www.vis-o.app`;
+`k8s/deployment.yaml:30` usava `image: vis-o:latest`, imagem que nenhum workflow constrói nem
+publica. Classe: 🟦 (bem-formado, sem evidência de uso). **Apagado em 2026-12-29 (E086)** com as
+demais plataformas mortas (`app.yaml`, `fly.toml`, `netlify.toml`, `railway.json`, `render.yaml`).
 
 ---
 
