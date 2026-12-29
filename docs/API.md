@@ -365,7 +365,7 @@ A protecao de cada funcao vem de `supabase/config.toml`: `JWT exigido` = `verify
 | `cron-watchdog-escalate`        | Escalonamento do vigia de crons        | padrao do projeto (JWT exigido) |
 | `csp-anomaly-notify`            | Aviso de anomalia CSP                  | JWT desligado                   |
 | `csp-report`                    | Recebimento de relatorio CSP           | padrao do projeto (JWT exigido) |
-| `delete-my-account`             | Exclusao de conta (LGPD)               | padrao do projeto (JWT exigido) |
+| `delete-my-account`             | Bloqueio da propria conta              | padrao do projeto (JWT exigido) |
 | `detect-behavior`               | Deteccao de comportamento              | padrao do projeto (JWT exigido) |
 | `detect-faces`                  | Deteccao de faces                      | padrao do projeto (JWT exigido) |
 | `device-commands`               | Comandos para dispositivo              | padrao do projeto (JWT exigido) |

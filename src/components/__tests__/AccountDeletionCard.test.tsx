@@ -47,12 +47,12 @@ import { AccountDeletionCard } from '@/components/security/AccountDeletionCard';
 async function openDialog() {
   const user = userEvent.setup();
   render(<AccountDeletionCard />);
-  await user.click(screen.getByRole('button', { name: /excluir minha conta/i }));
+  await user.click(screen.getByRole('button', { name: /desativar minha conta/i }));
   return user;
 }
 
-const confirmButton = () => screen.getByRole('button', { name: /excluir definitivamente/i });
-const confirmField = () => screen.getByLabelText(/digite .*excluir/i);
+const confirmButton = () => screen.getByRole('button', { name: /^desativar conta$/i });
+const confirmField = () => screen.getByLabelText(/digite .*desativar/i);
 
 describe('AccountDeletionCard', () => {
   beforeEach(() => {
@@ -61,11 +61,11 @@ describe('AccountDeletionCard', () => {
     h.signOut.mockResolvedValue(undefined);
   });
 
-  it('exclui a conta, encerra a sessão e sai da área autenticada', async () => {
+  it('desativa a conta, encerra a sessão e sai da área autenticada', async () => {
     const user = await openDialog();
 
     expect(confirmButton()).toBeDisabled();
-    await user.type(confirmField(), 'excluir');
+    await user.type(confirmField(), 'desativar');
     expect(confirmButton()).toBeEnabled();
 
     await user.click(confirmButton());
@@ -75,32 +75,34 @@ describe('AccountDeletionCard', () => {
     );
     await waitFor(() => expect(h.signOut).toHaveBeenCalledTimes(1));
     expect(h.navigate).toHaveBeenCalledWith('/auth', { replace: true });
-    expect(h.toastSuccess).toHaveBeenCalled();
+    expect(h.toastSuccess).toHaveBeenCalledWith('Sua conta foi desativada. Nada foi apagado.');
   });
 
   it('exige exatamente a palavra de confirmação', async () => {
     const user = await openDialog();
 
-    await user.type(confirmField(), 'EXCLUIR TUDO');
+    await user.type(confirmField(), 'DESATIVAR TUDO');
     expect(confirmButton()).toBeDisabled();
 
     await user.click(confirmButton());
     expect(h.invoke).not.toHaveBeenCalled();
   });
 
-  it('mostra o erro do servidor e não encerra a sessão quando a exclusão falha', async () => {
+  it('mostra o erro do servidor e não encerra a sessão quando o bloqueio falha', async () => {
     h.invoke.mockResolvedValue({
       error: {
         message: 'Edge function returned a non-2xx status code',
-        context: { json: async () => ({ error: 'Erro ao limpar dados: timeout' }) },
+        context: { json: async () => ({ error: 'Você é a única conta de administrador ativa.' }) },
       },
     });
 
     const user = await openDialog();
-    await user.type(confirmField(), 'EXCLUIR');
+    await user.type(confirmField(), 'DESATIVAR');
     await user.click(confirmButton());
 
-    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith('Erro ao limpar dados: timeout'));
+    await waitFor(() =>
+      expect(h.toastError).toHaveBeenCalledWith('Você é a única conta de administrador ativa.')
+    );
     expect(h.signOut).not.toHaveBeenCalled();
     expect(h.navigate).not.toHaveBeenCalled();
   });
