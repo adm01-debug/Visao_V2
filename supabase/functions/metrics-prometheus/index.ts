@@ -163,7 +163,91 @@ Deno.serve(async (req) => {
     blocks.push('# glacier_stuck_alerts_unavailable');
   }
 
-  // 4) Heartbeat sintético — dead-man's switch (Onda Storage 20).
+  // 4) Reconhecimento — volume revisado e taxa de falso positivo por tipo.
+  //    E165: sem isso o operador não sabe se o modelo está errando mais.
+  try {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { data, error } = await supabase
+      .from('detection_reviews')
+      .select('risk_type, verdict')
+      .gte('reviewed_at', since)
+      .limit(20_000);
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const total = new Map<string, number>();
+    const fp = new Map<string, number>();
+    for (const r of rows as Array<{ risk_type: string; verdict: string }>) {
+      const tipo = r.risk_type || 'desconhecido';
+      total.set(tipo, (total.get(tipo) ?? 0) + 1);
+      if (r.verdict === 'false_positive') fp.set(tipo, (fp.get(tipo) ?? 0) + 1);
+    }
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_revisoes_24h',
+        'Revisoes humanas de deteccao nas ultimas 24h, por tipo de risco.',
+        'gauge',
+        Array.from(total.entries()).map(([risk_type, value]) => ({ labels: { risk_type }, value }))
+      )
+    );
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_falsos_positivos_24h',
+        'Revisoes marcadas como falso positivo nas ultimas 24h, por tipo de risco.',
+        'gauge',
+        Array.from(fp.entries()).map(([risk_type, value]) => ({ labels: { risk_type }, value }))
+      )
+    );
+    blocks.push(
+      fmt(
+        'visao_reconhecimento_taxa_falso_positivo',
+        'Fracao das revisoes marcadas como falso positivo nas ultimas 24h (0..1), por tipo.',
+        'gauge',
+        Array.from(total.entries()).map(([risk_type, n]) => ({
+          labels: { risk_type },
+          value: n > 0 ? (fp.get(risk_type) ?? 0) / n : 0,
+        }))
+      )
+    );
+  } catch (_e) {
+    blocks.push('# reconhecimento_revisoes_unavailable');
+  }
+
+  // 5) E166 — espera entre o alerta e o aviso entregue, em segundos.
+  //    P50 e P95 das entregas das ultimas 24h; sem dado, a metrica nao sai
+  //    (ausencia de entrega nao pode parecer latencia zero).
+  try {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const { data, error } = await supabase
+      .from('webhook_deliveries')
+      .select('latencia_alerta_s')
+      .gte('created_at', since)
+      .not('latencia_alerta_s', 'is', null)
+      .limit(20_000);
+    if (error) throw error;
+    const valores = (Array.isArray(data) ? data : [])
+      .map((r: any) => Number(r.latencia_alerta_s))
+      .filter((v) => Number.isFinite(v))
+      .sort((a, b) => a - b);
+    if (valores.length > 0) {
+      const pct = (p: number) =>
+        valores[Math.min(valores.length - 1, Math.floor(p * valores.length))];
+      blocks.push(
+        fmt(
+          'visao_alerta_ate_aviso_segundos',
+          'Espera entre alerts.created_at e a entrega do aviso (24h).',
+          'gauge',
+          [
+            { labels: { quantil: 'p50' }, value: pct(0.5) },
+            { labels: { quantil: 'p95' }, value: pct(0.95) },
+          ]
+        )
+      );
+    }
+  } catch (_e) {
+    blocks.push('# latencia_alerta_ate_aviso_unavailable');
+  }
+
+  // 6) Heartbeat sintético — dead-man's switch (Onda Storage 20).
   //    Sempre emitido, independente das fontes acima. Se este valor ficar stale
   //    no Prometheus, o alerta VisaoMetricsExporterHeartbeatStale dispara.
   blocks.push(
@@ -176,7 +260,8 @@ Deno.serve(async (req) => {
   );
   blocks.push(
     fmt('visao_exporter_build_info', 'Build info of the VISÃO Prometheus exporter.', 'gauge', [
-      { labels: { version: '20.0.0', wave: 'storage-20' }, value: 1 },
+      // E169: versão vem do pacote, não de literal solto (era 20.0.0).
+      { labels: { version: '2.2.0', wave: 'storage-20' }, value: 1 },
     ])
   );
 

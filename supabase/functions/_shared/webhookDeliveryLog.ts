@@ -22,6 +22,27 @@ export interface RegistroDeEntrega {
   alert_id: string | null;
   trace_id: string | null;
   duracao_ms: number | null;
+  /**
+   * E166: segundos entre o alerta existir (`alerts.created_at`) e a entrega
+   * acontecer. Mede a espera real do operador, nao o tempo do POST.
+   */
+  latencia_alerta_s: number | null;
+}
+
+/**
+ * E166 — espera entre o alerta e o aviso entregue, em segundos. `null` quando
+ * o alerta nao existe mais (ou nunca existiu) para aquele id: ausencia de dado
+ * nao vira zero, que fingiria entrega instantanea.
+ */
+export function latenciaDoAlerta(
+  alertaCriadoEm: string | null | undefined,
+  entregueEm: number = Date.now()
+): number | null {
+  if (!alertaCriadoEm) return null;
+  const criado = Date.parse(alertaCriadoEm);
+  if (!Number.isFinite(criado)) return null;
+  const segundos = Math.round((entregueEm - criado) / 1000);
+  return segundos >= 0 ? segundos : null;
 }
 
 /** Linha pronta para inserir, com a URL ja sem credenciais. */
@@ -35,6 +56,7 @@ export function montarRegistroDeEntrega(args: {
   alertId?: string | null;
   traceId?: string | null;
   duracaoMs?: number | null;
+  latenciaAlertaS?: number | null;
 }): RegistroDeEntrega {
   return {
     webhook_url: String(redactWebhookUrl(args.url)),
@@ -46,6 +68,7 @@ export function montarRegistroDeEntrega(args: {
     alert_id: args.alertId ?? null,
     trace_id: args.traceId ?? null,
     duracao_ms: args.duracaoMs ?? null,
+    latencia_alerta_s: args.latenciaAlertaS ?? null,
   };
 }
 

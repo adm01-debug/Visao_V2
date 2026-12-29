@@ -90,6 +90,11 @@ jobs:
         if: steps.escopo.outputs.rodar == 'true'
         run: npm run check:csp
 
+      # E169: um só esquema de versão — package.json é a fonte, nada de literal solto.
+      - name: Esquema de versão único
+        if: steps.escopo.outputs.rodar == 'true'
+        run: npm run check:version
+
       # ESLint desativado temporariamente — typescript-eslint 8.x incompatível com TS 7.0
       # Rastreamento: https://github.com/typescript-eslint/typescript-eslint/issues/10940
       # Voltar quando typescript-eslint >= 8.67 lançar suporte estável a TS 7.

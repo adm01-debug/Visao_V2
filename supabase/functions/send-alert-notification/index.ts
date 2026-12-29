@@ -11,6 +11,7 @@ import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
   montarRegistroDeEntrega,
   gravarEntregasDeWebhook,
+  latenciaDoAlerta,
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
@@ -114,6 +115,32 @@ serve(async (req) => {
       return { botToken: linha.bot_token, chatId: linha.chat_id };
     };
 
+    /**
+     * E166 — quando o alerta nasceu. A espera do operador é o intervalo entre
+     * este instante e a entrega; `null` (alerta não encontrado) grava a coluna
+     * vazia em vez de zero.
+     */
+    let alertaCriadoEm: string | null = null;
+    const carregarNascimentoDoAlerta = async (id: string | null): Promise<string | null> => {
+      if (!id) return null;
+      const url = Deno.env.get('SUPABASE_URL');
+      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (!url || !key) return null;
+      try {
+        const admin = createClient(url, key, { auth: { persistSession: false } });
+        const { data, error } = await admin
+          .from('alerts')
+          .select('created_at')
+          .eq('id', id)
+          .maybeSingle();
+        if (error) return null;
+        const criado = (data as { created_at?: string | null } | null)?.created_at ?? null;
+        return criado;
+      } catch {
+        return null;
+      }
+    };
+
     // Short-circuit dry-run: quando modo teste está ativo para o escopo desta
     // notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra
     // como suprimida para observabilidade.
@@ -160,6 +187,8 @@ serve(async (req) => {
         );
       }
     }
+
+    alertaCriadoEm = await carregarNascimentoDoAlerta(notification.alertId);
 
     const { data: finalResult, fromCache } = await withIdempotency(idempotencyKey, async () => {
       const results: Record<
@@ -504,6 +533,7 @@ serve(async (req) => {
                   alertId: notification.alertId,
                   traceId,
                   duracaoMs,
+                  latenciaAlertaS: latenciaDoAlerta(alertaCriadoEm),
                 })
               );
             }
