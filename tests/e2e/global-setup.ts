@@ -68,7 +68,14 @@ interface SignInResponse {
 
 function extractRef(url: string): string | null {
   const m = url.match(/^https?:\/\/([^.]+)\.supabase\.co/);
-  return m ? m[1] : null;
+  if (m) return m[1];
+  // Banco local de teste (`http://localhost:<porta>`, E106): nao ha ref de
+  // projeto. A ref aqui so nomeia a chave `sb-<ref>-auth-token` do localStorage,
+  // entao um rotulo fixo basta — devolver null abortava o seed e todas as rotas
+  // autenticadas caiam em /auth (medido em 2026-12-29, run 52575272541: 131
+  // falhas, todas com "[authSession] Rota /x redirecionou para .../auth").
+  if (/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/.test(url)) return 'local';
+  return null;
 }
 
 function log(level: 'info' | 'warn' | 'error', msg: string) {
