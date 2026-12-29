@@ -1,182 +1,88 @@
-# 💾 Backup Guide - Projeto VISÃO
+# Backup e recuperação — o que existe de fato
 
-## Visão Geral
+**Medido em 29/12/2026** contra o projeto de produção `pmzxbffnbenkmzpnbehb` (região South America / São Paulo).
+Este documento substitui a versão anterior, que descrevia scripts, cron e um RPO de 1 hora que **não existem**.
 
-Estratégias de backup para dados do sistema VISÃO.
+## Resumo para decidir
 
----
+| Pergunta                                | Resposta medida                                              |
+| --------------------------------------- | ------------------------------------------------------------ |
+| Existe backup automático?               | **Sim** — backup físico diário gerenciado pelo Supabase      |
+| Qual o último backup?                   | **28/12/2026 09:47 UTC** (concluído)                         |
+| Quantos backups disponíveis?            | **7** — de 22/12 a 28/12/2026, um por dia, todos `COMPLETED` |
+| Qual o RPO real?                        | **até ~24 h** (não 1 h)                                      |
+| Há PITR (point-in-time recovery)?       | **Não configurado** — só os diários                          |
+| Os arquivos (Storage) entram no backup? | **Não.** O backup cobre o banco, não os arquivos             |
+| Há arquivo guardado hoje?               | **Não** — os 12 buckets estão com 0 objetos                  |
 
-## 1. Componentes para Backup
+**Consequência em uma falha hoje:** perde-se no máximo um dia de dados do banco (que hoje são 2 câmeras e 38 alertas) e **nada** de arquivo, porque não há arquivo. É um risco baixo agora e cresce junto com o uso.
 
-| Componente          | Tipo       | Frequência    |
-| ------------------- | ---------- | ------------- |
-| Database (Supabase) | PostgreSQL | Diário        |
-| Gravações           | Vídeo/MP4  | Contínuo      |
-| Face Encodings      | Binary     | Semanal       |
-| Configurações       | JSON       | Por alteração |
-
----
-
-## 2. Backup do Database
-
-### Via Supabase Dashboard
-
-1. Acesse o projeto no Supabase
-2. Settings → Database
-3. Backups → Download
-
-### Via CLI
+## Como conferir
 
 ```bash
-# Backup completo
-pg_dump -h db.xxx.supabase.co -U postgres -d postgres > backup.sql
-
-# Backup comprimido
-pg_dump -h db.xxx.supabase.co -U postgres -d postgres | gzip > backup.sql.gz
+supabase backups list --project-ref pmzxbffnbenkmzpnbehb
 ```
 
-### Restauração
+Saída em 29/12/2026:
+
+```
+REGION                    | BACKUP TYPE | STATUS    | CREATED AT (UTC)
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-28 09:47:15
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-27 09:47:19
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-26 09:47:26
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-25 09:47:24
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-24 09:52:43
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-23 09:47:29
+South America (São Paulo) | PHYSICAL    | COMPLETED | 2026-12-22 09:47:27
+```
+
+Todos os dias às ~09:47 UTC (06:47 em Brasília), automático.
+
+## Arquivos (Storage) — fora do backup
+
+O backup do banco **não** inclui os arquivos do Storage. Buckets existentes, todos com **0 objetos** em 29/12/2026:
+
+`person-photos`, `camera-thumbnails`, `heatmap-snapshots`, `recordings`, `avatars`, `camera-clips`, `camera-continuous`, `camera-snapshots`, `nvr-recordings`, `site-plans`, `clips`, `face-photos`, `snapshots`, `analysis-results`.
+
+Conferir com:
 
 ```bash
-psql -h db.xxx.supabase.co -U postgres -d postgres < backup.sql
+curl -s -X POST "$SUPABASE_URL/storage/v1/object/list/<bucket>" \
+  -H "apikey: $SUPABASE_SECRET_KEY" -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+  -H "Content-Type: application/json" -d '{"prefix":"","limit":1000}'
 ```
 
----
+Quando houver gravação real, o Storage precisa de cópia própria — o backup diário não cobre.
 
-## 3. Backup de Gravações
+## O que **não** existe
 
-### Local Storage
+Estes itens estavam documentados na versão anterior deste arquivo e **não existem** (verificado):
 
-```bash
-# Sincronizar para disco externo
-rsync -avz /var/visao/recordings/ /mnt/backup/recordings/
-```
+- Scripts de backup no repositorio — nenhum existe.
+- Cron em `/opt/visao/scripts/` — não há essa máquina.
+- RPO de 1 hora — o real é ~24 h.
+- Cópia local (`/var/visao/backups`) com retenção de 30 dias.
+- Exportação das codificações faciais — **a tabela não existe** no banco.
 
-### Cloud Storage (S3)
+## Procedimento de recuperação
 
-```bash
-# AWS CLI
-aws s3 sync /var/visao/recordings/ s3://visao-backup/recordings/
+Não existe botão "restaurar" via CLI. O caminho é o painel do Supabase (Database → Backups) ou o suporte do Supabase, escolhendo um dos 7 diários.
 
-# Rclone
-rclone sync /var/visao/recordings/ s3:visao-backup/recordings/
-```
+1. Abrir o painel do projeto `pmzxbffnbenkmzpnbehb` → Database → Backups.
+2. Escolher o dia (até 7 dias atrás).
+3. Restaurar para um projeto novo (recomendado) ou sobre o atual.
+4. Reapontar `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e a `SUPABASE_SECRET_KEY` das edge functions.
+5. Conferir: `cameras` = 2 e `alerts` > 0 (as contagens de referência em 29/12/2026).
+6. Republicar as edge functions se estiver num projeto novo.
 
-### Política de Retenção
+**RTO:** não medido. Depende do tempo de restauração do Supabase, que não foi exercitado.
 
-| Tipo     | Retenção |
-| -------- | -------- |
-| Alertas  | 90 dias  |
-| Contínuo | 30 dias  |
-| Clips    | 180 dias |
+## Decisões pendentes
 
----
+- **D20** — ligar PITR (reduz o RPO de 24 h para minutos). Tem custo; decisão do dono.
+- Cópia do Storage só passa a importar quando houver arquivo real.
 
-## 4. Backup de Face Encodings
+## Registro
 
-```typescript
-// Export encodings
-const encodings = await db.from('face_encodings').select('*');
-fs.writeFileSync('encodings.json', JSON.stringify(encodings));
-```
-
----
-
-## 5. Backup de Configurações
-
-### Export via API
-
-```typescript
-const config = await configService.exportAll();
-fs.writeFileSync('config-backup.json', JSON.stringify(config, null, 2));
-```
-
-### Arquivos incluídos
-
-- Configurações de câmeras
-- Zonas de monitoramento
-- Regras de alerta
-- Configurações de notificação
-- Preferências de usuário
-
----
-
-## 6. Backup Automatizado
-
-### Cron Job
-
-```bash
-# /etc/cron.d/visao-backup
-
-# Database - diário às 2h
-0 2 * * * root /opt/visao/scripts/backup-db.sh
-
-# Gravações - a cada 6h
-0 */6 * * * root /opt/visao/scripts/backup-recordings.sh
-
-# Configurações - diário às 3h
-0 3 * * * root /opt/visao/scripts/backup-config.sh
-```
-
-### Script de Backup
-
-```bash
-#!/bin/bash
-# /opt/visao/scripts/backup-db.sh
-
-DATE=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR=/var/visao/backups
-
-pg_dump $DATABASE_URL | gzip > $BACKUP_DIR/db_$DATE.sql.gz
-
-# Manter apenas últimos 30 dias
-find $BACKUP_DIR -name "db_*.sql.gz" -mtime +30 -delete
-```
-
----
-
-## 7. Disaster Recovery
-
-### RTO/RPO
-
-| Métrica              | Alvo      |
-| -------------------- | --------- |
-| RTO (Recovery Time)  | < 4 horas |
-| RPO (Recovery Point) | < 1 hora  |
-
-### Procedimento de Recuperação
-
-1. Provisionar nova infraestrutura
-2. Restaurar database do último backup
-3. Sincronizar gravações do cloud storage
-4. Reimportar face encodings
-5. Aplicar configurações
-6. Validar funcionamento
-
----
-
-## 8. Monitoramento de Backups
-
-### Alertas
-
-| Condição              | Ação              |
-| --------------------- | ----------------- |
-| Backup falhou         | Notificar admin   |
-| Backup atrasado > 24h | Alerta crítico    |
-| Espaço < 10%          | Alerta de storage |
-
----
-
-## 9. Criptografia
-
-```bash
-# Backup criptografado
-pg_dump $DATABASE_URL | gzip | gpg -c -o backup.sql.gz.gpg
-
-# Restaurar
-gpg -d backup.sql.gz.gpg | gunzip | psql $DATABASE_URL
-```
-
----
-
-**Última atualização:** 06/01/2026
+- Medição: 29/12/2026, `supabase backups list` + listagem dos buckets.
+- Detalhe da auditoria: `docs/estado/e108-backup-medido.md`.
