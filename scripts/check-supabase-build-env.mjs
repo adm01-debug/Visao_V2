@@ -79,7 +79,9 @@ const url = (env.VITE_SUPABASE_URL ?? '').trim();
 const BANCO_LOCAL = process.env.E2E_BANCO_LOCAL === '1';
 const URL_LOCAL = /^http:\/\/localhost:\d{2,5}$/;
 if (url && BANCO_LOCAL && URL_LOCAL.test(url)) {
-  console.log(`ℹ check:supabase-build-env — banco local de teste (${url}), formato da nuvem dispensado.`);
+  console.log(
+    `ℹ check:supabase-build-env — banco local de teste (${url}), formato da nuvem dispensado.`
+  );
 } else if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
   falhas.push(
     `VITE_SUPABASE_URL = "${url}" não tem a forma https://<ref>.supabase.co ` +

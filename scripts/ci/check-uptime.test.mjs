@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { decidir, primeiroFalho, sondar, sondarComRetentativa } from './check-uptime.mjs';
 
-const ok = (status = 200) => async () => new Response('ok', { status });
+const ok =
+  (status = 200) =>
+  async () =>
+    new Response('ok', { status });
 const fora = () => async () => {
   throw new Error('ECONNREFUSED');
 };

@@ -48,7 +48,11 @@ export async function sondar(url, { fetchImpl = fetch, timeoutMs = TIMEOUT_MS } 
     await res.text().catch(() => '');
     return { ok: res.status >= 200 && res.status < 300, status: res.status, erro: null };
   } catch (err) {
-    return { ok: false, status: null, erro: err?.name === 'AbortError' ? 'timeout' : String(err?.message ?? err) };
+    return {
+      ok: false,
+      status: null,
+      erro: err?.name === 'AbortError' ? 'timeout' : String(err?.message ?? err),
+    };
   } finally {
     clearTimeout(relogio);
   }
@@ -57,12 +61,19 @@ export async function sondar(url, { fetchImpl = fetch, timeoutMs = TIMEOUT_MS } 
 /** Tenta `alvos` inteiros, `TENTATIVAS` vezes cada, com espera entre as rodadas. */
 export async function sondarComRetentativa(
   alvos,
-  { fetchImpl = fetch, tentativas = TENTATIVAS, esperaMs = ESPERA_MS, dormir = dormirMs, timeoutMs = TIMEOUT_MS } = {}
+  {
+    fetchImpl = fetch,
+    tentativas = TENTATIVAS,
+    esperaMs = ESPERA_MS,
+    dormir = dormirMs,
+    timeoutMs = TIMEOUT_MS,
+  } = {}
 ) {
   const rodadas = [];
   for (let i = 1; i <= tentativas; i++) {
     const resultados = [];
-    for (const alvo of alvos) resultados.push({ alvo, ...(await sondar(alvo, { fetchImpl, timeoutMs })) });
+    for (const alvo of alvos)
+      resultados.push({ alvo, ...(await sondar(alvo, { fetchImpl, timeoutMs })) });
     rodadas.push(resultados);
     if (resultados.every((r) => r.ok)) return { ok: true, rodadas, tentativasUsadas: i };
     if (i < tentativas) await dormir(esperaMs);

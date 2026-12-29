@@ -421,7 +421,6 @@ Workflows anteriores preservados: 43. Os gatilhos e condições de cada arquivo 
 - `.github/workflows/qa-console-full.yml`
 - `.github/workflows/release.yml`
 - `.github/workflows/rollback.yml`
-- `.github/workflows/security-scan.yml`
 - `.github/workflows/security.yml`
 - `.github/workflows/semantic-release.yml`
 - `.github/workflows/size.yml`

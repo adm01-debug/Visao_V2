@@ -7,7 +7,10 @@ function cliente(state: string | null, erro: string | null = null) {
       select: () => ({
         eq: () => ({
           maybeSingle: () =>
-            Promise.resolve({ data: state === null ? null : { state }, error: erro ? { message: erro } : null }),
+            Promise.resolve({
+              data: state === null ? null : { state },
+              error: erro ? { message: erro } : null,
+            }),
         }),
       }),
     }),

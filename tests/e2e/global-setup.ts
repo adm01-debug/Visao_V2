@@ -70,12 +70,18 @@ function extractRef(url: string): string | null {
   const m = url.match(/^https?:\/\/([^.]+)\.supabase\.co/);
   if (m) return m[1];
   // Banco local de teste (`http://localhost:<porta>`, E106): nao ha ref de
-  // projeto. A ref aqui so nomeia a chave `sb-<ref>-auth-token` do localStorage,
-  // entao um rotulo fixo basta — devolver null abortava o seed e todas as rotas
-  // autenticadas caiam em /auth (medido em 2026-12-29, run 52575272541: 131
-  // falhas, todas com "[authSession] Rota /x redirecionou para .../auth").
-  if (/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/.test(url)) return 'local';
-  return null;
+  // projeto. A ref aqui só nomeia a chave `sb-<ref>-auth-token` do localStorage,
+  // entao ela tem de ser EXATAMENTE o que o `supabase-js` monta para essa URL,
+  // senao a sessao gravada fica invisivel para o app. O cliente usa
+  // ``sb-${new URL(baseUrl).hostname.split('.')[0]}-auth-token`` — para
+  // `localhost` e `sb-localhost-auth-token`; um rotulo fixo ('local') gravava
+  // `sb-local-auth-token` e toda rota autenticada caia em /auth (medido em
+  // 2026-12-29, run 52583641888: seed OK, 291 falhas de redirect).
+  try {
+    return new URL(url).hostname.split('.')[0] || null;
+  } catch {
+    return null;
+  }
 }
 
 function log(level: 'info' | 'warn' | 'error', msg: string) {

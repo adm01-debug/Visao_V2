@@ -72,8 +72,7 @@ export function periodoMensalAnterior(agora: Date): PeriodoMensal {
   const inicioFechado = Date.UTC(ano, mes - 1, 1);
   const inicioSeguinte = Date.UTC(ano, mes, 1);
   const inicioComparacao = Date.UTC(ano, mes - 2, 1);
-  const emIso = (utcMeiaNoite: number) =>
-    new Date(utcMeiaNoite - FUSO_BRASILIA_MS).toISOString();
+  const emIso = (utcMeiaNoite: number) => new Date(utcMeiaNoite - FUSO_BRASILIA_MS).toISOString();
   const fechado = new Date(inicioFechado);
   return {
     desdeIso: emIso(inicioFechado),

@@ -104,7 +104,7 @@ E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N
 E103,Publicar as edges alteradas automaticamente após o merge,5,N-297,ci,R3,M,E098 E102,E100 E101 E104 E105,D30,sim,pendente,,,,
 E104,Neutralizar a migration de agendamento que já foi superada,5,OBS-BANCO-01,banco,R2,P,E005,E101 E102 E103 E107,,não,pendente,,,,
 E105,Preparar um banco local descartável para os testes de tela,5,OBS-12-01,teste,R2,G,E104,E101 E103 E107 E108,D11,não,concluida,copilot,#927,n/a,2026-12-29
-E106,Trocar o CI dos testes de tela para o banco de teste,5,OBS-12-01,ci,R3,M,E105,E103 E107 E108 E109,D11,sim,pendente,,,,
+E106,Trocar o CI dos testes de tela para o banco de teste,5,OBS-12-01,ci,R3,M,E105,E103 E107 E108 E109,D11,sim,entregue,implementado,#938 commit 589dd0137,aguarda-verde,2026-12-30
 E107,Medir em produção quais telas de câmera e alarme já têm uso real,5,N-023 N-024 N-025 N-026 N-049 N-095,verificação,R0,P,E005,E105 E106 E108 E109,,não,concluida,copilot,#910,,2026-12-29
 E108,Confirmar o backup do banco e corrigir os guias de recuperação,5,N-293 N-278,verificação,R0,P,E005,E105 E106 E107 E110,,não,concluida,copilot,#911,,2026-12-29
 E109,Restaurar um backup em projeto descartável e medir o tempo,5,N-278,infra,R3,M,E108,E106 E107 E110 E111,D20,sim,pendente,,,,
@@ -112,8 +112,8 @@ E110,Ler os avisos de segurança e desempenho do Supabase,5,N-292,verificação,
 E111,Trocar por testes reais os que só conferem uma cópia do código dentro do próprio teste,5,N-403 N-402,teste,R0,M,E005,E108 E109 E110 E113,,não,concluida,copilot,#879,,2026-12-30
 E112,Atualizar a base de cobertura e fixar um piso que reprove queda,5,N-385 N-403,teste,R1,P,E111,E109 E110 E113 E114,,não,concluida,copilot,#884,,2026-12-30
 E113,Medir se o E2E está estável na main e abrir correção só para o que falhar,5,N-405,verificação,R0,P,E005,E110 E111 E112 E115,,não,concluida,copilot,#909,,2026-12-29
-E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-233,ci,R3,P,E005,E111 E112 E116 E117,,sim,entregue,copilot,#881,,2026-12-30
-E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,entregue,copilot,#882,,2026-12-30
+E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-233,ci,R3,P,E005,E111 E112 E116 E117,,sim,concluida,copilot,#938 commit 1f2645d6f,aguarda-aplicacao,2026-12-30
+E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,concluida,copilot,#938 commit df6c80828,aguarda-aplicacao,2026-12-30
 E116,"Apagar os workflows que fingem publicar, voltar versão ou aprovar PR",5,N-307 N-339 N-351 OBS-E-02,ci,R3,P,E005,E114 E115 E117 E118,,sim,pendente,,,,
 E117,Religar o ESLint como trava única e apagar as cópias que não bloqueiam,5,N-350,ci,R3,M,E005,E114 E116 E119 E120,,sim,pendente,,,,
 E118,Consertar três verificações locais que aprovam ou reprovam errado,5,N-356 N-362,teste,R1,P,E117,E114 E116 E119 E120,,não,concluida,copilot,#878,local,2026-12-30
@@ -126,7 +126,7 @@ E124,Aplicar todas as migrations num banco temporário a cada PR,5,N-358 OBS-16-
 E125,Rodar os gates e as provas de permissão do banco sobre o banco temporário,5,N-358 N-383,ci,R3,G,E099 E124,E120 E122 E127 E129,D10,sim,pendente,,,,
 E126,Fazer o Docker subir na porta certa e com as variáveis de vídeo que o app lê,5,N-309 N-310 N-031,infra,R3,M,E086,E124 E127 E128 E129,D02,sim,pendente,,,,
 E127,Gravar um único endereço oficial nos arquivos públicos e nas sondas,5,N-326,infra,R3,P,E006,E125 E126 E128 E129,D06,sim,pendente,,,,
-E128,Remover a trava de deploy por SLO que nunca mede nada,5,N-359,ci,R3,P,E005,E122 E124 E126 E127,D01,sim,pendente,,,,
+E128,Remover a trava de deploy por SLO que nunca mede nada,5,N-359,ci,R3,P,E005,E122 E124 E126 E127,D01,sim,concluida,entregue,#938 commit edf01323f,aguarda-aplicacao,2026-12-30
 E129,"Alinhar job, rotas e links dos alertas do Prometheus",5,N-323 N-324 N-325,infra,R3,P,E128,E125 E126 E127 E130,D01,sim,pendente,,,,
 E130,"Exigir lint, auditoria e suíte completa para mergear na main",5,N-350 N-352 N-353,ci,R3,P,E045 E117,E124 E126 E127 E129,D15,sim,pendente,,,,
 E131,Verificar a onda 5 no sistema em produção,5,"IDs das etapas E089 a E130 (53 itens, ver a matriz)",verificação,R0,M,E089 a E130,,,não,pendente,,,,

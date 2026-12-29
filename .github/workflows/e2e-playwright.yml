@@ -287,3 +287,13 @@ jobs:
         with:
           header: playwright-e2e
           path: playwright-summary.md
+
+      # Este job roda com `always()` para publicar o relatorio mesmo quando o teste
+      # quebra. Sem o passo abaixo ele terminava `success` com os shards cancelados
+      # ou pulados, e o run inteiro aparecia verde sem nenhum teste ter medido nada.
+      # A conclusao daqui passa a ser a dos shards.
+      - name: Reprovar quando os testes nao passaram
+        if: needs.playwright.result != 'success'
+        run: |
+          echo "::error::Os testes de tela terminaram como '${{ needs.playwright.result }}'. Este job so publica o relatorio; o resultado dele segue o dos shards."
+          exit 1
