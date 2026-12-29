@@ -210,9 +210,7 @@ const ROUTE_DESCRIPTIONS: Record<string, string> = {
   '/panic-events': 'Monitore eventos de pânico em tempo real',
   '/automation-rules': 'Configure regras de automação',
   '/notification-settings': 'Gerencie canais e regras de notificação',
-  ...(DEV_ROUTES_ENABLED
-    ? { '/coverage': 'Percentual de cobertura de testes por arquivo' }
-    : {}),
+  ...(DEV_ROUTES_ENABLED ? { '/coverage': 'Percentual de cobertura de testes por arquivo' } : {}),
 };
 
 export const PageTitle = React.forwardRef<HTMLDivElement, { className?: string }>(

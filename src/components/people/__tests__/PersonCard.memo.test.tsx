@@ -36,9 +36,7 @@ describe('PersonCard (E171)', () => {
 
   it('entrega a propria pessoa ao chamador', () => {
     const onView = vi.fn();
-    render(
-      <PersonCard person={pessoa} onView={onView} onEdit={vi.fn()} onDelete={vi.fn()} />,
-    );
+    render(<PersonCard person={pessoa} onView={onView} onEdit={vi.fn()} onDelete={vi.fn()} />);
 
     fireEvent.click(screen.getByText('Ana Souza'));
 
