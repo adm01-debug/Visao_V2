@@ -73,12 +73,12 @@ E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (
 E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,concluida,copilot,#815,,2026-12-27
 E073,Fazer o alto contraste ligar sozinho para quem pediu isso no sistema,4,OBS-A3-01,código-front,R1,P,E005,E072 E074 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/901,,2026-12-29
 E074,Apagar 5 peças de modelo nunca usadas e as 2 dependências que elas seguram,4,N-247,limpeza,R1,P,E005,E072 E073 E075 E076,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/903,,2026-12-29
-E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,concluida,,,,
+E075,Desenhar só as linhas visíveis na lista de Alertas de Evento,4,OBS-B2a-01,código-front,R1,M,E005,E072 E073 E074 E077,,não,concluida,copilot,#913,,2026-12-29
 E076,Apagar componentes duplicados de ui/ e 3 da raiz que nenhuma tela usa,4,N-247 N-221,limpeza,R1,M,E075,E073 E074 E077 E078,,não,concluida,,,,
-E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,concluida,,,,
+E077,Abrir a gravação arquivada a partir do selo de evidência,4,N-299,código-front,R1,M,E022,E075 E076 E078 E079,,não,concluida,copilot,#914,,2026-12-29
 E078,Remover comandos npm e scripts de shell que não fazem o que dizem,4,N-354 N-365,limpeza,R1,P,E005,E075 E076 E077 E079,,não,concluida,copilot,789,aguardando-ci,2026-12-26
 E079,"Tirar do menu de produção a tela Cobertura de Testes, que não tem dado para mostrar",4,N-401,código-front,R1,P,E005,E077 E078 E080 E081,,não,concluida,,https://github.com/adm01-debug/Visao_V2/pull/904,,2026-12-29
-E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,implementado,copilot,https://github.com/adm01-debug/Visao_V2/pull/905,aguardando-ci,2026-12-29
+E080,Desinstalar as 15 dependências que nenhum código importa,4,N-429 N-389,limpeza,R1,M,E005,E077 E079 E081 E082,,não,concluida,copilot,#905,aguardando-ci,2026-12-29
 E081,"Apagar 3 módulos sem uso de src/lib, os índices sem importador e corrigir o guia de tipos",4,N-399 N-430 N-435 OBS-15-05 N-434 OBS-A3-03,limpeza,R0,M,E005,E079 E080 E082 E083,,não,concluida,copilot,#884,,2026-12-30
 E082,"Remover 7 pastas de componente duplicado, a tela antiga de aviso e as peças soltas",4,OBS-15-02 OBS-15-03,limpeza,R0,P,E005,E080 E081 E083 E084,,não,concluida,implementado,,2026-12-27,
 E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313,limpeza,R0,P,E005,E081 E082 E084 E085,,não,concluida,implementado,,2026-12-27,
@@ -98,20 +98,20 @@ E096,Alinhar o banco recriado do zero com a produção,5,N-287 N-275,banco,R3,M,
 E097,Remover dados fictícios e scripts avulsos que apontam para a produção,5,N-288,limpeza,R1,P,E005,E092 E094 E100 E101,,não,entregue,copilot,#888,,2026-12-30
 E098,Mostrar quais edges em produção estão atrás do repositório,5,N-297,infra,R1,M,E005,E092 E094 E100 E101,,não,concluida,,PR-Visao_V2-E098,,2026-12-29
 E099,Criar o comando que roda as provas de permissão do banco num Postgres descartável,5,N-383,teste,R1,G,E005,E094 E100 E101 E103,,não,concluida,copilot,,,2026-12-29
-E100,Validar com schema o corpo das edges de equipamento,5,N-151,edge,R2,M,E005,E098 E099 E101 E102,,não,pendente,,,,
+E100,Validar com schema o corpo das edges de equipamento,5,N-151,edge,R2,M,E005,E098 E099 E101 E102,,não,concluida,copilot,pendente,,2026-12-29
 E101,"Validar com schema o corpo das edges de mídia, evidência e administração",5,N-151,edge,R2,M,E005,E099 E100 E102 E103,,não,concluida,copilot,,,2026-12-29
 E102,Declarar as 90 edges no config.toml com o acesso que vale em produção,5,N-301,infra,R2,M,E005,E100 E101 E104 E106,,não,pendente,,,,
 E103,Publicar as edges alteradas automaticamente após o merge,5,N-297,ci,R3,M,E098 E102,E100 E101 E104 E105,D30,sim,pendente,,,,
 E104,Neutralizar a migration de agendamento que já foi superada,5,OBS-BANCO-01,banco,R2,P,E005,E101 E102 E103 E107,,não,pendente,,,,
 E105,Preparar um banco local descartável para os testes de tela,5,OBS-12-01,teste,R2,G,E104,E101 E103 E107 E108,D11,não,concluida,copilot,#927,n/a,2026-12-29
 E106,Trocar o CI dos testes de tela para o banco de teste,5,OBS-12-01,ci,R3,M,E105,E103 E107 E108 E109,D11,sim,pendente,,,,
-E107,Medir em produção quais telas de câmera e alarme já têm uso real,5,N-023 N-024 N-025 N-026 N-049 N-095,verificação,R0,P,E005,E105 E106 E108 E109,,não,pendente,,,,
-E108,Confirmar o backup do banco e corrigir os guias de recuperação,5,N-293 N-278,verificação,R0,P,E005,E105 E106 E107 E110,,não,pendente,,,,
+E107,Medir em produção quais telas de câmera e alarme já têm uso real,5,N-023 N-024 N-025 N-026 N-049 N-095,verificação,R0,P,E005,E105 E106 E108 E109,,não,concluida,copilot,#910,,2026-12-29
+E108,Confirmar o backup do banco e corrigir os guias de recuperação,5,N-293 N-278,verificação,R0,P,E005,E105 E106 E107 E110,,não,concluida,copilot,#911,,2026-12-29
 E109,Restaurar um backup em projeto descartável e medir o tempo,5,N-278,infra,R3,M,E108,E106 E107 E110 E111,D20,sim,pendente,,,,
 E110,Ler os avisos de segurança e desempenho do Supabase,5,N-292,verificação,R0,P,E005,E108 E109 E111 E112,,não,pendente,,,,
 E111,Trocar por testes reais os que só conferem uma cópia do código dentro do próprio teste,5,N-403 N-402,teste,R0,M,E005,E108 E109 E110 E113,,não,concluida,copilot,#879,,2026-12-30
 E112,Atualizar a base de cobertura e fixar um piso que reprove queda,5,N-385 N-403,teste,R1,P,E111,E109 E110 E113 E114,,não,concluida,copilot,#884,,2026-12-30
-E113,Medir se o E2E está estável na main e abrir correção só para o que falhar,5,N-405,verificação,R0,P,E005,E110 E111 E112 E115,,não,pendente,,,,
+E113,Medir se o E2E está estável na main e abrir correção só para o que falhar,5,N-405,verificação,R0,P,E005,E110 E111 E112 E115,,não,concluida,copilot,#909,,2026-12-29
 E114,Apagar os workflows de qualidade que ficam verdes sem medir nada,5,N-351 N-233,ci,R3,P,E005,E111 E112 E116 E117,,sim,entregue,copilot,#881,,2026-12-30
 E115,Decidir com medição quais suítes de tela passam a travar o merge,5,N-352,ci,R3,M,E114,E111 E113 E116 E119,,sim,entregue,copilot,#882,,2026-12-30
 E116,"Apagar os workflows que fingem publicar, voltar versão ou aprovar PR",5,N-307 N-339 N-351 OBS-E-02,ci,R3,P,E005,E114 E115 E117 E118,,sim,pendente,,,,
@@ -131,9 +131,9 @@ E129,"Alinhar job, rotas e links dos alertas do Prometheus",5,N-323 N-324 N-325,
 E130,"Exigir lint, auditoria e suíte completa para mergear na main",5,N-350 N-352 N-353,ci,R3,P,E045 E117,E124 E126 E127 E129,D15,sim,pendente,,,,
 E131,Verificar a onda 5 no sistema em produção,5,"IDs das etapas E089 a E130 (53 itens, ver a matriz)",verificação,R0,M,E089 a E130,,,não,pendente,,,,
 E132,Fazer a foto da pessoa abrir em todas as telas,6,N-064,código-front,R1,P,E005,E133 E134 E135 E136,,não,concluida,copilot,793,,2026-12-29
-E133,Contar no painel o tempo até a primeira imagem do player principal,6,N-330,código-front,R1,P,E005,E132 E135 E136 E137,,não,entregue,,#893,,
+E133,Contar no painel o tempo até a primeira imagem do player principal,6,N-330,código-front,R1,P,E005,E132 E135 E136 E137,,não,concluida,copilot,#893,,2026-12-29
 E134,"Cobrir com teste a conexão, a troca de protocolo e a reconexão do player",6,N-367 N-369,teste,R1,M,E005,E132 E135 E136 E137,,não,concluida,,896,,2026-12-29
-E135,Cobrir o reconhecimento facial ao vivo e avisar quando a lista de pessoas não carregou,6,N-367,código-front,R1,M,E005,E133 E134 E136 E137,,não,pendente,,,,
+E135,Cobrir o reconhecimento facial ao vivo e avisar quando a lista de pessoas não carregou,6,N-367,código-front,R1,M,E005,E133 E134 E136 E137,,não,concluida,copilot,#895,,2026-12-29
 E136,Medir a leitura de placas com 30 fotos e uma câmera real,6,N-069,verificação,R2,M,E005 E056,E134 E135 E137 E138,,não,pendente,,,,
 E137,Testar as edges de IA e impedir comparação facial aprovada abaixo do corte,6,N-374,edge,R2,G,E067,E134 E135 E136 E138,,não,pendente,,,,
 E138,Dar ao servidor de vídeo de produção uma configuração com API e login,6,N-033 N-086,infra,R3,M,E005,E134 E135 E136 E137,,sim,pendente,,,,
@@ -141,7 +141,7 @@ E139,Adaptar a autorização de envio ao formato que o MediaMTX manda,6,N-034,ed
 E140,Subir o servidor de vídeo e provar com uma câmera sintética,6,N-033,infra,R3,M,E138 E139,E134 E135 E136 E137,D05,sim,pendente,,,,
 E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,pendente,,,,
 E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,implementado,,897,,
-E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,implementado,,https://github.com/adm01-debug/Visao_V2/pull/899,,2026-12-29
+E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,concluida,copilot,#899,,2026-12-29
 E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,implementado,,,,
 E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,pendente,,,,
 E146,Executar de fato os reinícios de stream e registrar o resultado,6,N-041,edge,R3,M,E009 E144,E145 E147 E148 E149,,sim,pendente,,,,
@@ -190,7 +190,7 @@ E188,"Juntar os guias de segurança em um só, fiel ao código, com contato e ca
 E189,Reescrever os guias de monitoramento com o que existe de verdade,8,N-316 N-317 N-321 N-332,docs,R0,P,E070,E185 E186 E187 E188,D01,não,entregue,copilot,#887,,2026-12-30
 E190,Verificar a onda 8 no sistema em produção,8,"IDs das etapas E171 a E189 (62 itens, ver a matriz)",verificação,R0,M,E171 a E189,,,não,pendente,,,,
 E191,Marcar como histórico os relatórios que afirmam entregas inexistentes,9,N-240 OBS-D-01,docs,R0,P,E084,E192 E194,,não,concluida,implementado,,2026-12-27,
-E192,Alinhar os guias de desempenho ao que o código faz e ao que foi medido,9,N-271 N-272 N-263,docs,R0,P,E092,E191 E193 E194,,não,entregue,copilot,#890,,2026-12-30
+E192,Alinhar os guias de desempenho ao que o código faz e ao que foi medido,9,N-271 N-272 N-263,docs,R0,P,E092,E191 E193 E194,,não,concluida,copilot,#890,,2026-12-29
 E193,Encerrar o plano de migração da Lovable com o estado verdadeiro,9,N-279,docs,R0,P,E046 E049,E192 E194,D31,não,concluida,implementado,,2026-12-27,
 E194,Marcar no ESTADO_ATUAL e na auditoria o que já foi resolvido,9,OBS-ESTADO-02,docs,R0,P,E003,E191 E192 E193,,não,concluida,,#891,,
 E195,"Reconciliar o inventário da auditoria, de N-001 a N-225",9,"N-001 a N-225, só os 112 em aberto (matriz)",docs,R0,M,E190 E194,,,não,pendente,,,,
