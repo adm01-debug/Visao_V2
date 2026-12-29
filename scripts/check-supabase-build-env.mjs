@@ -71,7 +71,16 @@ for (const nome of OBRIGATORIAS) {
 }
 
 const url = (env.VITE_SUPABASE_URL ?? '').trim();
-if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
+// Banco local de teste (E106): o E2E sobe o Supabase em `http://localhost:<porta>`
+// e é contra ele que o app precisa falar durante os testes de tela. O formato
+// `https://<ref>.supabase.co` continua obrigatório para qualquer outro endereço,
+// então o gate que evitou a tela branca de 2026-12-02 não afrouxa em produção.
+// `E2E_BANCO_LOCAL=1` só existe no job do Playwright, nunca no build do Vercel.
+const BANCO_LOCAL = process.env.E2E_BANCO_LOCAL === '1';
+const URL_LOCAL = /^http:\/\/localhost:\d{2,5}$/;
+if (url && BANCO_LOCAL && URL_LOCAL.test(url)) {
+  console.log(`ℹ check:supabase-build-env — banco local de teste (${url}), formato da nuvem dispensado.`);
+} else if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
   falhas.push(
     `VITE_SUPABASE_URL = "${url}" não tem a forma https://<ref>.supabase.co ` +
       `(<ref> = 20 caracteres minúsculos/dígitos).`
