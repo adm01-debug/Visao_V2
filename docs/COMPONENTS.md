@@ -127,15 +127,6 @@ interface LoadingProps {
 
 ---
 
-## 9. Storybook
-
-```bash
-npm run storybook
-# 276 stories disponíveis
-```
-
----
-
 ## 10. Criando Componentes
 
 ```tsx
