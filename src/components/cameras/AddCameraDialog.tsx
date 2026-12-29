@@ -33,6 +33,8 @@ import { LivePreviewPlayer } from './LivePreviewPlayer';
 import { RelayAgentSelector } from '@/components/ptz/RelayAgentSelector';
 import { RelayHealthWatchdog } from '@/components/ptz/RelayHealthWatchdog';
 import { PrivateHostBlockedWizard, type PrivateHostResolution } from './PrivateHostBlockedWizard';
+import { AddCameraDiscoverCard } from './AddCameraDiscoverCard';
+import { AddCameraPtzCard } from './AddCameraPtzCard';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -137,7 +139,7 @@ interface AutoDiscoverErrorDetail {
   testedPorts: number[];
 }
 
-interface AutoDiscoverState {
+export interface AutoDiscoverState {
   loading: boolean;
   ok: boolean | null;
   message: string | null;
@@ -184,7 +186,7 @@ interface PortProbePayload {
   next_step?: string | null;
 }
 
-interface RelayAgentOption {
+export interface RelayAgentOption {
   id: string;
   name: string;
   last_seen_at: string | null;

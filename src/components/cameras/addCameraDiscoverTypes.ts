@@ -1,0 +1,38 @@
+/**
+ * VISÃO — E186: tipos de descoberta compartilhados entre o diálogo de cadastro
+ * e o card de descoberta ONVIF.
+ *
+ * Vivem num módulo próprio para o card não depender do diálogo (e o diálogo não
+ * depender de si mesmo numa importação circular).
+ */
+
+export interface AutoDiscoverErrorDetail {
+  code: string;
+  title: string;
+  hint: string;
+  steps: string[];
+  testedPorts: number[];
+}
+
+export interface AutoDiscoverState {
+  loading: boolean;
+  ok: boolean | null;
+  message: string | null;
+  errorDetail: AutoDiscoverErrorDetail | null;
+  host: string;
+  allowPrivate: boolean;
+  manualMode: boolean;
+  manualPort: string;
+  relayAgentId: string;
+  /** Perfil ONVIF/OEM resolvido pelo edge (`onvif-autodiscover`). */
+  profileId: string | null;
+  /** Nome amigável (ex.: "XiongMai NVR NBD80X (Usecam OEM)"). */
+  profileDisplayName: string | null;
+}
+
+export interface RelayAgentOption {
+  id: string;
+  name: string;
+  last_seen_at: string | null;
+  network_cidr: string | null;
+}
