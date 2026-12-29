@@ -3,10 +3,7 @@
 npm install dompurify sanitize-html --save
 
 # Install quality dependencies
-npm install msw @testing-library/user-event --save-dev
-
-# Install PWA support
-npm install vite-plugin-pwa --save-dev
+npm install @testing-library/user-event --save-dev
 
 # Install Storybook
 npx storybook@latest init --skip-install
