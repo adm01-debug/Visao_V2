@@ -27,9 +27,16 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import type { NvrChannelRow, StatusFilter } from './nvrTypes';
+import type {
+  AutoRefreshSeconds,
+  MosaicCols,
+  NvrChannelRow,
+  SortMode,
+  StatusFilter,
+} from './nvrTypes';
 
 export interface NvrChannelsMosaicProps {
   all: NvrChannelRow[];
@@ -38,18 +45,11 @@ export interface NvrChannelsMosaicProps {
   dataUpdatedAt: number;
   realtimeStatus: 'connecting' | 'live' | 'polling';
   lastRealtimeAt: Date | null;
-  mosaicCols: '2' | '3' | '4';
+  mosaicCols: MosaicCols;
   search: string;
   statusFilter: StatusFilter;
-  sortMode: 'channel-asc' | 'channel-desc' | 'name-asc';
-  autoRefreshSeconds: 0 | 10 | 30 | 60;
-  channelErrors: Record<string, string>;
-  channelRetrying: Record<string, boolean>;
-  statusBadge: (status: string | null) => ReactNode;
-  onSearchChange: (value: string) => void;
-  onStatusFilterChange: (value: StatusFilter) => void;
-  onSortModeChange: (value: 'channel-asc' | 'channel-desc' | 'name-asc') => void;
-  onAutoRefreshChange: (value: 0 | 10 | 30 | 60) => void;
+  sortMode: SortMode;
+  autoRefreshSeconds: AutoRefreshSeconds;
   autoRefreshPaused: boolean;
   onToggleAutoRefreshPaused: () => void;
   onRefetch: () => void;
@@ -59,6 +59,13 @@ export interface NvrChannelsMosaicProps {
   onRestoreDefault: () => void;
   onExportCSV: () => void;
   onExportPDF: () => void;
+  channelErrors: Record<string, string>;
+  channelRetrying: Record<string, boolean>;
+  statusBadge: (status: string | null) => ReactNode;
+  onSearchChange: (value: string) => void;
+  onStatusFilterChange: (value: StatusFilter) => void;
+  onSortModeChange: (value: SortMode) => void;
+  onAutoRefreshChange: (value: AutoRefreshSeconds) => void;
   onClearFilters: () => void;
   onRefreshChannel: (channelId: string) => void;
   onOpenFullscreen: (channelId: string) => void;
@@ -76,13 +83,6 @@ export function NvrChannelsMosaic({
   statusFilter,
   sortMode,
   autoRefreshSeconds,
-  channelErrors,
-  channelRetrying,
-  statusBadge,
-  onSearchChange,
-  onStatusFilterChange,
-  onSortModeChange,
-  onAutoRefreshChange,
   autoRefreshPaused,
   onToggleAutoRefreshPaused,
   onRefetch,
@@ -92,12 +92,18 @@ export function NvrChannelsMosaic({
   onRestoreDefault,
   onExportCSV,
   onExportPDF,
+  channelErrors,
+  channelRetrying,
+  statusBadge,
+  onSearchChange,
+  onStatusFilterChange,
+  onSortModeChange,
+  onAutoRefreshChange,
   onClearFilters,
   onRefreshChannel,
   onOpenFullscreen,
 }: NvrChannelsMosaicProps) {
   return (
-  <TabsContent value="mosaic">
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -142,7 +148,7 @@ export function NvrChannelsMosaic({
               type="single"
               size="sm"
               value={sortMode}
-              onValueChange={(v) => v && onSortModeChange(v as 'channel-asc' | 'channel-desc' | 'name-asc')}
+              onValueChange={(v) => v && onSortModeChange(v as SortMode)}
               aria-label="Ordenação dos canais"
             >
               <ToggleGroupItem value="channel-asc" aria-label="Canal crescente">
@@ -162,7 +168,7 @@ export function NvrChannelsMosaic({
               onValueChange={(v) => {
                 if (!v) return;
                 const n = Number(v);
-                if (n === 0 || n === 10 || n === 30 || n === 60) onAutoRefreshChange(n as 0 | 10 | 30 | 60);
+                if (n === 0 || n === 10 || n === 30 || n === 60) onAutoRefreshChange(n);
               }}
               aria-label="Intervalo de auto-refresh"
             >
@@ -178,16 +184,10 @@ export function NvrChannelsMosaic({
               variant="outline"
               onClick={onToggleAutoRefreshPaused}
               disabled={autoRefreshSeconds === 0}
-              aria-label={
-                autoRefreshPaused ? 'Retomar auto-refresh' : 'Pausar auto-refresh'
-              }
+              aria-label={autoRefreshPaused ? 'Retomar auto-refresh' : 'Pausar auto-refresh'}
               title={autoRefreshPaused ? 'Retomar' : 'Pausar'}
             >
-              {autoRefreshPaused ? (
-                <Play className="h-4 w-4" />
-              ) : (
-                <Pause className="h-4 w-4" />
-              )}
+              {autoRefreshPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
             </Button>
             <Button
               size="sm"
@@ -196,9 +196,7 @@ export function NvrChannelsMosaic({
               disabled={isFetching}
               aria-label="Atualizar canais agora"
             >
-              <RefreshCw
-                className={'h-4 w-4 ' + (isFetching ? 'animate-spin' : '')}
-              />
+              <RefreshCw className={'h-4 w-4 ' + (isFetching ? 'animate-spin' : '')} />
             </Button>
             <Button
               size="sm"
@@ -245,10 +243,8 @@ export function NvrChannelsMosaic({
         {all.length > 0 && (
           <div className="flex items-center justify-between text-xs text-muted-foreground gap-2 flex-wrap">
             <span className="flex items-center gap-2">
-              Exibindo{' '}
-              <strong className="text-foreground">{filtered.length}</strong> de{' '}
-              <strong className="text-foreground">{all.length}</strong>{' '}
-              canais
+              Exibindo <strong className="text-foreground">{filtered.length}</strong> de{' '}
+              <strong className="text-foreground">{all.length}</strong> canais
               {(search || statusFilter !== 'all' || sortMode !== 'channel-asc') && (
                 <button
                   type="button"
@@ -296,25 +292,20 @@ export function NvrChannelsMosaic({
               )}
               {dataUpdatedAt > 0 && (
                 <span aria-live="polite">
-                  Atualizado{' '}
-                  {new Date(dataUpdatedAt).toLocaleTimeString('pt-BR')}
+                  Atualizado {new Date(dataUpdatedAt).toLocaleTimeString('pt-BR')}
                 </span>
               )}
             </span>
           </div>
         )}
 
-        {isLoading && (
-          <p className="text-sm text-muted-foreground">Carregando canais…</p>
-        )}
+        {isLoading && <p className="text-sm text-muted-foreground">Carregando canais…</p>}
         {!isLoading && all.length === 0 && (
           <p className="text-sm text-muted-foreground">Nenhum canal disponível.</p>
         )}
         {all.length > 0 && filtered.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Nenhum canal corresponde ao filtro atual.
-            </p>
-          )}
+          <p className="text-sm text-muted-foreground">Nenhum canal corresponde ao filtro atual.</p>
+        )}
         {filtered.length > 0 && (
           <div
             className={
@@ -372,7 +363,7 @@ export function NvrChannelsMosaic({
                       type="button"
                       onClick={(e) => {
                         e.preventDefault();
-                        void refreshChannel(c.id);
+                        onRefreshChannel(c.id);
                       }}
                       disabled={retrying}
                       className={
@@ -420,6 +411,5 @@ export function NvrChannelsMosaic({
         )}
       </CardContent>
     </Card>
-  </TabsContent>
   );
 }

@@ -63,8 +63,6 @@ import type {
   StatusFilter,
 } from './nvr/nvrTypes';
 
-
-
 function statusBadge(status: string | null): React.JSX.Element {
   if (status === 'online') {
     return (

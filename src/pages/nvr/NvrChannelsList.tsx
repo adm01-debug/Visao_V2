@@ -39,26 +39,21 @@ export function NvrChannelsList({
   onRefreshChannel,
 }: NvrChannelsListProps) {
   return (
-  <TabsContent value="list">
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Radio className="h-5 w-5 text-primary" aria-hidden /> Canais
         </CardTitle>
-        <CardDescription>
-          Status por canal (atualização automática a cada 30 s).
-        </CardDescription>
+        <CardDescription>Status por canal (atualização automática a cada 30 s).</CardDescription>
       </CardHeader>
       <CardContent>
-        {channelsQuery.isLoading && (
-          <p className="text-sm text-muted-foreground">Carregando canais…</p>
-        )}
-        {channelsQuery.data && channelsQuery.data.length === 0 && (
+        {isLoading && <p className="text-sm text-muted-foreground">Carregando canais…</p>}
+        {data.length === 0 && !isLoading && (
           <p className="text-sm text-muted-foreground">
             Nenhum canal associado. Recadastre o NVR para provisionar os canais.
           </p>
         )}
-        {channelsQuery.data && channelsQuery.data.length > 0 && (
+        {data.length > 0 && (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
@@ -70,7 +65,7 @@ export function NvrChannelsList({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {channelsQuery.data.map((c) => {
+                {data.map((c) => {
                   const err = channelErrors[c.id];
                   const retrying = channelRetrying[c.id] === true;
                   return (
@@ -92,7 +87,7 @@ export function NvrChannelsList({
                               </span>
                               <button
                                 type="button"
-                                onClick={() => dismissChannelError(c.id)}
+                                onClick={() => onDismissError(c.id)}
                                 className="ml-1 rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                 aria-label="Descartar erro"
                               >
@@ -108,15 +103,13 @@ export function NvrChannelsList({
                           <Button
                             size="sm"
                             variant={err ? 'destructive' : 'outline'}
-                            onClick={() => void refreshChannel(c.id)}
+                            onClick={() => onRefreshChannel(c.id)}
                             disabled={retrying}
                             aria-label={`Atualizar canal ${c.channel_number ?? c.name}`}
                             title={err ? 'Tentar novamente' : 'Atualizar canal'}
                           >
                             <RefreshCw
-                              className={
-                                'h-3.5 w-3.5 ' + (retrying ? 'animate-spin' : '')
-                              }
+                              className={'h-3.5 w-3.5 ' + (retrying ? 'animate-spin' : '')}
                             />
                           </Button>
                           <Button asChild size="sm" variant="outline">
@@ -133,6 +126,5 @@ export function NvrChannelsList({
         )}
       </CardContent>
     </Card>
-  </TabsContent>
   );
 }
