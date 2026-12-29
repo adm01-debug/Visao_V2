@@ -3,6 +3,7 @@ import { Route } from 'react-router-dom';
 import { withRouteErrorBoundary } from '@/components/withRouteErrorBoundary';
 import { ProtectedLayoutRoute } from './_interno/ProtectedLayoutRoute';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { DEV_ROUTES_ENABLED } from './_interno/flags';
 
 const AlarmSchemesPage = lazy(() => import('@/pages/AlarmSchemesPage'));
 const BandwidthMonitorPage = lazy(() => import('@/pages/BandwidthMonitorPage'));
@@ -70,16 +71,20 @@ export const analiseBRoutes = (
         </ProtectedLayoutRoute>
       }
     />
-    <Route
-      path="/coverage"
-      element={
-        <ProtectedLayoutRoute>
-          <ProtectedRoute minRole="admin">
-            {withRouteErrorBoundary(<CoveragePage />, 'Cobertura de Testes')}
-          </ProtectedRoute>
-        </ProtectedLayoutRoute>
-      }
-    />
+    {/* E079: a tela le /coverage-report.json, que so existe como artefato do CI.
+        Em producao a Vercel devolve o HTML do app e a leitura falha; fica so no dev. */}
+    {DEV_ROUTES_ENABLED && (
+      <Route
+        path="/coverage"
+        element={
+          <ProtectedLayoutRoute>
+            <ProtectedRoute minRole="admin">
+              {withRouteErrorBoundary(<CoveragePage />, 'Cobertura de Testes')}
+            </ProtectedRoute>
+          </ProtectedLayoutRoute>
+        }
+      />
+    )}
     <Route
       path="/operations"
       element={
