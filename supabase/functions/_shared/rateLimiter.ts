@@ -119,7 +119,7 @@ export const PREFIXOS_PERSISTENTES = [
 ] as const;
 
 export type ResultadoDoLimite =
-  | { allowed: true; remaining: number; resetAt: number; modo: 'banco' | 'memoria' }
+  | { allowed: true; remaining: number; resetAt: number; modo: 'banco' | 'memoria' | 'interna' }
   | { allowed: false; response: Response; modo: 'banco' | 'memoria' };
 
 /**
@@ -155,6 +155,15 @@ function clienteServico() {
 }
 
 const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
+
+/**
+ * Função nossa chamando outra, com a chave de serviço (hoje, `public-api` chama `compare-faces`).
+ * Não tem pessoa: contada aqui, todas dividiriam uma conta só. O limite dela é o de quem chamou.
+ */
+function chamadaInterna(req: Request): boolean {
+  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  return Boolean(chave) && req.headers.get('Authorization') === `Bearer ${chave}`;
+}
 
 /**
  * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
@@ -194,6 +203,14 @@ export async function checkRateLimitPersistente(
   corsHeaders: Record<string, string>,
   buscarSub?: (req: Request) => Promise<string | null>
 ): Promise<ResultadoDoLimite> {
+  if (chamadaInterna(req)) {
+    return {
+      allowed: true,
+      remaining: config.maxRequests,
+      resetAt: Date.now() + config.windowMs,
+      modo: 'interna',
+    };
+  }
   const chave = await chaveDoLimite(req, prefixo, buscarSub);
   const permitido = await consumirNoBanco(chave, config);
 
