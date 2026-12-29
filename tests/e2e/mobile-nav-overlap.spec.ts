@@ -69,7 +69,9 @@ test.describe('BottomNav não cobre conteúdo (multi-viewport mobile)', () => {
       for (const { path, name } of PAGES) {
         test(`${name}: último conteúdo acima da BottomNav`, async ({ page }, testInfo) => {
           const ready = await gotoAuthenticated(page, path, { waitUntil: 'domcontentloaded' });
-          if (!ready) return;
+          // E115: `return` puro fazia o Playwright contar o teste como APROVADO sem
+          // medir nada. `test.skip` registra o motivo e sai como skip no relatório.
+          test.skip(!ready, 'Sem sessão autenticada: a rota caiu em /auth e nada foi medido.');
 
           await page.waitForSelector('[data-app-scroll]', { timeout: 10000 }).catch(() => {});
 
