@@ -182,6 +182,13 @@ jobs:
               ;;
           esac
           host=$(echo "$url" | sed -E 's#^https?://([^/]+).*#\1#')
+          # O banco local de teste mora em localhost:<porta>; o `getent hosts localhost`
+          # do runner falha porque o /etc/hosts do container nao tem essa entrada
+          # (medido em 2026-12-29, run 52569681962: "localhost:54531 nao resolve").
+          # Para ele a checagem de DNS nao se aplica.
+          case "$host" in
+            localhost|127.0.0.1|0.0.0.0) host='' ;;
+          esac
           if [ -n "$host" ] && ! getent hosts "$host" > /dev/null; then
             echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (corrija o banco local de teste do job)."
             exit 1
