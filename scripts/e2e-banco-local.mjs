@@ -2,55 +2,45 @@
 /**
  * Sobe um banco Supabase LOCAL descartavel para os testes de tela (E2E).
  *
- * Por que existe: `.env.test` ja aponta para `http://localhost:54321`, mas nada
+ * Por que existe: `.env.test` aponta para `http://localhost:54321`, mas nada
  * subia esse banco. Sem ele, `tests/e2e/global-setup.ts` cria usuario de teste e
- * troca o papel dele pelo `service_role` no projeto que estiver configurado Ã¢â‚¬â€ e
- * em 02/12/2026 esse projeto era o de producao (12-SESSAO Ã‚Â§5.5).
+ * troca o papel dele pelo `service_role` no projeto que estiver configurado — e
+ * em 02/12/2026 esse projeto era o de producao (12-SESSAO §5.5).
  *
  * Travas:
  *   * Nunca aponta para a nuvem: recusa se `VITE_SUPABASE_URL`/`SUPABASE_URL`
  *     do ambiente apontar para fora do loopback (`*.supabase.co` e afins).
- *   * Trabalha num diretorio proprio (`supabase/.temp/e2e-local`) com project_id
- *     `visao-e2e-local` e portas proprias. Assim nao colide com o `supabase
- *     start` de outro projeto na mesma maquina e nao encosta no `.temp` do
- *     projeto real.
- *   * So aplica migrations e seed; nao roda spec sozinho.
+ *   * Trabalha num diretorio proprio (`supabase/.temp/e2e-local`), com
+ *     project_id `visao-e2e-local` e portas proprias: nao colide com o
+ *     `supabase start` de outro projeto na mesma maquina.
+ *   * So aplica migrations; nao roda spec sozinho.
  *
  * Uso:
- *   node scripts/e2e-banco-local.mjs            # sobe, aplica migrations e seed, imprime as variaveis
+ *   node scripts/e2e-banco-local.mjs            # sobe e imprime as variaveis
  *   node scripts/e2e-banco-local.mjs --json     # mesma coisa, saida JSON
  *   node scripts/e2e-banco-local.mjs --parar    # derruba o banco local
  *
  * Saida: exit 0 quando o banco esta pronto; exit 1 quando falha; exit 2 quando
  * o ambiente pede a nuvem (medicao recusada) ou falta a CLI.
+ *
+ * LIMITE CONHECIDO (medido em 29/12/2026): o `db reset` aplica as migrations
+ * como `postgres`, que nao e dono de `auth.users`. A
+ * `20261208193000_bootstrap_perfil_signup.sql` recria um gatilho nessa tabela e
+ * para em `must be owner of relation users`. O banco sobe com o schema publico
+ * aplicado ate a migration 20261208192000 e o script termina com exit 1 e a
+ * causa na mao. Producao nao passa por `db reset`, por isso nao e afetada.
  */
 import { spawnSync } from 'node:child_process';
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const CLI = 'supabase';
 const VERSION = '3.4.0'; // versao que o repo ja usa; fixa para o banco nao mudar sozinho
-const SEED = 'tests/e2e/seed.local.sql';
 const WORKDIR = join('supabase', '.temp', 'e2e-local');
-const SEED_ESPERADO = join(WORKDIR, 'seed', 'e2e-local.sql');
 
 // Portas fora da faixa padrao do CLI (54321-54324) para nao brigar com outro
 // projeto local aberto na mesma maquina.
-const PORTAS = {
-  api: 54531,
-  db: 54532,
-  shadow: 54533,
-  studio: 54534,
-  inbucket: 54535,
-  analytics: 54536,
-};
+const PORTAS = { api: 54531, db: 54532, shadow: 54533 };
 
 const args = process.argv.slice(2);
 const json = args.includes('--json');
@@ -84,83 +74,83 @@ function conferirAmbiente() {
   }
 }
 
-function rodar(comando, extras = []) {
+/** Roda a CLI no workdir de teste. `permitirErro` devolve a saida sem sair. */
+function rodar(comando, extras = [], permitirErro = false) {
   const r = spawnSync(CLI, ['--workdir', WORKDIR, comando, ...extras], {
     encoding: 'utf8',
     stdio: 'pipe',
   });
-  if (r.status !== 0) {
-    const saida = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.trim().split('\n').slice(-8).join('\n');
-    falhar(`\`supabase ${comando}\` falhou:\n${saida}`);
+  const saida = `${r.stdout ?? ''}\n${r.stderr ?? ''}`.trim();
+  if (r.status !== 0 && !permitirErro) {
+    falhar(`\`supabase ${comando}\` falhou:\n${saida.split('\n').slice(-8).join('\n')}`);
   }
-  return `${r.stdout ?? ''}${r.stderr ?? ''}`;
+  return { ok: r.status === 0, saida };
 }
 
-/** Copia o config do repo e troca project_id e portas para o ambiente de teste. */
+/** Copia o config do repo, troca o project_id e acrescenta as secoes de porta. */
 function montarWorkdir() {
   mkdirSync(join(WORKDIR, 'supabase'), { recursive: true });
-  mkdirSync(join(WORKDIR, 'seed'), { recursive: true });
-  const origem = readFileSync('supabase/config.toml', 'utf8');
+
   // O config do repo declara so `project_id` e os blocos de edge function.
   // Aqui entram as secoes que o `supabase start` precisa, com portas proprias.
   const destino =
-    origem.replace(/^project_id\s*=\s*".*"$/m, 'project_id = "visao-e2e-local"') +
-    `
-[api]
-port = ${PORTAS.api}
-schemas = ["public", "graphql_public"]
-extra_search_path = ["public", "extensions"]
-max_rows = 1000
-
-[db]
-port = ${PORTAS.db}
-shadow_port = ${PORTAS.shadow}
-major_version = 15
-
-[db.seed]
-enabled = false
-
-[studio]
-enabled = false
-port = ${PORTAS.studio}
-
-[inbucket]
-enabled = false
-port = ${PORTAS.inbucket}
-
-[auth]
-enabled = true
-site_url = "http://localhost:${PORTAS.api}"
-jwt_expiry = 3600
-enable_signup = true
-
-[auth.email]
-enable_signup = true
-enable_confirmations = false
-
-[storage]
-enabled = true
-file_size_limit = "50MiB"
-`;
+    readFileSync('supabase/config.toml', 'utf8').replace(
+      /^project_id\s*=\s*".*"$/m,
+      'project_id = "visao-e2e-local"'
+    ) +
+    [
+      '',
+      '[api]',
+      `port = ${PORTAS.api}`,
+      'schemas = ["public", "graphql_public"]',
+      'extra_search_path = ["public", "extensions"]',
+      'max_rows = 1000',
+      '',
+      '[db]',
+      `port = ${PORTAS.db}`,
+      `shadow_port = ${PORTAS.shadow}`,
+      'major_version = 15',
+      '',
+      '[db.seed]',
+      'enabled = false',
+      '',
+      '[studio]',
+      'enabled = false',
+      '',
+      '[inbucket]',
+      'enabled = false',
+      '',
+      '[auth]',
+      'enabled = true',
+      `site_url = "http://localhost:${PORTAS.api}"`,
+      'jwt_expiry = 3600',
+      'enable_signup = true',
+      '',
+      '[auth.email]',
+      'enable_signup = true',
+      'enable_confirmations = false',
+      '',
+      '[storage]',
+      'enabled = true',
+      'file_size_limit = "50MiB"',
+      '',
+    ].join('\n');
   writeFileSync(join(WORKDIR, 'supabase', 'config.toml'), destino);
 
   // O config referencia `functions/<nome>/index.ts` e `migrations`: os dois
   // precisam existir dentro do workdir. Link simbolico evita copiar 476
   // arquivos a cada execucao e mantem o banco espelhando o repositorio.
-  const raiz = resolve(WORKDIR);
   for (const pasta of ['functions', 'migrations']) {
-    const alvo = join(raiz, 'supabase', pasta);
+    const alvo = join(resolve(WORKDIR), 'supabase', pasta);
     if (!existsSync(alvo)) symlinkSync(resolve('supabase', pasta), alvo, 'dir');
   }
-  if (existsSync(SEED)) copyFileSync(SEED, SEED_ESPERADO);
 }
 
 conferirAmbiente();
 
 const versao = spawnSync(CLI, ['--version'], { encoding: 'utf8' });
-if (versao.status !== 0) {
+if (versao.status !== 0)
   falhar(`CLI do Supabase nao encontrada no PATH (esperado ${CLI} ${VERSION}).`, 2);
-}
 
 if (parar) {
   rodar('stop', ['--no-backup']);
@@ -170,16 +160,14 @@ if (parar) {
 
 montarWorkdir();
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ 1. Subir o banco e aplicar todas as migrations Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ── 1. Subir o banco e aplicar todas as migrations ──────────────────────────
 rodar('start');
 rodar('db', ['reset', '--local']);
-if (existsSync(SEED_ESPERADO)) rodar('db', ['execute', '--local', '--file', SEED_ESPERADO]);
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ 2. Variaveis que as specs leem Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 const saida = rodar('status', ['-o', 'json']);
 let chaves;
 try {
-  chaves = JSON.parse(saida.slice(saida.indexOf('{')));
+  chaves = JSON.parse(saida.saida.slice(saida.saida.indexOf('{')));
 } catch {
   falhar('nao deu para ler `supabase status -o json`.');
 }
@@ -201,8 +189,7 @@ if (json) {
   console.log(`e2e-banco-local: banco pronto em ${WORKDIR} (local, descartavel).`);
   for (const [k, v] of Object.entries(env)) {
     // A service key e segredo: mostra so o prefixo.
-    const valor = k === 'SUPABASE_SERVICE_ROLE_KEY' ? `${v.slice(0, 12)}...` : v;
-    console.log(`  ${k}=${valor}`);
+    console.log(`  ${k}=${k === 'SUPABASE_SERVICE_ROLE_KEY' ? `${v.slice(0, 12)}...` : v}`);
   }
   console.log(
     `\nPara rodar as specs contra ele: VITE_SUPABASE_URL=${env.VITE_SUPABASE_URL} npx playwright test`
