@@ -239,6 +239,7 @@ export function VideoStreamPlayer({
   const {
     faces: detectedFaces,
     isProcessing: isFaceProcessing,
+    error: faceDetectionError,
     start: startFaceDetection,
     stop: stopFaceDetection,
   } = useStreamFaceDetection({
@@ -423,6 +424,15 @@ export function VideoStreamPlayer({
         )}
         {faceDetectionActive && detectedFaces.length > 0 && (
           <FaceRecognitionOverlay faces={detectedFaces} showLabels showSimilarity animateBoxes />
+        )}
+        {faceDetectionActive && faceDetectionError && (
+          <div
+            role="alert"
+            className="absolute top-12 left-3 flex items-center gap-2 bg-destructive/90 backdrop-blur-sm rounded-lg px-2 py-1 text-xs text-destructive-foreground"
+          >
+            <AlertTriangle className="w-3 h-3" />
+            <span>{faceDetectionError} — rostos nao classificados ate a lista voltar</span>
+          </div>
         )}
         {faceDetectionActive && isFaceProcessing && (
           <div className="absolute top-12 left-3 flex items-center gap-2 bg-foreground/70 backdrop-blur-sm rounded-lg px-2 py-1 text-xs text-background">
