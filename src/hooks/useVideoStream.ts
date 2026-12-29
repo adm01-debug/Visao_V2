@@ -272,10 +272,16 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     telemetriaRef.current.started = true;
     const video = videoRef.current;
     const agora = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const latenciaMs = inicioConexaoRef.current
+      ? Math.round(agora - inicioConexaoRef.current)
+      : null;
     void logPreviewEvent({
       eventType: 'started',
       cameraId,
-      durationMs: inicioConexaoRef.current ? Math.round(agora - inicioConexaoRef.current) : null,
+      // latencyMs alimenta a media/P95 de `get_preview_telemetry_summary`;
+      // durationMs fica para leitura antiga.
+      latencyMs: latenciaMs,
+      durationMs: latenciaMs,
       width: video?.videoWidth ?? null,
       height: video?.videoHeight ?? null,
       metadata: { origem: 'player', protocol, qualidade: state.currentQuality },
