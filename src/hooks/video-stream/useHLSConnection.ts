@@ -22,6 +22,8 @@ interface UseHLSConnectionOptions {
   onQualityChange?: (quality: StreamQuality) => void;
   onReconnect: () => void;
   connectionStartRef: React.MutableRefObject<number>;
+  /** E145: recebe o tamanho de cada fragmento carregado, para medir a banda. */
+  onFragmentLoaded?: (bytes: number) => void;
   /** Ref compartilhado para o stats/controles consumirem a mesma instancia HLS */
   externalHlsRef?: React.MutableRefObject<HlsType | null>;
 }
@@ -43,7 +45,12 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
     onReconnect,
     connectionStartRef,
     externalHlsRef,
+    onFragmentLoaded,
   } = options;
+
+  // Ref, e nao dependencia do connect: trocar o callback nao pode derrubar o video.
+  const onFragmentLoadedRef = useRef(onFragmentLoaded);
+  onFragmentLoadedRef.current = onFragmentLoaded;
 
   const internalHlsRef = useRef<HlsType | null>(null);
   const hlsRef = externalHlsRef ?? internalHlsRef;
@@ -131,6 +138,12 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
 
     hls.on(Hls.Events.FRAG_BUFFERED, () => {
       updateStats();
+    });
+
+    // E145: tamanho real de cada segmento baixado — a banda da tela vem daqui.
+    hls.on(Hls.Events.FRAG_LOADED, (_, data) => {
+      const bytes = data.frag?.stats?.total;
+      if (typeof bytes === 'number') onFragmentLoadedRef.current?.(bytes);
     });
 
     hls.loadSource(url);
