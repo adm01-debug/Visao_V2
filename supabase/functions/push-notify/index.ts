@@ -24,6 +24,7 @@ import {
   deveRemoverAssinatura,
   montarPedidosPush,
 } from '../_shared/webPushPayload.ts';
+import { cameraDesarmada, type SupabaseLike } from '../_shared/estadoDeArme.ts';
 
 const log = createLogger('push-notify');
 
@@ -122,6 +123,14 @@ serve(async (req) => {
   if (erroConsulta) {
     log.error('falha ao ler assinaturas', { erro: erroConsulta.message });
     return json({ error: 'consulta_falhou', detalhe: erroConsulta.message }, 500, cors);
+  }
+
+  // E069: câmera desarmada não manda push — exceto alerta crítico, que é o
+  // caso em que o operador precisa saber na hora mesmo fora do turno de arme.
+  if (alerta.severity !== 'critical') {
+    if (await cameraDesarmada(admin as unknown as SupabaseLike, alerta.camera_id)) {
+      return json({ enviados: 0, motivo: 'camera_desarmada' }, 200, cors);
+    }
   }
 
   const pedidos = montarPedidosPush(alerta, (assinaturas ?? []) as AssinaturaDoBanco[]);

@@ -282,7 +282,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque preserva o histórico e não deixa um evento grave passar em silêncio.
 - **Etapas bloqueadas:** E069
 - **Sem resposta:** Aplicar (A).
-- **Resposta:** (quem, quando)
+- **Resposta:** (A) — aplicada na E069, sem resposta do dono, pela regra de "sem resposta". O motor de regras pula `notify` e `record` com `outcome: 'skipped'` e motivo `Câmera desarmada`; o alerta continua sendo criado, `lockdown` segue ativo e o `push-notify` continua entregando alerta de severidade `critical`. Câmera sem linha em `arm_disarm_states` conta como armada.
 
 ## D24 — Os arquivos do reconhecimento facial no navegador podem passar a sair do próprio site, em vez de um serviço gratuito de terceiros?
 

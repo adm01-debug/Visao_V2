@@ -67,7 +67,7 @@ E065,Provar que as métricas de velocidade da tela chegam ao banco,3,N-331,verif
 E066,Aplicar em produção a rotina que alimenta o mapa de calor,3,N-109,banco,R3,M,E016,,,sim,pendente,,,,
 E067,"Rodar no CI todos os testes das edges, não só os de uma pasta",3,N-374,ci,R3,P,E005,E059 E061 E065 E070,,sim,pendente,,,,
 E068,"Fazer o envio de alertas reportar falha de WhatsApp e de canal sem entrega, com teste",3,N-374,edge,R2,M,E067,E059 E063 E065 E070,,não,pendente,,,,
-E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E056 E059 E065 E070,D23,não,pendente,,,,
+E069,Fazer câmera desarmada deixar de disparar avisos,3,N-025,edge,R2,M,E054,E056 E059 E065 E070,D23,não,entregue,,938,,2026-12-29
 E070,Avisar por issue quando o site ou o banco ficarem fora do ar,3,N-322,ci,R3,M,E006,E065 E067 E068 E069,D01,sim,pendente,,,,
 E071,Verificar a onda 3 no sistema em produção,3,"IDs das etapas E052 a E070 (20 itens, ver a matriz)",verificação,R0,M,E052 a E070,,,não,pendente,,,,
 E072,"Apagar o painel antigo, os widgets alternativos e a grade de câmera que nenhuma tela usa",4,N-247 N-259 N-002 N-011 OBS-15-04,limpeza,R1,M,E005,E073 E074 E075 E076,,não,concluida,copilot,#815,,2026-12-27
@@ -89,7 +89,7 @@ E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,pendente,,,,
 E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do código",5,N-291 N-431,código-front,R1,M,E005,E091 E092 E094 E100,,não,entregue,,938,,2026-12-29
 E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,entregue,,938,,2026-12-29
-E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,concluida,,,,
+E091,Baixar a biblioteca de rosto so quando a deteccao for ligada,6,,código-front,R1,M,E005,E089 E090 E093 E094,,não,entregue,,938,,2026-12-29
 E092,Definir limite realista de peso e velocidade e fazer o CI barrar piora,5,N-263 N-272,ci,R3,M,E091,E089 E090 E093 E094,D13,sim,pendente,,,,
 E093,Travar o envio em massa de migrations e as versões repetidas,5,N-280,infra,R1,P,E005,E091 E092 E100 E101,,não,concluida,copilot,788,aguardando-ci,2026-12-26
 E094,Montar o mapa de migrations já valendo em produção,5,N-280,verificação,R0,G,E093,E090 E091 E092 E097,,não,concluida,,,,
