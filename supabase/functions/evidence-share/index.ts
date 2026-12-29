@@ -21,6 +21,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { verifyManifest, type CustodyManifest } from '../_shared/custodyManifest.ts';
 import { createLogger } from '../_shared/logger.ts';
+import { evidenceShareSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const log = createLogger('evidence-share');
 
@@ -166,6 +168,12 @@ Deno.serve(async (req) => {
     } catch {
       return j({ error: 'malformed_body' }, 400);
     }
+    const validado = validateInput(evidenceShareSchema, body, corsHeaders);
+    if (!validado.success) {
+      // `redeem` e publico: o formato do link vem antes de qualquer regra.
+      return validado.response;
+    }
+    body = validado.data;
     const obj = (body ?? {}) as Record<string, unknown>;
     const action = typeof obj.action === 'string' ? obj.action : 'create';
 

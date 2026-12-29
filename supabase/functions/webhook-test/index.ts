@@ -27,6 +27,8 @@ import { signWebhook } from '../_shared/webhookHmac.ts';
 import { urlPermitida } from '../_shared/webhookUrlGuard.ts';
 import { redactWebhookUrl } from '../_shared/redactWebhookUrl.ts';
 import { montarRegistroDeEntrega, gravarEntregasDeWebhook } from '../_shared/webhookDeliveryLog.ts';
+import { webhookTestSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const log = createLogger('webhook-test');
 
@@ -75,17 +77,32 @@ serve(async (req) => {
 
   const usuario = { id: user.id };
 
-  let corpo: { url?: unknown; event?: unknown };
+  let corpo: { url: string; event: string };
   try {
-    corpo = await req.json();
+    const bruto = await req.json();
+    const validado = validateInput(webhookTestSchema, bruto, corsHeaders);
+    if (!validado.success) {
+      const faltouUrl = !bruto?.url || (typeof bruto.url === 'string' && !bruto.url.trim());
+      return json(
+        {
+          error: faltouUrl
+            ? 'url e obrigatoria'
+            : validado.response.status === 400
+              ? 'JSON invalido'
+              : 'JSON invalido',
+        },
+        400,
+        corsHeaders
+      );
+    }
+    const dados = validado.data as { url: string; event?: string };
+    corpo = { url: dados.url, event: dados.event ?? 'ping' };
   } catch {
     return json({ error: 'JSON invalido' }, 400, corsHeaders);
   }
 
-  const url = typeof corpo.url === 'string' ? corpo.url.trim() : '';
-  if (!url) return json({ error: 'url e obrigatoria' }, 400, corsHeaders);
-
-  const event = typeof corpo.event === 'string' ? corpo.event : 'ping';
+  const url = corpo.url;
+  const event = corpo.event ?? 'ping';
   if (!EVENTOS_VALIDOS.has(event)) {
     return json(
       { error: `event invalido: use ${[...EVENTOS_VALIDOS].join(' ou ')}` },
