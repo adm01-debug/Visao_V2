@@ -375,6 +375,176 @@ Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **a
 
 ### O que isso significa para a próxima aplicação
 
+Medido em 30/12/2026 com `select version from supabase_migrations.schema_migrations order by 1` na Management API
+e comparado linha a linha com o `VALUES` desta migration:
+
+| Número | O que é |
+| --- | --- |
+| **59** | versões no registro de produção, de `00002` a `20261227210000` |
+| **42** | versões no `VALUES` de `20261229190000_registro_de_migrations_conciliado.sql` |
+| **44** | citações de versão no arquivo inteiro (42 do `VALUES` + 2 no comentário `ROLLBACK` do cabeçalho) |
+| **0** | versões em comum entre as duas listas |
+
+A interseção zero é o fato importante e não é erro de medição: **nenhuma** versão de 10 a 18/12 está no registro
+de produção — é exatamente o buraco que esta migration existe para tapar — e **nenhuma** versão anterior a
+06/12 está no arquivo. As duas listas são disjuntas por construção.
+
+Consequência prática: o `ON CONFLICT (version) DO NOTHING` do arquivo **não** dispara em nenhuma das 42; ele
+insere as 42. E as 59 versões que o registro já tem **não** são tocadas por ele.
+
+As 59 versões que o registro de produção tem hoje e que o arquivo não cobre (ele só escreve de 06 a 18/12):
+
+```
+00002
+20260404150000
+20260731000000
+20260731180000
+20260731200000
+20261202143000
+20261202180000
+20261202190000
+20261202201000
+20261203190000
+20261203210000
+20261204130000
+20261204160000
+20261204180000
+20261204190000
+20261204210000
+20261204220000
+20261204230000
+20261205010000
+20261205020000
+20261205120000
+20261205130000
+20261205132000
+20261205140000
+20261205160000
+20261205161000
+20261205170000
+20261205190000
+20261205220000
+20261205221000
+20261206000000
+20261206140000
+20261207100000
+20261207110000
+20261207140000
+20261207160000
+20261207180000
+20261208170000
+20261208180000
+20261208182000
+20261208184000
+20261208190000
+20261208192000
+20261208193000
+20261208194000
+20261208195000
+20261208200000
+20261208233000
+20261208234000
+20261208234100
+20261208235000
+20261209140000
+20261211140000
+20261224120000
+20261225120000
+20261226120000
+20261227183000
+20261227200000
+20261227210000
+```
+
+Não são pendência: estão no registro de produção e é por isso que o `db push` não tenta rodá-las. A lista está
+aqui apenas para que a próxima pessoa não repita a medição nem conclua que "faltam 59 versões no registro" —
+o registro tem as 59; o que não tem é a janela de 10 a 18/12.
+
+### O que o registro de produção não tem
+
+Duas coisas distintas, que o cabeçalho da `20261229190000` já trata e que a medição confirma:
+
+1. **Nenhuma versão de 10 a 18/12 está no registro.** As 42 versões do `VALUES` do arquivo são justamente as
+   que o banco tem aplicadas **sem** linha no registro — conferido objeto por objeto quando o arquivo foi escrito.
+2. **As três exceções declaradas continuam fora do banco**, conferido por objeto em 30/12/2026: `kpi_goals`
+   (0 tabelas), `consume_rate_limit()` (0 funções), `limpar_dados()` (0 funções). O arquivo as deixa de fora de
+   propósito e está correto nisso.
+
+### Sequência segura para a próxima aplicação
+
+| Passo | Ação | Por quê |
+| --- | --- | --- |
+| 1 | Aplicar `20261229190000` | Insere as 42 de 10–18/12 no registro, sem tocar nas 59 existentes |
+| 2 | Aplicar `20261229160000`, `161000`, `162000` | As correções de função desta PR |
+| 3 | Por último, as 3 realmente faltantes (18, 26 e 29/12) | Criam objeto novo (`kpi_goals`, `consume_rate_limit`, `limpar_dados`); entram por deploy normal |
+| 4 | Rodar `supabase db push --dry-run` antes de qualquer push | Prova de que não tenta reexecutar as antigas (tabela acima) |
+
+## Ensaio no pg-descartavel (ponto 2 do parecer)
+
+Banco `pgd-visao-912` (Postgres 17, memória), esquema mínimo com as tabelas reais de produção mais `pgcrypto` em `extensions` — que é onde ele vive neste projeto. Saída integral: `~/projetos/_tmp/copilot/prova912/ENSAIO-912.txt`.
+
+### Antes (corpos no ar, sem correção)
+
+| Passo | Resultado |
+| --- | --- |
+| `set_camera_credentials` com senha na URL | ❌ `function pgp_sym_encrypt(text, text) does not exist` (linha 14) |
+| `apply_camera_setup` com 1 zona | ❌ `column "resource_type" of relation "audit_logs" does not exist` (linha 65) |
+| Zonas criadas depois do erro | **0** — confirma que a transação desfazia o wizard inteiro |
+
+### 1ª aplicação
+
+| Passo | Resultado |
+| --- | --- |
+| `20261229160000` + `20261229162000` | ✅ `CREATE FUNCTION` / `REVOKE` / `GRANT` |
+| `set_camera_credentials` | ✅ devolve `8f83791d-…` |
+| `get_camera_stream_url` (chave certa) | ✅ `rtsp://admin:segredo123@10.0.0.9/stream` |
+| `get_camera_stream_url` (chave errada) | ✅ `key mismatch` |
+| `apply_camera_setup` | ✅ `{"ok": true, "zone_ids": ["4d6ab46f-…"]}` |
+| Zona gravada | ✅ 1 |
+| `audit_logs` | ✅ `camera/info` |
+| `cameras.stream_url` | ✅ `rtsp://10.0.0.9/stream` (senha removida) |
+| Cifrado | ✅ 76 bytes, **0 ocorrências** de `segredo123` |
+
+### 2ª aplicação (repetir)
+
+✅ As duas migrations aplicaram de novo sem erro; `get_camera_stream_url` continua devolvendo `rtsp://admin:segredo123@10.0.0.9/stream`.
+
+### Voltar
+
+✅ O bloco "Arquivo de volta" acima rodou inteiro (`VOLTOU ao corpo no ar`). Depois de voltar:
+
+- `set_camera_credentials` → ❌ `pgp_sym_encrypt does not exist` (o defeito original)
+- `apply_camera_setup` → ❌ `column "resource_type" … does not exist`
+
+### Reaplicar
+
+✅ `20261229160000` e `20261229162000` de novo; `set_camera_credentials` volta a devolver id e `get_camera_stream_url` volta a devolver a URL completa.
+
+### Quem pode e quem não pode
+
+Primeira passada com o `has_role` do harness fixo em `true` mascarou o "não pode"; repetida com `has_role = false` (usuário comum de verdade):
+
+| Autor | Ação | Resultado |
+| --- | --- | --- |
+| Dono | gravar credencial | ✅ id devolvido |
+| Outro usuário | gravar credencial | ✅ `forbidden` |
+| Outro usuário | ler stream | ✅ `forbidden` |
+| Dono | ler stream | ✅ URL completa |
+| Outro usuário | `apply_camera_setup` | ✅ `camera_not_found_or_forbidden` |
+
+## As duas migrations antigas: por que não rodam junto
+
+Medido com o `supabase` CLI 2.115.0 contra o banco descartável, registro simulado com as **59 versões reais** de produção.
+
+| Situação | Resultado do `db push --dry-run` |
+| --- | --- |
+| Sem `--include-all` | **Recusa** e sai com código 1: `Found local migration files to be inserted before the last migration on remote database.` |
+| Com `--include-all` | Lista **425** migrations, entre elas **as duas antigas** (`20260722101516` na linha 170 e `20260722203150` na linha 184) |
+
+Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **aplicaria** se alguém usar `--include-all`. Nenhum script do repositório usa `--include-all` (`scripts/db-migrate.sh` roda `npx supabase db push` puro; o workflow `deploy-edges.yml:8` diz "NUNCA aplica migration").
+
+### O que isso significa para a próxima aplicação
+
 Medido com `select version from supabase_migrations.schema_migrations order by 1` na Management API (30/12/2026): o registro de produção tem **59 versões**, de `00002` a `20261227210000`. O arquivo `20261229190000_registro_de_migrations_conciliado.sql` tem **42** versões no `VALUES` (de `20261206000001` a `20261218120000`). **Faltam 17 versões** que existem em produção e não estão no arquivo — a lista abaixo é a saída direta de `comm -23` entre as duas listas ordenadas com `LC_ALL=C`:
 
 ```
