@@ -44,6 +44,11 @@ import {
 import { isTestModeActive } from '../_shared/testMode.ts';
 import { cooldownMinutesEfetivo, dentroDaJanela } from '../_shared/notificationWindow.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import {
+  acaoSujeitaAoArme,
+  cameraDesarmada,
+  MOTIVO_DESARMADA,
+} from '../_shared/estadoDeArme.ts';
 import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
 import {
   DEDUP_WINDOW_MINUTES,
@@ -276,8 +281,20 @@ async function executeActions(
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const actions = Array.isArray(rule.actions) ? rule.actions : [];
 
+  // E069: câmera desarmada não avisa nem grava, mas continua registrando o
+  // alerta e mantendo lockdown. Lido uma vez por alerta, fora do laço.
+  let desarmada: boolean | null = null;
+  const estaDesarmada = async () => {
+    if (desarmada === null) desarmada = await cameraDesarmada(supabase, alert.camera_id);
+    return desarmada;
+  };
+
   for (const action of actions) {
     try {
+      if (acaoSujeitaAoArme(action) && !ruleTestMode && (await estaDesarmada())) {
+        results.push({ action, outcome: 'skipped', detail: MOTIVO_DESARMADA });
+        continue;
+      }
       switch (action) {
         case 'alert':
           // O alerta já existe: a ação "Criar Alerta" da regra é o próprio

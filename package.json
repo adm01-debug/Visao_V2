@@ -45,7 +45,7 @@
     "coverage": "vitest run --coverage && node scripts/build-coverage-report.mjs",
     "coverage:ci": "vitest run --coverage",
     "coverage:html": "vitest run --coverage --reporter=html",
-    "db:generate": "bash scripts/generate-types.sh",
+    "db:generate": "VISAO_MCP_URL=${VISAO_MCP_URL:-https://mcp.supabase.com/mcp?project_ref=pmzxbffnbenkmzpnbehb} node scripts/gen-types-from-db.mjs --write --prune",
     "db:migrate": "supabase db push",
     "db:push": "supabase db push",
     "sdk:generate": "node scripts/generate-api-sdk.mjs",
