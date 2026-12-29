@@ -6,21 +6,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+
 import { PageMeta } from '@/components/PageMeta';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Input } from '@/components/ui/input';
 import {
   ArrowLeft,
   Server,
@@ -32,22 +24,8 @@ import {
   Unlock,
   Loader2,
   LayoutGrid,
-  VideoOff,
-  Video,
-  Search,
-  Maximize2,
   RefreshCw,
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  Bookmark,
-  RotateCcw,
   AlertTriangle,
-  X,
-  FileText,
-  FileDown,
 } from 'lucide-react';
 import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
 import { NvrChannelsList } from './nvr/NvrChannelsList';

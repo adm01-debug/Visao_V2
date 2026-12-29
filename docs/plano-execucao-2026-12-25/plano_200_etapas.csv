@@ -184,8 +184,8 @@ E182,"Remover o Cypress, que nunca roda e aponta para porta e login errados",8,N
 E183,"Corrigir os guias de teste que mandam usar metas, ferramentas e comandos inexistentes",8,N-385 N-388 N-389 N-390,docs,R0,P,E112 E182,E180 E181 E184 E185,,concluida,concluida,copilot,2026-12-27,,2026-12-30
 E184,Regerar o inventário das edges e achar por que a rotina semanal parou,8,DIV-04,docs,R0,P,E005,E182 E183 E185 E186,,não,concluida,copilot,807,,2026-12-29
 E185,Separar a tabela de rotas do App.tsx por área,8,N-264,código-front,R1,M,E005,E182 E183 E184 E188,D03,não,concluida,copilot,862,,2026-12-29
-E186,"Dividir o cadastro de câmera (73 KB) por passo, com teste antes",8,N-264,código-front,R1,G,E185,E183 E184 E187 E188,D03,não,pendente,,,,
-E187,"Dividir a página do NVR (58 KB) em lista, mosaico e downloads",8,N-264,código-front,R1,G,E185,E184 E186 E188 E189,D03,não,pendente,,,,
+E186,"Dividir o cadastro de câmera (73 KB) por passo, com teste antes",8,N-264,código-front,R1,G,E185,E183 E184 E187 E188,D03,não,entregue,,938,,2026-12-29
+E187,"Dividir a página do NVR (58 KB) em lista, mosaico e downloads",8,N-264,código-front,R1,G,E185,E184 E186 E188 E189,D03,não,entregue,,938,,2026-12-29
 E188,"Juntar os guias de segurança em um só, fiel ao código, com contato e calendário reais",8,N-132 N-155 N-147 N-127 N-150 N-153 N-169 N-137,docs,R0,M,E041,E185 E186 E187 E189,D27,não,concluida,copilot,#889,,2026-12-30
 E189,Reescrever os guias de monitoramento com o que existe de verdade,8,N-316 N-317 N-321 N-332,docs,R0,P,E070,E185 E186 E187 E188,D01,não,entregue,copilot,#887,,2026-12-30
 E190,Verificar a onda 8 no sistema em produção,8,"IDs das etapas E171 a E189 (62 itens, ver a matriz)",verificação,R0,M,E171 a E189,,,não,pendente,,,,

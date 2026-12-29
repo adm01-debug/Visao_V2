@@ -22,6 +22,8 @@ import { useMjpegConnection } from './video-stream/useMjpegConnection';
 import { useStreamControls } from './video-stream/useStreamControls';
 import { useStreamStats } from './video-stream/useStreamStats';
 import { logPreviewEvent } from '@/lib/previewTelemetry';
+import { useBandwidthMonitor } from '@/hooks/useBandwidthMonitor';
+import { useBandwidthSampler } from './video-stream/useBandwidthSampler';
 
 // ============================================
 // TIPOS DO HOOK
@@ -33,6 +35,8 @@ interface UseVideoStreamOptions extends Partial<StreamConfig>, StreamEvents {
   externalVideoRef?: React.RefObject<HTMLVideoElement>;
   /** Identifica a camera nos eventos de telemetria do player. */
   cameraId?: string | null;
+  /** E145: desliga a medição de banda quando o player não deve gravar amostra. */
+  medirBanda?: boolean;
 }
 
 interface UseVideoStreamReturn {
@@ -67,6 +71,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     autoPlay = true,
     externalVideoRef,
     cameraId = null,
+    medirBanda = true,
     onConnect,
     onDisconnect,
     onPlay,
@@ -120,6 +125,21 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     },
   };
 
+  // E145: o player informa o tamanho de cada fragmento; a amostra vai para
+  // camera_bandwidth_samples pelo recordSample do monitor de banda. O sampler
+  // recebe um ref porque play/pause muda a cada momento e nao pode recriar o HLS.
+  const medicaoAtivaRef = useRef(false);
+  medicaoAtivaRef.current = medirBanda && state.status === 'playing' && !document.hidden;
+  const { recordSample } = useBandwidthMonitor();
+  const { registrarFragmento } = useBandwidthSampler({
+    ativoRef: medicaoAtivaRef,
+    cameraId: medirBanda ? cameraId : null,
+    resolution: state.stats.resolution
+      ? `${state.stats.resolution.width}x${state.stats.resolution.height}`
+      : null,
+    gravar: recordSample,
+  });
+
   // Stats
   const { updateStats, statsIntervalRef } = useStreamStats({
     videoRef: videoRef as React.RefObject<HTMLVideoElement>,
@@ -167,6 +187,7 @@ export function useVideoStream(options: UseVideoStreamOptions): UseVideoStreamRe
     onReconnect: handleReconnect,
     connectionStartRef,
     externalHlsRef: sharedHlsRef,
+    onFragmentLoaded: registrarFragmento,
   });
 
   // WebRTC (WHEP): usado quando `protocol === 'webrtc'`; cai no HLS se falhar.
