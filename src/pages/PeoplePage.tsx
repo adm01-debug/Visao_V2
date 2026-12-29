@@ -2,6 +2,7 @@
  * VISÃO - Página: Colaboradores / Pessoas - Design Premium
  */
 
+import { useCallback } from 'react';
 import { Users, UserPlus, Search, LayoutGrid, List, X, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +23,7 @@ import { cn } from '@/lib/utils';
 
 import { usePeopleData } from '@/components/people/usePeopleData';
 import { PersonCard } from '@/components/people/PersonCard';
+import type { DbPerson } from '@/components/people/types';
 import { PersonFormDialog } from '@/components/people/PersonFormDialog';
 import { PersonDetailsDialog } from '@/components/people/PersonDetailsDialog';
 import { PeopleStatsBar } from '@/components/people/PeopleStatsBar';
@@ -54,6 +56,24 @@ export default function PeoplePage() {
     handleSavePerson,
     handleDeletePerson,
   } = usePeopleData();
+
+  // Callbacks estáveis: sem isto o `memo` do PersonCard nunca aproveita nada,
+  // porque cada render do grid criava três funções novas por cartão.
+  const handleViewPerson = useCallback(
+    (person: DbPerson) => setSelectedPerson(person),
+    [setSelectedPerson],
+  );
+  const handleEditPerson = useCallback(
+    (person: DbPerson) => {
+      setEditingPerson(person);
+      setIsFormOpen(true);
+    },
+    [setEditingPerson, setIsFormOpen],
+  );
+  const handleAskDeletePerson = useCallback(
+    (person: DbPerson) => setDeleteConfirm(person),
+    [setDeleteConfirm],
+  );
 
   return (
     <PageContent>
@@ -212,12 +232,9 @@ export default function PeoplePage() {
               <PersonCard
                 key={person.id}
                 person={person}
-                onView={() => setSelectedPerson(person)}
-                onEdit={() => {
-                  setEditingPerson(person);
-                  setIsFormOpen(true);
-                }}
-                onDelete={() => setDeleteConfirm(person)}
+                onView={handleViewPerson}
+                onEdit={handleEditPerson}
+                onDelete={handleAskDeletePerson}
               />
             ))}
           </div>
@@ -227,12 +244,9 @@ export default function PeoplePage() {
         {!loading && viewMode === 'list' && paginatedPeople.length > 0 && (
           <PeopleListView
             people={paginatedPeople}
-            onView={(p) => setSelectedPerson(p)}
-            onEdit={(p) => {
-              setEditingPerson(p);
-              setIsFormOpen(true);
-            }}
-            onDelete={(p) => setDeleteConfirm(p)}
+            onView={handleViewPerson}
+            onEdit={handleEditPerson}
+            onDelete={handleAskDeletePerson}
           />
         )}
 

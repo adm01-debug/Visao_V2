@@ -24,6 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { PersonPhotoImg } from '@/components/people/PersonPhoto';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import type { SecurityPerson, ListType } from './SecurityTypes';
@@ -142,16 +143,12 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center overflow-hidden">
-                            {person.photo ? (
-                              <img
-                                src={person.photo}
-                                alt=""
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <User className="w-4 h-4 text-muted-foreground" />
-                            )}
+                            <PersonPhotoImg
+                              photo={person.photo}
+                              alt=""
+                              className="w-full h-full object-cover"
+                              fallback={<User className="w-4 h-4 text-muted-foreground" />}
+                            />
                           </div>
                           <div>
                             <p className="text-sm font-medium">{person.name}</p>

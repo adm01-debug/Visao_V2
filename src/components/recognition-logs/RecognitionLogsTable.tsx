@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from '@/components/people/PersonPhoto';
 import {
   Dialog,
   DialogContent,
@@ -66,7 +67,7 @@ export function RecognitionLogsTable({
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
-                    {person ? <AvatarImage src={person.photo_url ?? ''} /> : null}
+                    {person ? <PersonAvatarImage photo={person.photo_url} /> : null}
                     <AvatarFallback>{person ? person.name.charAt(0) : '?'}</AvatarFallback>
                   </Avatar>
                   <span className={person ? 'font-medium' : 'text-muted-foreground'}>

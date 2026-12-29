@@ -1,8 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
-import { adminUsersUpdateRoleSchema, validateInput } from '../_shared/validation.ts';
+import {
+  adminUsersInviteSchema,
+  adminUsersNewLinkSchema,
+  adminUsersUpdateRoleSchema,
+  validateInput,
+} from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
+import {
+  convidarPessoa,
+  convitePendente,
+  novoLinkDeConvite,
+  type ClienteDoServidor,
+} from './convite.ts';
 
 const log = createLogger('admin-users');
 
@@ -63,10 +74,11 @@ Deno.serve(async (req) => {
 
     // E029/D26: exigencia pronta e desligada. Mover a data de inicio (ou usar
     // MFA_ADMIN_OBRIGATORIO_EM=off) para ligar sem mexer no resto.
-    const inicioMfa =
-      Deno.env.get('MFA_ADMIN_OBRIGATORIO_EM') ?? '2027-01-15T00:00:00Z';
+    const inicioMfa = Deno.env.get('MFA_ADMIN_OBRIGATORIO_EM') ?? '2027-01-15T00:00:00Z';
     const mfaObrigatorio =
-      inicioMfa !== 'off' && !Number.isNaN(Date.parse(inicioMfa)) && Date.now() >= Date.parse(inicioMfa);
+      inicioMfa !== 'off' &&
+      !Number.isNaN(Date.parse(inicioMfa)) &&
+      Date.now() >= Date.parse(inicioMfa);
 
     if (isAdmin && mfaObrigatorio) {
       const { data: claimsData, error: claimsError } = await callerClient.auth.getClaims(
@@ -146,6 +158,7 @@ Deno.serve(async (req) => {
           created_at: u.created_at,
           last_sign_in_at: u.last_sign_in_at,
           email_confirmed_at: u.email_confirmed_at,
+          convite_pendente: convitePendente(u),
         };
       });
 
@@ -156,9 +169,49 @@ Deno.serve(async (req) => {
       });
     }
 
-    // UPDATE ROLE
     if (req.method === 'POST') {
       const rawBody = await req.json();
+
+      // INVITE
+      if (rawBody?.action === 'invite') {
+        const convite = validateInput(adminUsersInviteSchema, rawBody, corsHeaders);
+        if (!convite.success) return convite.response;
+        const { status, corpo } = await convidarPessoa(
+          adminClient as unknown as ClienteDoServidor,
+          convite.data,
+          caller.id,
+          corsHeaders['Access-Control-Allow-Origin']
+        );
+        // O link é uma credencial: nunca vai para o log.
+        log.info('User invite', { adminId: caller.id, targetUser: corpo.user_id, status });
+        return new Response(JSON.stringify(corpo), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // NOVO LINK para quem foi convidado e ainda não criou a senha; o papel não muda.
+      if (rawBody?.action === 'new_link') {
+        const pedido = validateInput(adminUsersNewLinkSchema, rawBody, corsHeaders);
+        if (!pedido.success) return pedido.response;
+        const { status, corpo } = await novoLinkDeConvite(
+          adminClient as unknown as ClienteDoServidor,
+          pedido.data.user_id,
+          caller.id,
+          corsHeaders['Access-Control-Allow-Origin']
+        );
+        log.info('New invite link', {
+          adminId: caller.id,
+          targetUser: pedido.data.user_id,
+          status,
+        });
+        return new Response(JSON.stringify(corpo), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // UPDATE ROLE
       const validation = validateInput(adminUsersUpdateRoleSchema, rawBody, corsHeaders);
       if (!validation.success) return validation.response;
       const { user_id, new_role } = validation.data;

@@ -10,10 +10,10 @@ jurídico** — este documento entrega o inventário técnico, não a fundamenta
 
 ## 1. Provedores que recebem imagem
 
-| Provedor                             | Variável                                                                  | Endpoint                                                                    | Edges que enviam                                                                                                                        | Dados enviados                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| SiliconFlow                          | `SILICONFLOW_API_KEY`, `SILICONFLOW_BASE_URL`, `SILICONFLOW_VISION_MODEL` | `https://api.siliconflow.com/v1/chat/completions` (ou `api.siliconflow.cn`) | `detect-behavior`, `analyze-image`, `process-frame`, `analyze-license-plate`, `generate-face-encoding`, `detect-faces`, `compare-faces` | frame JPEG/PNG (cena completa, inclui rostos e placas), prompt de texto                                                                     |
-| Replicate                            | `REPLICATE_API_TOKEN`                                                     | `https://api.replicate.com/v1`                                              | `insightface-detect`, `insightface-encode`, `insightface-analyze`, `insightface-liveness`, `insightface-migrate-batch`                  | recorte de rosto (imagem) para `cjwbw/retinaface`, `lucataco/arcface`, `cjwbw/insightface-analysis`, `minivision/silent-face-anti-spoofing` |
+| Provedor    | Variável                                                                  | Endpoint                                                                    | Edges que enviam                                                                                                                        | Dados enviados                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| SiliconFlow | `SILICONFLOW_API_KEY`, `SILICONFLOW_BASE_URL`, `SILICONFLOW_VISION_MODEL` | `https://api.siliconflow.com/v1/chat/completions` (ou `api.siliconflow.cn`) | `detect-behavior`, `analyze-image`, `process-frame`, `analyze-license-plate`, `generate-face-encoding`, `detect-faces`, `compare-faces` | frame JPEG/PNG (cena completa, inclui rostos e placas), prompt de texto                                                                     |
+| Replicate   | `REPLICATE_API_TOKEN`                                                     | `https://api.replicate.com/v1`                                              | `insightface-detect`, `insightface-encode`, `insightface-analyze`, `insightface-liveness`, `insightface-migrate-batch`                  | recorte de rosto (imagem) para `cjwbw/retinaface`, `lucataco/arcface`, `cjwbw/insightface-analysis`, `minivision/silent-face-anti-spoofing` |
 
 Fonte: `supabase/functions/_shared/visionProvider.ts` (resolvedor único, SiliconFlow como único
 provedor) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha 14,
@@ -32,7 +32,7 @@ provedor) e `supabase/functions/_shared/replicate.ts` (`REPLICATE_BASE` na linha
 
 - Consentimento explícito antes de qualquer foto/template: migration `20261212193000_consentimento_biometrico.sql`,
   trilha append-only `biometric_consent_events`, checkbox obrigatório em `PersonFormDialog` (N-170).
-- Portabilidade: edge `export-my-data` (N-171).
+- Portabilidade: pedido ao administrador do sistema. A edge `export-my-data` está desligada (410).
 - Exclusão ponta a ponta: `delete-my-account` (N-173) e `forget-user-media` (N-174).
 - Provedor único: só a SiliconFlow. O fallback pelo gateway da Lovable foi removido (E047); sem
   `SILICONFLOW_API_KEY` as edges de visão respondem 503 e nenhuma imagem sai.

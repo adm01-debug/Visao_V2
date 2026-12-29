@@ -1,6 +1,7 @@
 import { Lock, Camera, MapPin, ScanFace, User, Check, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { PersonPhotoImg } from '@/components/people/PersonPhoto';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -25,16 +26,12 @@ function AccessEventCard({ event }: { event: AccessEvent }) {
     >
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
-          {event.personPhoto ? (
-            <img
-              src={event.personPhoto}
-              alt={event.personName}
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <User className="w-5 h-5 text-muted-foreground" />
-          )}
+          <PersonPhotoImg
+            photo={event.personPhoto}
+            alt={event.personName}
+            className="w-full h-full object-cover"
+            fallback={<User className="w-5 h-5 text-muted-foreground" />}
+          />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">

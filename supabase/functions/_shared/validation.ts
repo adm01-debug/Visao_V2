@@ -116,8 +116,13 @@ export const testContextSchema = z
   .optional();
 
 export const sendTelegramSchema = z.object({
-  botToken: z.string().min(10, 'botToken is required'),
-  chatId: z.string().min(1, 'chatId is required'),
+  /**
+   * E056 — vazio = usar o token guardado no vault do usuário logado.
+   * E037 — só o servidor (service_role) informa bot/chat id; chamada com JWT
+   * resolve os dois em `telegram_credential_para_envio`, por isso chatId é opcional.
+   */
+  botToken: z.string().min(10).optional(),
+  chatId: z.string().min(1).optional(),
   message: z.string().min(1).max(4096, 'Message too long'),
   parseMode: z.enum(['HTML', 'Markdown']).default('HTML'),
   photo: z.string().optional(),
@@ -209,6 +214,18 @@ export const processAutomationRulesSchema = z.object({
 export const adminUsersUpdateRoleSchema = z.object({
   user_id: z.string().uuid('user_id must be a valid UUID'),
   new_role: z.enum(['admin', 'manager', 'operator', 'viewer']),
+});
+
+export const adminUsersInviteSchema = z.object({
+  action: z.literal('invite'),
+  email: z.string().trim().toLowerCase().email('E-mail inválido').max(255),
+  full_name: z.string().trim().max(100).optional(),
+  role: z.enum(['admin', 'manager', 'operator', 'viewer']),
+});
+
+export const adminUsersNewLinkSchema = z.object({
+  action: z.literal('new_link'),
+  user_id: z.string().uuid('user_id must be a valid UUID'),
 });
 
 // ==========================================

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Shield, ShieldOff, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useArmDisarm } from '@/hooks/useArmDisarm';

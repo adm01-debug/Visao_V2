@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from '@/components/people/PersonPhoto';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -74,7 +75,7 @@ function PersonRow({
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       <Avatar className="h-9 w-9">
-        <AvatarImage src={person.photoUrl} alt={person.name} />
+        <PersonAvatarImage photo={person.photoUrl} alt={person.name} />
         <AvatarFallback className="text-xs">{person.name.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">

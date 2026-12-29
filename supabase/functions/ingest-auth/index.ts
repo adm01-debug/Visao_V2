@@ -113,16 +113,20 @@ Deno.serve(async (req) => {
     };
 
     // Log estruturado sem a chave: auditoria sem vazar credencial.
-    log.info(String(JSON.stringify({
-        level: verdict.allowed ? 'info' : 'warn',
-        msg: 'ingest_publish_decision',
-        allowed: verdict.allowed,
-        reason: verdict.reason ?? null,
-        camera_id: verdict.camera_id ?? null,
-        key_prefix: streamKey.slice(0, 6),
-        contract_version: validation.version,
-        ts: new Date().toISOString(),
-      })));
+    log.info(
+      String(
+        JSON.stringify({
+          level: verdict.allowed ? 'info' : 'warn',
+          msg: 'ingest_publish_decision',
+          allowed: verdict.allowed,
+          reason: verdict.reason ?? null,
+          camera_id: verdict.camera_id ?? null,
+          key_prefix: streamKey.slice(0, 6),
+          contract_version: validation.version,
+          ts: new Date().toISOString(),
+        })
+      )
+    );
 
     return j(verdict, verdict.allowed ? 200 : 403);
   } catch (err) {

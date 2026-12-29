@@ -220,7 +220,19 @@ export function lerLazyPages(raiz) {
  * import(...))` do proprio App.tsx), titulo do withRouteErrorBoundary, se exige sessao
  * (ProtectedLayoutRoute/ProtectedRoute), papel minimo (minRole) e redirecionamento (<Navigate>).
  */
+export const DIR_ROTAS = 'src/routes';
 export const ARQUIVO_ROTAS = 'src/App.tsx';
+
+/** Todos os arquivos .tsx de src/routes (agregadores + partes por area). */
+function arquivosDeRotas(raiz) {
+  const dir = path.join(raiz, DIR_ROTAS);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .filter((n) => typeof n === 'string' && n.endsWith('.tsx'))
+    .map((n) => `${DIR_ROTAS}/${String(n).split(path.sep).join('/')}`)
+    .sort();
+}
 const IGNORAR_COMPONENTE = new Set([
   'Route',
   'Routes',
@@ -257,30 +269,45 @@ function faixasCondicionaisRotas(corpo) {
 }
 
 export function lerUrls(raiz) {
-  const texto = ler(raiz, ARQUIVO_ROTAS);
-  const abs = path.join(raiz, ARQUIVO_ROTAS);
+  const arquivos = arquivosDeRotas(raiz);
+  // E185/D03: as rotas sairam do App.tsx para src/routes/<area>[-a|-b].tsx. Cada arquivo e
+  // lido como um fragmento proprio; `abs` de cada um serve para resolver `./x` relativo.
+  const fontes =
+    arquivos.length > 0
+      ? arquivos.map((relativo) => ({
+          rel: relativo,
+          texto: ler(raiz, relativo),
+          abs: path.join(raiz, relativo),
+        }))
+      : [
+          {
+            rel: ARQUIVO_ROTAS,
+            texto: ler(raiz, ARQUIVO_ROTAS),
+            abs: path.join(raiz, ARQUIVO_ROTAS),
+          },
+        ];
   const lazyPages = lerLazyPages(raiz);
   // Aceita tambem o lazy condicional (`const X = import.meta.env.DEV ? lazy(() => import('...'))`).
+  const lazyRe =
+    /const\s+(\w+)\s*=\s*(?:[\s\S]{0,60}?\?\s*)?lazy\w*\(\s*\(\)\s*=>\s*(?:[\s\S]{0,80}?)import\(\s*['"]([^'"]+)['"]\s*\)/g;
   const lazy = Object.fromEntries(
-    [
-      ...texto.matchAll(
-        /const\s+(\w+)\s*=\s*(?:[\s\S]{0,60}?\?\s*)?lazy\w*\(\s*\(\)\s*=>\s*(?:[\s\S]{0,80}?)import\(\s*['"]([^'"]+)['"]\s*\)/g
-      ),
-    ].map((m) => [m[1], m[2]])
+    fontes.flatMap(({ texto }) => [...texto.matchAll(lazyRe)].map((m) => [m[1], m[2]]))
   );
-  const corpoCru = texto.slice(texto.indexOf('<Routes>'), texto.lastIndexOf('</Routes>'));
-  // Tira comentário JSX ({/* ... */}) antes de dividir: um <Route> morto, comentado pra
-  // desativar uma tela, não pode entrar no inventário como rota viva.
-  const corpo = corpoCru.replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, '');
-  // Rotas sob `CONDICAO && (...)` so existem em certos ambientes: exigir item de menu
-  // para elas gerava alerta falso.
-  const faixasCondicionais = faixasCondicionaisRotas(corpo);
-  const pedacos = [];
-  for (const m of corpo.matchAll(/<Route\b/g)) pedacos.push(m.index);
-  pedacos.push(corpo.length);
-  return pedacos
-    .slice(0, -1)
-    .map((pos, i) => {
+  const urls = [];
+  for (const { rel: arquivoRotas, texto, abs } of fontes) {
+    const corpoCru = texto.includes('<Routes>')
+      ? texto.slice(texto.indexOf('<Routes>'), texto.lastIndexOf('</Routes>'))
+      : texto;
+    // Tira comentário JSX ({/* ... */}) antes de dividir: um <Route> morto, comentado pra
+    // desativar uma tela, não pode entrar no inventário como rota viva.
+    const corpo = corpoCru.replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, '');
+    // Rotas sob `CONDICAO && (...)` so existem em certos ambientes: exigir item de menu
+    // para elas gerava alerta falso.
+    const faixasCondicionais = faixasCondicionaisRotas(corpo);
+    const pedacos = [];
+    for (const m of corpo.matchAll(/<Route\b/g)) pedacos.push(m.index);
+    pedacos.push(corpo.length);
+    for (const [i, pos] of pedacos.slice(0, -1).entries()) {
       const pedaco = corpo.slice(pos, pedacos[i + 1]);
       const caminho = (pedaco.match(/path(?:=|:\s*)["']([^"']+)["']/) || [])[1];
       const redireciona = (pedaco.match(/<Navigate\s+to=["']([^"']+)["']/) || [])[1] ?? null;
@@ -297,7 +324,7 @@ export function lerUrls(raiz) {
       const especificador =
         (componente && lazy[componente]) || (membro && lazyPages[membro]) || null;
       const alvo = especificador ? resolverImport(raiz, abs, especificador) : null;
-      return {
+      urls.push({
         caminho,
         // So aparece quando verdadeiro para nao inflar o inventario com 93 `false`.
         ...(faixasCondicionais.some(([a, b]) => pos > a && pos <= b) ? { condicional: true } : {}),
@@ -307,10 +334,12 @@ export function lerUrls(raiz) {
         protegida: /<ProtectedLayoutRoute|<ProtectedRoute/.test(pedaco),
         papel_minimo: papelMinimo,
         redireciona,
-      };
-    })
-    .filter((u) => u.caminho)
-    .sort((a, b) => a.caminho.localeCompare(b.caminho));
+        // De onde a rota foi lida (E185): App.tsx ou src/routes/<area>.tsx.
+        ...(arquivoRotas === ARQUIVO_ROTAS ? {} : { fonte_rota: arquivoRotas }),
+      });
+    }
+  }
+  return urls.filter((u) => u.caminho).sort((a, b) => a.caminho.localeCompare(b.caminho));
 }
 
 /**

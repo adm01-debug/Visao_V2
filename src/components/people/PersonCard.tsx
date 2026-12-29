@@ -1,7 +1,9 @@
+import { memo } from 'react';
 import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from './PersonPhoto';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -16,21 +18,26 @@ import type { DbPerson } from './types';
 
 interface PersonCardProps {
   person: DbPerson;
-  onView: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
+  onView: (person: DbPerson) => void;
+  onEdit: (person: DbPerson) => void;
+  onDelete: (person: DbPerson) => void;
 }
 
-export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps) {
+export const PersonCard = memo(function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps) {
+  // O cartão já sabe de quem é: repassa a própria pessoa para o chamador poder
+  // usar um callback estável (`useCallback`) em vez de uma função por cartão.
+  const abrir = () => onView(person);
+  const editar = () => onEdit(person);
+  const excluir = () => onDelete(person);
   return (
     <Card
       className="cursor-pointer hover:shadow-md transition-all group border-border/40 bg-card/60"
-      onClick={onView}
+      onClick={abrir}
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           <Avatar className="w-16 h-16">
-            <AvatarImage src={person.photo_url || undefined} />
+            <PersonAvatarImage photo={person.photo_url} />
             <AvatarFallback className="text-lg bg-primary/10">
               {person.name
                 .split(' ')
@@ -89,7 +96,7 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
               <DropdownMenuItem
                 onClick={(e) => {
                   e.stopPropagation();
-                  onView();
+                  abrir();
                 }}
               >
                 <Eye className="w-4 h-4 mr-2" />
@@ -98,7 +105,7 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
               <DropdownMenuItem
                 onClick={(e) => {
                   e.stopPropagation();
-                  onEdit();
+                  editar();
                 }}
               >
                 <Edit className="w-4 h-4 mr-2" />
@@ -109,7 +116,7 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
                 className="text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
-                  onDelete();
+                  excluir();
                 }}
               >
                 <Trash2 className="w-4 h-4 mr-2" />
@@ -121,4 +128,4 @@ export function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps
       </CardContent>
     </Card>
   );
-}
+});

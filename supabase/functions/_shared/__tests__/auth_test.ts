@@ -39,10 +39,10 @@ Deno.test('hasRole: usuario sem papel em user_roles -> false', async () => {
 });
 
 Deno.test('hasRole: service_role do JWT passa (chamada interna)', async () => {
-  const ok = await hasRole(
-    { id: 'svc', email: '', role: 'service_role', metadata: {} },
-    ['admin', 'manager']
-  );
+  const ok = await hasRole({ id: 'svc', email: '', role: 'service_role', metadata: {} }, [
+    'admin',
+    'manager',
+  ]);
   assertEquals(ok, true);
 });
 

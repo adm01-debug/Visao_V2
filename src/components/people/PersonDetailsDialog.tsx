@@ -14,7 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PersonAvatarImage } from './PersonPhoto';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -110,7 +111,7 @@ export function PersonDetailsDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="w-10 h-10">
-              <AvatarImage src={person.photo_url || undefined} />
+              <PersonAvatarImage photo={person.photo_url} />
               <AvatarFallback>{person.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>

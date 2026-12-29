@@ -305,12 +305,13 @@ try {
   else ok();
   if (!ts.includes('RUN_ON = /^runOn/i')) bad('sync RUN_ON', 'pattern mismatch');
   else ok();
+  // O .ts usa aspas simples; aceita as duas para nao reprovar sem motivo.
   for (const f of ALLOWED)
-    if (!ts.includes(`"${f}"`)) {
+    if (!ts.includes(`"${f}"`) && !ts.includes(`'${f}'`)) {
       bad(`sync ALLOWED:${f}`, 'ausente no .ts');
     } else ok();
   for (const k of DANGER)
-    if (!ts.includes(`"${k}"`)) {
+    if (!ts.includes(`"${k}"`) && !ts.includes(`'${k}'`)) {
       bad(`sync DANGER:${k}`, 'ausente no .ts');
     } else ok();
 

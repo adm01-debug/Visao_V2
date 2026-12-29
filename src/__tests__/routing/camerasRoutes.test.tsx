@@ -8,22 +8,27 @@
  * O risco da correção não é o redirect, é o ranqueamento: `/cameras/novo` e
  * `/cameras/frota` também casam com `/cameras/:id`. Este teste fixa a garantia de
  * que o segmento estático vence o dinâmico, que é o que torna a rota segura.
+ *
+ * As rotas vêm de `publicasBRoutes` (`src/routes/publicas-b.tsx`), o mesmo JSX que o
+ * `App.tsx` renderiza. Antes, este arquivo reaproveitava uma cópia à mão das rotas:
+ * renomear `/cameras/:id` no código real deixava o teste verde.
  */
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { describe, it, expect, vi } from 'vitest';
 
-/** Mesma forma declarada em src/App.tsx, sem os providers. */
-function CamerasRoutes({ entrada }: { entrada: string }) {
-  return (
+vi.mock('@/pages/NotFound', () => ({ default: () => <p>404</p> }));
+vi.mock('@/pages/AcessoNegado', () => ({ default: () => <p>acesso negado</p> }));
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { publicasBRoutes } from '@/routes/publicas-b';
+
+function renderizar(entrada: string) {
+  return render(
     <MemoryRouter initialEntries={[entrada]}>
       <Routes>
         <Route path="/cameras" element={<p>lista</p>} />
-        <Route path="/cameras/novo" element={<Navigate to="/cameras?novo=1" replace />} />
-        <Route path="/cameras/:id" element={<Navigate to="status" replace />} />
-        <Route path="/cameras/:id/status" element={<p>status</p>} />
         <Route path="/cameras/frota" element={<p>frota</p>} />
-        <Route path="*" element={<p>404</p>} />
+        <Route path="/cameras/:id/status" element={<p>status</p>} />
+        {publicasBRoutes}
       </Routes>
     </MemoryRouter>
   );
@@ -33,27 +38,28 @@ const UUID = '9f1c4a2e-5b7d-4e3a-8c91-2d6f0b4a7e15';
 
 describe('rotas de /cameras', () => {
   it('/cameras/:id redireciona para o status da câmera, em vez de 404', () => {
-    render(<CamerasRoutes entrada={`/cameras/${UUID}`} />);
+    renderizar(`/cameras/${UUID}`);
     expect(screen.getByText('status')).toBeTruthy();
   });
 
   it('/cameras/frota continua caindo no painel da frota, não na rota dinâmica', () => {
-    render(<CamerasRoutes entrada="/cameras/frota" />);
+    renderizar('/cameras/frota');
     expect(screen.getByText('frota')).toBeTruthy();
   });
 
   it('/cameras/novo continua indo para a lista com o modal aberto', () => {
-    render(<CamerasRoutes entrada="/cameras/novo" />);
+    renderizar('/cameras/novo');
     expect(screen.getByText('lista')).toBeTruthy();
   });
 
   it('/cameras/:id/status segue servido diretamente', () => {
-    render(<CamerasRoutes entrada={`/cameras/${UUID}/status`} />);
+    renderizar(`/cameras/${UUID}/status`);
     expect(screen.getByText('status')).toBeTruthy();
   });
 
-  it('caminho desconhecido ainda cai no 404', () => {
-    render(<CamerasRoutes entrada="/cameras/frota/inexistente" />);
-    expect(screen.getByText('404')).toBeTruthy();
+  it('caminho desconhecido ainda cai no 404', async () => {
+    renderizar('/cameras/frota/inexistente');
+    // NotFound de produção é `lazy` + `motion`: o texto aparece após a suspensão resolver.
+    expect(await screen.findByText('404')).toBeTruthy();
   });
 });

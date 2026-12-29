@@ -3,7 +3,7 @@
  *
  * Standalone page — renders OUTSIDE MainLayout (no BottomNavigation).
  * Listed in scripts/check-mobile-nav.mjs ALLOWLIST.
- * Reason: tela de login/signup pré-autenticação; layout próprio centralizado.
+ * Reason: tela de login pré-autenticação; layout próprio centralizado.
  * See docs/LAYOUTS.md §11 — Camada 0.
  */
 import { useState, useEffect } from 'react';
@@ -21,31 +21,21 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Shield, Loader2 } from 'lucide-react';
 import { PageMeta } from '@/components/PageMeta';
 import { supabase } from '@/integrations/supabase/client';
-import { LoginForm, RegisterForm } from './auth/AuthForms';
-
-import { getPasswordStrength, SENHA_MINIMA } from '@/lib/passwordPolicy';
+import { LoginForm } from './auth/AuthForms';
 
 const emailSchema = z.string().email('Email inválido').max(255);
-// Cadastro usa o mínimo da política única (`src/lib/passwordPolicy.ts`).
-const passwordSchema = z
-  .string()
-  .min(SENHA_MINIMA, `Senha deve ter no mínimo ${SENHA_MINIMA} caracteres`)
-  .max(72);
 // Entrada só exige senha preenchida: conta antiga ou criada pelo painel pode
 // ter senha curta e não pode ficar trancada fora do sistema.
 const loginPasswordSchema = z.string().min(1, 'Digite sua senha').max(72);
-const nameSchema = z.string().max(100).optional();
 
 export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -54,7 +44,7 @@ export default function Auth() {
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [verifyingMfa, setVerifyingMfa] = useState(false);
-  const { signIn, signUp, user, loading } = useAuth();
+  const { signIn, user, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -73,30 +63,19 @@ export default function Auth() {
     }
   }, [user, loading, navigate]);
 
-  const validateForm = (isSignUp: boolean) => {
+  const validateForm = () => {
     const e: Record<string, string> = {};
     const er = emailSchema.safeParse(email);
     if (!er.success) e.email = er.error.issues[0]?.message ?? 'Email inválido';
-    const pr = (isSignUp ? passwordSchema : loginPasswordSchema).safeParse(password);
+    const pr = loginPasswordSchema.safeParse(password);
     if (!pr.success) e.password = pr.error.issues[0]?.message ?? 'Senha inválida';
-    if (isSignUp && fullName) {
-      const nr = nameSchema.safeParse(fullName);
-      if (!nr.success) e.fullName = nr.error.issues[0]?.message ?? 'Nome inválido';
-    }
-    // Block weak/leaked passwords on signup
-    if (isSignUp && !e.password) {
-      const strength = getPasswordStrength(password);
-      if (strength.isBlocked) {
-        e.password = strength.blockReason || 'Senha muito fraca';
-      }
-    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const handleSignIn = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!validateForm(false)) return;
+    if (!validateForm()) return;
     setIsLoading(true);
     const { error } = await signIn(email, password);
     setIsLoading(false);
@@ -121,7 +100,8 @@ export default function Auth() {
     try {
       const { data: factors } = await supabase.auth.mfa.listFactors();
       const verificados = (factors?.totp ?? []).filter((f) => f.status === 'verified');
-      if (verificados.length === 0) throw new Error('Nenhum fator TOTP configurado para esta conta');
+      if (verificados.length === 0)
+        throw new Error('Nenhum fator TOTP configurado para esta conta');
       // Com mais de um dispositivo cadastrado nao ha como saber qual gerou o
       // codigo: tenta em cada fator verificado ate um aceitar. Um codigo so e
       // valido para o fator que o gerou, entao a tentativa errada falha sem
@@ -155,20 +135,6 @@ export default function Auth() {
     setMfaRequired(false);
     setMfaCode('');
     setErrors({});
-  };
-
-  const handleSignUp = async (ev: React.FormEvent) => {
-    ev.preventDefault();
-    if (!validateForm(true)) return;
-    setIsLoading(true);
-    const { error } = await signUp(email, password, fullName);
-    setIsLoading(false);
-    if (error) {
-      let msg = error.message;
-      if (msg.includes('already registered')) msg = 'Este email já está cadastrado';
-      toast({ title: 'Erro ao criar conta', description: msg, variant: 'destructive' });
-    } else
-      toast({ title: 'Conta criada com sucesso!', description: 'Você já pode acessar o sistema.' });
   };
 
   const handleMagicLink = async (linkEmail: string) => {
@@ -315,32 +281,22 @@ export default function Auth() {
                 </form>
               </CardContent>
             ) : (
-              <Tabs defaultValue="login" className="w-full">
+              <>
                 <CardHeader className="pb-4">
-                  <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="login">Entrar</TabsTrigger>
-                    <TabsTrigger value="register">Criar Conta</TabsTrigger>
-                  </TabsList>
+                  <CardTitle className="text-lg">Entrar</CardTitle>
+                  <CardDescription>
+                    Ainda não tem acesso? Peça um convite ao administrador.
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <TabsContent value="login" className="mt-0">
-                    <LoginForm
-                      {...formProps}
-                      onSubmit={handleSignIn}
-                      onForgotPassword={() => setShowForgotPassword(true)}
-                      onMagicLink={handleMagicLink}
-                    />
-                  </TabsContent>
-                  <TabsContent value="register" className="mt-0">
-                    <RegisterForm
-                      {...formProps}
-                      fullName={fullName}
-                      onFullNameChange={setFullName}
-                      onSubmit={handleSignUp}
-                    />
-                  </TabsContent>
+                  <LoginForm
+                    {...formProps}
+                    onSubmit={handleSignIn}
+                    onForgotPassword={() => setShowForgotPassword(true)}
+                    onMagicLink={handleMagicLink}
+                  />
                 </CardContent>
-              </Tabs>
+              </>
             )}
           </Card>
           <p className="text-center text-xs text-muted-foreground mt-6 animate-fade-in-delay-2">

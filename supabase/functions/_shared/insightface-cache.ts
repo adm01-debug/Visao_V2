@@ -30,7 +30,9 @@ function admin(): SupabaseClient {
 
 export async function sha256Hex(input: string | Uint8Array): Promise<string> {
   const buf = typeof input === 'string' ? new TextEncoder().encode(input) : input;
-  const digest = await crypto.subtle.digest('SHA-256', buf);
+  // `Uint8Array` de `SharedArrayBuffer` nao eh aceito por `digest`; o cast segue o
+  // padrao de `custodyManifest.ts:262`. Sem ele o `deno test` da CI reprova no check.
+  const digest = await crypto.subtle.digest('SHA-256', buf.buffer as ArrayBuffer);
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');

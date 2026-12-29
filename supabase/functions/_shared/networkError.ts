@@ -161,12 +161,24 @@ export function classifyNetworkError(
   return 'unknown';
 }
 
+/**
+ * Troca cada endereço do texto por protocolo e host. O caminho e a busca de uma chamada podem
+ * levar chave (Telegram, webhook) ou dado, e a mensagem de erro vai para a resposta e o registro.
+ */
+export function semCaminho(texto: string): string {
+  return texto.replace(
+    /\b([a-z][a-z0-9+.-]*:\/\/)([^\s/?#"'`<>()]*)[^\s"'`<>()]*/gi,
+    (_m, esquema: string, autoridade: string) =>
+      esquema + autoridade.slice(autoridade.lastIndexOf('@') + 1)
+  );
+}
+
 /** Envolve um erro cru no tipo classificado, preservando a causa. */
 export function toNetworkError(err: unknown, options: ClassifyOptions = {}): NetworkError {
   if (err instanceof NetworkError) return err;
   const kind = classifyNetworkError(err, options);
   const { message } = drill(err);
-  return new NetworkError(kind, `${kind}: ${message}`, { cause: err });
+  return new NetworkError(kind, `${kind}: ${semCaminho(message)}`, { cause: err });
 }
 
 /** Repetir esta classe de falha tem chance real de sucesso? */

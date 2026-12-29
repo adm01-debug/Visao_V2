@@ -21,17 +21,23 @@ import { SONS_DE_ALERTA, VOLUME_PADRAO } from '@/lib/alertSoundAssets';
 interface AlertPayload {
   id: string;
   message: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
+  severity: AlertSeverity;
   camera_name: string;
   type: string;
   timestamp: string;
 }
 
+const SEVERIDADES_PADRAO: AlertSeverity[] = ['high', 'critical'];
+/** `onAlert` default tambem precisa ser estavel: callback inline refazia `showAlertToast` a cada render e a assinatura do canal junto. */
+const semAvisoExtra = () => {};
+
+type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
+
 interface RealtimeAlertOptions {
   enabled?: boolean;
   soundEnabled?: boolean;
   pushEnabled?: boolean;
-  severityFilter?: ('low' | 'medium' | 'high' | 'critical')[];
+  severityFilter?: AlertSeverity[];
   onAlert?: (alert: AlertPayload) => void;
 }
 
@@ -64,8 +70,8 @@ export function useRealtimeAlertNotifications(
     enabled = true,
     soundEnabled: initialSoundEnabled = true,
     pushEnabled: initialPushEnabled = true,
-    severityFilter = ['high', 'critical'],
-    onAlert,
+    severityFilter = SEVERIDADES_PADRAO,
+    onAlert = semAvisoExtra,
   } = options;
 
   const queryClient = useQueryClient();
@@ -156,23 +162,27 @@ export function useRealtimeAlertNotifications(
     }
   };
 
-  const showPushNotification = useCallback(
-    (alert: AlertPayload) => {
-      if (!isPushEnabled || pushPermission !== 'granted') return;
+  // Refs espelho: o efeito do canal depende de `showAlertToast`, entao qualquer
+  // estado lido dentro dele recriava o callback e reassinava o canal.
+  const pushAtivoRef = useRef(false);
+  const pushPermissaoRef = useRef<NotificationPermissionStatus>('denied');
+  pushAtivoRef.current = isPushEnabled;
+  pushPermissaoRef.current = pushPermission;
 
-      showBrowserNotification({
-        title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
-        body: alert.message,
-        tag: `alert-${alert.id}`,
-        requireInteraction: alert.severity === 'critical',
-        onClick: () => {
-          // Navigate to alerts page when clicked
-          window.location.href = '/alerts';
-        },
-      });
-    },
-    [isPushEnabled, pushPermission]
-  );
+  const showPushNotification = useCallback((alert: AlertPayload) => {
+    if (!pushAtivoRef.current || pushPermissaoRef.current !== 'granted') return;
+
+    showBrowserNotification({
+      title: `${getSeverityConfig(alert.severity).icon} VISÃO - ${alert.camera_name}`,
+      body: alert.message,
+      tag: `alert-${alert.id}`,
+      requireInteraction: alert.severity === 'critical',
+      onClick: () => {
+        // Navigate to alerts page when clicked
+        window.location.href = '/alerts';
+      },
+    });
+  }, []);
 
   const showAlertToast = useCallback(
     (alert: AlertPayload) => {

@@ -19,6 +19,7 @@ export const initialStats: StreamStats = {
   droppedFrames: 0,
   buffered: 0,
   connectionTime: 0,
+  firstFrameTime: 0,
   reconnectAttempts: 0,
 };
 

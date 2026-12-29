@@ -61,9 +61,9 @@ export default tseslint.config(
           destructuredArrayIgnorePattern: '^_',
         },
       ],
-      // `any` é tolerado pontualmente em integrações de terceiros sem types e em
-      // utilitários genéricos; o gate forte é o tsconfig.strict (no CI separado).
-      '@typescript-eslint/no-explicit-any': 'off',
+      // `any` implícito é barrado pelo tsconfig.strict; o explícito é barrado aqui
+      // (exceções pontuais exigem eslint-disable com justificativa).
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/explicit-function-return-type': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
       'react-hooks/rules-of-hooks': 'error',
@@ -96,6 +96,9 @@ export default tseslint.config(
     files: [
       'src/contexts/**/*.{ts,tsx}',
       'src/providers/**/*.{ts,tsx}',
+      // Arquivos de rota só exportam `lazy(() => import(...))` — não há componente
+      // local para o Fast Refresh preservar, então a regra não se aplica.
+      'src/routes/**/*.{ts,tsx}',
       'src/components/ui/**/*.{ts,tsx}',
       'src/lib/lazyLoad.tsx',
       'src/components/LazyComponent.tsx',
@@ -122,11 +125,20 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
-  // Supabase Edge Functions rodam em Deno: `console` é o mecanismo de log oficial.
+  // Supabase Edge Functions rodam em Deno: `console` é o mecanismo de log oficial
+  // e o payload do Supabase client chega como `Json`/`any` (sem types gerados no Deno).
   {
     files: ['supabase/functions/**/*.{ts,tsx}'],
     rules: {
       'no-console': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  // Testes: mocks e fixtures locais usam `any` deliberadamente.
+  {
+    files: ['tests/**/*.{ts,tsx}', 'supabase/functions/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
   // scripts/: ferramentas de linha de comando (gates `db:check:*`, simulações, relatórios)

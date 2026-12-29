@@ -1,15 +1,16 @@
 /**
  * VISÃO — Descoberta automática de rotas autenticadas
  *
- * Faz parsing estático de `src/App.tsx` (única fonte de verdade do roteamento)
+ * Faz parsing estático de `src/App.tsx` e dos módulos de rota que ele consome
+ * (`src/routes/**`, agregados por `src/routes/index.ts`)
  * extraindo o path de toda `<Route>` cujo `element` envolva pelo menos um de:
  *   - `<ProtectedLayoutRoute>`  → rota com sidebar/bottom-nav (autenticada)
  *   - `<ProtectedRoute>`        → guard explícito (autenticada, possivelmente
  *                                 com `minRole`)
  *
  * Vantagens vs lista manual `AUTHENTICATED_ROUTES`:
- *   - Zero drift entre `App.tsx` e specs E2E.
- *   - Adicionar nova rota protegida em `App.tsx` cobre automaticamente todos
+ *   - Zero drift entre `App.tsx`/`src/routes` e specs E2E.
+ *   - Adicionar nova rota protegida cobre automaticamente todos
  *     os specs que usam `getAuthenticatedRoutes()`.
  *   - Gate de qualidade: se a regex falhar em encontrar rotas (ex.: refator),
  *     a função lança erro explícito — impede falso-positivo "0 testes ok".
@@ -30,8 +31,10 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
 
 const APP_TSX = join(process.cwd(), 'src', 'App.tsx');
+const ROUTES_DIR = join(process.cwd(), 'src', 'routes');
 
 /** Cache: path + mtime → lista. Evita repetir parse no mesmo worker. */
 interface RouteEntry {
@@ -40,7 +43,7 @@ interface RouteEntry {
   hasLayout: boolean;
 }
 
-let cache: { mtime: number; routes: readonly RouteEntry[] } | null = null;
+let cache: { mtime: number; files: readonly string[]; routes: readonly RouteEntry[] } | null = null;
 
 /** Remove comentários // e /* *\/ para evitar capturar rotas desativadas. */
 function stripComments(src: string): string {
@@ -51,6 +54,17 @@ function stripComments(src: string): string {
       // Line comments (preserva newlines para manter line numbers úteis em erro)
       .replace(/\/\/[^\n]*/g, '')
   );
+}
+
+/** Arquivos que declaram `<Route>`: App.tsx mais todo `src/routes/**` que
+ *  ele agrega. Só arquivos .tsx; `_interno/` guarda os guards, não rotas. */
+function routeSourceFiles(): string[] {
+  if (!existsSync(ROUTES_DIR)) return [APP_TSX];
+  const modulos = readdirSync(ROUTES_DIR)
+    .filter((nome) => nome.endsWith('.tsx'))
+    .map((nome) => join(ROUTES_DIR, nome))
+    .sort();
+  return [APP_TSX, ...modulos];
 }
 
 /**
@@ -89,11 +103,15 @@ function parseRoutes(src: string): RouteEntry[] {
 /** Carrega as rotas validadas (não-vazio, dedup, ordenado) com cache por mtime.
  *  Compartilhado por todos os getters para garantir as mesmas validações. */
 function loadValidatedEntries(): RouteEntry[] {
-  const { mtimeMs } = statSync(APP_TSX);
-  if (cache && cache.mtime === mtimeMs) return cache.routes;
+  const fontes = routeSourceFiles();
+  const mtimeMs = fontes.reduce((maior, f) => Math.max(maior, statSync(f).mtimeMs), 0);
+  if (cache && cache.mtime === mtimeMs && cache.files.join('|') === fontes.join('|')) {
+    return cache.routes;
+  }
 
-  const src = readFileSync(APP_TSX, 'utf8');
-  const routes = parseRoutes(src);
+  // App.tsx monta `{publicasRoutes}` etc; as <Route> vivem nos modulos de
+  // src/routes. Varrer os dois evita o falso "0 rotas" que derrubava o spec.
+  const routes = fontes.flatMap((arquivo) => parseRoutes(readFileSync(arquivo, 'utf8')));
 
   if (routes.length === 0) {
     throw new Error(
@@ -106,7 +124,7 @@ function loadValidatedEntries(): RouteEntry[] {
   const byPath = new Map<string, RouteEntry>();
   for (const r of routes) if (!byPath.has(r.path)) byPath.set(r.path, r);
   const unique = Array.from(byPath.values()).sort((a, b) => a.path.localeCompare(b.path));
-  cache = { mtime: mtimeMs, routes: unique };
+  cache = { mtime: mtimeMs, routes: unique, files: fontes };
   return unique;
 }
 
