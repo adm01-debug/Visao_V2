@@ -186,6 +186,9 @@ Deno.serve(async (req) => {
         sourceSystem: SOURCE_SYSTEM,
       },
       relatedExportRootHash: (related as string | null | undefined) ?? null,
+      provenance: Array.isArray((body as { provenance?: unknown }).provenance)
+        ? ((body as { provenance: unknown[] }).provenance as string[])
+        : null,
     });
 
     // As colunas de resumo são derivadas pelo gatilho a partir do documento;

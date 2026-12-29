@@ -85,7 +85,7 @@ E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313
 E084,"Remover o analytics vazio, o errorTracking e as feature flags que nada lê",4,N-315 N-333 N-334 N-255,limpeza,R1,P,E005,E082 E083 E085 E086,D32,não,concluida,copilot,,,2026-12-30
 E085,Aposentar as edges sem uso check-ip e fleet-health e o que sobrou delas,4,N-133 N-161 N-162 N-298,limpeza,R2,P,E005,E083 E084 E086 E087,D29,não,concluida,copilot,#932,,2026-12-29
 E086,Apagar as configurações de Kubernetes e das 8 plataformas que nunca publicaram,4,N-308 N-311,limpeza,R3,M,E005,E083 E084 E085 E087,D02 D02,sim,pendente,,,,
-E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-387 N-404,limpeza,R3,M,E005,E083 E084 E085 E086,D16,sim,pendente,,,,
+E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-387 N-404,limpeza,R3,M,E005,E083 E084 E085 E086,D16,sim,concluida,,,,2026-12-29
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,pendente,,,,
 E089,"Gerar os tipos a partir da produção e tirar os contornos ""as any"" do código",5,N-291 N-431,código-front,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
 E090,Trocar os números de acessibilidade declarados por um teste que os mede,5,N-233 N-234,teste,R1,M,E005,E091 E092 E094 E100,,não,pendente,,,,
@@ -161,7 +161,7 @@ E159,Fazer a gravação contínua aparecer no sistema,6,N-086,infra,R3,M,E140 E1
 E160,Empacotar o uploader que registra as gravações no sistema,6,N-407,infra,R3,M,E150,E155 E156 E157 E158,D34,sim,pendente,,,,
 E161,Verificar a onda 6 no sistema em produção,6,"IDs das etapas E132 a E160 (35 itens, ver a matriz)",verificação,R0,M,E132 a E160,,,não,pendente,,,,
 E162,Registrar travamento e fechamento inesperado da tela,7,N-320,código-front,R1,M,E065,E163 E165 E166 E167,,não,concluida,,#892,,
-E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,pendente,,,,
+E163,"Preparar o atestado para dizer se quem leu foi pessoa, sensor, modelo ou IA",7,N-093,banco,R2,M,E005,E162 E165 E166 E167,,não,entregue,,E163-procedencia-atestado,,2026-12-29
 E164,Aplicar a procedência do atestado em produção e emitir um de prova,7,N-093,banco,R3,P,E155 E163,,,sim,pendente,,,,
 E165,Publicar contagem e falso positivo de reconhecimento no exportador de métricas,7,N-104,edge,R2,P,E129,E162 E163 E166 E167,,não,pendente,,,,
 E166,Medir o tempo entre o alerta e o aviso entregue,7,N-319 N-330,edge,R2,M,E059,E163 E165 E167 E168,,não,pendente,,,,
@@ -193,9 +193,9 @@ E191,Marcar como histórico os relatórios que afirmam entregas inexistentes,9,N
 E192,Alinhar os guias de desempenho ao que o código faz e ao que foi medido,9,N-271 N-272 N-263,docs,R0,P,E092,E191 E193 E194,,não,concluida,copilot,#890,,2026-12-29
 E193,Encerrar o plano de migração da Lovable com o estado verdadeiro,9,N-279,docs,R0,P,E046 E049,E192 E194,D31,não,concluida,implementado,,2026-12-27,
 E194,Marcar no ESTADO_ATUAL e na auditoria o que já foi resolvido,9,OBS-ESTADO-02,docs,R0,P,E003,E191 E192 E193,,não,concluida,,#891,,
-E195,"Reconciliar o inventário da auditoria, de N-001 a N-225",9,"N-001 a N-225, só os 112 em aberto (matriz)",docs,R0,M,E190 E194,,,não,pendente,,,,
-E196,"Reconciliar o inventário de N-226 em diante, as divergências e as observações",9,"N-226 a N-439 em aberto, DIV-01 a DIV-21 e todos os OBS (matriz)",docs,R0,M,E195,,,não,pendente,,,,
+E195,"Reconciliar o inventário da auditoria, de N-001 a N-225",9,"N-001 a N-225, só os 112 em aberto (matriz)",docs,R0,M,E190 E194,,,não,concluida,copilot,934,,2026-12-29
+E196,"Reconciliar o inventário de N-226 em diante, as divergências e as observações",9,"N-226 a N-439 em aberto, DIV-01 a DIV-21 e todos os OBS (matriz)",docs,R0,M,E195,,,não,concluida,copilot,935,,2026-12-29
 E197,"Registrar as decisões respondidas, as adiadas e o caminho seguro aplicado",9,N-005 N-028 N-030 N-090 N-116 N-117 N-138 N-183 N-192 N-210 N-211 N-269 N-336 N-394 N-397 N-400 N-413 OBS-14-01 OBS-A1-01,docs,R0,P,E196,,,não,concluida,copilot,936,,2026-12-29
-E198,"Refazer a auditoria só dos itens tocados, lendo o código",9,N-414 N-358,verificação,R0,M,E196,,,não,pendente,,,,
-E199,"Refazer a conferência dos itens tocados em produção, só com leitura",9,N-302 N-300 N-277,verificação,R0,M,E198,,,não,pendente,,,,
-E200,Entregar o relatório final de cobertura ao dono,9,DIV-10 OBS-ESTADO-02,docs,R0,P,E197 E199,,,não,pendente,,,,
+E198,"Refazer a auditoria só dos itens tocados, lendo o código",9,N-414 N-358,verificação,R0,M,E196,,,não,concluida,copilot,937,,2026-12-29
+E199,"Refazer a conferência dos itens tocados em produção, só com leitura",9,N-302 N-300 N-277,verificação,R0,M,E198,,,não,concluida,copilot,937,,2026-12-29
+E200,Entregar o relatório final de cobertura ao dono,9,DIV-10 OBS-ESTADO-02,docs,R0,P,E197 E199,,,não,concluida,copilot,937,,2026-12-29

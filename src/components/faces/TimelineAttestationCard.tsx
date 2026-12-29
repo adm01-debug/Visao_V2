@@ -18,6 +18,7 @@ import { buildPersonTimeline } from '@/lib/faces/personTimeline';
 import {
   assessTimeline,
   describeAttestationVerdict,
+  summarizeProvenance,
   describeCaveat,
   type AttestationVerdict,
   type TimelineAttestation,
@@ -55,9 +56,15 @@ export function TimelineAttestationCard({
 
   const subject = useMemo(() => ({ personId, label: personLabel }), [personId, personLabel]);
 
+  // A câmera é sensor: a trajetória aqui nasce de leitura medida, não de texto.
+  const provenance = useMemo(
+    () => summarizeProvenance(timeline.stays.map(() => 'sensor' as const)),
+    [timeline]
+  );
+
   const { verdict, caveats } = useMemo(
-    () => assessTimeline(timeline, subject),
-    [timeline, subject]
+    () => assessTimeline(timeline, subject, provenance),
+    [timeline, subject, provenance]
   );
 
   /**
@@ -161,6 +168,13 @@ export function TimelineAttestationCard({
               </li>
             ))}
           </ul>
+        )}
+
+        {provenance != null && (
+          <p className="text-xs text-muted-foreground">
+            Procedência: {provenance.sources.join(', ') || 'não declarada'}
+            {provenance.attestable ? '' : ' (não probatória)'}
+          </p>
         )}
 
         <Button onClick={() => void handleIssue()} disabled={issuing} className="w-full sm:w-auto">
