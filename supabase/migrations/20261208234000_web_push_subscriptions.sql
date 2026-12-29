@@ -57,6 +57,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.push_subscriptions TO authe
 -- Guarda os segredos VAPID junto dos demais segredos de servidor. A chave
 -- publica fica no `app_secrets` para o front ler a assinatura; a privada so a
 -- edge (service_role) le.
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.push_vapid_config (
   id boolean PRIMARY KEY DEFAULT true CHECK (id),
   public_key text NOT NULL,

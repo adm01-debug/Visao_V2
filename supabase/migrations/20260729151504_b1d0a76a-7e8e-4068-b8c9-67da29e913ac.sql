@@ -1,5 +1,6 @@
 -- Onda 243 — Guarda de retenção da trilha de supressão (Onda 242).
 
+-- lint-ignore: R9 historico de rotina de limpeza (sem dono por natureza)
 CREATE TABLE IF NOT EXISTS public.maintenance_suppression_purge_runs (
   id                    uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   executed_at           timestamptz NOT NULL DEFAULT now(),

@@ -1,6 +1,7 @@
 -- ---------------------------------------------------------------------------
 -- Onda 113 — Série temporal do backlog das partições DEFAULT
 -- ---------------------------------------------------------------------------
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE public.partition_backlog_samples (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   parent_table       text        NOT NULL,

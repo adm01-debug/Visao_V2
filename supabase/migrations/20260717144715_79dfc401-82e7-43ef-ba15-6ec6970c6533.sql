@@ -145,6 +145,7 @@ CREATE TRIGGER trg_camera_patrols_updated_at
 -- =========================================================
 -- 4. camera_patrol_stops
 -- =========================================================
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.camera_patrol_stops (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   patrol_id uuid NOT NULL REFERENCES public.camera_patrols(id) ON DELETE CASCADE,

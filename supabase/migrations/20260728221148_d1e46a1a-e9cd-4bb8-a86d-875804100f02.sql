@@ -1,5 +1,6 @@
 -- Onda 235 — Histórico persistido das conciliações + tendência do órfão.
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.admission_reconcile_snapshots (
   id                bigserial PRIMARY KEY,
   observed_at       timestamptz NOT NULL,

@@ -24,6 +24,7 @@
 
 BEGIN;
 
+-- lint-ignore: R9 tabela interna: so service_role escreve e le, sem dono
 CREATE TABLE IF NOT EXISTS public.rate_limit_hits (
   chave TEXT NOT NULL,
   janela_inicio TIMESTAMPTZ NOT NULL,
