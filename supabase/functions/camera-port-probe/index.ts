@@ -12,6 +12,8 @@
 //   - Retorna latência em ms e o motivo do erro (timeout | refused | dns | blocked_private).
 //   - Não é autoritativo sobre ONVIF; só diz "algo respondeu TCP nessa porta".
 
+import { cameraPortProbeSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { resolveRelayTransport, type Transport } from '../_shared/relayTransport.ts';
 import { recordEdgeError } from '../_shared/errorAudit.ts';
 
@@ -142,12 +144,15 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return j({ error: 'method_not_allowed' }, 405);
 
-  let payload: Payload;
+  let corpo: unknown;
   try {
-    payload = await req.json();
+    corpo = await req.json();
   } catch {
     return j({ error: 'invalid_json' }, 400);
   }
+  const entrada = validateInput(cameraPortProbeSchema, corpo, corsHeaders);
+  if (!entrada.success) return entrada.response;
+  const payload: Payload = entrada.data;
 
   const host = (payload.host ?? '').trim();
   const relayAgentId = payload.relay_agent_id ?? null;
