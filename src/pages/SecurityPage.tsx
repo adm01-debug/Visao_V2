@@ -2,13 +2,12 @@
  * VISÃO - Página de Segurança (Modularizada)
  */
 import { useState, useEffect, useCallback } from 'react';
-import { Shield, RefreshCw, Download, FileText, Lock, Users, Smartphone } from 'lucide-react';
+import { Shield, RefreshCw, FileText, Lock, Users, Smartphone } from 'lucide-react';
 import { PageMeta } from '@/components/PageMeta';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 import {
@@ -75,28 +74,6 @@ export function SecurityPage() {
     });
   }, [logs, accessEvents, securityPersons, loading]);
 
-  const exportLogs = () => {
-    const headers = ['Data/Hora', 'Nível', 'Categoria', 'Ação', 'Descrição', 'Usuário', 'IP'];
-    const rows = logs.map((log) => [
-      format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss'),
-      log.level,
-      log.category,
-      log.action,
-      log.description,
-      log.userName || '',
-      log.ipAddress || '',
-    ]);
-    const csv = [headers.join(','), ...rows.map((r) => r.map((c) => `"${c}"`).join(','))].join(
-      '\n'
-    );
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `logs-seguranca-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    a.click();
-    toast.success('Logs exportados');
-  };
-
   if (loading) {
     return (
       <PageContent>
@@ -130,10 +107,6 @@ export function SecurityPage() {
             <Button variant="outline" size="sm" onClick={loadData}>
               <RefreshCw className="w-4 h-4 mr-2" />
               Atualizar
-            </Button>
-            <Button variant="outline" size="sm" onClick={exportLogs}>
-              <Download className="w-4 h-4 mr-2" />
-              Exportar
             </Button>
           </div>
         </div>
