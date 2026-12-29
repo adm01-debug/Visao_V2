@@ -143,7 +143,7 @@ export function SettingsBackupCard() {
     const skipped = summary.skipped ?? 0;
     setResult(
       `${totalInserted} registro(s) importado(s)` +
-        (skipped > 0 ? `, ${skipped} ignorado(s) (já existiam ou sem vínculo válido)` : '')
+        (skipped > 0 ? `, ${skipped} ignorado(s) (já existiam, estão arquivados ou sem vínculo válido)` : '')
     );
     setPending(null);
     setFileName(null);
