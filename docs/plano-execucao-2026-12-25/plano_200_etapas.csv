@@ -132,7 +132,7 @@ E130,"Exigir lint, auditoria e suíte completa para mergear na main",5,N-350 N-3
 E131,Verificar a onda 5 no sistema em produção,5,"IDs das etapas E089 a E130 (53 itens, ver a matriz)",verificação,R0,M,E089 a E130,,,não,pendente,,,,
 E132,Fazer a foto da pessoa abrir em todas as telas,6,N-064,código-front,R1,P,E005,E133 E134 E135 E136,,não,concluida,copilot,793,,2026-12-29
 E133,Contar no painel o tempo até a primeira imagem do player principal,6,N-330,código-front,R1,P,E005,E132 E135 E136 E137,,não,entregue,,#893,,
-E134,"Cobrir com teste a conexão, a troca de protocolo e a reconexão do player",6,N-367 N-369,teste,R1,M,E005,E132 E135 E136 E137,,não,pendente,,,,
+E134,"Cobrir com teste a conexão, a troca de protocolo e a reconexão do player",6,N-367 N-369,teste,R1,M,E005,E132 E135 E136 E137,,não,concluida,,896,,2026-12-29
 E135,Cobrir o reconhecimento facial ao vivo e avisar quando a lista de pessoas não carregou,6,N-367,código-front,R1,M,E005,E133 E134 E136 E137,,não,pendente,,,,
 E136,Medir a leitura de placas com 30 fotos e uma câmera real,6,N-069,verificação,R2,M,E005 E056,E134 E135 E137 E138,,não,pendente,,,,
 E137,Testar as edges de IA e impedir comparação facial aprovada abaixo do corte,6,N-374,edge,R2,G,E067,E134 E135 E136 E138,,não,pendente,,,,
@@ -140,7 +140,7 @@ E138,Dar ao servidor de vídeo de produção uma configuração com API e login,
 E139,Adaptar a autorização de envio ao formato que o MediaMTX manda,6,N-034,edge,R2,M,E138,E133 E134 E135 E136,,não,pendente,,,,
 E140,Subir o servidor de vídeo e provar com uma câmera sintética,6,N-033,infra,R3,M,E138 E139,E134 E135 E136 E137,D05,sim,pendente,,,,
 E141,Trocar os endereços de vídeo de exemplo do build de produção,6,N-033 N-034,código-front,R2,P,E140,E137 E142 E143 E144,,não,pendente,,,,
-E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,pendente,,,,
+E142,Permitir que só o dono da câmera assista ao vídeo pelo navegador,6,N-033,edge,R2,M,E139 E140,E137 E141 E143 E147,,não,implementado,,897,,
 E143,Fazer o preview RTSP criar e apagar o caminho no servidor de vídeo,6,N-042,edge,R2,M,E020 E140,E141 E142 E147 E148,,não,pendente,,,,
 E144,Publicar no servidor de vídeo cada câmera cadastrada,6,N-012,edge,R2,G,E011 E142 E143,E141 E147 E148 E149,,não,pendente,,,,
 E145,Registrar o consumo de banda enquanto o vídeo toca,6,N-040,código-front,R1,M,E144,E141 E146 E147 E148,,não,pendente,,,,
