@@ -159,7 +159,7 @@ jobs:
               exit 1
               ;;
           esac
-          host=$(echo "$url" | sed -E 's#^https?://([^/]+).*#\1#')
+          host=$(echo "$url" | sed -E 's#^https?://([^/:]+).*#\1#')
           if [ -n "$host" ] && ! getent hosts "$host" > /dev/null; then
             echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (corrija o banco local de teste do job)."
             exit 1
