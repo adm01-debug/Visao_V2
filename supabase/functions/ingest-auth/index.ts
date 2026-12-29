@@ -8,9 +8,16 @@
 //   200 { allowed: true, camera_id }  -> MediaMTX libera o publisher
 //   403 { allowed: false, reason }    -> MediaMTX derruba a conexão
 //
-// Segurança: a rota é pública para o servidor de mídia, mas exige o segredo
-// compartilhado `INGEST_WEBHOOK_SECRET` no header `x-ingest-secret`. Toda a
-// decisão fica na rotina `public.authorize_ingest_publish`, service_role only.
+//   POST { action: "read", path, protocol?, client_ip? }
+//   + header `x-visao-leitura: <JWT da sessão>`   -> E142/N-033
+//   200 { allowed: true, camera_id }  -> MediaMTX libera a leitura
+//   401/403 { allowed: false, reason } -> MediaMTX nega o vídeo
+//
+// Segurança: a rota é pública para o servidor de mídia, mas a de publicação
+// exige o segredo compartilhado `INGEST_WEBHOOK_SECRET` no header
+// `x-ingest-secret`. A de leitura NÃO usa o segredo (quem lê é o navegador) e
+// sim o JWT da sessão, validado pelo Auth do Supabase; a decisão fica em
+// `public.authorize_stream_read`, service_role only.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import {
@@ -18,7 +25,11 @@ import {
   parseJsonBody,
   validateVersionedPayload,
 } from '../_shared/contractValidation.ts';
-import { IngestAuthSchemaV1, IngestAuthSchemaV2 } from '../_shared/webhookSchemas.ts';
+import {
+  IngestAuthSchemaV1,
+  IngestAuthSchemaV2,
+  StreamReadSchema,
+} from '../_shared/webhookSchemas.ts';
 import { createLogger } from '../_shared/logger.ts';
 
 const log = createLogger('ingest-auth');
@@ -26,7 +37,7 @@ const log = createLogger('ingest-auth');
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-ingest-secret, x-api-version, x-contract-version',
+    'authorization, x-client-info, apikey, content-type, x-ingest-secret, x-visao-leitura, x-api-version, x-contract-version',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -44,9 +55,97 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
+/** `x-visao-leitura` traz o JWT da sessao do navegador (E142/N-033). */
+const HEADER_LEITURA = 'x-visao-leitura';
+
+async function tratarLeitura(
+  req: Request,
+  bruto: { action?: unknown }
+): Promise<Response> {
+  const validacao = StreamReadSchema.safeParse(bruto);
+  if (!validacao.success) {
+    return j({ allowed: false, reason: 'invalid_payload' }, 400);
+  }
+  const payload = validacao.data;
+
+  const token = req.headers.get(HEADER_LEITURA)?.trim() ?? '';
+  if (!token) {
+    return j({ allowed: false, reason: 'missing_token' }, 401);
+  }
+
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false } }
+  );
+
+  // O JWT e validado pelo Auth: assinatura, emissor e expiracao.
+  const { data: usuario, error: erroAuth } = await admin.auth.getUser(token);
+  if (erroAuth || !usuario?.user?.id) {
+    log.warn(
+      String(
+        JSON.stringify({
+          level: 'warn',
+          msg: 'stream_read_token_invalido',
+          motivo: erroAuth?.message ?? 'sem_usuario',
+          ts: new Date().toISOString(),
+        })
+      )
+    );
+    return j({ allowed: false, reason: 'invalid_token' }, 401);
+  }
+
+  const { data, error } = await admin.rpc('authorize_stream_read', {
+    _path: payload.path,
+    _sub: usuario.user.id,
+  });
+  if (error) {
+    log.error(
+      String(JSON.stringify({ level: 'error', msg: 'stream_read_falhou', detalhe: error.message }))
+    );
+    return j({ allowed: false, reason: 'internal_error' }, 500);
+  }
+
+  const veredito = (data ?? { allowed: false, reason: 'no_verdict' }) as {
+    allowed: boolean;
+    reason?: string;
+    camera_id?: string;
+  };
+
+  log.info(
+    String(
+      JSON.stringify({
+        level: veredito.allowed ? 'info' : 'warn',
+        msg: 'stream_read_decision',
+        allowed: veredito.allowed,
+        reason: veredito.reason ?? null,
+        camera_id: veredito.camera_id ?? null,
+        path: payload.path,
+        ts: new Date().toISOString(),
+      })
+    )
+  );
+
+  return j(veredito, veredito.allowed ? 200 : 403);
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return j({ error: 'method_not_allowed' }, 405);
+
+  // Parse body with size guard (ingest payloads are small — 10KB limit).
+  const bodyResult = await parseJsonBody(req, 10_000, corsHeaders);
+  if (!bodyResult.success) return bodyResult.response;
+
+  if (bodyResult.data === null) {
+    return j({ allowed: false, reason: 'invalid_json' }, 400);
+  }
+
+  // ── E142/N-033: leitura pelo navegador (sem segredo de publicação) ────────
+  const bruto = bodyResult.data as { action?: unknown } | null;
+  if (bruto?.action === 'read') {
+    return await tratarLeitura(req, bruto);
+  }
 
   const expectedSecret = Deno.env.get('INGEST_WEBHOOK_SECRET');
   if (!expectedSecret) {
@@ -56,14 +155,6 @@ Deno.serve(async (req) => {
   const provided = req.headers.get('x-ingest-secret') ?? '';
   if (!safeEqual(provided, expectedSecret)) {
     return j({ allowed: false, reason: 'unauthorized' }, 401);
-  }
-
-  // Parse body with size guard (ingest payloads are small — 10KB limit).
-  const bodyResult = await parseJsonBody(req, 10_000, corsHeaders);
-  if (!bodyResult.success) return bodyResult.response;
-
-  if (bodyResult.data === null) {
-    return j({ allowed: false, reason: 'invalid_json' }, 400);
   }
 
   // Validate against versioned schema (V1/V2 with backward compatibility).
