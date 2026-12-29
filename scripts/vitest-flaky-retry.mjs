@@ -46,7 +46,6 @@ function runVitest({ jsonFile, files = [], coverage }) {
   const args = [
     'vitest',
     'run',
-    '--passWithNoTests',
     '--retry=0',
     ...(coverage ? ['--coverage'] : ['--coverage.enabled=false']),
     '--reporter=default',
