@@ -33,6 +33,9 @@ BEGIN
   IF _key IS NULL OR length(_key) < 16 THEN
     RAISE EXCEPTION 'invalid encryption key';
   END IF;
+  -- Sessão sem usuário identificado (token vencido/malformado) tem auth.uid()
+  -- nulo, e aí `owner <> NULL` é NULL: a guarda inteira cai e a função passaria.
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'forbidden'; END IF;
   SELECT user_id INTO owner FROM public.cameras WHERE id = _camera_id;
   IF owner IS NULL THEN RAISE EXCEPTION 'camera not found'; END IF;
   IF owner <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN
@@ -73,6 +76,8 @@ BEGIN
   LEFT JOIN public.camera_credentials cr ON cr.camera_id = c.id
   WHERE c.id = _camera_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'camera not found'; END IF;
+  -- Mesmo furo do outro lado: sem usuário na sessão, `r.user_id <> NULL` é NULL.
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'forbidden'; END IF;
   IF r.user_id <> auth.uid() AND NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'forbidden';
   END IF;
