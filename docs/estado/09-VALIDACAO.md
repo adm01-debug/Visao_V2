@@ -175,8 +175,6 @@ falhar por construção:**
 
 | Arquivo                                  | Linha | Comando                                                           |
 | ---------------------------------------- | ----- | ----------------------------------------------------------------- |
-| `.github/workflows/security-scan.yml`    | `:26` | `npm install --ignore-scripts \|\| npm install --force \|\| true` |
-| `.github/workflows/security-scan.yml`    | `:29` | `npm audit --audit-level=none \|\| true`                          |
 | `.github/workflows/dependency-audit.yml` | `:24` | `npm install --ignore-scripts \|\| npm install --force \|\| true` |
 | `.github/workflows/dependency-audit.yml` | `:27` | `npm audit --audit-level=none \|\| true`                          |
 

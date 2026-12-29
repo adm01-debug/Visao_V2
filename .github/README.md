@@ -32,7 +32,7 @@ Quais travam o merge, quais só avisam e quais segredos existem:
 
 ### Segurança
 
-`codeql.yml`, `security.yml`, `security-scan.yml`, `dependency-audit.yml`,
+`codeql.yml`, `security.yml`, `dependency-audit.yml`,
 `dependency-review.yml`, `docker-security.yml`
 
 ### Deploy e release
