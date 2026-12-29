@@ -14,24 +14,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Resolver } from 'react-hook-form';
-import {
-  Eye,
-  EyeOff,
-  Loader2,
-  ShieldCheck,
-  Activity,
-  Gamepad2,
-  Search,
-  AlertTriangle,
-  Sparkles,
-} from 'lucide-react';
+import { Eye, EyeOff, Loader2, ShieldCheck, Activity } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRtspValidation } from '@/hooks/useRtspValidation';
 import { useFirstSnapshot } from '@/hooks/useFirstSnapshot';
 import { RtspValidationPanel } from './RtspValidationPanel';
 import { LivePreviewPlayer } from './LivePreviewPlayer';
-import { RelayAgentSelector } from '@/components/ptz/RelayAgentSelector';
-import { RelayHealthWatchdog } from '@/components/ptz/RelayHealthWatchdog';
 import { PrivateHostBlockedWizard, type PrivateHostResolution } from './PrivateHostBlockedWizard';
 import { AddCameraDiscoverCard } from './AddCameraDiscoverCard';
 import { AddCameraPtzCard } from './AddCameraPtzCard';
@@ -50,7 +38,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
@@ -86,7 +73,6 @@ import {
   buildRtspUrl,
   hasEmbeddedCredentials,
   DEFAULT_PTZ_PORT,
-  PTZ_PROTOCOLS,
   type AddCameraFormValues,
   type PtzProtocol,
 } from './addCameraSchema';

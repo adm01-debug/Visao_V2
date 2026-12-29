@@ -121,7 +121,7 @@ jobs:
       - name: Setup Supabase CLI
         run: |
           set -euo pipefail
-          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@2.115.0
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@3.4.0
           echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
       - name: Subir banco local de teste
