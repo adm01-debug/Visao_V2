@@ -71,7 +71,7 @@ BEGIN
   END LOOP;
 
   -- Auditoria
-  INSERT INTO public.audit_logs (user_id, action, resource_type, resource_id, metadata)
+  INSERT INTO public.audit_logs (user_id, action, entity_type, entity_id, new_values, severity)
   VALUES (
     _uid, 'wizard.camera_setup.applied', 'camera', _camera_id,
     jsonb_build_object(
@@ -79,7 +79,7 @@ BEGIN
       'rule_ids', to_jsonb(_rule_ids),
       'zones_count', array_length(_zone_ids, 1),
       'rules_count', array_length(_rule_ids, 1)
-    )
+    ), 'info'
   );
 
   RETURN jsonb_build_object(

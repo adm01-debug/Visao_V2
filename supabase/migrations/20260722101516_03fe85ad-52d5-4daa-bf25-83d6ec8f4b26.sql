@@ -113,7 +113,7 @@ GRANT EXECUTE ON FUNCTION public.set_camera_credentials(uuid, text, text) TO aut
 
 -- Reidrata URL com credenciais para uso interno (edge function/worker)
 CREATE OR REPLACE FUNCTION public.get_camera_stream_url(_camera_id uuid, _key text)
-RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions AS $$
 DECLARE
   r record; pwd text; scheme text; rest text; hostpart text; userpart text;
 BEGIN
