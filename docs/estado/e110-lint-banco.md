@@ -375,7 +375,7 @@ Ou seja: o fluxo **não** aplica as antigas hoje porque se recusa a rodar; e **a
 
 ### O que isso significa para a próxima aplicação
 
-O registro de produção tem 59 versões; o arquivo `20261229190000_registro_de_migrations_conciliado.sql` cobre 44. **Faltam 17 versões** que existem em produção e não estão no arquivo:
+Medido com `select version from supabase_migrations.schema_migrations order by 1` na Management API (30/12/2026): o registro de produção tem **59 versões**, de `00002` a `20261227210000`. O arquivo `20261229190000_registro_de_migrations_conciliado.sql` tem **42** versões no `VALUES` (de `20261206000001` a `20261218120000`). **Faltam 17 versões** que existem em produção e não estão no arquivo — a lista abaixo é a saída direta de `comm -23` entre as duas listas ordenadas com `LC_ALL=C`:
 
 ```
 00002
@@ -439,4 +439,22 @@ O registro de produção tem 59 versões; o arquivo `20261229190000_registro_de_
 20261227210000
 ```
 
-Enquanto faltarem, o `db push` puro continua recusando. É por isso que a `20261229190000` precisa cobrir as 59 — e não as 44 que estão nela.
+Enquanto faltarem, o `db push` puro continua recusando. É por isso que a `20261229190000` precisa cobrir as 59 — e não as 42 que estão nela.
+
+### O que o registro de produção não tem
+
+Duas coisas distintas, que o cabeçalho da `20261229190000` já trata e que a medição confirma:
+
+1. **Nenhuma versão de 10 a 18/12 está no registro.** É a janela que a `20261229190000` concilia: as 42 versões do `VALUES` dele são justamente as que o banco tem aplicadas **sem** linha no registro. Aplicá-la é inserir 42 linhas, sem `ON CONFLICT` disparar em nenhuma.
+2. **As três exceções declaradas continuam fora do banco**, conferido por objeto em 30/12/2026: `kpi_goals` (0 tabelas), `consume_rate_limit()` (0 funções), `limpar_dados()` (0 funções). O arquivo as deixa de fora de propósito e está correto nisso.
+
+### O que isso exige da próxima aplicação
+
+A `20261229190000` sozinha resolve o buraco de 10–18/12, mas **não** as 17 de fora dessa janela — essas continuam ausentes do registro e o `db push` puro continuará recusando até que sejam cobertas. Sequência segura, nesta ordem:
+
+| Passo | Ação | Por quê |
+| --- | --- | --- |
+| 1 | Aplicar `20261229190000` | Insere as 42 de 10–18/12 no registro |
+| 2 | Cobrir as 17 restantes numa migration nova de registro | Só depois o `db push` puro para de recusar |
+| 3 | Aplicar `20261229160000`, `161000`, `162000` | As correções de função desta PR |
+| 4 | Por último, as 3 realmente faltantes (18, 26 e 29/12) | Criam objeto novo; entram por deploy normal |
