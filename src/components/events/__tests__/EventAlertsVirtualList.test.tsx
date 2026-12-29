@@ -50,7 +50,7 @@ beforeAll(() => {
 describe('EventAlertsVirtualList', () => {
   it('com 500 alertas desenha menos de 60 botoes no DOM', () => {
     const { container } = render(
-      <EventAlertsVirtualList alerts={makeAlerts(500)} onSelect={() => {}} />,
+      <EventAlertsVirtualList alerts={makeAlerts(500)} onSelect={() => {}} />
     );
     expect(container.querySelectorAll('button').length).toBeLessThan(60);
     expect(container.querySelectorAll('button').length).toBeGreaterThan(0);
