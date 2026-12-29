@@ -93,7 +93,8 @@ function getSystemDarkPreference(): boolean {
 
 function getSystemContrastPreference(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-contrast: high)').matches;
+  // E073: 'more' e o valor padrao aceito; 'high' nao casa em navegador nenhum.
+  return window.matchMedia('(prefers-contrast: more)').matches;
 }
 
 // ============================================
