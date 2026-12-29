@@ -6,6 +6,11 @@
 -- decisao. SECURITY DEFINER porque a edge roda como service_role e nao pode
 -- depender da RLS de `cameras`.
 
+-- ROLLBACK:
+--   DROP FUNCTION IF EXISTS public.authorize_stream_read(text, uuid);
+
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.authorize_stream_read(
   _path  text,
   _sub   uuid
@@ -57,3 +62,5 @@ $$;
 
 REVOKE ALL ON FUNCTION public.authorize_stream_read(text, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.authorize_stream_read(text, uuid) TO service_role;
+
+COMMIT;
