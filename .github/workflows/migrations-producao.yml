@@ -84,6 +84,7 @@ jobs:
       - name: Montar o SQL a partir do arquivo da main
         run: |
           set -euo pipefail
+          node --test scripts/montar-migration.test.mjs
           node scripts/montar-migration.mjs "$MODO" "$ARQUIVO" "$SHA" > "$RUNNER_TEMP/migration.sql"
           node scripts/montar-migration.mjs conferir "$ARQUIVO" "$SHA" > "$RUNNER_TEMP/conferir.sql"
 
