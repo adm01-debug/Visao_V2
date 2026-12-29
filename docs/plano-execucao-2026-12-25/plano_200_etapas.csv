@@ -83,7 +83,7 @@ E081,"Apagar 3 módulos sem uso de src/lib, os índices sem importador e corrigi
 E082,"Remover 7 pastas de componente duplicado, a tela antiga de aviso e as peças soltas",4,OBS-15-02 OBS-15-03,limpeza,R0,P,E005,E080 E081 E083 E084,,não,concluida,implementado,,2026-12-27,
 E083,"Apagar nx, turbo, pnpm-workspace e as configurações do Renovate",4,N-313,limpeza,R0,P,E005,E081 E082 E084 E085,,não,concluida,implementado,,2026-12-27,
 E084,"Remover o analytics vazio, o errorTracking e as feature flags que nada lê",4,N-315 N-333 N-334 N-255,limpeza,R1,P,E005,E082 E083 E085 E086,D32,não,concluida,copilot,,,2026-12-30
-E085,Aposentar as edges sem uso check-ip e fleet-health e o que sobrou delas,4,N-133 N-161 N-162 N-298,limpeza,R2,P,E005,E083 E084 E086 E087,D29,não,pendente,,,,
+E085,Aposentar as edges sem uso check-ip e fleet-health e o que sobrou delas,4,N-133 N-161 N-162 N-298,limpeza,R2,P,E005,E083 E084 E086 E087,D29,não,concluida,copilot,#932,,2026-12-29
 E086,Apagar as configurações de Kubernetes e das 8 plataformas que nunca publicaram,4,N-308 N-311,limpeza,R3,M,E005,E083 E084 E085 E087,D02 D02,sim,pendente,,,,
 E087,Remover o Storybook e o workflow que finge publicar no Chromatic,4,N-386 N-387 N-404,limpeza,R3,M,E005,E083 E084 E085 E086,D16,sim,pendente,,,,
 E088,Verificar a onda 4 no sistema em produção,4,"IDs das etapas E072 a E087 (36 itens, ver a matriz)",verificação,R0,M,E072 a E087,,,não,pendente,,,,

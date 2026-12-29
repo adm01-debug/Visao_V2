@@ -82,38 +82,6 @@ export const isIPInRanges = (ip: string, ranges: string[]): boolean => {
   });
 };
 
-// Obter IP do cliente (considera proxies)
-export const getClientIP = (request?: Request): string => {
-  if (!request) {
-    // Fallback para navegador
-    return 'unknown';
-  }
-
-  // Headers comuns de proxy
-  const headers = [
-    'x-forwarded-for',
-    'x-real-ip',
-    'x-client-ip',
-    'cf-connecting-ip', // Cloudflare
-    'true-client-ip',
-    'x-cluster-client-ip',
-  ];
-
-  for (const header of headers) {
-    const value = request.headers.get(header);
-    if (value) {
-      // x-forwarded-for pode ter múltiplos IPs
-      const ip = (value.split(',')[0] ?? '').trim();
-      if (isValidIPv4(ip) || isValidIPv6(ip)) {
-        return ip;
-      }
-    }
-  }
-
-  return 'unknown';
-};
-
-// Mascarar IP para logs (privacidade)
 export const maskIP = (ip: string): string => {
   if (!isValidIPv4(ip)) return ip;
   const parts = ip.split('.');
