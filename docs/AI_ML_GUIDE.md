@@ -73,11 +73,11 @@ Não há medição de FPS ou de precisão feita com câmera real ainda. A etapa 
 essa medição; até ela existir, este guia não deve prometer número a cliente. Os alvos abaixo são só o que
 o código espera de cada modelo, não resultado observado.
 
-| Modelo            | O que o código espera |
-| ----------------- | --------------------- |
+| Modelo            | O que o código espera                               |
+| ----------------- | --------------------------------------------------- |
 | Detecção de rosto | um quadro por ciclo do `useFaceAPI`, sem valor fixo |
-| Detecção de EPI   | depende do provedor de visão configurado |
-| Placa             | depende do provedor de visão configurado |
+| Detecção de EPI   | depende do provedor de visão configurado            |
+| Placa             | depende do provedor de visão configurado            |
 
 ## Otimizações
 

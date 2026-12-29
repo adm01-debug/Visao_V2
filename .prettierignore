@@ -27,3 +27,7 @@ inventario/estado
 # STATE__). Os bytes valem como prova e ficam como foram escritos.
 docs/estado/auditoria-planejado/
 docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md
+
+# Cache local da ferramenta impeccable (caminhos absolutos de quem executa).
+# Na CI ele nasce sem formatacao e reprovava o `format:check`.
+.impeccable/
