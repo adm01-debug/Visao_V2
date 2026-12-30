@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Schemas do corpo das edges de midia, evidencia e administracao (E101).
  *
