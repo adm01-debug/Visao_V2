@@ -50,6 +50,9 @@ import {
   includesSeverity,
   isWithinWindow,
 } from '@/lib/productivityConfig';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
+
+const TABELAS_DO_AVISO = ['recognition_logs'] as const;
 
 type Range = 7 | 14 | 30;
 type Severity = 'low' | 'medium' | 'high' | 'critical';
@@ -327,6 +330,7 @@ export default function WeeklyReportPage() {
           <p className="text-xs text-muted-foreground mt-1">
             Critérios ativos: {describeConfig(config)}
           </p>
+          <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} desde={start} ate={end} />
         </div>
         <div className="flex gap-2">
           <ProductivityConfigPanel

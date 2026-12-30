@@ -368,6 +368,7 @@ serve(async (req) => {
       const { data: allowedZonesRaw } = await admin
         .from('zones')
         .select('id, name, is_active, points, type')
+        .is('archived_at', null)
         .eq('camera_id', cameraId)
         .eq('is_active', true)
         .in('type', ['safe']);
@@ -465,6 +466,7 @@ serve(async (req) => {
         const { data: dwellZonesRaw } = await admin
           .from('zones')
           .select('id, points')
+          .is('archived_at', null)
           .eq('camera_id', cameraId)
           .eq('is_active', true);
         const dwellZones = (dwellZonesRaw ?? [])
@@ -579,6 +581,7 @@ serve(async (req) => {
         const { data: restrictedZonesRaw } = await admin
           .from('zones')
           .select('id, name, is_active, points, type')
+          .is('archived_at', null)
           .eq('camera_id', cameraId)
           .eq('is_active', true)
           .in('type', ['restricted', 'danger']);

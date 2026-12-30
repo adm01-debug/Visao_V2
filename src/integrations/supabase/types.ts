@@ -9820,6 +9820,10 @@ export type Database = {
         Returns: Json
       }
       detect_stale_ingest_publishers: { Args: never; Returns: Json }
+      desarquivar: {
+        Args: { _arquivado_em: string; _dono: string; _tabela: string }
+        Returns: number
+      }
       device_remote_command_delivery_selftest: { Args: never; Returns: Json }
       device_remote_command_selftest: { Args: never; Returns: Json }
       device_remote_command_sweep_selftest: { Args: never; Returns: Json }
@@ -10666,6 +10670,10 @@ export type Database = {
         Returns: boolean
       }
       laundered_critical_count: { Args: { p_since?: string }; Returns: number }
+      limpar_dados: {
+        Args: { _motivo: string; _tipo: string }
+        Returns: number
+      }
       list_alarm_recurrence_series: {
         Args: {
           p_chatter_max_ms?: number
@@ -10697,6 +10705,19 @@ export type Database = {
           last_status: string
           schedule: string
           success_count_24h: number
+        }[]
+      }
+      listar_arquivados: {
+        Args: never
+        Returns: {
+          arquivado_em: string
+          arquivado_por: string
+          dono: string
+          dono_nome: string
+          motivo: string
+          nomes: string
+          quantidade: number
+          tabela: string
         }[]
       }
       list_cron_jobs_service: {
@@ -10963,6 +10984,16 @@ export type Database = {
           label: string
           registered_at: string
           source_table: string
+        }[]
+      }
+      resumo_arquivados: {
+        Args: { _ate?: string; _desde?: string; _tabelas: string[] }
+        Returns: {
+          arquivado_em: string
+          arquivado_por: string
+          motivo: string
+          quantidade: number
+          tabela: string
         }[]
       }
       revoke_capability_grant: {

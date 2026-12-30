@@ -24,6 +24,9 @@ import { filterAlertsBySearch } from '@/components/SearchInput';
 import { exportAlerts } from '@/lib/exportUtils';
 import { sortAlerts, type AlertSortOption } from './types';
 import type { UICameraData } from './types';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
+
+const TABELAS_DO_AVISO = ['alerts'] as const;
 
 interface DashboardAlertsProps {
   uiAlerts: UIAlert[];
@@ -111,6 +114,8 @@ export function DashboardAlerts({
           )}
         </div>
       </div>
+
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
 
       {/* Camera filter indicator */}
       {alertFilters.cameraId !== 'all' && (

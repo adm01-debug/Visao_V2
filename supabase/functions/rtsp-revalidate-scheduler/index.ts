@@ -56,8 +56,9 @@ Deno.serve(async (req) => {
 
   const { data: due, error } = await admin
     .from('rtsp_revalidation_schedules')
-    .select('id, camera_id, user_id, interval_minutes, targets')
+    .select('id, camera_id, user_id, interval_minutes, targets, cameras!inner(archived_at)')
     .eq('enabled', true)
+    .is('cameras.archived_at', null)
     .lte('next_run_at', now.toISOString())
     .order('next_run_at', { ascending: true })
     .limit(MAX_BATCH);

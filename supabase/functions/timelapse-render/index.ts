@@ -82,8 +82,9 @@ Deno.serve(async (req) => {
 
   let q = admin
     .from('timelapse_configs')
-    .select('id, user_id, camera_id, fps, timezone')
+    .select('id, user_id, camera_id, fps, timezone, cameras!inner(archived_at)')
     .eq('enabled', true)
+    .is('cameras.archived_at', null)
     .limit(Math.min(20, Math.max(1, Number(body.limit ?? DEFAULT_BATCH) || DEFAULT_BATCH)));
   if (body.config_id) q = q.eq('id', body.config_id);
   const { data: cfgs, error: cfgErr } = await q;

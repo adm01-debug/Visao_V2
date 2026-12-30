@@ -146,7 +146,7 @@ export function useZonesState() {
     try {
       const { error } = await supabase.from('zones').delete().eq('id', zoneId);
       if (error) throw error;
-      toast.success('Zona excluída');
+      toast.success('Zona arquivada');
       loadZones();
       return true;
     } catch {
