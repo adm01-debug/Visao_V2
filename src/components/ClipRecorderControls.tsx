@@ -7,7 +7,6 @@ import { logger } from '@/lib/logger';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useClipStorage } from '@/hooks/clip-recorder/useClipStorage';
-import { downloadUrl } from '@/lib/clipStorageUrls';
 import { CompactClipControls } from './clip-recorder/CompactClipControls';
 import { FullClipControls } from './clip-recorder/FullClipControls';
 
@@ -58,7 +57,7 @@ export function ClipRecorderControls({
   const [savedClip, setSavedClip] = useState<SavedClip | null>(null);
   const [clipDurationSetting, setClipDurationSetting] = useState(60);
 
-  const { saveClip, deleteClip } = useClipStorage(cameraId, cameraName);
+  const { saveClip } = useClipStorage(cameraId, cameraName);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -223,26 +222,13 @@ export function ClipRecorderControls({
     }
   }, [state]);
 
-  const downloadClip = useCallback(async () => {
-    if (!savedClip) return;
-    const ok = await downloadUrl(
-      savedClip.url,
-      `${cameraName.replace(/\s+/g, '_')}_${savedClip.startTime.toISOString().slice(0, 19).replace(/[:.]/g, '-')}.webm`
-    );
-    if (ok) toast.success('Download iniciado');
-    else toast.error('Não foi possível baixar o clip');
-  }, [savedClip, cameraName]);
-
   const discardClip = useCallback(() => {
-    if (savedClip?.id && !savedClip.id.startsWith('clip-')) {
-      void deleteClip(savedClip.id);
-    }
     if (savedClip) {
       setSavedClip(null);
       setState('idle');
       setDuration(0);
     }
-  }, [savedClip, deleteClip]);
+  }, [savedClip]);
 
   const progress = (duration / maxDuration) * 100;
 
@@ -254,7 +240,6 @@ export function ClipRecorderControls({
         savedClip={savedClip}
         onStart={startRecording}
         onStop={stopRecording}
-        onDownload={downloadClip}
         onDiscard={discardClip}
         className={className}
       />
@@ -273,7 +258,6 @@ export function ClipRecorderControls({
       onStart={startRecording}
       onStop={stopRecording}
       onPause={togglePause}
-      onDownload={downloadClip}
       onDiscard={discardClip}
       className={className}
     />

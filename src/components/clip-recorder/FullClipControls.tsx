@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { Circle, Square, Download, Trash2, Clock, Video, Pause, Play, Loader2 } from 'lucide-react';
+import { Circle, Square, Trash2, Clock, Video, Pause, Play, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDuration } from './CompactClipControls';
 
@@ -30,7 +30,6 @@ interface FullClipControlsProps {
   onStart: () => void;
   onStop: () => void;
   onPause: () => void;
-  onDownload: () => void;
   onDiscard: () => void;
   className: string | undefined;
 }
@@ -46,7 +45,6 @@ export function FullClipControls({
   onStart,
   onStop,
   onPause,
-  onDownload,
   onDiscard,
   className,
 }: FullClipControlsProps) {
@@ -137,10 +135,6 @@ export function FullClipControls({
         )}
         {state === 'saved' && savedClip && (
           <>
-            <Button variant="default" size="sm" className="flex-1" onClick={onDownload}>
-              <Download className="w-4 h-4 mr-2" />
-              Download
-            </Button>
             <Button variant="outline" size="sm" onClick={onDiscard}>
               <Trash2 className="w-4 h-4 mr-2" />
               Descartar
