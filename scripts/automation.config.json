@@ -105,25 +105,6 @@
       "reason": "Hook original preservado; acionado pelo Git conforme hooksPath local. Registro manual limita apenas o dispatcher novo, que encadeia o original pela ponte."
     },
     {
-      "id": "e169-esquema-de-versao",
-      "kind": "tool",
-      "files": ["scripts/check-version-scheme.mjs"],
-      "manual": ["node", "scripts/check-version-scheme.mjs"],
-      "triggers": ["manual", "PR", "pushmain"],
-      "reason": "E169: confere que a versao solta em arquivo versionado (metrics-prometheus) e igual a do package.json, que e a fonte unica."
-    },
-    {
-      "id": "e070-sonda-de-disponibilidade",
-      "kind": "tool",
-      "files": [
-        "scripts/ci/check-uptime.mjs",
-        "scripts/ci/check-uptime.test.mjs"
-      ],
-      "manual": ["node", "scripts/ci/check-uptime.mjs"],
-      "triggers": ["manual", "nightly"],
-      "reason": "E070: sonda so o que e publico (edge health e pagina inicial) e abre issue quando o sistema cai. Roda no agendamento, nao em PR: depende da rede e do sistema no ar."
-    },
-    {
       "id": "legacy-795e6862affc3acd",
       "kind": "legacy",
       "files": ["scripts/analyze-bundle.sh"],
@@ -3106,6 +3087,29 @@
       "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
       "triggers": ["manual"],
       "reason": "Teste do comparador de orcamento do Lighthouse; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "e169-esquema-de-versao",
+      "kind": "legacy",
+      "files": ["scripts/check-version-scheme.mjs"],
+      "manual": ["node", "scripts/check-version-scheme.mjs"],
+      "triggers": ["manual"],
+      "reason": "Confere que a versao publicada em arquivo versionado e igual a de package.json (fonte unica); roda no CI de versao e nao tem dispatcher no motor local."
+    },
+    {
+      "id": "e070-sonda-de-disponibilidade",
+      "kind": "legacy",
+      "files": ["scripts/ci/check-uptime.mjs"],
+      "manual": ["node", "scripts/ci/check-uptime.mjs"],
+      "triggers": ["manual"],
+      "reason": "Sonda so o que e publico e abre issue quando o sistema cai; depende da rede e roda no agendador, sem dispatcher no motor local."
+    },
+    {
+      "id": "e070-sonda-de-disponibilidade-teste",
+      "kind": "test",
+      "files": ["scripts/ci/check-uptime.test.mjs"],
+      "manual": ["node", "--test", "scripts/ci/check-uptime.test.mjs"],
+      "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
     }
   ],
   "ci": [

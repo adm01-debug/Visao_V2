@@ -21,6 +21,7 @@ function registro(over: Partial<RegistroDeEntrega>): RegistroDeEntrega {
     alert_id: null,
     trace_id: null,
     duracao_ms: null,
+    latencia_alerta_s: null,
     ...over,
   };
 }
