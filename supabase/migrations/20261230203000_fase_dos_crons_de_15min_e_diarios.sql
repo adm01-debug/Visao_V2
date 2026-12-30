@@ -72,3 +72,23 @@ END
 $fases$;
 
 COMMIT;
+-- ROLLBACK: devolve a fase do minuto zero a cada job. A frequencia nunca foi
+-- alterada, entao basta reancorar; estes sao os horarios anteriores a esta
+-- migration (levantados de cron.job em producao em 2026-12-30).
+-- BEGIN;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'escalate-stale-maintenance-alerts') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'relay-reliability-check') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'visao-csp-anomaly-check') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'preview-telemetry-alert-15min') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'glacier-stuck-monitor-15min') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '*/15 * * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'storage-tiering-orchestrator-15min') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'prune-preview-telemetry-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'timelapse-purge-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'purge-bandwidth-samples-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'purge-agent-relay-tasks') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'prune-edge-function-error-audit-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '15 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'prune-cron-watchdog-escalations-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '17 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'prune-cron-watchdog-runs-daily') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '17 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'cleanup-old-test-events') AS alvo;
+-- SELECT cron.alter_job(alvo.jobid, '17 3 * * *', alvo.command) FROM (SELECT jobid, command FROM cron.job WHERE jobname = 'ensure-future-partitions') AS alvo;
+-- COMMIT;
