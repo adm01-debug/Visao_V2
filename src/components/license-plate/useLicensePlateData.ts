@@ -136,10 +136,11 @@ export function useLicensePlateData() {
   const handleDeleteVehicle = async (id: string) => {
     if (!confirm('Arquivar este veículo? Ele sai das listas e do reconhecimento, e um administrador consegue desfazer.')) return;
     try {
-      const { error } = await supabase
-        .from('registered_plates')
-        .update({ archived_at: new Date().toISOString(), archived_reason: 'Removido no cadastro' })
-        .eq('id', id);
+      const { error } = await supabase.rpc('arquivar_cadastro', {
+        _tabela: 'registered_plates',
+        _id: id,
+        _motivo: 'Veículo removido do cadastro',
+      });
       if (error) throw error;
       toast({ title: 'Veículo arquivado. Um administrador consegue desfazer.' });
       fetchVehicles();

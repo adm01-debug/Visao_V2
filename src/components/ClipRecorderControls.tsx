@@ -57,7 +57,7 @@ export function ClipRecorderControls({
   const [savedClip, setSavedClip] = useState<SavedClip | null>(null);
   const [clipDurationSetting, setClipDurationSetting] = useState(60);
 
-  const { saveClip, deleteClip } = useClipStorage(cameraId, cameraName);
+  const { saveClip } = useClipStorage(cameraId, cameraName);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -223,15 +223,12 @@ export function ClipRecorderControls({
   }, [state]);
 
   const discardClip = useCallback(() => {
-    if (savedClip?.id && !savedClip.id.startsWith('clip-')) {
-      void deleteClip(savedClip.id);
-    }
     if (savedClip) {
       setSavedClip(null);
       setState('idle');
       setDuration(0);
     }
-  }, [savedClip, deleteClip]);
+  }, [savedClip]);
 
   const progress = (duration / maxDuration) * 100;
 

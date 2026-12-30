@@ -111,11 +111,7 @@ export function usePeopleData() {
     if (!deleteConfirm) return;
     if (estaOffline()) {
       const id = deleteConfirm.id;
-      await enfileirarSeOffline({
-        type: 'update',
-        table: 'registered_persons',
-        data: { id, archived_at: new Date().toISOString() },
-      });
+      await enfileirarSeOffline({ type: 'delete', table: 'registered_persons', data: { id } });
       setPeople((antigas) => antigas.filter((p) => p.id !== id));
       toast.info(MENSAGEM_NA_FILA);
       setDeleteConfirm(null);
@@ -123,10 +119,11 @@ export function usePeopleData() {
       return;
     }
     try {
-      const { error } = await supabase
-        .from('registered_persons')
-        .update({ archived_at: new Date().toISOString(), archived_reason: 'Removido no cadastro' })
-        .eq('id', deleteConfirm.id);
+      const { error } = await supabase.rpc('arquivar_cadastro', {
+        _tabela: 'registered_persons',
+        _id: deleteConfirm.id,
+        _motivo: 'Removido no cadastro',
+      });
       if (error) throw error;
       toast.success('Pessoa arquivada');
       loadPeople();

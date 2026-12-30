@@ -7705,6 +7705,9 @@ export type Database = {
       }
       registered_persons: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
+          archived_reason: string | null
           biometric_consent_at: string | null
           biometric_consent_revoked_at: string | null
           biometric_consent_term_version: string | null
@@ -7724,6 +7727,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          archived_reason?: string | null
           biometric_consent_at?: string | null
           biometric_consent_revoked_at?: string | null
           biometric_consent_term_version?: string | null
@@ -7743,6 +7749,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          archived_reason?: string | null
           biometric_consent_at?: string | null
           biometric_consent_revoked_at?: string | null
           biometric_consent_term_version?: string | null
@@ -7765,6 +7774,9 @@ export type Database = {
       }
       registered_plates: {
         Row: {
+          archived_at: string | null
+          archived_by: string | null
+          archived_reason: string | null
           color: string | null
           created_at: string
           id: string
@@ -7778,6 +7790,9 @@ export type Database = {
           vehicle_type: string | null
         }
         Insert: {
+          archived_at?: string | null
+          archived_by?: string | null
+          archived_reason?: string | null
           color?: string | null
           created_at?: string
           id?: string
@@ -7791,6 +7806,9 @@ export type Database = {
           vehicle_type?: string | null
         }
         Update: {
+          archived_at?: string | null
+          archived_by?: string | null
+          archived_reason?: string | null
           color?: string | null
           created_at?: string
           id?: string
@@ -9252,6 +9270,14 @@ export type Database = {
       }
     }
     Functions: {
+      arquivar_cadastro: {
+        Args: { _tabela: string; _id: string; _motivo?: string }
+        Returns: boolean
+      }
+      desarquivar_cadastro: {
+        Args: { _tabela: string; _id: string }
+        Returns: boolean
+      }
       acknowledge_maintenance_alert: {
         Args: { _alert_id: string }
         Returns: string

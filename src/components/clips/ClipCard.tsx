@@ -19,7 +19,6 @@ import { triggerIcons, triggerLabels, triggerColors } from './clipConstants';
 export interface ClipCardProps {
   clip: VideoClip;
   onPlay?: (clip: VideoClip) => void;
-  onDownload?: (clip: VideoClip) => void;
   onDelete?: (clipId: string) => void;
   onToggleFavorite?: (clipId: string) => void;
   onMarkViewed?: (clipId: string) => void;
@@ -28,7 +27,6 @@ export interface ClipCardProps {
 function ClipCardBase({
   clip,
   onPlay,
-  onDownload,
   onDelete,
   onToggleFavorite,
   onMarkViewed,

@@ -1,4 +1,4 @@
-import { Video, Play, Download, Trash2, Camera, MoreHorizontal } from 'lucide-react';
+import { Video, Play, Trash2, Camera, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,7 +31,6 @@ interface ClipCardProps {
   isSelected: boolean;
   onSelect: (selected: boolean) => void;
   onPlay: () => void;
-  onDownload: () => void;
   onDelete: () => void;
   /** E050: gravação só é apagável por quem tem recordings.delete. */
   podeExcluir?: boolean;
@@ -42,7 +41,6 @@ export function ClipCard({
   isSelected,
   onSelect,
   onPlay,
-  onDownload,
   onDelete,
   podeExcluir = true,
 }: ClipCardProps) {
@@ -105,10 +103,6 @@ export function ClipCard({
               <DropdownMenuItem onClick={onPlay}>
                 <Play className="w-4 h-4 mr-2" />
                 Reproduzir
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onDownload}>
-                <Download className="w-4 h-4 mr-2" />
-                Download
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               {podeExcluir && (

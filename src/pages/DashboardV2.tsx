@@ -44,7 +44,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { exportCameras } from '@/lib/exportUtils';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -408,11 +407,6 @@ export function DashboardV2() {
                   <h2 className="font-semibold">Todas as Câmeras</h2>
                   <Badge variant="secondary">{normalCameras.length}</Badge>
                 </div>
-                <ExportMenu
-                  onExportCSV={() => exportCameras(cameras, 'csv')}
-                  onExportPDF={() => exportCameras(cameras, 'pdf')}
-                  disabled={cameras.length === 0}
-                />
               </div>
               <div className={getGridClass()}>
                 {normalCameras.map((cam) => (
