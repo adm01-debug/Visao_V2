@@ -56,6 +56,8 @@ Deno.serve(async (req) => {
       .from('registered_persons')
       .select('id, user_id, name, photo_url, training_photos, encoding_version')
       .eq('user_id', userId)
+      .eq('is_active', true)
+      .is('archived_at', null)
       .is('archived_at', null)
       .neq('encoding_version', 'arcface_r100_v1')
       .limit(batchSize);
@@ -134,6 +136,8 @@ Deno.serve(async (req) => {
       .from('registered_persons')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userId)
+      .eq('is_active', true)
+      .is('archived_at', null)
       .is('archived_at', null)
       .neq('encoding_version', 'arcface_r100_v1');
     out.remaining = count ?? 0;
