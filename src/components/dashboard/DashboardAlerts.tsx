@@ -9,7 +9,6 @@ import {
   AlertFilters,
   CameraOption,
 } from '@/components/AlertFilters';
-import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { Button } from '@/components/ui/button';
@@ -21,9 +20,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { filterAlertsBySearch } from '@/components/SearchInput';
-import { exportAlerts } from '@/lib/exportUtils';
 import { sortAlerts, type AlertSortOption } from './types';
 import type { UICameraData } from './types';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
+
+const TABELAS_DO_AVISO = ['alerts'] as const;
 
 interface DashboardAlertsProps {
   uiAlerts: UIAlert[];
@@ -38,7 +39,6 @@ export function DashboardAlerts({
   uiAlerts,
   uiCameras,
   searchQuery,
-  alerts,
   unreadCount,
   markAllAsRead,
 }: DashboardAlertsProps) {
@@ -62,9 +62,6 @@ export function DashboardAlerts({
     paginatedItems: paginatedAlerts,
     totalItems: alertsTotalItems,
   } = usePagination(filteredAlerts, 5);
-
-  const handleExportAlertsCSV = () => exportAlerts(alerts, 'csv');
-  const handleExportAlertsPDF = () => exportAlerts(alerts, 'pdf');
 
   return (
     <div className="space-y-4 animate-fade-in-delay-2">
@@ -93,11 +90,6 @@ export function DashboardAlerts({
             onFiltersChange={setAlertFilters}
             cameras={uiCameras.map((c) => ({ id: c.id, name: c.name })) as CameraOption[]}
           />
-          <ExportMenu
-            onExportCSV={handleExportAlertsCSV}
-            onExportPDF={handleExportAlertsPDF}
-            disabled={alerts.length === 0}
-          />
           {unreadCount > 0 && (
             <Button
               variant="ghost"
@@ -111,6 +103,8 @@ export function DashboardAlerts({
           )}
         </div>
       </div>
+
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
 
       {/* Camera filter indicator */}
       {alertFilters.cameraId !== 'all' && (
