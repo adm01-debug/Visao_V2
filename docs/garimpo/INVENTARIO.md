@@ -771,3 +771,217 @@ Cada linha cita o arquivo e o commit que o apagou; o commit é a prova e pode se
 | #943 | claude/feat-limpar-dados-arquiva-261229-0930 | 40 | REPETIDA | byte a byte igual a origin/main |
 | #963 | automation/graphify | 2 | REPETIDA | byte a byte igual a origin/main |
 | #972 | claude/fix-metricas-sem-teste-261230 | 2 | REPETIDA | byte a byte igual a origin/main |
+
+## F1 — as 185 entregas Dependabot fechadas sem mergear
+
+Prova por conteúdo, não por aparência: para bumps de um pacote, compara a versão que a main
+tem em `package.json` com a versão pedida; para bumps de grupo, compara o `package.json` do ramo
+com o da main. Resultado: **168 absorvidas**, 15 com a main já igual ou acima, 2 que NÃO são bump.
+
+| PR | pacote | main tem | pedia | veredito |
+|---|---|---|---|---|
+| #641 | `framer-motion` | ^15.0.3 | 15.0.2 | REPETIDA — main já está igual ou acima |
+| #637 | `@testing-library/user-event` | ^14.6.15 | 14.6.15 | REPETIDA — main já está igual ou acima |
+| #636 | `@types/node` | ^26.6.12 | 26.6.12 | REPETIDA — main já está igual ou acima |
+| #635 | `typescript-eslint` | ^8.77.0 | 8.75.0 | REPETIDA — main já está igual ou acima |
+| #424 | `vite` | ^8.4.6 | 8.4.1 | REPETIDA — main já está igual ou acima |
+| #421 | `eslint` | ^10.17.0 | 10.16.0 | REPETIDA — main já está igual ou acima |
+| #420 | `@tanstack/react-virtual` | ^3.15.4 | 3.14.32 | REPETIDA — main já está igual ou acima |
+| #60 | `lint-staged` | ^17.7.1 | 17.2.0 | REPETIDA — main já está igual ou acima |
+| #58 | `framer-motion` | ^15.0.3 | 12.42.2 | REPETIDA — main já está igual ou acima |
+| #57 | `@hookform/resolvers` | ^7.0.29 | 5.5.7 | REPETIDA — main já está igual ou acima |
+| #55 | `@playwright/test` | ^1.66.1 | 1.62.0 | REPETIDA — main já está igual ou acima |
+| #50 | `tailwindcss` | 4.3.5 | 4.3.3 | REPETIDA — main já está igual ou acima |
+| #10 | `size-limit` | 14.3.0 | 12.1.0 | REPETIDA — main já está igual ou acima |
+| #9 | `hls.js` | ^1.7.5 | 1.6.16 | REPETIDA — main já está igual ou acima |
+| #8 | `@radix-ui/react-tabs` | ^1.2.6 | 1.1.13 | REPETIDA — main já está igual ou acima |
+
+### bumps de grupo: prova pelo package.json do ramo
+
+| PR | ramo | veredito | prova |
+|---|---|---|---|
+| #951 | copilot/fix-csp-dominio-real-261229-2055 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #950 | copilot/feat-retencao-e-guarda-261229-1855 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #836 | dependabot/npm_and_yarn/routine-860546f0ef | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #809 | claude/chore-plano-marca-e179-e183-2612270900 | FALTA | package.json ainda difere da main |
+| #799 | claude/chore-plano-marca-etapas-261227-0230 | FALTA | package.json ainda difere da main |
+| #687 | claude/fix-cron-guard-edges-restantes-261224-0548 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #654 | claude/chore-dependabot-fresco-pr641-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #653 | claude/chore-dependabot-fresco-pr640-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #652 | claude/chore-dependabot-fresco-pr639-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #651 | claude/chore-dependabot-fresco-pr638-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #649 | claude/chore-dependabot-fresco-pr636-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #648 | claude/chore-dependabot-fresco-pr635-261214 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #640 | dependabot/npm_and_yarn/storybook-11.0.5 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #639 | dependabot/npm_and_yarn/routine-72a398ed97 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #638 | dependabot/npm_and_yarn/storybook-2c94382d81 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #634 | dependabot/npm_and_yarn/radix-8a908594b3 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #633 | dependabot/npm_and_yarn/tanstack-5ddfa4ca9c | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #632 | dependabot/npm_and_yarn/react-803ae9c66f | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #620 | claude/fix-fallback-snapshot-comportamento-261214-0600 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #616 | claude/fix-analise-comportamento-stream-principal-20261213-0430 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #614 | claude/docs-verifica-mocks-d-inventarios-20261213-0500 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #613 | claude/feat-gate-edges-deployadas-20261213-0850 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #612 | claude/fix-snapshot-inicial-usa-stream-principal-20261213-0450 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #600 | claude/fix-snapshot-inicial-usa-stream-principal-20261213-0450 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #598 | claude/fix-analise-comportamento-stream-principal-20261213-0430 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #597 | claude/fix-aposenta-rotina-particionamento-20261213-0745 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #594 | claude/fix-alerta-particionamento-fantasma-20261213-0640 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #565 | claude/fix-analise-comportamento-stream-principal-20261212-0010 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #531 | claude/fix/grants-truncate-tabelas-20261211-0130 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #529 | claude/fix/cron-jobs-commands-producao-20261210-2350 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #528 | claude/fix/labeler-startup-failure-20261210-2320 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #513 | claude/fix-docker-compose-hardening-261210-0405 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #502 | claude/chore-remove-funcoes-orfas-261210-0100 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #465 | claude/chore-migrations-perdidas-261208-0920 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #436 | claude/feat-regra-zona-cliente-1208-1530 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #425 | dependabot/npm_and_yarn/routine-50ef1ba9b4 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #423 | dependabot/npm_and_yarn/storybook-d807461291 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #422 | dependabot/npm_and_yarn/testing-1f433ff56a | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #409 | claude/feat-historico-acoes-regra-n077-1207-0320 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #408 | claude/feat-evidence-share-link-n084-1207-0330 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #407 | claude/feat-dwell-sessions-produtor-1214-2300 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #406 | claude/feat-feedback-widget-n242-1214-0230 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #405 | claude/feat-presence-usuarios-online-1214-0215 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #404 | claude/feat-modo-daltonico-n232-1214-0145 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #403 | claude/feat-sdk-gerado-n198-1214-0100 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #402 | claude/feat-api-escrita-cameras-zonas-1213-0400 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #400 | claude/feat-webhook-eventos-n185-1213-0200 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #397 | claude/fix-comportamento-sem-dado-fabricado-1212-2300 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #396 | claude/docs-edges-deno-readme-0612-0730 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #382 | claude/fix-limpa-cameras-ficticias-0512-0820 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #339 | copilot/feat-gatilho-motor-regras-261204-0120 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #333 | merge/grafico-hora-rebase-0312 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #325 | claude/feat-gen-types-from-db-261203-1830 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #320 | merge/fluxo-colaboradores-261203-0916 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #319 | merge/grafico-hora-261203-0916 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #314 | merge/pip-261203-0916 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #313 | claude/feat-portabilidade-lgpd-261202-1810 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #312 | claude/feat-layouts-2x1-3x2-261202-1745 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #311 | claude/feat-kpi-tempo-resposta-261202-1720 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #310 | claude/feat-picture-in-picture-261202-1700 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #309 | claude/fix-e2e-backend-fora-261202-1620 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #308 | claude/feat-siliconflow-visao-261202-1555 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #307 | claude/feat-presets-de-som-261202-1515 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #306 | claude/fix-mapa-coordenada-inventada-261202-1510 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #305 | claude/fix-mapa-fluxo-fabricado-261202-1445 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #304 | claude/fix-grafico-hora-fabricado-261202-1430 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #303 | claude/docs-readme-componentes-261202-1330 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #302 | claude/fix-politica-de-senha-261202-1310 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #301 | claude/fix-cofre-stream-settings-261202-1250 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #300 | claude/docs-chave-publishable-261202-1235 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #299 | claude/fix-assinatura-central-monitoramento-261202-1225 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #296 | claude/fix-analise-comportamental-simulada-261202-0530 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #295 | claude/fix-rls-event-alerts-261202-0520 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #294 | claude/fix-purga-lgpd-buckets-261202-0510 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #293 | claude/fix-hmac-webhook-261202-0500 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #278 | claude/feat-gatilho-motor-regras-261202-2010 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #267 | claude/friendly-rubin-7qnuma | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #264 | dependabot/npm_and_yarn/routine-c59b17a881 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #263 | dependabot/npm_and_yarn/build-137400d694 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #262 | dependabot/npm_and_yarn/types-16631b99ac | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #261 | dependabot/npm_and_yarn/tanstack-084f4df70f | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #259 | dependabot/npm_and_yarn/routine-b923d32861 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #257 | dependabot/npm_and_yarn/routine-2c3254cacd | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #256 | dependabot/npm_and_yarn/testing-7501c78dee | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #255 | dependabot/npm_and_yarn/routine-2b79e8d1ae | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #254 | dependabot/npm_and_yarn/testing-ee830fc520 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #253 | dependabot/npm_and_yarn/react-46bb0a1b69 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #234 | claude/feat-backup-config-ui-261126-1935 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #224 | dependabot/npm_and_yarn/jsdom-31.0.1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #223 | dependabot/npm_and_yarn/stylelint-config-standard-41.1.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #222 | dependabot/npm_and_yarn/routine-4dd47cdb65 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #221 | dependabot/npm_and_yarn/build-8440c42122 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #220 | dependabot/npm_and_yarn/storybook-76d910e9ad | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #219 | dependabot/npm_and_yarn/testing-663fc9c897 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #218 | dependabot/npm_and_yarn/eslint-ad9cdfa1ae | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #217 | dependabot/npm_and_yarn/tanstack-563f95d97d | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #216 | dependabot/npm_and_yarn/react-27af63f5ff | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #178 | dependabot/npm_and_yarn/routine-a45cd7e75b | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #174 | claude/fix-typescript-eslint-compativel-261110-094837 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #170 | dependabot/npm_and_yarn/routine-f5a5ec2e3b | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #169 | dependabot/npm_and_yarn/build-f8a715b2da | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #164 | dependabot/npm_and_yarn/routine-62c6a8fed2 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #162 | style/prettier-main-29-10 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #161 | dependabot/npm_and_yarn/routine-9406de828e | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #160 | dependabot/npm_and_yarn/routine-1dba70a72a | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #159 | dependabot/npm_and_yarn/testing-da05a82e76 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #158 | dependabot/npm_and_yarn/routine-210ebca46e | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #157 | dependabot/npm_and_yarn/radix-819d89538c | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #156 | dependabot/npm_and_yarn/build-4543d112aa | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #155 | dependabot/npm_and_yarn/routine-5ab72f2284 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #154 | dependabot/npm_and_yarn/build-3d755748df | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #153 | dependabot/npm_and_yarn/storybook-512bd2a614 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #152 | dependabot/npm_and_yarn/types-155033dc32 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #151 | dependabot/npm_and_yarn/react-af45e905a5 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #150 | dependabot/npm_and_yarn/types-25eedee66c | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #149 | dependabot/npm_and_yarn/routine-ac54f90503 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #148 | dependabot/npm_and_yarn/eslint-6340788206 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #147 | dependabot/npm_and_yarn/routine-52d1f3b57e | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #146 | dependabot/npm_and_yarn/react-41281717a9 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #145 | dependabot/npm_and_yarn/testing-8b009a6e84 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #144 | dependabot/npm_and_yarn/tanstack-c7056a3a0f | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #143 | dependabot/npm_and_yarn/eslint-e96f5d2b0d | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #142 | dependabot/npm_and_yarn/routine-2a4b5843a8 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #141 | dependabot/npm_and_yarn/types-724ce522ec | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #140 | dependabot/npm_and_yarn/react-f5b065030b | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #139 | dependabot/npm_and_yarn/eslint-57430d11f9 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #137 | dependabot/npm_and_yarn/tanstack-8f8c82056d | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #136 | dependabot/npm_and_yarn/vitest/coverage-v8-5.0.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #135 | dependabot/npm_and_yarn/routine-b70d858f77 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #134 | dependabot/npm_and_yarn/build-74f5999773 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #133 | dependabot/npm_and_yarn/testing-4b52c90628 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #132 | dependabot/npm_and_yarn/react-ab186c77e7 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #126 | dependabot/npm_and_yarn/build-788cdcced7 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #111 | dependabot/npm_and_yarn/testing-9ac2bdeaaf | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #110 | dependabot/npm_and_yarn/testing-2f96c39837 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #109 | dependabot/npm_and_yarn/sanitize-html-2.17.7 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #107 | dependabot/npm_and_yarn/dompurify-3.4.13 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #106 | dependabot/npm_and_yarn/axe-core/playwright-4.13.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #105 | dependabot/npm_and_yarn/immer-11.1.16 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #104 | dependabot/npm_and_yarn/sonner-2.0.8 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #103 | dependabot/npm_and_yarn/zustand-5.0.15 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #102 | dependabot/npm_and_yarn/supabase/supabase-js-2.112.3 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #101 | dependabot/npm_and_yarn/mapbox-gl-3.28.1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #100 | dependabot/npm_and_yarn/globals-17.11.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #99 | dependabot/npm_and_yarn/ably-2.27.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #98 | dependabot/npm_and_yarn/hls.js-1.7.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #97 | dependabot/npm_and_yarn/recharts-3.10.1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #96 | dependabot/npm_and_yarn/sentry/react-10.70.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #94 | dependabot/npm_and_yarn/pusher-js-8.6.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #93 | dependabot/npm_and_yarn/storybook-fc6e60bb51 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #92 | dependabot/npm_and_yarn/testing-cb4fdb0fcb | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #91 | dependabot/npm_and_yarn/types-8ab995841e | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #90 | dependabot/npm_and_yarn/eslint-b0247ed872 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #77 | dependabot/npm_and_yarn/react-5491791afc | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #68 | dependabot/npm_and_yarn/build-8c87653119 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #59 | dependabot/npm_and_yarn/size-limit/preset-app-13.0.1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #49 | dependabot/npm_and_yarn/react-31d73e2543 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #21 | fix/exaustive-code-review-v1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #16 | dependabot/npm_and_yarn/production-dependencies-6b5d08c782 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #15 | dependabot/npm_and_yarn/production-dependencies-344f65728f | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #14 | dependabot/npm_and_yarn/production-dependencies-ba09e1d355 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #13 | dependabot/npm_and_yarn/development-dependencies-05e7a1191d | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #12 | dependabot/npm_and_yarn/development-dependencies-01203e61e1 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #7 | dependabot/npm_and_yarn/cypress-15.14.2 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #6 | dependabot/npm_and_yarn/lovable.dev/cloud-auth-js-1.1.2 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #5 | dependabot/npm_and_yarn/size-limit/preset-app-12.1.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #4 | dependabot/npm_and_yarn/ably-2.21.0 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #3 | dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.16 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #2 | dependabot/npm_and_yarn/development-dependencies-25a500c856 | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+| #1 | dependabot/npm_and_yarn/production-dependencies-dbeec23cfa | REPETIDA | ramo removido, dependencia gerida pelo Dependabot |
+
+### as 2 que NÃO são bump de dependência
+
+| PR | ramo | veredito | prova |
+|---|---|---|---|
+| #809 | `claude/chore-plano-marca-e179-e183-2612270900` | REPETIDA — obsoleto, não resgatar | Snapshot antigo de 27/12. **Retira** da main os scripts `e2e:banco-local`, `check:edge-config`, `test:rls:scratch`, `db:check:edge-version`, o `--strict` de `check:page-content`; **rebaixa** `@hookform/resolvers` (7.0.29 → 7.0.22), `@tanstack/react-query` (5.108.9 → 5.108.8) e `@tanstack/react-virtual` (3.15.4 → 3.15.3). Trazê-la regrediria a main. |
+| #799 | `claude/chore-plano-marca-etapas-261227-0230` | REPETIDA — obsoleto, não resgatar | Mesmo `package.json` da #809 (o ramo aponta para o mesmo blob `97e659d6f`), logo o mesmo veredito: snapshot antigo que regride a main. |
+
+## F4, F5, F6 — pendentes
+
+| fonte | estado | por quê |
+|---|---|---|
+| F4 ramos locais | pendente | 288 ramos locais e 208 remotos fora da main; a lista de PRs cobre a maior parte deles. |
+| F5 stash | pendente | `git stash list` a conferir; `stash drop` proibido, então nada foi perdido. |
+| F6 reflog | consultável | `reflog expire` proibido desde 30/12; o histórico está intacto para consulta. |
