@@ -1,0 +1,343 @@
+# ==================================================================
+# VISAO V2 - Aplicar migration versionada no banco de producao
+# ==================================================================
+# Por que existe: `supabase db push` roda fora deste repositorio e e' barrado
+# pela trava do dono; sem um caminho oficial, DDL acabou sendo aplicada por
+# script avulso com service_role, sem trilha no GitHub. Este workflow e' esse
+# caminho, e ele e' deliberadamente manual.
+#
+# Copiado de Promo_Supply_V2/.github/workflows/aplicar-migration-prod.yml.
+# Diferencas para o Visao_V2, todas por defeito medido neste repositorio:
+#   - a marca 'Liberacao de banco' e' lida no HEAD DA ENTREGA, nao no commit da
+#     main: o squash da main nao carrega a marca, que vive no ramo da PR
+#   - recusa versao repetida (20261229170000 tinha dois arquivos e o
+#     limpar_dados_arquiva nunca rodou, porque o numero ja estava no registro)
+#   - recusa arquivo que apaga tabela/coluna
+#
+# ESCOPO MINIMO: aplica UM arquivo por vez, sempre o que esta commitado no git.
+#
+# FALHA FECHADA: sem o arquivo, sem SUPABASE_ACCESS_TOKEN ou com o commit sem
+# liberacao, o job nao roda e nada chega ao banco.
+# ==================================================================
+
+name: Aplicar migration no banco de producao
+
+on:
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: 'Arquivo em supabase/migrations/ (ex.: 20261229170000_procedencia_no_atestado.sql)'
+        required: true
+      confirmacao:
+        description: 'Digite APLICAR para confirmar que esta migration deve rodar em producao'
+        required: true
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+permissions:
+  contents: read
+  statuses: read
+  pull-requests: read
+  actions: read # ler a regra do ambiente `banco-producao`
+
+concurrency:
+  # Duas aplicacoes simultaneas no mesmo banco nao podem se cruzar.
+  group: aplicar-migration-prod
+  cancel-in-progress: false
+
+jobs:
+  # Ambiente que nao existe e' criado pelo GitHub no primeiro uso, SEM revisor, e
+  # a partir dai o job grava em producao sozinho. Este passo anterior recusa antes
+  # disso acontecer. Mesma trava do deploy-edges.yml.
+  trava:
+    name: Conferir aprovador do ambiente
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir aprovador do banco-producao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          regra=$(gh api "repos/${REPO}/environments/banco-producao" 2>/dev/null) || {
+            echo "::error::o ambiente banco-producao nao existe. Cadastre em Settings, Environments, com o dono como Required reviewer. Nada foi aplicado."
+            exit 1
+          }
+          aprovadores=$(jq '[.protection_rules[]? | select(.type == "required_reviewers" and .id) | .reviewers[]?] | length' <<< "${regra}")
+          if [[ ! "${aprovadores}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::o ambiente banco-producao nao tem revisor obrigatorio. Cadastre o dono em Settings, Environments, banco-producao, Required reviewers. DDL em producao passa pelo clique dele. Nada foi aplicado."
+            exit 1
+          fi
+          echo "OK: ${aprovadores} revisor(es) no ambiente banco-producao."
+
+  aplicar:
+    name: Rodar a migration em uma transacao
+    needs: trava
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Aprovacao registrada no environment e' o segundo par de olhos do DDL.
+    # `prevent_self_review: false` de proposito: o dono e' o unico revisor.
+    environment: banco-producao
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Historico completo: o passo da liberacao percorre a main para achar o
+          # commit que trouxe ESTE arquivo, e com profundidade 1 ele nao existe.
+          fetch-depth: 0
+
+      - name: Validar a entrada
+        env:
+          MIGRATION: ${{ inputs.migration }}
+          CONFIRMACAO: ${{ inputs.confirmacao }}
+        run: |
+          if [[ "${CONFIRMACAO}" != "APLICAR" ]]; then
+            echo "::error::confirmacao diferente de APLICAR. Nada foi executado no banco."
+            exit 1
+          fi
+          # Nome de arquivo, nao caminho: `../` e barra absoluta ficam de fora por construcao.
+          if [[ ! "${MIGRATION}" =~ ^[A-Za-z0-9_.-]+\.sql$ ]]; then
+            echo "::error::entrada invalida: informe apenas o nome de um arquivo .sql de supabase/migrations/."
+            exit 1
+          fi
+          if [[ ! -f "supabase/migrations/${MIGRATION}" ]]; then
+            echo "::error::supabase/migrations/${MIGRATION} nao existe neste commit."
+            exit 1
+          fi
+          if ! git diff --quiet -- "supabase/migrations/${MIGRATION}"; then
+            echo "::error::supabase/migrations/${MIGRATION} tem alteracao nao commitada. Commite antes de aplicar."
+            exit 1
+          fi
+          echo "migration validada: supabase/migrations/${MIGRATION}"
+
+      # O workflow_dispatch aceita qualquer branch. Comparar o blob (nao so a
+      # existencia do nome) garante que o texto aplicado e' o texto da main.
+      - name: Exigir que a migration esteja na main
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          blob_main="$(git rev-parse --verify --quiet "FETCH_HEAD:supabase/migrations/${MIGRATION}" || true)"
+          blob_ref="$(git rev-parse "HEAD:supabase/migrations/${MIGRATION}")"
+          if [[ -z "${blob_main}" ]]; then
+            echo "::error::supabase/migrations/${MIGRATION} existe em ${GITHUB_REF_NAME}, mas nao existe na main. O canal so aplica DDL ja mergeado."
+            exit 1
+          fi
+          if [[ "${blob_main}" != "${blob_ref}" ]]; then
+            echo "::error::o conteudo de supabase/migrations/${MIGRATION} neste ref difere do que esta na main. Merge primeiro e dispare da main."
+            exit 1
+          fi
+          echo "migration identica a main: supabase/migrations/${MIGRATION} (${blob_main})"
+
+      # A liberacao do coordenador e' um status do commit da ENTREGA. O squash da
+      # main e' um commit novo, que nunca recebeu a marca. Dois enganos ja'
+      # aconteceram aqui: procurar a marca no squash (recusava toda entrega
+      # legitima) e depois no HEAD da main (aceitava entrega sem marca, porque o
+      # ultimo commit da main sempre tem a dele). A entrega e' o commit que
+      # TROUXE ESTE ARQUIVO para a main, e a marca e' lida no head da PR dele.
+      - name: Exigir Liberacao de banco bem-sucedida na entrega
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          git fetch --no-tags origin main
+          sha_main="$(git log -1 --format=%H origin/main -- "supabase/migrations/${MIGRATION}")"
+          if [[ -z "${sha_main}" ]]; then
+            echo "::error::nao achei o commit da main que trouxe supabase/migrations/${MIGRATION}."
+            exit 1
+          fi
+          echo "commit que trouxe o arquivo para a main: ${sha_main}"
+          entrega="$(gh api "repos/${REPO}/commits/${sha_main}/pulls" \
+            --jq '[.[] | select(.merged_at != null)][0] // empty' 2>/dev/null || true)"
+          if [[ -z "${entrega}" ]]; then
+            echo "::error::nao achei a entrega (PR mergeada) que trouxe ${sha_main}. Sem ela nao da para ler a liberacao."
+            exit 1
+          fi
+          pr_num="$(jq -r '.number' <<< "${entrega}")"
+          head_sha="$(jq -r '.head.sha' <<< "${entrega}")"
+          estado="$(gh api "repos/${REPO}/commits/${head_sha}/statuses" \
+            --jq '[.[] | select(.context == "Liberacao de banco")] | .[0].state // "ausente"')"
+          echo "entrega: PR #${pr_num} | head: ${head_sha} | Liberacao de banco: ${estado}"
+          if [[ "${estado}" != "success" ]]; then
+            echo "::error::a PR #${pr_num} (${head_sha}) esta com 'Liberacao de banco' = ${estado}. Peça a liberacao ao coordenador; nada foi aplicado."
+            exit 1
+          fi
+          {
+            echo "- entrega: PR #${pr_num} (\`${head_sha}\`) com \`Liberacao de banco\` = success"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Duas causas, as duas ja' aconteceram aqui: dois arquivos com a mesma
+      # versao (20261229170000) e, por isso, um deles nunca aplicado; e versao
+      # ja' registrada no banco, em que o DDL roda e o registro nao muda.
+      - name: Recusar versao repetida
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          versao="${MIGRATION%%_*}"
+          if [[ ! "${versao}" =~ ^[0-9]{14}$ ]]; then
+            echo "::error::nao da para extrair a versao (14 digitos) de ${MIGRATION}."
+            exit 1
+          fi
+          outros="$(git ls-tree -r --name-only FETCH_HEAD -- supabase/migrations \
+            | sed -E 's#.*/##' | grep -E "^${versao}_" | grep -vx "${MIGRATION}" || true)"
+          if [[ -n "${outros}" ]]; then
+            echo "::error::a versao ${versao} aparece em mais de um arquivo da main:"
+            printf '%s\n' "${outros}"
+            echo "::error::so' um deles pode entrar no registro; o outro ficaria fora para sempre. Renomeie o que ainda nao foi aplicado."
+            exit 1
+          fi
+          echo "versao ${versao} unica na main."
+
+      # Regra do dono: desfazer que tira tabela ou coluna so' com a tabela
+      # vazia comprovada. Este canal nao inspeciona dado, entao ele recusa.
+      - name: Recusar apagar tabela ou coluna
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          corpo="supabase/migrations/${MIGRATION}"
+          achados="$(grep -niE '(^|[^-_])(drop[[:space:]]+(table|schema)|alter[[:space:]]+table[^;]*drop[[:space:]]+column)' "${corpo}" || true)"
+          # Linhas comentadas e o bloco de ROLLBACK do rodape nao executam.
+          executaveis="$(printf '%s\n' "${achados}" | grep -vE ':[[:space:]]*--' || true)"
+          if [[ -n "${executaveis}" ]]; then
+            echo "::error::esta migration apaga tabela ou coluna:"
+            printf '%s\n' "${executaveis}"
+            echo "::error::este canal nao aplica DROP. Use o caminho proprio, com a tabela vazia comprovada."
+            exit 1
+          fi
+          echo "sem DROP executavel no arquivo."
+
+      # O Visao_V2 nao tem SUPABASE_DB_URL (conexao psql); tem o token e o
+      # project ref. O Management API roda como owner do projeto e executa o
+      # script inteiro em transacao implicita: erro em qualquer ponto desfaz
+      # tudo, e o HTTP != 2xx e' a prova de que nada foi aplicado.
+      - name: Conferir credenciais e o registro antes
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          if [[ -z "${ACCESS_TOKEN:-}" || -z "${PROJECT_REF:-}" ]]; then
+            echo "::error::faltam SUPABASE_ACCESS_TOKEN ou VITE_SUPABASE_PROJECT_ID. Sem eles nao da para aplicar nem registrar."
+            exit 1
+          fi
+          echo "projeto: ${PROJECT_REF}"
+          versao="${MIGRATION%%_*}"
+          consulta="select coalesce(string_agg(version || ':' || name, ', '), '') from supabase_migrations.schema_migrations;"
+          jq -Rn --arg q "${consulta}" '{query: $q}' > "${RUNNER_TEMP}/q.json"
+          http=$(curl -sS -o "${RUNNER_TEMP}/antes.json" -w '%{http_code}' \
+            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @"${RUNNER_TEMP}/q.json")
+          if [[ "${http}" != "200" ]]; then
+            jq -r '.message // .' "${RUNNER_TEMP}/antes.json" 2>/dev/null || cat "${RUNNER_TEMP}/antes.json"
+            echo "::error::nao consegui ler o registro (HTTP ${http}). Nada aplicado."
+            exit 1
+          fi
+          registradas="$(jq -r '.[0].string_agg // ""' "${RUNNER_TEMP}/antes.json" 2>/dev/null || jq -r '.[0] | to_entries[0].value' "${RUNNER_TEMP}/antes.json")"
+          total="$(printf '%s' "${registradas}" | tr ',' '\n' | grep -c . || true)"
+          echo "versoes registradas: ${total}"
+          if printf '%s' "${registradas}" | tr ',' '\n' | grep -q "^${versao}:"; then
+            ja="$(printf '%s' "${registradas}" | tr ',' '\n' | grep "^${versao}:" | sed 's/^ *//')"
+            echo "::error::a versao ${versao} ja esta no registro do banco (${ja}). Se o DDL desta entrega nao foi aplicado, corrija o numero do arquivo; nao reaplique."
+            exit 1
+          fi
+          {
+            echo "### Antes"
+            echo ""
+            echo "- arquivo: \`supabase/migrations/${MIGRATION}\`"
+            echo "- versoes no registro: ${total}"
+            echo "- versao ${versao}: ausente (livre)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Aplicar e registrar em passos separados: o corpo do arquivo roda sozinho
+      # numa transacao implicita do Management API, e o registro e' um segundo
+      # comando. Juntos, um INSERT que falhasse desfaria o DDL inteiro e o job
+      # diria "falhou" sem que se soubesse o que ficou no banco.
+      - name: Aplicar o arquivo
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+        run: |
+          jq -Rs '{query: .}' "supabase/migrations/${{ inputs.migration }}" > "${RUNNER_TEMP}/corpo.json"
+          http=$(curl -sS -o "${RUNNER_TEMP}/resp.json" -w '%{http_code}' \
+            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @"${RUNNER_TEMP}/corpo.json")
+          if [[ "${http}" != "200" && "${http}" != "201" ]]; then
+            jq -r '.message // .' "${RUNNER_TEMP}/resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/resp.json"
+            echo "::error::Management API respondeu HTTP ${http}. Nada foi aplicado (transacao implicita)."
+            exit 1
+          fi
+          echo "arquivo aplicado (HTTP ${http}). Registro ainda pendente: passo seguinte."
+
+      - name: Registrar no ledger (schema_migrations)
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          versao="${MIGRATION%%_*}"
+          nome="$(basename "${MIGRATION}" .sql)"
+          nome="${nome#"${versao}"_}"
+          sql="insert into supabase_migrations.schema_migrations (version, name) values ('${versao}', '${nome}') on conflict (version) do nothing;"
+          echo "registrando versao ${versao} (${nome})"
+          jq -Rn --arg q "${sql}" '{query: $q}' > "${RUNNER_TEMP}/ledger.json"
+          http=$(curl -sS -o "${RUNNER_TEMP}/ledger-resp.json" -w '%{http_code}' \
+            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @"${RUNNER_TEMP}/ledger.json")
+          if [[ "${http}" != "200" && "${http}" != "201" ]]; then
+            jq -r '.message // .' "${RUNNER_TEMP}/ledger-resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/ledger-resp.json"
+            echo "::error::HTTP ${http} ao registrar a versao ${versao}. DDL aplicada; registro PENDENTE. Rode: ${sql}"
+            exit 1
+          fi
+          # Fecha o passo com prova: a versao tem que estar la'.
+          confere="select version from supabase_migrations.schema_migrations where version = '${versao}';"
+          jq -Rn --arg q "${confere}" '{query: $q}' > "${RUNNER_TEMP}/confere.json"
+          http=$(curl -sS -o "${RUNNER_TEMP}/confere-resp.json" -w '%{http_code}' \
+            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @"${RUNNER_TEMP}/confere.json")
+          registrada="$(jq -r 'if type=="array" then (.[0].version // "") else "" end' "${RUNNER_TEMP}/confere-resp.json" 2>/dev/null || true)"
+          if [[ "${registrada}" != "${versao}" ]]; then
+            echo "::error::versao ${versao} nao aparece no registro depois do insert (HTTP ${http}). DDL aplicada; registro PENDENTE."
+            exit 1
+          fi
+          echo "registro confere: versao ${versao} registrada."
+
+      - name: Resumo do depois
+        env:
+          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          versao="${MIGRATION%%_*}"
+          sql="select (select count(*) from supabase_migrations.schema_migrations) as versoes, (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','extensions')) as funcoes, (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r') as tabelas;"
+          jq -Rn --arg q "${sql}" '{query: $q}' > "${RUNNER_TEMP}/depois.json"
+          curl -sS -o "${RUNNER_TEMP}/depois-resp.json" \
+            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @"${RUNNER_TEMP}/depois.json"
+          versoes="$(jq -r '.[0].versoes // "?"' "${RUNNER_TEMP}/depois-resp.json")"
+          funcoes="$(jq -r '.[0].funcoes // "?"' "${RUNNER_TEMP}/depois-resp.json")"
+          tabelas="$(jq -r '.[0].tabelas // "?"' "${RUNNER_TEMP}/depois-resp.json")"
+          {
+            echo "### Migration aplicada"
+            echo ""
+            echo "- arquivo: \`supabase/migrations/${MIGRATION}\`"
+            echo "- versao \`${versao}\` registrada em supabase_migrations.schema_migrations"
+            echo ""
+            echo "| medida | depois |"
+            echo "| --- | --- |"
+            echo "| versoes no registro | ${versoes} |"
+            echo "| funcoes em public/extensions | ${funcoes} |"
+            echo "| tabelas em public | ${tabelas} |"
+          } >> "$GITHUB_STEP_SUMMARY"
