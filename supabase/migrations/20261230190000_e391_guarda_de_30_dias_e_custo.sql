@@ -37,7 +37,7 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION public.criar_config_de_gravacao_da_camera() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.criar_config_de_gravacao_da_camera() FROM PUBLIC, anon, authenticated;
 
 DROP TRIGGER IF EXISTS trg_camera_nasce_com_guarda ON public.cameras;
 CREATE TRIGGER trg_camera_nasce_com_guarda
