@@ -1,6 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
+import { exigirPapelDeAnalise } from '../_shared/papelDaAnalise.ts';
 import { analyzeImageSchema, validateInput } from '../_shared/validation.ts';
 import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -23,6 +24,10 @@ serve(async (req) => {
 
   const semAuth = await exigirUsuarioOuServico(req, corsHeaders);
   if (semAuth) return semAuth;
+
+  // E115: logado nao basta — `viewer` nao aciona analise de imagem.
+  const semPapel = await exigirPapelDeAnalise(req, corsHeaders);
+  if (semPapel) return semPapel;
 
   // Rate limit
   const rl = await checkRateLimitPersistente(
