@@ -7,7 +7,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -94,7 +93,6 @@ export function ClipCard({ clip, isSelected, onSelect, onPlay }: ClipCardProps) 
                 <Play className="w-4 h-4 mr-2" />
                 Reproduzir
               </DropdownMenuItem>
-              <DropdownMenuSeparator />{' '}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

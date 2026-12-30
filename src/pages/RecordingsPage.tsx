@@ -33,7 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
-import {} from '@/components/ui/alert-dialog';
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -89,8 +89,6 @@ export function RecordingsPage() {
   // Paths já re-assinados nesta montagem da página (anti-loop: createSignedUrl
   // gera token novo a cada chamada, então comparar URLs não bloqueia re-disparo).
   const refreshedPaths = useRef<Set<string>>(new Set());
-  // E050 / D36: gravação é prova. Sem a permissão, os botões de apagar nem
-  // aparecem — a política do banco continua sendo a autoridade de verdade.
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   const { cameras } = useCameras();
