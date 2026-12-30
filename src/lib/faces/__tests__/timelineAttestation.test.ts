@@ -113,7 +113,7 @@ describe('assessTimeline', () => {
       ...input(timeline()),
       provenance: null,
     });
-    const v1 = { ...semProcedencia, version: 1 } as typeof semProcedencia;
+    const v1 = { ...semProcedencia, version: 1 } as unknown as typeof semProcedencia;
     expect(v1.version).toBe(1);
 
     expect(semProcedencia.provenanceSummary).toBeNull();
