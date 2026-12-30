@@ -40,8 +40,10 @@ type Channel = 'email' | 'whatsapp';
 interface Recipient {
   id: string;
   name: string;
-  email: string | null;
-  whatsapp_phone: string | null;
+  email_mascarado: string | null;
+  whatsapp_mascarado: string | null;
+  tem_email: boolean;
+  tem_whatsapp: boolean;
   min_severity: Severity;
   channels: Channel[];
   active: boolean;
@@ -91,7 +93,7 @@ export default function IncidentNotificationsPage() {
     setLoading(true);
     const [r, d] = await Promise.all([
       supabase
-        .from('notification_recipients')
+        .from('notification_recipients_seguro')
         .select('*')
         .order('created_at', { ascending: false }),
       supabase
@@ -472,14 +474,14 @@ export default function IncidentNotificationsPage() {
                           {!r.active && <Badge variant="outline">Inativo</Badge>}
                         </div>
                         <div className="text-xs text-muted-foreground flex gap-3 flex-wrap">
-                          {r.email && (
+                          {r.tem_email && r.email_mascarado && (
                             <span className="flex items-center gap-1">
-                              <Mail className="h-3 w-3" /> {r.email}
+                              <Mail className="h-3 w-3" /> {r.email_mascarado}
                             </span>
                           )}
-                          {r.whatsapp_phone && (
+                          {r.tem_whatsapp && (
                             <span className="flex items-center gap-1">
-                              <MessageCircle className="h-3 w-3" /> {r.whatsapp_phone}
+                              <MessageCircle className="h-3 w-3" /> {r.whatsapp_mascarado ?? '****'}
                             </span>
                           )}
                         </div>
