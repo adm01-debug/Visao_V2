@@ -29,6 +29,7 @@ function mockarCliente(comSessao: boolean) {
 describe('perfMetrics: destino das metricas', () => {
   beforeEach(() => {
     localStorage.clear();
+    vi.stubGlobal('location', { ...window.location, hostname: 'visao.exemplo.com' });
   });
 
   afterEach(() => {
@@ -60,6 +61,23 @@ describe('perfMetrics: destino das metricas', () => {
     await Promise.resolve();
 
     expect(insertMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['teste automatico', 'visao.exemplo.com', true],
+    ['maquina local', 'localhost', false],
+    ['maquina local por IP', '127.0.0.1', false],
+  ])('nao envia de %s, mesmo com endpoint', async (_nome, hostname, webdriver) => {
+    vi.stubEnv('VITE_PERF_METRICS_ENDPOINT', 'https://coletor.interno/vitals');
+    vi.stubGlobal('location', { ...window.location, hostname });
+    Object.defineProperty(navigator, 'webdriver', { value: webdriver, configurable: true });
+    const fetchMock = espiaoFetch();
+
+    const { markFeatureReady } = await carregarModulo();
+    markFeatureReady('CameraMap');
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, 'webdriver');
   });
 
   it('respeita VITE_PERF_METRICS_ENDPOINT quando ele existe', async () => {
