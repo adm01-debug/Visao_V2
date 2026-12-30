@@ -23,7 +23,7 @@ export function ResumoDoPerfil({ userId, contaDesde }: Props) {
     { rotulo: 'Alertas hoje', valor: data?.alertasHoje, cor: 'text-warning' },
     {
       rotulo: confirmadas === null ? 'Nenhuma detecção revisada' : 'Detecções confirmadas',
-      valor: confirmadas == null ? undefined : `${confirmadas}%`,
+      valor: confirmadas === null ? undefined : `${confirmadas}%`,
       cor: 'text-success',
     },
   ];
