@@ -58,7 +58,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # Historico completo: o passo da liberacao percorre a main para achar o
+          # commit que trouxe ESTE arquivo, e com profundidade 1 ele nao existe.
+          fetch-depth: 0
 
       - name: Validar a entrada
         env:
@@ -104,16 +106,24 @@ jobs:
           echo "migration identica a main: supabase/migrations/${MIGRATION} (${blob_main})"
 
       # A liberacao do coordenador e' um status do commit da ENTREGA. O squash da
-      # main e' um commit novo, que nunca recebeu a marca; procurar ali recusaria
-      # toda entrega legitima. A entrega e' achada pelo commit que trouxe o
-      # arquivo (squash = o que esta na main), e a marca e' lida no head dela.
+      # main e' um commit novo, que nunca recebeu a marca. Dois enganos ja'
+      # aconteceram aqui: procurar a marca no squash (recusava toda entrega
+      # legitima) e depois no HEAD da main (aceitava entrega sem marca, porque o
+      # ultimo commit da main sempre tem a dele). A entrega e' o commit que
+      # TROUXE ESTE ARQUIVO para a main, e a marca e' lida no head da PR dele.
       - name: Exigir Liberacao de banco bem-sucedida na entrega
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           MIGRATION: ${{ inputs.migration }}
         run: |
-          sha_main="$(git rev-parse FETCH_HEAD)"
+          git fetch --no-tags origin main
+          sha_main="$(git log -1 --format=%H origin/main -- "supabase/migrations/${MIGRATION}")"
+          if [[ -z "${sha_main}" ]]; then
+            echo "::error::nao achei o commit da main que trouxe supabase/migrations/${MIGRATION}."
+            exit 1
+          fi
+          echo "commit que trouxe o arquivo para a main: ${sha_main}"
           entrega="$(gh api "repos/${REPO}/commits/${sha_main}/pulls" \
             --jq '[.[] | select(.merged_at != null)][0] // empty' 2>/dev/null || true)"
           if [[ -z "${entrega}" ]]; then
