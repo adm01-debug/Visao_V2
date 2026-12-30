@@ -156,6 +156,13 @@ function clienteServico() {
 
 const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
 
+// Depois de uma queda a proxima tentativa espera este tempo. Sem isso cada
+// requisicao paga um round-trip que ja se sabe que falha. Curto de proposito:
+// com 60s, uma instancia que fica de pe horas depois de a migration entrar
+// continuaria sem limite. 5s e o mesmo ritmo do resto do sistema.
+const ESPERA_APOS_QUEDA_MS = 5_000;
+let proximaTentativaNoBanco = 0;
+
 /**
  * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
  * o chamador decide cair para a memoria.
@@ -163,6 +170,9 @@ const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
 async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<boolean | null> {
   const supabase = clienteServico();
   if (!supabase) return null;
+  // Instancia que ja caiu so tenta de novo a cada ESPERA_APOS_QUEDA_MS. A
+  // primeira tentativa sempre acontece: o limite tem de valer quando o banco esta.
+  if (proximaTentativaNoBanco > Date.now()) return null;
   try {
     const { data, error } = await supabase.rpc('consume_rate_limit', {
       p_chave: chave,
@@ -174,11 +184,14 @@ async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<
       if (error.code !== 'PGRST202') {
         console.warn(AVISO_DE_QUEDA, error.code ?? error.message);
       }
+      proximaTentativaNoBanco = Date.now() + ESPERA_APOS_QUEDA_MS;
       return null;
     }
+    proximaTentativaNoBanco = 0;
     return data === true;
   } catch (erro) {
     console.warn(AVISO_DE_QUEDA, erro instanceof Error ? erro.message : String(erro));
+    proximaTentativaNoBanco = Date.now() + ESPERA_APOS_QUEDA_MS;
     return null;
   }
 }

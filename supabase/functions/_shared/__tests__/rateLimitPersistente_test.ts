@@ -89,3 +89,62 @@ Deno.test('os 8 prefixos que usam banco estao listados (E035)', () => {
   assertEquals(PREFIXOS_PERSISTENTES.includes('analyze-image'), true);
   assertEquals(PREFIXOS_PERSISTENTES.includes('send-telegram'), true);
 });
+
+/**
+ * A volta ao banco. Antes desta correcao a instancia que caia ficava na memoria
+ * para sempre: mesmo depois de aplicar a migration, quem estivesse com uma
+ * instancia de pe continuava sem limite ate ela reciclar.
+ *
+ * O Supabase aqui e um servidor local: primeiro responde 404 (funcao ausente,
+ * que e o estado de producao hoje), depois passa a responder os consumos.
+ */
+Deno.test('instancia que caiu volta a usar o banco sozinha (E035)', async () => {
+  let existe = false;
+  let chamadas = 0;
+  const servidor = Deno.serve({ port: 0, onListen: () => {} }, (r) => {
+    chamadas++;
+    if (!existe) {
+      return new Response(
+        JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    // Conta como o Postgres faria: cada chamada consome 1 da janela.
+    return new Response(JSON.stringify(true), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  const porta = (servidor.addr as Deno.NetAddr).port;
+  Deno.env.set('SUPABASE_URL', `http://127.0.0.1:${porta}`);
+  Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'chave-de-teste');
+  const ip = { 'x-forwarded-for': '198.51.100.30' };
+  try {
+    const primeira = await checkRateLimitPersistente(req(ip), RATE_LIMITS.ai, 'e035-x', CORS);
+    assertEquals(primeira.modo, 'memoria', 'sem a funcao, cai para a memoria');
+    assertEquals(chamadas, 1);
+
+    // Enquanto o banco esta fora, nao ha round-trip a cada requisicao.
+    await checkRateLimitPersistente(req(ip), RATE_LIMITS.ai, 'e035-x', CORS);
+    assertEquals(chamadas, 1, 'a segunda requisicao nao bate no banco');
+
+    // A migration foi aplicada.
+    existe = true;
+
+    // Passou a espera: a proxima requisicao tem de ir ao banco de novo. E o
+    // codigo antigo ficaria em memoria aqui para sempre.
+    await new Promise((r) => setTimeout(r, 5_100));
+    const voltou = await checkRateLimitPersistente(req(ip), RATE_LIMITS.ai, 'e035-x', CORS);
+    assertEquals(voltou.modo, 'banco', 'a instancia volta a usar o banco sem reiniciar');
+    assertEquals(chamadas, 2);
+
+    // E a proxima ja nao espera nada: o limite vale de verdade.
+    const seguinte = await checkRateLimitPersistente(req(ip), RATE_LIMITS.ai, 'e035-x', CORS);
+    assertEquals(seguinte.modo, 'banco');
+    assertEquals(chamadas, 3);
+  } finally {
+    Deno.env.delete('SUPABASE_URL');
+    Deno.env.delete('SUPABASE_SERVICE_ROLE_KEY');
+    await servidor.shutdown();
+  }
+});
