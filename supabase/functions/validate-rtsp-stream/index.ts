@@ -128,6 +128,7 @@ Deno.serve(async (req) => {
     const { data: cam, error } = await admin
       .from('cameras')
       .select('id, user_id, substream_url, substream_enabled')
+      .is('archived_at', null)
       .eq('id', cameraId)
       .maybeSingle();
     if (error || !cam || cam.user_id !== userId) {

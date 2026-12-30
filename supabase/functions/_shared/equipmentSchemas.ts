@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * VISÃO — Schemas do corpo das edges de equipamento (E100)
  *

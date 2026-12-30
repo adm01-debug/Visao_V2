@@ -128,8 +128,9 @@ Deno.serve(async (req) => {
 
     const { data: cfg, error: cfgErr } = await admin
       .from('camera_ptz_config')
-      .select('*')
+      .select('*, cameras!inner(archived_at)')
       .eq('camera_id', camera_id)
+      .is('cameras.archived_at', null)
       .maybeSingle();
     if (cfgErr || !cfg) {
       return new Response(JSON.stringify({ error: 'ptz_nao_configurado' }), {

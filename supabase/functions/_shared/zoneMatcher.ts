@@ -151,6 +151,7 @@ export async function fetchZonesById(
   const { data, error } = await supabase
     .from('zones')
     .select('id, is_active, points')
+    .is('archived_at', null)
     .eq('user_id', userId)
     .in('id', unique);
   if (error || !data) return map;

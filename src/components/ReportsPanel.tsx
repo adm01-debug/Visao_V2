@@ -15,6 +15,7 @@ import { generatePDFReport, downloadPDF, type ReportData } from '@/lib/pdfGenera
 import { ReportTypeSelector, reportTypes } from './reports/ReportTypeSelector';
 import { ReportDateSelector } from './reports/ReportDateSelector';
 import { ReportHistory } from './reports/ReportHistory';
+import { buscarArquivados, explicarArquivados, type TabelaArquivavel } from '@/lib/arquivados';
 
 export function ReportsPanel() {
   const [selectedReport, setSelectedReport] = useState('alerts');
@@ -88,6 +89,21 @@ export function ReportsPanel() {
   );
 }
 
+/** O PDF explica o que ficou de fora dos números; se não deu para conferir, diz isso. */
+async function secaoDeArquivados(
+  tabelas: readonly TabelaArquivavel[],
+  range: { start: Date; end: Date }
+): Promise<ReportData['sections']> {
+  let texto: string | null;
+  try {
+    texto = explicarArquivados(await buscarArquivados(tabelas, range.start, range.end));
+  } catch (error) {
+    logger.error('Erro ao conferir arquivados:', error);
+    texto = 'Não foi possível conferir se há registros arquivados fora destes números.';
+  }
+  return texto ? [{ title: 'Registros arquivados', type: 'text', data: texto }] : [];
+}
+
 async function fetchReportData(
   type: string,
   range: { start: Date; end: Date }
@@ -134,6 +150,7 @@ async function fetchReportData(
           ]),
       },
     });
+    sections.push(...(await secaoDeArquivados(['alerts'], range)));
     return {
       title: 'Relatório de Alertas',
       subtitle: `Análise completa de ${list.length} alertas no período`,
@@ -179,6 +196,7 @@ async function fetchReportData(
           ]),
       },
     });
+    sections.push(...(await secaoDeArquivados(['recognition_logs'], range)));
     return {
       title: 'Relatório de Reconhecimento Facial',
       subtitle: `${list.length} detecções registradas`,
@@ -215,6 +233,7 @@ async function fetchReportData(
         ]),
       },
     });
+    sections.push(...(await secaoDeArquivados(['cameras'], range)));
     return {
       title: 'Relatório de Câmeras',
       subtitle: `Status de ${list.length} câmeras do sistema`,
@@ -252,6 +271,7 @@ async function fetchReportData(
       type: 'text',
       data: `Este relatório consolidado apresenta uma visão geral do sistema no período selecionado.`,
     });
+    sections.push(...(await secaoDeArquivados(['alerts', 'recognition_logs', 'cameras'], range)));
     return {
       title: 'Relatório Analítico Consolidado',
       subtitle: 'Métricas e indicadores do sistema',
