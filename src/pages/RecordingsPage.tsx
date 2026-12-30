@@ -14,9 +14,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Trash2,
   Play,
-  Download,
   MoreHorizontal,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,21 +33,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import {} from '@/components/ui/alert-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PageMeta } from '@/components/PageMeta';
@@ -60,18 +48,12 @@ import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
 import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
-import { useCapabilities } from '@/hooks/useCapabilities';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
 import { OfflineClipsPanel } from '@/components/recordings/OfflineClipsPanel';
 import { RetentionSettingsPanel } from '@/components/recordings/RetentionSettingsPanel';
-import {
-  downloadUrl,
-  extractStoragePath,
-  refreshClipUrls,
-  removeClipStorageFiles,
-} from '@/lib/clipStorageUrls';
+import { extractStoragePath, refreshClipUrls } from '@/lib/clipStorageUrls';
 
 type ViewMode = 'grid' | 'list' | 'timeline';
 type DateFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
@@ -107,11 +89,8 @@ export function RecordingsPage() {
   // Paths já re-assinados nesta montagem da página (anti-loop: createSignedUrl
   // gera token novo a cada chamada, então comparar URLs não bloqueia re-disparo).
   const refreshedPaths = useRef<Set<string>>(new Set());
-  const [deleteConfirm, setDeleteConfirm] = useState<VideoClipWithCamera | null>(null);
   // E050 / D36: gravação é prova. Sem a permissão, os botões de apagar nem
   // aparecem — a política do banco continua sendo a autoridade de verdade.
-  const { can } = useCapabilities();
-  const podeExcluir = can('recordings.delete');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 12;
   const { cameras } = useCameras();
@@ -278,70 +257,6 @@ export function RecordingsPage() {
     });
   const handleSelectAll = (sel: boolean) =>
     setSelectedClips(sel ? new Set(paginatedClips.map((c) => c.id)) : new Set());
-  const handleDownloadClip = useCallback(async (clip: VideoClipWithCamera) => {
-    if (!clip.file_url) {
-      toast.error('URL não disponível');
-      return;
-    }
-    const ok = await downloadUrl(clip.file_url, `clip_${clip.id}.webm`);
-    if (ok) toast.success('Download iniciado');
-    else toast.error('Não foi possível baixar o clip');
-  }, []);
-  const handleDeleteClip = async () => {
-    if (!deleteConfirm) return;
-    try {
-      try {
-        await removeClipStorageFiles(deleteConfirm.file_url, deleteConfirm.thumbnail_url);
-      } catch {
-        // best-effort: falha de storage não bloqueia a exclusão do registro
-      }
-      const { error } = await supabase.from('video_clips').delete().eq('id', deleteConfirm.id);
-      if (error) throw error;
-      toast.success('Clip excluído');
-      loadClips();
-    } catch {
-      toast.error('Erro ao excluir clip');
-    } finally {
-      setDeleteConfirm(null);
-    }
-  };
-  const handleDeleteSelected = async () => {
-    if (selectedClips.size === 0) return;
-    try {
-      const ids = Array.from(selectedClips);
-      // BUG_0002: a seleção persiste quando o filtro muda, então `clips` pode
-      // não conter todos os IDs selecionados. Buscamos os registros de TODOS os
-      // IDs no banco e usamos o mesmo conjunto para remover arquivos do storage
-      // e excluir registros — nada fica órfão no bucket.
-      const { data: allTargets, error: selectError } = await supabase
-        .from('video_clips')
-        .select('id, file_url, thumbnail_url')
-        .in('id', ids);
-      if (selectError) throw selectError;
-      const targets = allTargets || [];
-      for (const clip of targets) {
-        try {
-          await removeClipStorageFiles(clip.file_url, clip.thumbnail_url);
-        } catch {
-          // best-effort: falha de storage não bloqueia a exclusão dos registros
-        }
-      }
-      const { error } = await supabase
-        .from('video_clips')
-        .delete()
-        .in(
-          'id',
-          targets.map((c) => c.id)
-        );
-      if (error) throw error;
-      toast.success(`${targets.length} clips excluídos`);
-      setSelectedClips(new Set());
-      loadClips();
-    } catch {
-      toast.error('Erro ao excluir clips');
-    }
-  };
-
   const playIdx = playingClip ? filteredClips.findIndex((c) => c.id === playingClip.id) : -1;
   const stats = useMemo(
     () => ({
@@ -387,17 +302,6 @@ export function RecordingsPage() {
               >
                 <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} />
               </Button>
-              {selectedClips.size > 0 && podeExcluir && (
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={handleDeleteSelected}
-                  className="bg-[hsl(var(--severity-critical))] hover:bg-[hsl(var(--severity-critical))]/90 text-destructive-foreground"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Excluir ({selectedClips.size})
-                </Button>
-              )}
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -590,9 +494,6 @@ export function RecordingsPage() {
                 isSelected={selectedClips.has(clip.id)}
                 onSelect={(s) => handleSelectClip(clip.id, s as boolean)}
                 onPlay={() => setPlayingClip(clip)}
-                onDownload={() => handleDownloadClip(clip)}
-                onDelete={() => setDeleteConfirm(clip)}
-                podeExcluir={podeExcluir}
               />
             ))}
           </div>
@@ -660,20 +561,6 @@ export function RecordingsPage() {
                         <Play className="w-4 h-4 mr-2" />
                         Reproduzir
                       </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleDownloadClip(clip)}>
-                        <Download className="w-4 h-4 mr-2" />
-                        Download
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      {podeExcluir && (
-                        <DropdownMenuItem
-                          className="text-[hsl(var(--severity-critical))]"
-                          onClick={() => setDeleteConfirm(clip)}
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Excluir
-                        </DropdownMenuItem>
-                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardContent>
@@ -724,27 +611,6 @@ export function RecordingsPage() {
         hasPrev={playIdx > 0}
         hasNext={playIdx < filteredClips.length - 1}
       />
-
-      <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-foreground">Confirmar exclusão</AlertDialogTitle>
-            <AlertDialogDescription>
-              Tem certeza que deseja excluir esta gravação? Esta ação não pode ser desfeita.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteClip}
-              disabled={!podeExcluir}
-              className="bg-[hsl(var(--severity-critical))] hover:bg-[hsl(var(--severity-critical))]/90 text-destructive-foreground"
-            >
-              Excluir
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </PageContent>
   );
 }

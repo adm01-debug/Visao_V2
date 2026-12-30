@@ -119,10 +119,11 @@ export function usePeopleData() {
       return;
     }
     try {
-      const { error } = await supabase
-        .from('registered_persons')
-        .delete()
-        .eq('id', deleteConfirm.id);
+      const { error } = await supabase.rpc('arquivar_cadastro', {
+        _tabela: 'registered_persons',
+        _id: deleteConfirm.id,
+        _motivo: 'Removido no cadastro',
+      });
       if (error) throw error;
       toast.success('Pessoa arquivada');
       loadPeople();
