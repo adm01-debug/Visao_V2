@@ -92,7 +92,7 @@ jobs:
             arquivos=$(git diff --name-only "$antes" "$HEAD_SHA" -- supabase/functions || true)
             lista=$(printf '%s\n' "$arquivos" \
               | awk -F/ 'NF>=3 && $1=="supabase" && $2=="functions" {print $3}' \
-              | grep -v '^_shared$' | sort -u | tr '\n' ' ' | sed 's/ *$//')
+              | { grep -v '^_shared$' || true; } | sort -u | tr '\n' ' ' | sed 's/ *$//')
             # _shared alterado muda o codigo de varias edges: publica todas as
             # que importam algo de _shared (medir, nao adivinhar).
             if printf '%s\n' "$arquivos" | grep -q '^supabase/functions/_shared/'; then
