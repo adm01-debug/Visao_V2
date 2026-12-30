@@ -30,6 +30,8 @@
 -- ROLLBACK:
 --   DROP VIEW IF EXISTS public.v_audit_logs_completo;
 --   (restaurar run_retention_cleanup do corpo anterior, que apagava audit_logs)
+--   DROP TRIGGER IF EXISTS trg_audit_logs_arquivo_no_update ON public.audit_logs_arquivo;
+--   DROP TRIGGER IF EXISTS trg_audit_logs_arquivo_no_delete ON public.audit_logs_arquivo;
 --   DROP TABLE IF EXISTS public.audit_logs_arquivo;
 --   O que ja foi arquivado volta com:
 --     INSERT INTO public.audit_logs SELECT * FROM public.audit_logs_arquivo;
@@ -57,11 +59,38 @@ CREATE INDEX IF NOT EXISTS audit_logs_arquivo_user_idx
   ON public.audit_logs_arquivo (user_id, created_at DESC);
 
 -- Sem UPDATE nem DELETE, nem para service_role: arquivo morto e arquivo morto.
-REVOKE ALL ON public.audit_logs_arquivo FROM anon, authenticated;
+-- A tabela nasce liberada para service_role, entao ele entra no REVOKE; o GRANT SELECT
+-- vem depois e e o unico direito que fica.
+REVOKE ALL ON public.audit_logs_arquivo FROM anon, authenticated, service_role;
 GRANT SELECT ON public.audit_logs_arquivo TO authenticated;
 -- Escrita no arquivo só pela função SECURITY DEFINER abaixo: se service_role pudesse
 -- inserir direto, a trilha arquivada deixaria de ser trilha (viraria histórico editável).
 GRANT SELECT ON public.audit_logs_arquivo TO service_role;
+
+-- Grant sozinho nao basta: service_role e dono das conexoes da API e pode ganhar
+-- direito de novo por fora. Os mesmos dois gatilhos de `audit_logs`, apontando para
+-- a mesma funcao, fecham o caminho. O arquivamento em si nao e afetado: ele e INSERT
+-- mais DELETE na tabela de origem, feito por funcao SECURITY DEFINER.
+CREATE OR REPLACE FUNCTION public.prevent_audit_log_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  RAISE EXCEPTION 'audit_logs é append-only: % não é permitido', TG_OP
+    USING ERRCODE = '42501';
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_audit_logs_arquivo_no_update ON public.audit_logs_arquivo;
+CREATE TRIGGER trg_audit_logs_arquivo_no_update
+  BEFORE UPDATE ON public.audit_logs_arquivo
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_audit_log_mutation();
+
+DROP TRIGGER IF EXISTS trg_audit_logs_arquivo_no_delete ON public.audit_logs_arquivo;
+CREATE TRIGGER trg_audit_logs_arquivo_no_delete
+  BEFORE DELETE ON public.audit_logs_arquivo
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_audit_log_mutation();
 
 ALTER TABLE public.audit_logs_arquivo ENABLE ROW LEVEL SECURITY;
 
