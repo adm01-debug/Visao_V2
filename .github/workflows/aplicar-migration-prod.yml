@@ -144,7 +144,13 @@ jobs:
           MIGRATION: ${{ inputs.migration }}
         run: |
           git fetch --no-tags origin main
-          sha_main="$(git log -1 --format=%H origin/main -- "supabase/migrations/${MIGRATION}")"
+          # O checkout do workflow_dispatch pode estar desanexado e sem
+          # refs/remotes/origin/main; nesse caso `git log origin/main` cai no
+          # FETCH_HEAD e devolve a PONTA da main, nao o commit do arquivo. Uma
+          # entrega recente que mexe em qualquer arquivo do repo fazia a leitura
+          # cair nela. Fixar o sha do fetch e olhar so' a criacao do arquivo.
+          base="$(git rev-parse FETCH_HEAD)"
+          sha_main="$(git log -1 --format=%H "${base}" --diff-filter=A -- "supabase/migrations/${MIGRATION}")"
           if [[ -z "${sha_main}" ]]; then
             echo "::error::nao achei o commit da main que trouxe supabase/migrations/${MIGRATION}."
             exit 1
