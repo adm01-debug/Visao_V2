@@ -101,7 +101,7 @@ Deno.test('os 8 prefixos que usam banco estao listados (E035)', () => {
 Deno.test('instancia que caiu volta a usar o banco sozinha (E035)', async () => {
   let existe = false;
   let chamadas = 0;
-  const servidor = Deno.serve({ port: 0, onListen: () => {} }, () => {
+  const servidor = Deno.serve({ port: 0, onListen: () => {} }, (r) => {
     chamadas++;
     if (!existe) {
       return new Response(
