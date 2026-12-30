@@ -32,11 +32,11 @@ GB por câmera por dia = kbps / 8 * 86400 / 1e6      (kbps x 10,8)
 
 Premissa do dono: **6 câmeras, 30 dias de guarda**.
 
-| Bitrate (H.264) | GB/câmera/dia | GB/câmera em 30 d | 6 câmeras, 30 d |
-|---|---|---|---|
-| 1 Mbps (SD) | 11,06 GB | 331,8 GB | **1.990,7 GB** (~2 TB) |
-| 2 Mbps (HD, padrão) | 22,12 GB | 663,6 GB | **3.981,3 GB** (~4 TB) |
-| 4 Mbps (Full HD) | 44,24 GB | 1.327,1 GB | **7.962,6 GB** (~8 TB) |
+| Bitrate (H.264)     | GB/câmera/dia | GB/câmera em 30 d | 6 câmeras, 30 d        |
+| ------------------- | ------------- | ----------------- | ---------------------- |
+| 1 Mbps (SD)         | 11,06 GB      | 331,8 GB          | **1.990,7 GB** (~2 TB) |
+| 2 Mbps (HD, padrão) | 22,12 GB      | 663,6 GB          | **3.981,3 GB** (~4 TB) |
+| 4 Mbps (Full HD)    | 44,24 GB      | 1.327,1 GB        | **7.962,6 GB** (~8 TB) |
 
 Custo em dinheiro = GB total x preço do GB no provedor de armazenamento. Na faixa de R$ 0,10/GB:
 R$ 199 a R$ 796 por mês. A função aceita o preço e devolve `custo_mes`:
@@ -52,13 +52,13 @@ não serve de base. Com uma amostra em `camera_bandwidth_hourly`, o custo passa 
 
 ## Ensaio (banco com a estrutura real de produção, 385/385 funções idênticas)
 
-| Seção | Resultado |
-|---|---|
-| 1. aplica | exit=0 |
-| 2. câmera nova | nasce com `retention=30 quality=medium format=webm enabled=true` |
-| 3. segunda câmera | também nasce com config |
-| 4. config já existente | não é duplicada (fica a do usuário: 7 dias) |
-| 5. custo 6 câmeras | 1.990,7 / 3.981,3 / 7.962,6 GB |
-| 6. custo com preço | R$ 83,61 a 0,021/GB |
-| 7. volta | trigger e função removidos |
-| 8. reaplica | exit=0, trigger de volta |
+| Seção                  | Resultado                                                        |
+| ---------------------- | ---------------------------------------------------------------- |
+| 1. aplica              | exit=0                                                           |
+| 2. câmera nova         | nasce com `retention=30 quality=medium format=webm enabled=true` |
+| 3. segunda câmera      | também nasce com config                                          |
+| 4. config já existente | não é duplicada (fica a do usuário: 7 dias)                      |
+| 5. custo 6 câmeras     | 1.990,7 / 3.981,3 / 7.962,6 GB                                   |
+| 6. custo com preço     | R$ 83,61 a 0,021/GB                                              |
+| 7. volta               | trigger e função removidos                                       |
+| 8. reaplica            | exit=0, trigger de volta                                         |
