@@ -228,8 +228,6 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
         setPeriod={setPeriod}
         loading={loading}
         onRefresh={() => setRefreshKey((k) => k + 1)}
-        onExportCSV={() => exportarZonas('csv')}
-        onExportPDF={() => exportarZonas('pdf')}
         exportDisabled={loading || zoneActivities.length === 0}
       />
       <HeatmapStatsCards

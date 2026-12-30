@@ -87,7 +87,11 @@ export function SecurityListsPanel({ persons, onPersonsChange }: SecurityListsPa
   const removePersonFromList = async () => {
     if (!deleteConfirm) return;
     try {
-      await supabase.from('registered_persons').delete().eq('id', deleteConfirm.id);
+      const { error } = await supabase
+        .from('registered_persons')
+        .update({ archived_at: new Date().toISOString(), archived_reason: 'Removido na lista de seguranca' })
+        .eq('id', deleteConfirm.id);
+      if (error) throw error;
       onPersonsChange(persons.filter((p) => p.id !== deleteConfirm.id));
       toast.success('Pessoa removida da lista');
       setDeleteConfirm(null);

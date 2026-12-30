@@ -76,11 +76,6 @@ function DashboardCameraGridComponent({
             {onlineCameras}/{totalCameras} online
           </Badge>
         </div>
-        <ExportMenu
-          onExportCSV={() => exportCameras(cameras, 'csv')}
-          onExportPDF={() => exportCameras(cameras, 'pdf')}
-          disabled={cameras.length === 0}
-        />
       </div>
 
       {priorityCameras.length > 0 && (

@@ -91,15 +91,6 @@ function ItemNotificacao({
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => onExcluir(n.id)}
-            aria-label={`Excluir notificação: ${n.title}`}
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
         </div>
       </div>
     </li>
