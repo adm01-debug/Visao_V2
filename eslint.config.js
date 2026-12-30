@@ -76,6 +76,7 @@ export default tseslint.config(
       'react-hooks/set-state-in-effect': process.env.LINT_ADVISORY ? 'warn' : 'off',
       'react-hooks/purity': process.env.LINT_ADVISORY ? 'warn' : 'off',
       'react-hooks/immutability': process.env.LINT_ADVISORY ? 'warn' : 'off',
+      'react-hooks/incompatible-library': process.env.LINT_ADVISORY ? 'warn' : 'off',
       'react-hooks/refs': process.env.LINT_ADVISORY ? 'warn' : 'off',
       'react-hooks/preserve-manual-memoization': process.env.LINT_ADVISORY ? 'warn' : 'off',
 
