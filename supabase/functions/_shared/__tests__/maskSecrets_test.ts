@@ -109,3 +109,18 @@ Deno.test('maskPii mascara por chave em objetos e arrays', () => {
 Deno.test('maskPii nao altera valor sem dado pessoal', () => {
   assertEquals(maskPiiString('camera nao respondeu em 30s'), 'camera nao respondeu em 30s');
 });
+
+Deno.test('maskString oculta o token do bot do Telegram, na URL ou solto', () => {
+  const chave = '123456789:' + 'AbC-_'.repeat(7);
+  for (const texto of [
+    `error sending request for url (https://api.telegram.org/bot${chave}/sendMessage)`,
+    `fetch https://api.telegram.org/bot${chave}/sendPhoto aborted after 10000ms`,
+    `token ${chave} recusado`,
+  ]) {
+    const saida = maskString(texto);
+    assert(!saida.includes('AbC'), saida);
+    assert(!saida.includes('123456789'), saida);
+  }
+  assertEquals(maskString('https://x.com/bots/lista'), 'https://x.com/bots/lista');
+  assertEquals(maskString('https://x.com/bot/lista 10:30'), 'https://x.com/bot/lista 10:30');
+});

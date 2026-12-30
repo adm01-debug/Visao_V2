@@ -32,7 +32,9 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1' } }) }));
+// A mesma pessoa a cada desenho, como no app: objeto novo faria a lista recarregar sem parar.
+const pessoa = vi.hoisted(() => ({ id: 'user-1' }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: pessoa }) }));
 
 const toastSuccess = vi.fn();
 const toastError = vi.fn();
@@ -151,15 +153,16 @@ describe('useAlerts', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
-  it('deleteAlert chama o banco quando online', async () => {
-    alertsRef.current = [alert('a1')];
+  it('deleteAlert chama o banco quando online e tira da lista sem esperar evento', async () => {
+    alertsRef.current = [alert('a1'), alert('a2')];
     const { result } = renderHook(() => useAlerts());
-    await waitFor(() => expect(result.current.alerts).toHaveLength(1));
+    await waitFor(() => expect(result.current.alerts).toHaveLength(2));
 
     await act(async () => {
       await result.current.deleteAlert('a1');
     });
 
     expect(deleteEq).toHaveBeenCalledWith('id', 'a1');
+    expect(result.current.alerts.map((a) => a.id)).toEqual(['a2']);
   });
 });

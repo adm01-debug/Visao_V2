@@ -124,7 +124,7 @@ O relatório (`dependency-audit-report.md`) classifica cada achado em 3 níveis.
 
 - Lazy imports: `grep -rE "lazy\(.*=>.*import\(" src`
 - Strings dinâmicas: `grep -rE "['\"]<basename>['\"]" src`
-- Consumo externo: Storybook, Edge Functions, scripts de build, CI
+- Consumo externo: Edge Functions, scripts de build, CI
 
 ---
 

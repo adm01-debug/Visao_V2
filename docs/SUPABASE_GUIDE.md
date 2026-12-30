@@ -23,7 +23,6 @@ supabase functions invoke detect-faces --body '{"imageBase64": "..."}'
 supabase functions invoke compare-faces --body '{"face1": "...", "face2": "..."}'
 
 # verificação de IP da allowlist
-supabase functions invoke check-ip --body '{"ip": "203.0.113.10"}'
 ```
 
 ## RLS (Row Level Security)

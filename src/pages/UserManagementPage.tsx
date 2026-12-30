@@ -33,6 +33,7 @@ import { PageContent } from '@/components/layout/MainLayout';
 import { CapabilityGrantsCard } from '@/components/permissions/CapabilityGrantsCard';
 import { usePresence } from '@/hooks/usePresence';
 import { ConvidarPessoa, NovoLinkDeConvite } from '@/components/users/ConvidarPessoa';
+import { ReativarConta } from '@/components/users/ReativarConta';
 
 interface ManagedUser {
   id: string;
@@ -45,6 +46,8 @@ interface ManagedUser {
   email_confirmed_at: string | null;
   /** Convidada que ainda não criou a senha. */
   convite_pendente?: boolean;
+  /** Desativou a própria conta; não entra até alguém reativar. */
+  bloqueada?: boolean;
 }
 
 const ROLE_LABELS: Record<AppRole, string> = {
@@ -265,6 +268,16 @@ const UserManagementPage: React.FC = () => {
                                 <NovoLinkDeConvite userId={u.id} email={u.email} />
                               </div>
                             )}
+                            {u.bloqueada && (
+                              <div className="mt-1 flex items-center gap-2">
+                                <Badge variant="secondary">Conta desativada</Badge>
+                                <ReativarConta
+                                  userId={u.id}
+                                  email={u.email}
+                                  onReativada={() => void fetchUsers()}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -323,8 +336,10 @@ const UserManagementPage: React.FC = () => {
                           : 'Nunca'}
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
-                        <Badge variant={u.email_confirmed_at ? 'default' : 'secondary'}>
-                          {u.email_confirmed_at ? 'Ativo' : 'Pendente'}
+                        <Badge
+                          variant={u.email_confirmed_at && !u.bloqueada ? 'default' : 'secondary'}
+                        >
+                          {u.bloqueada ? 'Desativada' : u.email_confirmed_at ? 'Ativo' : 'Pendente'}
                         </Badge>
                       </TableCell>
                     </TableRow>

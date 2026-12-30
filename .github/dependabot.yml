@@ -38,9 +38,7 @@ updates:
           - 'vitest*'
           - '@testing-library/*'
           - 'playwright*'
-      storybook:
         patterns:
-          - '@storybook/*'
       build:
         patterns:
           - 'vite*'
