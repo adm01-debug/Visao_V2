@@ -54,6 +54,7 @@ import { useMotionMasks } from '@/hooks/useMotionMasks';
 import { buildFrameMaskPlan } from '@/lib/motionMaskRedaction';
 import { captureFrameToDataUrl, type FramePurpose } from '@/lib/frameCapture';
 import { useDetectionHold } from '@/hooks/useDetectionHold';
+import { useBandwidthMonitor } from '@/hooks/useBandwidthMonitor';
 
 export function VideoStreamPlayer({
   cameraId,
@@ -103,6 +104,9 @@ export function VideoStreamPlayer({
   // de stream de teste dava câmera falsa em painel de produção.
   const url = urlEfetivaDoStream(streamUrl);
 
+  // E145: cada minuto de vídeo assistido vira uma linha de consumo de banda.
+  const { recordSample: gravarAmostraBanda } = useBandwidthMonitor();
+
   // N-032: MJPEG (`multipart/x-mixed-replace`) não carrega em `<video>` — só em `<img>`.
   const ehMjpeg = protocol === 'mjpeg';
 
@@ -124,6 +128,7 @@ export function VideoStreamPlayer({
     cameraId,
     autoPlay: true,
     enableAudio: false,
+    gravarAmostraBanda,
     onError: (error) => onError?.(error.message),
     onSnapshot: (data) => onSnapshot?.(data),
   });

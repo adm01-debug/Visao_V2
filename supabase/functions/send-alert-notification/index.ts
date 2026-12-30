@@ -11,10 +11,18 @@ import { vereditoDeWebhook } from '../_shared/webhookOutcome.ts';
 import {
   montarRegistroDeEntrega,
   gravarEntregasDeWebhook,
+  latenciaDoAlerta,
   type RegistroDeEntrega,
 } from '../_shared/webhookDeliveryLog.ts';
+import {
+  canalNaoImplementado,
+  resumoDoEnvio,
+  vereditoTelegram,
+  vereditoWhatsApp,
+} from '../_shared/alertChannels.ts';
 import { montarItensDeRetry } from '../_shared/webhookRetryFila.ts';
 import { renderAlertEmail } from '../_shared/emailTemplates.ts';
+import { configDeEnvioDeEmail } from '../_shared/emailRemetente.ts';
 import { montarEnvelope, dadosDeAlerta, type EventoDeWebhook } from '../_shared/webhookEvents.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { claimsDoToken } from '../_shared/auth.ts';
@@ -43,6 +51,19 @@ serve(async (req) => {
 
   try {
     const rawBody = await req.json();
+    // Auth antes de validar o corpo: quem nao tem credencial nao precisa saber
+    // a forma do contrato. Servidor (service_role) passa direto, como antes.
+    const doServidor = veioDoServidor(req);
+    let userIdDoToken: string | null = null;
+    if (!doServidor) {
+      userIdDoToken = await usuarioDoToken(req);
+      if (!userIdDoToken) {
+        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
     const validation = validateInput(sendAlertNotificationSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
     const notification = validation.data;
@@ -51,14 +72,13 @@ serve(async (req) => {
     // cadastrou em Notificacoes - e-mail/telefone/webhook so saem pelos
     // enderecos dele, e o Telegram pelo bot dele. Servidor (service_role)
     // continua mandando pelo corpo, que e o contrato das regras e do cron.
-    if (!veioDoServidor(req)) {
-      const userId = await usuarioDoToken(req);
-      if (!userId) {
-        return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    // E055: o corpo pode trazer o dono do alerta (caso das regras e da saude de
+    // camera, que nao tem o token do usuario). So vale quando quem chama e o
+    // servidor — com JWT comum o campo e descartado e vale o dono do token.
+    const userIdDoCorpo = doServidor ? (notification.userId ?? null) : null;
+
+    if (!doServidor) {
+      const userId = userIdDoToken!;
       const doUsuario = await destinatariosDoUsuario(userId);
       notification.recipients = {
         emails: doUsuario.emails,
@@ -114,6 +134,32 @@ serve(async (req) => {
       return { botToken: linha.bot_token, chatId: linha.chat_id };
     };
 
+    /**
+     * E166 — quando o alerta nasceu. A espera do operador é o intervalo entre
+     * este instante e a entrega; `null` (alerta não encontrado) grava a coluna
+     * vazia em vez de zero.
+     */
+    let alertaCriadoEm: string | null = null;
+    const carregarNascimentoDoAlerta = async (id: string | null): Promise<string | null> => {
+      if (!id) return null;
+      const url = Deno.env.get('SUPABASE_URL');
+      const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (!url || !key) return null;
+      try {
+        const admin = createClient(url, key, { auth: { persistSession: false } });
+        const { data, error } = await admin
+          .from('alerts')
+          .select('created_at')
+          .eq('id', id)
+          .maybeSingle();
+        if (error) return null;
+        const criado = (data as { created_at?: string | null } | null)?.created_at ?? null;
+        return criado;
+      } catch {
+        return null;
+      }
+    };
+
     // Short-circuit dry-run: quando modo teste está ativo para o escopo desta
     // notificação, NÃO invoca Resend/Telegram/WhatsApp/Webhook. Apenas registra
     // como suprimida para observabilidade.
@@ -161,6 +207,8 @@ serve(async (req) => {
       }
     }
 
+    alertaCriadoEm = await carregarNascimentoDoAlerta(notification.alertId);
+
     const { data: finalResult, fromCache } = await withIdempotency(idempotencyKey, async () => {
       const results: Record<
         string,
@@ -205,7 +253,9 @@ serve(async (req) => {
                   'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                  from: 'VISÃO Alertas <alertas@visao.app>',
+                  // E058: remetente configuravel (ALERT_EMAIL_FROM), sem dominio fixo no codigo.
+                  from: configDeEnvioDeEmail((k) => Deno.env.get(k)).remetente,
+                  reply_to: configDeEnvioDeEmail((k) => Deno.env.get(k)).responderPara,
                   to: emails,
                   subject: email.subject,
                   html: email.html,
@@ -237,7 +287,9 @@ serve(async (req) => {
         // Corpo sem credencial (ex.: alerta criado por rotina, sem bot/chat no
         // payload): cai para a credencial do dono do alerta guardada no vault.
         if (!telegramConfig?.botToken || !telegramConfig?.chatId) {
-          const doVault = await credencialDoVault(userId);
+          // JWT do usuario manda; sem ele (chamada do servidor) vale o dono que
+          // veio no corpo. Com os dois ausentes, cai no comportamento anterior.
+          const doVault = await credencialDoVault(userIdDoCorpo ?? userId);
           if (doVault) telegramConfig = { ...telegramConfig, ...doVault };
         }
 
@@ -282,9 +334,10 @@ serve(async (req) => {
             }
 
             const telegramResult = await telegramResponse.json();
-            results.telegram = telegramResult.ok
-              ? { success: true }
-              : { success: false, error: telegramResult.description || 'Telegram API error' };
+            results.telegram = vereditoTelegram({
+              status: telegramResponse.status,
+              corpo: telegramResult,
+            });
           } catch (err) {
             results.telegram = {
               success: false,
@@ -311,19 +364,32 @@ serve(async (req) => {
           try {
             const whatsappMessage = `⚠️ *ALERTA VISÃO*\n*Severidade:* ${notification.severity.toUpperCase()}\n*Câmera:* ${notification.cameraName}\n*Mensagem:* ${notification.message}`;
 
+            // N-374: o status de cada telefone conta. Antes a resposta era
+            // descartada no laco e a edge dizia `success: true` mesmo com 400
+            // (numero invalido) ou instancia desconectada — o alerta critico
+            // nunca chegava e ninguem sabia.
+            const respostasWhatsApp: { telefone: string; status?: number; erro?: string }[] = [];
             for (const phone of phones) {
               const cleanPhone = phone.replace(/\D/g, '');
-              await fetchWithTimeout(
-                `${WHATSAPP_API_URL}/message/sendText/${WHATSAPP_INSTANCE}`,
-                {
-                  method: 'POST',
-                  headers: { apikey: WHATSAPP_API_KEY, 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ number: cleanPhone, text: whatsappMessage }),
-                },
-                DEFAULT_TIMEOUTS.webhook
-              );
+              try {
+                const respostaWa = await fetchWithTimeout(
+                  `${WHATSAPP_API_URL}/message/sendText/${WHATSAPP_INSTANCE}`,
+                  {
+                    method: 'POST',
+                    headers: { apikey: WHATSAPP_API_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ number: cleanPhone, text: whatsappMessage }),
+                  },
+                  DEFAULT_TIMEOUTS.webhook
+                );
+                respostasWhatsApp.push({ telefone: cleanPhone, status: respostaWa.status });
+              } catch (err) {
+                respostasWhatsApp.push({
+                  telefone: cleanPhone,
+                  erro: err instanceof Error ? err.message : 'Unknown error',
+                });
+              }
             }
-            results.whatsapp = { success: true };
+            results.whatsapp = vereditoWhatsApp(respostasWhatsApp);
           } catch (err) {
             results.whatsapp = {
               success: false,
@@ -504,6 +570,7 @@ serve(async (req) => {
                   alertId: notification.alertId,
                   traceId,
                   duracaoMs,
+                  latenciaAlertaS: latenciaDoAlerta(alertaCriadoEm),
                 })
               );
             }
@@ -568,7 +635,14 @@ serve(async (req) => {
         }
       }
 
-      return { results, allSuccessful: Object.values(results).every((r) => r.success) };
+      // N-374: canal pedido que esta edge nao entrega (push/sound sao do app)
+      // entra no resumo como `success: false`. Antes ele nem constava, o
+      // `.every()` rodava sobre lista vazia e devolvia `true`: alerta que nao
+      // saiu para ninguem era registrado como entregue.
+      for (const canal of notification.channels) {
+        if (!(canal in results)) results[canal] = canalNaoImplementado(canal);
+      }
+      return { results, ...resumoDoEnvio(results) };
     });
 
     if (fromCache) {

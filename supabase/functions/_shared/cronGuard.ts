@@ -9,6 +9,18 @@
  * a guarda é desligada (mesmo comportamento de `csp-anomaly-notify`) e nada
  * quebra. Com o secret configurado, só passa quem enviar `x-cron-secret`.
  */
+/**
+ * Resposta para quando `RETENTION_SECRET` não está configurado no projeto.
+ * 503 (e não 401): o chamador está certo, falta configuração — a distinção
+ * evita que o monitoramento confunda falta de secret com segredo errado.
+ */
+export function semSegredoConfigurado(corsHeaders: Record<string, string>): Response {
+  return new Response(
+    JSON.stringify({ error: 'secret_nao_configurado', detalhe: 'RETENTION_SECRET ausente' }),
+    { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  );
+}
+
 export function assertCronSecret(
   req: Request,
   corsHeaders: Record<string, string>
@@ -52,9 +64,13 @@ export function assertChamadaInterna(
   req: Request,
   corsHeaders: Record<string, string>
 ): Response | null {
-  const segredo = Deno.env.get('RETENTION_SECRET') ?? '';
-  if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
+  // E063: a service_role nao depende de secret nenhum, entao e checada primeiro.
+  // Sem essa ordem, um secret apagado por engano bloqueava o motor de regras
+  // com 503 mesmo quando o chamador era outra edge autorizada.
   if (trazChaveDeServico(req)) return null;
+  const segredo = Deno.env.get('RETENTION_SECRET') ?? '';
+  if (!segredo) return semSegredoConfigurado(corsHeaders);
+  if (chavesIguais(req.headers.get('x-cron-secret') ?? '', segredo)) return null;
   return new Response(JSON.stringify({ error: 'unauthorized' }), {
     status: 401,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
