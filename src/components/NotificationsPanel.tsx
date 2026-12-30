@@ -14,7 +14,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Check, CheckCheck, Trash2, Inbox } from 'lucide-react';
+import { Bell, Check, CheckCheck, Inbox } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -51,15 +51,7 @@ const PESO_SEVERIDADE: Record<NotificationSeverity, number> = {
   low: 3,
 };
 
-function ItemNotificacao({
-  n,
-  onLer,
-  onExcluir,
-}: {
-  n: Notification;
-  onLer: (id: string) => void;
-  onExcluir: (id: string) => void;
-}) {
+function ItemNotificacao({ n, onLer }: { n: Notification; onLer: (id: string) => void }) {
   const naoLida = !n.readAt;
   return (
     <li
@@ -91,15 +83,6 @@ function ItemNotificacao({
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => onExcluir(n.id)}
-            aria-label={`Excluir notificação: ${n.title}`}
-          >
-            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
         </div>
       </div>
     </li>
@@ -107,7 +90,7 @@ function ItemNotificacao({
 }
 
 export function NotificationsPanel() {
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification } =
+  const { notifications, unreadCount, loading, markAsRead, markAllAsRead } =
     useNotifications();
   const [aberto, setAberto] = useState(false);
 
@@ -129,7 +112,6 @@ export function NotificationsPanel() {
   );
 
   const ler = useCallback((id: string) => void markAsRead(id), [markAsRead]);
-  const excluir = useCallback((id: string) => void deleteNotification(id), [deleteNotification]);
 
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
@@ -193,7 +175,7 @@ export function NotificationsPanel() {
           <ScrollArea className="max-h-80">
             <ul className="divide-y">
               {ordenadas.map((n) => (
-                <ItemNotificacao key={n.id} n={n} onLer={ler} onExcluir={excluir} />
+                <ItemNotificacao key={n.id} n={n} onLer={ler} />
               ))}
             </ul>
           </ScrollArea>
