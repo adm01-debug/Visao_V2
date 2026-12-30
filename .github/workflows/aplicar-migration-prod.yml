@@ -1,0 +1,253 @@
+# ==================================================================
+# VISAO V2 - Aplicar migration versionada no banco de producao
+# ==================================================================
+# Por que existe: `supabase db push` roda fora deste repositorio e e' barrado
+# pela trava do dono; sem um caminho oficial, DDL acabou sendo aplicada por
+# script avulso com service_role, sem trilha no GitHub. Este workflow e' esse
+# caminho, e ele e' deliberadamente manual.
+#
+# Copiado de Promo_Supply_V2/.github/workflows/aplicar-migration-prod.yml.
+# Diferencas para o Visao_V2, todas por defeito medido neste repositorio:
+#   - recusa entrega sem 'Liberacao de banco' = success no commit da main
+#   - recusa versao repetida (20261229170000 tinha dois arquivos e um deles
+#     nunca rodou, porque o numero ja estava ocupado no registro do banco)
+#   - recusa arquivo que apaga tabela/coluna, salvo declaracao explicita
+#
+# ESCOPO MINIMO: aplica UM arquivo por vez, sempre o que esta commitado no git.
+# Nao aplica SQL colado como entrada, nao aplica pasta inteira, nao aceita
+# arquivo modificado no worktree.
+#
+# FALHA FECHADA: sem SUPABASE_DB_URL, sem o arquivo, ou com o arquivo fora de
+# supabase/migrations/ o job nao roda.
+# ==================================================================
+
+name: Aplicar migration no banco de producao
+
+on:
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: 'Arquivo em supabase/migrations/ (ex.: 20261229170000_procedencia_no_atestado.sql)'
+        required: true
+      confirmacao:
+        description: 'Digite APLICAR para confirmar que esta migration deve rodar em producao'
+        required: true
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+permissions:
+  contents: read
+
+concurrency:
+  # Duas aplicacoes simultaneas no mesmo banco nao podem se cruzar.
+  group: aplicar-migration-prod
+  cancel-in-progress: false
+
+jobs:
+  aplicar:
+    name: Rodar a migration em uma transacao
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Aprovacao registrada no environment e' o segundo par de olhos do DDL.
+    # `prevent_self_review: false` de proposito: o dono e' o unico revisor.
+    environment: banco-producao
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Validar a entrada
+        env:
+          MIGRATION: ${{ inputs.migration }}
+          CONFIRMACAO: ${{ inputs.confirmacao }}
+        run: |
+          if [[ "${CONFIRMACAO}" != "APLICAR" ]]; then
+            echo "::error::confirmacao diferente de APLICAR. Nada foi executado no banco."
+            exit 1
+          fi
+          # Nome de arquivo, nao caminho: `../` e barra absoluta ficam de fora por construcao.
+          if [[ ! "${MIGRATION}" =~ ^[A-Za-z0-9_.-]+\.sql$ ]]; then
+            echo "::error::entrada invalida: informe apenas o nome de um arquivo .sql de supabase/migrations/."
+            exit 1
+          fi
+          if [[ ! -f "supabase/migrations/${MIGRATION}" ]]; then
+            echo "::error::supabase/migrations/${MIGRATION} nao existe neste commit."
+            exit 1
+          fi
+          if ! git diff --quiet -- "supabase/migrations/${MIGRATION}"; then
+            echo "::error::supabase/migrations/${MIGRATION} tem alteracao nao commitada. Commite antes de aplicar."
+            exit 1
+          fi
+          echo "migration validada: supabase/migrations/${MIGRATION}"
+
+      # `workflow_dispatch` aceita qualquer branch. Comparar o blob (nao so a
+      # existencia do nome) garante que o texto aplicado e' exatamente o texto
+      # que passou por PR e esta na main.
+      - name: Exigir que a migration esteja na main
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          blob_main="$(git rev-parse --verify --quiet "FETCH_HEAD:supabase/migrations/${MIGRATION}" || true)"
+          blob_ref="$(git rev-parse "HEAD:supabase/migrations/${MIGRATION}")"
+          if [[ -z "${blob_main}" ]]; then
+            echo "::error::supabase/migrations/${MIGRATION} existe em ${GITHUB_REF_NAME}, mas nao existe na main. O canal so aplica DDL ja mergeado."
+            exit 1
+          fi
+          if [[ "${blob_main}" != "${blob_ref}" ]]; then
+            echo "::error::o conteudo de supabase/migrations/${MIGRATION} neste ref difere do que esta na main. Merge primeiro e dispare da main."
+            exit 1
+          fi
+          echo "migration identica a main: supabase/migrations/${MIGRATION} (${blob_main})"
+
+      # A liberacao do banco e' do coordenador e vive como status check do
+      # commit da main. Sem ela o canal nao aplica: a conferencia precedeu.
+      - name: Exigir Liberacao de banco bem-sucedida no commit da main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          sha="$(git rev-parse FETCH_HEAD)"
+          estado="$(gh api "repos/${REPO}/commits/${sha}/statuses" \
+            --jq '[.[] | select(.context == "Liberacao de banco")] | .[0].state // "ausente"')"
+          echo "Liberacao de banco em ${sha}: ${estado}"
+          if [[ "${estado}" != "success" ]]; then
+            echo "::error::o commit ${sha} da main esta com 'Liberacao de banco' = ${estado}. Peça a liberacao ao coordenador; nada foi aplicado."
+            exit 1
+          fi
+
+      # Duas causas, as duas ja' aconteceram aqui: dois arquivos com a mesma
+      # versao (20261229170000) e, por isso, um deles nunca aplicado; e versao
+      # ja' registrada no banco, em que o DDL roda e o registro nao muda.
+      - name: Recusar versao repetida ou ja registrada
+        env:
+          MIGRATION: ${{ inputs.migration }}
+          PGCONNECT_TIMEOUT: '20'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          versao="${MIGRATION%%_*}"
+          if [[ ! "${versao}" =~ ^[0-9]{14}$ ]]; then
+            echo "::error::nao da para extrair a versao (14 digitos) de ${MIGRATION}."
+            exit 1
+          fi
+          # Arquivos da main com o MESMO numero de versao.
+          outros="$(git ls-tree -r --name-only FETCH_HEAD -- supabase/migrations \
+            | sed -E 's#.*/##' | grep -E "^${versao}_" | grep -vx "${MIGRATION}" || true)"
+          if [[ -n "${outros}" ]]; then
+            echo "::error::a versao ${versao} aparece em mais de um arquivo da main:${outros}"
+            echo "::error::so' um deles pode ser aplicado; o outro ficaria fora do registro para sempre. Renomeie o arquivo que ainda nao foi aplicado."
+            exit 1
+          fi
+          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
+            echo "::error::secret SUPABASE_DB_URL ausente -- sem ele nao da para conferir o registro."
+            exit 1
+          fi
+          ja="$(psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select name from supabase_migrations.schema_migrations where version = '${versao}'")"
+          if [[ -n "${ja}" ]]; then
+            echo "::error::a versao ${versao} ja esta registrada no banco como '${ja}'. Se o DDL desta entrega nao foi aplicado, corrija o numero do arquivo; nao reaplique."
+            exit 1
+          fi
+          echo "versao ${versao} livre no repositorio e no registro."
+
+      # Regra do dono: desfazer que tira tabela ou coluna so' com a tabela
+      # vazia. Este canal nao inspeciona dado, entao ele recusa e manda o
+      # caminho proprio; DROP com CASCADE nunca passa.
+      - name: Recusar apagar tabela ou coluna
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          corpo="supabase/migrations/${MIGRATION}"
+          achados="$(grep -niE '(^|[^-_])(drop[[:space:]]+(table|schema)|alter[[:space:]]+table[^;]*drop[[:space:]]+column)' "${corpo}" || true)"
+          # Linhas comentadas e o bloco de ROLLBACK do rodape nao executam.
+          executaveis="$(printf '%s\n' "${achados}" | grep -vE ':[[:space:]]*--' || true)"
+          if [[ -n "${executaveis}" ]]; then
+            echo "::error::esta migration apaga tabela ou coluna:"
+            printf '%s\n' "${executaveis}"
+            echo "::error::este canal nao aplica DROP. Use o caminho proprio, com a tabela vazia comprovada."
+            exit 1
+          fi
+          echo "sem DROP executavel no arquivo."
+
+      - name: Fotografar o estado antes
+        env:
+          PGCONNECT_TIMEOUT: '20'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from supabase_migrations.schema_migrations" > "${RUNNER_TEMP}/versoes-antes.txt"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','extensions')" > "${RUNNER_TEMP}/funcoes-antes.txt"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'" > "${RUNNER_TEMP}/tabelas-antes.txt"
+          echo "antes: $(cat "${RUNNER_TEMP}/versoes-antes.txt") versoes, $(cat "${RUNNER_TEMP}/funcoes-antes.txt") funcoes, $(cat "${RUNNER_TEMP}/tabelas-antes.txt") tabelas."
+
+      # "tudo ou nada": sem --single-transaction um comando do meio deixaria o
+      # arquivo meio aplicado, que e' pior que nao aplicado.
+      - name: Aplicar em transacao unica
+        env:
+          PGCONNECT_TIMEOUT: '30'
+          PGOPTIONS: '-c statement_timeout=300000'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if psql "${SUPABASE_DB_URL}" \
+            -v ON_ERROR_STOP=1 \
+            --single-transaction \
+            -f "supabase/migrations/${{ inputs.migration }}" \
+            2> "${RUNNER_TEMP}/psql.err"; then
+            echo "aplicado via psql."
+            exit 0
+          fi
+          cat "${RUNNER_TEMP}/psql.err"
+          echo "::error::psql falhou. Nada foi aplicado (transacao unica)."
+          exit 1
+
+      # O canal aplica por psql, nao por `supabase db push`, entao a versao nao
+      # entraria sozinha no registro. O registro nasce junto com a aplicacao.
+      - name: Registrar no ledger (schema_migrations)
+        env:
+          PGCONNECT_TIMEOUT: '20'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          versao="${MIGRATION%%_*}"
+          nome="$(basename "${MIGRATION}" .sql)"
+          nome="${nome#"${versao}"_}"
+          sql="insert into supabase_migrations.schema_migrations (version, name) values ('${versao}', '${nome}') on conflict (version) do nothing;"
+          if ! psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -qc "${sql}"; then
+            echo "::error::DDL aplicada; registro PENDENTE. Rode: ${sql}"
+            exit 1
+          fi
+          registrada="$(psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select version from supabase_migrations.schema_migrations where version = '${versao}'")"
+          if [[ "${registrada}" != "${versao}" ]]; then
+            echo "::error::versao ${versao} nao aparece no registro depois do insert. DDL aplicada; registro PENDENTE."
+            exit 1
+          fi
+          echo "- registro: versao \`${versao}\` (\`${nome}\`) confirmada em supabase_migrations.schema_migrations" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fotografar o estado depois
+        env:
+          PGCONNECT_TIMEOUT: '20'
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from supabase_migrations.schema_migrations" > "${RUNNER_TEMP}/versoes-depois.txt"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','extensions')" > "${RUNNER_TEMP}/funcoes-depois.txt"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'" > "${RUNNER_TEMP}/tabelas-depois.txt"
+          {
+            echo "### Migration aplicada"
+            echo ""
+            echo "- arquivo: \`supabase/migrations/${{ inputs.migration }}\`"
+            echo ""
+            echo "| medida | antes | depois |"
+            echo "| --- | --- | --- |"
+            echo "| versoes no registro | $(cat "${RUNNER_TEMP}/versoes-antes.txt") | $(cat "${RUNNER_TEMP}/versoes-depois.txt") |"
+            echo "| funcoes em public/extensions | $(cat "${RUNNER_TEMP}/funcoes-antes.txt") | $(cat "${RUNNER_TEMP}/funcoes-depois.txt") |"
+            echo "| tabelas em public | $(cat "${RUNNER_TEMP}/tabelas-antes.txt") | $(cat "${RUNNER_TEMP}/tabelas-depois.txt") |"
+          } >> "$GITHUB_STEP_SUMMARY"
