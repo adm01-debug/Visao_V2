@@ -14,7 +14,11 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
 import { signWebhook } from '../_shared/webhookHmac.ts';
-import { montarRegistroDeEntrega, gravarEntregasDeWebhook } from '../_shared/webhookDeliveryLog.ts';
+import {
+  montarRegistroDeEntrega,
+  gravarEntregasDeWebhook,
+  latenciaDoAlerta,
+} from '../_shared/webhookDeliveryLog.ts';
 import { cabecalhosDeRetry } from '../_shared/webhookRetryFila.ts';
 import { MAX_TENTATIVAS, justificaRetry, proximaTentativaEm } from '../_shared/webhookRetry.ts';
 import { assertSafeWebhookUrl } from '../_shared/webhookUrlGuard.ts';
@@ -73,6 +77,22 @@ serve(async (req) => {
 
   const linhas = (pendentes ?? []) as LinhaFila[];
   if (linhas.length === 0) return json({ processados: 0 }, 200);
+
+  // E166: instante em que cada alerta nasceu, lido de uma vez (a fila so tem o
+  // id). Sem isso o reenvio nao teria como medir a espera do operador.
+  const idsDeAlerta = Array.from(
+    new Set(linhas.map((l) => l.alert_id).filter((id): id is string => Boolean(id)))
+  );
+  const nascimentoPorAlerta = new Map<string, string>();
+  if (idsDeAlerta.length > 0) {
+    const { data: alertas } = await admin
+      .from('alerts')
+      .select('id,created_at')
+      .in('id', idsDeAlerta);
+    for (const a of (alertas ?? []) as Array<{ id: string; created_at: string | null }>) {
+      if (a.created_at) nascimentoPorAlerta.set(a.id, a.created_at);
+    }
+  }
 
   const segredoAssinatura = Deno.env.get('WEBHOOK_SIGNING_SECRET') ?? '';
   const registros: Parameters<typeof gravarEntregasDeWebhook>[1] = [];
@@ -144,6 +164,11 @@ serve(async (req) => {
         alertId: linha.alert_id,
         traceId: linha.trace_id,
         duracaoMs: Date.now() - t0,
+        // E166: o reenvio tambem conta a espera desde o alerta — para o
+        // operador, o aviso so chegou quando este POST deu certo.
+        latenciaAlertaS: latenciaDoAlerta(
+          linha.alert_id ? (nascimentoPorAlerta.get(linha.alert_id) ?? null) : null
+        ),
       })
     );
 
