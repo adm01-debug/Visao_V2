@@ -6,11 +6,12 @@
 import { useState } from 'react';
 import { Settings, Bell, Brain, ScanFace, Server, RefreshCw, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -25,13 +26,26 @@ import { NotificationSettingsTab } from '@/components/settings/NotificationSetti
 import { AnalysisSettingsTab } from '@/components/settings/AnalysisSettingsTab';
 import { FaceSettingsTab } from '@/components/settings/FaceSettingsTab';
 import { SystemSettingsTab } from '@/components/settings/SystemSettingsTab';
+import { ArquivadosCard } from '@/components/settings/ArquivadosCard';
 import { SettingsBackupCard } from '@/components/settings/SettingsBackupCard';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
 export function SettingsPage() {
   const [activeTab, setActiveTab] = useState('general');
+  const [motivo, setMotivo] = useState('');
   const s = useSettingsData();
+
+  const fecharArquivar = () => {
+    if (s.clearing) return;
+    s.setConfirmClearData(null);
+    setMotivo('');
+  };
+  const arquivar = async () => {
+    if (!s.confirmClearData) return;
+    await s.handleClearData(s.confirmClearData, motivo.trim());
+    setMotivo('');
+  };
 
   if (s.loading) {
     return (
@@ -134,27 +148,39 @@ export function SettingsPage() {
               analysisSettings={s.analysisSettings}
               faceSettings={s.faceSettings}
             />
+            <ArquivadosCard />
             <SettingsBackupCard />
           </div>
         </TabsContent>
       </Tabs>
 
-      <AlertDialog open={!!s.confirmClearData} onOpenChange={() => s.setConfirmClearData(null)}>
+      <AlertDialog open={!!s.confirmClearData} onOpenChange={() => fecharArquivar()}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Limpeza</AlertDialogTitle>
+            <AlertDialogTitle>Arquivar os registros?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. Todos os dados serão permanentemente removidos.
+              Eles saem das listas, do painel e dos relatórios, que passam a dizer quantos foram
+              arquivados. Nada é apagado: um administrador consegue desfazer.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="motivo-arquivar">Por que arquivar?</Label>
+            <Input
+              id="motivo-arquivar"
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              maxLength={300}
+              placeholder="Ex.: fim dos testes da doca"
+            />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
-              onClick={() => s.confirmClearData && s.handleClearData(s.confirmClearData)}
+            <Button
+              onClick={() => void arquivar()}
+              disabled={motivo.trim().length < 3 || s.clearing}
             >
-              Limpar
-            </AlertDialogAction>
+              {s.clearing ? 'Arquivando...' : 'Arquivar'}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

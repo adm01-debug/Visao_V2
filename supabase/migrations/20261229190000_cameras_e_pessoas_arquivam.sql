@@ -30,6 +30,17 @@
 
 BEGIN;
 
+-- 0. A função de guarda vem da 20261229170000_limpar_dados_arquiva, que ainda não roda em produção.
+-- Recusar aqui, com nome e motivo, é melhor que abortar no meio do item 2 com "function does not exist"
+-- depois de já ter alterado as quatro tabelas.
+DO $$
+BEGIN
+  IF to_regprocedure('public.tg_arquivo_so_pelo_servidor()') IS NULL THEN
+    RAISE EXCEPTION
+      'dependencia ausente: public.tg_arquivo_so_pelo_servidor() (criada em 20261229170000_limpar_dados_arquiva). Esta migration recusa para nao deixar as tabelas pela metade.';
+  END IF;
+END $$;
+
 -- 1. Quem, quando e por quê ----------------------------------------------------------------------
 DO $$
 DECLARE

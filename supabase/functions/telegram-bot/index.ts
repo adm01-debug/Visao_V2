@@ -91,10 +91,11 @@ async function tokenDoVault(req: Request, botId: string): Promise<string | null>
 
 async function contagem(supabase: SupabaseClient) {
   const [cameras, alertas] = await Promise.all([
-    supabase.from('cameras').select('id', { count: 'exact', head: true }),
+    supabase.from('cameras').select('id', { count: 'exact', head: true }).is('archived_at', null),
     supabase
       .from('alerts')
       .select('id', { count: 'exact', head: true })
+      .is('archived_at', null)
       .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString()),
   ]);
   return { cameras: cameras.count ?? 0, alertas: alertas.count ?? 0 };
@@ -221,6 +222,7 @@ Deno.serve(async (req) => {
       const { data } = await supabase
         .from('cameras')
         .select('name, status')
+        .is('archived_at', null)
         .order('name')
         .limit(30);
       const lista = (data ?? []).map((c) => `• ${c.name} — ${c.status ?? 'sem status'}`);
@@ -235,6 +237,7 @@ Deno.serve(async (req) => {
       const { data } = await supabase
         .from('alerts')
         .select('message, severity, created_at')
+        .is('archived_at', null)
         .gte('created_at', new Date(Date.now() - 24 * 3600_000).toISOString())
         .order('created_at', { ascending: false })
         .limit(10);

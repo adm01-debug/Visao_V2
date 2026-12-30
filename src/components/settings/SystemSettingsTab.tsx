@@ -1,9 +1,10 @@
-import { Camera, AlertTriangle, Users, Activity, HardDrive, Trash2, Download } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, Camera, Download, HardDrive, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsSection } from './SettingsSection';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import type {
@@ -13,6 +14,8 @@ import type {
   AnalysisSettings,
   FaceRecognitionSettings,
 } from './types';
+
+const TABELAS_DO_AVISO = ['cameras', 'alerts', 'registered_persons'] as const;
 
 interface Props {
   stats: SystemStats;
@@ -84,6 +87,8 @@ export function SystemSettingsTab({
         ))}
       </div>
 
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
+
       <SettingsSection
         title="Armazenamento"
         description="Uso de disco e banco de dados"
@@ -110,12 +115,16 @@ export function SystemSettingsTab({
         </div>
       </SettingsSection>
 
-      <SettingsSection title="Manutenção" description="Limpeza de dados" icon={Trash2}>
+      <SettingsSection
+        title="Manutenção"
+        description="Tira das listas e guarda. Nada é apagado."
+        icon={Archive}
+      >
         <div className="space-y-3">
           {[
-            { type: 'alerts', title: 'Limpar Alertas', desc: 'Remove todos os alertas' },
-            { type: 'history', title: 'Limpar Histórico', desc: 'Análises e reconhecimentos' },
-            { type: 'zones', title: 'Limpar Eventos de Zonas', desc: 'Contagens e eventos' },
+            { type: 'alerts', title: 'Arquivar Alertas', desc: 'Todos os seus alertas' },
+            { type: 'history', title: 'Arquivar Histórico', desc: 'Análises e reconhecimentos' },
+            { type: 'zones', title: 'Arquivar Eventos de Zonas', desc: 'Contagens e eventos' },
           ].map(({ type, title, desc }, i) => (
             <div key={type}>
               {i > 0 && <Separator className="mb-3" />}
@@ -125,7 +134,7 @@ export function SystemSettingsTab({
                   <p className="text-xs text-muted-foreground">{desc}</p>
                 </div>
                 <Button variant="outline" size="sm" onClick={() => onClearData(type)}>
-                  Limpar
+                  Arquivar
                 </Button>
               </div>
             </div>

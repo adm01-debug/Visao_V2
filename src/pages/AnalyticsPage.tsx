@@ -63,6 +63,9 @@ import { periodoAnterior } from '@/lib/analytics/periodComparison';
 import { useAnalyticsRealtime } from '@/hooks/useAnalyticsRealtime';
 import type { HourlyDistribution } from '@/components/analytics/HourlyHeatmap';
 import { ALERT_TYPE_COLORS, CHART_COLORS } from '@/constants/chartColors';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
+
+const TABELAS_DO_AVISO = ['alerts', 'analysis_history', 'recognition_logs'] as const;
 
 type DateRange = '24h' | '7d' | '30d' | '90d';
 
@@ -444,6 +447,11 @@ export function AnalyticsPage() {
                 <p className="text-muted-foreground mt-0.5 text-sm">
                   Estatísticas e relatórios do período
                 </p>
+                <AvisoDeArquivados
+                  tabelas={TABELAS_DO_AVISO}
+                  desde={dateInterval.start}
+                  ate={dateInterval.end}
+                />
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
