@@ -41,7 +41,7 @@ export async function exigirPapelDeAnalise(
     );
   }
 
-  let papeis: string[] = [];
+  let papeis: string[];
   try {
     papeis = await papeisDoUsuario(claims.sub);
   } catch {
