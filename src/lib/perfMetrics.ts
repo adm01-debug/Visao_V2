@@ -78,20 +78,31 @@ function persist(m: PerfMetric): void {
 }
 
 /**
+ * Teste automático e máquina de desenvolvimento não enviam: o build de produção leva o endpoint real, e as
+ * suítes E2E faziam ~240 mil chamadas por dia à edge, estourando a cota da organização (30/12/2026).
+ */
+function navegadorDeTeste(): boolean {
+  return (
+    navigator.webdriver === true || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  );
+}
+
+/**
  * `sendBeacon` manda a requisicao com credenciais e o CORS do Supabase devolve
  * `Access-Control-Allow-Origin: *`, que o navegador recusa nesse modo -- o envio
  * falhava sempre e sujava o console. `fetch` com `keepalive` sobrevive ao
  * descarregamento da pagina e, com `credentials: 'omit'`, e aceito.
  */
 function send(m: PerfMetric): void {
-  if (!isBrowser) return;
+  if (!isBrowser || navegadorDeTeste()) return;
   if (endpoint) {
     try {
       void fetch(endpoint, {
         method: 'POST',
         keepalive: true,
         credentials: 'omit',
-        headers: { 'Content-Type': 'application/json' },
+        // `text/plain` dispensa o preflight, que também é cobrado como chamada; a edge lê JSON do corpo.
+        headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify(m),
       }).catch(() => undefined);
     } catch {
