@@ -106,7 +106,8 @@ function semComentarios(fonte: string): string {
 
 const FONTES = arquivosFonte(RAIZ)
   .map((caminho) => ({
-    caminho: relative(process.cwd(), caminho),
+    // `relative` usa `\` no Windows e os filtros abaixo comparam com `/`.
+    caminho: relative(process.cwd(), caminho).replace(/\\/g, '/'),
     texto: semComentarios(readFileSync(caminho, 'utf8')),
   }))
   .filter((f) => !DEFINICOES_PRESERVADAS.includes(f.caminho));
