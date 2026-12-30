@@ -3086,6 +3086,14 @@
       "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
       "triggers": ["manual"],
       "reason": "Teste do comparador de orcamento do Lighthouse; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "e128-lista-de-versoes",
+      "kind": "legacy",
+      "files": ["scripts/e128/montar-lista.mjs"],
+      "manual": ["node", "scripts/e128/montar-lista.mjs", "--conferir"],
+      "triggers": ["manual"],
+      "reason": "Gera a lista das versoes ja existentes no banco para a migration E128; rodar com --conferir falha se a lista commitada estiver desatualizada."
     }
   ],
   "ci": [
