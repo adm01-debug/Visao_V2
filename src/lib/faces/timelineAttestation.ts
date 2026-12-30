@@ -410,7 +410,7 @@ export function summarizeProvenance(
     | null
     | undefined
 ): ProvenanceSummary | null {
-  if (input == null) return null;
+  if (input === null || input === undefined) return null;
   if (
     typeof (input as ProvenanceSummary).bySource === 'object' &&
     (input as ProvenanceSummary).total
@@ -586,7 +586,9 @@ function attestationBody(a: Omit<TimelineAttestation, 'rootHash'>): string {
     genesis: a.genesis,
     howToVerify: a.howToVerify,
     issuance: a.issuance,
-    ...(a.provenanceSummary != null ? { provenanceSummary: a.provenanceSummary } : {}),
+    ...(a.provenanceSummary !== null && a.provenanceSummary !== undefined
+      ? { provenanceSummary: a.provenanceSummary }
+      : {}),
     relatedExportRootHash: a.relatedExportRootHash,
     stats: a.stats,
     stays: a.stays.map((s) => JSON.parse(stayPayload(s)) as unknown),

@@ -170,7 +170,7 @@ export function TimelineAttestationCard({
           </ul>
         )}
 
-        {provenance != null && (
+        {provenance !== null && provenance !== undefined && (
           <p className="text-xs text-muted-foreground">
             Procedência: {provenance.sources.join(', ') || 'não declarada'}
             {provenance.attestable ? '' : ' (não probatória)'}
