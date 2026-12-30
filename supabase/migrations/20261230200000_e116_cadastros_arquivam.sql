@@ -8,6 +8,13 @@
 --
 -- Nada é apagado: pessoa e veículo arquivados saem das listas, do reconhecimento e das rotinas
 -- do servidor, e voltam por update direto (administrador) ou pelo próprio desfazer.
+--
+-- ROLLBACK: ver supabase/volta/20261230200000_e116_cadastros_arquivam.volta.sql
+--   (tira a policy, os gatilhos, as funcoes e as tres colunas das duas tabelas;
+--    desfaz antes das tabelas que a 20261229172000 criou, porque a visao delas depende desta).
+
+
+BEGIN;
 
 DO $$
 DECLARE
@@ -113,3 +120,5 @@ BEGIN
          FOR SELECT TO authenticated, anon USING (archived_at IS NULL)', _t);
   END LOOP;
 END $$;
+
+COMMIT;
