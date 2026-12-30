@@ -25,7 +25,6 @@ interface CompactClipControlsProps {
   savedClip: SavedClip | null;
   onStart: () => void;
   onStop: () => void;
-  onDownload: () => void;
   onDiscard: () => void;
   className: string | undefined;
 }
@@ -36,7 +35,6 @@ export function CompactClipControls({
   savedClip,
   onStart,
   onStop,
-  onDownload,
   onDiscard,
   className,
 }: CompactClipControlsProps) {
@@ -93,20 +91,6 @@ export function CompactClipControls({
               <Check className="w-3 h-3" />
               {formatDuration(savedClip.duration)}
             </Badge>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-foreground hover:bg-background/20"
-                  onClick={onDownload}
-                  aria-label="Baixar"
-                >
-                  <Download className="w-4 h-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Download</TooltipContent>
-            </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

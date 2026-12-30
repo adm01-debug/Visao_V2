@@ -101,10 +101,6 @@ function ClipCardBase({
                 <Play className="w-4 h-4 mr-2" />
                 Reproduzir
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDownload?.(clip)}>
-                <Download className="w-4 h-4 mr-2" />
-                Baixar
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onToggleFavorite?.(clip.id)}>
                 {clip.isFavorite ? (
                   <>

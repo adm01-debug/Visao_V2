@@ -67,7 +67,6 @@ import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
 import { OfflineClipsPanel } from '@/components/recordings/OfflineClipsPanel';
 import { RetentionSettingsPanel } from '@/components/recordings/RetentionSettingsPanel';
 import {
-  downloadUrl,
   extractStoragePath,
   refreshClipUrls,
   removeClipStorageFiles,
@@ -278,15 +277,6 @@ export function RecordingsPage() {
     });
   const handleSelectAll = (sel: boolean) =>
     setSelectedClips(sel ? new Set(paginatedClips.map((c) => c.id)) : new Set());
-  const handleDownloadClip = useCallback(async (clip: VideoClipWithCamera) => {
-    if (!clip.file_url) {
-      toast.error('URL não disponível');
-      return;
-    }
-    const ok = await downloadUrl(clip.file_url, `clip_${clip.id}.webm`);
-    if (ok) toast.success('Download iniciado');
-    else toast.error('Não foi possível baixar o clip');
-  }, []);
   const handleDeleteClip = async () => {
     if (!deleteConfirm) return;
     try {
@@ -579,7 +569,6 @@ export function RecordingsPage() {
                 isSelected={selectedClips.has(clip.id)}
                 onSelect={(s) => handleSelectClip(clip.id, s as boolean)}
                 onPlay={() => setPlayingClip(clip)}
-                onDownload={() => handleDownloadClip(clip)}
                 onDelete={() => setDeleteConfirm(clip)}
                 podeExcluir={podeExcluir}
               />
@@ -648,10 +637,6 @@ export function RecordingsPage() {
                       <DropdownMenuItem onClick={() => setPlayingClip(clip)}>
                         <Play className="w-4 h-4 mr-2" />
                         Reproduzir
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleDownloadClip(clip)}>
-                        <Download className="w-4 h-4 mr-2" />
-                        Download
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

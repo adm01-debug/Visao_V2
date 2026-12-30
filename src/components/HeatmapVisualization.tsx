@@ -201,23 +201,6 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
   const nomeDaCameraSelecionada =
     selectedCamera === 'all' ? '' : (cameras.find((c) => c.id === selectedCamera)?.name ?? '');
 
-  const exportarZonas = useCallback(
-    (formato: 'csv' | 'pdf') => {
-      const linhas = linhasDeExportacaoDeZonas(zoneActivities);
-      if (linhas.length === 0) return;
-      const arquivo = nomeDoArquivoDeExportacao(period, nomeDaCameraSelecionada, new Date());
-      const titulo = nomeDaCameraSelecionada
-        ? `Mapa de Calor - ${nomeDaCameraSelecionada} (${period})`
-        : `Mapa de Calor - todas as cameras (${period})`;
-      if (formato === 'csv') {
-        exportToCSV(linhas, arquivo, cabecalhosDeZona);
-      } else {
-        exportToPDF(linhas, arquivo, titulo, cabecalhosDeZona);
-      }
-    },
-    [zoneActivities, period, nomeDaCameraSelecionada]
-  );
-
   return (
     <div className={cn('space-y-6', className)}>
       <HeatmapHeader
