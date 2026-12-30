@@ -40,6 +40,7 @@ permissions:
   contents: read
   statuses: read
   pull-requests: read
+  actions: read # ler a regra do ambiente `banco-producao`
 
 concurrency:
   # Duas aplicacoes simultaneas no mesmo banco nao podem se cruzar.
@@ -47,8 +48,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Ambiente que nao existe e' criado pelo GitHub no primeiro uso, SEM revisor, e
+  # a partir dai o job grava em producao sozinho. Este passo anterior recusa antes
+  # disso acontecer. Mesma trava do deploy-edges.yml.
+  trava:
+    name: Conferir aprovador do ambiente
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Conferir aprovador do banco-producao
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          regra=$(gh api "repos/${REPO}/environments/banco-producao" 2>/dev/null) || {
+            echo "::error::o ambiente banco-producao nao existe. Cadastre em Settings, Environments, com o dono como Required reviewer. Nada foi aplicado."
+            exit 1
+          }
+          aprovadores=$(jq '[.protection_rules[]? | select(.type == "required_reviewers" and .id) | .reviewers[]?] | length' <<< "${regra}")
+          if [[ ! "${aprovadores}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::o ambiente banco-producao nao tem revisor obrigatorio. Cadastre o dono em Settings, Environments, banco-producao, Required reviewers. DDL em producao passa pelo clique dele. Nada foi aplicado."
+            exit 1
+          fi
+          echo "OK: ${aprovadores} revisor(es) no ambiente banco-producao."
+
   aplicar:
     name: Rodar a migration em uma transacao
+    needs: trava
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Aprovacao registrada no environment e' o segundo par de olhos do DDL.
