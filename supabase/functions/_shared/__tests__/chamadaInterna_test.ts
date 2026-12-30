@@ -8,16 +8,20 @@ const PUBLICA = 'chave-publica-de-teste';
 
 function resposta(
   headers: Record<string, string>,
-  env: Record<string, string> = {},
+  env: Record<string, string | undefined> = {},
   metodo = 'POST'
 ) {
-  const valores: Record<string, string> = {
+  const valores: Record<string, string | undefined> = {
     RETENTION_SECRET: SEGREDO,
     SUPABASE_SERVICE_ROLE_KEY: SERVICO,
     SUPABASE_ANON_KEY: PUBLICA,
     ...env,
   };
-  for (const [nome, valor] of Object.entries(valores)) Deno.env.set(nome, valor);
+  // `undefined` significa "não configurado": a variável precisa sumir do ambiente.
+  for (const [nome, valor] of Object.entries(valores)) {
+    if (valor === undefined) Deno.env.delete(nome);
+    else Deno.env.set(nome, valor);
+  }
   return (
     assertChamadaInterna(new Request('http://x', { method: metodo, headers }), {})?.status ?? null
   );
@@ -71,12 +75,14 @@ Deno.test('recusa o resto, em qualquer método', () => {
 });
 
 Deno.test('segredo não configurado recusa, e a outra edge continua passando', () => {
-  const sem = { RETENTION_SECRET: '' };
-  assertEquals(resposta({}, sem), 401);
-  assertEquals(resposta({ 'x-cron-secret': '' }, sem), 401);
-  assertEquals(resposta({ 'x-cron-secret': SEGREDO }, sem), 401);
+  const sem = { RETENTION_SECRET: undefined };
+  // E063: sem o segredo configurado o chamador certo recebe 503, não 401 — falta
+  // configuração, não é segredo errado.
+  assertEquals(resposta({}, sem), 503);
+  assertEquals(resposta({ 'x-cron-secret': '' }, sem), 503);
+  assertEquals(resposta({ 'x-cron-secret': SEGREDO }, sem), 503);
   assertEquals(resposta({ Authorization: `Bearer ${SERVICO}` }, sem), null);
-  const semServico = { SUPABASE_SERVICE_ROLE_KEY: '' };
+  const semServico = { SUPABASE_SERVICE_ROLE_KEY: undefined };
   assertEquals(resposta({ Authorization: 'Bearer ', apikey: '' }, semServico), 401);
 });
 
