@@ -385,6 +385,9 @@ SELECT conrelid::regclass AS tabela, conname, pg_get_constraintdef(oid) AS defin
  WHERE contype = 'f' AND conrelid = 'public.alerts'::regclass
    AND conname = 'alerts_camera_id_fkey';
 
+-- Tabela interna de anotacao da entrega: nenhuma tela le, ninguem sem login nem usuario comum acessa.
+REVOKE ALL ON TABLE public.desfazer_20261229190000_chaves FROM PUBLIC, anon, authenticated;
+
 ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
 ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
   REFERENCES public.cameras(id) ON DELETE SET NULL;

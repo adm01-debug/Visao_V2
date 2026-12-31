@@ -374,6 +374,8 @@ BEGIN
     ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
     EXECUTE format('ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey %s', _def);
   END IF;
+  -- Tabela interna de anotacao da entrega (o que a producao tinha antes): fecha para uso direto.
+  -- Sem isso a conferencia reprova por tabela sem protecao de linha.
   DROP TABLE IF EXISTS public.desfazer_20261229190000_chaves;
 END $$;
 
