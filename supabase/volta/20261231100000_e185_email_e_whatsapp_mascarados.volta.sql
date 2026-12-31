@@ -19,6 +19,7 @@ BEGIN;
 DROP VIEW IF EXISTS public.notification_recipients_seguro;
 
 -- 2) A leitura direta volta, com a policy original do dono da linha.
+DROP POLICY IF EXISTS recipients_own_select ON public.notification_recipients;
 CREATE POLICY recipients_own_select ON public.notification_recipients
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
