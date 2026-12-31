@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -52,7 +53,12 @@ function cadeia() {
 
 describe('aba Como instalar', () => {
   it('nao mostra imagem de registry inexistente e manda compilar antes de rodar', async () => {
-    render(<LocalAgentsPage />);
+    const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={cliente}>
+        <LocalAgentsPage />
+      </QueryClientProvider>
+    );
     await userEvent.click(screen.getByRole('tab', { name: /Como instalar/i }));
 
     const instrucoes = await screen.findAllByText((_, el) => el?.tagName === 'PRE');
