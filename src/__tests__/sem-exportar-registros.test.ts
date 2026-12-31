@@ -19,7 +19,9 @@ const DEFINICOES = [
 const FORA_DA_REGRA = ['src/pages/TestModePage.tsx'];
 
 const ehTeste = (caminho: string) =>
-  /(^|[\\/])__tests__[\\/]/.test(caminho) || /(^|[\\/])test[\\/]/.test(caminho) || /\.test\.tsx?$/.test(caminho);
+  /(^|[\\/])__tests__[\\/]/.test(caminho) ||
+  /(^|[\\/])test[\\/]/.test(caminho) ||
+  /\.test\.tsx?$/.test(caminho);
 
 /**
  * Toda a árvore, não só `pages`: os botões de exportar do NVR e do painel moram em componentes.
@@ -27,8 +29,8 @@ const ehTeste = (caminho: string) =>
 const telas = readdirSync(RAIZ, { recursive: true, encoding: 'utf8' })
   .filter((nome) => /\.tsx?$/.test(nome) && !ehTeste(nome))
   .map((nome) => join(RAIZ, nome))
-  .filter((c) => !DEFINICOES.includes(relative(process.cwd(), c).split("\\").join("/")))
-  .filter((c) => !FORA_DA_REGRA.includes(relative(process.cwd(), c).split("\\").join("/")));
+  .filter((c) => !DEFINICOES.includes(relative(process.cwd(), c).split('\\').join('/')))
+  .filter((c) => !FORA_DA_REGRA.includes(relative(process.cwd(), c).split('\\').join('/')));
 
 describe('nenhuma tela exporta registro', () => {
   it.each([
