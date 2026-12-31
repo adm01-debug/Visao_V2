@@ -134,12 +134,13 @@ export function useClipStorage(cameraId: string, cameraName: string) {
         if (delErr) throw delErr;
         storagePaths.delete(clipId);
       }
+      // O gatilho trg_aa_arquivar_no_lugar_de_excluir converte este DELETE em arquivo.
       const { error } = await supabase.from('video_clips').delete().eq('id', clipId);
       if (error) throw error;
-      toast.success('Gravação excluída');
+      toast.success('Gravação arquivada');
       return true;
     } catch {
-      toast.error('Erro ao excluir gravação');
+      toast.error('Erro ao arquivar gravação');
       return false;
     }
   }, []);

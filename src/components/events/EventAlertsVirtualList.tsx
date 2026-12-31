@@ -51,6 +51,7 @@ interface Props {
  */
 export function EventAlertsVirtualList({ alerts, onSelect }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line react-hooks/incompatible-library -- useVirtualizer do @tanstack/react-virtual nao e analisavel pelo React Compiler; o uso aqui e o padrao da lib
   const virtualizer = useVirtualizer({
     count: alerts.length,
     getScrollElement: () => scrollRef.current,

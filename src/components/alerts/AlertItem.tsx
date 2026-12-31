@@ -1,4 +1,4 @@
-import { Camera, Check, Clock, Eye, EyeOff, MoreHorizontal, Trash2 } from 'lucide-react';
+import { Camera, Check, Clock, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,7 +7,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
@@ -22,7 +21,6 @@ interface AlertItemProps {
   onSelect: (selected: boolean) => void;
   onView: () => void;
   onMarkRead: () => void;
-  onDelete: () => void;
   viewMode: ViewMode;
 }
 
@@ -47,7 +45,6 @@ export function AlertItem({
   onSelect,
   onView,
   onMarkRead,
-  onDelete,
   viewMode,
 }: AlertItemProps) {
   const severity =
@@ -159,17 +156,6 @@ export function AlertItem({
                   Marcar como lido
                 </>
               )}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive-soft"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-            >
-              <Trash2 className="w-4 h-4 mr-2" />
-              Excluir
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
