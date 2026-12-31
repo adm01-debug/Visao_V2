@@ -10733,6 +10733,19 @@ export type Database = {
           success_count_24h: number
         }[]
       }
+      listar_veiculos_arquivados: {
+        Args: never
+        Returns: {
+          arquivado_em: string
+          arquivado_por: string
+          dono: string
+          dono_nome: string
+          id: string
+          motivo: string
+          owner_name: string
+          plate: string
+        }[]
+      }
       listar_arquivados: {
         Args: never
         Returns: {
