@@ -23,7 +23,7 @@
  * Run: `npm run test:mobile-nav-content-overlap`
  */
 import { test, expect, devices, type Page } from '@playwright/test';
-import { gotoAuthenticated } from './helpers/authSession';
+import { gotoAuthenticated, pularOuReprovarAuthIndisponivel } from './helpers/authSession';
 import { EFFECTIVE_RECT_SRC } from './helpers/visibleClip';
 
 const CRITICAL_ROUTES = [
@@ -170,7 +170,7 @@ test.describe('Mobile nav — sobreposição visual de conteúdo (heurístico)',
     test(`${route} — nenhum elemento interativo/texto coberto pela BottomNav`, async ({ page }) => {
       const ready = await gotoAuthenticated(page, route, { waitUntil: 'domcontentloaded' });
       // E115: sem sessão o teste era contado como aprovado sem medir nada.
-      test.skip(!ready, 'Sem sessão autenticada: a rota caiu em /auth e nada foi medido.');
+      if (!ready) pularOuReprovarAuthIndisponivel(route);
 
       await page.waitForLoadState('domcontentloaded', { timeout: 8000 }).catch(() => {});
       await page.waitForSelector('[data-app-scroll]', { timeout: 10000 }).catch(() => {});

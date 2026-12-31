@@ -434,3 +434,27 @@ export async function gotoAuthenticated(
   );
   return false;
 }
+
+/**
+ * Chamado quando `gotoAuthenticated` devolve `false` (rota caiu em /auth).
+ * Specs que faziam `test.skip(!ready, ...)` logo em seguida transformavam a
+ * reprovação do helper em pulo silencioso — teste pulado não acusa nada.
+ * Aqui a decisão fica num lugar só: pular apenas quando não existe sessão
+ * possível; com credenciais, rota autenticada em /auth é regressão e reprova.
+ */
+export function pularOuReprovarAuthIndisponivel(rota: string): void {
+  const allowSkip = process.env.MOBILE_NAV_CLASS_AUTH_BYPASS === '1';
+  const hasCredentials =
+    !!(process.env.E2E_TEST_EMAIL && process.env.E2E_TEST_PASSWORD) ||
+    existsSync(STORAGE_STATE_PATH);
+
+  if (motivoDeBackendFora() || allowSkip || !hasCredentials) {
+    test.skip(true, `Sem sessão autenticada em ${rota} e nada foi medido — nada a comparar.`);
+    return;
+  }
+
+  throw new Error(
+    `[authSession] ${rota} caiu em /auth com credenciais presentes: sessão, role ou proteção da rota quebrada. ` +
+      'Teste pulado aqui esconderia a regressão.'
+  );
+}
