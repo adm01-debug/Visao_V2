@@ -2,8 +2,8 @@
 
 Branch padrão: `main`. Inventário medido em `77205aa17` (árvore `82e392c88`): 222 branches além da `main`.
 
-- **140 excluídas**: conteúdo provado na `main`.
-- **51 mantidas**: falta algo, ou não deu para provar.
+- **135 excluídas**: conteúdo provado na `main`.
+- **56 mantidas**: falta algo, ou não deu para provar.
 - **31 ativas**: commit nas últimas 24 h na hora da medição; não foram tocadas.
 
 Nenhuma PR aberta era de branch excluída, então nenhuma PR foi fechada.
@@ -27,12 +27,14 @@ As duas branches de trabalho (`claude/test-rostos-tempo-real-261231-1155`, ponta
 
 O banco e as funções publicadas em produção não estavam acessíveis nesta sessão (`Invalid access token` na API e sem permissão no conector). Por isso toda branch com resíduo em migration ou edge function ficou mantida, mesmo as que já estiveram inteiras na `main`.
 
+Cinco branches com edge function no resíduo do `merge-tree` (conflito com mudanças posteriores da `main`) tinham sido excluídas e foram restauradas no mesmo SHA: estão nas mantidas, marcadas como "restaurada". Comparadas linha a linha, nenhuma tem conteúdo que falte na `main`, fora 3 vírgulas de formatação em `cors_test.ts`; falta só a conferência no deploy.
+
 ## Achados fora do escopo
 
 - `main` com CI vermelho antes desta auditoria: teste de fumaça de `/analytics` (404) e `npm audit` (2 altas).
 - `deploy-edges.yml` depende de aprovação do ambiente `production`; a #1001, aberta, relata que o job também falha por falta do token no nome que o CLI lê.
 
-## Excluídas (140)
+## Excluídas (135)
 
 ```text
 SHA da ponta                             branch | prova | PR
@@ -71,14 +73,12 @@ dcddce2bc301740366890cb5205fc46f27d7807f claude/docs-P200-E001-E002-261225-1220 
 a69be9b681e75bdfd62bc8bb975866f558ef5b0b claude/docs-P200-E027-verificacao-onda1-261226-0620 | H c8015b1d3 → 3955db9bc | #764
 710901c5488d7ed2245586c9dadd6534582a593d claude/docs-P200-csv-etapas-261227-0010 | H 6c2a13278 → b55621016 | #792
 7df7dc4eb9fd563fcff0981702af17970c034504 claude/docs-auditoria-orfas-2612281830 | P2 | #867
-a9a138b13e67e546f3ca87dd9d76c51be56ae5e1 claude/feat-E040-cors-origens-261226-1600 | H 20cdd5510 → 3955db9bc | #782
 89f7669982b8acd14aee51ca03938c9a164f984b claude/feat-E049-tira-google-lovable-261226-1400 | H 766a7039a → 8c227419b | #780
 80f333699a6485469874db29dd12210364c40b8a claude/feat-E091-faceapi-lazy-2612271820 | H c4fe63987 → b4eeb521c 35d864603 | #823
 1cce730d778c16476bbfab97d92028ef8d9b8523 claude/feat-E154-modelos-locais-2612271840 | H 829ca4deb → 5d52b2e1c b4eeb521c | #824
 87f0593dd52dfcfd22723fab9cb5448d279bfba3 claude/feat-P200-E028-mfa-fatores-261226-0720 | H 19217938a → 3955db9bc | #767
 6b9b266d6d815edc676b6ec7198a93345e618516 claude/feat-P200-E050-apagar-gravacao-261226-0855 | H 6cb477130 → 0c4b22b4d | #775
 e162000191450867b845e74818648628781948ea claude/feat-conta-bloqueia-sem-apagar-261229-0820 | P2 | #941
-3a05cd0206c80c1f0442d476e279e6782da43160 claude/feat-convidar-pessoa-261228-1632 | H bb908711f | #859
 f68fcee8fc03ac224873772a752517d783a4b708 claude/feat-ia-por-camera-261227-1753 | P2 | #858
 1ce81fb625a6a66a4b513619cc8f83981c531be5 claude/feat-meu-perfil-dados-reais-261229-0900 | H 32ae867c7 → 3d244412e | #942
 24ecb2054647ed53bde9542065f5fd09f1fc98fc claude/feat-meus-dados-desligado-261228-1745 | H d81a7fac6 → 48f740ef7 32ae867c7 | #865
@@ -98,7 +98,6 @@ bd9d4a64e5a6a2ccac4e2032516c2892ec762e09 claude/fix-P200-E015-mapbox-get-261225-
 1a5db3aa03d039fef4ba23e26c4d4ab73526c5b7 claude/fix-P200-E017-miniatura-assinada-261225-1610 | P2 | #747
 1fb53c34d45bfbca71fa85b043c82436221e0016 claude/fix-P200-E018-instalacao-agente-261225-1625 | P2 | #748
 98e0c3230eeb2eea8016aced118f0b502e66be9d claude/fix-P200-E019-version-json-261225-1640 | P2 | #749
-7a3e9d8f777278369d2592321ef7ccabd5e1d5d0 claude/fix-P200-E020-server-video-261225-1745 | H f83ddae5a | #750
 bc907b9a488c6d461651d607ccbdd88820117e9f claude/fix-P200-E022-rate-limiter-261225-1900 | P2 | #753
 70e58d1c99a34ac35d9eeca3da9af215f4ac5e78 claude/fix-P200-E023-arcface-banner-261225-1930 | P2 | #754
 10c5b5d3d6e54879d853309f9c1d9a9ff28df1f2 claude/fix-P200-E024-precos-261225-2000 | P2 | #755
@@ -108,7 +107,6 @@ f07869f83b9fd5540d9bae6d93d00e61b4f49387 claude/fix-P200-E032-csp-script-261226-
 e22a245e0edfeb4683df6c8f2dda7ce04d2b69ca claude/fix-P200-E045a-domutils-override-261226-1100 | H f55a06512 → 489426ca3 bb161637f | #786 #777
 4177c6139e6e807c068687c7778485141c317691 claude/fix-acentos-alertcard-261226-0510 | P2 | #760
 bc71e83ea50308fda438ea7a9d6492197afef2e0 claude/fix-dominio-morto-k8s-doc-261225-1500 | P2 | #728
-42c91b11f8f5675cb9a17ba8540999b422f8b343 claude/fix-dono-midia-e-regras-2612281800 | H fd413b6a2 | #864
 e1b7af2f0ce6e994507f5f114a366420bea022c2 claude/fix-erro-de-rede-sem-caminho-2612281845 | P2 | #868
 3723e97569d7e3967fb46a7e6ae297efc23bc754 claude/fix-fluxo-publicar-inicia-261229-1045 | P2 | #944
 8c37e4ccb6044987c1581da4ab5643c9b7cbe935 claude/fix-funcoes-nao-sobem-261227-1622 | P2 | #847
@@ -150,7 +148,6 @@ bf2e2c94ab2ff18807706be537c6a4bbbf6ea4e6 copilot/chore-marca-e143-261229-0700 | 
 5f9a7e208ba827100cbbc1c5a032995d7e75c9ba copilot/docs-e107-uso-real-261229-1500 | H 57dcc9f8c → 25fa46bee | #910
 8266b4b3346b1abebf70ceaf7ef718a47db28870 copilot/docs-e108-backup-medido-261229-1530 | H ea9d8ae94 → 25fa46bee | #911
 5b5d23ac99701206d1ca69b7e85f35c28e941f35 copilot/docs-e113-estabilidade-e2e-261229-1430 | H 08334af39 → 25fa46bee | #909
-056ababb703ed07170fa88c29c6a46b8417c4cec copilot/dono-da-midia-261229-2240 | H fd413b6a2 | #869
 a6fd6a04a101ca8e085a9dd9785732e431ebe465 copilot/e081-modulos-mortos-261230-0930 | P2 | #884
 4419d715082fc577452c5d7ee1e357c0c7063b51 copilot/e097-remove-seeds-ficticios-261230-1130 | P2 | #888
 84767edec8a9ceb0b92983e8c2a6623a19722fd9 copilot/e178-guias-ia-261230-1030 | H 6af595825 → 25fa46bee | #886
@@ -178,7 +175,7 @@ ac0269635d31b8f13d70d79efd65100dcdb551cc copilot/prova-etapas-2-261229-2350 | H 
 1ed7596ac5b9965d59c24f3c903c6f2f32aa1fa0 copilot/verificacoes-locais-corretas-261230-0040 | P2 | #875
 ```
 
-## Mantidas (51)
+## Mantidas (56)
 
 "Já esteve na main em `C`" = passou no teste H; falta só confirmar em produção os arquivos citados (caminhos relativos a `supabase/`).
 
@@ -190,6 +187,7 @@ b68226a8c claude/chore-E047-limpa-rastro-lovable-2612272300 | já esteve na main
 e903bf1e9 claude/docs-E032-E041-E043-E065-2612272350 | versão própria de scripts/mapa-migrations.mjs e docs/estado/17-MAPA-MIGRATIONS.md nunca entrou; a main tem outra (d814f3fc7) | #838
 87d8f2a4a claude/feat-E035-rate-limit-banco-261226-1800 | mesma ponta da E041 | #784 fechada
 6ef6c9470 claude/feat-E037-destinatarios-servidor-261226-1900 | já esteve na main em 311337bac; conferir functions/send-alert-notification e send-telegram | #785
+a9a138b13 claude/feat-E040-cors-origens-261226-1600 | restaurada; já esteve na main em 20cdd5510; functions/ _shared/__tests__/cors_test.ts (3 vírgulas de formatação) | #782
 202503bce claude/feat-E047-vision-so-siliconflow-261226-1500 | já esteve na main em 66919c328; conferir functions/_shared/visionProvider.ts | #781
 c3990a946 claude/feat-E185-rotas-por-area-2612270930 | resposta da D03 em docs/plano-execucao-2026-12-25/decisoes.md (docs fora do escopo) | #811 fechada
 967a510c6 claude/feat-P200-E029-mfa-admin-261226-0750 | já esteve na main em 4b00c9169; conferir functions/admin-users/index.ts | #770
@@ -204,15 +202,18 @@ e2e12b468 claude/feat-arquivar-registros-banco-261229-1135 | já esteve na main 
 789265c79 claude/feat-arquivar-regras-banco-261229-1330 | DDL 20261229200000_regras_placas_e_esquemas_arquivam.sql | —
 1163daa94 claude/feat-arquivar-regras-telas-261229-1330 | telas de arquivar regras e placas (src/hooks/useRules.ts, src/lib/arquivados.ts +9); dependem da DDL da linha acima | —
 24f65106b claude/feat-camera-pessoa-arquivam-261229-1030 | DDL 20261229180000_cameras_e_pessoas_arquivam.sql; ArquivadosCard.tsx, donoDoRecurso.ts | #945
+3a05cd020 claude/feat-convidar-pessoa-261228-1632 | restaurada; já esteve na main em bb908711f; functions/ admin-users, _shared/validation.ts | #859
 b2f405b5b claude/feat-filtros-alerta-painel-261227-1734 | filtros de alerta em src/pages/DashboardV2.tsx + teste; #994 e #998 abertas mexem no mesmo arquivo | —
 3e7c06705 claude/feat-limpar-dados-arquiva-261229-0930 | resíduo em edge function e em src/pages/NvrDetailPage.tsx | #943
 d7ab709f8 claude/feat-meus-dados-proprios-261228-1745 | functions/_shared/portability.ts, DataExportCard.tsx, AccountDeletionCard.tsx | —
 7ffbd6bb1 claude/feat-restaura-codigo-nao-ligado-2612281645 | já esteve na main em 60bb034d7; conferir functions/send-alert-notification/index.ts | #860
 5679bb151 claude/fix-E056-token-telegram-servidor-2612271605 | já esteve na main em 1202dab0c; conferir functions/_shared/validation.ts, send-alert-notification +1 | #814
+7a3e9d8f7 claude/fix-P200-E020-server-video-261225-1745 | restaurada; já esteve na main em f83ddae5a; functions/ rtsp-preview | #750
 675b4527e claude/fix-P200-E021-relatorio-contagem-261225-1830 | já esteve na main em 5918291b8; conferir functions/send-report-email/index.ts | #752
 f6f3ec34f claude/fix-cliente-sem-renovacao-261227-1801 | já esteve na main em a7e8f0aa9; conferir functions/_shared/auth.ts | #854
 307604f58 claude/fix-crons-por-jobname-2612271740 | DDL 20261203210000_espalha_crons_startup_timeout.sql | #849 fechada
 47873d5b5 claude/fix-dono-da-midia-nas-edges-261228-1655 | as 2 funções PTZ foram portadas na #1014; os outros 12 arquivos já estiveram na main; conferir o deploy | —
+42c91b11f claude/fix-dono-midia-e-regras-2612281800 | restaurada; já esteve na main em fd413b6a2; functions/ nvr-recording-download, rtsp-preview, _shared/donoDoRecurso.ts | #864
 10bf4e3d5 claude/fix-e2e-volta-a-iniciar-261229-1345 | CI: e2e-playwright.yml, scripts/e2e-banco-local.mjs; #999 aberta trata do mesmo | #949 fechada
 57188fb02 claude/fix-erro-de-rede-sem-endereco-261228-1800 | os 12 arquivos já estiveram iguais na main; conferir o deploy das funções | —
 4b5b01dad claude/fix-funcoes-conferidas-261228-1645 | já esteve na main em b0adc7d88; conferir config.toml +4 | #861
@@ -226,6 +227,7 @@ d5cf9c336 claude/infra-P200-E045b-bloqueio-ci-261226-1115 | CI: workflows de seg
 f2d797baf copilot/apagar-workflows-vazios-261230-0630 | CI: workflows | #881 aberta
 7dad5ac23 copilot/chore-e104-neutraliza-espalhamento-261229-0505 | DDL 20261203210000_espalha_crons_startup_timeout.sql | #926 fechada
 8c2238576 copilot/docs-e110-avisos-supabase-261229-1600 | DDL 20261229160000_cofre_pgcrypto_no_search_path.sql | #912 fechada
+056ababb7 copilot/dono-da-midia-261229-2240 | restaurada; já esteve na main em fd413b6a2; functions/ nvr-recording-download, rtsp-preview | #869
 9736af22e copilot/feat-e122-lint-separacao-dados-261229-0705 | grande: 49 arquivos, migrations e scripts/lint-migrations.mjs | #919 aberta
 7b5b0cdcb copilot/feat-e142-playback-auth-261229-0300 | autenticação do vídeo: src/lib/leituraVideo.ts, useHLSConnection.ts, webhook | #897 aberta
 c2ef4a689 copilot/fila-210-261226-1739 | 33 arquivos da E116; colide com #994 e #995 | —
@@ -273,3 +275,5 @@ d75884fbc copilot/fix-excluir-arquiva-947-260131 | 12-31 06:38 | #1012 aberta
 7479fbaa7 copilot/fix-smoke-analytics-311231-2105 | 12-30 21:42 | #987
 2512d5a4a copilot/infra-trava-deploy-edges-261230-1100 | 12-30 11:11 | #966
 ```
+
+Criada por outro agente depois do inventário, também ativa e não tocada: `claude/fix-nvr-detalhe-nao-abre-261231-1325` (ponta `95b33d25a`).
