@@ -3,8 +3,8 @@
 **Data:** 2026-07-17
 **Status:** Stable — contrato congelado (Onda 52)
 **Base URL:** `https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/public-api`
-**Docs interativas:** [`/docs/api`](https://attentive-cam.lovable.app/docs/api) (Swagger UI)
-**Especificação:** [`/openapi.yaml`](https://attentive-cam.lovable.app/openapi.yaml)
+**Docs interativas:** [`/docs/api`](/docs/api) (Swagger UI do proprio app)
+**Especificação:** [`public/openapi.yaml`](../../public/openapi.yaml)
 
 ---
 

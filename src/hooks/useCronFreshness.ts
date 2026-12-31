@@ -47,7 +47,10 @@ export function useCronFreshness(enabled: boolean) {
       const slice = data as unknown as OperationalMetricsSlice;
       const rows = slice.cron_health ?? [];
       const now = new Date();
-      return rows.map((r) => ({ ...r, ...assessCronFreshness(r.schedule, r.last_run, now) }));
+      // Rotina desligada não está atrasada: ela parou porque alguém a pausou.
+      return rows
+        .filter((r) => r.active)
+        .map((r) => ({ ...r, ...assessCronFreshness(r.schedule, r.last_run, now) }));
     },
   });
 }

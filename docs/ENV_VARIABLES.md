@@ -49,13 +49,10 @@ e nao por `import.meta.env` — `src/hooks/useMapboxToken.ts`.
 
 ## 4. Feature Flags
 
-| Variável                | Descrição           | Default |
-| ----------------------- | ------------------- | ------- |
-| `VITE_ENABLE_ANALYTICS` | Habilitar analytics | `true`  |
-
-`VITE_ENABLE_PWA`, `VITE_ENABLE_FACE_RECOGNITION` e `VITE_ENABLED_FEATURES` **nao
-existem** no codigo: PWA e reconhecimento facial sao ligados por rota/pagina, nao
-por flag de ambiente.
+Nenhuma flag de ambiente existe no codigo. PWA e reconhecimento facial sao ligados
+por rota/pagina, nao por flag. As variaveis `VITE_ENABLE_ANALYTICS`,
+`VITE_ENABLE_ERROR_TRACKING`, `VITE_SENTRY_DSN` e `VITE_ENABLED_FEATURES` foram
+removidas em E084 (27/12/2026): nenhuma delas era lida por `src`.
 
 ---
 
@@ -80,9 +77,6 @@ VITE_SUPABASE_PUBLISHABLE_KEY=eyJhbG...
 VITE_MEDIAMTX_HLS_URL=http://localhost:8888
 VITE_MEDIAMTX_WEBRTC_URL=http://localhost:8889
 VITE_MEDIAMTX_RTSP_URL=rtsp://localhost:8554
-
-# Features
-VITE_ENABLE_ANALYTICS=true
 
 # Dev
 VITE_API_URL=http://localhost:3000

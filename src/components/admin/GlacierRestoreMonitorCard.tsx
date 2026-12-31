@@ -43,7 +43,7 @@ export function GlacierRestoreMonitorCard() {
     queryKey: ['glacier-restore-status'],
     queryFn: async (): Promise<RestoreRow[]> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)('get_glacier_restore_status', {
+      const { data, error } = await supabase.rpc('get_glacier_restore_status', {
         _limit: 100,
       });
       if (error) throw error;

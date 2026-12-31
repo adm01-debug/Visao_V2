@@ -1,5 +1,7 @@
 name: Preview
-on: [pull_request]
+# Só a pedido: o build usa `|| true`, então nunca reprova, e o `ci.yml` já constrói toda PR.
+on:
+  workflow_dispatch:
 concurrency:
   group: preview-${{ github.ref }}
   cancel-in-progress: true

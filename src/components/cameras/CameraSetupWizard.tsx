@@ -17,12 +17,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { EmptyState } from '@/components/EmptyState';
 import { ZoneEditorSheet } from '@/components/zones';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { ruleTemplates, getSeverityLabel, type RuleTemplate } from '@/data/ruleTemplates';
+import { buildDailyCron } from '@/hooks/useCameraSchedules';
 import type { CameraData } from '@/components/cameras';
 import type { Tables, TablesInsert, TablesUpdate, Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
@@ -79,15 +83,48 @@ const RECOMMENDED_TEMPLATE_IDS = [
   'ppe-monitoring',
 ] as const;
 
-// PENDENTE (avaliar): agenda padrão no formato JSON legado, usada nas regras até ee68212. O fluxo novo
-// (applyCameraSetup) usa schedule_cron/schedule_tz; cron nulo = sempre ativa, equivalente a enabled:false.
-// eslint-disable-next-line unused-imports/no-unused-vars -- código parcial preservado (não excluir; ver PENDENTE)
-const DEFAULT_SCHEDULE = {
-  enabled: false,
-  startTime: '00:00',
-  endTime: '23:59',
-  days: [0, 1, 2, 3, 4, 5, 6],
+/**
+ * Agenda padrão das regras criadas pelo wizard. Desligada = regra ativa 24h
+ * (`schedule_cron` nulo). Quando ligada, o horário é convertido para cron de
+ * 5 campos em `schedule_cron` (America/Sao_Paulo).
+ */
+const AGENDA_PADRAO = {
+  ativa: false,
+  horaInicio: '08:00',
+  horaFim: '18:00',
+  dias: [1, 2, 3, 4, 5],
 };
+
+interface AgendaRegras {
+  ativa: boolean;
+  horaInicio: string;
+  horaFim: string;
+  /** 0 = domingo … 6 = sábado */
+  dias: number[];
+}
+
+const DIAS_SEMANA = [
+  { valor: 0, sigla: 'Dom' },
+  { valor: 1, sigla: 'Seg' },
+  { valor: 2, sigla: 'Ter' },
+  { valor: 3, sigla: 'Qua' },
+  { valor: 4, sigla: 'Qui' },
+  { valor: 5, sigla: 'Sex' },
+  { valor: 6, sigla: 'Sáb' },
+] as const;
+
+/**
+ * Converte a janela da UI (início/fim + dias) em cron de 5 campos.
+ * O cron do projeto marca o INÍCIO da janela; o fim é derivado no backend.
+ */
+function agendarParaCron(agenda: AgendaRegras): string {
+  const [h = 8, m = 0] = agenda.horaInicio
+    .split(':')
+    .map((n) => Number.parseInt(n, 10))
+    .filter((n) => Number.isFinite(n));
+  const bitmask = agenda.dias.reduce((acc, d) => acc | (1 << d), 0);
+  return buildDailyCron(h, m, bitmask);
+}
 
 export function CameraSetupWizard({
   camera,
@@ -106,6 +143,7 @@ export function CameraSetupWizard({
   );
   const [applying, setApplying] = useState(false);
   const [summary, setSummary] = useState<SetupSummary | null>(null);
+  const [agenda, setAgenda] = useState(AGENDA_PADRAO);
   const completedRef = useRef(false);
 
   const recommended = useMemo(
@@ -221,6 +259,8 @@ export function CameraSetupWizard({
       actions: tpl.actions,
       zone_id: pickZoneId(tpl),
       is_active: true,
+      schedule_cron: agenda.ativa ? agendarParaCron(agenda) : null,
+      schedule_tz: 'America/Sao_Paulo',
     }));
 
     setApplying(true);
@@ -428,6 +468,88 @@ export function CameraSetupWizard({
                   })}
                 </ul>
               </ScrollArea>
+
+              <div className="mt-4 rounded-md border bg-card p-3 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <Label htmlFor="agenda-regras" className="text-sm">
+                      Restringir horário
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Sem restrição, as regras valem 24h em todos os dias.
+                    </p>
+                  </div>
+                  <Switch
+                    id="agenda-regras"
+                    checked={agenda.ativa}
+                    onCheckedChange={(ativa) => setAgenda((prev) => ({ ...prev, ativa }))}
+                    aria-label="Restringir horário das regras"
+                  />
+                </div>
+
+                {agenda.ativa && (
+                  <div className="space-y-3">
+                    <div className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <Label htmlFor="agenda-inicio" className="text-xs">
+                          Início
+                        </Label>
+                        <Input
+                          id="agenda-inicio"
+                          type="time"
+                          value={agenda.horaInicio}
+                          onChange={(e) =>
+                            setAgenda((prev) => ({ ...prev, horaInicio: e.target.value }))
+                          }
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <Label htmlFor="agenda-fim" className="text-xs">
+                          Fim
+                        </Label>
+                        <Input
+                          id="agenda-fim"
+                          type="time"
+                          value={agenda.horaFim}
+                          onChange={(e) =>
+                            setAgenda((prev) => ({ ...prev, horaFim: e.target.value }))
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {DIAS_SEMANA.map((dia) => {
+                        const marcado = agenda.dias.includes(dia.valor);
+                        return (
+                          <Button
+                            key={dia.valor}
+                            type="button"
+                            size="sm"
+                            variant={marcado ? 'default' : 'outline'}
+                            className="h-7 px-2 text-xs"
+                            aria-pressed={marcado}
+                            onClick={() =>
+                              setAgenda((prev) => ({
+                                ...prev,
+                                dias: marcado
+                                  ? prev.dias.filter((d) => d !== dia.valor)
+                                  : [...prev.dias, dia.valor].sort((x, y) => x - y),
+                              }))
+                            }
+                          >
+                            {dia.sigla}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    {agenda.dias.length === 0 && (
+                      <p className="text-xs text-destructive">
+                        Selecione ao menos um dia para restringir o horário.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </TabsContent>
           </Tabs>
 
@@ -438,7 +560,11 @@ export function CameraSetupWizard({
             {tab === 'rules' && (
               <Button
                 onClick={handleApplyRules}
-                disabled={applying || selectedTemplates.size === 0}
+                disabled={
+                  applying ||
+                  selectedTemplates.size === 0 ||
+                  (agenda.ativa && agenda.dias.length === 0)
+                }
               >
                 {applying && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Aplicar {selectedTemplates.size} regra(s)

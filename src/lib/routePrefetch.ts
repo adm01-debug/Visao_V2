@@ -35,7 +35,9 @@ const ROUTES: Record<string, Importer> = {
   '/analytics': () => import('@/pages/AnalyticsPage'),
   '/settings': () => import('@/pages/SettingsPage'),
   '/security': () => import('@/pages/SecurityPage'),
-  '/face-recognition': () => import('@/pages/FaceRecognitionPage'),
+  // Nao prefetch (E091): a pagina carrega face-api.js e o TensorFlow vendor-ml
+  // (~464 KB comprimidos). Precarregar daqui puxava o pacote em toda visita ao
+  // Dashboard e as Cameras, sem ninguem detectar rosto. Quem abre a tela baixa.
   '/license-plate': () => import('@/pages/LicensePlatePage'),
   '/heatmap': () => import('@/pages/HeatmapPage'),
   '/reports': () => import('@/pages/ReportsPage'),
@@ -64,8 +66,8 @@ const ROUTES: Record<string, Importer> = {
 const NEXT_ROUTES: Record<string, readonly string[]> = {
   '/auth': ['/dashboard'],
   '/': ['/dashboard', '/alertas'],
-  '/dashboard': ['/alertas', '/cameras', '/face-recognition'],
-  '/cameras': ['/dashboard', '/recordings', '/face-recognition'],
+  '/dashboard': ['/alertas', '/cameras'],
+  '/cameras': ['/dashboard', '/recordings'],
   '/alertas': ['/dashboard', '/alerts-timeline'],
   '/face-recognition': ['/people', '/recognition-logs'],
   '/people': ['/face-recognition', '/recognition-logs'],

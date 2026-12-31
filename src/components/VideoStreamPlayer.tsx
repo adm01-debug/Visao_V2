@@ -91,6 +91,10 @@ export function VideoStreamPlayer({
   const [faceDetectionActive, setFaceDetectionActive] = useState(enableFaceDetection);
   const [continuousAnalysisActive, setContinuousAnalysisActive] =
     useState(enableContinuousAnalysis);
+  // Desligar a análise fora do player tem de parar o player que já está aberto.
+  useEffect(() => {
+    setContinuousAnalysisActive(enableContinuousAnalysis);
+  }, [enableContinuousAnalysis]);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

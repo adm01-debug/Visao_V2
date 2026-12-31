@@ -7,9 +7,9 @@
 ## 1. Fork e Clone
 
 ```bash
-git clone https://github.com/SEU_USER/vis-o.git
-cd vis-o
-npm install
+git clone https://github.com/adm01-debug/Visao_V2.git
+cd Visao_V2
+npm ci
 ```
 
 ---
@@ -67,9 +67,10 @@ npm run build
 
 ## 6. Code Review
 
-- Aguarde 1+ aprovação
-- Responda comentários
-- Faça alterações solicitadas
+Revisão aprovada **não** é exigida: a proteção da `main` exige apenas os dois
+checks obrigatórios (`Unit (ubuntu-latest)` e `Guardrails de banco (SECURITY
+DEFINER + RLS)` — ver `CI-CD.md`). Comentários de revisão, quando existem, ficam
+abertos até serem resolvidos (`required_conversation_resolution`).
 
 ---
 

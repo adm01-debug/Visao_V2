@@ -3,7 +3,7 @@
  *
  * Em resposta não-2xx o cliente devolve um `FunctionsHttpError` cuja
  * `message` é SEMPRE a genérica "Edge Function returned a non-2xx status
- * code". A causa real — por exemplo `{"error":"LOVABLE_API_KEY is not
+ * code". A causa real — por exemplo `{"error":"SILICONFLOW_API_KEY is not
  * configured"}` — está no corpo da resposta, pendurado em `err.context`.
  * Mostrar só `err.message` entrega ao usuário o sintoma e esconde o motivo
  * exatamente no erro que acontece em produção.

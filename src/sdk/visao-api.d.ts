@@ -120,7 +120,41 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Cria camera (N-184) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    'application/json': {
+                        name: string;
+                        location: string;
+                        latitude?: number;
+                        longitude?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Criada */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Corpo invalido */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -164,10 +198,74 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        delete?: never;
+        /** Remove camera (N-184) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description { id, deleted } */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
-        patch?: never;
+        /** Atualiza camera (N-184; version liga o controle otimista) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    'application/json': {
+                        name?: string;
+                        location?: string;
+                        latitude?: number | null;
+                        longitude?: number | null;
+                        version?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Camera inexistente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         trace?: never;
     };
     '/v1/cameras/{id}/arm': {
@@ -626,7 +724,53 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Registra clipe ja gravado pelo equipamento (N-184) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        camera_id: string;
+                        file_url: string;
+                        /** Format: date-time */
+                        start_time: string;
+                        /** Format: date-time */
+                        end_time: string;
+                        duration?: number;
+                        thumbnail_url?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Criada */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Corpo invalido ou end_time anterior a start_time */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Camera nao acessivel */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -748,6 +892,76 @@ export interface paths {
             responses: {
                 /** @description Panic registrado */
                 201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    '/v1/trigger-alert': {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispara alerta avulso com o token do usuario */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    'application/json': {
+                        /** Format: uuid */
+                        camera_id?: string;
+                        camera_name?: string;
+                        /**
+                         * @default security
+                         * @enum {string}
+                         */
+                        type?: "security" | "safety" | "operations" | "access" | "analytics" | "absence" | "agglomeration" | "anomaly" | "panic" | "arm_disarm" | "scene_change" | "camera_offline" | "recurrent_vehicle" | "qr_code_event" | "relay_purge_stalled";
+                        /**
+                         * @default medium
+                         * @enum {string}
+                         */
+                        severity?: "low" | "medium" | "high" | "critical";
+                        message: string;
+                        thumbnail?: string;
+                        /** Format: date-time */
+                        occurred_at?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Alerta criado */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Corpo invalido (informe camera_id ou camera_name) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Camera nao acessivel */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };

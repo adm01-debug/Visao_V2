@@ -1,181 +1,119 @@
-# 📝 Types Reference - Projeto VISÃO
+# 📝 Types Reference — projeto VISÃO
 
-## Tipos TypeScript
+Este arquivo lista **só o que existe**. A versão anterior descrevia campos, valores de
+enum e grupos de pessoa que o código nunca teve — agente que lesse aquilo escrevia código
+que não compila. Corrigido em E081 (27/12/2026).
 
----
-
-## 1. Camera Types
-
-```typescript
-interface Camera {
-  id: string;
-  name: string;
-  rtsp_url: string;
-  status: 'online' | 'offline' | 'error';
-  location?: { lat: number; lng: number };
-  created_at: string;
-  updated_at: string;
-}
-
-type CameraStatus = Camera['status'];
-```
+Regra: cada nome abaixo é um `export type`/`export interface` de `src/types/*.ts`, ou um
+alias de `Tables<'...'>` de `src/integrations/supabase/types.ts`. Antes de usar um tipo,
+confira no arquivo citado; se divergir, o arquivo é a verdade.
 
 ---
 
-## 2. Alert Types
+## 1. Vigilância — `src/types/surveillance.ts`
 
 ```typescript
-interface Alert {
-  id: string;
-  type: AlertType;
-  severity: AlertSeverity;
-  camera_id: string;
-  image_url?: string;
-  acknowledged: boolean;
-  created_at: string;
-}
-
-type AlertType = 'intrusion' | 'blacklist' | 'ppe_missing' | 'zone_violation' | 'plate_detected';
-
+type AlertType     = 'security' | 'productivity' | 'safety' | 'intrusion';
 type AlertSeverity = 'low' | 'medium' | 'high' | 'critical';
+type CameraStatus  = 'online' | 'offline' | 'alert' | 'warning';
+
+interface Camera        { id; name; location; status: CameraStatus; thumbnail?; lastActivity?; detectedPeople?; alerts? }
+interface Alert         { id; cameraId; cameraName; type: AlertType; severity: AlertSeverity; message; timestamp; isRead; thumbnail? }
+interface AnalyticsData { /* ver arquivo */ }
+
+type RuleConditionType = /* ver arquivo */
+type RuleAction        = 'alert' | 'notification' | 'record' | 'alarm';
+interface RuleCondition { /* ver arquivo */ }
+interface Rule          { /* ver arquivo */ }
 ```
 
----
+## 2. Regras — `src/types/rules.ts`
 
-## 3. Recognition Types
+Os tipos de banco vêm gerados, não são reescritos à mão:
 
 ```typescript
-interface Person {
-  id: string;
-  name: string;
-  group: PersonGroup;
-  encoding: number[];
-  images: string[];
-}
+type DbRule = Tables<'rules'>;
+type DbRuleInsert = TablesInsert<'rules'>;
+type DbRuleUpdate = TablesUpdate<'rules'>;
 
-type PersonGroup = 'employees' | 'vip' | 'blacklist' | 'unknown';
-
-interface RecognitionMatch {
-  person_id: string;
-  confidence: number;
-  timestamp: string;
-}
+type RuleCategory = Database['public']['Enums']['rule_category'];
+type RuleSeverity = Database['public']['Enums']['rule_severity'];
+type RuleActionType = Database['public']['Enums']['rule_action'];
+type RuleConditionType = Database['public']['Enums']['condition_type'];
+type RuleConditionOperator = Database['public']['Enums']['condition_operator'];
 ```
 
----
+Mais: `RuleCondition`, `RuleSchedule`, `UIRule`, `Rule`, `RuleTriggerType`, `RuleTrigger`,
+e os legados `RuleLegacyConditionOperator`, `RuleLegacyCondition`, `RuleLegacyActionType`,
+`RuleLegacyAction`, `RuleActionConfig`, `RuleLegacySchedule`, `RuleViolation`.
 
-## 4. Zone Types
+## 3. Streaming e PTZ — `src/types/streaming.ts`
 
 ```typescript
-interface Zone {
-  id: string;
-  name: string;
-  type: ZoneType;
-  camera_id: string;
-  polygon: Point[];
-  config: ZoneConfig;
-}
-
-type ZoneType = 'restricted' | 'counting' | 'tripwire' | 'dwell';
-
-interface Point {
-  x: number;
-  y: number;
-}
+type StreamProtocol = 'hls' | 'webrtc' | 'rtsp' | 'mjpeg';
+type StreamQuality  = 'auto' | '2160p' | '1440p' | '1080p' | '720p' | '480p' | '360p';
+type StreamStatus   = /* ver arquivo */
 ```
 
----
+Interfaces: `StreamConfig`, `StreamState`, `StreamStats`, `StreamError`, `StreamEvents`,
+`PTZCapabilities`, `PTZPreset`, `PTZCommand`, `CameraStream`, `StreamRecording`;
+type `StreamErrorCode`.
 
-## 5. Recording Types
+## 4. Gravações — `src/types/clips.ts`
 
 ```typescript
-interface Recording {
-  id: string;
-  camera_id: string;
-  start_time: string;
-  end_time?: string;
-  duration: number;
-  file_url: string;
-  type: RecordingType;
-}
-
-type RecordingType = 'continuous' | 'event' | 'manual' | 'scheduled';
+type ClipFormat = 'mp4' | 'webm' | 'hls' | 'dash';
+type ClipStatus = 'recording' | 'processing' | 'ready' | 'error' | 'deleted';
+type RecordingTrigger = 'manual' | 'alert' | 'motion' | 'schedule' | 'rule' | 'api';
 ```
 
----
+Interfaces: `Clip`, `ClipMetadata`, `ClipRecordingConfig`, `ClipFilter`, `ClipExportOptions`,
+`ClipEvent`; types `ClipEventType`, `VideoClip` (= `Clip`), `ClipFilters` (= `ClipFilter`).
 
-## 6. User Types
+## 5. Temas — `src/types/themes.ts`
 
 ```typescript
-interface User {
-  id: string;
-  email: string;
-  full_name?: string;
-  role: UserRole;
-  avatar_url?: string;
-}
-
-type UserRole = 'admin' | 'manager' | 'operator' | 'viewer';
+type ThemeMode = 'light' | 'dark' | 'system';
+type ThemeVariant = 'default' | 'soc' | 'midnight' | 'contrast' | 'industrial';
 ```
 
----
+Interfaces: `ThemeConfig`, `ThemeState`.
 
-## 7. Notification Types
+## 6. Widgets do painel — `src/types/widgets.ts`
+
+`WidgetType`, `WidgetConfig`, `WidgetSize`, `WidgetInstance`, `DashboardLayout`.
+
+## 7. Cobertura de testes — `src/types/coverage.ts`
+
+`CoverageMetric`, `CoverageFileEntry`, `CoverageTotals`, `CoverageAlert`, `CoverageReport`;
+types `CoverageMetricKey` (= `keyof CoverageTotals`), `CoverageStatus` = `'good' | 'warning' | 'poor'`.
+
+## 8. Módulos com pasta própria
+
+Cada um tem `types.ts` + `helpers.ts` + `index.ts`; importe sempre pelo caminho do módulo:
+
+| Módulo                | Entrada                         |
+| --------------------- | ------------------------------- |
+| Análise contínua      | `src/types/continuousAnalysis/` |
+| Zonas                 | `src/types/zones/`              |
+| Reconhecimento facial | `src/types/faceRecognition/`    |
+
+## 9. API e eventos (declarações globais)
+
+- `src/types/api.d.ts` — `ApiResponse<T>`, `ApiError`, `PaginatedResponse<T>`
+- `src/types/events.d.ts` — `AppEvent<T>`, `AlertEvent`, `CameraEvent`
+- `src/types/*.d.ts` restantes — extensões de APIs do navegador (screen capture, eye-dropper,
+  file system access, network information, memory do performance, media display)
+
+## 10. Tipos do banco — `src/integrations/supabase/types.ts`
+
+Gerado pelo Supabase (`supabase gen types`). **Não edite à mão.** Use sempre por alias:
 
 ```typescript
-interface NotificationConfig {
-  email_enabled: boolean;
-  push_enabled: boolean;
-  telegram_enabled: boolean;
-  telegram_chat_id?: string;
-  alert_types: AlertType[];
-}
+import type { Tables, TablesInsert, TablesUpdate, Database } from '@/integrations/supabase/types';
+
+type Camera = Tables<'cameras'>;
+type Insert = TablesInsert<'alerts'>;
 ```
 
----
-
-## 8. API Response Types
-
-```typescript
-interface ApiResponse<T> {
-  data: T;
-  error?: string;
-  meta?: {
-    total: number;
-    page: number;
-    limit: number;
-  };
-}
-
-interface PaginatedResponse<T> {
-  data: T[];
-  meta: PaginationMeta;
-}
-```
-
----
-
-## 9. Supabase Types
-
-```bash
-# Gerar tipos do banco (grava em temporário e só substitui em caso de sucesso)
-npm run db:generate
-```
-
----
-
-## 10. Utility Types
-
-```typescript
-type Nullable<T> = T | null;
-type Optional<T> = T | undefined;
-type AsyncState<T> = {
-  data: T | null;
-  loading: boolean;
-  error: Error | null;
-};
-```
-
----
-
-**Última atualização:** 06/01/2026
+Exemplo de uso real: `src/types/rules.ts:9-17`.

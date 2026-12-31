@@ -96,8 +96,25 @@ Calibre depois da primeira rodada `smoke` no ambiente alvo.
 - Rate limit atual do `rtsp-preview`: 30 req/min por usuário (in-memory,
   por instância). Em `burst` é esperado ver 429 — é feature, não bug.
 - Cada VU chama `stop` no `finally` para evitar sessões zumbis. Se o
-  processo for morto no meio (SIGKILL), rode a limpeza:
-  `select public.cleanup_expired_preview_sessions();`.
+  processo for morto no meio (SIGKILL), as sessões ficam órfãs até
+  `expires_at`. Para limpá-las na hora (a tabela é `rtsp_preview_sessions`,
+  com índice em `expires_at`):
+
+  ```sql
+  DELETE FROM public.rtsp_preview_sessions WHERE expires_at < now();
+  ```
+
+  Não há função de limpeza no banco: o `DELETE` acima é a limpeza real.
+
+  processo for morto no meio (SIGKILL), as linhas de `rtsp_preview_sessions`
+  ficam com `expires_at` no passado. Não existe rotina automática de limpeza
+  hoje; apague as expiradas do usuário de teste pelo painel SQL:
+
+  ```sql
+  delete from public.rtsp_preview_sessions
+   where user_id = '<id-do-usuario-de-teste>'
+     and expires_at < now();
+  ```
 
 ## Integração em CI (opcional)
 
@@ -112,12 +129,3 @@ Bloco sugerido para o workflow Nightly:
     RTSP_URL: ${{ secrets.LOADTEST_RTSP_URL }}
   run: node scripts/run-camera-load-test.mjs --scenario=smoke --cameras=10 --concurrency=5
 ```
-
-## Próximas iterações
-
-- Persistir histórico em `load_test_runs` (tabela nova, RLS por admin) para
-  detectar regressões week-over-week.
-- Adicionar `--profile-db` que dispara `pg_stat_statements` reset antes e
-  captura top-10 queries ao final.
-- Expor cenário `chaos`: intercala `simulateVideoError` para exercitar o
-  path de `connection_dropped` sob carga.

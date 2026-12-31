@@ -26,8 +26,9 @@ Catálogo de widgets reutilizáveis do painel. O que está exportado aqui é o q
 - `SystemHealthWidget` — saúde do sistema
 - `QuickActionsWidget` — atalhos de ação
 
-`EnhancedWidgets` exporta os blocos de layout (`EnhancedWidgetWrapper`, `WidgetGrid`, `StatCard`,
-`MiniChart`) e `EnhancedWidgetCatalog` é a versão alternativa do seletor. Os 9 widgets acima vêm de
+Os blocos de layout (`WidgetWrapper`, `WidgetGrid`, `StatsCard`) e o seletor `WidgetCatalog` são os
+vivos. Os `Enhanced*` (`EnhancedWidgetWrapper`, `EnhancedWidgets`, `EnhancedWidgetCatalog`),
+`StatCard` e `MiniChart` foram apagados na E072: eram cópias que nenhuma tela usava. Os 9 widgets acima vêm de
 `WIDGET_CATALOG` em `src/types/widgets.ts`.
 
 ## Uso
