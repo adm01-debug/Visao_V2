@@ -101,23 +101,26 @@ Deno.test('total com qualquer grupo falho fica indisponivel', () => {
   if (!total.disponivel) assertEquals(total.erro, 'permission denied');
 });
 
-Deno.test('e-mail escreve "nao foi possivel ler" no lugar do numero quando a contagem falha', () => {
-  const email = renderReportEmail({
-    periodLabel: 'ultimas 24 horas',
-    generatedAt: '2026-12-25T11:00:00.000Z',
-    camerasTotal: null,
-    camerasOnline: 3,
-    camerasOffline: null,
-    alertsTotal: null,
-    alertsBySeverity: { critical: null, high: 2 },
-    deliveries: { sent: null, failed: 1, pending: null },
-  });
-  assertEquals(email.html.includes('nao foi possivel ler'), true);
-  assertEquals(email.text.includes('Alertas: nao foi possivel ler'), true);
-  // o que abriu continua com o numero real
-  assertEquals(email.text.includes('ALTA: 2'), true);
-  assertEquals(email.text.includes('camerasOnline: 0'), false);
-});
+Deno.test(
+  'e-mail escreve "nao foi possivel ler" no lugar do numero quando a contagem falha',
+  () => {
+    const email = renderReportEmail({
+      periodLabel: 'ultimas 24 horas',
+      generatedAt: '2026-12-25T11:00:00.000Z',
+      camerasTotal: null,
+      camerasOnline: 3,
+      camerasOffline: null,
+      alertsTotal: null,
+      alertsBySeverity: { critical: null, high: 2 },
+      deliveries: { sent: null, failed: 1, pending: null },
+    });
+    assertEquals(email.html.includes('nao foi possivel ler'), true);
+    assertEquals(email.text.includes('Alertas: nao foi possivel ler'), true);
+    // o que abriu continua com o numero real
+    assertEquals(email.text.includes('ALTA: 2'), true);
+    assertEquals(email.text.includes('camerasOnline: 0'), false);
+  }
+);
 
 Deno.test('e-mail soma exata acima de 1000 aparece inteira', () => {
   const email = renderReportEmail({
