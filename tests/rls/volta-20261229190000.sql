@@ -64,11 +64,11 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- devolve esse EXECUTE sem ninguém ver. Guarda o estado exato (ACL da função) de cada
     -- função que a restauração vai recriar, antes de qualquer DROP.
     DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
-    CREATE TABLE public.desfazer_20261229190000_acl AS
-    SELECT p.oid::regprocedure::text AS funcao, p.proacl
+    CREATE TABLE public.desfazer_20261229190000_acl (funcao text, proacl aclitem[]);
+    INSERT INTO public.desfazer_20261229190000_acl (funcao, proacl)
+    SELECT p.oid::regprocedure::text, p.proacl
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public'
-       AND p.proacl IS NOT NULL
        AND p.proname IN ('evaluate_and_restart_streams', 'evaluate_dwell_alerts', 'resolve_schedule_cameras',
            'evaluate_vehicle_recurrence', 'detect_camera_clock_skew', 'correlate_backlog_root_cause',
            'tick_timelapse_capture', 'authorize_ingest_publish', 'detect_stale_ingest_publishers',
@@ -287,16 +287,6 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _v record;
       _p record;
     BEGIN
-      -- A funcao de arquivar desta entrega NAO foi recriada pela 20261229172000: ela e a versao
-      -- anterior do produto (existia antes) e a foto guardada nao a cobre. Por isso o corpo de antes
-      -- vem escrito aqui e nao de desfazer_..._funcoes.
-      IF NOT EXISTS (
-        SELECT 1 FROM information_schema.tables
-         WHERE table_schema = 'public' AND table_name = 'desfazer_20261229190000_funcoes'
-      ) THEN
-        CREATE TABLE public.desfazer_20261229190000_funcoes (funcao text, corpo text);
-        CREATE TABLE public.desfazer_20261229190000_permissoes (funcao text, papel text, pode_executar boolean);
-      END IF;
       FOR _v IN
         SELECT funcao, corpo
         FROM (
@@ -327,8 +317,11 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
         -- Recriar a função devolve o EXECUTE de PUBLIC; o desfazer tem de deixar o acesso
         -- exatamente como era, senão ele abre para visitante o que a produção tinha fechado.
         FOR _p IN
-          SELECT papel, pode_executar FROM public.desfazer_20261229190000_permissoes
-           WHERE funcao = _v.funcao
+          SELECT * FROM (
+            SELECT funcao, papel, pode_executar FROM public.desfazer_20261229190000_permissoes
+             WHERE to_regclass('public.desfazer_20261229190000_permissoes') IS NOT NULL
+          ) _pr
+           WHERE _pr.funcao = _v.funcao
         LOOP
           IF _p.pode_executar THEN
             EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', _v.funcao, _p.papel);
