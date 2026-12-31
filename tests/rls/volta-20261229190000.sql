@@ -24,7 +24,6 @@ BEGIN
   -- Resto do desfazer, copiado linha a linha do supremo/volta/...volta.sql entre o BEGIN interno e o
   -- COMMIT: se o desfazer real mudar, este bloco muda junto (o teste e o arquivo tem que espelhar).
   EXECUTE $volta$
-    BEGIN;
     
     -- A devolução de câmera, gravador e pessoa morre com esta entrega. Se sobrou algo arquivado, o
     -- desfazer pararia no meio: recusa antes de mexer em qualquer coisa.
@@ -448,16 +447,19 @@ BEGIN
   SELECT count(*) INTO n FROM pg_trigger t
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
   IF n < 5 THEN RAISE EXCEPTION 'DESFECHO consulta: a guarda da 20261229172000 perdeu % de 5 tabelas', 5 - n; END IF;
-  SELECT count(*) INTO n FROM pg_trigger t
-   WHERE NOT t.tgisinternal AND to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL
-     AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure;
-  IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: sobrou % gatilho(s) da funcao de recusa que sai', n; END IF;
+  IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
+    SELECT count(*) INTO n FROM pg_trigger t
+     WHERE NOT t.tgisinternal AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure;
+    IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: sobrou % gatilho(s) da funcao de recusa que sai', n; END IF;
+  END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname = 'camera_arquivada';
   IF n <> 0 THEN RAISE EXCEPTION 'DESFECHO consulta: camera_arquivada continuou no banco'; END IF;
-  SELECT count(*) INTO n FROM pg_depend
-   WHERE refclassid = 'pg_proc'::regclass AND refobjsubid <> 0 AND deptype = 'n'
-     AND refobjid = coalesce(to_regprocedure('public.tg_recusa_item_arquivado()'), 0);
-  IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: % objeto(s) dependem da funcao de recusa e o DROP CASCADE os apaga', n; END IF;
+  IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
+    SELECT count(*) INTO n FROM pg_depend
+     WHERE refclassid = 'pg_proc'::regclass AND refobjsubid <> 0 AND deptype = 'n'
+       AND refobjid = 'public.tg_recusa_item_arquivado()'::regprocedure;
+    IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: % objeto(s) dependem da funcao de recusa e o DROP CASCADE os apaga', n; END IF;
+  END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname IN ('listar_arquivados', 'desarquivar');
   IF n <> 2 THEN RAISE EXCEPTION 'DESFECHO consulta: perdeu % funcoes da 20261229172000 (quem desarquiva alerta fica sem tela)', 2 - n; END IF;
   SELECT count(*) INTO n FROM pg_policies WHERE schemaname = 'public' AND 'anon' = ANY(roles)
