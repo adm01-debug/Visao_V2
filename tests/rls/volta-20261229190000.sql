@@ -351,7 +351,6 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
     DO $original$
     BEGIN
-      EXECUTE $tex_original$;
       CREATE OR REPLACE FUNCTION public.resumo_arquivados(
             _tabelas text[],
             _desde timestamptz DEFAULT NULL,
