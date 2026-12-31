@@ -1,7 +1,7 @@
 // Shared timeout utilities for Edge Functions
 // Prevents runaway external calls from consuming the full function budget.
 
-import { classifyNetworkError, toNetworkError } from './networkError.ts';
+import { classifyNetworkError, semCaminho, toNetworkError } from './networkError.ts';
 
 export class TimeoutError extends Error {
   constructor(message = 'Operation timed out') {
@@ -70,7 +70,8 @@ export async function fetchWithTimeout(
   } catch (err) {
     const kind = classifyNetworkError(err, { deadlineExpired });
     if (kind === 'timeout') {
-      throw new TimeoutError(`fetch ${String(input)} aborted after ${ms}ms`);
+      const destino = semCaminho(input instanceof Request ? input.url : String(input));
+      throw new TimeoutError(`fetch ${destino} aborted after ${ms}ms`);
     }
     throw toNetworkError(err, { deadlineExpired });
   } finally {
