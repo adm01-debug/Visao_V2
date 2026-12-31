@@ -52,9 +52,16 @@ export interface ClaimsAutenticados {
   [chave: string]: unknown;
 }
 
+/** No servidor não há sessão a renovar; sem isto cada chamada deixa um temporizador rodando. */
+const SEM_SESSAO = { auth: { persistSession: false, autoRefreshToken: false } };
+
 const clienteAnon = async () => {
   const { createClient } = await import('npm:@supabase/supabase-js@2');
-  return createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
+  return createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY')!,
+    SEM_SESSAO
+  );
 };
 
 /** Devolve as claims do token do header Authorization, ou null quando invalido. */
@@ -100,7 +107,8 @@ export const papeisDoUsuario = async (userId: string): Promise<string[]> => {
   const { createClient } = await import('npm:@supabase/supabase-js@2');
   const admin = createClient(
     Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    SEM_SESSAO
   );
   const { data, error } = await admin.from('user_roles').select('role').eq('user_id', userId);
   if (error) throw error;
@@ -165,7 +173,7 @@ export async function exigirUsuarioOuServico(
 
   try {
     const { createClient } = await import('npm:@supabase/supabase-js@2');
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, anonKey!);
+    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, anonKey!, SEM_SESSAO);
     const { data, error } = await supabase.auth.getClaims(token);
     if (error || !data?.claims?.sub) return negado();
     return null;

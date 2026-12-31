@@ -311,7 +311,7 @@ export default function OperationsPage() {
               <ul className="space-y-3">
                 {data.cron_health.map((h) => {
                   const fresh = assessCronFreshness(h.schedule, h.last_run);
-                  const stale = fresh.status === 'stale';
+                  const stale = h.active && fresh.status === 'stale';
                   const never = fresh.status === 'never';
                   return (
                     <li key={h.jobname} className="flex items-center justify-between text-sm">
@@ -320,7 +320,7 @@ export default function OperationsPage() {
                         <p className="text-xs text-muted-foreground">
                           {h.schedule} · última:{' '}
                           {h.last_run ? new Date(h.last_run).toLocaleString('pt-BR') : 'nunca'} ·
-                          próxima: {fresh.nextRunLabel}
+                          próxima: {h.active ? fresh.nextRunLabel : 'pausada'}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
