@@ -5,6 +5,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
 import { useNotifications } from '@/contexts/NotificationContext';
 import {
+  Archive,
   Bell,
   BellOff,
   Check,
@@ -32,6 +33,8 @@ import {
 } from '@/components/ui/select';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { EmptyState } from '@/components/EmptyState';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { useCapabilities } from '@/hooks/useCapabilities';
 import { RequireCapability } from '@/components/permissions/RequireCapability';
 import { PageMeta } from '@/components/PageMeta';
 import { cn } from '@/lib/utils';
@@ -79,8 +82,20 @@ export function AlertsPage() {
   const [selectedAlerts, setSelectedAlerts] = useState<Set<string>>(new Set());
   const [detailsAlert, setDetailsAlert] = useState<AlertRecord | null>(null);
 
-  const { alerts, loading, error, semDados, unreadCount, markAsRead, markAllAsRead, refetch } =
-    useAlerts();
+  const [archiving, setArchiving] = useState<string[]>([]);
+
+  const {
+    alerts,
+    loading,
+    error,
+    semDados,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    archiveAlerts,
+    refetch,
+  } = useAlerts();
+  const podeTratar = useCapabilities().can('alerts.acknowledge');
   const { cameras: _cameras } = useCameras();
 
   const filteredAlerts = useMemo(() => {
@@ -155,6 +170,15 @@ export function AlertsPage() {
     setSelectedAlerts(new Set());
     toast.success(`${selectedAlerts.size} alertas marcados como lidos`);
   }, [selectedAlerts, markAsRead]);
+
+  const handleArchive = useCallback(async () => {
+    try {
+      await archiveAlerts(archiving);
+      setSelectedAlerts((prev) => new Set([...prev].filter((id) => !archiving.includes(id))));
+    } catch {
+      // o aviso de erro sai do hook, e a seleção fica para tentar de novo
+    }
+  }, [archiving, archiveAlerts]);
 
   const handleStatsFilterClick = (key: 'total' | 'unread' | 'critical' | 'today') => {
     if (activeStatsFilter === key) {
@@ -393,6 +417,10 @@ export function AlertsPage() {
                 <Check className="w-4 h-4 mr-1" />
                 Marcar como lidos
               </Button>
+              <Button size="sm" variant="outline" onClick={() => setArchiving([...selectedAlerts])}>
+                <Archive className="w-4 h-4 mr-1" />
+                Arquivar
+              </Button>
             </RequireCapability>
             <Button size="sm" variant="ghost" onClick={() => setSelectedAlerts(new Set())}>
               Cancelar
@@ -447,6 +475,7 @@ export function AlertsPage() {
                     onSelect={(selected) => handleSelectAlert(alert.id, selected)}
                     onView={() => setDetailsAlert(alert)}
                     onMarkRead={() => markAsRead(alert.id)}
+                    onArchive={podeTratar ? () => setArchiving([alert.id]) : undefined}
                     viewMode={viewMode}
                   />
                 </div>
@@ -487,6 +516,25 @@ export function AlertsPage() {
             if (detailsAlert) markAsRead(detailsAlert.id);
             setDetailsAlert(null);
           }}
+          onArchive={
+            podeTratar && detailsAlert
+              ? () => {
+                  setArchiving([detailsAlert.id]);
+                  setDetailsAlert(null);
+                }
+              : undefined
+          }
+        />
+
+        <ConfirmDialog
+          open={archiving.length > 0}
+          onOpenChange={(o) => !o && setArchiving([])}
+          title={
+            archiving.length > 1 ? `Arquivar ${archiving.length} alertas?` : 'Arquivar o alerta?'
+          }
+          description="Sai das listas, do painel e dos relatórios. Nada é apagado: um administrador consegue desfazer em Configurações, na aba Sistema."
+          confirmLabel="Arquivar"
+          onConfirm={() => void handleArchive()}
         />
       </div>
     </PageContent>

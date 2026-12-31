@@ -137,6 +137,31 @@ export function useAlerts() {
     }
   };
 
+  /**
+   * Tira das listas sem apagar: o gatilho do banco converte a exclusão em arquivamento. Vai num
+   * comando só para virar um lote só, que o administrador desfaz de uma vez.
+   */
+  const archiveAlerts = async (ids: string[]) => {
+    if (ids.length === 0) return;
+    const agora: string[] = [];
+    for (const id of ids) {
+      if (!(await enfileirarSeOffline({ type: 'delete', table: 'alerts', data: { id } }))) {
+        agora.push(id);
+      }
+    }
+    if (agora.length > 0) {
+      const { error } = await supabase.from('alerts').delete().in('id', agora);
+      if (error) {
+        toast.error('Não foi possível arquivar. Nada mudou.');
+        throw error;
+      }
+      toast.success(agora.length === 1 ? 'Alerta arquivado' : `${agora.length} alertas arquivados`);
+    }
+    if (agora.length < ids.length) toast.info(MENSAGEM_NA_FILA);
+    // O banco arquiva em vez de apagar: não chega evento de exclusão para tirar da lista.
+    setAlerts((prev) => prev.filter((a) => !ids.includes(a.id)));
+  };
+
   // Realtime handlers
   const handleNewAlert = useCallback((newAlert: DbAlert) => {
     setAlerts((prev) => {
@@ -184,6 +209,7 @@ export function useAlerts() {
     markAsRead,
     markAllAsRead,
     deleteAlert,
+    archiveAlerts,
     unreadCount: alerts.filter((a) => !a.is_read).length,
   };
 }

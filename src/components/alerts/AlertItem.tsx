@@ -1,4 +1,4 @@
-import { Camera, Check, Clock, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
+import { Archive, Camera, Check, Clock, Eye, EyeOff, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,6 +21,8 @@ interface AlertItemProps {
   onSelect: (selected: boolean) => void;
   onView: () => void;
   onMarkRead: () => void;
+  /** Ausente para quem não pode tratar alertas. */
+  onArchive?: () => void;
   viewMode: ViewMode;
 }
 
@@ -45,6 +47,7 @@ export function AlertItem({
   onSelect,
   onView,
   onMarkRead,
+  onArchive,
   viewMode,
 }: AlertItemProps) {
   const severity =
@@ -157,6 +160,17 @@ export function AlertItem({
                 </>
               )}
             </DropdownMenuItem>
+            {onArchive && (
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onArchive();
+                }}
+              >
+                <Archive className="w-4 h-4 mr-2" />
+                Arquivar
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
