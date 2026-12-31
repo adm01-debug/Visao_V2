@@ -7,7 +7,6 @@
 -- deixa camera_arquivada (ou algo que dependa dela) no banco, perde as funcoes de quem DESARQUIVA da
 -- 20261229172000, abre acesso a visitante sem login ou deixa FK que apaga alerta junto com a camera.
 DO $suite$
-    DO $restore_guarda$
 DECLARE
   antes int;
   a2 int;
@@ -273,6 +272,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
+    DO $restore_guarda$
     DECLARE
       _v record;
       _p record;
