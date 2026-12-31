@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { PageMeta } from '@/components/PageMeta';
 import { ScheduleForm } from '@/components/schedules/ScheduleForm';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useCameraSchedules, type CameraSchedule } from '@/hooks/useCameraSchedules';
 import { useCameras } from '@/hooks/useCameras';
 import { useMonitorGroups } from '@/hooks/useMonitorGroups';
@@ -28,6 +29,7 @@ export default function SchedulesPage() {
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<CameraSchedule | null>(null);
+  const [removing, setRemoving] = useState<CameraSchedule | null>(null);
 
   const cameraOptions = useMemo(() => cameras.map((c) => ({ id: c.id, name: c.name })), [cameras]);
   const groupOptions = useMemo(() => groups.map((g) => ({ id: g.id, name: g.name })), [groups]);
@@ -51,10 +53,6 @@ export default function SchedulesPage() {
           <h1 className="text-2xl font-semibold text-foreground">Agendamentos</h1>
           <p className="text-sm text-muted-foreground">
             Automatize o Arm/Disarm por horário e dia da semana.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Câmera desarmada não envia aviso nem inicia gravação pelas regras de automação — o
-            alerta continua sendo registrado, e alertas críticos ainda chegam no celular.
           </p>
         </div>
         <Button
@@ -133,7 +131,7 @@ export default function SchedulesPage() {
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7"
-                          onClick={() => remove(s.id)}
+                          onClick={() => setRemoving(s)}
                           aria-label={`Remover ${s.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -157,6 +155,22 @@ export default function SchedulesPage() {
         onSubmit={async (input) => {
           if (editing) await update(editing.id, input);
           else await create(input);
+        }}
+      />
+
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto) setRemoving(null);
+        }}
+        title="Remover agendamento"
+        description={`O agendamento "${removing?.name ?? ''}" será removido. Isso é uma preferência sua, não um registro — nenhum evento ou histórico é apagado.`}
+        confirmLabel="Remover agendamento"
+        variant="destructive"
+        onConfirm={() => {
+          const alvo = removing;
+          setRemoving(null);
+          if (alvo) void remove(alvo.id);
         }}
       />
     </PageContent>

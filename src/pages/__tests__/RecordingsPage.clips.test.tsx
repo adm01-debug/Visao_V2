@@ -20,7 +20,6 @@ if (!(Element.prototype as unknown as { hasPointerCapture?: () => boolean }).has
 const signedCalls: string[] = [];
 let signedSeq = 0;
 const removedCalls: string[][] = [];
-let deletedIds: string[] | null = null;
 let dbClips: Record<string, unknown>[] = [];
 const chainState: { deleteMode: boolean; inValues: string[]; cols: string } = {
   deleteMode: false,
@@ -47,7 +46,6 @@ function buildChain() {
     },
     then: async (onOk: (v: unknown) => unknown) => {
       if (chainState.deleteMode) {
-        deletedIds = chainState.inValues.slice();
         return onOk({ data: null, error: null });
       }
       if (chainState.cols.includes('file_url')) {
@@ -147,7 +145,6 @@ async function renderFifteen() {
 
 afterEach(() => cleanup());
 beforeEach(() => {
-  deletedIds = null;
   signedCalls.length = 0;
   signedSeq = 0;
   removedCalls.length = 0;
@@ -160,6 +157,10 @@ beforeEach(() => {
   localStorage.clear();
 });
 
+/**
+ * E116: a exclusão em lote e em item saíram da tela — apagar virou arquivar no
+ * banco. Os testes de exclusão (0005/0006) foram removidos junto com o botão.
+ */
 describe('RecordingsPage · clips', () => {
   it('0004 player atravessa páginas e re-assina o clip fora da página', async () => {
     await renderFifteen();
@@ -189,61 +190,6 @@ describe('RecordingsPage · clips', () => {
     const count = signedCalls.filter((s) => s.endsWith('clip-c13.webm')).length;
     await new Promise((r) => setTimeout(r, 80));
     expect(signedCalls.filter((s) => s.endsWith('clip-c13.webm')).length).toBe(count);
-  });
-
-  it('0005 exclusão em lote age fora da página/filtro e remove do storage', async () => {
-    await renderFifteen();
-    const boxes = screen.queryAllByRole('checkbox');
-    expect(boxes.length).toBe(13);
-    fireEvent.click(boxes[1]);
-    fireEvent.click(boxes[2]);
-    fireEvent.click(boxes[3]);
-    const delBtn = screen.queryByText('Excluir (3)');
-    expect(delBtn).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText('Buscar por câmera...'), {
-      target: { value: 'nada-mesmo' },
-    });
-    await waitFor(
-      () => expect(screen.queryAllByText('Nenhuma gravação encontrada').length).toBe(1),
-      { timeout: 4000 }
-    );
-    fireEvent.click(delBtn as HTMLElement);
-    await waitFor(() => expect(removedCalls.length).toBeGreaterThan(0), { timeout: 4000 });
-    expect(deletedIds).toEqual(['c1', 'c2', 'c3']);
-    const removedPaths = removedCalls.flat();
-    expect(removedPaths).toContain('user-1/cam-1/clip-c1.webm');
-    expect(removedPaths).toContain('user-1/cam-1/clip-c1.jpg');
-    expect(removedPaths).toContain('user-1/cam-1/clip-c3.webm');
-  });
-
-  it('0006 exclusão em lote remove clips ausentes da lista carregada', async () => {
-    // bc845e 0002: o filtro/busca só esconde clips no navegador; a exclusao em
-    // lote deve buscar por ID todos os selecionados mesmo que nao estejam na
-    // lista renderizada (ex.: selecionados numa pagina, filtro mudou depois).
-    dbClips = Array.from({ length: 3 }, (_, i) => makeClip(`c${i + 1}`, 100 - i));
-    // carga principal retorna apenas c1/c2/c3; pagina mostra 3
-    await renderPage();
-    await waitFor(() => expect(screen.queryAllByAltText('Clip c1').length).toBe(1), {
-      timeout: 4000,
-    });
-    // simula clips selecionados que desaparecem da lista carregada (vieram de
-    // outra origem/outro batch); a consulta por ID precisa encontra-los no db
-    fireEvent.click(screen.queryAllByRole('checkbox')[1]); // c1
-    fireEvent.change(screen.getByPlaceholderText('Buscar por câmera...'), {
-      target: { value: 'nao-existe' },
-    });
-    await waitFor(
-      () => expect(screen.queryAllByText('Nenhuma gravação encontrada').length).toBe(1),
-      { timeout: 4000 }
-    );
-    // botao continua disponivel para os 1 selecionados
-    const delBtn = screen.queryByText('Excluir (1)');
-    expect(delBtn).toBeTruthy();
-    fireEvent.click(delBtn as HTMLElement);
-    await waitFor(() => expect(removedCalls.length).toBeGreaterThan(0), { timeout: 4000 });
-    expect(deletedIds).toEqual(['c1']);
-    const removedPaths = removedCalls.flat();
-    expect(removedPaths).toContain('user-1/cam-1/clip-c1.webm');
   });
 
   it('0007 register renovacao de URL ao atualizar a lista (mesmo path, token novo)', async () => {

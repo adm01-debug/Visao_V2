@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, Plus, Trash2, X } from 'lucide-react';
+import { Pause, Play, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -20,12 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  useCameraPatrols,
-  useCreatePatrol,
-  useDeletePatrol,
-  type PatrolStopInput,
-} from '@/hooks/useCameraPatrols';
+import { useCameraPatrols, useCreatePatrol, type PatrolStopInput } from '@/hooks/useCameraPatrols';
 import type { usePtzControl } from '@/hooks/usePtzControl';
 
 interface PtzPatrolsPanelProps {
@@ -39,7 +34,6 @@ export function PtzPatrolsPanel({ cameraId, ptz }: PtzPatrolsPanelProps) {
   const { user } = useAuth();
   const patrols = useCameraPatrols(cameraId);
   const createPatrol = useCreatePatrol();
-  const deletePatrol = useDeletePatrol();
 
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -147,15 +141,6 @@ export function PtzPatrolsPanel({ cameraId, ptz }: PtzPatrolsPanelProps) {
                       <Play className="h-4 w-4 mr-1" />
                     )}
                     {isRunning ? 'Parar' : 'Iniciar'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={isRunning}
-                    onClick={() => deletePatrol.mutate({ patrolId: patrol.id, cameraId })}
-                    aria-label={`Remover patrulha ${patrol.name}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </div>

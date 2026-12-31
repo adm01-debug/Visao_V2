@@ -60,7 +60,6 @@ export function useSettingsData() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState<string | null>(null);
-  const [clearing, setClearing] = useState(false);
   const [generalSettings, setGeneralSettings] = useState<GeneralSettings>(defaultGeneral);
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(defaultNotification);
@@ -135,7 +134,7 @@ export function useSettingsData() {
       const [camerasRes, alertsRes, personsRes, zonesRes] = await Promise.all([
         supabase.from('cameras').select('id, status', { count: 'exact' }),
         supabase.from('alerts').select('id', { count: 'exact' }),
-        supabase.from('registered_persons').select('id', { count: 'exact' }),
+        supabase.from('registered_persons').select('id', { count: 'exact' }).eq('is_active', true),
         supabase.from('zones').select('id', { count: 'exact' }),
       ]);
       setSystemStats({
@@ -287,18 +286,24 @@ export function useSettingsData() {
     }));
   };
 
-  /** Arquiva, com o motivo: nada é apagado, e um administrador consegue desfazer. */
+  // E116: "limpar" arquiva, nunca apaga. A RPC marca quem, quando e por quê, e o administrador
+  // vê e desfaz pela tela de arquivados.
   const handleClearData = async (type: string, motivo: string) => {
-    setClearing(true);
-    const { data, error } = await supabase.rpc('limpar_dados', { _tipo: type, _motivo: motivo });
-    setClearing(false);
-    if (error) {
-      toast.error('Não foi possível arquivar. Nada mudou.');
-      return;
+    try {
+      const { error } = await supabase.rpc('limpar_dados', { _tipo: type, _motivo: motivo });
+      if (error) throw error;
+      if (type === 'alerts') {
+        toast.success('Alertas arquivados');
+      } else if (type === 'history') {
+        toast.success('Histórico arquivado');
+      } else if (type === 'zones') {
+        toast.success('Eventos de zonas arquivados');
+      }
+      loadSettings();
+    } catch {
+      toast.error('Erro ao arquivar dados');
     }
-    toast.success(data ? `${data} registro(s) arquivado(s)` : 'Não havia nada para arquivar');
     setConfirmClearData(null);
-    void loadSettings();
   };
 
   return {
@@ -306,7 +311,6 @@ export function useSettingsData() {
     saving,
     confirmClearData,
     setConfirmClearData,
-    clearing,
     generalSettings,
     setGeneralSettings,
     notificationSettings,

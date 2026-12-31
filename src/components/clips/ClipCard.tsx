@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Play, Download, Trash2, Star, StarOff, Eye, Film, MoreVertical } from 'lucide-react';
+import { Play, Trash2, Star, StarOff, Eye, Film, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,20 +19,12 @@ import { triggerIcons, triggerLabels, triggerColors } from './clipConstants';
 export interface ClipCardProps {
   clip: VideoClip;
   onPlay?: (clip: VideoClip) => void;
-  onDownload?: (clip: VideoClip) => void;
   onDelete?: (clipId: string) => void;
   onToggleFavorite?: (clipId: string) => void;
   onMarkViewed?: (clipId: string) => void;
 }
 
-function ClipCardBase({
-  clip,
-  onPlay,
-  onDownload,
-  onDelete,
-  onToggleFavorite,
-  onMarkViewed,
-}: ClipCardProps) {
+function ClipCardBase({ clip, onPlay, onDelete, onToggleFavorite, onMarkViewed }: ClipCardProps) {
   const TriggerIcon = clip.trigger ? triggerIcons[clip.trigger] : triggerIcons.manual;
 
   return (
@@ -100,10 +92,6 @@ function ClipCardBase({
               <DropdownMenuItem onClick={() => onPlay?.(clip)}>
                 <Play className="w-4 h-4 mr-2" />
                 Reproduzir
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onDownload?.(clip)}>
-                <Download className="w-4 h-4 mr-2" />
-                Baixar
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onToggleFavorite?.(clip.id)}>
                 {clip.isFavorite ? (

@@ -261,17 +261,9 @@ for (const vp of VIEWPORTS) {
           }
         }
       });
-      // A RPC `resumo_arquivados` nasce na migration 20261229172000, que ainda espera o
-      // clique do dono. O resumo se declara indisponível ao primeiro 404, mas o Chromium
-      // registra esse 404 no console antes de o erro chegar ao JavaScript — o texto não
-      // traz a URL, então só o liberamos quando o único 404 da carga é essa RPC.
-      const rpcAusente404 = new Set<string>();
       page.on('response', (resp) => {
         if (resp.status() >= 500) {
           networkErrors.push(`${resp.status()} ${resp.url()}`);
-        }
-        if (resp.status() === 404) {
-          rpcAusente404.add(resp.url().split('?')[0]);
         }
       });
       // Conta navegações de documento (cada hard reload incrementa)
@@ -312,19 +304,9 @@ for (const vp of VIEWPORTS) {
       ).toBeLessThanOrEqual(NAV_FLOW.length * 2); // tolera pushState + replaceState
 
       // Sem erros de console / 5xx ao longo do fluxo
-      const soRpcAusente =
-        rpcAusente404.size > 0 &&
-        [...rpcAusente404].every((url) => url.endsWith('/rest/v1/rpc/resumo_arquivados'));
-      const errosReais = consoleErrors.filter(
-        (text) =>
-          !(
-            soRpcAusente &&
-            /^Failed to load resource: the server responded with a status of 404/.test(text)
-          )
-      );
       expect(
-        errosReais,
-        `Console errors durante navegação:\n${errosReais.join('\n')}`
+        consoleErrors,
+        `Console errors durante navegação:\n${consoleErrors.join('\n')}`
       ).toHaveLength(0);
       expect(
         networkErrors,

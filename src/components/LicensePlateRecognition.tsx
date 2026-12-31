@@ -26,9 +26,7 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
     registeredPlates,
     loading,
     addDetection,
-    deleteDetection,
     addRegisteredPlate,
-    deleteRegisteredPlate,
     checkPlateStatus,
   } = usePlateDetections();
   const [analyzing, setAnalyzing] = useState(false);
@@ -114,7 +112,6 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
             detections={detections}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            onDelete={deleteDetection}
           />
         </TabsContent>
 
@@ -192,11 +189,7 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
         </TabsContent>
 
         <TabsContent value="register">
-          <PlateRegistrationForm
-            registeredPlates={registeredPlates}
-            onAdd={addRegisteredPlate}
-            onDelete={deleteRegisteredPlate}
-          />
+          <PlateRegistrationForm registeredPlates={registeredPlates} onAdd={addRegisteredPlate} />
         </TabsContent>
       </Tabs>
     </div>
