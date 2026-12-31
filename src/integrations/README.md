@@ -2,10 +2,10 @@
 
 Esta pasta tem **apenas** o cliente do Supabase:
 
-| Arquivo | Papel |
-| --- | --- |
+| Arquivo              | Papel                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------- |
 | `supabase/client.ts` | cliente `supabase-js` configurado com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| `supabase/types.ts` | tipos gerados do banco (178 tabelas em `public`) |
+| `supabase/types.ts`  | tipos gerados do banco (178 tabelas em `public`)                                            |
 
 Não existe `@/integrations` reexportando Slack, Discord, WhatsApp, AWS, Azure,
 GCP, Firebase, Stripe, MercadoPago, Twitch, YouTube, Zoom, Google Calendar,

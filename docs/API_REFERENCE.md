@@ -4,13 +4,13 @@ Este documento é um **apontador**. A referência completa — todos os campos,
 tipos, exemplos e respostas — é o contrato em `public/openapi.yaml`, que a tela
 de docs do app renderiza.
 
-| Onde | O que tem |
-| --- | --- |
-| `public/openapi.yaml` | contrato completo (fonte da verdade) |
+| Onde                      | O que tem                                     |
+| ------------------------- | --------------------------------------------- |
+| `public/openapi.yaml`     | contrato completo (fonte da verdade)          |
 | `docs/API_CONVENTIONS.md` | envelope, códigos de erro, paginação, `PATCH` |
-| `docs/SDK.md` | cliente TypeScript e métodos |
-| `docs/API.md` | índice das 90 edges e da API de banco |
-| `docs/EDGE_FUNCTIONS.md` | índice das edges com a proteção de cada uma |
+| `docs/SDK.md`             | cliente TypeScript e métodos                  |
+| `docs/API.md`             | índice das 90 edges e da API de banco         |
+| `docs/EDGE_FUNCTIONS.md`  | índice das edges com a proteção de cada uma   |
 
 ## Endereço
 
@@ -29,15 +29,15 @@ e aplica RLS com o usuário do token. Sem token: `401 UNAUTHORIZED`.
 
 ## O que difere do que este guia dizia antes
 
-| Este guia dizia | Real |
-| --- | --- |
-| `PUT /resource/:id` | não existe — atualização parcial é `PATCH` |
-| `PATCH /alerts/:id/acknowledge` | `POST /v1/alerts/{id}/acknowledge` |
-| `GET /alerts?severity=&acknowledged=` | `GET /v1/events?from=&to=&filter=campo:valor` |
-| `polygon` na zona | `points` |
-| `GET /recordings/:id/download` | `GET /v1/recordings/{id}/url?ttl=` |
-| `start_date`/`end_date` | `from`/`to` |
-| erro solto `{ "error": "texto" }` | `{ "error": { "code", "message", "details"? } }` |
+| Este guia dizia                                 | Real                                                    |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| `PUT /resource/:id`                             | não existe — atualização parcial é `PATCH`              |
+| `PATCH /alerts/:id/acknowledge`                 | `POST /v1/alerts/{id}/acknowledge`                      |
+| `GET /alerts?severity=&acknowledged=`           | `GET /v1/events?from=&to=&filter=campo:valor`           |
+| `polygon` na zona                               | `points`                                                |
+| `GET /recordings/:id/download`                  | `GET /v1/recordings/{id}/url?ttl=`                      |
+| `start_date`/`end_date`                         | `from`/`to`                                             |
+| erro solto `{ "error": "texto" }`               | `{ "error": { "code", "message", "details"? } }`        |
 | rate limit por endpoint (100/200/50/30 por min) | limite por chave, com `429 RATE_LIMITED` quando estoura |
 
 O corpo de erro, a paginação (`page`, `limit`, `filter`, `order`) e a lista de

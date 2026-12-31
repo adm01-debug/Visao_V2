@@ -13,14 +13,14 @@ está em `public/openapi.yaml`, servido pela tela de docs do app e consumido por
 
 Todas as rotas começam em `/v1`. Não há `PUT`: atualização parcial é `PATCH`.
 
-| Recurso | Listar | Ler | Criar | Atualizar | Apagar |
-| --- | --- | --- | --- | --- | --- |
-| Câmeras | `GET /v1/cameras` | `GET /v1/cameras/{id}` | `POST /v1/cameras` | `PATCH /v1/cameras/{id}` | `DELETE /v1/cameras/{id}` |
-| Zonas | `GET /v1/zones` | — | `POST /v1/zones` | `PATCH /v1/zones/{id}` | `DELETE /v1/zones/{id}` |
-| Pessoas | `GET /v1/people` | `GET /v1/people/{id}` | `POST /v1/people` | `PATCH /v1/people/{id}` | `DELETE /v1/people/{id}` |
-| Alertas | `GET /v1/alerts` | `GET /v1/alerts/{id}` | — | — | `DELETE /v1/alerts/{id}` |
-| Gravações | `GET /v1/recordings` | — | `POST /v1/recordings` | — | `DELETE /v1/recordings/{id}` |
-| Eventos | `GET /v1/events` | — | — | — | — |
+| Recurso   | Listar               | Ler                    | Criar                 | Atualizar                | Apagar                       |
+| --------- | -------------------- | ---------------------- | --------------------- | ------------------------ | ---------------------------- |
+| Câmeras   | `GET /v1/cameras`    | `GET /v1/cameras/{id}` | `POST /v1/cameras`    | `PATCH /v1/cameras/{id}` | `DELETE /v1/cameras/{id}`    |
+| Zonas     | `GET /v1/zones`      | —                      | `POST /v1/zones`      | `PATCH /v1/zones/{id}`   | `DELETE /v1/zones/{id}`      |
+| Pessoas   | `GET /v1/people`     | `GET /v1/people/{id}`  | `POST /v1/people`     | `PATCH /v1/people/{id}`  | `DELETE /v1/people/{id}`     |
+| Alertas   | `GET /v1/alerts`     | `GET /v1/alerts/{id}`  | —                     | —                        | `DELETE /v1/alerts/{id}`     |
+| Gravações | `GET /v1/recordings` | —                      | `POST /v1/recordings` | —                        | `DELETE /v1/recordings/{id}` |
+| Eventos   | `GET /v1/events`     | —                      | —                     | —                        | —                            |
 
 Ações e leituras agregadas: `POST /v1/cameras/{id}/arm`,
 `POST /v1/cameras/{id}/disarm`, `POST /v1/alerts/{id}/acknowledge`,
@@ -60,15 +60,15 @@ Criação responde `201`; o resto, `200`.
 
 `details` só aparece quando o servidor tem o que acrescentar. Os códigos são:
 
-| Código | Status típico | Quando |
-| --- | --- | --- |
-| `UNAUTHORIZED` | 401 | sem token, token inválido ou expirado |
-| `FORBIDDEN` | 403 | token válido sem permissão para o recurso |
-| `VALIDATION_ERROR` | 400 | corpo ou consulta fora do contrato |
-| `NOT_FOUND` | 404 | recurso inexistente ou fora do escopo do usuário |
-| `CONFLICT` | 409 | `version` desatualizado na câmera |
-| `RATE_LIMITED` | 429 | limite de requisições por chave |
-| `INTERNAL_ERROR` | 500 | falha não prevista |
+| Código             | Status típico | Quando                                           |
+| ------------------ | ------------- | ------------------------------------------------ |
+| `UNAUTHORIZED`     | 401           | sem token, token inválido ou expirado            |
+| `FORBIDDEN`        | 403           | token válido sem permissão para o recurso        |
+| `VALIDATION_ERROR` | 400           | corpo ou consulta fora do contrato               |
+| `NOT_FOUND`        | 404           | recurso inexistente ou fora do escopo do usuário |
+| `CONFLICT`         | 409           | `version` desatualizado na câmera                |
+| `RATE_LIMITED`     | 429           | limite de requisições por chave                  |
+| `INTERNAL_ERROR`   | 500           | falha não prevista                               |
 
 ## Versionamento
 

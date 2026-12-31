@@ -6,18 +6,18 @@ Bitrix24, que está fora do ecossistema.
 
 ## Resumo
 
-| Integração | Para que serve | Onde vive | Segredo |
-| --- | --- | --- | --- |
-| Supabase | banco, login, storage, realtime, cron | `src/integrations/supabase/`, `supabase/migrations/` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
-| Telegram | alerta imediato no celular | edges `notify-alert`, `send-alert-notification`, `telegram-*` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET` |
-| E-mail (Resend) | relatório e resumo por e-mail | `send-alert-notification`, edges de relatório | `RESEND_API_KEY`, `REPORT_EMAIL_FROM`, `REPORT_EMAIL_TO` |
-| MediaMTX | vídeo ao vivo (HLS/WebRTC) | painel e edges `mediamtx-*` | `MEDIAMTX_API_URL`, `MEDIAMTX_API_USER`, `MEDIAMTX_API_PASS`, `MEDIAMTX_HLS_BASE` |
-| Mapbox | mapa com posição das câmeras | edge `get-mapbox-token` | `MAPBOX_PUBLIC_TOKEN` |
-| NVR Dahua (CGI) | baixar gravação do gravador | edge `nvr-recording-download` | credenciais do NVR no cadastro da câmera |
-| S3 / R2 | mídia fria e cópia de aquecimento | edges de restauração e cópia | `S3_COLD_BUCKET`, `S3_COLD_STORAGE_CLASS`, `AWS_*`, `R2_*` |
-| Webhooks de saída | avisar sistema de terceiro | edges `webhook-*` (`docs/WEBHOOKS.md`) | `WEBHOOK_SIGNING_SECRET` |
-| WhatsApp | aviso por mensagem | edge de integração WhatsApp | `WHATSAPP_API_URL`, `WHATSAPP_API_KEY`, `WHATSAPP_INSTANCE` |
-| Alertmanager / Prometheus | métrica e alerta de infraestrutura | edges de observabilidade | `ALERTMANAGER_URL`, `ALERTMANAGER_TOKEN`, `PROMETHEUS_METRICS_BEARER_TOKEN` |
+| Integração                | Para que serve                        | Onde vive                                                     | Segredo                                                                           |
+| ------------------------- | ------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Supabase                  | banco, login, storage, realtime, cron | `src/integrations/supabase/`, `supabase/migrations/`          | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Telegram                  | alerta imediato no celular            | edges `notify-alert`, `send-alert-notification`, `telegram-*` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`               |
+| E-mail (Resend)           | relatório e resumo por e-mail         | `send-alert-notification`, edges de relatório                 | `RESEND_API_KEY`, `REPORT_EMAIL_FROM`, `REPORT_EMAIL_TO`                          |
+| MediaMTX                  | vídeo ao vivo (HLS/WebRTC)            | painel e edges `mediamtx-*`                                   | `MEDIAMTX_API_URL`, `MEDIAMTX_API_USER`, `MEDIAMTX_API_PASS`, `MEDIAMTX_HLS_BASE` |
+| Mapbox                    | mapa com posição das câmeras          | edge `get-mapbox-token`                                       | `MAPBOX_PUBLIC_TOKEN`                                                             |
+| NVR Dahua (CGI)           | baixar gravação do gravador           | edge `nvr-recording-download`                                 | credenciais do NVR no cadastro da câmera                                          |
+| S3 / R2                   | mídia fria e cópia de aquecimento     | edges de restauração e cópia                                  | `S3_COLD_BUCKET`, `S3_COLD_STORAGE_CLASS`, `AWS_*`, `R2_*`                        |
+| Webhooks de saída         | avisar sistema de terceiro            | edges `webhook-*` (`docs/WEBHOOKS.md`)                        | `WEBHOOK_SIGNING_SECRET`                                                          |
+| WhatsApp                  | aviso por mensagem                    | edge de integração WhatsApp                                   | `WHATSAPP_API_URL`, `WHATSAPP_API_KEY`, `WHATSAPP_INSTANCE`                       |
+| Alertmanager / Prometheus | métrica e alerta de infraestrutura    | edges de observabilidade                                      | `ALERTMANAGER_URL`, `ALERTMANAGER_TOKEN`, `PROMETHEUS_METRICS_BEARER_TOKEN`       |
 
 Os nomes dos segredos acima vêm de `Deno.env.get(...)` nas edges; valor nunca
 entra no repositório.

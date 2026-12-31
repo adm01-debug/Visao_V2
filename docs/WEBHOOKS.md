@@ -4,17 +4,17 @@ O VISÃO **não recebe** webhook de terceiro em endpoint próprio: não há rota
 `/api/webhooks/*`. O que existe é a saída — o sistema avisa o sistema do cliente
 por HTTP.
 
-| Peça | Onde |
-| --- | --- |
-| Cadastro do destino | aba Webhooks de Configurações (`notification_configs.webhook_urls`) |
-| Envio do alerta | edge `send-alert-notification` |
-| Fila de eventos do banco | edge `webhook-events-dispatch` (cursor em `webhook_event_cursor`) |
-| Nova tentativa | edge `webhook-retry` (fila em `webhook_retry_queue`) |
-| Histórico de entregas | tabela `webhook_deliveries` (lida por `src/services/webhookService.ts`) |
-| Teste manual | edge `webhook-test` |
-| Assinatura | `supabase/functions/_shared/webhookHmac.ts` |
-| Contrato dos eventos | `supabase/functions/_shared/webhookEvents.ts` |
-| Lista de eventos | `supabase/functions/_shared/webhookRetry.ts` |
+| Peça                     | Onde                                                                    |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Cadastro do destino      | aba Webhooks de Configurações (`notification_configs.webhook_urls`)     |
+| Envio do alerta          | edge `send-alert-notification`                                          |
+| Fila de eventos do banco | edge `webhook-events-dispatch` (cursor em `webhook_event_cursor`)       |
+| Nova tentativa           | edge `webhook-retry` (fila em `webhook_retry_queue`)                    |
+| Histórico de entregas    | tabela `webhook_deliveries` (lida por `src/services/webhookService.ts`) |
+| Teste manual             | edge `webhook-test`                                                     |
+| Assinatura               | `supabase/functions/_shared/webhookHmac.ts`                             |
+| Contrato dos eventos     | `supabase/functions/_shared/webhookEvents.ts`                           |
+| Lista de eventos         | `supabase/functions/_shared/webhookRetry.ts`                            |
 
 Não existe entidade "webhook" com id: o destino é a URL. O histórico filtra pela
 URL, que é o que identifica a entrega na prática.
@@ -25,16 +25,16 @@ URL, que é o que identifica a entrega na prática.
 
 A lista canônica está em `EVENTOS_DE_WEBHOOK` (`_shared/webhookEvents.ts`):
 
-| Evento | Quando sai |
-| --- | --- |
-| `alert.created` | alerta criado |
-| `alert.acknowledged` | alerta marcado como lido |
-| `recognition.match` | rosto reconhecido como pessoa cadastrada |
-| `recognition.unknown` | rosto não reconhecido |
-| `zone.violation` | violação de zona |
-| `camera.status` | câmera ficou online/offline |
-| `recording.started` | gravação começou |
-| `recording.stopped` | gravação terminou |
+| Evento                | Quando sai                               |
+| --------------------- | ---------------------------------------- |
+| `alert.created`       | alerta criado                            |
+| `alert.acknowledged`  | alerta marcado como lido                 |
+| `recognition.match`   | rosto reconhecido como pessoa cadastrada |
+| `recognition.unknown` | rosto não reconhecido                    |
+| `zone.violation`      | violação de zona                         |
+| `camera.status`       | câmera ficou online/offline              |
+| `recording.started`   | gravação começou                         |
+| `recording.stopped`   | gravação terminou                        |
 
 O teste manual aceita apenas `alert.created` e `ping` (ver seção 6).
 
@@ -90,21 +90,21 @@ canal seguro de onde já guarda a service role.
 Quatro novas tentativas depois da original (cinco envios no total), com espera
 crescente:
 
-| Tentativa | Espera |
-| --- | --- |
+| Tentativa    | Espera   |
+| ------------ | -------- |
 | 1 (original) | imediata |
-| 2 | 1 min |
-| 3 | 5 min |
-| 4 | 15 min |
-| 5 | 1 h |
+| 2            | 1 min    |
+| 3            | 5 min    |
+| 4            | 15 min   |
+| 5            | 1 h      |
 
-| Resposta da receptora | Tratamento |
-| --- | --- |
-| `2xx` | entregue |
-| `3xx` | entregue (redirecionamento seguido) |
-| `4xx` | recusado pelo destino, **não** tenta de novo |
-| `5xx`, timeout, DNS | falha transitória, entra na fila |
-| URL fora da allowlist | bloqueado pelo sistema, não sai |
+| Resposta da receptora | Tratamento                                   |
+| --------------------- | -------------------------------------------- |
+| `2xx`                 | entregue                                     |
+| `3xx`                 | entregue (redirecionamento seguido)          |
+| `4xx`                 | recusado pelo destino, **não** tenta de novo |
+| `5xx`, timeout, DNS   | falha transitória, entra na fila             |
+| URL fora da allowlist | bloqueado pelo sistema, não sai              |
 
 O resultado de cada envio fica em `webhook_deliveries` com `status`
 `delivered`, `rejected_by_target`, `refused` ou `error`.
@@ -139,10 +139,10 @@ curl -X POST https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/webhook-test 
   -d '{"url": "https://destino.exemplo.com/hook", "event": "ping"}'
 ```
 
-| Campo | Obrigatório | Observação |
-| --- | --- | --- |
-| `url` | sim | http(s) e fora da allowlist não pode ser chamada |
-| `event` | não | `alert.created` ou `ping`; padrão `ping` |
+| Campo   | Obrigatório | Observação                                       |
+| ------- | ----------- | ------------------------------------------------ |
+| `url`   | sim         | http(s) e fora da allowlist não pode ser chamada |
+| `event` | não         | `alert.created` ou `ping`; padrão `ping`         |
 
 O corpo de teste leva `"test": true`, para a receptora descartar sem confundir
 com alerta de verdade.
