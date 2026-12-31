@@ -1,29 +1,30 @@
+-- ==================================================================
+-- DESFAZER de 20261231100000_e185_email_e_whatsapp_mascarados.sql
+-- ==================================================================
+-- Devolve o banco ao estado anterior: a tabela notification_recipients
+-- volta a poder ser lida por authenticated (policy do dono), a visao
+-- mascarada e as duas funcoes de mascara somem.
+--
+-- ATENCAO: depois de rodar isto, a tela IncidentNotificationsPage precisa
+-- voltar a ler a tabela e a mostrar email/whatsapp_phone. Sem isso ela
+-- nao mostra mais o contato (a visao nao existe mais).
+--
+-- Nenhuma linha de dado e apagada: a tabela base nunca foi tocada por
+-- esta migration.
+-- ==================================================================
+
 BEGIN;
 
--- DESFAZER de 20261231100000_e185_email_e_whatsapp_mascarados.sql (PR #969).
---
--- A migration tirou a leitura direta de notification_recipients para authenticated
--- e passou o contato por uma visao mascarada. Este arquivo devolve exatamente o
--- estado medido em producao antes dela:
---   policy recipients_own_select           = existia
---   GRANT SELECT para authenticated        = existia
---   visao notification_recipients_seguro   = nao existia
---   mascarar_email / mascarar_telefone     = nao existiam
---
--- Ordem: some a visao mascarada antes das funcoes que ela usa; o acesso direto
--- volta antes, para a tela nao ficar sem nenhuma fonte de leitura.
-
--- 1. A visao mascarada deixa de existir.
+-- 1) A visao deixa de existir.
 DROP VIEW IF EXISTS public.notification_recipients_seguro;
 
--- 2. Volta a leitura direta pelo dono da linha.
-GRANT SELECT ON public.notification_recipients TO authenticated;
-
-DROP POLICY IF EXISTS recipients_own_select ON public.notification_recipients;
+-- 2) A leitura direta volta, com a policy original do dono da linha.
 CREATE POLICY recipients_own_select ON public.notification_recipients
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
--- 3. As duas funcoes de mascara do visitante deixam de existir.
+GRANT SELECT ON public.notification_recipients TO authenticated;
+
+-- 3) As funcoes de mascara somem (ninguem mais as usa).
 DROP FUNCTION IF EXISTS public.mascarar_email(text);
 DROP FUNCTION IF EXISTS public.mascarar_telefone(text);
 

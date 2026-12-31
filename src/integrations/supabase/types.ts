@@ -5103,6 +5103,51 @@ export type Database = {
         }
         Relationships: []
       }
+      notification_recipients_seguro: {
+        Row: {
+          active: boolean | null
+          channels: Database["public"]["Enums"]["notification_channel"][] | null
+          created_at: string | null
+          email_mascarado: string | null
+          id: string | null
+          min_severity: Database["public"]["Enums"]["event_alert_severity"] | null
+          name: string | null
+          tem_email: boolean | null
+          tem_whatsapp: boolean | null
+          updated_at: string | null
+          user_id: string | null
+          whatsapp_mascarado: string | null
+        }
+        Insert: {
+          active?: boolean | null
+          channels?: Database["public"]["Enums"]["notification_channel"][] | null
+          created_at?: string | null
+          email_mascarado?: never
+          id?: string | null
+          min_severity?: Database["public"]["Enums"]["event_alert_severity"] | null
+          name?: string | null
+          tem_email?: never
+          tem_whatsapp?: never
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp_mascarado?: never
+        }
+        Update: {
+          active?: boolean | null
+          channels?: Database["public"]["Enums"]["notification_channel"][] | null
+          created_at?: string | null
+          email_mascarado?: never
+          id?: string | null
+          min_severity?: Database["public"]["Enums"]["event_alert_severity"] | null
+          name?: string | null
+          tem_email?: never
+          tem_whatsapp?: never
+          updated_at?: string | null
+          user_id?: string | null
+          whatsapp_mascarado?: never
+        }
+        Relationships: []
+      }
       nvr_recording_downloads: {
         Row: {
           attempts: number
