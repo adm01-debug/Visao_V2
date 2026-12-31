@@ -222,7 +222,17 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
     DROP FUNCTION IF EXISTS public.listar_arquivados();
     DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
-    DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
+    -- Esta migration fez "CREATE OR REPLACE" nesta funcao (que ja existia), entao a definicao
+    -- anterior esta guardada e volta na restauracao abaixo. So sai se nenhum gatilho de outra
+    -- entrega usa; quem usa e devolvido ao texto original no fim.
+    DO $derrubada_arquivar$
+    BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = 'public.tg_arquivar_no_lugar_de_excluir()'::regprocedure AND NOT tgisinternal) THEN
+        DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
+      ELSE
+        RAISE WARNING 'aviso: tg_arquivar_no_lugar_de_excluir fica: outras entregas usam; volta ao texto original na restauracao';
+      END IF;
+    END $derrubada_arquivar$;
     -- Esta migration fez "CREATE OR REPLACE" nesta função (que já existia desde a
     -- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
     -- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
