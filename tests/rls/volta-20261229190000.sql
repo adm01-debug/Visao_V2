@@ -368,7 +368,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           STABLE
           SECURITY DEFINER
           SET search_path = public
-          AS $corpo_pl$
+          AS $corpo_lista$
           BEGIN
             IF NOT public.has_role(auth.uid(), 'admin') THEN
               RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
@@ -401,14 +401,14 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
              ORDER BY l.em DESC
              LIMIT 200;
           END;
-          $corpo_pl$;
+          $corpo_lista$;
 
           CREATE OR REPLACE FUNCTION public.desarquivar(_tabela text, _arquivado_em timestamptz, _dono uuid)
           RETURNS integer
           LANGUAGE plpgsql
           SECURITY DEFINER
           SET search_path = public
-          AS $corpo_pl$
+          AS $corpo_des$
           DECLARE
             _n integer;
           BEGIN
@@ -438,7 +438,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
             END IF;
             RETURN _n;
           END;
-          $corpo_sql$;
+          $corpo_des$;
 
           REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon;
           REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon;
