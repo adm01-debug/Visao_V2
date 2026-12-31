@@ -253,8 +253,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _restou bigint;
     BEGIN
       -- O que a entrega criou sai; alerts e as demais tabelas da 20261229190000 ficam.
-      FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings',
-                                 'registered_persons'] LOOP
+      FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
         CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
         CONTINUE WHEN NOT EXISTS (
           SELECT 1 FROM information_schema.columns
