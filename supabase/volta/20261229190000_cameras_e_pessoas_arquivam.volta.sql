@@ -11,7 +11,6 @@ BEGIN;
 -- chaves estrangeiras que existirem no banco.
 
 BEGIN;
-
 -- A devolução de câmera, gravador e pessoa morre com esta entrega. Se sobrou algo arquivado, o
 -- desfazer pararia no meio: recusa antes de mexer em qualquer coisa.
 DO $$
