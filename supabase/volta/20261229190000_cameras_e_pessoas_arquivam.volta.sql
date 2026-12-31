@@ -110,6 +110,29 @@ DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
 CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channel_number)
   WHERE nvr_id IS NOT NULL;
 
--- As colunas archived_* ficam: a 20261229172000_limpar_dados_arquiva usa as mesmas nas tabelas dela.
+-- As colunas archived_* da 20261229172000_limpar_dados_arquiva ficam (ela depende delas).
+-- Aqui só sai a marca que ESTA migration acrescentou às tabelas que já existiam, se
+-- não sobrou nenhum item arquivado — senão a linha arquivada reapareceria nas telas.
+DO $$
+DECLARE
+  _t text;
+  _restou bigint;
+BEGIN
+  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
+    CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = _t AND column_name = 'archived_at'
+    );
+    EXECUTE format('SELECT count(*) FROM public.%I WHERE archived_at IS NOT NULL', _t) INTO _restou;
+    IF _restou <> 0 THEN
+      RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
+      CONTINUE;
+    END IF;
+    EXECUTE format(
+      'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
+      _t);
+  END LOOP;
+END $$;
 
 COMMIT;
