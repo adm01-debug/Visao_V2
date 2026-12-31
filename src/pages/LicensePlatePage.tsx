@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { BarChart3, Car, Plus, Shield, History, RefreshCw } from 'lucide-react';
 import { useLicensePlateData } from '@/components/license-plate/useLicensePlateData';
+import { VeiculosArquivados } from '@/components/license-plate/VeiculosArquivados';
 import { VehiclesTab } from '@/components/license-plate/VehiclesTab';
 import { DetectionsHistoryTab } from '@/components/license-plate/DetectionsHistoryTab';
 import { VehicleFormDialog } from '@/components/license-plate/VehicleFormDialog';
@@ -20,6 +21,10 @@ export default function LicensePlatePage() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const {
     vehicles,
+    arquivados,
+    erroArquivados,
+    fetchArquivados,
+    handleRestoreVehicle,
     detections,
     isAddDialogOpen,
     setIsAddDialogOpen,
@@ -38,7 +43,7 @@ export default function LicensePlatePage() {
   const [refreshing, setRefreshing] = useState(false);
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([fetchVehicles(), fetchDetections()]);
+    await Promise.all([fetchVehicles(), fetchArquivados(), fetchDetections()]);
     setRefreshing(false);
   };
 
@@ -119,6 +124,12 @@ export default function LicensePlatePage() {
               vehicles={vehicles}
               onEdit={openEditDialog}
               onDelete={handleDeleteVehicle}
+            />
+            <VeiculosArquivados
+              veiculos={arquivados}
+              erro={erroArquivados}
+              onRecarregar={fetchArquivados}
+              onTrazerDeVolta={handleRestoreVehicle}
             />
           </TabsContent>
           <TabsContent value="history" className="mt-0">
