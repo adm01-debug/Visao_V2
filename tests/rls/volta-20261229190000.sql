@@ -9,10 +9,17 @@
 DO $suite$
 DECLARE
   antes int;
+  a2 int;
   n int;
 BEGIN
+  -- Guarda antes do desfazer: a foto da 20261229190000 e apagada por ele. Se ainda nao houver foto,
+  -- a entrega nao esta aplicada e nao ha o que desfazer.
+  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
+   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir';
+  SELECT count(*) INTO a2 FROM public.gatilhos_20261229190000_antes
+   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor';
   IF to_regprocedure('public.desarquivar(text, timestamptz, uuid)') IS NULL THEN
-    RETURN; -- a entrega nao esta aplicada: nada a desfazer
+RETURN; -- a entrega nao esta aplicada: nada a desfazer
   END IF;
   -- O desfazer desta entrega e aplicado aqui dentro do bloco, exatamente como o arquivo
   -- supabase/volta/20261229190000_cameras_e_pessoas_arquivam.volta.sql faz (mesmas linhas, sem BEGIN/COMMIT):
@@ -438,20 +445,16 @@ BEGIN
   -- gravadores, pessoas e face_embeddings; mais os que a 20261229172000 tinha) voltam ao texto
   -- original, no mesmo numero de antes. Hoje sao 10: a 20261230200000 acrescentou 'cadastros'.
   -- Contar 9 na mao reprovaria a producao de hoje; o teste exige que nada se perca.
-  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
-   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir';
   SELECT count(*) INTO n FROM pg_trigger
    WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
   IF n <> antes THEN
     RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, antes;
   END IF;
 
-  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
-   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor';
   SELECT count(*) INTO n FROM pg_trigger t
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
-  IF n < antes THEN
-    RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % tabelas', antes - n, antes;
+  IF n < a2 THEN
+    RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % tabelas', a2 - n, a2;
   END IF;
   IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
     SELECT count(*) INTO n FROM pg_trigger t
