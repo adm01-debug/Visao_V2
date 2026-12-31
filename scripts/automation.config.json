@@ -64,6 +64,14 @@
       "triggers": ["manual", "precommit", "postcommit", "postmerge", "postcheckout", "nightly"]
     },
     {
+      "id": "mapa-migrations",
+      "kind": "legacy",
+      "files": ["scripts/mapa-migrations.mjs"],
+      "manual": ["node", "scripts/mapa-migrations.mjs"],
+      "triggers": ["manual"],
+      "reason": "Ferramenta de leitura do catalogo oficial (E094): consulta o banco por /database/query/read-only e depende de SUPABASE_ACCESS_TOKEN, por isso nao roda no dispatcher."
+    },
+    {
       "id": "helper-5b86346df468",
       "kind": "helper",
       "files": ["scripts/autofix-lint/run.mjs"],

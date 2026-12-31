@@ -7,5 +7,5 @@ type CameraStatus = Database['public']['Enums']['camera_status'];
  * só `offline` está fora. Comparar com `online`/`alert` à mão deixava a câmera em atenção como OFFLINE.
  */
 export function cameraNoAr(status: CameraStatus | null | undefined): boolean {
-  return status != null && status !== 'offline';
+  return Boolean(status) && status !== 'offline';
 }
