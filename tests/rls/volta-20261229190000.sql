@@ -291,12 +291,11 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
-    -- A restauracao das funcoes de outras entregas e feita pelo volta real (DO $$ ... funcoes ... END $$),
+    -- A restauracao das funcoes de outras entregas e feita pelo volta real (bloco DO ... END),
     -- que aqui nao roda: o ensaio so prova o que o desfazer faz com a entrega. O que esta entrega
-    -- trocou de fato (tg_arquivar_no_lugar_de_excluir) volta abaixo, no bloco $original$.
-    -- Guardas de permissao/ACL: o desfazer real as devolve; aqui nao ha funcao de outra entrega para
-    -- recriar, entao nada a fazer.
-END $restore_guarda$;
+    -- trocou de fato (tg_arquivar_no_lugar_de_excluir) volta abaixo, no bloco seguinte.
+    -- Guardas de permissao/ACL: o desfazer real as devolve; aqui nao ha funcao de outra entrega
+    -- para recriar, entao nada a fazer.
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
