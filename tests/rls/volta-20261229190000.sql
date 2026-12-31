@@ -7,6 +7,7 @@
 -- deixa camera_arquivada (ou algo que dependa dela) no banco, perde as funcoes de quem DESARQUIVA da
 -- 20261229172000, abre acesso a visitante sem login ou deixa FK que apaga alerta junto com a camera.
 DO $suite$
+    DO $restore_guarda$
 DECLARE
   antes int;
   a2 int;
@@ -311,7 +312,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
       DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
       DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
-    END $tex_restore$;
+    END $restore_guarda$;
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
