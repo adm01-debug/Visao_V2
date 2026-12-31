@@ -42,6 +42,7 @@ import {
   type ZoneRow,
 } from '../_shared/zoneMatcher.ts';
 import { isTestModeActive } from '../_shared/testMode.ts';
+import { acaoSujeitaAoArme, cameraDesarmada, MOTIVO_DESARMADA } from '../_shared/estadoDeArme.ts';
 import { cooldownMinutesEfetivo, dentroDaJanela } from '../_shared/notificationWindow.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { processAutomationRulesSchema, validateInput } from '../_shared/validation.ts';
@@ -264,12 +265,32 @@ async function requestNvrRecording(
   };
 }
 
+/** Uma leitura por câmera a cada lote de regras (várias regras olham a mesma). */
+function cameraDesarmadaEmCache(
+  supabase: SupabaseClient,
+  cameraId: string | null,
+  cache: Map<string, Promise<boolean>>
+): Promise<boolean> {
+  if (!cameraId) return Promise.resolve(false);
+  const existente = cache.get(cameraId);
+  if (existente) return existente;
+  // O cliente tipado do supabase-js estoura a profundidade de tipos nesta
+  // chamada; o módulo só usa from/select/eq/maybeSingle.
+  const busca = cameraDesarmada(
+    supabase as unknown as Parameters<typeof cameraDesarmada>[0],
+    cameraId
+  );
+  cache.set(cameraId, busca);
+  return busca;
+}
+
 async function executeActions(
   supabase: SupabaseClient,
   rule: RuleLike,
   alert: AlertLike,
   notifCache: Map<string, Promise<NotifConfig | null>>,
-  ruleTestMode: boolean
+  ruleTestMode: boolean,
+  armeCache: Map<string, Promise<boolean>>
 ): Promise<ActionResult[]> {
   const results: ActionResult[] = [];
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -278,6 +299,13 @@ async function executeActions(
 
   for (const action of actions) {
     try {
+      if (acaoSujeitaAoArme(action)) {
+        const desarmada = await cameraDesarmadaEmCache(supabase, alert.camera_id, armeCache);
+        if (desarmada) {
+          results.push({ action, outcome: 'skipped', detail: MOTIVO_DESARMADA });
+          continue;
+        }
+      }
       switch (action) {
         case 'alert':
           // O alerta já existe: a ação "Criar Alerta" da regra é o próprio
@@ -625,6 +653,7 @@ async function processAlert(
     testContext?: TestContext;
     rulesByUser: Map<string, RuleLike[]>;
     notifCache: Map<string, Promise<NotifConfig | null>>;
+    armeCache: Map<string, Promise<boolean>>;
   }
 ): Promise<{ alert_id: string; rules_evaluated: number; matched: unknown[] }> {
   let rules = opts.rulesByUser.get(alert.user_id);
@@ -694,7 +723,14 @@ async function processAlert(
       ruleId: opts.testContext?.ruleId ?? rule.id,
     };
     const isTest = alert.is_test === true || (await isTestModeActive(testContext));
-    const results = await executeActions(supabase, rule, alert, opts.notifCache, isTest);
+    const results = await executeActions(
+      supabase,
+      rule,
+      alert,
+      opts.notifCache,
+      isTest,
+      opts.armeCache
+    );
     for (const result of results) {
       if (result.outcome !== 'skipped') await logAction(supabase, rule, alert, result, isTest);
     }
@@ -746,6 +782,7 @@ const handler = async (req: Request): Promise<Response> => {
 
   const rulesByUser = new Map<string, RuleLike[]>();
   const notifCache = new Map<string, Promise<NotifConfig | null>>();
+  const armeCache = new Map<string, Promise<boolean>>();
 
   // ── Modo lote (cron) ───────────────────────────────────────────────────────
   if (parsed && 'alerts' in parsed) {
@@ -760,7 +797,7 @@ const handler = async (req: Request): Promise<Response> => {
     }> = [];
     for (const alert of alerts) {
       try {
-        const out = await processAlert(supabase, alert, { rulesByUser, notifCache });
+        const out = await processAlert(supabase, alert, { rulesByUser, notifCache, armeCache });
         results.push({ ok: true, ...out });
         await supabase.rpc('finish_rule_alert', {
           p_alert_id: alert.id,
@@ -806,6 +843,7 @@ const handler = async (req: Request): Promise<Response> => {
       testContext: unitary.testContext,
       rulesByUser,
       notifCache,
+      armeCache,
     });
     done();
     return new Response(
