@@ -160,15 +160,29 @@ END $$;
 DO $$
 DECLARE
   _v record;
+  _p record;
 BEGIN
   FOR _v IN
     SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes ORDER BY funcao
   LOOP
     RAISE NOTICE 'devolvida %', _v.funcao;
     EXECUTE _v.corpo;
+    -- Recriar a função devolve o EXECUTE de PUBLIC; o desfazer tem de deixar o acesso
+    -- exatamente como era, senão ele abre para visitante o que a produção tinha fechado.
+    FOR _p IN
+      SELECT papel, pode_executar FROM public.desfazer_20261229190000_permissoes
+       WHERE funcao = _v.funcao
+    LOOP
+      IF _p.pode_executar THEN
+        EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', _v.funcao, _p.papel);
+      ELSE
+        EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM %I', _v.funcao, _p.papel);
+      END IF;
+    END LOOP;
   END LOOP;
   -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
   DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
 END $$;
 
 COMMIT;
