@@ -464,8 +464,15 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal
      AND t.tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
                        'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
+  -- Nas 4 telas da entrega a volta mantem a guarda (as tabelas seguem com archived_* pelas
+  -- 20261229172000 e 20261230200000, que continuam aplicadas); em registered_plates, que nao e da
+  -- entrega, a guarda da 20261230200000 fica.
   IF n <> a3 THEN
     RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % telas', a3 - n, a3;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor'
+                   AND tgrelid = 'public.registered_plates'::regclass AND NOT tgisinternal) THEN
+    RAISE EXCEPTION 'DESFECHO consulta: a volta derrubou a guarda de registered_plates (20261230200000, que fica)';
   END IF;
   IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
     SELECT count(*) INTO n FROM pg_trigger t
