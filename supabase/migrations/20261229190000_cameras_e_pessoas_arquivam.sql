@@ -389,6 +389,7 @@ SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao
    AND t.tgname LIKE 'trg_ab\_%';
 ALTER TABLE public.gatilhos_20261229190000_antes ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.gatilhos_20261229190000_antes FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.gatilhos_20261229190000_antes TO service_role;
 
 DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
 CREATE TABLE public.desfazer_20261229190000_gatilhos AS
@@ -399,6 +400,7 @@ SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao
    AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%');
 ALTER TABLE public.desfazer_20261229190000_gatilhos ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.desfazer_20261229190000_gatilhos FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.desfazer_20261229190000_gatilhos TO service_role;
 
 -- Apagar camera nao pode levar o historico: a chave do alerta tinha ON DELETE CASCADE e apagava
 -- junto. Passa a soltar a referencia.
