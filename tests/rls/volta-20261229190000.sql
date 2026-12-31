@@ -473,7 +473,6 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
             RETURN _n;
           END;
           $corpo_des$;
-      END $tex_original$;
 
           REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon;
           REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon;
