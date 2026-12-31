@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Tables } from '@/integrations/supabase/types';
-import { format } from 'date-fns';
+import { endOfDay, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Search, Camera, User, Filter, Calendar } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,11 +26,13 @@ import { RecognitionStatsCards } from '@/components/recognition-logs/Recognition
 import { RecognitionLogsTable } from '@/components/recognition-logs/RecognitionLogsTable';
 import { PersonCardCompact } from '@/components/person-card/PersonCardCompact';
 import { personFromRegistered } from '@/components/person-card/personFromRegistered';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
 
 const ITEMS_PER_PAGE = 20;
+const TABELAS_DO_AVISO = ['recognition_logs'] as const;
 
 interface RecognitionFilters {
   searchTerm: string;
@@ -113,6 +115,11 @@ export default function RecognitionLogsPage() {
         </div>
 
         <RecognitionStatsCards {...stats} />
+        <AvisoDeArquivados
+          tabelas={TABELAS_DO_AVISO}
+          desde={dateFrom}
+          ate={dateTo && endOfDay(dateTo)}
+        />
 
         {/* Filters */}
         <Card>

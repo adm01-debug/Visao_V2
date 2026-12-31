@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCameras } from '@/hooks/useCameras';
 import { useHeatmap, TimeRange } from '@/hooks/useHeatmap';
@@ -17,6 +18,11 @@ import { subHours, subDays } from 'date-fns';
 import { HeatmapHeader } from './heatmap/HeatmapHeader';
 import { HeatmapStatsCards } from './heatmap/HeatmapStatsCards';
 import { HeatmapMatrixTab, type ZoneActivity } from './heatmap/HeatmapMatrixTab';
+
+const TABELAS_DO_AVISO = ['zone_events', 'recognition_logs'] as const;
+
+const inicioDoPeriodo = (period: '1h' | '6h' | '24h' | '7d') =>
+  period === '7d' ? subDays(new Date(), 7) : subHours(new Date(), parseInt(period, 10));
 
 interface HeatmapVisualizationProps {
   className?: string;
@@ -39,6 +45,7 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
   const [zoneActivities, setZoneActivities] = useState<ZoneActivity[]>([]);
   const [totalDetections, setTotalDetections] = useState(0);
   const [refreshKey, setRefreshKey] = useState(0);
+  const desde = useMemo(() => inicioDoPeriodo(period), [period]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const heatmap = useHeatmap({
@@ -61,21 +68,7 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
     if (!user) return;
     setLoading(true);
     try {
-      let startDate: Date;
-      switch (period) {
-        case '1h':
-          startDate = subHours(new Date(), 1);
-          break;
-        case '6h':
-          startDate = subHours(new Date(), 6);
-          break;
-        case '24h':
-          startDate = subHours(new Date(), 24);
-          break;
-        case '7d':
-          startDate = subDays(new Date(), 7);
-          break;
-      }
+      const startDate = inicioDoPeriodo(period);
 
       let zonesQuery = supabase
         .from('zones')
@@ -207,6 +200,7 @@ export function HeatmapVisualization({ className, onCameraSelect }: HeatmapVisua
         activeZones={zoneActivities.length}
         hotZoneName={stats.hotZone?.name || ''}
       />
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} desde={desde} />
 
       <Tabs defaultValue="matrix" className="space-y-4">
         <TabsList>
