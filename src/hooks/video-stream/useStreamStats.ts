@@ -44,7 +44,9 @@ export function useStreamStats(options: UseStreamStatsOptions) {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    // Os testes montam objetos parciais no lugar do <video>; sem a checagem o
+    // hook quebraria neles sem que nada de real estivesse errado.
+    if (!video || typeof video.addEventListener !== 'function') return;
     // `loadeddata` é o primeiro momento com um quadro decodificado disponível.
     // `playing` cobre navegadores/streams que só disparam o evento depois.
     video.addEventListener('loadeddata', marcarPrimeiraImagem);
@@ -192,5 +194,5 @@ export function useStreamStats(options: UseStreamStatsOptions) {
     };
   }, [isPlaying, updateStats]);
 
-  return { updateStats, statsIntervalRef };
+  return { updateStats, statsIntervalRef, firstFrameTimeRef };
 }
