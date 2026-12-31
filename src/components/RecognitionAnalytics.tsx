@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 import { TrendingUp, Clock, Calendar, Camera, MapPin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,6 +29,7 @@ const CHART_TOOLTIP_STYLE = {
   border: '1px solid hsl(var(--border))',
   borderRadius: '8px',
 };
+const TABELAS_DO_AVISO = ['recognition_logs'] as const;
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 interface RecognitionAnalyticsProps {
@@ -36,6 +38,7 @@ interface RecognitionAnalyticsProps {
 }
 
 export function RecognitionAnalytics({ className, dateRange = 7 }: RecognitionAnalyticsProps) {
+  const desde = useMemo(() => subDays(new Date(), dateRange), [dateRange]);
   const { data: logs, isLoading } = useQuery({
     queryKey: ['recognition-analytics', dateRange],
     queryFn: async () => {
@@ -209,6 +212,7 @@ export function RecognitionAnalytics({ className, dateRange = 7 }: RecognitionAn
             Inicie o reconhecimento facial para gerar analytics.
           </p>
         </div>
+        <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} desde={desde} />
       </div>
     );
 
@@ -220,6 +224,7 @@ export function RecognitionAnalytics({ className, dateRange = 7 }: RecognitionAn
         unknown={analytics.stats.unknown}
         blacklist={analytics.stats.blacklistDetections}
       />
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} desde={desde} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="lg:col-span-2">

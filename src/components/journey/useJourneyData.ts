@@ -58,6 +58,7 @@ export function useJourneyData() {
         return { start: startOfDay(subDays(now, 30)), end: endOfDay(now) };
     }
   }, [period]);
+  const intervalo = useMemo(() => getDateRange(), [getDateRange]);
 
   const { data: persons = [] } = useQuery({
     queryKey: ['journey-persons'],
@@ -426,6 +427,7 @@ export function useJourneyData() {
   }, [journeyData, getDateRange, stats, formatMinutes]);
 
   return {
+    intervalo,
     period,
     setPeriod,
     selectedPerson,

@@ -28,11 +28,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getOccupancyColor, getOccupancyBg, type Bottleneck } from './collaborator-flow/flowTypes';
 import { metricasDeZona, totalDePessoas } from './collaborator-flow/flowMetrics';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
 
+const TABELAS_DO_AVISO = ['zone_events'] as const;
+
 export default function CollaboratorFlowMapPage() {
   const [timeRange, setTimeRange] = useState<'1h' | '6h' | '24h'>('1h');
+  const desde = useMemo(
+    () => new Date(Date.now() - parseInt(timeRange, 10) * 3600000),
+    [timeRange]
+  );
 
   const { data: zones = [], isLoading: zonesLoading } = useQuery({
     queryKey: ['flow-zones'],
@@ -107,6 +114,7 @@ export default function CollaboratorFlowMapPage() {
             <p className="text-sm text-muted-foreground">
               Movimentação em tempo real entre zonas e gargalos operacionais
             </p>
+            <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} desde={desde} />
           </div>
         </div>
         <div className="flex items-center gap-2">
