@@ -2,7 +2,11 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { generateFaceEncodingSchema, validateInput } from '../_shared/validation.ts';
-import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
+import {
+  RATE_LIMITS,
+  cabecalhosDoModo,
+  checkRateLimitPersistente,
+} from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import {
@@ -32,6 +36,10 @@ serve(async (req) => {
   );
   if (!rl.allowed) return rl.response;
 
+  // E115: o modo do limitador (banco ou memoria) vai na resposta, para a queda
+  // para a memoria ser visivel sem depender do log da instancia.
+  const cabecalhosComModo = cabecalhosDoModo(rl, corsHeaders);
+
   const done = log.time('face-encoding');
 
   try {
@@ -45,7 +53,7 @@ serve(async (req) => {
       log.error(provedor.erro, { detalhe: provedor.detalhe });
       return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       });
     }
 
@@ -154,7 +162,7 @@ If no face is detected:
     log.info('Encoding complete', { faceDetected: result.faceDetected, quality: result.quality });
 
     return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
     });
   } catch (error) {
     log.error('Unhandled error', { error: error instanceof Error ? error.message : 'Unknown' });
@@ -165,7 +173,7 @@ If no face is detected:
       }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       }
     );
   }

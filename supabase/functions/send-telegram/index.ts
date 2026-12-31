@@ -2,7 +2,11 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken } from '../_shared/auth.ts';
 import { sendTelegramSchema, validateInput } from '../_shared/validation.ts';
-import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
+import {
+  RATE_LIMITS,
+  cabecalhosDoModo,
+  checkRateLimitPersistente,
+} from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
@@ -35,6 +39,10 @@ serve(async (req) => {
   );
   if (!rl.allowed) return rl.response;
 
+  // E115: o modo do limitador (banco ou memoria) vai na resposta, para a queda
+  // para a memoria ser visivel sem depender do log da instancia.
+  const cabecalhosComModo = cabecalhosDoModo(rl, corsHeaders);
+
   try {
     const rawBody = await req.json();
     const validation = validateInput(sendTelegramSchema, rawBody, corsHeaders);
@@ -53,7 +61,7 @@ serve(async (req) => {
       if (!userId) {
         return new Response(JSON.stringify({ success: false, error: 'unauthorized' }), {
           status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
         });
       }
       const doUsuario = await destinatariosDoUsuario(userId);
@@ -64,7 +72,7 @@ serve(async (req) => {
             error: 'telegram_nao_configurado',
             message: 'Salve o bot e o chat id em Configuracoes > Telegram antes de testar.',
           }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 200, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
         );
       }
       botToken = doUsuario.telegram.botToken;
@@ -76,7 +84,7 @@ serve(async (req) => {
     if (!botToken || !chatId) {
       return new Response(
         JSON.stringify({ success: false, error: 'botToken e chatId obrigatorios' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -173,7 +181,7 @@ serve(async (req) => {
     log.error('Unhandled error', { error: error instanceof Error ? error.message : 'Unknown' });
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
     );
   }
 });

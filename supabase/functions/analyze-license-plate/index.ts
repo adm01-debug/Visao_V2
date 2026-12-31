@@ -3,7 +3,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { exigirPapelDeAnalise } from '../_shared/papelDaAnalise.ts';
 import { analyzeLicensePlateSchema, validateInput } from '../_shared/validation.ts';
-import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
+import {
+  RATE_LIMITS,
+  cabecalhosDoModo,
+  checkRateLimitPersistente,
+} from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import {
@@ -37,6 +41,10 @@ serve(async (req) => {
   );
   if (!rl.allowed) return rl.response;
 
+  // E115: o modo do limitador (banco ou memoria) vai na resposta, para a queda
+  // para a memoria ser visivel sem depender do log da instancia.
+  const cabecalhosComModo = cabecalhosDoModo(rl, corsHeaders);
+
   const done = log.time('plate-analysis');
 
   try {
@@ -52,7 +60,7 @@ serve(async (req) => {
       log.error(provedor.erro, { detalhe: provedor.detalhe });
       return new Response(JSON.stringify({ error: provedor.detalhe }), {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       });
     }
 
@@ -104,13 +112,13 @@ Formato de resposta:
       if (response.status === 429) {
         return new Response(
           JSON.stringify({ error: 'Rate limit exceeded. Please try again later.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 429, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
         );
       }
       if (response.status === 402) {
         return new Response(
           JSON.stringify({ error: 'Payment required. Please add credits to your workspace.' }),
-          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { status: 402, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
         );
       }
 
@@ -124,7 +132,7 @@ Formato de resposta:
 
     if (!content) {
       return new Response(JSON.stringify({ plate: null, error: 'No response from AI' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       });
     }
 
@@ -134,7 +142,7 @@ Formato de resposta:
       done();
       log.info('Plate detected', { plate: result.plate, confidence: result.confidence, traceId });
       return new Response(JSON.stringify(result), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       });
     } catch {
       const plateMatch =
@@ -152,19 +160,19 @@ Formato de resposta:
             confidenceSource: 'regex-fallback',
             vehicleType: 'unknown',
           }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          { headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
         );
       }
 
       return new Response(JSON.stringify({ plate: null, error: 'Could not parse response' }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       });
     }
   } catch (error) {
     log.error('Unhandled error', { error: error instanceof Error ? error.message : 'Unknown' });
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : 'Unknown error' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' } }
     );
   }
 });

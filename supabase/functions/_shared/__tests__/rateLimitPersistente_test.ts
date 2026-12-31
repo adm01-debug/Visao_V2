@@ -148,3 +148,38 @@ Deno.test('instancia que caiu volta a usar o banco sozinha (E035)', async () => 
     await servidor.shutdown();
   }
 });
+
+Deno.test('E115: a queda para a memoria fica registrada, com hora e contagem', async () => {
+  const { estadoDoLimitePersistente, CABECALHO_DO_MODO } = await import('../rateLimiter.ts');
+  const antes = estadoDoLimitePersistente();
+  assertEquals(typeof antes.quedas, 'number');
+
+  const r = await checkRateLimitPersistente(
+    req({ 'x-forwarded-for': '203.0.113.11' }),
+    RATE_LIMITS.ai,
+    'e115-queda-visivel',
+    CORS
+  );
+  assertEquals(r.modo, 'memoria');
+
+  const depois = estadoDoLimitePersistente();
+  assertEquals(depois.modo, 'memoria', 'sem consume_rate_limit a instancia esta em memoria');
+  assertEquals(depois.quedas > antes.quedas, true, 'a queda foi contada');
+  assertEquals(typeof depois.desde, 'string', 'a hora da primeira queda fica registrada');
+
+  const { cabecalhosDoModo } = await import('../rateLimiter.ts');
+  const cabecalhos = cabecalhosDoModo(r, CORS);
+  assertEquals(cabecalhos[CABECALHO_DO_MODO], 'memoria');
+  assertEquals(cabecalhos['Access-Control-Allow-Origin'], CORS['Access-Control-Allow-Origin']);
+  assertEquals(typeof cabecalhos['x-ratelimit-modo-desde'], 'string');
+});
+
+Deno.test('E115: o cabecalho diz "banco" quando o modo e o persistente', async () => {
+  const { cabecalhosDoModo, CABECALHO_DO_MODO } = await import('../rateLimiter.ts');
+  const cabecalhos = cabecalhosDoModo(
+    { allowed: true, remaining: 9, resetAt: Date.now() + 60_000, modo: 'banco' },
+    CORS
+  );
+  assertEquals(cabecalhos[CABECALHO_DO_MODO], 'banco');
+  assertEquals('x-ratelimit-modo-desde' in cabecalhos, false);
+});
