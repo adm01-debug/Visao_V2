@@ -73,12 +73,38 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho
+-- que vive em tabela de outra migration (cameras, gravadores, pessoas…). Sem esta
+-- varredura o desfazer parava em "cannot drop function ... because other objects
+-- depend on it" — o defeito relatado pelo coordenador.
+DO $$
+DECLARE
+  _v record;
+BEGIN
+  FOR _v IN
+    SELECT c.relname AS filha, t.tgname AS gatilho
+      FROM pg_trigger t
+      JOIN pg_class c ON c.oid = t.tgrelid
+      JOIN pg_proc  p ON p.oid = t.tgfoid
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public'
+       AND p.proname IN (
+         'tg_arquivar_no_lugar_de_excluir',
+         'tg_recusa_item_arquivado',
+         'camera_arquivada'
+       )
+       AND NOT t.tgisinternal
+  LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
+  END LOOP;
+END $$;
+
 DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
 DROP FUNCTION IF EXISTS public.listar_arquivados();
 DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
 DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
-DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
-DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
+DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado() CASCADE;
+DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir() CASCADE;
 
 DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
 CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channel_number)
