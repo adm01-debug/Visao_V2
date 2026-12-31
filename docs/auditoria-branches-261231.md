@@ -277,3 +277,40 @@ d75884fbc copilot/fix-excluir-arquiva-947-260131 | 12-31 06:38 | #1012 aberta
 ```
 
 Criada por outro agente depois do inventário, também ativa e não tocada: `claude/fix-nvr-detalhe-nao-abre-261231-1325` (ponta `95b33d25a`).
+
+## Segunda revisão, 2026-12-31: o que se perdeu e o que faltava terminar
+
+Pergunta: alguma das 155 branches excluídas tinha trabalho de outro agente, mesmo parcial, que não está na `main`?
+
+**Nas branches excluídas, não.** Cada linha que não está na `main` de hoje já esteve nela e saiu depois, por um commit da própria `main`. As 155 pontas seguem recuperáveis pelo SHA da tabela.
+
+**Na `main`, sim.** Três buscas em todo o histórico desde 1º de dezembro (arquivo que voltou a uma versão antiga, linha nova apagada por outra PR, função exportada que sumiu) acharam perda causada por outras PRs, não pelas exclusões:
+
+| O que se perdeu ou ficou pela metade                                                                 | Origem                                                          | Situação         |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------- |
+| Arquivar com motivo e desfazer, nas Configurações; aviso de arquivados; API que lê antes de arquivar | a #1008 partiu de base antiga e desfez partes da #943 e da #993 | #1022            |
+| Botões de remover patrulha e regra de detecção                                                       | #1008 e #1009                                                   | #1023            |
+| Arquivar alerta, um ou vários                                                                        | #1008 e #1009 tiraram o excluir sem pôr o arquivar              | #1024            |
+| Filtros de alerta no painel                                                                          | branch parcial `claude/feat-filtros-alerta-painel-261227-1734`  | #1025            |
+| Número que liga o registro da tela ao do servidor                                                    | devolvido pela #845, apagado pela #884                          | #1026            |
+| Busca destacada, ver status e botão Remover no cartão da câmera                                      | tabela de `15-ORFAOS`; o Remover nunca teve ação                | #1027            |
+| Aviso de arquivados em seis telas                                                                    | limite escrito na #943                                          | #1028            |
+| Ver e trazer de volta veículo arquivado                                                              | a função existia no banco e nenhuma tela chamava                | #1029, com banco |
+| Alerta da análise contínua sem vínculo com a câmera                                                  | achado na revisão                                               | #1030            |
+| Modo de teste não segurava o Telegram de veículo bloqueado                                           | achado na revisão                                               | #1031            |
+| Cadastro de veículo visitante sempre recusado                                                        | achado na revisão                                               | #1032, com banco |
+| Favoritar gravação e marcar como vista                                                               | tabela de `15-ORFAOS`                                           | #1033, com banco |
+
+O Remover câmera só age onde o banco arquiva câmera. Até a migration da #1012 rodar em produção, ele recusa e explica.
+
+### Fora de propósito
+
+- **Exportar em massa e baixar ou excluir gravação:** retirados por várias PRs que citam a mesma regra do dono ("guardar tudo, nada de exportar em massa"). Ficam fora até ele dizer o contrário.
+- **`lib/testMode/isTestModeActive` do navegador:** o servidor já decide o modo de teste. Marcar o alerta no navegador faria a fila de regras pular o alerta e esvaziaria o relatório do teste.
+- **Motivo da gravação:** toda gravação é manual hoje; o selo diria sempre a mesma coisa.
+- **`cacheUtils`, `resilience`, `Thumbnail`, `motionVariants`:** há equivalente em uso, ou só mudaria a aparência. Continuam no histórico.
+- **`EnhancedCameraGrid` (N-011), `hooks/settings/types` e `streamingTypes`:** só desenho ou tipos, sem função que tenha existido para o usuário. São pedidos novos, não trabalho perdido.
+
+### Verificado
+
+As 12 PRs juntas, numa cópia local sobre `de9366639`: sem conflito, 3121 testes de 3121, tipos, formatação, `check:migrations` e build. As três migrations rodaram duas vezes cada uma numa cópia descartável da estrutura de produção, e a volta foi testada em duas delas (#1029 e #1033). Nenhuma foi aplicada em produção. As telas não foram abertas com login real.
