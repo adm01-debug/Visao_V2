@@ -282,15 +282,15 @@ Criada por outro agente depois do inventário, também ativa e não tocada: `cla
 
 Pergunta: alguma das 155 branches excluídas tinha trabalho de outro agente, mesmo parcial, que não está na `main`?
 
-**Nas branches excluídas, não.** Cada linha que não está na `main` de hoje já esteve nela e saiu depois, por um commit da própria `main`. As 155 pontas seguem recuperáveis pelo SHA da tabela.
+**Nas branches excluídas, não.** Cada linha que não está na `main` de hoje já esteve nela e saiu depois, por um commit da própria `main`. As 155 pontas seguem recuperáveis pelo SHA das listas daqui (135) e de `auditoria-branches-261231-producao.md` (20).
 
 **Na `main`, sim.** Três buscas em todo o histórico desde 1º de dezembro (arquivo que voltou a uma versão antiga, linha nova apagada por outra PR, função exportada que sumiu) acharam perda causada por outras PRs, não pelas exclusões:
 
 | O que se perdeu ou ficou pela metade                                                                 | Origem                                                          | Situação         |
 | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------- |
 | Arquivar com motivo e desfazer, nas Configurações; aviso de arquivados; API que lê antes de arquivar | a #1008 partiu de base antiga e desfez partes da #943 e da #993 | #1022            |
-| Botões de remover patrulha e regra de detecção                                                       | #1008 e #1009                                                   | #1023            |
-| Arquivar alerta, um ou vários                                                                        | #1008 e #1009 tiraram o excluir sem pôr o arquivar              | #1024            |
+| Botões de remover patrulha e regra de detecção                                                       | #1008                                                           | #1023            |
+| Arquivar alerta, um ou vários                                                                        | a #1008 tirou o excluir sem pôr o arquivar                      | #1024            |
 | Filtros de alerta no painel                                                                          | branch parcial `claude/feat-filtros-alerta-painel-261227-1734`  | #1025            |
 | Número que liga o registro da tela ao do servidor                                                    | devolvido pela #845, apagado pela #884                          | #1026            |
 | Busca destacada, ver status e botão Remover no cartão da câmera                                      | tabela de `15-ORFAOS`; o Remover nunca teve ação                | #1027            |
