@@ -9,6 +9,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { ptzPresetsImportSchema } from '../_shared/equipmentSchemas.ts';
 import { validateInput } from '../_shared/validation.ts';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
+import { recusaPorEndereco } from '../_shared/enderecoDaCamera.ts';
+import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -58,6 +60,7 @@ async function soap(url: string, headerXml: string, bodyXml: string, timeoutMs =
   try {
     const res = await fetch(url, {
       method: 'POST',
+      redirect: 'manual', // o endereço conferido é este, e não o de um redirecionamento
       headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
       body: `<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"
@@ -177,7 +180,16 @@ Deno.serve(async (req) => {
       (cfg.capabilities as { profile_token?: string } | null)?.profile_token ??
       `Profile_${channel}`;
     const ptzUrl = `http://${cfg.endpoint}:${port}/onvif/ptz_service`;
-    const header = await wsseHeader(cfg.username, cfg.password_encrypted);
+    const enderecoRecusado = recusaPorEndereco(cfg.endpoint, port);
+    if (enderecoRecusado) return j(enderecoRecusado, 200);
+    // A coluna guarda a senha cifrada; a câmera precisa dela aberta.
+    let senha: string;
+    try {
+      senha = await resolvePtzPassword(admin, camera_id, cfg.password_encrypted);
+    } catch (e) {
+      return j({ error: 'ptz_senha_indisponivel', detail: (e as Error).message }, 409);
+    }
+    const header = await wsseHeader(cfg.username, senha);
 
     const presRes = await soap(
       ptzUrl,
