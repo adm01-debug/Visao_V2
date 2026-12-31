@@ -11,8 +11,11 @@ import { useJourneyData, type PeriodFilter } from '@/components/journey/useJourn
 import { JourneyTable } from '@/components/journey/JourneyTable';
 import { ZoneBreakdown } from '@/components/journey/ZoneBreakdown';
 import { FileText, RefreshCw, MessageSquare, Users, TrendingUp, Clock, MapPin } from 'lucide-react';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+
+const TABELAS_DO_AVISO = ['recognition_logs', 'zone_events'] as const;
 
 export default function JourneyReportsPage() {
   const {
@@ -31,6 +34,7 @@ export default function JourneyReportsPage() {
     formatMinutes,
     sendViaTelegram,
     sending,
+    intervalo,
   } = useJourneyData();
 
   return (
@@ -48,6 +52,11 @@ export default function JourneyReportsPage() {
             <p className="text-sm text-muted-foreground">
               Entrada, saída, tempo por zona e produtividade
             </p>
+            <AvisoDeArquivados
+              tabelas={TABELAS_DO_AVISO}
+              desde={intervalo.start}
+              ate={intervalo.end}
+            />
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
