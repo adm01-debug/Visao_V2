@@ -206,6 +206,11 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       FOREACH _t IN ARRAY ARRAY['alerts', 'analysis_history', 'recognition_logs',
                                'registered_persons', 'registered_plates', 'zone_events', 'zones'] LOOP
         CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+        -- A guarda de servidor (trg_aa_arquivo_so_pelo_servidor) das 20261230200000/20261229172000 volta
+        -- com o mesmo texto: UPDATE so pelo servidor e DELETE arquivando. Ela nao e da entrega.
+        EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
+        EXECUTE format('CREATE TRIGGER trg_aa_arquivo_so_pelo_servidor BEFORE UPDATE OR DELETE ON public.%I
+          FOR EACH ROW EXECUTE FUNCTION public.tg_arquivar_no_lugar_de_excluir()', _t);
         EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
         EXECUTE format('CREATE TRIGGER trg_aa_arquivar_no_lugar_de_excluir BEFORE DELETE ON public.%I
           FOR EACH ROW EXECUTE FUNCTION public.tg_arquivar_no_lugar_de_excluir()', _t);
