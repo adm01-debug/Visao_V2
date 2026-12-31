@@ -30,9 +30,12 @@ import { PanicEventCard } from '@/components/panic-events/PanicEventCard';
 import { PanicEventDetailDialog } from '@/components/panic-events/PanicEventDetailDialog';
 import { PageMeta } from '@/components/PageMeta';
 import { PageContent } from '@/components/layout/MainLayout';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 
 export default function PanicEventsPage() {
-  const { events, isLoading, resolvePanic, unresolvedCount } = usePanicButton();
+  const { events, isLoading, falhou, refetch, resolvePanic, unresolvedCount } = usePanicButton();
+  // Falha sem nada carregado: zero e "nenhum evento" seriam mentira.
+  const semDados = falhou && events.length === 0;
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedEvent, setSelectedEvent] = useState<PanicEvent | null>(null);
@@ -112,56 +115,71 @@ export default function PanicEventsPage() {
         </div>
       </div>
 
-      <PanicStatsCards unresolvedCount={unresolvedCount} totalCount={events.length} />
+      {falhou && (
+        <EstadoErro
+          titulo={
+            semDados
+              ? 'Não foi possível carregar os eventos de pânico'
+              : 'Não foi possível atualizar os eventos de pânico'
+          }
+          onTentarNovamente={() => void refetch()}
+        />
+      )}
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Buscar por nome, email, local..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9"
-          />
-        </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40">
-            <Filter className="w-4 h-4 mr-2" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="active">Ativos</SelectItem>
-            <SelectItem value="resolved">Resolvidos</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      {!semDados && (
+        <>
+          <PanicStatsCards unresolvedCount={unresolvedCount} totalCount={events.length} />
 
-      {/* Events List */}
-      {filteredEvents.length === 0 ? (
-        <Card>
-          <CardContent className="p-12 text-center">
-            <Shield className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
-            <h3 className="font-semibold text-lg">Nenhum evento encontrado</h3>
-            <p className="text-muted-foreground text-sm mt-1">
-              {statusFilter !== 'all'
-                ? 'Tente alterar os filtros'
-                : 'Nenhum evento de pânico registrado ainda'}
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {filteredEvents.map((event) => (
-            <PanicEventCard
-              key={event.id}
-              event={event}
-              onClick={setSelectedEvent}
-              onResolve={handleResolve}
-            />
-          ))}
-        </div>
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nome, email, local..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="active">Ativos</SelectItem>
+                <SelectItem value="resolved">Resolvidos</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Events List */}
+          {filteredEvents.length === 0 ? (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <Shield className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
+                <h3 className="font-semibold text-lg">Nenhum evento encontrado</h3>
+                <p className="text-muted-foreground text-sm mt-1">
+                  {statusFilter !== 'all'
+                    ? 'Tente alterar os filtros'
+                    : 'Nenhum evento de pânico registrado ainda'}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {filteredEvents.map((event) => (
+                <PanicEventCard
+                  key={event.id}
+                  event={event}
+                  onClick={setSelectedEvent}
+                  onResolve={handleResolve}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       <PanicEventDetailDialog

@@ -15,11 +15,13 @@ export function useAlerts() {
   const [alerts, setAlerts] = useState<DbAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [carregou, setCarregou] = useState(false);
   const { user } = useAuth();
 
   const fetchAlerts = async () => {
     try {
       setLoading(true);
+      setError(null);
       const { data, error } = await supabase
         .from('alerts')
         .select('*')
@@ -28,6 +30,9 @@ export function useAlerts() {
 
       if (error) throw error;
       setAlerts(data || []);
+      setCarregou(true);
+      // uma busca sobreposta pode ter gravado erro depois do inicio desta
+      setError(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao carregar alertas';
       setError(message);
@@ -167,6 +172,12 @@ export function useAlerts() {
     alerts,
     loading,
     error,
+    /**
+     * A busca falhou e o historico nunca chegou (ou nao ha nada na tela): zero e
+     * lista vazia nao querem dizer "sem alertas". Um alerta solto do realtime
+     * nao conta como historico.
+     */
+    semDados: error !== null && (!carregou || alerts.length === 0),
     fetchAlerts,
     refetch: fetchAlerts,
     createAlert,

@@ -1,11 +1,12 @@
 import React from 'react';
 import { useAlerts } from '@/hooks/useAlerts';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { format, subDays, startOfDay, eachDayOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 export function AlertsChartWidget() {
-  const { alerts, loading } = useAlerts();
+  const { alerts, loading, semDados, refetch } = useAlerts();
 
   const chartData = React.useMemo(() => {
     const today = new Date();
@@ -39,6 +40,15 @@ export function AlertsChartWidget() {
       <div className="h-full flex items-center justify-center">
         <div className="animate-pulse bg-muted rounded w-full h-24" />
       </div>
+    );
+  }
+
+  if (semDados) {
+    return (
+      <EstadoErro
+        titulo="Não foi possível carregar os alertas"
+        onTentarNovamente={() => void refetch()}
+      />
     );
   }
 

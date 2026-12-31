@@ -1,5 +1,6 @@
 import { AlertTriangle, Clock, ChevronRight } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -16,7 +17,7 @@ const severityColors: Record<string, string> = {
 };
 
 export function AlertsListWidget() {
-  const { alerts, loading, markAsRead } = useAlerts();
+  const { alerts, loading, markAsRead, semDados, refetch } = useAlerts();
   const navigate = useNavigate();
 
   if (loading) {
@@ -26,6 +27,15 @@ export function AlertsListWidget() {
           <div key={i} className="animate-pulse bg-muted rounded h-12" />
         ))}
       </div>
+    );
+  }
+
+  if (semDados && alerts.length === 0) {
+    return (
+      <EstadoErro
+        titulo="Não foi possível carregar os alertas"
+        onTentarNovamente={() => void refetch()}
+      />
     );
   }
 

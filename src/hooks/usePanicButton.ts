@@ -24,7 +24,13 @@ export function usePanicButton() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: events = [], isLoading } = useQuery({
+  const {
+    data: events = [],
+    isLoading,
+    isError,
+    isPaused,
+    refetch,
+  } = useQuery({
     queryKey: ['panic-events'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -118,5 +124,8 @@ export function usePanicButton() {
 
   const unresolvedCount = events.filter((e) => !e.resolved).length;
 
-  return { events, isLoading, triggerPanic, resolvePanic, unresolvedCount };
+  // Sem rede o React Query pausa a busca em vez de falhar.
+  const falhou = isError || isPaused;
+
+  return { events, isLoading, falhou, refetch, triggerPanic, resolvePanic, unresolvedCount };
 }
