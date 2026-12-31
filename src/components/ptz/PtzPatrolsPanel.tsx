@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, Plus, X } from 'lucide-react';
+import { Pause, Play, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -20,7 +20,13 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
-import { useCameraPatrols, useCreatePatrol, type PatrolStopInput } from '@/hooks/useCameraPatrols';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
+import {
+  useCameraPatrols,
+  useCreatePatrol,
+  useDeletePatrol,
+  type PatrolStopInput,
+} from '@/hooks/useCameraPatrols';
 import type { usePtzControl } from '@/hooks/usePtzControl';
 
 interface PtzPatrolsPanelProps {
@@ -34,6 +40,8 @@ export function PtzPatrolsPanel({ cameraId, ptz }: PtzPatrolsPanelProps) {
   const { user } = useAuth();
   const patrols = useCameraPatrols(cameraId);
   const createPatrol = useCreatePatrol();
+  const deletePatrol = useDeletePatrol();
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
 
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -142,6 +150,15 @@ export function PtzPatrolsPanel({ cameraId, ptz }: PtzPatrolsPanelProps) {
                     )}
                     {isRunning ? 'Parar' : 'Iniciar'}
                   </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={isRunning}
+                    onClick={() => setRemoving({ id: patrol.id, name: patrol.name })}
+                    aria-label={`Remover patrulha ${patrol.name}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1">
@@ -160,6 +177,18 @@ export function PtzPatrolsPanel({ cameraId, ptz }: PtzPatrolsPanelProps) {
         <Plus className="h-4 w-4 mr-1" />
         Nova patrulha
       </Button>
+
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title="Remover patrulha?"
+        description={`A patrulha "${removing?.name ?? ''}" e as paradas dela saem desta câmera. Os presets continuam.`}
+        confirmLabel="Remover"
+        variant="destructive"
+        onConfirm={() => {
+          if (removing) deletePatrol.mutate({ patrolId: removing.id, cameraId });
+        }}
+      />
 
       <Dialog open={creating} onOpenChange={(o) => !o && resetDraft()}>
         <DialogContent className="max-w-md">

@@ -27,7 +27,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Plus, Pencil, ShieldAlert } from 'lucide-react';
+import { Loader2, Plus, Trash2, Pencil, ShieldAlert } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
   useCameraDetectionRules,
   type CameraDetectionRule,
@@ -146,10 +147,11 @@ interface Props {
 }
 
 export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, cameraName }: Props) {
-  const { rules, loading, error, canWrite, createRule, updateRule, toggleRule } =
+  const { rules, loading, error, canWrite, createRule, updateRule, deleteRule, toggleRule } =
     useCameraDetectionRules(open ? cameraId : null);
   const [zones, setZones] = useState<ZoneOption[]>([]);
   const [editing, setEditing] = useState<CameraDetectionRule | null>(null);
+  const [removing, setRemoving] = useState<CameraDetectionRule | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -498,6 +500,15 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
                     >
                       <Pencil className="h-3 w-3" />
                     </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setRemoving(rule)}
+                      disabled={!canWrite}
+                      aria-label={`Remover regra ${rule.name}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
                   </div>
                 </div>
                 <Separator />
@@ -522,6 +533,18 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
             ))}
           </div>
         )}
+        <ConfirmDialog
+          open={!!removing}
+          onOpenChange={(o) => !o && setRemoving(null)}
+          title="Remover regra de detecção?"
+          description={`A regra "${removing?.name ?? ''}" deixa de gerar alertas nesta câmera. Os alertas que ela já gerou continuam. Para só pausar, desligue a regra.`}
+          confirmLabel="Remover"
+          variant="destructive"
+          onConfirm={() => {
+            // o toast de erro é emitido pelo hook
+            if (removing) void deleteRule(removing.id).catch(() => undefined);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
