@@ -287,6 +287,16 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _v record;
       _p record;
     BEGIN
+      -- A funcao de arquivar desta entrega NAO foi recriada pela 20261229172000: ela e a versao
+      -- anterior do produto (existia antes) e a foto guardada nao a cobre. Por isso o corpo de antes
+      -- vem escrito aqui e nao de desfazer_..._funcoes.
+      IF NOT EXISTS (
+        SELECT 1 FROM information_schema.tables
+         WHERE table_schema = 'public' AND table_name = 'desfazer_20261229190000_funcoes'
+      ) THEN
+        CREATE TABLE public.desfazer_20261229190000_funcoes (funcao text, corpo text);
+        CREATE TABLE public.desfazer_20261229190000_permissoes (funcao text, papel text, pode_executar boolean);
+      END IF;
       FOR _v IN
         SELECT 'public.tg_arquivar_no_lugar_de_excluir()'::text AS funcao,
 $corpo_arquivar$CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
@@ -309,8 +319,6 @@ BEGIN
   RETURN OLD;
 END;
 $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
-      UNION ALL
-      SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
       LOOP
         RAISE NOTICE 'devolvida %', _v.funcao;
         EXECUTE _v.corpo;
