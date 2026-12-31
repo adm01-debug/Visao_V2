@@ -367,20 +367,10 @@ GRANT EXECUTE ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestam
 GRANT EXECUTE ON FUNCTION public.listar_arquivados() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authenticated;
 
--- Devolve a chave do alerta como estava antes da entrega (a guarda acima já garantiu que nada
--- apontava para câmera apagada com CASCADE: não há o que perder).
-DO $$
-DECLARE
-  _def text;
-BEGIN
-  SELECT definicao INTO _def FROM public.desfazer_20261229190000_chaves WHERE conname = 'alerts_camera_id_fkey';
-  IF _def IS NOT NULL THEN
-    ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
-    EXECUTE format('ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey %s', _def);
-  END IF;
-  -- Tabela interna de anotacao da entrega (o que a producao tinha antes): fecha para uso direto.
-  -- Sem isso a conferencia reprova por tabela sem protecao de linha.
-  DROP TABLE IF EXISTS public.desfazer_20261229190000_chaves;
-END $$;
+-- Devolve a chave do alerta ao CASCADE que ela tinha (a guarda acima ja garantiu que nada
+-- apontava para camera apagada com CASCADE: nao ha o que perder).
+ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
+ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
+  REFERENCES public.cameras(id) ON DELETE CASCADE;
 
 COMMIT;
