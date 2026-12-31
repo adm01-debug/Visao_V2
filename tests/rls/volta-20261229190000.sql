@@ -448,7 +448,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       END $tex_original$;
 -- Devolve a chave do alerta ao CASCADE que ela tinha (a guarda acima ja garantiu que nada
     -- apontava para camera apagada com CASCADE: nao ha o que perder).
-    ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
+    END $original$;
     ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
       REFERENCES public.cameras(id) ON DELETE CASCADE;
     
