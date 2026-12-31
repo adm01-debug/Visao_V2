@@ -87,7 +87,7 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
 
   it('le da visao mascarada e nunca le a tabela base', async () => {
     render(<IncidentNotificationsPage />);
-    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeTruthy());
     expect(screen.queryByText(/jo@empresa|joao@empresa/)).toBeNull();
     const selectNaBase = fromSpy.mock.calls.filter(
       ([t, m]) => t === 'notification_recipients' && m === 'select'
@@ -99,9 +99,9 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
     const user = userEvent.setup();
     vi.stubGlobal('confirm', () => true);
     render(<IncidentNotificationsPage />);
-    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeTruthy());
     await user.click(screen.getByRole('tab', { name: /Destinat/ }));
-    expect(await screen.findByText('João Segurança')).toBeInTheDocument();
+    expect(await screen.findByText('João Segurança')).toBeTruthy();
 
     const del = screen.getAllByRole('button').find((b) =>
       b.querySelector('.text-destructive')
@@ -137,7 +137,7 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
   it('salva destinatario sem pedir retorno da tabela base', async () => {
     const user = userEvent.setup();
     render(<IncidentNotificationsPage />);
-    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Destinatários (1)')).toBeTruthy());
     await user.click(screen.getByRole('tab', { name: /Destinat/ }));
     const nome = screen.getByPlaceholderText('Ex: João Segurança');
     await user.type(nome, 'Maria Alerta');
