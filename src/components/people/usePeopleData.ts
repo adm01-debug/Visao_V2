@@ -148,7 +148,9 @@ export function usePeopleData() {
         table: 'registered_persons',
         data: { id: person.id, is_active: true },
       });
-      setPeople((antigas) => antigas.map((p) => (p.id === person.id ? { ...p, is_active: true } : p)));
+      setPeople((antigas) =>
+        antigas.map((p) => (p.id === person.id ? { ...p, is_active: true } : p))
+      );
       toast.info(MENSAGEM_NA_FILA);
       return;
     }

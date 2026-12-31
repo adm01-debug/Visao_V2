@@ -20,11 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  useCameraPatrols,
-  useCreatePatrol,
-  type PatrolStopInput,
-} from '@/hooks/useCameraPatrols';
+import { useCameraPatrols, useCreatePatrol, type PatrolStopInput } from '@/hooks/useCameraPatrols';
 import type { usePtzControl } from '@/hooks/usePtzControl';
 
 interface PtzPatrolsPanelProps {

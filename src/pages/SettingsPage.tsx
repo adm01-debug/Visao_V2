@@ -127,7 +127,6 @@ export function SettingsPage() {
           </div>
         </TabsContent>
       </Tabs>
-
     </PageContent>
   );
 }

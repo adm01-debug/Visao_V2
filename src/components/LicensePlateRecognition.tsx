@@ -189,10 +189,7 @@ export function LicensePlateRecognition({ className }: LicensePlateRecognitionPr
         </TabsContent>
 
         <TabsContent value="register">
-          <PlateRegistrationForm
-            registeredPlates={registeredPlates}
-            onAdd={addRegisteredPlate}
-          />
+          <PlateRegistrationForm registeredPlates={registeredPlates} onAdd={addRegisteredPlate} />
         </TabsContent>
       </Tabs>
     </div>
