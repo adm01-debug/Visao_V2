@@ -202,8 +202,11 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
         END LOOP;
       END IF;
-      -- trg_aa_arquivar_no_lugar_de_excluir nas telas da entrega: volta pelo modelo da 20261229172000.
-      FOREACH _t IN ARRAY ARRAY['cameras', 'gravadores', 'pessoas'] LOOP
+      -- trg_aa_arquivar_no_lugar_de_excluir nas 7 telas da 20261229172000 (o banco do ensaio tem
+      -- as mesmas; a producao de hoje soma cameras/gravadores/pessoas/face_embeddings, que nao sao
+      -- tocadas aqui): volta pelo modelo da 20261229172000.
+      FOREACH _t IN ARRAY ARRAY['alerts', 'analysis_history', 'recognition_logs',
+                               'registered_persons', 'registered_plates', 'zone_events', 'zones'] LOOP
         CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
         EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
         EXECUTE format('CREATE TRIGGER trg_aa_arquivar_no_lugar_de_excluir BEFORE DELETE ON public.%I
