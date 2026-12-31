@@ -148,6 +148,10 @@ BEGIN
        AND p.proname IN ('tg_arquivar_no_lugar_de_excluir', 'tg_recusa_item_arquivado', 'camera_arquivada')
        AND NOT t.tgisinternal
        AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%')
+       -- A guarda da 20261229172000 (trg_aa_arquivo_so_pelo_servidor) nao e desta entrega: fica.
+       -- Sem este filtro o desfazer derrubava a protecao que ja existia nessas 4 tabelas.
+       AND NOT (t.tgname = 'trg_aa_arquivo_so_pelo_servidor'
+                AND c.relname IN ('cameras', 'nvrs', 'registered_persons', 'face_embeddings'))
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
   END LOOP;
