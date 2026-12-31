@@ -329,7 +329,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           STABLE
           SECURITY DEFINER
           SET search_path = public
-          AS $$
+          AS $corpo$
             WITH linhas AS (
               SELECT 'alerts' AS t, user_id, "timestamp" AS quando, archived_at, archived_by, archived_reason
                 FROM public.alerts WHERE archived_at IS NOT NULL AND user_id = auth.uid()
@@ -365,7 +365,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           STABLE
           SECURITY DEFINER
           SET search_path = public
-          AS $$
+          AS $corpo$
           BEGIN
             IF NOT public.has_role(auth.uid(), 'admin') THEN
               RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
@@ -398,14 +398,14 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
              ORDER BY l.em DESC
              LIMIT 200;
           END;
-          $$;
+          $corpo$;
 
           CREATE OR REPLACE FUNCTION public.desarquivar(_tabela text, _arquivado_em timestamptz, _dono uuid)
           RETURNS integer
           LANGUAGE plpgsql
           SECURITY DEFINER
           SET search_path = public
-          AS $$
+          AS $corpo$
           DECLARE
             _n integer;
           BEGIN
@@ -435,7 +435,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
             END IF;
             RETURN _n;
           END;
-          $$;
+          $corpo$;
 
           REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon;
           REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon;
