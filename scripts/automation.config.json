@@ -7,7 +7,9 @@
     "scripts/maintenance/maintenance.unit.mjs",
     "scripts/graphify-local.unit.mjs",
     "scripts/autofix-lint/run.test.mjs",
-    "scripts/ci/check-uptime.test.mjs"
+    "scripts/ci/check-uptime.test.mjs",
+    "scripts/montar-migration.test.mjs",
+    "scripts/check-lighthouse-budget.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -3081,12 +3083,11 @@
       "reason": "Compara o relatorio do Lighthouse com lighthouse-budgets.json; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
     },
     {
-      "id": "legacy-6077f62a93a68c2f",
-      "kind": "legacy",
+      "id": "legacy-e070-budget-teste",
+      "kind": "test",
       "files": ["scripts/check-lighthouse-budget.test.mjs"],
       "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
-      "triggers": ["manual"],
-      "reason": "Teste do comparador de orcamento do Lighthouse; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+      "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
     },
     {
       "id": "e169-esquema-de-versao",
@@ -3109,6 +3110,13 @@
       "kind": "test",
       "files": ["scripts/ci/check-uptime.test.mjs"],
       "manual": ["node", "--test", "scripts/ci/check-uptime.test.mjs"],
+      "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
+    },
+    {
+      "id": "montar-migration",
+      "kind": "test",
+      "files": ["scripts/montar-migration.mjs", "scripts/montar-migration.test.mjs"],
+      "manual": ["node", "scripts/montar-migration.mjs"],
       "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
     }
   ],

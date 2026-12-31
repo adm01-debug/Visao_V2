@@ -55,11 +55,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export SUPABASE_ACCESS_TOKEN=$(grep -m1 -oiE "sbp_[a-z0-9]+" \
   "/home/joaquim_ataides/projetos/00 - Supabase - Credenciais/Visao_V2.txt")
 
-# 1. migration (transacional, ON_ERROR_STOP)
-PGPASSWORD="$(grep -m1 'Senha Postgree:' "/home/joaquim_ataides/projetos/00 - Supabase - Credenciais/Visao_V2.txt" | sed 's/^Senha Postgree: //' | tr -d '\r')" \
-psql -h aws-0-sa-east-1.pooler.supabase.com -p 6543 \
-  -U postgres.pmzxbffnbenkmzpnbehb -d postgres -v ON_ERROR_STOP=1 \
-  -f supabase/migrations/<arquivo>.sql
+# 1. migration: pelo fluxo do GitHub, a partir da main (AplicarMigration.md)
 
 # 2. edge
 supabase functions deploy <nome> --project-ref pmzxbffnbenkmzpnbehb --use-api
@@ -90,6 +86,6 @@ versões sem arquivo local. Hoje são quatro:
 20260731000000 20260731180000 20260731200000 20261202201000
 ```
 
-Por isso a aplicação é feita com `psql -f <arquivo>`. Se um dia for reparar,
+Por isso a aplicação é por arquivo, pelo fluxo de [AplicarMigration.md](AplicarMigration.md). Se um dia for reparar,
 `supabase migration repair --status reverted <versão>` **não** desfaz o DDL —
 só mexe no histórico.
