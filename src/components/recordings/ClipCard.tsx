@@ -1,4 +1,4 @@
-import { Video, Play, Camera, MoreHorizontal } from 'lucide-react';
+import { Video, Play, Camera, Eye, MoreHorizontal, Star, StarOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -14,8 +14,55 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Tables } from '@/integrations/supabase/types';
 
-export interface VideoClipWithCamera extends Tables<'video_clips'> {
+type MarcasDoClip = Pick<Tables<'video_clips'>, 'is_favorite' | 'is_viewed'>;
+
+export interface VideoClipWithCamera
+  extends Omit<Tables<'video_clips'>, keyof MarcasDoClip>, Partial<MarcasDoClip> {
   camera_name: string;
+}
+
+/** Banco sem a 20261231194500: as marcas não existem, e a tela não oferece o que não grava. */
+export const aceitaMarcas = (clip: VideoClipWithCamera) => clip.is_favorite !== undefined;
+
+interface MarcasMenuItemsProps {
+  clip: VideoClipWithCamera;
+  onToggleFavorite?: () => void;
+  onMarkViewed?: () => void;
+}
+
+/** Itens de menu iguais na grade e na lista. */
+export function MarcasMenuItems({ clip, onToggleFavorite, onMarkViewed }: MarcasMenuItemsProps) {
+  if (!aceitaMarcas(clip)) return null;
+  return (
+    <>
+      <DropdownMenuItem onClick={onToggleFavorite}>
+        {clip.is_favorite ? (
+          <StarOff className="w-4 h-4 mr-2" />
+        ) : (
+          <Star className="w-4 h-4 mr-2" />
+        )}
+        {clip.is_favorite ? 'Tirar das favoritas' : 'Favoritar'}
+      </DropdownMenuItem>
+      {!clip.is_viewed && (
+        <DropdownMenuItem onClick={onMarkViewed}>
+          <Eye className="w-4 h-4 mr-2" />
+          Marcar como vista
+        </DropdownMenuItem>
+      )}
+    </>
+  );
+}
+
+export function MarcasBadges({ clip }: { clip: VideoClipWithCamera }) {
+  if (!aceitaMarcas(clip)) return null;
+  return (
+    <>
+      {clip.is_favorite && (
+        <Star className="w-4 h-4 fill-warning text-warning" role="img" aria-label="Favorita" />
+      )}
+      {!clip.is_viewed && <Badge className="text-xs">Nova</Badge>}
+    </>
+  );
 }
 
 export function formatClipDuration(seconds: number | null): string {
@@ -30,9 +77,18 @@ interface ClipCardProps {
   isSelected: boolean;
   onSelect: (selected: boolean) => void;
   onPlay: () => void;
+  onToggleFavorite?: () => void;
+  onMarkViewed?: () => void;
 }
 
-export function ClipCard({ clip, isSelected, onSelect, onPlay }: ClipCardProps) {
+export function ClipCard({
+  clip,
+  isSelected,
+  onSelect,
+  onPlay,
+  onToggleFavorite,
+  onMarkViewed,
+}: ClipCardProps) {
   return (
     <Card
       className={cn(
@@ -61,6 +117,9 @@ export function ClipCard({ clip, isSelected, onSelect, onPlay }: ClipCardProps) 
         <Badge className="absolute bottom-2 right-2 bg-foreground/70 text-background">
           {formatClipDuration(clip.duration)}
         </Badge>
+        <div className="absolute bottom-2 left-2 flex items-center gap-1">
+          <MarcasBadges clip={clip} />
+        </div>
         <div
           className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity"
           onClick={(e) => e.stopPropagation()}
@@ -93,6 +152,11 @@ export function ClipCard({ clip, isSelected, onSelect, onPlay }: ClipCardProps) 
                 <Play className="w-4 h-4 mr-2" />
                 Reproduzir
               </DropdownMenuItem>
+              <MarcasMenuItems
+                clip={clip}
+                onToggleFavorite={onToggleFavorite}
+                onMarkViewed={onMarkViewed}
+              />
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

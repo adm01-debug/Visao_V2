@@ -14,7 +14,9 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Play,
+  Star,
   MoreHorizontal,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,7 +49,13 @@ import { format, startOfDay, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
-import { ClipCard, formatClipDuration } from '@/components/recordings/ClipCard';
+import {
+  aceitaMarcas,
+  ClipCard,
+  formatClipDuration,
+  MarcasBadges,
+  MarcasMenuItems,
+} from '@/components/recordings/ClipCard';
 import { VideoPlayerDialog } from '@/components/recordings/VideoPlayerDialog';
 import type { VideoClipWithCamera } from '@/components/recordings/ClipCard';
 import { RecordingsTimeline } from '@/components/recordings/RecordingsTimeline';
@@ -57,11 +65,14 @@ import { extractStoragePath, refreshClipUrls } from '@/lib/clipStorageUrls';
 
 type ViewMode = 'grid' | 'list' | 'timeline';
 type DateFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
+type MarkFilter = 'all' | 'favorites' | 'new';
+type Marcas = { is_favorite?: boolean; is_viewed?: boolean };
 
 interface RecordingFilters {
   searchQuery: string;
   cameraFilter: string;
   dateFilter: DateFilter;
+  markFilter: MarkFilter;
   [key: string]: unknown;
 }
 
@@ -69,6 +80,7 @@ const defaultRecordingFilters: RecordingFilters = {
   searchQuery: '',
   cameraFilter: 'all',
   dateFilter: 'week',
+  markFilter: 'all',
 };
 
 export function RecordingsPage() {
@@ -79,11 +91,17 @@ export function RecordingsPage() {
     useManagedFilters<RecordingFilters>({
       scope: 'recordings',
       defaults: defaultRecordingFilters,
-      labels: { searchQuery: 'busca', cameraFilter: 'câmera', dateFilter: 'período' },
+      labels: {
+        searchQuery: 'busca',
+        cameraFilter: 'câmera',
+        dateFilter: 'período',
+        markFilter: 'marcação',
+      },
     });
   const searchQuery = filters.searchQuery;
   const cameraFilter = filters.cameraFilter;
   const dateFilter = filters.dateFilter;
+  const markFilter = filters.markFilter;
   const [selectedClips, setSelectedClips] = useState<Set<string>>(new Set());
   const [playingClip, setPlayingClip] = useState<VideoClipWithCamera | null>(null);
   // Paths já re-assinados nesta montagem da página (anti-loop: createSignedUrl
@@ -138,9 +156,16 @@ export function RecordingsPage() {
   }, [loadClips]);
 
   const filteredClips = useMemo(() => {
-    if (!searchQuery) return clips;
-    return clips.filter((c) => c.camera_name.toLowerCase().includes(searchQuery.toLowerCase()));
-  }, [clips, searchQuery]);
+    const busca = searchQuery.toLowerCase();
+    return clips.filter(
+      (c) =>
+        c.camera_name.toLowerCase().includes(busca) &&
+        (markFilter === 'all' ||
+          !aceitaMarcas(c) ||
+          (markFilter === 'favorites' ? c.is_favorite : !c.is_viewed))
+    );
+  }, [clips, searchQuery, markFilter]);
+  const temMarcas = clips.some(aceitaMarcas);
 
   const totalPages = Math.ceil(filteredClips.length / itemsPerPage);
   const paginatedClips = filteredClips.slice(
@@ -242,6 +267,30 @@ export function RecordingsPage() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chave = id do clip (paths estáveis)
   }, [playingClip, refreshClipUrls]);
+
+  const marcar = useCallback(async (ids: string[], marcas: Marcas) => {
+    const { data, error } = await supabase
+      .from('video_clips')
+      .update(marcas)
+      .in('id', ids)
+      .select('id');
+    const gravados = new Set((data ?? []).map((c) => c.id));
+    if (error || gravados.size < ids.length) toast.error('Não foi possível marcar a gravação');
+    if (gravados.size === 0) return;
+    setClips((prev) => prev.map((c) => (gravados.has(c.id) ? { ...c, ...marcas } : c)));
+  }, []);
+
+  // Abrir a gravação é vê-la.
+  const abertaENova =
+    playingClip && aceitaMarcas(playingClip) && !playingClip.is_viewed ? playingClip.id : null;
+  useEffect(() => {
+    if (abertaENova) void marcar([abertaENova], { is_viewed: true });
+  }, [abertaENova, marcar]);
+
+  const marcarSelecionadas = async (marcas: Marcas) => {
+    await marcar([...selectedClips], marcas);
+    setSelectedClips(new Set());
+  };
 
   const handleSelectClip = (id: string, sel: boolean) =>
     setSelectedClips((p) => {
@@ -390,6 +439,28 @@ export function RecordingsPage() {
               <SelectItem value="all">Todos</SelectItem>
             </SelectContent>
           </Select>
+          {temMarcas && (
+            <Select
+              value={markFilter}
+              onValueChange={(v) => {
+                setFilters((prev) => ({ ...prev, markFilter: v as MarkFilter }));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger
+                className="w-[150px] border-border/40 bg-card/60"
+                aria-label="Filtrar por marcação"
+              >
+                <Star className="w-4 h-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas</SelectItem>
+                <SelectItem value="favorites">Favoritas</SelectItem>
+                <SelectItem value="new">Novas</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           {hasActiveFilters && (
             <Button
               variant="ghost"
@@ -450,6 +521,26 @@ export function RecordingsPage() {
             <span className="text-sm text-muted-foreground">
               Selecionar todos ({paginatedClips.length})
             </span>
+            {temMarcas && selectedClips.size > 0 && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void marcarSelecionadas({ is_favorite: true })}
+                >
+                  <Star className="w-4 h-4 mr-2" />
+                  Favoritar ({selectedClips.size})
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void marcarSelecionadas({ is_viewed: true })}
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  Marcar como vistas ({selectedClips.size})
+                </Button>
+              </>
+            )}
           </div>
         )}
 
@@ -492,6 +583,8 @@ export function RecordingsPage() {
                 isSelected={selectedClips.has(clip.id)}
                 onSelect={(s) => handleSelectClip(clip.id, s as boolean)}
                 onPlay={() => setPlayingClip(clip)}
+                onToggleFavorite={() => void marcar([clip.id], { is_favorite: !clip.is_favorite })}
+                onMarkViewed={() => void marcar([clip.id], { is_viewed: true })}
               />
             ))}
           </div>
@@ -546,6 +639,7 @@ export function RecordingsPage() {
                       <Badge variant="secondary" className="text-xs">
                         {clip.status}
                       </Badge>
+                      <MarcasBadges clip={clip} />
                     </div>
                   </div>
                   <DropdownMenu>
@@ -559,6 +653,13 @@ export function RecordingsPage() {
                         <Play className="w-4 h-4 mr-2" />
                         Reproduzir
                       </DropdownMenuItem>
+                      <MarcasMenuItems
+                        clip={clip}
+                        onToggleFavorite={() =>
+                          void marcar([clip.id], { is_favorite: !clip.is_favorite })
+                        }
+                        onMarkViewed={() => void marcar([clip.id], { is_viewed: true })}
+                      />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardContent>
