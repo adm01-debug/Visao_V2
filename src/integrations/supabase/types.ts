@@ -9005,6 +9005,8 @@ export type Database = {
           end_time: string | null
           file_url: string | null
           id: string
+          is_favorite: boolean
+          is_viewed: boolean
           start_time: string
           status: string
           storage_path: string | null
@@ -9019,6 +9021,8 @@ export type Database = {
           end_time?: string | null
           file_url?: string | null
           id?: string
+          is_favorite?: boolean
+          is_viewed?: boolean
           start_time: string
           status?: string
           storage_path?: string | null
@@ -9033,6 +9037,8 @@ export type Database = {
           end_time?: string | null
           file_url?: string | null
           id?: string
+          is_favorite?: boolean
+          is_viewed?: boolean
           start_time?: string
           status?: string
           storage_path?: string | null
