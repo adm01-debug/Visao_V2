@@ -27,7 +27,6 @@ import {
   RefreshCw,
   AlertTriangle,
 } from 'lucide-react';
-import { exportToCSV, exportToPDF } from '@/lib/exportUtils';
 import { NvrChannelsList } from './nvr/NvrChannelsList';
 import { NvrChannelsMosaic } from './nvr/NvrChannelsMosaic';
 import { NvrChannelFullscreen } from './nvr/NvrChannelFullscreen';
