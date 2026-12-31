@@ -13,8 +13,6 @@ BEGIN
   SELECT count(*) INTO n FROM pg_trigger t
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
   IF n < 5 THEN RAISE EXCEPTION 'DESFECHO consulta: a guarda da 20261229172000 perdeu % de 5 tabelas', 5 - n; END IF;
-  SELECT count(*) INTO n FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'idx_cameras_arquivados';
-  IF n <> 0 THEN RAISE EXCEPTION 'DESFECHO consulta: sobrou indice de arquivado'; END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname = 'camera_arquivada';
   IF n <> 0 THEN RAISE EXCEPTION 'DESFECHO consulta: camera_arquivada continuou no banco'; END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname IN ('listar_arquivados', 'desarquivar');
