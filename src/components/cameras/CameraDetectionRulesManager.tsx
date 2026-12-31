@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Loader2, Plus, Trash2, Pencil, ShieldAlert } from 'lucide-react';
+import { Loader2, Plus, Pencil, ShieldAlert } from 'lucide-react';
 import {
   useCameraDetectionRules,
   type CameraDetectionRule,
@@ -146,7 +146,7 @@ interface Props {
 }
 
 export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, cameraName }: Props) {
-  const { rules, loading, error, canWrite, createRule, updateRule, deleteRule, toggleRule } =
+  const { rules, loading, error, canWrite, createRule, updateRule, toggleRule } =
     useCameraDetectionRules(open ? cameraId : null);
   const [zones, setZones] = useState<ZoneOption[]>([]);
   const [editing, setEditing] = useState<CameraDetectionRule | null>(null);
@@ -497,14 +497,6 @@ export function CameraDetectionRulesManager({ open, onOpenChange, cameraId, came
                       disabled={!canWrite}
                     >
                       <Pencil className="h-3 w-3" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => void deleteRule(rule.id)}
-                      disabled={!canWrite}
-                    >
-                      <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
                 </div>
