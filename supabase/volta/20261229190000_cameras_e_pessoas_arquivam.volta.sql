@@ -3,17 +3,38 @@
 -- Volta com zero arquivados nestas quatro tabelas; senão, desfaça antes.
 -- O que esta migration substituiu é devolvido como estava: o índice cameras_nvr_channel_unique sem o
 -- filtro. As funções de arquivamento da 20261229172000_limpar_dados_arquiva (tg_arquivar_no_lugar_de_excluir,
--- resumo_arquivados, listar_arquivados, desarquivar) NÃO são recriadas aqui de propósito: pertencem
--- àquela migration. Depois desta volta, rode a volta da 170000, se ela estiver no banco.
+-- resumo_arquivados, listar_arquivados, desarquivar) voltam ao texto daquela migration: sem elas,
+-- depois deste desfazer ninguém desarquivava alerta. Depois desta volta, rode a volta da 170000.
 --
 -- Os gatilhos dinâmicos (trg_ab_recusa_*) são descobertos por catálogo, porque a lista depende das
 -- chaves estrangeiras que existirem no banco.
 
 BEGIN;
 
+-- A devolução de câmera, gravador e pessoa morre com esta entrega. Se sobrou algo arquivado, o
+-- desfazer pararia no meio: recusa antes de mexer em qualquer coisa.
+DO $$
+DECLARE
+  _t text;
+  _restou bigint;
+BEGIN
+  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'registered_persons', 'face_embeddings'] LOOP
+    CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = _t AND column_name = 'archived_at'
+    );
+    EXECUTE format('SELECT count(*) FROM public.%I WHERE archived_at IS NOT NULL', _t) INTO _restou;
+    IF _restou <> 0 THEN
+      RAISE EXCEPTION 'public.% tem % item(ns) arquivado(s): desarquive antes de desfazer', _t, _restou
+        USING ERRCODE = '55000';
+    END IF;
+  END LOOP;
+END $$;
+
 -- Acesso à função depende também do EXECUTE nativo de PUBLIC: recriar com CREATE FUNCTION
 -- devolve esse EXECUTE sem ninguém ver. Guarda o estado exato (ACL da função) de cada
--- função que a restauração vairecriar, antes de qualquer DROP.
+-- função que a restauração vai recriar, antes de qualquer DROP.
 DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
 CREATE TABLE public.desfazer_20261229190000_acl AS
 SELECT p.oid::regprocedure::text AS funcao, p.proacl
@@ -212,6 +233,148 @@ BEGIN
   -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
   DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
   DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
+END $$;
+
+-- Devolve as três funções de arquivamento ao texto da 20261229172000_limpar_dados_arquiva. Nesta
+-- entrega elas filtram câmera, gravador e pessoa; aquelas tabelas perdem a coluna neste desfazer,
+-- e por isso ele já recusou acima se havia algo arquivado.
+CREATE OR REPLACE FUNCTION public.resumo_arquivados(
+  _tabelas text[],
+  _desde timestamptz DEFAULT NULL,
+  _ate timestamptz DEFAULT NULL
+)
+RETURNS TABLE (tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  WITH linhas AS (
+    SELECT 'alerts' AS t, user_id, "timestamp" AS quando, archived_at, archived_by, archived_reason
+      FROM public.alerts WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
+    SELECT 'analysis_history', user_id, "timestamp", archived_at, archived_by, archived_reason
+      FROM public.analysis_history WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
+    SELECT 'recognition_logs', user_id, "timestamp", archived_at, archived_by, archived_reason
+      FROM public.recognition_logs WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
+    SELECT 'zone_events', user_id, "timestamp", archived_at, archived_by, archived_reason
+      FROM public.zone_events WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+    UNION ALL
+    SELECT 'zones', user_id, NULL, archived_at, archived_by, archived_reason
+      FROM public.zones WHERE archived_at IS NOT NULL AND user_id = auth.uid()
+  )
+  SELECT l.t, count(*), l.archived_at, CASE WHEN l.archived_by IS NULL THEN 'API' ELSE coalesce(max(p.full_name), 'conta sem nome') END, l.archived_reason
+    FROM linhas l
+    LEFT JOIN public.profiles p ON p.user_id = l.archived_by
+   WHERE l.t = ANY (_tabelas)
+     AND (_desde IS NULL OR l.quando IS NULL OR l.quando >= _desde)
+     AND (_ate IS NULL OR l.quando IS NULL OR l.quando <= _ate)
+   GROUP BY l.t, l.archived_at, l.archived_by, l.archived_reason
+   ORDER BY l.archived_at DESC;
+$$;
+
+CREATE OR REPLACE FUNCTION public.listar_arquivados()
+RETURNS TABLE (
+  tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
+  dono uuid, dono_nome text
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  WITH linhas AS (
+    SELECT 'alerts'::text AS t, a.user_id AS u, a.archived_at AS em, a.archived_by AS por, a.archived_reason AS pq
+      FROM public.alerts a WHERE a.archived_at IS NOT NULL
+    UNION ALL
+    SELECT 'analysis_history', h.user_id, h.archived_at, h.archived_by, h.archived_reason
+      FROM public.analysis_history h WHERE h.archived_at IS NOT NULL
+    UNION ALL
+    SELECT 'recognition_logs', r.user_id, r.archived_at, r.archived_by, r.archived_reason
+      FROM public.recognition_logs r WHERE r.archived_at IS NOT NULL
+    UNION ALL
+    SELECT 'zones', z.user_id, z.archived_at, z.archived_by, z.archived_reason
+      FROM public.zones z WHERE z.archived_at IS NOT NULL
+    UNION ALL
+    -- Evento arquivado por si; o que foi com a zona volta com ela.
+    SELECT 'zone_events', e.user_id, e.archived_at, e.archived_by, e.archived_reason
+      FROM public.zone_events e
+      LEFT JOIN public.zones z ON z.id = e.zone_id
+     WHERE e.archived_at IS NOT NULL AND z.archived_at IS DISTINCT FROM e.archived_at
+  )
+  SELECT l.t, count(*), l.em, CASE WHEN l.por IS NULL THEN 'API' ELSE coalesce(max(q.full_name), 'conta sem nome') END, l.pq, l.u, max(d.full_name)
+    FROM linhas l
+    LEFT JOIN public.profiles q ON q.user_id = l.por
+    LEFT JOIN public.profiles d ON d.user_id = l.u
+   GROUP BY l.t, l.em, l.por, l.pq, l.u
+   ORDER BY l.em DESC
+   LIMIT 200;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.desarquivar(_tabela text, _arquivado_em timestamptz, _dono uuid)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  _n integer;
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin') THEN
+    RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
+  END IF;
+  IF _tabela IS NULL
+     OR _tabela NOT IN ('alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events') THEN
+    RAISE EXCEPTION 'Tabela desconhecida' USING ERRCODE = '22023';
+  END IF;
+  IF _tabela = 'zones' THEN
+    UPDATE public.zone_events e
+       SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
+      FROM public.zones z
+     WHERE z.id = e.zone_id AND z.user_id = _dono
+       AND z.archived_at = _arquivado_em AND e.archived_at = _arquivado_em;
+  END IF;
+  EXECUTE format(
+    'UPDATE public.%I SET archived_at = NULL, archived_by = NULL, archived_reason = NULL
+      WHERE archived_at = $1 AND user_id = $2', _tabela)
+    USING _arquivado_em, _dono;
+  GET DIAGNOSTICS _n = ROW_COUNT;
+  IF _n > 0 THEN
+    INSERT INTO public.audit_logs (user_id, action, entity_type, details)
+    VALUES (auth.uid(), 'dados.desarquivados', _tabela,
+            jsonb_build_object('linhas', _n, 'arquivado_em', _arquivado_em, 'dono', _dono));
+  END IF;
+  RETURN _n;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.desarquivar(text, timestamptz, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.listar_arquivados() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authenticated;
+
+-- Devolve a chave do alerta como estava antes da entrega (a guarda acima já garantiu que nada
+-- apontava para câmera apagada com CASCADE: não há o que perder).
+DO $$
+DECLARE
+  _def text;
+BEGIN
+  SELECT definicao INTO _def FROM public.desfazer_20261229190000_chaves WHERE conname = 'alerts_camera_id_fkey';
+  IF _def IS NOT NULL THEN
+    ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
+    EXECUTE format('ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey %s', _def);
+  END IF;
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_chaves;
 END $$;
 
 COMMIT;

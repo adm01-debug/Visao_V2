@@ -70,38 +70,68 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  _quem uuid;
+  _sub text;
+  _cams uuid[];
 BEGIN
+  -- A marca vem da sessao. auth.uid() nao serve aqui: o gatilho de guarda da 20261229172000 roda antes e
+  -- deixa a sessao sem o schema auth no caminho, entao o auth.uid() carregado le a outra chave do login
+  -- (request.jwt.claim.sub) e devolve vazio. O painel exclui como authenticated e as rotinas (service_role,
+  -- chave de servico, tarefa agendada) com outro papel: nenhuma delas manda login, entao ficam sem marca.
+  _sub := nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub';
+  IF _sub ~ '^[0-9a-fA-F-]{36}$' THEN
+    _quem := _sub::uuid;
+  ELSE
+    _quem := NULL; -- rotina do servidor: sem login, arquiva sem marca
+  END IF;
   EXECUTE format(
-    'UPDATE public.%I SET archived_at = now(), archived_by = auth.uid(), archived_reason = $2
+    'UPDATE public.%I SET archived_at = now(), archived_by = $3, archived_reason = $2
       WHERE id = $1 AND archived_at IS NULL', TG_TABLE_NAME)
-    USING OLD.id, 'Excluído na lista';
+    USING OLD.id, 'Excluído na lista', _quem;
+
+  -- Os alertas largam a camera antes da marca: com ON DELETE SET NULL, quem largava era a propria
+  -- exclusao; como ela nao acontece mais, o alerta ficaria preso a uma camera que saiu da lista. O nome
+  -- continua gravado na linha do alerta, e quem voltar a camera pela marca tambem recupera o vinculo.
+  IF TG_TABLE_NAME = 'cameras' THEN
+    UPDATE public.alerts SET camera_id = NULL WHERE camera_id = OLD.id;
+  ELSIF TG_TABLE_NAME = 'nvrs' THEN
+    UPDATE public.alerts SET camera_id = NULL
+     WHERE camera_id IN (SELECT c.id FROM public.cameras c WHERE c.nvr_id = OLD.id);
+  END IF;
 
   -- O que é da linha vai junto, com a mesma marca: é por ela que volta. Gravador leva as câmeras,
   -- câmera leva as zonas, zona leva os eventos, pessoa leva os rostos.
+  -- As câmeras do gravador sao marcadas antes, de uma vez: sem isso o gatilho de cada camera arquivaria
+  -- as proprias zonas de novo, a cada linha, e a limpeza de 50 mil eventos ficava 50 mil vezes mais cara.
+  IF TG_TABLE_NAME = 'nvrs' THEN
+    UPDATE public.cameras
+       SET archived_at = now(), archived_by = _quem, archived_reason = 'Excluído na lista'
+     WHERE nvr_id = OLD.id AND archived_at IS NULL;
+  END IF;
+  SELECT array_agg(c.id) INTO _cams
+    FROM public.cameras c
+   WHERE c.archived_at IS NOT NULL
+     AND (CASE TG_TABLE_NAME WHEN 'nvrs' THEN c.nvr_id = OLD.id ELSE c.id = OLD.id END);
   IF TG_TABLE_NAME IN ('nvrs', 'cameras') THEN
     UPDATE public.zone_events e
-       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+       SET archived_at = now(), archived_by = _quem, archived_reason = 'Excluído na lista'
       FROM public.zones z
       JOIN public.cameras c ON c.id = z.camera_id
      WHERE z.id = e.zone_id AND z.archived_at IS NULL AND e.archived_at IS NULL
-       AND OLD.id = CASE TG_TABLE_NAME WHEN 'nvrs' THEN c.nvr_id ELSE c.id END;
+       AND c.id = ANY (_cams);
     UPDATE public.zones z
-       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+       SET archived_at = now(), archived_by = _quem, archived_reason = 'Excluído na lista'
       FROM public.cameras c
      WHERE c.id = z.camera_id AND z.archived_at IS NULL
-       AND OLD.id = CASE TG_TABLE_NAME WHEN 'nvrs' THEN c.nvr_id ELSE c.id END;
-    IF TG_TABLE_NAME = 'nvrs' THEN
-      UPDATE public.cameras
-         SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
-       WHERE nvr_id = OLD.id AND archived_at IS NULL;
-    END IF;
+       AND c.id = ANY (_cams);
   ELSIF TG_TABLE_NAME = 'zones' THEN
     UPDATE public.zone_events
-       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+       SET archived_at = now(), archived_by = _quem, archived_reason = 'Excluído na lista'
      WHERE zone_id = OLD.id AND archived_at IS NULL;
   ELSIF TG_TABLE_NAME = 'registered_persons' THEN
     UPDATE public.face_embeddings
-       SET archived_at = now(), archived_by = auth.uid(), archived_reason = 'Excluído na lista'
+       SET archived_at = now(), archived_by = _quem, archived_reason = 'Excluído na lista'
      WHERE person_id = OLD.id AND archived_at IS NULL;
   END IF;
   RETURN NULL; -- a exclusão não acontece
@@ -117,8 +147,7 @@ BEGIN
     EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
     EXECUTE format(
       'CREATE TRIGGER trg_aa_arquivar_no_lugar_de_excluir BEFORE DELETE ON public.%I
-         FOR EACH ROW WHEN (current_user IN (''authenticated'', ''anon'', ''service_role''))
-         EXECUTE FUNCTION public.tg_arquivar_no_lugar_de_excluir()', _t);
+         FOR EACH ROW EXECUTE FUNCTION public.tg_arquivar_no_lugar_de_excluir()', _t);
     EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
     EXECUTE format(
       'CREATE TRIGGER trg_aa_arquivo_so_pelo_servidor BEFORE INSERT OR UPDATE ON public.%I
@@ -346,6 +375,19 @@ BEGIN
    LIMIT 200;
 END;
 $$;
+
+-- Apagar câmera não pode levar o histórico: a chave do alerta tinha ON DELETE CASCADE nos modelos
+-- antigos e apagava junto. Passa a soltar a referência. Desfazer: guarda a definição e devolve.
+DROP TABLE IF EXISTS public.desfazer_20261229190000_chaves;
+CREATE TABLE public.desfazer_20261229190000_chaves AS
+SELECT conrelid::regclass AS tabela, conname, pg_get_constraintdef(oid) AS definicao
+  FROM pg_constraint
+ WHERE contype = 'f' AND conrelid = 'public.alerts'::regclass
+   AND conname = 'alerts_camera_id_fkey';
+
+ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
+ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
+  REFERENCES public.cameras(id) ON DELETE SET NULL;
 
 CREATE OR REPLACE FUNCTION public.desarquivar(_tabela text, _arquivado_em timestamptz, _dono uuid)
 RETURNS integer
