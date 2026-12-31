@@ -24,8 +24,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
   -- existe depois de aplicada e o desfazer a apaga, entao nao serve de referencia aqui.
   SELECT count(*) INTO a2 FROM pg_trigger
    WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
-  -- Gatilhos que guardam o arquivamento contra gravar direto so nas 4 tabelas da entrega.
-  SELECT count(*) INTO a3 FROM pg_trigger
+  -- Original dos gatilhos das 4 telas da entrega. A entrega os apaga ao aplicar (o desfazer os
+  -- devolve); o numero de antes tem de ser o da producao de hoje, nao um 4 escrito na mao.
+  SELECT count(*) INTO a3 FROM pg_trigger t
    WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal
      AND tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
                      'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
