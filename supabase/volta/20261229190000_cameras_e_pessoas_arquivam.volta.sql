@@ -296,8 +296,40 @@ BEGIN
       EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
       EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
     END LOOP;
-    -- tg_arquivo_so_pelo_servidor e da 20261229172000 e nao cita archived_at: fica no banco (com
-    -- os gatilhos de registered_persons), senao reaplicar a entrega acusa 'dependencia ausente'.
+    -- tg_arquivo_so_pelo_servidor (da 20261229172000) cita archived_at: as tabelas de cadastro
+    -- NAO a usam (os gatilhos trg_aa_* que esta entrega criou nelas ja sairam acima); em
+    -- registered_persons os gatilhos da 20261230200000 continuam usando, entao a funcao fica.
+    -- tg_arquivar_no_lugar_de_excluir volta ao texto que a 20261230200000 aplicou: sem os gatilhos
+    -- nas tabelas de cadastro, so marca registered_persons/registered_plates.
+    IF to_regprocedure('public.tg_arquivar_no_lugar_de_excluir()') IS NOT NULL THEN
+      EXECUTE $corpo$
+CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+DECLARE
+  _quem uuid;
+  _sub text;
+BEGIN
+  _sub := nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub';
+  IF _sub ~ '^[0-9a-fA-F-]{36}$' THEN
+    _quem := _sub::uuid;
+  ELSE
+    _quem := NULL;
+  END IF;
+  IF TG_TABLE_NAME IN ('registered_persons', 'registered_plates') THEN
+    EXECUTE format(
+      'UPDATE public.%I SET archived_at = now(), archived_by = $3, archived_reason = $2
+        WHERE id = $1 AND archived_at IS NULL', TG_TABLE_NAME)
+      USING OLD.id, 'Excluido na lista', _quem;
+  END IF;
+  RETURN NULL;
+END;
+$fn$;
+$corpo$;
+    END IF;
   END IF;
 
   FOR _v IN
