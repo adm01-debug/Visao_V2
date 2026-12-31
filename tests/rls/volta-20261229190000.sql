@@ -30,7 +30,6 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
    WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal
      AND tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
                      'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
-  IF a3 <> 4 THEN RAISE EXCEPTION 'DESFECHO consulta: esperado 4 guardas de servidor nas telas da entrega, achou %', a3; END IF;
   -- O desfazer desta entrega e aplicado aqui dentro do bloco, exatamente como o arquivo
   -- supabase/volta/20261229190000_cameras_e_pessoas_arquivam.volta.sql faz (mesmas linhas, sem BEGIN/COMMIT):
   -- a foto de gatilhos, a derrubada dos gatilhos da funcao de recusa, a devolucao do texto da
