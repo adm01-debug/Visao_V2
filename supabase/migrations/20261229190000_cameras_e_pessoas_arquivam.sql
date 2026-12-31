@@ -378,6 +378,18 @@ $$;
 
 -- Gatilhos de arquivar/recusar que ja existiam em outras tabelas: o desfazer desta entrega tem de
 -- devolve-los com o texto original. Guarda o texto antes de recriar qualquer um deles.
+-- Só os que a 20261229172000 ja tinha criado voltam no desfazer (a lista abaixo); o resto da foto
+-- fica para a volta só dos trg_ab_recusa_*, que o desfazer derruba.
+DROP TABLE IF EXISTS public.gatilhos_20261229190000_antes;
+CREATE TABLE public.gatilhos_20261229190000_antes AS
+SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao
+  FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+ WHERE c.relnamespace = 'public'::regnamespace
+   AND NOT t.tgisinternal
+   AND t.tgname LIKE 'trg_ab\_%';
+ALTER TABLE public.gatilhos_20261229190000_antes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.gatilhos_20261229190000_antes FROM PUBLIC, anon, authenticated;
+
 DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
 CREATE TABLE public.desfazer_20261229190000_gatilhos AS
 SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao
