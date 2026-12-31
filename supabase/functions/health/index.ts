@@ -5,6 +5,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { withTimeout, TimeoutError } from '../_shared/timeout.ts';
+import { estadoDoLimitePersistente } from '../_shared/rateLimiter.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -105,6 +106,9 @@ Deno.serve(async (req) => {
         ...(data as object),
         status: finalStatus,
         circuits: { recent_transitions: circuits, any_open: anyOpen },
+        // E115: `memoria` quer dizer limite por instancia, nao por usuario — a
+        // funcao `consume_rate_limit` nao esta em producao (medido em 31/12).
+        rate_limit_persistente: estadoDoLimitePersistente(),
         latency_ms: latency,
         version: 'v24',
       }),

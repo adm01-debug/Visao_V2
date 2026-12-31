@@ -3,7 +3,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { exigirPapelDeAnalise } from '../_shared/papelDaAnalise.ts';
 import { detectFacesSchema, validateInput } from '../_shared/validation.ts';
-import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
+import {
+  RATE_LIMITS,
+  cabecalhosDoModo,
+  checkRateLimitPersistente,
+} from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithTimeout, DEFAULT_TIMEOUTS } from '../_shared/timeout.ts';
 import {
@@ -125,6 +129,10 @@ serve(async (req: Request) => {
   );
   if (!rl.allowed) return rl.response;
 
+  // E115: o modo do limitador (banco ou memoria) vai na resposta, para a queda
+  // para a memoria ser visivel sem depender do log da instancia.
+  const cabecalhosComModo = cabecalhosDoModo(rl, corsHeaders);
+
   try {
     const rawBody = await req.json();
     const validation = validateInput(detectFacesSchema, rawBody, corsHeaders);
@@ -133,11 +141,13 @@ serve(async (req: Request) => {
     const traceId = req.headers.get('x-request-id') || undefined;
 
     log.info('Detecting faces', { minConfidence, maxFaces, traceId });
-    const result = await detectFaces(imageBase64, minConfidence, maxFaces);
+    // O schema tem `.default()`, mas o tipo de entrada ainda deixa os campos
+    // opcionais; `detectFaces` exige os dois. O zod ja aplicou o padrao.
+    const result = await detectFaces(imageBase64, minConfidence ?? 0.5, maxFaces ?? 10);
     log.info('Detection complete', { count: result.count });
 
     return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       status: result.success ? 200 : 400,
     });
   } catch (error) {
@@ -147,7 +157,7 @@ serve(async (req: Request) => {
         success: false,
         error: error instanceof Error ? error.message : 'Internal error',
       }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      { headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' }, status: 500 }
     );
   }
 });
