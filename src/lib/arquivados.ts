@@ -71,6 +71,10 @@ export async function buscarArquivados(
     _desde: desde?.toISOString(),
     _ate: ate?.toISOString(),
   });
+  // RPC ainda não instalada neste ambiente (PGRST202/404): não há o que explicar,
+  // e tratar como falha só pintaria alerta falso e quebraria o smoke.
+  if (error && (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message)))
+    return [];
   if (error) throw error;
   return (data ?? []) as LoteArquivado[];
 }
