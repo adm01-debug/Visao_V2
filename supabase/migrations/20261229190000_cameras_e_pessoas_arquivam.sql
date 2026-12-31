@@ -448,6 +448,32 @@ GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authent
 
 -- 6. Rotinas do servidor ignoram câmera arquivada ----------------------------------------------------
 -- Troca só o trecho, a partir do corpo que está no ar, e para se ele mudou.
+-- Guarda o corpo ORIGINAL (antes da troca) e o desfazer o devolve: sem isso o
+-- desfazer voltava um banco com funções de outras entregas derrubadas ou com mais
+-- linhas que o original. Ninguém do aplicativo mexe nesta tabela.
+CREATE TABLE IF NOT EXISTS public.desfazer_20261229190000_funcoes (
+  funcao text PRIMARY KEY,
+  corpo  text NOT NULL,
+  copiado_em timestamptz NOT NULL DEFAULT now()
+);
+REVOKE ALL ON TABLE public.desfazer_20261229190000_funcoes FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.desfazer_20261229190000_funcoes TO service_role;
+ALTER TABLE public.desfazer_20261229190000_funcoes ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO public.desfazer_20261229190000_funcoes (funcao, corpo)
+SELECT p.oid::regprocedure::text, pg_get_functiondef(p.oid)
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+ WHERE n.nspname = 'public'
+   AND p.proname IN (
+     'evaluate_and_restart_streams', 'evaluate_dwell_alerts', 'resolve_schedule_cameras',
+     'evaluate_vehicle_recurrence', 'detect_camera_clock_skew', 'correlate_backlog_root_cause',
+     'tick_timelapse_capture', 'authorize_ingest_publish', 'detect_stale_ingest_publishers',
+     'rule_eligible_io_port', 'get_camera_stream_url', 'get_camera_stream_url_v2',
+     'get_ptz_password', 'set_ptz_password', 'apply_camera_setup', 'import_settings_backup',
+     'tg_arquivar_no_lugar_de_excluir'
+   )
+ON CONFLICT (funcao) DO NOTHING;
+
 DO $$
 DECLARE
   _troca record;

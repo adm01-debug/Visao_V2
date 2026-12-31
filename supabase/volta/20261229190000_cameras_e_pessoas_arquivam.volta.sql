@@ -44,9 +44,17 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS "Câmera arquivada fica fora das telas" ON %I.%I', _v.esquema, _v.tabela);
   END LOOP;
 
-  -- As funções de outras entregas que chamam camera_arquivada() precisam sair antes. Só são
-  -- derrubadas as que dependem dela; as demais ficam. O RAISE NOTICE lista cada uma para quem roda
-  -- saber o que recriar (a volta da entrega dona do texto de antes).
+  -- As funções de outras entregas que chamam camera_arquivada() precisam sair antes, senão o
+  -- DROP esbarra nelas. Para cada uma, o corpo de ANTES de esta migration rodar é copiado para
+  -- public.desfazer_20261229190000_funcoes: desfazer é o caminho do arrependimento, e derrubar
+  -- função que a entrega não criou (authorize_ingest_publish, evaluate_vehicle_recurrence…)
+  -- deixava a produção pior do que estava. A cópia também é o que devolve essas funções na volta.
+  CREATE TABLE IF NOT EXISTS public.desfazer_20261229190000_funcoes (
+    funcao text PRIMARY KEY,
+    corpo  text NOT NULL,
+    copiado_em timestamptz NOT NULL DEFAULT now()
+  );
+
   FOR _v IN
     SELECT DISTINCT n.nspname AS esquema, p.proname AS nome
       FROM pg_proc p
@@ -56,9 +64,18 @@ BEGIN
        AND p.proname NOT LIKE 'tg_%'
        AND p.prosrc ILIKE '%camera_arquivada%'
   LOOP
-    RAISE NOTICE 'derrubada %.% antes de camera_arquivada', _v.esquema, _v.nome;
+    -- A migration já guardou o corpo de antes; aqui só se ele não estiver guardado
+    -- (banco que recebeu a migration antes desta versão do desfazer).
+    EXECUTE format(
+      'INSERT INTO public.desfazer_20261229190000_funcoes (funcao, corpo)
+       SELECT p.oid::regprocedure::text, pg_get_functiondef(p.oid)
+         FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = %L AND p.proname = %L
+       ON CONFLICT (funcao) DO NOTHING', _v.esquema, _v.nome);
+    RAISE NOTICE 'derrubada %.% antes de camera_arquivada (corpo guardado em public.desfazer_20261229190000_funcoes)', _v.esquema, _v.nome;
     EXECUTE format('DROP FUNCTION IF EXISTS %I.%I', _v.esquema, _v.nome);
   END LOOP;
+
 
   FOR _v IN
     SELECT c.conrelid::regclass::text AS filha, a.attname AS coluna
@@ -81,6 +98,9 @@ DO $$
 DECLARE
   _v record;
 BEGIN
+  -- Só os gatilhos criados por esta migration (trg_aa_*, trg_ab_*) e o de desarquivamento.
+  -- Gatilho de outra entrega sobre tg_arquivar_no_lugar_de_excluir (20261230200000) fica:
+  -- derrubá-lo apagaria trabalho alheio e o texto dele precisa continuar valendo.
   FOR _v IN
     SELECT c.relname AS filha, t.tgname AS gatilho
       FROM pg_trigger t
@@ -88,12 +108,9 @@ BEGIN
       JOIN pg_proc  p ON p.oid = t.tgfoid
       JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public'
-       AND p.proname IN (
-         'tg_arquivar_no_lugar_de_excluir',
-         'tg_recusa_item_arquivado',
-         'camera_arquivada'
-       )
+       AND p.proname IN ('tg_arquivar_no_lugar_de_excluir', 'tg_recusa_item_arquivado', 'camera_arquivada')
        AND NOT t.tgisinternal
+       AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%')
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
   END LOOP;
@@ -103,8 +120,10 @@ DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
 DROP FUNCTION IF EXISTS public.listar_arquivados();
 DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
 DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
-DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado() CASCADE;
-DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir() CASCADE;
+DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
+-- Esta migration fez "CREATE OR REPLACE" nesta função (que já existia desde a
+-- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
+DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
 
 DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
 CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channel_number)
@@ -129,10 +148,27 @@ BEGIN
       RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
       CONTINUE;
     END IF;
-    EXECUTE format(
-      'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
-      _t);
+  EXECUTE format(
+    'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
+    _t);
   END LOOP;
+END $$;
+
+-- A restauração fica por último: ela recria as funções de outras entregas (e a
+-- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
+-- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
+DO $$
+DECLARE
+  _v record;
+BEGIN
+  FOR _v IN
+    SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes ORDER BY funcao
+  LOOP
+    RAISE NOTICE 'devolvida %', _v.funcao;
+    EXECUTE _v.corpo;
+  END LOOP;
+  -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
 END $$;
 
 COMMIT;
