@@ -3,11 +3,18 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import {
   adminUsersInviteSchema,
   adminUsersNewLinkSchema,
+  adminUsersUnblockSchema,
   adminUsersUpdateRoleSchema,
   validateInput,
 } from '../_shared/validation.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
+import {
+  contaBloqueada,
+  reativarConta,
+  type ContaDeAcesso,
+  type ServidorDeContas,
+} from '../_shared/bloqueioDeConta.ts';
 import {
   convidarPessoa,
   convitePendente,
@@ -159,6 +166,7 @@ Deno.serve(async (req) => {
           last_sign_in_at: u.last_sign_in_at,
           email_confirmed_at: u.email_confirmed_at,
           convite_pendente: convitePendente(u),
+          bloqueada: contaBloqueada(u as ContaDeAcesso),
         };
       });
 
@@ -205,6 +213,22 @@ Deno.serve(async (req) => {
           targetUser: pedido.data.user_id,
           status,
         });
+        return new Response(JSON.stringify(corpo), {
+          status,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // REATIVAR conta bloqueada a pedido da própria pessoa (delete-my-account).
+      if (rawBody?.action === 'unblock') {
+        const pedido = validateInput(adminUsersUnblockSchema, rawBody, corsHeaders);
+        if (!pedido.success) return pedido.response;
+        const { status, corpo } = await reativarConta(
+          adminClient as unknown as ServidorDeContas,
+          pedido.data.user_id,
+          caller.id
+        );
+        log.info('User unblock', { adminId: caller.id, targetUser: pedido.data.user_id, status });
         return new Response(JSON.stringify(corpo), {
           status,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },

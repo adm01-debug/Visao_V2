@@ -37,6 +37,12 @@ export function maskString(input: string): string {
     '$1***'
   );
 
+  // Token de bot do Telegram, no caminho da chamada (`/bot<id>:<chave>/`) ou solto no texto.
+  out = out.replace(/(\/bot)[^/\s"'`<>]+(?=\/|$)/g, (m, inicio: string) =>
+    m.includes(':') ? `${inicio}***` : m
+  );
+  out = out.replace(/\b\d{6,12}:[A-Za-z0-9_-]{30,}/g, '***');
+
   // Authorization: Bearer <token>
   out = out.replace(/(Authorization:\s*Bearer\s+)([A-Za-z0-9._-]+)/gi, '$1***');
 
