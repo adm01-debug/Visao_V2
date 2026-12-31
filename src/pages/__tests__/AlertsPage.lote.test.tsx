@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 /**
- * E038 — as acoes em lote de alertas (marcar como lido/excluir) sao a
+ * E038 — as acoes em lote de alertas (marcar como lido/arquivar) sao a
  * permissao alerts.acknowledge. Um viewer, que so tem alerts.view, nao deve
  * ve-las; o operator, que tem a permissao, deve.
  */
@@ -36,6 +36,7 @@ vi.mock('@/components/PageMeta', () => ({ PageMeta: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const markAsRead = vi.fn(async () => {});
+const archiveAlerts = vi.fn(async () => {});
 
 vi.mock('@/hooks/useAlerts', () => ({
   useAlerts: () => ({
@@ -62,7 +63,7 @@ vi.mock('@/hooks/useAlerts', () => ({
     createAlert: vi.fn(),
     markAsRead,
     markAllAsRead: vi.fn(),
-    deleteAlert: vi.fn(),
+    archiveAlerts,
     unreadCount: 1,
   }),
 }));
@@ -88,14 +89,14 @@ describe('AlertsPage - acoes em lote (E038)', () => {
     state.loading = false;
   });
 
-  it('sem alerts.acknowledge nao mostra marcar como lido nem excluir', async () => {
+  it('sem alerts.acknowledge nao mostra marcar como lido nem arquivar', async () => {
     state.capabilities = new Set(['alerts.view']);
     renderPagina();
     await waitFor(() => expect(screen.getByText(/Mostrando/)).toBeDefined());
     selecionarPrimeiro();
     await waitFor(() => expect(screen.getByText(/alertas selecionados/)).toBeDefined());
     expect(screen.queryByText('Marcar como lidos')).toBeNull();
-    expect(screen.queryByText('Excluir')).toBeNull();
+    expect(screen.queryByText('Arquivar')).toBeNull();
     // o Cancelar sempre existe, para ninguem ficar preso na selecao
     expect(screen.getByText('Cancelar')).toBeDefined();
   });
@@ -108,5 +109,18 @@ describe('AlertsPage - acoes em lote (E038)', () => {
     const botao = await screen.findByText('Marcar como lidos');
     fireEvent.click(botao);
     await waitFor(() => expect(markAsRead).toHaveBeenCalledWith('a1'));
+  });
+
+  it('com alerts.acknowledge arquiva os selecionados só depois de confirmar', async () => {
+    state.capabilities = new Set(['alerts.view', 'alerts.acknowledge']);
+    renderPagina();
+    await waitFor(() => expect(screen.getByText(/Mostrando/)).toBeDefined());
+    selecionarPrimeiro();
+    fireEvent.click(await screen.findByRole('button', { name: 'Arquivar' }));
+    expect(archiveAlerts).not.toHaveBeenCalled();
+    expect(await screen.findByText('Arquivar o alerta?')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Arquivar' }));
+    await waitFor(() => expect(archiveAlerts).toHaveBeenCalledWith(['a1']));
+    await waitFor(() => expect(screen.queryByText(/alertas selecionados/)).toBeNull());
   });
 });

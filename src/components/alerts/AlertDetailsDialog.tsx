@@ -1,4 +1,4 @@
-import { Camera, Check, EyeOff } from 'lucide-react';
+import { Archive, Camera, Check, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -17,6 +17,8 @@ interface AlertDetailsDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onMarkRead: () => void;
+  /** Ausente para quem não pode tratar alertas. */
+  onArchive?: () => void;
 }
 
 export function AlertDetailsDialog({
@@ -24,6 +26,7 @@ export function AlertDetailsDialog({
   isOpen,
   onClose,
   onMarkRead,
+  onArchive,
 }: AlertDetailsDialogProps) {
   if (!alert) return null;
 
@@ -88,6 +91,12 @@ export function AlertDetailsDialog({
                 </>
               )}
             </Button>
+            {onArchive && (
+              <Button variant="outline" onClick={onArchive}>
+                <Archive className="w-4 h-4 mr-2" />
+                Arquivar
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>

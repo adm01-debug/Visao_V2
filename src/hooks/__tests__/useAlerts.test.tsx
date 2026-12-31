@@ -5,6 +5,7 @@ const alertsRef: { current: unknown[] } = { current: [] };
 const insertSingle = vi.fn();
 const updateSingle = vi.fn();
 const deleteEq = vi.fn(async () => ({ error: null }));
+const deleteIn = vi.fn(async (): Promise<{ error: Error | null }> => ({ error: null }));
 let updateBuilder: { eq: ReturnType<typeof vi.fn> };
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -27,7 +28,7 @@ vi.mock('@/integrations/supabase/client', () => ({
         updateBuilder = b;
         return b;
       },
-      delete: () => ({ eq: deleteEq }),
+      delete: () => ({ eq: deleteEq, in: deleteIn }),
     }),
   },
 }));
@@ -75,6 +76,7 @@ describe('useAlerts', () => {
     insertSingle.mockReset();
     updateSingle.mockReset();
     deleteEq.mockClear();
+    deleteIn.mockClear();
     toastSuccess.mockClear();
     toastError.mockClear();
     toastInfo.mockClear();
@@ -164,5 +166,48 @@ describe('useAlerts', () => {
 
     expect(deleteEq).toHaveBeenCalledWith('id', 'a1');
     expect(result.current.alerts.map((a) => a.id)).toEqual(['a2']);
+  });
+
+  it('archiveAlerts manda todos num comando só e tira da lista', async () => {
+    alertsRef.current = [alert('a1'), alert('a2'), alert('a3')];
+    const { result } = renderHook(() => useAlerts());
+    await waitFor(() => expect(result.current.alerts).toHaveLength(3));
+
+    await act(async () => {
+      await result.current.archiveAlerts(['a1', 'a3']);
+    });
+
+    expect(deleteIn).toHaveBeenCalledTimes(1);
+    expect(deleteIn).toHaveBeenCalledWith('id', ['a1', 'a3']);
+    expect(toastSuccess).toHaveBeenCalledWith('2 alertas arquivados');
+    expect(result.current.alerts.map((a) => a.id)).toEqual(['a2']);
+  });
+
+  it('archiveAlerts com erro no banco mantém a lista', async () => {
+    alertsRef.current = [alert('a1')];
+    deleteIn.mockResolvedValueOnce({ error: new Error('sem permissão') });
+    const { result } = renderHook(() => useAlerts());
+    await waitFor(() => expect(result.current.alerts).toHaveLength(1));
+
+    await act(async () => {
+      await expect(result.current.archiveAlerts(['a1'])).rejects.toThrow();
+    });
+    expect(toastError).toHaveBeenCalled();
+    expect(result.current.alerts).toHaveLength(1);
+  });
+
+  it('archiveAlerts sem sinal guarda cada um na fila', async () => {
+    alertsRef.current = [alert('a1'), alert('a2')];
+    const { result } = renderHook(() => useAlerts());
+    await waitFor(() => expect(result.current.alerts).toHaveLength(2));
+    enfileirarSeOffline.mockResolvedValue(true);
+
+    await act(async () => {
+      await result.current.archiveAlerts(['a1', 'a2']);
+    });
+    expect(enfileirarSeOffline).toHaveBeenCalledTimes(2);
+    expect(deleteIn).not.toHaveBeenCalled();
+    expect(toastInfo).toHaveBeenCalledWith('na fila');
+    expect(result.current.alerts).toHaveLength(0);
   });
 });
