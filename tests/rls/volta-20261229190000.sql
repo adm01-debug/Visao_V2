@@ -153,7 +153,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           JOIN pg_namespace n ON n.oid = c.relnamespace
          WHERE n.nspname = 'public'
            AND NOT t.tgisinternal
-           AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure
+           AND t.tgfoid IN (SELECT oid FROM pg_proc WHERE proname = 'tg_recusa_item_arquivado')
       LOOP
         EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', _v.gatilho, _v.filha);
       END LOOP;
