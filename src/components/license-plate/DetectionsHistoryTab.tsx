@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Search, Download, AlertTriangle, X } from 'lucide-react';
+import { Search, AlertTriangle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useToast } from '@/hooks/use-toast';
 import { useManagedFilters } from '@/hooks/useManagedFilters';
 import type { PlateDetection } from './useLicensePlateData';
 
@@ -30,7 +29,6 @@ interface PlateHistoryFilters {
 const defaultPlateHistoryFilters: PlateHistoryFilters = { search: '' };
 
 export function DetectionsHistoryTab({ detections, onSearch }: Props) {
-  const { toast } = useToast();
   const { filters, setFilters, clearFilters, hasActiveFilters } =
     useManagedFilters<PlateHistoryFilters>({
       scope: 'license-plate-history',
@@ -38,26 +36,6 @@ export function DetectionsHistoryTab({ detections, onSearch }: Props) {
       labels: { search: 'busca' },
       onAfterClear: () => onSearch(''),
     });
-
-  const exportCSV = () => {
-    if (!detections.length) return;
-    const csv = ['Placa,Câmera,Confiança,Status,Data/Hora']
-      .concat(
-        detections.map(
-          (d) =>
-            `${d.plate},${d.camera_name},${(d.confidence * 100).toFixed(0)}%,${d.is_blacklisted ? 'Bloqueado' : 'Normal'},${format(new Date(d.timestamp), 'dd/MM/yyyy HH:mm:ss', { locale: ptBR })}`
-        )
-      )
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `deteccoes_${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast({ title: 'CSV exportado com sucesso!' });
-  };
 
   return (
     <Card className="border-border/40 bg-card/60">
@@ -83,10 +61,6 @@ export function DetectionsHistoryTab({ detections, onSearch }: Props) {
               Limpar
             </Button>
           )}
-          <Button variant="outline" onClick={exportCSV}>
-            <Download className="h-4 w-4 mr-2" />
-            Exportar CSV
-          </Button>
         </div>
         <Table>
           <TableHeader>
