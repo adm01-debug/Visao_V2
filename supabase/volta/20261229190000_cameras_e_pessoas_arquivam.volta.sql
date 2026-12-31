@@ -115,55 +115,87 @@ BEGIN
   END LOOP;
 
 
+  -- A recusa é derivada do catálogo (não só das chaves estrangeiras): tabela nova que herdou a
+  -- câmera, tabela de partição e tabela de outro projeto entram todas aqui, senão a função não sai.
+  -- A função só pode ir depois de TODO gatilho que a usa, e os de outras entregas (dwell_sessions,
+  -- rules, zone_events) precisam voltar ao texto original logo depois:
   FOR _v IN
-    SELECT c.conrelid::regclass::text AS filha, a.attname AS coluna
-      FROM pg_constraint c
-      JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
-     WHERE c.contype = 'f'
-       AND c.confrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
-                           'public.zones'::regclass, 'public.registered_persons'::regclass)
-       AND c.conrelid <> 'public.biometric_consent_events'::regclass
+    SELECT DISTINCT c.oid::regclass::text AS filha, t.tgname AS gatilho, t.tgfoid AS funcao
+      FROM pg_trigger t
+      JOIN pg_class c ON c.oid = t.tgrelid
+      JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = 'public'
+       AND NOT t.tgisinternal
+       AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure
   LOOP
-    EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', 'trg_ab_recusa_' || _v.coluna, _v.filha);
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', _v.gatilho, _v.filha);
   END LOOP;
 END $$;
 
 -- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho que vive em
 -- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer derruba só o que ESTA
 -- entrega acrescentou e devolve, com o texto original, o que ela recriou por cima.
-DO $$
+-- A devolução vem ANTES da derrubada (os nomes são os mesmos e derrubar depois apagaria o
+-- restaurado), e a recusa sai por último nesta ordem: gatilho → função.
+DO $desfazer$
 DECLARE
   _v record;
   _antigo text;
 BEGIN
   FOR _v IN
-    SELECT c.relname AS filha, t.tgname AS gatilho, t.tgfoid AS funcao
+    SELECT c.relname AS filha, t.tgname AS gatilho
       FROM pg_trigger t
       JOIN pg_class c ON c.oid = t.tgrelid
       JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public'
        AND NOT t.tgisinternal
-       AND (t.tgname LIKE 'trg_aa\\_%' OR t.tgname LIKE 'trg_ab\\_%')
+       AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%')
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
-    IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NOT NULL THEN
-      SELECT definicao INTO _antigo FROM public.desfazer_20261229190000_gatilhos
-       WHERE tabela = _v.filha AND tgname = _v.gatilho;
-      IF _antigo IS NOT NULL THEN
-        EXECUTE _antigo;
-        RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.gatilho, _v.filha;
-      END IF;
-    END IF;
   END LOOP;
-  DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
-  DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
+END $desfazer$;
+
+-- O que a 20261229172000 já tinha volta ao texto original (sem isso a exclusão nessas telas
+-- deixaria de arquivar); o que nasceu nesta entrega não tem original guardado e fica fora.
+DO $$
+DECLARE
+  _v record;
+  _achou boolean;
+BEGIN
+  -- A devolução é genérica: devolve o que tiver sido guardado antes de aplicar. A entrega guarda
+  -- aqui só a recusa que existia antes (de outras entregas); os trg_aa_ da 20261229172000 voltam no
+  -- bloco dos gatilhos, que é específico.
+  IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NOT NULL THEN
+    FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos LOOP
+      EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.tgname, _v.tabela);
+      EXECUTE _v.definicao;
+      RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
+    END LOOP;
+  END IF;
 END $$;
+
+-- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho que vive em
+-- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer derruba só o que ESTA
+-- entrega acrescentou, nesta ordem: devolve o original, derruba a entrega, devolve a foto dos
+-- trg_ab_recusa_* (que são gatilhos novos e não voltam) e só então a função de recusa sai.
+-- O DROP não pode ficar dentro de função (plpgsql não vê a dependência no cache de plano): vai em
+-- DROP direto, no fim do arquivo.
+DO $foto$
+DECLARE
+  _g record;
+BEGIN
+  IF to_regclass('public.gatilhos_20261229190000_antes') IS NULL THEN RETURN; END IF;
+  FOR _g IN SELECT tabela, tgname, definicao FROM public.gatilhos_20261229190000_antes LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _g.tgname, _g.tabela);
+    EXECUTE _g.definicao;
+  END LOOP;
+  DROP TABLE public.gatilhos_20261229190000_antes;
+END $foto$;
 
 DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
 DROP FUNCTION IF EXISTS public.listar_arquivados();
 DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
 DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
-DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
 -- Esta migration fez "CREATE OR REPLACE" nesta função (que já existia desde a
 -- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
 -- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
@@ -176,26 +208,10 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Gatilho de arquivar/recusar em tabela que ja existia antes da entrega: volta ao texto original.
--- Os que a propria 20261229172000 ja criava (alerts, analysis_history, recognition_logs, zones,
--- zone_events) tem de voltar: sem eles a exclusao nessas telas deixa de arquivar de novo. Os que
--- nasceram nesta migration nao tem original guardado e ficam fora (o desfazer os derruba).
+-- A devolução dos gatilhos originais já aconteceu acima (antes da derrubada); aqui só sai a foto.
 DO $$
-DECLARE
-  _v record;
-  _achou boolean;
 BEGIN
-  IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NULL THEN RETURN; END IF;
-  FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos LOOP
-    SELECT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
-                    WHERE c.relname = _v.tabela AND t.tgname = _v.tgname AND NOT t.tgisinternal) INTO _achou;
-    IF _achou THEN
-      EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.tgname, _v.tabela);
-    END IF;
-    EXECUTE _v.definicao;
-    RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
-  END LOOP;
-  DROP TABLE public.desfazer_20261229190000_gatilhos;
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
 END $$;
 
 DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
@@ -404,5 +420,7 @@ GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authent
 ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
 ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
   REFERENCES public.cameras(id) ON DELETE CASCADE;
+
+DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado() CASCADE;
 
 COMMIT;
