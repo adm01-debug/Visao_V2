@@ -32,6 +32,7 @@ import { OnboardingTour } from '@/components/OnboardingTour';
 import { PageMeta } from '@/components/PageMeta';
 import { useCameras, DbCamera } from '@/hooks/useCameras';
 import { useAlerts } from '@/hooks/useAlerts';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 import { useRules } from '@/hooks/useRules';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -97,6 +98,8 @@ export function DashboardV2() {
   const {
     alerts,
     loading: alertsLoading,
+    error: alertsError,
+    semDados: alertasSemDados,
     unreadCount,
     markAllAsRead,
     refetch: refetchAlerts,
@@ -327,10 +330,18 @@ export function DashboardV2() {
               />
               <StatsCard
                 title="Alertas"
-                value={activeAlerts}
-                subtitle={activeAlerts === 0 ? 'tudo limpo' : `${uiAlerts.length} total`}
+                value={alertasSemDados ? '—' : activeAlerts}
+                subtitle={
+                  alertasSemDados
+                    ? 'não carregou'
+                    : activeAlerts === 0
+                      ? alertsError
+                        ? 'não atualizou'
+                        : 'tudo limpo'
+                      : `${uiAlerts.length} total`
+                }
                 icon={AlertTriangle}
-                variant={alertVariant}
+                variant={alertasSemDados ? 'default' : alertVariant}
               />
               <StatsCard
                 title="Pessoas"
@@ -341,10 +352,10 @@ export function DashboardV2() {
               />
               <StatsCard
                 title="Segurança"
-                value={`${clampedScore}%`}
-                subtitle="score dinâmico"
+                value={alertasSemDados ? '—' : `${clampedScore}%`}
+                subtitle={alertasSemDados ? 'sem os alertas' : 'score dinâmico'}
                 icon={Shield}
-                variant={securityVariant}
+                variant={alertasSemDados ? 'default' : securityVariant}
               />
               <StatsCard
                 title="IA"
@@ -372,7 +383,8 @@ export function DashboardV2() {
         />
         {searchQuery && (
           <p className="text-sm text-muted-foreground">
-            {searchedCameras.length} câmeras • {filteredAlerts.length} alertas
+            {searchedCameras.length} câmeras • {alertasSemDados ? '—' : filteredAlerts.length}{' '}
+            alertas
           </p>
         )}
       </div>
@@ -442,7 +454,7 @@ export function DashboardV2() {
             </div>
           )}
           <WidgetBoard />
-          {(isWidgetVisible('trends') || isWidgetVisible('by-camera')) && (
+          {!alertasSemDados && (isWidgetVisible('trends') || isWidgetVisible('by-camera')) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {isWidgetVisible('trends') && <AlertTrendsChart alerts={uiAlerts} />}
               {isWidgetVisible('by-camera') && (
@@ -498,6 +510,16 @@ export function DashboardV2() {
                 onLimpar={() => setAlertFilters((prev) => ({ ...prev, cameraId: 'all' }))}
               />
             )}
+            {alertsError && (
+              <EstadoErro
+                titulo={
+                  alertasSemDados
+                    ? 'Não foi possível carregar os alertas'
+                    : 'Não foi possível atualizar os alertas'
+                }
+                onTentarNovamente={() => void refetchAlerts()}
+              />
+            )}
             <div className="space-y-2">
               {paginatedAlerts.map((alert) => (
                 <AlertCard
@@ -506,24 +528,36 @@ export function DashboardV2() {
                   searchQuery={searchQuery}
                 />
               ))}
-              {filteredAlerts.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="relative mb-4">
-                    <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                        <CheckCheck className="w-6 h-6 text-primary/60" />
-                      </div>
-                    </div>
-                    <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
-                  </div>
-                  <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
-                  <p className="text-xs text-muted-foreground">
-                    {alertFilters.cameraId === 'all'
-                      ? 'Nenhum alerta no momento'
-                      : 'Nenhum alerta nesta câmera'}
+              {searchQuery && filteredAlerts.length === 0 && uiAlerts.length > 0 && (
+                <div className="flex flex-col items-center gap-2 py-12 text-center">
+                  <p className="text-sm font-medium text-foreground">
+                    Nenhum alerta para essa busca
                   </p>
+                  <Button variant="outline" size="sm" onClick={() => setSearchQuery('')}>
+                    Limpar
+                  </Button>
                 </div>
               )}
+              {!alertsError &&
+                !(searchQuery && uiAlerts.length > 0) &&
+                filteredAlerts.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <div className="relative mb-4">
+                      <div className="w-16 h-16 rounded-full bg-primary/5 flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <CheckCheck className="w-6 h-6 text-primary/60" />
+                        </div>
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
+                    </div>
+                    <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
+                    <p className="text-xs text-muted-foreground">
+                      {alertFilters.cameraId === 'all'
+                        ? 'Nenhum alerta no momento'
+                        : 'Nenhum alerta nesta câmera'}
+                    </p>
+                  </div>
+                )}
             </div>
             {alertsTotalPages > 1 && (
               <PaginationControls

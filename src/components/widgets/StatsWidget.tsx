@@ -8,7 +8,7 @@ import { cameraNoAr } from '@/lib/cameraStatus';
 
 export function StatsWidget() {
   const { cameras, loading: camerasLoading } = useCameras();
-  const { alerts, unreadCount, loading: alertsLoading } = useAlerts();
+  const { alerts, unreadCount, semDados, loading: alertsLoading } = useAlerts();
   const { totalPeople, loading: peopleLoading } = usePeopleCountFromAnalyses();
 
   const stats = React.useMemo(() => {
@@ -27,7 +27,7 @@ export function StatsWidget() {
       },
       {
         label: 'Alertas Ativos',
-        value: unreadCount,
+        value: semDados ? '—' : unreadCount,
         icon: AlertTriangle,
         color: unreadCount > 0 ? 'text-destructive' : 'text-muted-foreground',
         bg: unreadCount > 0 ? 'bg-destructive/10' : 'bg-muted',
@@ -41,13 +41,13 @@ export function StatsWidget() {
       },
       {
         label: 'Alertas Críticos',
-        value: criticalAlerts,
+        value: semDados ? '—' : criticalAlerts,
         icon: Shield,
         color: criticalAlerts > 0 ? 'text-warning' : 'text-muted-foreground',
         bg: criticalAlerts > 0 ? 'bg-warning/10' : 'bg-muted',
       },
     ];
-  }, [cameras, alerts, unreadCount, totalPeople]);
+  }, [cameras, alerts, unreadCount, semDados, totalPeople]);
 
   if (camerasLoading || alertsLoading || peopleLoading) {
     return (

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 import { LiveRegion } from '@/components/LiveRegion';
 import { useCameras } from '@/hooks/useCameras';
 import { Button } from '@/components/ui/button';
@@ -78,7 +79,8 @@ export function AlertsPage() {
   const [selectedAlerts, setSelectedAlerts] = useState<Set<string>>(new Set());
   const [detailsAlert, setDetailsAlert] = useState<AlertRecord | null>(null);
 
-  const { alerts, loading, unreadCount, markAsRead, markAllAsRead, refetch } = useAlerts();
+  const { alerts, loading, error, semDados, unreadCount, markAsRead, markAllAsRead, refetch } =
+    useAlerts();
   const { cameras: _cameras } = useCameras();
 
   const filteredAlerts = useMemo(() => {
@@ -238,7 +240,7 @@ export function AlertsPage() {
               Alertas
             </h1>
             <p className="text-sm text-muted-foreground">
-              {loading
+              {loading || semDados
                 ? '— alertas • — não lidos'
                 : `${stats.total} alertas • ${stats.unread} não lidos`}
             </p>
@@ -257,37 +259,37 @@ export function AlertsPage() {
           </div>
         </div>
 
-        <AlertStatsCards
-          stats={stats}
-          activeFilter={activeStatsFilter}
-          onFilterClick={handleStatsFilterClick}
-          loading={loading}
-        />
-        <AlertSeveritySummary
-          counts={severityCounts}
-          total={stats.total}
-          activeSeverity={filters.severity !== 'all' ? filters.severity : undefined}
-          onSeverityClick={(severity) => {
-            setActiveStatsFilter(null);
-            setFilters((_f) => ({ ...defaultFilters, severity }));
-          }}
-          loading={loading}
-        />
+        {!loading && error && (
+          <EstadoErro
+            titulo={
+              semDados
+                ? 'Não foi possível carregar os alertas'
+                : 'Não foi possível atualizar os alertas'
+            }
+            onTentarNovamente={() => void refetch()}
+          />
+        )}
 
-        <AlertStatsCards
-          stats={stats}
-          activeFilter={activeStatsFilter}
-          onFilterClick={handleStatsFilterClick}
-        />
-        <AlertSeveritySummary
-          counts={severityCounts}
-          total={stats.total}
-          activeSeverity={filters.severity !== 'all' ? filters.severity : undefined}
-          onSeverityClick={(severity) => {
-            setActiveStatsFilter(null);
-            setFilters((_f) => ({ ...defaultFilters, severity }));
-          }}
-        />
+        {!semDados && (
+          <>
+            <AlertStatsCards
+              stats={stats}
+              activeFilter={activeStatsFilter}
+              onFilterClick={handleStatsFilterClick}
+              loading={loading}
+            />
+            <AlertSeveritySummary
+              counts={severityCounts}
+              total={stats.total}
+              activeSeverity={filters.severity !== 'all' ? filters.severity : undefined}
+              onSeverityClick={(severity) => {
+                setActiveStatsFilter(null);
+                setFilters((_f) => ({ ...defaultFilters, severity }));
+              }}
+              loading={loading}
+            />
+          </>
+        )}
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="relative flex-1 max-w-md">
@@ -398,7 +400,10 @@ export function AlertsPage() {
           </div>
         )}
 
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <div
+          className="flex items-center justify-between text-sm text-muted-foreground"
+          hidden={semDados}
+        >
           <div className="flex items-center gap-2">
             <Checkbox
               checked={
@@ -450,7 +455,7 @@ export function AlertsPage() {
           )}
         </div>
 
-        {!loading && filteredAlerts.length === 0 && (
+        {!loading && !semDados && filteredAlerts.length === 0 && (
           <EmptyState
             icon={BellOff}
             title={hasActiveFilters ? 'Nenhum alerta encontrado' : 'Nenhum alerta registrado'}

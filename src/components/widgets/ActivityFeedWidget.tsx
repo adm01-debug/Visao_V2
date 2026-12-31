@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, Camera, User, Car, AlertTriangle } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAlerts } from '@/hooks/useAlerts';
+import { EstadoErro } from '@/components/ui/EstadoErro';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -23,7 +24,7 @@ const activityColors: Record<string, string> = {
 };
 
 export function ActivityFeedWidget() {
-  const { alerts, loading } = useAlerts();
+  const { alerts, loading, semDados, refetch } = useAlerts();
 
   if (loading) {
     return (
@@ -38,6 +39,15 @@ export function ActivityFeedWidget() {
           </div>
         ))}
       </div>
+    );
+  }
+
+  if (semDados && alerts.length === 0) {
+    return (
+      <EstadoErro
+        titulo="Não foi possível carregar a atividade"
+        onTentarNovamente={() => void refetch()}
+      />
     );
   }
 
