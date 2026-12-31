@@ -103,9 +103,7 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
     await user.click(screen.getByRole('tab', { name: /Destinat/ }));
     expect(await screen.findByText('João Segurança')).toBeTruthy();
 
-    const del = screen.getAllByRole('button').find((b) =>
-      b.querySelector('.text-destructive')
-    );
+    const del = screen.getAllByRole('button').find((b) => b.querySelector('.text-destructive'));
     expect(del).toBeTruthy();
     await user.click(del as HTMLElement);
     await waitFor(() => {
@@ -123,7 +121,9 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
     ).toBe(false);
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Destinatário removido'));
 
-    const sw = screen.getAllByRole('switch').find((s) => s.getAttribute('data-state') === 'checked');
+    const sw = screen
+      .getAllByRole('switch')
+      .find((s) => s.getAttribute('data-state') === 'checked');
     expect(sw).toBeTruthy();
     await user.click(sw as HTMLElement);
     await waitFor(() => {
@@ -146,11 +146,15 @@ describe('IncidentNotificationsPage — E185 leitura mascarada e escrita sem ret
     const salvar = screen.getByRole('button', { name: /Salvar destinat/i });
     await user.click(salvar);
     await waitFor(() => {
-      const ins = fromSpy.mock.calls.find(([t, m]) => t === 'notification_recipients' && m === 'insert');
+      const ins = fromSpy.mock.calls.find(
+        ([t, m]) => t === 'notification_recipients' && m === 'insert'
+      );
       expect(ins).toBeTruthy();
     });
     // nao pode chamar .select() depois do insert
-    const idx = fromSpy.mock.calls.findIndex(([t, m]) => t === 'notification_recipients' && m === 'insert');
+    const idx = fromSpy.mock.calls.findIndex(
+      ([t, m]) => t === 'notification_recipients' && m === 'insert'
+    );
     const depois = fromSpy.mock.calls.slice(idx + 1);
     expect(depois.some(([t, m]) => t === 'notification_recipients' && m === 'select')).toBe(false);
     await waitFor(() => expect(toastSuccess).toHaveBeenCalled());

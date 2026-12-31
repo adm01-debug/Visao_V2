@@ -72,7 +72,6 @@ const severityColor: Record<Severity, string> = {
   critical: 'bg-destructive text-destructive-foreground',
 };
 
-
 /** Resolve a gravacao sem pedir retorno: a tabela base nao tem leitura (E185). */
 async function gravarSemRetorno(
   q: PromiseLike<{ error: { message: string } | null }>
