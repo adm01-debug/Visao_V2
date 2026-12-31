@@ -269,12 +269,12 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
         'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
         _t);
       END LOOP;
-    END $$;
     
     -- A restauração fica por último: ela recria as funções de outras entregas (e a
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
-    DO $$
+    EXECUTE $tex_restore$
+    DO $restore_guarda$
     DECLARE
       _v record;
       _p record;
@@ -314,7 +314,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
       DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
       DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
-    END $texto$;
+    END $restore_guarda$;
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
