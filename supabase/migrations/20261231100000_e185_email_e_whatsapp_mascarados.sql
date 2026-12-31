@@ -10,14 +10,8 @@ BEGIN;
 -- dono (ou administrador) e devolve o contato ja mascarado. A escrita continua
 -- direto na tabela, com as policies proprias dela.
 --
--- ROLLBACK:
---   DROP VIEW IF EXISTS public.notification_recipients_seguro;
---   CREATE POLICY recipients_own_select ON public.notification_recipients
---     FOR SELECT TO authenticated USING (auth.uid() = user_id);
---   GRANT SELECT ON public.notification_recipients TO authenticated;
---   DROP FUNCTION IF EXISTS public.mascarar_email(text);
---   DROP FUNCTION IF EXISTS public.mascarar_telefone(text);
--- A tela precisa voltar a ler a tabela e a mostrar email/whatsapp_phone.
+-- ROLLBACK: supabase/volta/20261231100000_e185_email_e_whatsapp_mascarados.volta.sql
+-- (a tela precisa voltar a ler a tabela e a mostrar email/whatsapp_phone).
 
 -- Mascara de e-mail: mantem o inicio do local e o dominio, esconde o resto.
 CREATE OR REPLACE FUNCTION public.mascarar_email(_email text)
@@ -71,6 +65,12 @@ SELECT
 FROM public.notification_recipients r
 WHERE r.user_id = auth.uid()
    OR public.has_role(auth.uid(), 'admin'::public.app_role);
+
+-- As funcoes de mascara nascem com EXECUTE para PUBLIC (padrao do Postgres).
+-- Elas nao sao RPC: nada no front as chama por /rest/v1/rpc. Ficam so para a
+-- visao, que roda como dono. Visitante (anon) nao executa.
+REVOKE ALL ON FUNCTION public.mascarar_email(text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.mascarar_telefone(text) FROM PUBLIC, anon;
 
 COMMENT ON VIEW public.notification_recipients_seguro IS
   'Destinatarios visiveis ao usuario logado, com e-mail e WhatsApp mascarados. A tabela base nao tem mais leitura para authenticated.';
