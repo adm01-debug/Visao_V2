@@ -47,6 +47,25 @@ const isTrue = (v) => v === 't' || v === 'true';
 const errors = [];
 /** @type {string[]} */
 const warnings = [];
+/* 0) Particionamento descontinuado? ----------------------------------- */
+// Mesma regra do check-partition-coverage: quando as tabelas alvo sao heap
+// simples, o particionamento nunca existiu neste banco (dump/restore logico)
+// e os objetos que existiam para mante-lo nao devem reprovar o gate.
+const alvoHeaps = query(`
+  SELECT c.relname, c.relkind::text
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  WHERE n.nspname = 'public'
+    AND c.relname IN ('plate_detections', 'recognition_logs')
+    AND c.relkind = 'r';
+`);
+const discontinued = alvoHeaps.length > 0;
+if (discontinued) {
+  warnings.push(
+    'Particionamento descontinuado: plate_detections/recognition_logs sao tabelas heap. ' +
+      'Os objetos de manutencao por particao nao se aplicam; o gate segue ativo caso volte.'
+  );
+}
 
 /* 1) Existência e blindagem da rotina ---------------------------------- */
 const proc = query(`
@@ -60,7 +79,7 @@ const proc = query(`
 `);
 
 if (proc.length === 0) {
-  errors.push('public.triage_default_quarantine não existe — a quarentena ficaria sem triagem.');
+  if (!discontinued) errors.push('public.triage_default_quarantine não existe — a quarentena ficaria sem triagem.');
 } else {
   const [secdef, authExec, anonExec, def] = proc[0];
 
@@ -143,7 +162,7 @@ try {
     WHERE active AND command ILIKE '%triage_default_quarantine%';
   `);
   if ((Number.parseInt(jobs[0]?.[0] ?? '0', 10) || 0) === 0) {
-    errors.push('Nenhum job pg_cron ativo chamando triage_default_quarantine.');
+    if (!discontinued) errors.push('Nenhum job pg_cron ativo chamando triage_default_quarantine.');
   }
 } catch {
   warnings.push('cron.job não legível nesta conexão — agendamento não verificado.');
