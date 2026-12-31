@@ -36,6 +36,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
   -- 20261229172000 e a FK do alerta. Se der erro, nada fica; se passar, sai por RAISE abaixo.
   EXECUTE format('SET LOCAL statement_timeout = %L', '120s');
   EXECUTE $volta$
+    DO $volta_guarda$
     BEGIN
     
     -- A devolução de câmera, gravador e pessoa morre com esta entrega. Se sobrou algo arquivado, o
@@ -457,7 +458,7 @@ $tex_original$;
     
     DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado() CASCADE;
     
-    END;
+    END $volta_guarda$;
   $volta$;
 
   -- O desfazer nao pode tirar protecao que ja existia: os gatilhos de arquivar (4 em cameras,
