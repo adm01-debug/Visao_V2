@@ -71,6 +71,7 @@ async function soap(
   try {
     const res = await fetch(url, {
       method: 'POST',
+      redirect: 'manual', // o endereço conferido é este, e não o de um redirecionamento
       headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
       body: `<?xml version="1.0" encoding="UTF-8"?>
 <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"
@@ -165,7 +166,7 @@ Deno.serve(async (req) => {
     const deviceUrl = `http://${endpoint}:${port}/onvif/device_service`;
     const mediaUrl = `http://${endpoint}:${port}/onvif/media_service`;
     const ptzUrl = `http://${endpoint}:${port}/onvif/ptz_service`;
-    const enderecoRecusado = recusaPorEndereco(deviceUrl);
+    const enderecoRecusado = recusaPorEndereco(endpoint, port);
     if (enderecoRecusado) return j(enderecoRecusado, 200);
 
     const header = await wsseHeader(username, password);
