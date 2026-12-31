@@ -8,6 +8,7 @@
 -- 20261229172000, abre acesso a visitante sem login ou deixa FK que apaga alerta junto com a camera.
 DO $suite$
 DECLARE
+  antes int;
   n int;
 BEGIN
   IF to_regprocedure('public.desarquivar(text, timestamptz, uuid)') IS NULL THEN
@@ -437,17 +438,21 @@ BEGIN
   -- gravadores, pessoas e face_embeddings; mais os que a 20261229172000 tinha) voltam ao texto
   -- original, no mesmo numero de antes. Hoje sao 10: a 20261230200000 acrescentou 'cadastros'.
   -- Contar 9 na mao reprovaria a producao de hoje; o teste exige que nada se perca.
-  FOR _v IN SELECT count(*) AS antes FROM public.gatilhos_20261229190000_antes
-             WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' LOOP
-    SELECT count(*) INTO n FROM pg_trigger
-     WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
-    IF n <> _v.antes THEN
-      RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, _v.antes;
-    END IF;
-  END LOOP;
+  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
+   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir';
+  SELECT count(*) INTO n FROM pg_trigger
+   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
+  IF n <> antes THEN
+    RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, antes;
+  END IF;
+
+  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
+   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor';
   SELECT count(*) INTO n FROM pg_trigger t
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
-  IF n < 5 THEN RAISE EXCEPTION 'DESFECHO consulta: a guarda da 20261229172000 perdeu % de 5 tabelas', 5 - n; END IF;
+  IF n < antes THEN
+    RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % tabelas', antes - n, antes;
+  END IF;
   IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
     SELECT count(*) INTO n FROM pg_trigger t
      WHERE NOT t.tgisinternal AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure;
