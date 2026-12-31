@@ -456,9 +456,20 @@ CREATE TABLE IF NOT EXISTS public.desfazer_20261229190000_funcoes (
   corpo  text NOT NULL,
   copiado_em timestamptz NOT NULL DEFAULT now()
 );
+-- Permissões de antes: recriar a função com EXECUTE devolveria anon ao papel de
+-- antes do endurecimento e o desfazer abriria acesso a visitante.
+CREATE TABLE IF NOT EXISTS public.desfazer_20261229190000_permissoes (
+  funcao text NOT NULL,
+  papel  text NOT NULL,
+  pode_executar boolean NOT NULL,
+  PRIMARY KEY (funcao, papel)
+);
 REVOKE ALL ON TABLE public.desfazer_20261229190000_funcoes FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.desfazer_20261229190000_funcoes TO service_role;
 ALTER TABLE public.desfazer_20261229190000_funcoes ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.desfazer_20261229190000_permissoes FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.desfazer_20261229190000_permissoes TO service_role;
+ALTER TABLE public.desfazer_20261229190000_permissoes ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO public.desfazer_20261229190000_funcoes (funcao, corpo)
 SELECT p.oid::regprocedure::text, pg_get_functiondef(p.oid)
@@ -473,6 +484,15 @@ SELECT p.oid::regprocedure::text, pg_get_functiondef(p.oid)
      'tg_arquivar_no_lugar_de_excluir'
    )
 ON CONFLICT (funcao) DO NOTHING;
+
+INSERT INTO public.desfazer_20261229190000_permissoes (funcao, papel, pode_executar)
+SELECT p.oid::regprocedure::text, r.rolname, has_function_privilege(r.rolname, p.oid, 'EXECUTE')
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(rolname)
+ WHERE n.nspname = 'public'
+   AND p.oid::regprocedure::text IN (SELECT funcao FROM public.desfazer_20261229190000_funcoes)
+ON CONFLICT (funcao, papel) DO NOTHING;
 
 DO $$
 DECLARE
