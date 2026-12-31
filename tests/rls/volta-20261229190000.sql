@@ -238,6 +238,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
     DROP FUNCTION IF EXISTS public.listar_arquivados();
     DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
+    -- camera_arquivada nasceu NESTA entrega: sem o DROP ela fica no banco e as funcoes que a
+    -- chamam nao voltam ao texto original. CASCADE leva junto o que ainda a usa.
+    DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
     -- Esta migration fez "CREATE OR REPLACE" nesta funcao (que ja existia), entao a definicao
     -- anterior esta guardada e volta na restauracao abaixo. So sai se nenhum gatilho de outra
     -- entrega usa; quem usa e devolvido ao texto original no fim.
