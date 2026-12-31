@@ -1,144 +1,66 @@
-# 🔌 Integrations Guide - Projeto VISÃO
+# Integrações
 
-> ⚠️ **Estado real (2026-12-07).** Integrações que **existem no código**:
-> Telegram (`notify-alert`, `TELEGRAM_BOT_TOKEN`), e-mail via Resend
-> (`RESEND_API_KEY`), MediaMTX (streaming/HLS), Mapbox (via edge
-> `get-mapbox-token`, segredo `MAPBOX_PUBLIC_TOKEN`) e NVR Dahua por CGI
-> (`nvr-recording-download`). **Não existem**: OpenAI/GPT-4V, Bitrix24,
-> Google Calendar, Zabbix, Slack e quaisquer outras citadas abaixo — nenhuma
-> aparece em `supabase/functions/` nem em `src/`.
+Só está listado aqui o que tem código neste repositório. Serviço de terceiro que
+não aparece em `supabase/functions/` nem em `src/` não entra na lista — inclusive
+Bitrix24, que está fora do ecossistema.
 
-## Integrações Disponíveis
+## Resumo
 
----
+| Integração                | Para que serve                        | Onde vive                                                     | Segredo                                                                           |
+| ------------------------- | ------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Supabase                  | banco, login, storage, realtime, cron | `src/integrations/supabase/`, `supabase/migrations/`          | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Telegram                  | alerta imediato no celular            | edges `notify-alert`, `send-alert-notification`, `telegram-*` | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`               |
+| E-mail (Resend)           | relatório e resumo por e-mail         | `send-alert-notification`, edges de relatório                 | `RESEND_API_KEY`, `REPORT_EMAIL_FROM`, `REPORT_EMAIL_TO`                          |
+| MediaMTX                  | vídeo ao vivo (HLS/WebRTC)            | painel e edges `mediamtx-*`                                   | `MEDIAMTX_API_URL`, `MEDIAMTX_API_USER`, `MEDIAMTX_API_PASS`, `MEDIAMTX_HLS_BASE` |
+| Mapbox                    | mapa com posição das câmeras          | edge `get-mapbox-token`                                       | `MAPBOX_PUBLIC_TOKEN`                                                             |
+| NVR Dahua (CGI)           | baixar gravação do gravador           | edge `nvr-recording-download`                                 | credenciais do NVR no cadastro da câmera                                          |
+| S3 / R2                   | mídia fria e cópia de aquecimento     | edges de restauração e cópia                                  | `S3_COLD_BUCKET`, `S3_COLD_STORAGE_CLASS`, `AWS_*`, `R2_*`                        |
+| Webhooks de saída         | avisar sistema de terceiro            | edges `webhook-*` (`docs/WEBHOOKS.md`)                        | `WEBHOOK_SIGNING_SECRET`                                                          |
+| WhatsApp                  | aviso por mensagem                    | edge de integração WhatsApp                                   | `WHATSAPP_API_URL`, `WHATSAPP_API_KEY`, `WHATSAPP_INSTANCE`                       |
+| Alertmanager / Prometheus | métrica e alerta de infraestrutura    | edges de observabilidade                                      | `ALERTMANAGER_URL`, `ALERTMANAGER_TOKEN`, `PROMETHEUS_METRICS_BEARER_TOKEN`       |
 
-## 1. Telegram
+Os nomes dos segredos acima vêm de `Deno.env.get(...)` nas edges; valor nunca
+entra no repositório.
 
-### Configuração
+## Telegram
 
-```typescript
-const telegramConfig = {
-  botToken: 'YOUR_BOT_TOKEN',
-  chatIds: ['123456789', '-100123456789'],
-  alertTypes: ['intrusion', 'blacklist', 'ppe_missing'],
-};
-```
+Cadastre o bot no `@BotFather`, pegue o token e o `chat_id` do grupo, grave como
+segredo do Supabase e mande um alerta de teste pela tela de Configurações →
+Notificações. Não existe um bot com comandos (`/start`, `/status`): o Telegram é
+canal de saída.
 
-### Comandos do Bot
+## E-mail (Resend)
 
-| Comando    | Descrição         |
-| ---------- | ----------------- |
-| `/start`   | Iniciar bot       |
-| `/status`  | Status do sistema |
-| `/cameras` | Listar câmeras    |
-| `/alerts`  | Últimos alertas   |
+`RESEND_API_KEY` no cofre de segredos, remetente verificado em
+`REPORT_EMAIL_FROM`. O envio sai pelas edges de notificação, não do navegador.
 
----
+## MediaMTX
 
-## 2. Email (Resend)
+O painel consome o HLS em `VITE_MEDIAMTX_HLS_URL` (dev: `http://localhost:8888`).
+As edges `mediamtx-*` falam com a API de controle do servidor usando
+`MEDIAMTX_API_URL` e as credenciais de admin. O arquivo `mediamtx.yml` do
+repositório define gravação em disco.
 
-```typescript
-const emailConfig = {
-  apiKey: 'YOUR_RESEND_KEY',
-  from: 'alerts@visao.app',
-  templates: {
-    alert: 'tmpl_alert_v1',
-    report: 'tmpl_report_v1',
-  },
-};
-```
+## Mapbox
 
----
+O token **não** vai para o bundle: o cliente chama a edge `get-mapbox-token`
+(`src/hooks/useMapboxToken.ts`) e ela devolve o `MAPBOX_PUBLIC_TOKEN`. Sem o
+segredo configurado o mapa não carrega — o resto do painel funciona.
 
-## 3. Push Notifications
+## NVR Dahua
 
-```typescript
-// Service Worker
-navigator.serviceWorker.register('/sw.js');
+A edge `nvr-recording-download` fala CGI com o gravador. Precisa da câmera
+cadastrada com endereço e credenciais do NVR; sem isso o botão de baixar
+gravação responde erro, não uma gravação vazia.
 
-// Solicitar permissão
-Notification.requestPermission();
-```
+## Webhooks de saída
 
----
+Configurados por URL na aba Webhooks de Configurações (`notification_configs.webhook_urls`),
+enviados com HMAC e histórico em `webhook_deliveries`. O contrato completo está
+em `docs/WEBHOOKS.md`.
 
-## 4. Webhooks
+## Supabase
 
-| Evento              | Payload          |
-| ------------------- | ---------------- |
-| `alert.created`     | Alert object     |
-| `recognition.match` | Match object     |
-| `zone.violation`    | Violation object |
-
----
-
-## 5. Supabase
-
-### Database
-
-- PostgreSQL com RLS
-- Realtime subscriptions
-- Edge Functions
-
-### Storage
-
-- Buckets para gravações
-- CDN integrado
-
----
-
-## 6. MediaMTX
-
-```yaml
-# Streaming server
-hlsAddress: :8888
-rtspAddress: :8554
-webrtcAddress: :8889
-```
-
----
-
-## 7. Mapbox
-
-```typescript
-// Token via Edge Function
-const token = await getMapboxToken();
-```
-
----
-
-## 8. Face-api.js
-
-| Modelo             | Uso       |
-| ------------------ | --------- |
-| ssdMobilenetv1     | Detecção  |
-| faceLandmark68Net  | Landmarks |
-| faceRecognitionNet | Encoding  |
-
----
-
-## 9. Slack (via Webhook)
-
-```typescript
-await fetch(SLACK_WEBHOOK_URL, {
-  method: 'POST',
-  body: JSON.stringify({
-    text: `🚨 Alerta: ${alert.type}`,
-    attachments: [{ image_url: alert.imageUrl }],
-  }),
-});
-```
-
----
-
-## 10. APIs Externas
-
-| API      | Uso               |
-| -------- | ----------------- |
-| OpenAI   | Análise de imagem |
-| Twilio   | SMS               |
-| SendGrid | Email alternativo |
-
----
-
-**Última atualização:** 06/01/2026
+Banco com RLS em todas as tabelas, login, storage com buckets privados, realtime
+e o agendador de cron. Detalhes em `docs/SUPABASE_GUIDE.md` e
+`docs/DATABASE.md`.

@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026-12-27] - Encerramento do plano de migração da Lovable
+
+### Changed
+
+- **`docs/MIGRATION_PLAN.md` encerrado como registro histórico** — o topo antigo afirmava "paridade
+  total com Lovable" e, na mesma página, marcava as fases 3 e 4 como não iniciadas. Agora há uma tabela
+  por fase com evidência e os critérios que faltam antes de apagar o projeto antigo (decisão D31, sem
+  resposta do dono — caminho seguro seguido: não apagar nada).
+- A `LOVABLE_API_KEY` **já não é lida por nenhuma edge**; o único resquício é o teste que prova a
+  remoção. A IA usa `SILICONFLOW_API_KEY`.
+
 ## [2026-12-13] - Model thresholds, regras de deteccao visual e fila offline em cameras
 
 ### Added
@@ -760,6 +771,8 @@ db:check:cron-jobs`, encadeado no `db:check:all`): provam que os 14 jobs montam 
 Todas as mudanças notáveis neste projeto serão documentadas aqui.
 
 ## [3.0.0] - 2026-01-12
+
+> **⚠️ AVISO (2026-12-27, etapa E191):** a lista abaixo **não confere com o código**. Os "mais de 130 componentes, 35 hooks e 45 utilitários" anunciados não existem em `src` (busca por `SearchBar`, `MaskedInput` e `Countdown` retorna zero). Mantida como registro histórico, sem reescrita. Estado real: [`docs/estado/10`](docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md).
 
 ### Adicionado (V19-V33)
 

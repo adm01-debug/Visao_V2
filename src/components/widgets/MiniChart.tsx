@@ -1,7 +1,6 @@
 /**
  * VISÃO - Mini Chart Component
  */
-import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 

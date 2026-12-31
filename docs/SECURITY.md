@@ -35,11 +35,11 @@ USING (auth.uid() = user_id);
 
 ## 4. Criptografia
 
-| Dado           | Método                                            |
-| -------------- | ------------------------------------------------- |
-| Senhas         | bcrypt                                            |
+| Dado           | Método                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Senhas         | bcrypt                                                                  |
 | Face encodings | RLS por empresa + consentimento registrado (sem cifra pr?pria do vetor) |
-| API keys       | SHA-256 (`api_keys.key_hash`, nunca sai do banco) |
+| API keys       | SHA-256 (`api_keys.key_hash`, nunca sai do banco)                       |
 
 ---
 

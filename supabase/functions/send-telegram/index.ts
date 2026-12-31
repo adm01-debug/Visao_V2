@@ -36,8 +36,8 @@ serve(async (req) => {
     const validation = validateInput(sendTelegramSchema, rawBody, corsHeaders);
     if (!validation.success) return validation.response;
 
-    const { botToken: tokenDoCorpo, chatId, message, parseMode, photo, testContext } =
-      validation.data;
+    const { botToken: tokenDoCorpo, chatId, message, photo, testContext } = validation.data;
+    const parseMode = validation.data.parseMode ?? 'HTML';
     const idempotencyKey = req.headers.get('x-idempotency-key');
 
     /**

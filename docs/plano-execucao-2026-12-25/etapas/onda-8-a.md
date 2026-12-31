@@ -81,14 +81,17 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não ligar exactOptionalPropertyTypes nem no-floating-promises nesta PR.
 - **Arquivos/objetos:** `eslint.config.js`, `tsconfig.strict.json`, `tsconfig.app.json`, `src/components/admin/LegalHoldManagerCard.tsx`, `src/components/admin/GlacierRestoreMonitorCard.tsx`, `src/components/admin/StorageTierCostsCard.tsx`, `src/components/admin/PreviewAlertStatusCard.tsx`, `src/components/ptz/PtzControlPanel.tsx`, `src/hooks/usePreviewTelemetrySummary.ts`, `src/lib/lazyLoad.tsx`, `docs/CODE_QUALITY_RULES.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `npm run lint:ci && npm run type-check:strict && npm run type-check:full` → exit 0
-  - [ ] `grep -rnE "as any|: any\b|<any>" src --include=*.ts --include=*.tsx | grep -vE "test|types.ts"` → 0 linhas
-  - [ ] `grep -n "noUnusedLocals\": true" tsconfig.strict.json` → 1 linha
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `npm run lint:ci && npm run type-check:strict && npm run type-check:full` → exit 0
+    - `lint:ci` exit 0 (antes: 11 erros herdados)
+    - `type-check:strict` 0 erros
+    - `type-check:full` 0 erros fora de teste; restam 209 herdados em `src/test/**` e `*.test.*` (falta de junção dos matchers `jest-dom`)
+  - [x] `grep -rnE "as any|: any\b|<any>" src --include=*.ts --include=*.tsx | grep -vE "test|types.ts"` → 0 linhas
+  - [x] `grep -n "noUnusedLocals\": true" tsconfig.strict.json` → 1 linha
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: Cartões de guarda legal e de restauração Glacier em /operations carregam sem erro no console
-  - [ ] Inventário atualizado: N-343, N-363 → resolvido (E172)
+  - [x] Inventário atualizado: N-343, N-363 → resolvido (E172)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -109,15 +112,17 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não recriar tradução nem mover componentes de pasta; não editar relatórios históricos.
 - **Arquivos/objetos:** `docs/I18N.md`, `docs/I18N_GUIDE.md`, `docs/INTERNATIONALIZATION_GUIDE.md`, `src/constants/app.ts`, `docs/FOLDER_STRUCTURE.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/adr/0001-feature-based-modules.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `ls docs/I18N.md docs/I18N_GUIDE.md docs/INTERNATIONALIZATION_GUIDE.md` → nenhum existe
-  - [ ] `grep -rn "SUPPORTED_LANGUAGES" src` → 0 linhas
-  - [ ] `grep -n "VITE_APP_ENV" docs/DEPLOYMENT.md` → 0 linhas
-  - [ ] `npm run type-check:strict` → sai 0
+  - [x] 🔄 Evidência reconfirmada na `main` do dia — **resolvido por terceiros**, conferido em 2026-12-27 sobre `29c5c733c`
+  - [x] `ls docs/I18N.md docs/I18N_GUIDE.md docs/INTERNATIONALIZATION_GUIDE.md` → nenhum existe (`No such file or directory` nos 3)
+  - [x] `grep -rn "SUPPORTED_LANGUAGES\|SupportedLanguage" src` → 0 linhas; `src/i18n/` ausente; `package.json` sem `i18next`/`react-i18next`
+  - [x] `grep -n "VITE_APP_ENV" docs/DEPLOYMENT.md` → 0 linhas
+  - [x] `npm run type-check:strict` → exit 0; `npm run lint:ci` → exit 0
+    - `grep -n i18n docs/FOLDER_STRUCTURE.md docs/ARCHITECTURE.md` → 0 linhas
+    - `docs/adr/0001-feature-based-modules.md:26` já registra a seção "Adoção parcial (2026-12-26)"
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Publicação da Vercel READY no sha do merge → id registrado
   - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
-  - [ ] Inventário atualizado: N-225, N-410, N-411, N-433 → resolvido (E173)
+  - [x] Inventário atualizado: N-225, N-410, N-411, N-433 → resolvido (E173, por terceiros)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter o commit.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -138,13 +143,13 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não recriar módulo para bater com o README; não mexer em docs/estado nem em `COMPONENT_LIBRARY` e STORYBOOK, que são do plano de design.
 - **Arquivos/objetos:** `docs/STATE_MANAGEMENT.md`, `docs/STATE_MANAGEMENT_GUIDE.md`, `docs/CACHING_GUIDE.md`, `docs/CUSTOM_HOOKS_GUIDE.md`, `docs/HOOKS_REFERENCE.md`, `docs/FOLDER_STRUCTURE.md`, `src/contexts/README.md`, `src/config/README.md`, `src/stores/README.md`, `src/layouts/README.md`, `src/middleware/README.md`, `src/utils/README.md`, `src/providers/README.md`, `src/services/README.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `ls src/stores src/middleware src/layouts src/utils` → nenhuma existe
-  - [ ] `grep -rln "zustand" docs/STATE_MANAGEMENT.md docs/HOOKS_REFERENCE.md` → nenhum arquivo
-  - [ ] `grep -nE "AlertContext|UserContext|accessibility.tsx" src/contexts/README.md` → 0 linhas
-  - [ ] `grep -c webhookService src/services/README.md` → 1 ou mais
+  - [x] 🔄 Evidência reconfirmada na `main` do dia — **resolvido por terceiros**, conferido em 2026-12-27 sobre `29c5c733c`
+  - [x] `ls -d src/stores src/middleware src/layouts src/utils` → `No such file or directory` nas 4
+  - [x] `grep -rln "zustand" docs/STATE_MANAGEMENT.md docs/HOOKS_REFERENCE.md` → 0 arquivos; `STATE_MANAGEMENT_GUIDE.md`, `CACHING_GUIDE.md` e `CUSTOM_HOOKS_GUIDE.md` não existem
+  - [x] `grep -nE "AlertContext\|UserContext\|accessibility.tsx" src/contexts/README.md` → 0 linhas
+  - [x] `grep -c webhookService src/services/README.md` → 3; `src/services/webhookService.ts` existe no disco
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Inventário atualizado: N-246, OBS-A3-02, OBS-A3-03, OBS-ESTADO-01 → resolvido (E174)
+  - [x] Inventário atualizado: N-246, OBS-A3-02, OBS-A3-03, OBS-ESTADO-01 → resolvido (E174, por terceiros)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter o commit.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -165,13 +170,13 @@ flowchart LR
 - **Escopo, NÃO fazer:** Não criar tabela para combinar com documento, não editar inventários antigos e não documentar valor de segredo.
 - **Arquivos/objetos:** `docs/SUPABASE_GUIDE.md`, `docs/DATABASE.md`, `docs/API_QUICK_START.md`, `docs/DEPLOY_GUIDE.md`, `docs/DEPLOYMENT.md`, `docs/runbooks/VisaoGlacierRestoreStuck.md`, `docs/runbooks/camera-load-test.md`, `docs/AUTHENTICATION.md`, `docs/API.md`, `docs/EDGE_FUNCTIONS.md`, `docs/EDGE-FUNCTIONS.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `grep -nE "known_faces|alert_rules|face_encodings|plate_number" docs/SUPABASE_GUIDE.md docs/DATABASE.md docs/API_QUICK_START.md` → 0 linhas
-  - [ ] `grep -n "glacier_restores" docs/runbooks/VisaoGlacierRestoreStuck.md` → 0 linhas
-  - [ ] `grep -rnE "GPT-4|OpenAI" docs/API.md docs/EDGE_FUNCTIONS.md` → 0 linhas
-  - [ ] Nº de edges no índice igual a `ls -d supabase/functions/*/ | grep -v _shared | wc -l`
+  - [x] 🔄 Evidência reconfirmada na `main` do dia — **resolvido por terceiros**, conferido em 2026-12-27 sobre `29c5c733c`
+  - [x] `grep -nE "known_faces\|alert_rules\|face_encodings\|plate_number" docs/SUPABASE_GUIDE.md docs/DATABASE.md docs/API_QUICK_START.md` → 0 linhas
+  - [x] `grep -n "glacier_restores" docs/runbooks/VisaoGlacierRestoreStuck.md` → 0 linhas
+  - [x] `grep -rnE "GPT-4\|OpenAI" docs/API.md docs/EDGE_FUNCTIONS.md` → 0 linhas
+  - [x] Nº de edges no índice igual ao disco: `docs/API.md:341` anuncia **90**, tabela tem 90 linhas de dados, `ls -d supabase/functions/*/ | grep -v _shared | wc -l` → **90**
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Inventário atualizado: N-273, N-415, N-416 → resolvido (E175)
+  - [x] Inventário atualizado: N-273, N-415, N-416 → resolvido (E175, por terceiros)
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

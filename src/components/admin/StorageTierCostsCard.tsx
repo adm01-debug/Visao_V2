@@ -47,7 +47,7 @@ export function StorageTierCostsCard() {
     queryKey: ['storage-tier-stats'],
     queryFn: async (): Promise<TierStat[]> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)('get_storage_tier_stats');
+      const { data, error } = await supabase.rpc('get_storage_tier_stats');
       if (error) throw error;
       return (data ?? []) as TierStat[];
     },

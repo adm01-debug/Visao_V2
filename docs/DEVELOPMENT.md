@@ -48,8 +48,8 @@ npm run test
 # Testes com cobertura
 npm run test:coverage
 
-# Testes E2E
-npm run cypress:open
+# Testes E2E (Playwright)
+npm run test:e2e
 ```
 
 ## 📚 Storybook

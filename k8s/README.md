@@ -43,7 +43,6 @@ kubectl create secret generic vis-o-secrets \
 
 ```bash
 kubectl create configmap vis-o-config \
-  --from-literal=VITE_APP_ENV=production \
   -n vis-o
 ```
 
