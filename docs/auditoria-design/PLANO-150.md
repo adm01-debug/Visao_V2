@@ -71,7 +71,7 @@ Escolhidas pelo peso da tela no dia a dia e pelo tamanho do estrago. Todas podem
 - Aceite: Na versão de produção /nvrs/:id abre com a lista de canais; no arquivo, prefsKey vem antes dos dois useState e os dois useState vêm antes de refetchInterval
 - Impacto: A · Esforço: P · Risco: B
 - Depende de: —
-- Status: [ ]
+- Status: [x]
 
 ### E002 — Parar de sequestrar Ctrl+C, Ctrl+A, Ctrl+R, Ctrl+P, Ctrl+Z e Ctrl+F
 

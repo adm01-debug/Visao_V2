@@ -69,6 +69,21 @@ export default function NvrDetailPage(): React.JSX.Element {
   );
   const [lastRealtimeAt, setLastRealtimeAt] = useState<Date | null>(null);
 
+  const prefsKey = id ? `visao:nvr-mosaic-prefs:${id}` : null;
+  const [autoRefreshSeconds, setAutoRefreshSeconds] = useState<AutoRefreshSeconds>(() => {
+    if (typeof window === 'undefined' || !prefsKey) return 0;
+    try {
+      const raw = window.localStorage.getItem(prefsKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw) as { autoRefreshSeconds?: number };
+      const v = parsed.autoRefreshSeconds;
+      return v === 10 || v === 30 || v === 60 ? v : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [autoRefreshPaused, setAutoRefreshPaused] = useState<boolean>(false);
+
   const nvrQuery = useQuery({
     queryKey: ['nvr', id],
     enabled: !!id,
@@ -160,7 +175,6 @@ export default function NvrDetailPage(): React.JSX.Element {
     };
   }, [id, queryClient]);
 
-  const prefsKey = id ? `visao:nvr-mosaic-prefs:${id}` : null;
   const [mosaicCols, setMosaicCols] = useState<MosaicCols>(() => {
     if (typeof window === 'undefined' || !prefsKey) return '3';
     try {
@@ -225,19 +239,6 @@ export default function NvrDetailPage(): React.JSX.Element {
   });
 
   const [cycleProgress, setCycleProgress] = useState<number>(0);
-  const [autoRefreshSeconds, setAutoRefreshSeconds] = useState<AutoRefreshSeconds>(() => {
-    if (typeof window === 'undefined' || !prefsKey) return 0;
-    try {
-      const raw = window.localStorage.getItem(prefsKey);
-      if (!raw) return 0;
-      const parsed = JSON.parse(raw) as { autoRefreshSeconds?: number };
-      const v = parsed.autoRefreshSeconds;
-      return v === 10 || v === 30 || v === 60 ? v : 0;
-    } catch {
-      return 0;
-    }
-  });
-  const [autoRefreshPaused, setAutoRefreshPaused] = useState<boolean>(false);
 
   useEffect(() => {
     if (!prefsKey || typeof window === 'undefined') return;
