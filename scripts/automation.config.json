@@ -8,7 +8,8 @@
     "scripts/graphify-local.unit.mjs",
     "scripts/autofix-lint/run.test.mjs",
     "scripts/ci/check-uptime.test.mjs",
-    "scripts/montar-migration.test.mjs"
+    "scripts/montar-migration.test.mjs",
+    "scripts/check-lighthouse-budget.test.mjs"
   ],
   "motor": ["sh", "scripts/maintenance/run.sh"],
   "motorConfig": "scripts/maintenance/config.json",
@@ -3080,6 +3081,13 @@
       "manual": ["node", "scripts/check-lighthouse-budget.mjs"],
       "triggers": ["manual"],
       "reason": "Compara o relatorio do Lighthouse com lighthouse-budgets.json; referencias literais: .github/workflows/lighthouse.yml. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-e070-budget-teste",
+      "kind": "test",
+      "files": ["scripts/check-lighthouse-budget.test.mjs"],
+      "manual": ["node", "--test", "scripts/check-lighthouse-budget.test.mjs"],
+      "triggers": ["manual", "precommit", "prepush", "PR", "pushmain"]
     },
     {
       "id": "e169-esquema-de-versao",
