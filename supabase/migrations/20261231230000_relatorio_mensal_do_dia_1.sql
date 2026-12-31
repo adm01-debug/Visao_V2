@@ -15,6 +15,13 @@
 --
 -- Roda a 01:10 UTC do dia 1: depois da virada em qualquer fuso do Brasil.
 -- BEGIN/COMMIT: falha no meio nao deixa metade agendada.
+-- ROLLBACK: supabase/rollbacks/20261231230000_relatorio_mensal_do_dia_1.sql:
+--
+--   BEGIN;
+--   SELECT cron.unschedule('send-report-email-monthly');
+--   COMMIT;
+--
+-- Rodar com `psql -v ON_ERROR_STOP=1 --single-transaction`.
 --
 -- O corpo do net.http_post usa a mesma expressao da janela de proposito: o
 -- e-mail do mes tem de dizer "ultimos 31 dias" e nao "ultimas 744 horas".
