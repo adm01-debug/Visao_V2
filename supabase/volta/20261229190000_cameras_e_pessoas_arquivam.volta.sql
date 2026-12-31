@@ -241,24 +241,17 @@ CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channe
 DO $$
 DECLARE
   _t text;
-  _restou bigint;
 BEGIN
-  -- So as tabelas cujas colunas archived_* ESTA entrega acrescentou. registered_persons nao entra:
-  -- a 20261230200000 criou as colunas dela e continua aplicada depois desta volta.
+  -- As colunas continuam: hoje elas sao das entregas ja aplicadas (20261229172000 nas telas de
+  -- alerta e 20261230200000 em registered_persons), e o desfazer nao pode tira-las. So sai o que
+  -- ESTA entrega criou e que ficaria orfao: as regras e os indices de arquivamento das tabelas
+  -- que nao tem arquivamento por item (cameras, nvrs, gravadores, pessoas, face_embeddings).
+  RESET search_path;
   FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
     CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
-    CONTINUE WHEN NOT EXISTS (
-      SELECT 1 FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = _t AND column_name = 'archived_at'
-    );
-    EXECUTE format('SELECT count(*) FROM public.%I WHERE archived_at IS NOT NULL', _t) INTO _restou;
-    IF _restou <> 0 THEN
-      RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
-      CONTINUE;
-    END IF;
-  EXECUTE format(
-    'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
-    _t);
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Arquivado fica fora das listas', _t);
+    EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
+    RAISE NOTICE 'public.% mantem as colunas archived_*: sao das entregas ja aplicadas', _t;
   END LOOP;
 END $$;
 
@@ -349,6 +342,9 @@ AS $$
    ORDER BY l.archived_at DESC;
 $$;
 
+-- DROP antes do CREATE: a entrega trocou o retorno desta funcao e o CREATE OR REPLACE recusa
+-- "cannot change return type of existing function".
+DROP FUNCTION IF EXISTS public.listar_arquivados();
 CREATE OR REPLACE FUNCTION public.listar_arquivados()
 RETURNS TABLE (
   tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
