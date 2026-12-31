@@ -131,6 +131,9 @@ BEGIN
       JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public'
        AND NOT t.tgisinternal
+       -- to_regprocedure antes do cast: o desfazer pode rodar num banco onde a entrega nao esta
+       -- aplicada e a funcao nao existe (o cast seria avaliado mesmo assim e derrubaria a volta).
+       AND to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL
        AND t.tgfoid = 'public.tg_recusa_item_arquivado()'::regprocedure
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', _v.gatilho, _v.filha);
