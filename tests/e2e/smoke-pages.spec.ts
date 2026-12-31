@@ -210,12 +210,16 @@ for (const vp of VIEWPORTS) {
           [...rpcAusente404].every((url) => url.endsWith('/rest/v1/rpc/resumo_arquivados'));
         const errosReais = consoleErrors.filter(
           (text) =>
-            !(soRpcAusente && /^Failed to load resource: the server responded with a status of 404/.test(text))
+            !(
+              soRpcAusente &&
+              /^Failed to load resource: the server responded with a status of 404/.test(text)
+            )
         );
         expect(
           errosReais,
           `Console errors em ${target.path}:\n${errosReais.join('\n')}`
-        ).toHaveLength(0);        expect(
+        ).toHaveLength(0);
+        expect(
           networkErrors,
           `Network 5xx em ${target.path}:\n${networkErrors.join('\n')}`
         ).toHaveLength(0);
