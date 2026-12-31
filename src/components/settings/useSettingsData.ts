@@ -60,6 +60,7 @@ export function useSettingsData() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
   const [generalSettings, setGeneralSettings] = useState<GeneralSettings>(defaultGeneral);
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(defaultNotification);
@@ -287,23 +288,18 @@ export function useSettingsData() {
   };
 
   // E116: "limpar" arquiva, nunca apaga. A RPC marca quem, quando e por quê, e o administrador
-  // vê e desfaz pela tela de arquivados.
+  // vê e desfaz pelo cartão Arquivados.
   const handleClearData = async (type: string, motivo: string) => {
-    try {
-      const { error } = await supabase.rpc('limpar_dados', { _tipo: type, _motivo: motivo });
-      if (error) throw error;
-      if (type === 'alerts') {
-        toast.success('Alertas arquivados');
-      } else if (type === 'history') {
-        toast.success('Histórico arquivado');
-      } else if (type === 'zones') {
-        toast.success('Eventos de zonas arquivados');
-      }
-      loadSettings();
-    } catch {
-      toast.error('Erro ao arquivar dados');
+    setClearing(true);
+    const { data, error } = await supabase.rpc('limpar_dados', { _tipo: type, _motivo: motivo });
+    setClearing(false);
+    if (error) {
+      toast.error('Não foi possível arquivar. Nada mudou.');
+      return;
     }
+    toast.success(data ? `${data} registro(s) arquivado(s)` : 'Não havia nada para arquivar');
     setConfirmClearData(null);
+    void loadSettings();
   };
 
   return {
@@ -311,6 +307,7 @@ export function useSettingsData() {
     saving,
     confirmClearData,
     setConfirmClearData,
+    clearing,
     generalSettings,
     setGeneralSettings,
     notificationSettings,

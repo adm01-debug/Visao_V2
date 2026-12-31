@@ -62,15 +62,35 @@ export function explicarArquivados(lotes: readonly LoteArquivado[]): string | nu
 
 /**
  * A RPC `resumo_arquivados` só existe onde a migration que a cria já foi aplicada.
- * Onde falta, o navegador registra um 404 no console antes de o erro chegar aqui, e
- * isso não dá para desfazer pelo código. Por isso a falta fica anotada na sessão e a
- * chamada não se repete: um 404 por aba em vez de um a cada tela que mostra o aviso.
+ * Onde falta, o navegador registra um 404 no console antes de o erro chegar aqui, e isso
+ * não dá para desfazer pelo código. Por isso a falta fica anotada na sessão: a tela mostra
+ * "indisponível" e não há uma requisição por aviso.
  */
 const SEM_RPC = 'arquivados:rpc-ausente';
 
-const rpcAusenteNaSessao = () => globalThis.sessionStorage?.getItem(SEM_RPC) === '1';
+/**
+ * Avisa quando a RPC aparece ou some. Sem isso, um aviso que montou antes de a falta ser
+ * descoberta ficaria com a pergunta ligada e voltaria a bater no servidor a cada tela.
+ */
+const ouvintes = new Set<() => void>();
 
-const anotarRpcAusente = () => globalThis.sessionStorage?.setItem(SEM_RPC, '1');
+const contarOuvinte = (avisar: () => void) => {
+  ouvintes.add(avisar);
+  return () => {
+    ouvintes.delete(avisar);
+  };
+};
+
+const anunciar = () => ouvintes.forEach((avisar) => avisar());
+
+/** Para `useSyncExternalStore`: `true`/`false` enquanto a RPC existe ou falta; `null` antes de saber. */
+export const situacaoDaRpc = () =>
+  globalThis.sessionStorage?.getItem(SEM_RPC) === '1' ? true : null;
+
+export const assinarSituacaoDaRpc = contarOuvinte;
+
+/** `true` quando já se sabe, nesta sessão, que a RPC não existe. */
+export const resumoIndisponivel = () => globalThis.sessionStorage?.getItem(SEM_RPC) === '1';
 
 /** Só os registros da própria pessoa com data no período. */
 export async function buscarArquivados(
@@ -78,18 +98,21 @@ export async function buscarArquivados(
   desde?: Date,
   ate?: Date
 ): Promise<LoteArquivado[]> {
-  // RPC ainda não instalada neste ambiente: não há o que explicar, e tratar como falha
-  // só pintaria alerta falso.
-  if (rpcAusenteNaSessao()) return [];
+  if (resumoIndisponivel()) return [];
   const { data, error } = await supabase.rpc('resumo_arquivados', {
     _tabelas: [...tabelas],
     _desde: desde?.toISOString(),
     _ate: ate?.toISOString(),
   });
-  if (error && (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message))) {
-    anotarRpcAusente();
-    return [];
+  if (error) {
+    if (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message)) {
+      if (!resumoIndisponivel()) {
+        globalThis.sessionStorage?.setItem(SEM_RPC, '1');
+        anunciar();
+      }
+      return [];
+    }
+    throw error;
   }
-  if (error) throw error;
   return (data ?? []) as LoteArquivado[];
 }

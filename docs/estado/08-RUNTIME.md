@@ -141,22 +141,57 @@ em massa.
 
 **Classificação: 🟦 SUGERIDO_OU_INICIADO** (o pipeline existe como arquivos, não como processo)
 
-> **Reconfirmado contra o banco de producao — 2026-12-26, Management API (`/v1/projects/pmzxbffnbenkmzpnbehb/database/query`).**
-> `SELECT count(*) FROM supabase_migrations.schema_migrations` = **`54`** (era `3` em 2026-11-28: outras rotinas
-> passaram a registrar migrations). Continua muito menos que os arquivos versionados — o schema real nasceu fora
-> do CLI e o historico e reconstruido aos poucos.
+> **Reconfirmado contra o banco de producao — 2026-12-31** (`node scripts/mapa-migrations.mjs`, Management API
+> `/v1/projects/pmzxbffnbenkmzpnbehb/database/query`, objeto a objeto). A medicao de 2026-12-26 (54 de 472) foi
+> refeita: hoje sao **62 versoes registradas em 485 arquivos**, e o mapa por arquivo esta em
+> [17-MAPA-MIGRATIONS.md](17-MAPA-MIGRATIONS.md).
 >
-> **O que NAO esta registrado (e por isso nao pode ser assumido como aplicado):** as 5 migrations de 2025-12-19
-> (`streaming_support`, `continuous_analysis`, `clips`, `facial_recognition`, `zones`), renumeradas com hora
-> exata pela PR #788. Das 18 tabelas que elas criam, so `zones`, `zone_events` e `video_clips` existem em
-> producao (criadas por fora). **Renomear nao forca reexecucao em producao nesta rodada; se um `db push` for
-> rodado, essas 15 tabelas entram pela primeira vez.** Antes de qualquer `db push`, listar o que falta com
-> `supabase migration list --linked` e revisar por nome.
+> **O que importa para nao repetir objeto:** o replay dos 485 arquivos, em ordem e num Postgres 17 descartavel
+> (`PG_SCRATCH_URL=... node scripts/check-migrations-from-scratch.mjs`), aplica **482 sem nenhum erro do
+> repositorio** e produz 207 tabelas e 455 policies. As 3 restantes so param por `pg_cron`/`pg_net`, que existem
+> so no Supabase Cloud. Ou seja: o historico do repositorio **reconstroi** o schema; o que falta e o **registro**
+> das versoes, nao o SQL.
+>
+> **O que NAO pode ser assumido como aplicado:** 13 tabelas nao existem em producao, e todas nascem de arquivos
+> que ainda nao entraram la. Aplicar e DDL em producao — decisao do dono, uma a uma, nunca por `db push`:
 
-| Medida                                            | Valor (2026-12-26) |
-| ------------------------------------------------- | ------------------ |
-| Migrations versionadas em `supabase/migrations/`  | **472 arquivos**   |
-| Linhas em `supabase_migrations.schema_migrations` | **54**             |
+| Arquivo                                               | Tabelas que faltam em producao                     | Situacao do arquivo |
+| ----------------------------------------------------- | -------------------------------------------------- | ------------------- |
+| `20251219013705_consolidated_all_gaps.sql`            | `continuous_analysis_configs`, `analysis_sessions` | parcial             |
+| `20251219013706_notification_config.sql`              | `notification_history`, `notification_templates`   | parcial             |
+| `20251219165757_streaming_support.sql`                | `stream_stats`, `camera_snapshots`                 | parcial             |
+| `20251219165811_continuous_analysis.sql`              | `rule_violations`                                  | parcial             |
+| `20251219174956_clips.sql`                            | `recording_sessions`                               | parcial             |
+| `20251220120000_ppe_heatmap_tables.sql`               | `heatmap_data`                                     | parcial             |
+| `20261218100000_kpi_goals_metas_de_produtividade.sql` | `kpi_goals`                                        | ausente             |
+| `20261226180000_rate_limit_persistente.sql`           | `rate_limit_hits`                                  | ausente             |
+| `20261229172000_limpar_dados_arquiva.sql`             | — (funcao de arquivamento)                         | aplicada 2026-12-31 |
+| `20261230180000_e116_trilha_de_auditoria_arquiva.sql` | `audit_logs_arquivo`                               | aplicada 2026-12-31 |
+| `20261230190000_e391_guarda_de_30_dias_e_custo.sql`   | — (guarda de 30 dias)                              | ausente             |
+
+> `20261229172000`, `20261230180000` e `20261230200000` foram aplicadas em 2026-12-31, com o ok do dono.
+> `20261230190000` segue **parada por decisao do dono** (E391), nao por falta de codigo. `rate_limit_hits` e
+> `kpi_goals` precisam de autorizacao antes de qualquer aplicacao.
+>
+> **O que da para fazer sem DDL:** 272 arquivos estao `substituido` — todos os objetos existem e so a versao nao
+> esta registrada. Registrar (`supabase migration repair --status applied <versao>`) e escrita na tabela de
+> historico de producao: espera a marca do dono, com a lista de versoes no corpo da entrega.
+
+| Medida                                            | Valor (2026-12-31)                                        |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| Migrations versionadas em `supabase/migrations/`  | **485 arquivos**                                          |
+| Linhas em `supabase_migrations.schema_migrations` | **62**                                                    |
+| Replay do zero (Postgres 17 descartavel)          | 482 de 485, zero erro do repo — 207 tabelas, 455 policies |
+
+Classificacao por arquivo (`scripts/mapa-migrations.mjs`):
+
+| Arquivos | Situacao      | Leitura                                                             |
+| -------- | ------------- | ------------------------------------------------------------------- |
+| 32       | `aplicado`    | Todos os objetos existem e a versao esta em `schema_migrations`.    |
+| 272      | `substituido` | Todos os objetos existem, a versao nao esta registrada.             |
+| 39       | `parcial`     | Parte dos objetos existe.                                           |
+| 23       | `ausente`     | Nenhum objeto do arquivo existe no banco.                           |
+| 119      | `so-ddl`      | O arquivo nao cria tabela/funcao/policy; vale o registro da versao. |
 
 As três registradas, todas do mesmo dia:
 
@@ -166,12 +201,13 @@ As três registradas, todas do mesmo dia:
 20260731200000  comprehensive_fixes_lgpd_fk_cron_selftests
 ```
 
-O schema vivo tem 169 tabelas, 386 funções, 113 triggers e 406 policies. Esse schema **não foi
-construído executando os 361 arquivos** — ele chegou por outro caminho (snapshot/restore durante
+O schema vivo tem **185 tabelas, 427 funções, 121 triggers e 412 policies** (medido em 2026-12-31; era 169/386/113/406 em 2026-12-26). Esse schema **não foi
+construído executando os 485 arquivos** — ele chegou por outro caminho (snapshot/restore durante
 a migração Lovable→Supabase, commit `e9bc5c4`).
 
-**Consequência prática:** um `supabase db reset` a partir do repositório não reproduz produção, e
-não há garantia verificável de que os 361 arquivos, aplicados em ordem, gerem o schema atual.
+**Consequência prática:** um `supabase db reset` a partir do repositório não reproduz produção byte a byte —
+o replay aplica 482 de 485 sem erro, mas o banco viveu fora do histórico (185 tabelas contra 207 do replay), e a
+comparação objeto a objeto segue sendo a única prova.
 Divergências entre arquivo e banco (como a assinatura de `get_camera_stream_url` no achado R2)
 passam despercebidas justamente por isso.
 

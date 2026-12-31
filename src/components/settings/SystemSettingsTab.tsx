@@ -1,8 +1,10 @@
-import { Camera, AlertTriangle, Users, Activity, HardDrive, Download } from 'lucide-react';
+import { Activity, AlertTriangle, Archive, Camera, Download, HardDrive, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsSection } from './SettingsSection';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import type {
@@ -13,8 +15,11 @@ import type {
   FaceRecognitionSettings,
 } from './types';
 
+const TABELAS_DO_AVISO = ['cameras', 'alerts', 'registered_persons'] as const;
+
 interface Props {
   stats: SystemStats;
+  onClearData: (type: string) => void;
   generalSettings: GeneralSettings;
   notificationSettings: NotificationSettings;
   analysisSettings: AnalysisSettings;
@@ -23,6 +28,7 @@ interface Props {
 
 export function SystemSettingsTab({
   stats,
+  onClearData,
   generalSettings,
   notificationSettings,
   analysisSettings,
@@ -81,6 +87,8 @@ export function SystemSettingsTab({
         ))}
       </div>
 
+      <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
+
       <SettingsSection
         title="Armazenamento"
         description="Uso de disco e banco de dados"
@@ -104,6 +112,33 @@ export function SystemSettingsTab({
             <span>Uptime</span>
             <span className="font-medium">{stats.uptime}</span>
           </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Manutenção"
+        description="Tira das listas e guarda. Nada é apagado."
+        icon={Archive}
+      >
+        <div className="space-y-3">
+          {[
+            { type: 'alerts', title: 'Arquivar Alertas', desc: 'Todos os seus alertas' },
+            { type: 'history', title: 'Arquivar Histórico', desc: 'Análises e reconhecimentos' },
+            { type: 'zones', title: 'Arquivar Eventos de Zonas', desc: 'Contagens e eventos' },
+          ].map(({ type, title, desc }, i) => (
+            <div key={type}>
+              {i > 0 && <Separator className="mb-3" />}
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium">{title}</p>
+                  <p className="text-xs text-muted-foreground">{desc}</p>
+                </div>
+                <Button variant="outline" size="sm" onClick={() => onClearData(type)}>
+                  Arquivar
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
       </SettingsSection>
 

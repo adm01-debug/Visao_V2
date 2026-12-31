@@ -53,6 +53,7 @@ export default function PeoplePage() {
     totalPages,
     stats,
     loadPeople,
+    handleRestorePerson,
     handleSavePerson,
     handleDeletePerson,
   } = usePeopleData();
@@ -300,6 +301,10 @@ export default function PeoplePage() {
         }}
         onDelete={() => {
           setDeleteConfirm(selectedPerson);
+          setSelectedPerson(null);
+        }}
+        onRestore={(person) => {
+          void handleRestorePerson(person);
           setSelectedPerson(null);
         }}
         onConsentChanged={() => void loadPeople()}
