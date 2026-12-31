@@ -72,6 +72,19 @@ const severityColor: Record<Severity, string> = {
   critical: 'bg-destructive text-destructive-foreground',
 };
 
+
+/** Resolve a gravacao sem pedir retorno: a tabela base nao tem leitura (E185). */
+async function gravarSemRetorno(
+  q: PromiseLike<{ error: { message: string } | null }>
+): Promise<{ error: { message: string } | null }> {
+  try {
+    const { error } = await q;
+    return { error: error ?? null };
+  } catch (e) {
+    return { error: { message: e instanceof Error ? e.message : String(e) } };
+  }
+}
+
 export default function IncidentNotificationsPage() {
   const { user } = useAuth();
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -155,15 +168,19 @@ export default function IncidentNotificationsPage() {
     const channels: Channel[] = [];
     if (form.email && form.channels.includes('email')) channels.push('email');
     if (form.whatsapp && form.channels.includes('whatsapp')) channels.push('whatsapp');
-    const { error } = await supabase.from('notification_recipients').insert({
-      user_id: user.id,
-      name: form.name.trim(),
-      email: form.email || null,
-      whatsapp_phone: form.whatsapp || null,
-      min_severity: form.min_severity,
-      channels,
-      active: true,
-    });
+    // E185: a tabela base nao devolve leitura (RLS so tem escrita). Sem pedir
+    // retorno; a confirmacao vem do recarregamento da visao mascarada.
+    const { error } = await gravarSemRetorno(
+      supabase.from('notification_recipients').insert({
+        user_id: user.id,
+        name: form.name.trim(),
+        email: form.email || null,
+        whatsapp_phone: form.whatsapp || null,
+        min_severity: form.min_severity,
+        channels,
+        active: true,
+      })
+    );
     setSaving(false);
     if (error) {
       toast.error(`Erro ao salvar: ${error.message}`);
@@ -181,13 +198,25 @@ export default function IncidentNotificationsPage() {
   };
 
   const toggleActive = async (r: Recipient) => {
-    await supabase.from('notification_recipients').update({ active: !r.active }).eq('id', r.id);
+    const { error } = await gravarSemRetorno(
+      supabase.from('notification_recipients').update({ active: !r.active }).eq('id', r.id)
+    );
+    if (error) {
+      toast.error(`Erro ao alterar: ${error.message}`);
+      return;
+    }
     loadAll();
   };
 
   const removeRecipient = async (id: string) => {
     if (!confirm('Remover este destinatário?')) return;
-    await supabase.from('notification_recipients').delete().eq('id', id);
+    const { error } = await gravarSemRetorno(
+      supabase.from('notification_recipients').delete().eq('id', id)
+    );
+    if (error) {
+      toast.error(`Erro ao remover: ${error.message}`);
+      return;
+    }
     toast.success('Destinatário removido');
     loadAll();
   };
