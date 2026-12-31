@@ -18,8 +18,9 @@ export interface PtzSecretClient {
   ) => PromiseLike<{ data: unknown; error: unknown }>;
 }
 
+/** O `encode(..., 'base64')` do Postgres quebra a linha a cada 76 caracteres. */
 export function isEnvelopedSecret(raw: unknown): boolean {
-  return typeof raw === 'string' && /^[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/.test(raw);
+  return typeof raw === 'string' && /^[A-Za-z0-9+/=\n]+:[A-Za-z0-9+/=\n]+$/.test(raw);
 }
 
 export async function resolvePtzPassword(

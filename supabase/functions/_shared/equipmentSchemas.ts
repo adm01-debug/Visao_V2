@@ -204,7 +204,8 @@ export const ptzOnvifDiscoverSchema = z
     port: portaTexto.optional(),
     channel: z.number().int().min(1).max(256).optional(),
     username: texto(200, 'username'),
-    password: z.string().min(1, 'password obrigatório').max(200, 'password muito longa'),
+    // A tela de câmera já cadastrada manda a senha cifrada, que passa de 200 caracteres.
+    password: z.string().min(1, 'password obrigatório').max(2000, 'password muito longa'),
   })
   .strict();
 
