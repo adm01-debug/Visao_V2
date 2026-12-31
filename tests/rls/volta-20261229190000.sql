@@ -298,8 +298,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
         CREATE TABLE public.desfazer_20261229190000_permissoes (funcao text, papel text, pode_executar boolean);
       END IF;
       FOR _v IN
-        SELECT 'public.tg_arquivar_no_lugar_de_excluir()'::text AS funcao,
-$corpo_arquivar$CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
+        SELECT funcao, corpo
+        FROM (
+          SELECT 'public.tg_arquivar_no_lugar_de_excluir()'::text AS funcao, $corpo_arquivar$CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -319,6 +320,7 @@ BEGIN
   RETURN OLD;
 END;
 $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
+        ) _antes
       LOOP
         RAISE NOTICE 'devolvida %', _v.funcao;
         EXECUTE _v.corpo;
