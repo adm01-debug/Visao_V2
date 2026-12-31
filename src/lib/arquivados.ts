@@ -60,21 +60,36 @@ export function explicarArquivados(lotes: readonly LoteArquivado[]): string | nu
   return `Fora destes números, por estarem arquivados: ${quantos}. ${detalhes.join('; ')}.`;
 }
 
+/**
+ * A RPC `resumo_arquivados` só existe onde a migration que a cria já foi aplicada.
+ * Onde falta, o navegador registra um 404 no console antes de o erro chegar aqui, e
+ * isso não dá para desfazer pelo código. Por isso a falta fica anotada na sessão e a
+ * chamada não se repete: um 404 por aba em vez de um a cada tela que mostra o aviso.
+ */
+const SEM_RPC = 'arquivados:rpc-ausente';
+
+const rpcAusenteNaSessao = () => globalThis.sessionStorage?.getItem(SEM_RPC) === '1';
+
+const anotarRpcAusente = () => globalThis.sessionStorage?.setItem(SEM_RPC, '1');
+
 /** Só os registros da própria pessoa com data no período. */
 export async function buscarArquivados(
   tabelas: readonly TabelaArquivavel[],
   desde?: Date,
   ate?: Date
 ): Promise<LoteArquivado[]> {
+  // RPC ainda não instalada neste ambiente: não há o que explicar, e tratar como falha
+  // só pintaria alerta falso.
+  if (rpcAusenteNaSessao()) return [];
   const { data, error } = await supabase.rpc('resumo_arquivados', {
     _tabelas: [...tabelas],
     _desde: desde?.toISOString(),
     _ate: ate?.toISOString(),
   });
-  // RPC ainda não instalada neste ambiente (PGRST202/404): não há o que explicar,
-  // e tratar como falha só pintaria alerta falso e quebraria o smoke.
-  if (error && (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message)))
+  if (error && (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message))) {
+    anotarRpcAusente();
     return [];
+  }
   if (error) throw error;
   return (data ?? []) as LoteArquivado[];
 }
