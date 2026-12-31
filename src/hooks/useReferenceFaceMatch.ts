@@ -73,9 +73,13 @@ export function useReferenceFaceMatch(): UseReferenceFaceMatchReturn {
     queryKey: ['face-reference-gallery'],
     staleTime: 60_000,
     queryFn: async (): Promise<GalleryEntry[]> => {
+      // Cadastro arquivado não serve de galeria: não reconhece nem autoriza.
       const { data, error: embErr } = await supabase
         .from('face_embeddings')
-        .select('id, person_id, embedding, model_version, quality_score')
+        .select(
+          'id, person_id, embedding, model_version, quality_score, registered_persons!inner(is_active)'
+        )
+        .eq('registered_persons.is_active', true)
         .limit(MAX_GALLERY);
       if (embErr) throw embErr;
       const rows = (data ?? []) as unknown as EmbeddingRow[];
@@ -86,7 +90,8 @@ export function useReferenceFaceMatch(): UseReferenceFaceMatchReturn {
         const { data: people } = await supabase
           .from('registered_persons')
           .select('id, name')
-          .in('id', personIds);
+          .in('id', personIds)
+          .eq('is_active', true);
         for (const p of (people ?? []) as unknown as PersonRow[]) names.set(p.id, p.name);
       }
 

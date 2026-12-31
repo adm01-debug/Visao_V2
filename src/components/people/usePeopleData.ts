@@ -111,7 +111,12 @@ export function usePeopleData() {
     if (!deleteConfirm) return;
     if (estaOffline()) {
       const id = deleteConfirm.id;
-      await enfileirarSeOffline({ type: 'delete', table: 'registered_persons', data: { id } });
+      // E116: registro não se apaga nem sem sinal — a fila reenvia o arquivamento.
+      await enfileirarSeOffline({
+        type: 'update',
+        table: 'registered_persons',
+        data: { id, is_active: false },
+      });
       setPeople((antigas) => antigas.filter((p) => p.id !== id));
       toast.info(MENSAGEM_NA_FILA);
       setDeleteConfirm(null);
@@ -132,6 +137,31 @@ export function usePeopleData() {
     } finally {
       setDeleteConfirm(null);
       setSelectedPerson(null);
+    }
+  };
+
+  // E116: o arquivado pode voltar. A linha nunca saiu do banco, então o histórico segue intacto.
+  const handleRestorePerson = async (person: DbPerson) => {
+    if (estaOffline()) {
+      await enfileirarSeOffline({
+        type: 'update',
+        table: 'registered_persons',
+        data: { id: person.id, is_active: true },
+      });
+      setPeople((antigas) => antigas.map((p) => (p.id === person.id ? { ...p, is_active: true } : p)));
+      toast.info(MENSAGEM_NA_FILA);
+      return;
+    }
+    try {
+      const { error } = await supabase
+        .from('registered_persons')
+        .update({ is_active: true })
+        .eq('id', person.id);
+      if (error) throw error;
+      toast.success('Pessoa reativada');
+      loadPeople();
+    } catch {
+      toast.error('Erro ao reativar');
     }
   };
 
@@ -168,5 +198,6 @@ export function usePeopleData() {
     loadPeople,
     handleSavePerson,
     handleDeletePerson,
+    handleRestorePerson,
   };
 }

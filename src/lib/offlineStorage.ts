@@ -291,7 +291,10 @@ export const cachePersons = async (persons: unknown[]): Promise<void> => {
     const store = tx.objectStore('persons');
 
     store.clear();
-    persons.forEach((person) => store.add(person));
+    // Cópia no aparelho também só guarda cadastro ativo: arquivado não reconhece.
+    persons
+      .filter((person) => (person as { is_active?: boolean }).is_active !== false)
+      .forEach((person) => store.add(person));
 
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);

@@ -61,9 +61,10 @@ export function RecognitionAnalytics({ className, dateRange = 7 }: RecognitionAn
   const { data: persons } = useQuery({
     queryKey: ['persons-analytics'],
     queryFn: async () => {
+      // Histórico/auditoria: o arquivado continua aparecendo pelo nome.
       const { data, error } = await supabase
         .from('registered_persons')
-        .select('id, name, list_type');
+        .select('id, name, list_type, is_active');
       if (error) throw error;
       return data || [];
     },
@@ -77,9 +78,10 @@ export function RecognitionAnalytics({ className, dateRange = 7 }: RecognitionAn
     const totalDetections = logs.length;
     const recognized = logs.filter((l) => l.recognized).length;
     const unknown = totalDetections - recognized;
+    // Arquivado não gera alerta: contar como bloqueio é leitura de reconhecimento.
     const blacklistDetections = logs.filter((l) => {
       const p = l.person_id ? personMap.get(l.person_id) : undefined;
-      return p?.list_type === 'blacklist';
+      return p?.list_type === 'blacklist' && p.is_active !== false;
     }).length;
 
     const hourlyData = Array.from({ length: 24 }, (_, hour) => ({
