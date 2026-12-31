@@ -455,6 +455,7 @@ export function CamerasPage() {
                 enableContinuousAnalysis={ia.ligadas.includes(camera.id)}
                 onToggleIa={() => ia.alternar(camera.id)}
                 analysisRules={activeRules}
+                searchQuery={searchQuery}
               />
             ))}
           </div>
