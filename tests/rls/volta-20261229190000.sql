@@ -315,7 +315,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     END $texto$;
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
-    -- comando quando ele abre com DO, e CREATE FUNCTION solto com $$ nao compila.
+    -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
     DO $original$
     BEGIN
       CREATE OR REPLACE FUNCTION public.resumo_arquivados(
