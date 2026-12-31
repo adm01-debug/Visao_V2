@@ -136,6 +136,7 @@ for (const vp of VIEWPORTS) {
         page.on('console', (msg) => {
           if (msg.type() === 'error') {
             const text = msg.text();
+            if (text.includes('DBG3')) console.log('Q|' + text);
             if (!CONSOLE_IGNORE.some((rx) => rx.test(text))) {
               consoleErrors.push(text);
             }

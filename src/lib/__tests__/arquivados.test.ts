@@ -9,6 +9,7 @@ import { buscarArquivados, explicarArquivados, type LoteArquivado } from '@/lib/
 
 beforeEach(() => {
   rpc.mockReset();
+  globalThis.sessionStorage?.clear();
 });
 
 const lote = (extra: Partial<LoteArquivado> = {}): LoteArquivado => ({
@@ -52,6 +53,15 @@ describe('buscarArquivados', () => {
     });
 
     await expect(buscarArquivados(['alerts'])).resolves.toEqual([]);
+  });
+
+  it('não chama o servidor de novo depois de saber que a RPC falta', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202', message: 'not find' } });
+    await buscarArquivados(['alerts']);
+    rpc.mockResolvedValue({ data: [{ tabela: 'alerts', quantidade: 9 }], error: null });
+
+    await expect(buscarArquivados(['alerts'])).resolves.toEqual([]);
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 
   it('continua propagando erro de verdade', async () => {
