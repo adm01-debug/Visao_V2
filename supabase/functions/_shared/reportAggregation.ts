@@ -12,7 +12,11 @@
 
 const JANELA_PADRAO_HORAS = 24;
 const JANELA_MINIMA_HORAS = 1;
-const JANELA_MAXIMA_HORAS = 168;
+// Sem teto pratico: o relatorio mensal do dia 1 tem de cobrir o mes inteiro
+// (744h em 31 dias), e um teto de 168h cortava o pedido em silencio — o e-mail
+// saia rotulado "ultimas 168 horas" e o mes nunca era relatado. O teto fica so
+// como guarda contra numero absurdo (mais de um ano).
+const JANELA_MAXIMA_HORAS = 8784;
 
 export function normalizarJanela(valor: unknown): number {
   if (valor === null || valor === undefined || valor === '') return JANELA_PADRAO_HORAS;
@@ -22,7 +26,13 @@ export function normalizarJanela(valor: unknown): number {
 }
 
 export function rotuloPeriodo(janelaHoras: number): string {
-  return janelaHoras === 24 ? 'ultimas 24 horas' : `ultimas ${janelaHoras} horas`;
+  if (janelaHoras === 24) return 'ultimas 24 horas';
+  // Mes de calendario informado pelo cron mensal (ver `send-report-email`).
+  if (janelaHoras === 672) return 'os ultimos 28 dias';
+  if (janelaHoras === 720) return 'os ultimos 30 dias';
+  if (janelaHoras === 744) return 'os ultimos 31 dias';
+  if (janelaHoras % 24 === 0) return `ultimos ${janelaHoras / 24} dias`;
+  return `ultimas ${janelaHoras} horas`;
 }
 
 /** Resultado de uma contagem no banco: numero ou falha explicita. */
