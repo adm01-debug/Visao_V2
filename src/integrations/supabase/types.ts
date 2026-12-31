@@ -9050,6 +9050,8 @@ export type Database = {
           end_time: string | null
           file_url: string | null
           id: string
+          is_favorite: boolean
+          is_viewed: boolean
           start_time: string
           status: string
           storage_path: string | null
@@ -9064,6 +9066,8 @@ export type Database = {
           end_time?: string | null
           file_url?: string | null
           id?: string
+          is_favorite?: boolean
+          is_viewed?: boolean
           start_time: string
           status?: string
           storage_path?: string | null
@@ -9078,6 +9082,8 @@ export type Database = {
           end_time?: string | null
           file_url?: string | null
           id?: string
+          is_favorite?: boolean
+          is_viewed?: boolean
           start_time?: string
           status?: string
           storage_path?: string | null
@@ -10776,6 +10782,19 @@ export type Database = {
           last_status: string
           schedule: string
           success_count_24h: number
+        }[]
+      }
+      listar_veiculos_arquivados: {
+        Args: never
+        Returns: {
+          arquivado_em: string
+          arquivado_por: string
+          dono: string
+          dono_nome: string
+          id: string
+          motivo: string
+          owner_name: string
+          plate: string
         }[]
       }
       listar_arquivados: {

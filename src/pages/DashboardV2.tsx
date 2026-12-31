@@ -25,7 +25,12 @@ import { LazyCameraMap as CameraMap } from '@/components/LazyCameraMap';
 import { AlertTrendsChart } from '@/components/AlertTrendsChart';
 import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { AlertsByCameraChart } from '@/components/AlertsByCameraChart';
-import { filterAlerts, defaultFilters, AlertFilters } from '@/components/AlertFilters';
+import {
+  AlertFiltersComponent,
+  filterAlerts,
+  defaultFilters,
+  AlertFilters,
+} from '@/components/AlertFilters';
 import { SearchInput, filterCamerasBySearch, filterAlertsBySearch } from '@/components/SearchInput';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { OnboardingTour } from '@/components/OnboardingTour';
@@ -165,6 +170,15 @@ export function DashboardV2() {
     paginatedItems: paginatedAlerts,
     totalItems: alertsTotalItems,
   } = usePagination(filteredAlerts, 5);
+
+  const mudarFiltros = (mudanca: Partial<AlertFilters>) => {
+    setAlertFilters((prev) => ({ ...prev, ...mudanca }));
+    setAlertsPage(1);
+  };
+  const filtraPorTipoOuPeriodo =
+    alertFilters.type !== 'all' ||
+    alertFilters.severity !== 'all' ||
+    alertFilters.dateRange !== 'all';
 
   const getGridClass = () => {
     const map: Record<string, string> = {
@@ -460,7 +474,7 @@ export function DashboardV2() {
               {isWidgetVisible('by-camera') && (
                 <AlertsByCameraChart
                   alerts={uiAlerts}
-                  onCameraClick={(cameraId) => setAlertFilters((prev) => ({ ...prev, cameraId }))}
+                  onCameraClick={(cameraId) => mudarFiltros({ cameraId })}
                 />
               )}
             </div>
@@ -469,7 +483,7 @@ export function DashboardV2() {
 
         {isWidgetVisible('alerts') && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-warning" />
                 <h2 className="font-semibold">Alertas</h2>
@@ -486,10 +500,17 @@ export function DashboardV2() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="date-desc">Recentes</SelectItem>
+                    <SelectItem value="date-asc">Mais antigos</SelectItem>
                     <SelectItem value="severity-desc">Severidade</SelectItem>
+                    <SelectItem value="severity-asc">Menor severidade</SelectItem>
                     <SelectItem value="type">Tipo</SelectItem>
                   </SelectContent>
                 </Select>
+                <AlertFiltersComponent
+                  filters={alertFilters}
+                  onFiltersChange={mudarFiltros}
+                  cameras={uiCameras.map((c) => ({ id: c.id, name: c.name }))}
+                />
                 {unreadCount > 0 && (
                   <Button
                     variant="ghost"
@@ -507,8 +528,13 @@ export function DashboardV2() {
             {alertFilters.cameraId !== 'all' && (
               <FiltroDeCameraAtivo
                 nomeDaCamera={uiCameras.find((c) => c.id === alertFilters.cameraId)?.name}
-                onLimpar={() => setAlertFilters((prev) => ({ ...prev, cameraId: 'all' }))}
+                onLimpar={() => mudarFiltros({ cameraId: 'all' })}
               />
+            )}
+            {filtraPorTipoOuPeriodo && !alertasSemDados && (
+              <p className="text-xs text-muted-foreground" role="status">
+                Mostrando {filteredAlerts.length} de {uiAlerts.length} alertas
+              </p>
             )}
             {alertsError && (
               <EstadoErro
@@ -526,6 +552,7 @@ export function DashboardV2() {
                   key={alert.id}
                   alert={{ ...alert, timestamp: new Date(alert.timestamp) }}
                   searchQuery={searchQuery}
+                  onCameraClick={(cameraId) => mudarFiltros({ cameraId })}
                 />
               ))}
               {searchQuery && filteredAlerts.length === 0 && uiAlerts.length > 0 && (
@@ -550,11 +577,15 @@ export function DashboardV2() {
                       </div>
                       <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-success/40 animate-pulse" />
                     </div>
-                    <p className="text-sm font-medium text-foreground mb-1">Tudo tranquilo</p>
+                    <p className="text-sm font-medium text-foreground mb-1">
+                      {filtraPorTipoOuPeriodo ? 'Nenhum alerta encontrado' : 'Tudo tranquilo'}
+                    </p>
                     <p className="text-xs text-muted-foreground">
-                      {alertFilters.cameraId === 'all'
-                        ? 'Nenhum alerta no momento'
-                        : 'Nenhum alerta nesta câmera'}
+                      {filtraPorTipoOuPeriodo
+                        ? 'Nenhum alerta com os filtros escolhidos'
+                        : alertFilters.cameraId === 'all'
+                          ? 'Nenhum alerta no momento'
+                          : 'Nenhum alerta nesta câmera'}
                     </p>
                   </div>
                 )}

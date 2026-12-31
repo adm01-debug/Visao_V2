@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 const player = vi.fn();
@@ -19,21 +20,23 @@ import { useIaPorCamera } from '@/hooks/useIaPorCamera';
 function Tela() {
   const ia = useIaPorCamera();
   return (
-    <TooltipProvider>
-      {['Portaria', 'Doca'].map((name) => (
-        <CameraCard
-          key={name}
-          camera={{ id: name, name, status: 'online', thumbnail: 'x.jpg' } as never}
-          isSelected={false}
-          viewMode="grid-2x2"
-          onSelect={vi.fn()}
-          onExpand={vi.fn()}
-          onSettings={vi.fn()}
-          enableContinuousAnalysis={ia.ligadas.includes(name)}
-          onToggleIa={() => ia.alternar(name)}
-        />
-      ))}
-    </TooltipProvider>
+    <MemoryRouter>
+      <TooltipProvider>
+        {['Portaria', 'Doca'].map((name) => (
+          <CameraCard
+            key={name}
+            camera={{ id: name, name, status: 'online', thumbnail: 'x.jpg' } as never}
+            isSelected={false}
+            viewMode="grid-2x2"
+            onSelect={vi.fn()}
+            onExpand={vi.fn()}
+            onSettings={vi.fn()}
+            enableContinuousAnalysis={ia.ligadas.includes(name)}
+            onToggleIa={() => ia.alternar(name)}
+          />
+        ))}
+      </TooltipProvider>
+    </MemoryRouter>
   );
 }
 

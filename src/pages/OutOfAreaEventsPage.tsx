@@ -4,6 +4,7 @@
  * Lista eventos gerados pelo pipeline `process-frame` quando pessoas são
  * detectadas fora de todas as zonas permitidas (type='safe') da câmera.
  */
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { useEffect, useMemo, useState } from 'react';
 import { PageContent } from '@/components/layout/MainLayout';
 import { Helmet } from 'react-helmet-async';
@@ -68,6 +69,8 @@ const parseOccurrence = (
     eventId,
   };
 };
+
+const TABELAS_DO_AVISO = ['zone_events'] as const;
 
 export default function OutOfAreaEventsPage() {
   const [rows, setRows] = useState<OccurrenceRow[]>([]);
@@ -176,6 +179,7 @@ export default function OutOfAreaEventsPage() {
             Ocorrências geradas quando pessoas aparecem fora das zonas do tipo{' '}
             <strong>Área Segura</strong> de cada câmera.
           </p>
+          <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
         </div>
         <div className="flex gap-2">
           <Select value={cameraFilter} onValueChange={setCameraFilter}>

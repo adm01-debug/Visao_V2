@@ -93,7 +93,13 @@ export function usePlateDetections() {
   );
 
   const sendBlacklistTelegramAlert = useCallback(
-    async (plate: string, cameraName: string, ownerName?: string, imageUrl?: string) => {
+    async (
+      plate: string,
+      cameraName: string,
+      ownerName?: string,
+      imageUrl?: string,
+      cameraId?: string
+    ) => {
       const now = Date.now();
       const last = lastAlertTime.current.get(plate);
       if (last && now - last < ALERT_COOLDOWN_MS) return;
@@ -115,6 +121,8 @@ export function usePlateDetections() {
             // E037: o bot e o chat id vem do servidor (telegram_user_settings),
             // nao do navegador. `config` aqui era o localStorage de quem abriu.
             channels: ['telegram'],
+            // Em modo de teste o servidor registra o aviso e não envia.
+            testContext: { userId: user?.id, cameraId },
           },
         });
         if (
@@ -128,7 +136,7 @@ export function usePlateDetections() {
         toast.error('Veículo bloqueado detectado, mas o aviso no Telegram não foi enviado');
       }
     },
-    []
+    [user?.id]
   );
 
   const addDetection = useCallback(
@@ -177,7 +185,8 @@ export function usePlateDetections() {
             detection.plate,
             detection.camera_name,
             reg?.owner_name || undefined,
-            detection.image_url || undefined
+            detection.image_url || undefined,
+            detection.camera_id || undefined
           );
           await supabase.from('alerts').insert({
             type: 'security',
