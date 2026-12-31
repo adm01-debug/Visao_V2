@@ -177,6 +177,49 @@ passam despercebidas justamente por isso.
 
 ---
 
+
+## R7 — Publicação automática de edge function parada (medido em 2026-12-31)
+
+E114 pedia "publicar funções sozinho". Medição de hoje, no projeto `pmzxbffnbenkmzpnbehb`:
+
+| O que se mediu                                            | Como                                                             | Resultado                                                |
+| --------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| Edges no repositório × edges publicadas                   | `supabase functions list` contra `supabase/functions/*/index.ts` | **89 × 89, nenhuma faltando e nenhuma órfã**             |
+| Edges atrasadas em relação ao commit da `main`            | `node scripts/check-edge-version.mjs`                            | **67 em dia, 22 atrasadas** (até 38 h), 0 sem publicação |
+| Última execução do `deploy-edges.yml` que tentou publicar | run `52781032895`, commit de 2026-12-30                          | **vermelha**                                             |
+
+**Causa da vermelha (`deploy-edges.yml`, job _Publicar (ambiente com aprovacao)_):** o step _Recusar quando
+houver migration pendente_ declarava `TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}` mas **não** exportava
+`SUPABASE_ACCESS_TOKEN`, que é a variável que o `supabase link` lê. Resultado real do log:
+`Access token not provided. Supply an access token by running 'supabase login' or setting the
+SUPABASE_ACCESS_TOKEN environment variable.` → exit 1. O step seguinte (_Publicar as edges alteradas_) tem
+o mesmo defeito: `supabase functions deploy` também só lê `SUPABASE_ACCESS_TOKEN`, então mesmo passando o
+passo anterior publicaria nada. A guarda de "token ausente" e o skip com `::warning::` existiam, mas olhavam
+`$TOKEN` — variável que o CLI ignora — e por isso o workflow **parecia** desligado de propósito enquanto na
+verdade quebrava.
+
+Corrigido no mesmo PR: os dois passos usam só `SUPABASE_ACCESS_TOKEN` (declarada e exportada com esse nome).
+
+Depois disso o job passa a depender de outras duas coisas, ambas medidas e **não** alteradas aqui:
+
+1. **Migration pendente.** O step mede com `supabase db diff --linked`. Rodado à mão hoje, o comando devolve
+   **150 KB de drift** com 735 comandos — 24 `drop table` (incluindo as partições `plate_detections_m2027_*`
+   e `recognition_logs_m2027_*`), 154 `drop index`, 100 `drop policy`, 65 `drop trigger`, 40 `drop function`.
+   É exatamente a consequência prevista na R3: as migrations não estão registradas em `schema_migrations`
+   (62 de 485), então o CLI relê o repositório como "o banco não tem quase nada". O bloco **não pode** ser
+   aplicado — ele apagaria tabelas de histórico, o que a regra do dono proíbe. Enquanto o registro não for
+   consertado (`supabase migration repair`, que exige marca do dono), o step **deve** recusar: é o
+   comportamento certo, só o motivo aparente é outro.
+2. **Aprovador do ambiente `production`.** O job `trava` pula a publicação quando o ambiente não tem
+   _Required reviewers_. Dois runs estão presos (`waiting`) desde 2026-12-30 e um segue `pending` há 6 h:
+   isso é o ambiente esperando aprovação humana, não defeito de código.
+
+**O que continua fora do alcance deste repositório (E114, parte de dono):** o endereço único sem o login da
+Vercel e o "publicar sozinho" do site dependem de configuração da conta Vercel (`vercel.json` só desliga o
+deploy automático para `claude/**`, `copilot/**` etc.). Registrar no mural, não tentar pela API.
+
+---
+
 ## R8 — Limite de uso de IA: 2FA existe, o limite é por instância (não por usuário)
 
 **Classificação: 🟨 PARCIAL** (2FA pronto; o limite persistente nunca entrou em produção)
