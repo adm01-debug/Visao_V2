@@ -539,8 +539,12 @@ BEGIN
        '      zone_type_txt := CASE\n')
     ) AS v(funcao, velho, novo)
   LOOP
-    SELECT pg_get_functiondef(p.oid) INTO STRICT _corpo
+    SELECT pg_get_functiondef(p.oid) INTO _corpo
       FROM pg_proc p WHERE p.oid = _troca.funcao::regproc;
+    -- Função do sistema de outra entrega que hoje não existe na produção: pular,
+    -- senão o desfazer seguido de reaplicação parava em
+    -- 'function "public.X" does not exist' e não voltava a valer.
+    CONTINUE WHEN _corpo IS NULL;
     CONTINUE WHEN strpos(_corpo, _troca.novo) > 0;
     IF (length(_corpo) - length(replace(_corpo, _troca.velho, ''))) <> length(_troca.velho) THEN
       RAISE EXCEPTION '% mudou: o trecho esperado não aparece uma única vez', _troca.funcao;
