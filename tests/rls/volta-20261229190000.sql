@@ -4,8 +4,8 @@ DO $suite$
 DECLARE
   n int;
 BEGIN
-  SELECT count(*) INTO n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
-   WHERE t.tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND c.relnamespace = 'public'::regnamespace;
+  SELECT count(*) INTO n FROM pg_trigger t
+   WHERE t.tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT t.tgisinternal;
   IF n <> 0 THEN RAISE EXCEPTION 'FALHA desfazer: sobraram % gatilhos de arquivar', n; END IF;
   SELECT count(*) INTO n FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'idx_cameras_arquivados';
   IF n <> 0 THEN RAISE EXCEPTION 'FALHA desfazer: sobrou indice de arquivado'; END IF;
