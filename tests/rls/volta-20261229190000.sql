@@ -26,10 +26,8 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
    WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
   -- Original dos gatilhos das 4 telas da entrega. A entrega os apaga ao aplicar (o desfazer os
   -- devolve); o numero de antes tem de ser o da producao de hoje, nao um 4 escrito na mao.
-  SELECT count(*) INTO a3 FROM pg_trigger t
-   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal
-     AND tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
-                     'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
+  SELECT count(*) INTO a3 FROM pg_trigger
+   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal;
   -- O desfazer desta entrega e aplicado aqui dentro do bloco, exatamente como o arquivo
   -- supabase/volta/20261229190000_cameras_e_pessoas_arquivam.volta.sql faz (mesmas linhas, sem BEGIN/COMMIT):
   -- a foto de gatilhos, a derrubada dos gatilhos da funcao de recusa, a devolucao do texto da
@@ -516,13 +514,10 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
     RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, a2;
   END IF;
 
-  SELECT count(*) INTO n FROM pg_trigger t
-   WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal
-     AND t.tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
-                       'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
-  -- Nas 4 telas da entrega a volta mantem a guarda (as tabelas seguem com archived_* pelas
-  -- 20261229172000 e 20261230200000, que continuam aplicadas); em registered_plates, que nao e da
-  -- entrega, a guarda da 20261230200000 fica.
+  -- A guarda de servidor (trg_aa_arquivo_so_pelo_servidor) nao pode sumir de NENHUMA tabela: e
+  -- protecao das 20261229172000/20261230200000, que seguem aplicadas depois da volta.
+  SELECT count(*) INTO n FROM pg_trigger
+   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal;
   IF n <> a3 THEN
     RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % telas', a3 - n, a3;
   END IF;
