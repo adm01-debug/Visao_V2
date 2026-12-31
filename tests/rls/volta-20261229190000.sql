@@ -433,12 +433,18 @@ BEGIN
     
   $volta$;
 
-  -- O desfazer nao pode tirar protecao que ja existia: os 9 gatilhos de arquivar (4 em cameras,
-  -- gravadores, pessoas e face_embeddings; 5 nas tabelas da 20261229172000) voltam ao texto original.
-  -- Se algum sumir, a exclusao naquela tela deixa de arquivar e o item e apagado de verdade.
-  SELECT count(*) INTO n FROM pg_trigger
-   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
-  IF n <> 9 THEN RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (esperado 9)', n; END IF;
+  -- O desfazer nao pode tirar protecao que ja existia: os gatilhos de arquivar (4 em cameras,
+  -- gravadores, pessoas e face_embeddings; mais os que a 20261229172000 tinha) voltam ao texto
+  -- original, no mesmo numero de antes. Hoje sao 10: a 20261230200000 acrescentou 'cadastros'.
+  -- Contar 9 na mao reprovaria a producao de hoje; o teste exige que nada se perca.
+  FOR _v IN SELECT count(*) AS antes FROM public.gatilhos_20261229190000_antes
+             WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' LOOP
+    SELECT count(*) INTO n FROM pg_trigger
+     WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
+    IF n <> _v.antes THEN
+      RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, _v.antes;
+    END IF;
+  END LOOP;
   SELECT count(*) INTO n FROM pg_trigger t
    WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
   IF n < 5 THEN RAISE EXCEPTION 'DESFECHO consulta: a guarda da 20261229172000 perdeu % de 5 tabelas', 5 - n; END IF;
@@ -457,9 +463,11 @@ BEGIN
   END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname IN ('listar_arquivados', 'desarquivar');
   IF n <> 2 THEN RAISE EXCEPTION 'DESFECHO consulta: perdeu % funcoes da 20261229172000 (quem desarquiva alerta fica sem tela)', 2 - n; END IF;
-  SELECT count(*) INTO n FROM pg_policies WHERE schemaname = 'public' AND 'anon' = ANY(roles)
+  -- As tres sao funcoes (sem tabela de mesmo nome), entao nao tem regra nenhuma: exigir zero regra
+  -- aqui conferia o alvo errado e nunca achava problema. O que vale e o que segue.
+  SELECT count(*) INTO n FROM pg_tables WHERE schemaname = 'public'
     AND tablename IN ('listar_arquivados', 'desarquivar', 'resumo_arquivados');
-  IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: o desfazer deixa % regra(s) aberta(s) a visitante', n; END IF;
+  IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: virou tabela o que devia ser so funcao: %', n; END IF;
   SELECT count(*) INTO n FROM information_schema.routine_privileges
    WHERE routine_schema = 'public' AND grantee = 'anon'
      AND routine_name IN ('desarquivar', 'listar_arquivados', 'resumo_arquivados');
