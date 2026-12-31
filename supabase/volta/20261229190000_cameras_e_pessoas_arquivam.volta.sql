@@ -1,3 +1,4 @@
+BEGIN;
 -- Desfazer: 20261229190000_cameras_e_pessoas_arquivam
 --
 -- Volta com zero arquivados nestas quatro tabelas; senão, desfaça antes.
@@ -127,34 +128,35 @@ BEGIN
   END LOOP;
 END $$;
 
--- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho
--- que vive em tabela de outra migration (cameras, gravadores, pessoas…). Sem esta
--- varredura o desfazer parava em "cannot drop function ... because other objects
--- depend on it" — o defeito relatado pelo coordenador.
+-- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho que vive em
+-- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer derruba só o que ESTA
+-- entrega acrescentou e devolve, com o texto original, o que ela recriou por cima.
 DO $$
 DECLARE
   _v record;
+  _antigo text;
 BEGIN
-  -- Só os gatilhos criados por esta migration (trg_aa_*, trg_ab_*) e o de desarquivamento.
-  -- Gatilho de outra entrega sobre tg_arquivar_no_lugar_de_excluir (20261230200000) fica:
-  -- derrubá-lo apagaria trabalho alheio e o texto dele precisa continuar valendo.
   FOR _v IN
-    SELECT c.relname AS filha, t.tgname AS gatilho
+    SELECT c.relname AS filha, t.tgname AS gatilho, t.tgfoid AS funcao
       FROM pg_trigger t
       JOIN pg_class c ON c.oid = t.tgrelid
-      JOIN pg_proc  p ON p.oid = t.tgfoid
-      JOIN pg_namespace n ON n.oid = p.pronamespace
+      JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public'
-       AND p.proname IN ('tg_arquivar_no_lugar_de_excluir', 'tg_recusa_item_arquivado', 'camera_arquivada')
        AND NOT t.tgisinternal
-       AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%')
-       -- A guarda da 20261229172000 (trg_aa_arquivo_so_pelo_servidor) nao e desta entrega: fica.
-       -- Sem este filtro o desfazer derrubava a protecao que ja existia nessas 4 tabelas.
-       AND NOT (t.tgname = 'trg_aa_arquivo_so_pelo_servidor'
-                AND c.relname IN ('cameras', 'nvrs', 'registered_persons', 'face_embeddings'))
+       AND (t.tgname LIKE 'trg_aa\\_%' OR t.tgname LIKE 'trg_ab\\_%')
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
+    IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NOT NULL THEN
+      SELECT definicao INTO _antigo FROM public.desfazer_20261229190000_gatilhos
+       WHERE tabela = _v.filha AND tgname = _v.gatilho;
+      IF _antigo IS NOT NULL THEN
+        EXECUTE _antigo;
+        RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.gatilho, _v.filha;
+      END IF;
+    END IF;
   END LOOP;
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
+  DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
 END $$;
 
 DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
@@ -164,7 +166,37 @@ DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
 DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
 -- Esta migration fez "CREATE OR REPLACE" nesta função (que já existia desde a
 -- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
-DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
+-- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
+-- ao texto original no fim, na restauração.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = 'public.tg_arquivar_no_lugar_de_excluir()'::regprocedure AND NOT tgisinternal) THEN
+    DROP FUNCTION public.tg_arquivar_no_lugar_de_excluir();
+  ELSE
+    RAISE NOTICE 'tg_arquivar_no_lugar_de_excluir fica: outras entregas usam; volta ao texto original na restauracao';
+  END IF;
+END $$;
+
+-- Gatilho de arquivar/recusar em tabela que ja existia antes da entrega: volta ao texto original.
+-- Os que a propria 20261229172000 ja criava (alerts, analysis_history, recognition_logs, zones,
+-- zone_events) tem de voltar: sem eles a exclusao nessas telas deixa de arquivar de novo. Os que
+-- nasceram nesta migration nao tem original guardado e ficam fora (o desfazer os derruba).
+DO $$
+DECLARE
+  _v record;
+  _achou boolean;
+BEGIN
+  IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NULL THEN RETURN; END IF;
+  FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos LOOP
+    SELECT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+                    WHERE c.relname = _v.tabela AND t.tgname = _v.tgname AND NOT t.tgisinternal) INTO _achou;
+    IF _achou THEN
+      EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.tgname, _v.tabela);
+    END IF;
+    EXECUTE _v.definicao;
+    RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
+  END LOOP;
+  DROP TABLE public.desfazer_20261229190000_gatilhos;
+END $$;
 
 DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
 CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channel_number)
