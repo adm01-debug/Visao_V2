@@ -272,7 +272,6 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
-    EXECUTE $tex_restore$;
     BEGIN
     DECLARE
       _v record;
