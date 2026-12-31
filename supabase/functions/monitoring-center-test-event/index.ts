@@ -12,6 +12,8 @@
  * obrigatorio. O corpo e repassado como veio da tela, sem campo adicional.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { monitoringCenterTestEventSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -47,14 +49,20 @@ Deno.serve(async (req) => {
   const { data: isAdmin } = await userClient.rpc('has_role', { _user_id: user.id, _role: 'admin' });
   if (!isAdmin) return json(403, { error: 'forbidden' });
 
-  let body: { account_id?: string; event_kind?: string; payload?: unknown };
+  let body: { account_id: string; event_kind: string; payload?: unknown };
   try {
-    body = await req.json();
+    const bruto = await req.json();
+    const validado = validateInput(monitoringCenterTestEventSchema, bruto, corsHeaders);
+    if (!validado.success) {
+      const faltouCampo =
+        typeof bruto?.account_id !== 'string' || typeof bruto?.event_kind !== 'string';
+      return json(400, {
+        error: faltouCampo ? 'account_id_and_event_kind_required' : 'invalid_json',
+      });
+    }
+    body = validado.data;
   } catch {
     return json(400, { error: 'invalid_json' });
-  }
-  if (typeof body.account_id !== 'string' || typeof body.event_kind !== 'string') {
-    return json(400, { error: 'account_id_and_event_kind_required' });
   }
 
   const admin = createClient(SUPABASE_URL, SERVICE);

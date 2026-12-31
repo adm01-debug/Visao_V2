@@ -656,6 +656,14 @@
       "reason": "Gate de producao: verifica que cada edge do repo responde (nao 404) no projeto publicado. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-5f1d9c0e7a2b4c63",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-config.mjs"],
+      "manual": ["node", "scripts/check-edge-config.mjs"],
+      "triggers": ["manual"],
+      "reason": "Gate de declaracao: toda pasta de edge tem bloco [functions.<nome>] com verify_jwt no supabase/config.toml, e todo bloco tem pasta. Com --api compara o valor declarado com a API de gestao. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-0c45aacba3ec0565",
       "kind": "legacy",
       "files": ["scripts/check-maintenance-alerts.mjs"],
@@ -1096,12 +1104,44 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-7b3d1a5c9e2f4d80",
+      "kind": "legacy",
+      "files": ["scripts/e2e-banco-local.mjs"],
+      "manual": ["node", "scripts/e2e-banco-local.mjs"],
+      "triggers": ["manual"],
+      "reason": "Sobe um Supabase local descartavel (workdir próprio, portas 54531/54532) e aplica as migrations para os testes de tela nao tocarem producao. Referencia literal: package.json:scripts.e2e:banco-local. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-42290f8ce8af8012",
       "kind": "legacy",
       "files": ["scripts/check-migrations-from-scratch.mjs"],
       "manual": ["node", "scripts/check-migrations-from-scratch.mjs"],
       "triggers": ["manual"],
       "reason": "Aplica as migrations do zero num Postgres descartavel (PG_SCRATCH_URL) e relata o que falha; mede se um ambiente novo consegue ser reconstruido. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-edge-version",
+      "kind": "legacy",
+      "files": ["scripts/check-edge-version.mjs"],
+      "manual": ["node", "scripts/check-edge-version.mjs"],
+      "triggers": ["manual"],
+      "reason": "Compara o updated_at da edge publicada com o ultimo commit que tocou a pasta e os _shared importados; nunca publica nada. Referencias literais: package.json:scripts.db:check:edge-version."
+    },
+    {
+      "id": "legacy-lib-scratch-db",
+      "kind": "legacy",
+      "files": ["scripts/lib-scratch-db.mjs"],
+      "manual": ["node", "scripts/test-rls-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Modulo comum que monta e derruba o Postgres descartavel a partir das migrations do repo. Importado por scripts/test-rls-scratch.mjs; nao roda sozinho."
+    },
+    {
+      "id": "legacy-test-rls-scratch",
+      "kind": "legacy",
+      "files": ["scripts/test-rls-scratch.mjs"],
+      "manual": ["node", "scripts/test-rls-scratch.mjs"],
+      "triggers": ["manual"],
+      "reason": "Roda tests/rls/*.sql num Postgres descartavel (PG_SCRATCH_URL), recusa alvo de producao e derruba o banco no finally. Referencias literais: package.json:scripts.test:rls:scratch."
     },
     {
       "id": "legacy-daf6c6cbb9aa58db",

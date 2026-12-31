@@ -5,6 +5,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { AwsClient } from 'https://esm.sh/aws4fetch@1.0.20';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { forgetUserMediaSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 interface ForgetPayload {
   subject_user_id: string;
@@ -61,10 +63,10 @@ Deno.serve(async (req) => {
     });
     if (roleErr) return json({ error: 'role_check_failed', details: roleErr.message }, 500, cors);
 
-    const payload = (await req.json().catch(() => ({}))) as ForgetPayload;
-    if (!payload.subject_user_id || !payload.reason || payload.reason.length < 8) {
-      return json({ error: 'invalid_payload' }, 400, cors);
-    }
+    const corpoBruto = await req.json().catch(() => ({}));
+    const validado = validateInput(forgetUserMediaSchema, corpoBruto, cors);
+    if (!validado.success) return json({ error: 'invalid_payload' }, 400, cors);
+    const payload = validado.data as ForgetPayload;
 
     // Autorização: admin OU o próprio titular
     if (!isAdmin && caller.id !== payload.subject_user_id) {

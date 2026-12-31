@@ -22,6 +22,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { buildManifest, verifyManifest, type CustodyManifest } from '../_shared/custodyManifest.ts';
 import { admitSealRequest, statusForRejection } from '../_shared/evidenceSealRequest.ts';
+import { evidenceSealSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -76,6 +78,9 @@ Deno.serve(async (req) => {
     } catch {
       return j({ error: 'malformed_body' }, 400);
     }
+    const validado = validateInput(evidenceSealSchema, body, corsHeaders);
+    if (!validado.success) return validado.response;
+    body = validado.data;
     const action = (body as { action?: string })?.action ?? 'seal';
 
     /* ---------------- verify ---------------- */

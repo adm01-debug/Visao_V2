@@ -6,6 +6,8 @@
 // Usa as credenciais persistidas em camera_ptz_config (mesmo padrão dos demais
 // edge functions PTZ), sem exigir que o cliente passe usuário/senha em claro.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { ptzPresetsImportSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 
 const corsHeaders = {
@@ -133,7 +135,9 @@ Deno.serve(async (req) => {
       return j({ error: 'papel_insuficiente' }, 403);
     }
 
-    const body = (await req.json()) as {
+    const entrada = validateInput(ptzPresetsImportSchema, await req.json(), corsHeaders);
+    if (!entrada.success) return entrada.response;
+    const body = entrada.data as {
       camera_id: string;
       mode?: 'list' | 'import';
       selections?: Selection[];

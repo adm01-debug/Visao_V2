@@ -10,6 +10,18 @@
 -- `set_camera_credentials_v2` / `get_camera_stream_url_v2` ja declaram
 -- `public, extensions` — este migration alinha as versoes v1.
 
+-- Como reverter (o estado anterior das funcoes v1 esta em
+-- 20260722101516_...sql; elas declaravam `SET search_path = public` e
+-- por isso nunca funcionaram em producao):
+-- ROLLBACK:
+--   CREATE OR REPLACE FUNCTION public.set_camera_credentials(...)
+--     ... LANGUAGE plpgsql SECURITY DEFINER SET search_path = public ...;
+--   CREATE OR REPLACE FUNCTION public.get_camera_stream_url(...)
+--     ... LANGUAGE plpgsql SECURITY DEFINER SET search_path = public ...;
+--   (corpo integral nas versoes anteriores do arquivo no git)
+
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.set_camera_credentials(
   _camera_id uuid, _url text, _key text
 ) RETURNS uuid
@@ -81,3 +93,5 @@ END $fn$;
 
 REVOKE ALL ON FUNCTION public.get_camera_stream_url(uuid, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_camera_stream_url(uuid, text) TO authenticated, service_role;
+
+COMMIT;

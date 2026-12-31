@@ -9,6 +9,8 @@
 //   - `relay_agent_id` só é aceito se pertencer ao user autenticado (validado via RLS).
 //   - Nunca loga senha; mascara credenciais em qualquer erro.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { onvifAutodiscoverSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { recordEdgeError } from '../_shared/errorAudit.ts';
 import { RELAY_BACKEND_ABANDONED, relayExpiresAt } from '../_shared/relayWindow.ts';
 
@@ -214,12 +216,15 @@ async function probePort(tx: Transport, host: string, port: number): Promise<str
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
-  let payload: Payload;
+  let corpo: unknown;
   try {
-    payload = await req.json();
+    corpo = await req.json();
   } catch {
     return j({ error: 'invalid_json' }, 400);
   }
+  const entrada = validateInput(onvifAutodiscoverSchema, corpo, corsHeaders);
+  if (!entrada.success) return entrada.response;
+  const payload: Payload = entrada.data;
 
   const { host, username, password, ports, allow_private = false, relay_agent_id } = payload;
   if (!host || !username || !password) return j({ error: 'missing_fields' }, 400);

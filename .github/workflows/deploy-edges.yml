@@ -1,0 +1,142 @@
+name: Deploy edge functions (alteradas)
+
+# E103 / N-297 — publica so as edges que mudaram, em vez de depender do
+# runbook manual (docs/runbooks/DeployEdgeFunctions.md). Nasceu desativado no
+# sentido pratico: sem o segredo SUPABASE_ACCESS_TOKEN o step de deploy para
+# com aviso explicito e nao publica nada. Ver D30 em decisoes.md.
+#
+# NUNCA aplica migration. Se a PR que entrou na main trouxer migration ainda
+# nao aplicada, o job para antes de publicar (edge que depende de coluna nova
+# quebraria em producao).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+  workflow_dispatch:
+    inputs:
+      apenas:
+        description: 'Publicar so esta edge (vazio = todas as alteradas no ultimo push)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-edges-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  alteradas:
+    name: Descobrir edges alteradas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      lista: ${{ steps.calc.outputs.lista }}
+      vazia: ${{ steps.calc.outputs.vazia }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calcular as edges afetadas
+        id: calc
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.apenas }}" ]; then
+            lista="${{ inputs.apenas }}"
+          else
+            antes="${{ github.event.before }}"
+            if [ -z "$antes" ] || ! git cat-file -e "$antes^{commit}" 2>/dev/null; then
+              antes="$(git rev-parse HEAD~1)"
+            fi
+            arquivos=$(git diff --name-only "$antes" "$HEAD_SHA" -- supabase/functions || true)
+            lista=$(printf '%s\n' "$arquivos" \
+              | awk -F/ 'NF>=3 && $1=="supabase" && $2=="functions" {print $3}' \
+              | grep -v '^_shared$' | sort -u | tr '\n' ' ' | sed 's/ *$//')
+            # _shared alterado muda o codigo de varias edges: publica todas as
+            # que importam algo de _shared (medir, nao adivinhar).
+            if printf '%s\n' "$arquivos" | grep -q '^supabase/functions/_shared/'; then
+              importam=$(grep -rl "_shared/" supabase/functions/*/index.ts \
+                | awk -F/ '{print $3}' | sort -u | tr '\n' ' ' | sed 's/ *$//')
+              lista=$(printf '%s %s' "$lista" "$importam" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ' | sed 's/ *$//')
+            fi
+          fi
+          echo "lista=$lista" >> "$GITHUB_OUTPUT"
+          if [ -z "$lista" ]; then echo "vazia=1" >> "$GITHUB_OUTPUT"; else echo "vazia=0" >> "$GITHUB_OUTPUT"; fi
+          echo "Edges a publicar: ${lista:-(nenhuma)}"
+        env:
+          HEAD_SHA: ${{ github.sha }}
+
+  publicar:
+    name: Publicar (ambiente com aprovacao)
+    needs: alteradas
+    if: needs.alteradas.outputs.vazia == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # `production` e o ambiente protegido do repositorio: quem tem permissao
+    # precisa aprovar cada execucao. Sem aprovacao configurada, GitHub usa o
+    # padrao do ambiente.
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Recusar quando houver migration pendente
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::warning::SUPABASE_ACCESS_TOKEN ausente — publicacao automatica desligada; use o runbook docs/runbooks/DeployEdgeFunctions.md."
+            exit 0
+          fi
+          # Compara o que esta no repositorio com o que foi aplicado no banco.
+          # Divergencia = migration desta PR ainda nao aplicada: publicar agora
+          # poria no ar codigo que depende de coluna que nao existe.
+          supabase link --project-ref pmzxbffnbenkmzpnbehb >/dev/null
+          if ! supabase db diff --linked > /tmp/drift.sql 2>/tmp/drift.err; then
+            echo "::error::Nao consegui medir a divergencia do banco ($(head -c 200 /tmp/drift.err)). Publicacao cancelada por seguranca."
+            exit 1
+          fi
+          if [ -s /tmp/drift.sql ]; then
+            echo "::error::O banco tem mudanca de schema nao aplicada. Aplique a migration primeiro; este workflow nao aplica migration."
+            head -c 500 /tmp/drift.sql
+            exit 1
+          fi
+          echo "OK — nenhuma migration pendente."
+
+      - name: Publicar as edges alteradas
+        env:
+          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          LISTA: ${{ needs.alteradas.outputs.lista }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::warning::Sem SUPABASE_ACCESS_TOKEN — nada publicado."
+            exit 0
+          fi
+          for f in $LISTA; do
+            if [ ! -d "supabase/functions/$f" ]; then
+              echo "::error::Pasta supabase/functions/$f nao existe; lista de deploy invalida."
+              exit 1
+            fi
+            echo "== publicando $f"
+            supabase functions deploy "$f" --project-ref pmzxbffnbenkmzpnbehb
+          done
+
+      - name: Conferir que nada ficou atrasado
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then exit 0; fi
+          npm run db:check:edge-version

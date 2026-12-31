@@ -3,7 +3,6 @@
 ```
 Visao_V2/
 ├── .github/              # GitHub configs (workflows, ISSUE_TEMPLATE, CODEOWNERS)
-├── .storybook/           # Storybook config
 ├── docs/                 # Documentation
 ├── k8s/                  # Kubernetes configs
 ├── public/               # Static assets
@@ -49,7 +48,6 @@ Visao_V2/
 - **Hooks**: camelCase with `use` prefix (e.g., `useAuth.ts`)
 - **Utils**: camelCase (e.g., `formatDate.ts`)
 - **Tests**: Same name + `.test.ts` suffix
-- **Stories**: Same name + `.stories.tsx` suffix
 
 ---
 

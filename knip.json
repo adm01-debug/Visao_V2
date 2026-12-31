@@ -15,9 +15,7 @@
     "src/__tests__/**/*.{ts,tsx}",
     "tests/**/*.{ts,tsx}",
     "e2e/**/*.{ts,tsx}",
-    "playwright/**/*.{ts,tsx}",
-    ".storybook/**/*.{ts,tsx,js}",
-    "src/**/*.stories.{ts,tsx}"
+    "playwright/**/*.{ts,tsx}"
   ],
   "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{mjs,js,ts}"],
   "ignore": [
@@ -45,7 +43,6 @@
     "size-limit",
     "@size-limit/file",
     "bundlesize",
-    "@storybook/.*",
     "@vitejs/plugin-react-swc",
     "react-is"
   ],

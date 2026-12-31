@@ -13,6 +13,8 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { nvrRecordingDownloadSchema } from '../_shared/equipmentSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 import { type ClienteDeServico, recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { recusaPorEndereco } from '../_shared/enderecoDaCamera.ts';
 import { createLogger } from '../_shared/logger.ts';
@@ -669,12 +671,15 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  let body: Req;
+  let corpo: unknown;
   try {
-    body = (await req.json()) as Req;
+    corpo = await req.json();
   } catch {
     return json({ error: 'JSON inválido' }, 400);
   }
+  const entrada = validateInput(nvrRecordingDownloadSchema, corpo, corsHeaders);
+  if (!entrada.success) return entrada.response;
+  const body = entrada.data as Req;
 
   try {
     if (body.action === 'list') {

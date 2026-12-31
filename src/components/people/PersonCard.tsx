@@ -23,7 +23,12 @@ interface PersonCardProps {
   onDelete: (person: DbPerson) => void;
 }
 
-export const PersonCard = memo(function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps) {
+export const PersonCard = memo(function PersonCard({
+  person,
+  onView,
+  onEdit,
+  onDelete,
+}: PersonCardProps) {
   // O cartão já sabe de quem é: repassa a própria pessoa para o chamador poder
   // usar um callback estável (`useCallback`) em vez de uma função por cartão.
   const abrir = () => onView(person);

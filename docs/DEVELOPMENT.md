@@ -52,16 +52,6 @@ npm run test:coverage
 npm run test:e2e
 ```
 
-## 📚 Storybook
-
-```bash
-# Iniciar Storybook
-npm run storybook
-
-# Build do Storybook
-npm run build-storybook
-```
-
 ## 🐳 Docker
 
 ```bash
@@ -74,14 +64,13 @@ docker-compose up -d
 
 ## 🔧 Scripts Disponíveis
 
-| Comando             | Descrição                          |
-| ------------------- | ---------------------------------- |
-| `npm run dev`       | Inicia servidor de desenvolvimento |
-| `npm run build`     | Build de produção                  |
-| `npm run test`      | Executa testes                     |
-| `npm run lint`      | Verifica código com ESLint         |
-| `npm run format`    | Formata código com Prettier        |
-| `npm run storybook` | Inicia Storybook                   |
+| Comando          | Descrição                          |
+| ---------------- | ---------------------------------- |
+| `npm run dev`    | Inicia servidor de desenvolvimento |
+| `npm run build`  | Build de produção                  |
+| `npm run test`   | Executa testes                     |
+| `npm run lint`   | Verifica código com ESLint         |
+| `npm run format` | Formata código com Prettier        |
 
 ## 🤝 Contribuindo
 
@@ -96,4 +85,3 @@ docker-compose up -d
 - Use TypeScript strict mode
 - Siga o padrão de commits convencionais
 - Escreva testes para novas funcionalidades
-- Documente componentes no Storybook

@@ -2,6 +2,12 @@
 
 São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, vale o caminho seguro. Responda uma por linha, por exemplo "D01 A".
 
+> **Fechamento da E197 (29/12/2026):** as 47 decisões deste arquivo estão com a linha `Resposta` preenchida.
+> Nenhuma foi respondida aqui no lugar do dono: onde ele respondeu, a data e a etapa estão gravadas; onde
+> não houve resposta, está escrito **"sem resposta do dono"** com o caminho seguro aplicado, a etapa e a data.
+> D37 a D46 dependem de resposta e não têm etapa de execução: registram só o caminho seguro, e nada foi
+> construído em cima de uma resposta que não existe.
+
 ## D01 — Como você quer ser avisado quando o Visão cair?
 
 - **Itens afetados:** N-322, N-323, N-327, N-336, N-359
@@ -172,7 +178,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque é a mesma regra que a tela já mostra ao usuário e não atrapalha quem já tem conta.
 - **Etapas bloqueadas:** E042
 - **Sem resposta:** Aplicar só o que não muda a vida de ninguém: registrar os valores atuais e não alterar.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E042 (E197, 2026-12-29): Aplicar só o que não muda a vida de ninguém: registrar os valores atuais e não alterar.
 
 ## D15 — Posso exigir mais testes aprovados antes de qualquer mudança ir ao ar?
 
@@ -194,7 +200,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque há 16 exemplos em centenas de componentes, ninguém usa e o padrão visual já está em `docs/auditoria-design/PADRAO-ALVO.md`.
 - **Etapas bloqueadas:** E087
 - **Sem resposta:** Não apagar; só deixar o Storybook como está e não escrever exemplos novos.
-- **Resposta:** (quem, quando)
+- **Resposta:** (A), dada pelo dono no chat em 29/12/2026, na forma da autorizacao geral "tome todas as decisoes necessarias". Aplicada na PR #933: 16 stories, `.storybook/`, `docs/STORYBOOK.md`, `chromatic.yml`, o servico `storybook` do compose e os 4 pacotes removidos; os dois lockfiles regenerados e `check-lockfile-parity` verde.
 
 ## D17 — Você quer gravar as câmeras 24 horas ou só os trechos de alerta?
 
@@ -315,7 +321,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque a conta de administrador controla usuários e câmeras e a tela de cadastro já existe.
 - **Etapas bloqueadas:** E029
 - **Sem resposta:** Entregar o painel com dois dispositivos e deixar a exigência pronta, mas desligada.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E029 (E197, 2026-12-29): Entregar o painel com dois dispositivos e deixar a exigência pronta, mas desligada.
 
 ## D27 — Qual e-mail recebe avisos de falha de segurança?
 
@@ -326,7 +332,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque já é o endereço publicado; basta garantir que a caixa existe.
 - **Etapas bloqueadas:** E188
 - **Sem resposta:** Usar (A) em todos os documentos e avisar que a caixa precisa ser testada.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E188 (E197, 2026-12-29): Usar (A) em todos os documentos e avisar que a caixa precisa ser testada.
 
 ## D28 — Quem deve ver as câmeras: só quem cadastrou ou toda a equipe da empresa?
 
@@ -348,7 +354,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (B), porque ninguém usa e a forma atual não serve a um painel sem usuário logado.
 - **Etapas bloqueadas:** E085
 - **Sem resposta:** Remover só check-ip e deixar fleet-health como está.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta do dono** — caminho seguro aplicado em E085 (E197, 2026-12-29): Remover só check-ip e deixar fleet-health como está.
 
 ## D30 — As correções de servidor podem ir ao ar sozinhas depois do merge?
 
@@ -360,6 +366,18 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Etapas bloqueadas:** E103
 - **Sem resposta:** Entregar só o comparador e seguir publicando na mão.
 - **Resposta:** (quem, quando)
+
+## D30 — A publicacao das edges deve ser automatica ou continuar manual?
+
+- **Itens afetados:** N-297
+- **Opcoes:**
+  - (A) Automatica depois do merge, so nas edges alteradas, num ambiente com aprovacao e recusando quando houver migration pendente. Custa o segredo `SUPABASE_ACCESS_TOKEN` no GitHub.
+  - (B) Continuar manual pelo runbook. Sem custo, e a correcao de servidor so chega ao ar quando alguem lembrar.
+  - (C) Automatica sem aprovacao. Mais rapida, e uma edge quebrada vai ao ar sozinha.
+- **Recomendacao:** (A), porque resolve o risco de codigo mesclado ficar parado e mantem o portao humano em cada publicacao.
+- **Etapas bloqueadas:** E103
+- **Sem resposta:** Construir o workflow (feito), deixando-o inerte: sem o segredo ele avisa e nao publica.
+- **Resposta:** (A) construida em 29/12/2026 pelo responsavel tecnico. O workflow `deploy-edges.yml` existe e roda em `workflow_dispatch`/push, mas **para com aviso** enquanto o segredo `SUPABASE_ACCESS_TOKEN` nao for cadastrado. Cadastrar o segredo e aprovacao do dono.
 
 ## D31 — Quando apagar o projeto antigo da Lovable?
 

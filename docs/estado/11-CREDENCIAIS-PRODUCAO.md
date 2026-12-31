@@ -52,7 +52,7 @@ Valores que não são segredo e podem ser definidos sem conta externa:
 
 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (os mesmos valores já presentes como
 `SUPABASE_URL` / publishable key), `LOG_LEVEL`, `ENVIRONMENT`, `AWS_REGION`, `S3_COLD_STORAGE_CLASS`,
-`VAULT_WATCHDOG_DEDUP_MIN`, `MEDIAMTX_ADMIN_ROLES`, `ADMIN_IPS`, `TRUSTED_IPS`, `BLOCKED_IPS`.
+`VAULT_WATCHDOG_DEDUP_MIN`, `MEDIAMTX_ADMIN_ROLES`.
 
 E dois que são segredos nossos, geráveis quando a funcionalidade for ligada:
 `INGEST_WEBHOOK_SECRET` (ingest RTMP), `RETENTION_SECRET` (`run-retention`, `csp-anomaly-notify`),
@@ -69,16 +69,13 @@ Cruzamento de `Deno.env.get()` em `supabase/functions/` com os segredos presente
 
 | Variável                          | Edges | Quem lê                                                                                                                                                                                                            |
 | --------------------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ADMIN_IPS`                       |     1 | `check-ip`                                                                                                                                                                                                         |
 | `ALERTMANAGER_TOKEN`              |     1 | `alertmanager-silence`                                                                                                                                                                                             |
 | `ALERTMANAGER_URL`                |     1 | `alertmanager-silence`                                                                                                                                                                                             |
 | `AWS_ACCESS_KEY_ID`               |     3 | `archive-warm-to-cold`, `forget-user-media`, `resolve-media-url`                                                                                                                                                   |
 | `AWS_REGION`                      |     3 | `archive-warm-to-cold`, `forget-user-media`, `resolve-media-url`                                                                                                                                                   |
 | `AWS_SECRET_ACCESS_KEY`           |     3 | `archive-warm-to-cold`, `forget-user-media`, `resolve-media-url`                                                                                                                                                   |
-| `BLOCKED_IPS`                     |     1 | `check-ip`                                                                                                                                                                                                         |
 | `CSP_ALERT_TELEGRAM_BOT_TOKEN`    |     1 | `csp-anomaly-notify`                                                                                                                                                                                               |
 | `CSP_ALERT_TELEGRAM_CHAT_ID`      |     1 | `csp-anomaly-notify`                                                                                                                                                                                               |
-| `ENVIRONMENT`                     |     1 | `check-ip`                                                                                                                                                                                                         |
 | `INGEST_WEBHOOK_SECRET`           |     1 | `ingest-auth`                                                                                                                                                                                                      |
 | `LOG_LEVEL`                       |     1 | `_shared`                                                                                                                                                                                                          |
 | `SILICONFLOW_API_KEY`             |     7 | `analyze-image`, `analyze-license-plate`, `compare-faces`, `detect-behavior`, `detect-faces`, `generate-face-encoding`, `process-frame`                                                                            |
@@ -104,7 +101,6 @@ Cruzamento de `Deno.env.get()` em `supabase/functions/` com os segredos presente
 | `S3_COLD_STORAGE_CLASS`           |     1 | `archive-warm-to-cold`                                                                                                                                                                                             |
 | `TELEGRAM_BOT_TOKEN`              |     8 | `connectivity-resolution-alert`, `cron-watchdog`, `cron-watchdog-escalate`, `glacier-stuck-monitor`, `maintenance-alerts-dispatch`, `preview-telemetry-alert`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert` |
 | `TELEGRAM_CHAT_ID`                |     8 | `connectivity-resolution-alert`, `cron-watchdog`, `cron-watchdog-escalate`, `glacier-stuck-monitor`, `maintenance-alerts-dispatch`, `preview-telemetry-alert`, `vault-coverage-watchdog`, `watchdog-ack-sla-alert` |
-| `TRUSTED_IPS`                     |     1 | `check-ip`                                                                                                                                                                                                         |
 | `VAULT_WATCHDOG_DEDUP_MIN`        |     1 | `vault-coverage-watchdog`                                                                                                                                                                                          |
 | `VITE_SUPABASE_PUBLISHABLE_KEY`   |     2 | `admin-slow-queries`, `health`                                                                                                                                                                                     |
 | `VITE_SUPABASE_URL`               |     3 | `admin-slow-queries`, `health`, `run-retention`                                                                                                                                                                    |

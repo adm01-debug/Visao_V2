@@ -9,6 +9,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withIdempotency } from '../_shared/idempotency.ts';
+import { wizardApplyCameraSetupSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 interface Payload {
   camera_id: string;
@@ -54,14 +56,21 @@ Deno.serve(async (req) => {
     }
 
     const rawKey = req.headers.get('x-idempotency-key');
-    const body = (await req.json()) as Payload;
-
-    if (!body?.camera_id) {
+    const bruto = await req.json().catch(() => ({}) as Record<string, unknown>);
+    if (!bruto?.camera_id) {
       return new Response(JSON.stringify({ error: 'camera_id_required' }), {
         status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
+    const validado = validateInput(wizardApplyCameraSetupSchema, bruto, cors);
+    if (!validado.success) {
+      return new Response(JSON.stringify({ error: 'camera_id_required' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const body = validado.data as Payload;
 
     // Namespace por usuário + câmera para evitar colisão cross-tenant.
     const key = rawKey ? `wizard:${userRes.user.id}:${body.camera_id}:${rawKey}` : null;

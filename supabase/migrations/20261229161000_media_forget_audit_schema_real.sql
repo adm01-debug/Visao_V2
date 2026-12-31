@@ -13,6 +13,15 @@
 -- em `errors` (jsonb) e os contadores ficam em zero, que e o correto para
 -- um evento de legal hold (nada foi apagado).
 
+-- ROLLBACK:
+--   DROP FUNCTION IF EXISTS public.set_media_legal_hold(uuid, boolean, text);
+--   DROP FUNCTION IF EXISTS public.get_media_forget_audit(integer, integer, uuid);
+--   As versoes anteriores referenciavam colunas que nao existem
+--   (user_id / actor_id / asset_id / action / tier), entao nunca
+--   gravaram nada; recria-las daria o mesmo erro em producao.
+
+BEGIN;
+
 CREATE OR REPLACE FUNCTION public.set_media_legal_hold(
   _asset_id UUID, _legal_hold BOOLEAN, _reason TEXT DEFAULT NULL
 ) RETURNS TABLE(asset_id UUID, legal_hold BOOLEAN, changed BOOLEAN)
@@ -51,7 +60,7 @@ BEGIN
   INSERT INTO public.media_forget_audit (
     requested_by, executed_by, subject_user_id, reason, errors
   ) VALUES (
-    auth.uid(), auth.uid(), _owner,
+    COALESCE(auth.uid(), _owner), COALESCE(auth.uid(), _owner), _owner,
     COALESCE(NULLIF(btrim(_reason), ''),
              CASE WHEN _legal_hold THEN 'legal hold set' ELSE 'legal hold cleared' END),
     jsonb_build_object(
@@ -94,3 +103,5 @@ $fn$;
 
 REVOKE ALL ON FUNCTION public.get_media_forget_audit(INT, INT, UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_media_forget_audit(INT, INT, UUID) TO authenticated;
+
+COMMIT;

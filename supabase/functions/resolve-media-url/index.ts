@@ -18,6 +18,8 @@ import { AwsClient } from 'https://esm.sh/aws4fetch@1.0.20';
 import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { checkRateLimit, RATE_LIMITS } from '../_shared/rateLimiter.ts';
+import { resolveMediaUrlSchema } from '../_shared/adminSchemas.ts';
+import { validateInput } from '../_shared/validation.ts';
 
 const logger = createLogger('resolve-media-url');
 
@@ -139,18 +141,21 @@ Deno.serve(async (req) => {
   const rl = checkRateLimit(req, RATE_LIMITS.standard, 'resolve-media-url', cors);
   if (!rl.allowed) return rl.response;
 
-  let body: { asset_id?: string; restore_tier?: 'Bulk' | 'Expedited' };
+  let body: { asset_id: string; restore_tier?: 'Bulk' | 'Expedited' };
   try {
-    body = await req.json();
+    const bruto = await req.json();
+    const validado = validateInput(resolveMediaUrlSchema, bruto, cors);
+    if (!validado.success) {
+      // O codigo antigo avisava qual campo faltava; a tela depende dele.
+      const erro = bruto?.asset_id ? 'invalid_json' : 'asset_id_required';
+      return new Response(JSON.stringify({ error: erro }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    body = validado.data;
   } catch {
     return new Response(JSON.stringify({ error: 'invalid_json' }), {
-      status: 400,
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
-  }
-
-  if (!body.asset_id) {
-    return new Response(JSON.stringify({ error: 'asset_id_required' }), {
       status: 400,
       headers: { ...cors, 'Content-Type': 'application/json' },
     });

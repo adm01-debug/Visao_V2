@@ -7,6 +7,37 @@ código e não em produção**, e as edges correspondentes continuavam responden
 com o código antigo (ver `docs/estado/10-PLANEJADO-VS-IMPLEMENTADO.md`, N-297 e
 N-170).
 
+## Publicacao automatica (E103)
+
+Desde 29/12/2026 existe `.github/workflows/deploy-edges.yml`. Ele roda em push na `main` que toque `supabase/functions/**` e publica **so** as pastas alteradas. Mudanca em `_shared/` publica todas as edges que importam algo de `_shared/` (medido por `grep`, nao adivinhado).
+
+Comportamento sem configuracao:
+
+| Situacao                                  | O que acontece                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Segredo `SUPABASE_ACCESS_TOKEN` ausente   | avisa e **nao publica**; este runbook continua valendo                                                                               |
+| Schema do banco divergente do repositorio | **para antes** de publicar, porque a edge pode depender de coluna que ainda nao existe. Migration nunca e aplicada por este workflow |
+| Ambiente `production` com aprovacao       | cada execucao espera o clique de quem tem permissao                                                                                  |
+
+Depois de publicar, o job roda `npm run db:check:edge-version` e falha se alguma edge ficou atrasada.
+
+## Descobrir o que está atrás antes de publicar (E098)
+
+O `db:check:edge-deployed` responde só se a edge **existe**. Para saber se o que
+está no ar é o que está na `main`:
+
+```bash
+export SUPABASE_ACCESS_TOKEN=...
+npm run db:check:edge-version          # lista em horas de atraso
+npm run db:check:edge-version -- --json
+```
+
+Exit `1` quando há edge publicada antes do último commit que tocou a pasta dela
+ou um `_shared` que ela importa (ou `verify_jwt` diferente do `config.toml`);
+exit `2` quando não dá para medir. Medido em 2026-12-29: **16 das 90 edges
+atrasadas**, a pior com 597 h (`export-my-data`), ou seja, correções mescladas
+que nunca chegaram ao ar.
+
 ## Ordem obrigatória
 
 1. **Migration primeiro**, sempre. A edge nova chama RPCs que precisam existir.
