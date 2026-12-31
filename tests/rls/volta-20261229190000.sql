@@ -184,9 +184,12 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     
     -- O que a 20261229172000 já tinha volta ao texto original (sem isso a exclusão nessas telas
     -- deixaria de arquivar); o que nasceu nesta entrega não tem original guardado e fica fora.
-    DO $$
+    -- O TEXTO de antes dos 7 gatilhos vive no volta.sql (foto gatilhos_20261229190000_antes). O
+    -- ensaio recria esses mesmos gatilhos a partir do modelo da 20261229172000, que fica na main.
+    DO $devolve_aa$
     DECLARE
       _v record;
+      _t text;
       _achou boolean;
     BEGIN
       -- A devolução é genérica: devolve o que tiver sido guardado antes de aplicar. A entrega guarda
@@ -199,7 +202,14 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
         END LOOP;
       END IF;
-    END $$;
+      -- trg_aa_arquivar_no_lugar_de_excluir nas telas da entrega: volta pelo modelo da 20261229172000.
+      FOREACH _t IN ARRAY ARRAY['cameras', 'gravadores', 'pessoas'] LOOP
+        CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+        EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
+        EXECUTE format('CREATE TRIGGER trg_aa_arquivar_no_lugar_de_excluir BEFORE DELETE ON public.%I
+          FOR EACH ROW EXECUTE FUNCTION public.tg_arquivar_no_lugar_de_excluir()', _t);
+      END LOOP;
+    END $devolve_aa$;
     
     -- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho que vive em
     -- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer derruba só o que ESTA
