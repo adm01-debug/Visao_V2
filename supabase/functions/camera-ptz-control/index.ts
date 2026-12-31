@@ -10,6 +10,7 @@ import {
 } from '../_shared/relayTransport.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
 
+import { recusaPorDono } from '../_shared/donoDoRecurso.ts';
 import { resolvePtzPassword } from '../_shared/ptzSecret.ts';
 import { createLogger } from '../_shared/logger.ts';
 
@@ -494,6 +495,14 @@ Deno.serve(async (req) => {
     }
 
     // Load config
+    const recusa = await recusaPorDono(admin, 'cameras', camera_id, user.id);
+    if (recusa) {
+      return new Response(JSON.stringify({ error: recusa.error }), {
+        status: recusa.status,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: cfg, error: cfgErr } = await admin
       .from('camera_ptz_config')
       .select('*')
