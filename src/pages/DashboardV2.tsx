@@ -21,9 +21,9 @@ import {
 import { StatsCard } from '@/components/StatsCard';
 import { AlertCard, UIAlert } from '@/components/AlertCard';
 import { CameraModal } from '@/components/CameraModal';
-import { ExportMenu } from '@/components/ExportMenu';
 import { LazyCameraMap as CameraMap } from '@/components/LazyCameraMap';
 import { AlertTrendsChart } from '@/components/AlertTrendsChart';
+import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 import { AlertsByCameraChart } from '@/components/AlertsByCameraChart';
 import { filterAlerts, defaultFilters, AlertFilters } from '@/components/AlertFilters';
 import { SearchInput, filterCamerasBySearch, filterAlertsBySearch } from '@/components/SearchInput';
@@ -44,7 +44,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { exportCameras } from '@/lib/exportUtils';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -63,6 +62,8 @@ import type {
 import { useDashboardLayout } from '@/hooks/useDashboardLayout';
 import { WidgetLayoutConfig } from '@/components/dashboard/WidgetLayoutConfig';
 import { WidgetBoard } from '@/components/dashboard/WidgetBoard';
+
+const TABELAS_DO_AVISO = ['alerts'] as const;
 
 function mapDbCameraToUI(dbCamera: DbCamera): UICameraData {
   return {
@@ -408,11 +409,6 @@ export function DashboardV2() {
                   <h2 className="font-semibold">Todas as Câmeras</h2>
                   <Badge variant="secondary">{normalCameras.length}</Badge>
                 </div>
-                <ExportMenu
-                  onExportCSV={() => exportCameras(cameras, 'csv')}
-                  onExportPDF={() => exportCameras(cameras, 'pdf')}
-                  disabled={cameras.length === 0}
-                />
               </div>
               <div className={getGridClass()}>
                 {normalCameras.map((cam) => (
@@ -495,6 +491,7 @@ export function DashboardV2() {
                 )}
               </div>
             </div>
+            <AvisoDeArquivados tabelas={TABELAS_DO_AVISO} />
             {alertFilters.cameraId !== 'all' && (
               <FiltroDeCameraAtivo
                 nomeDaCamera={uiCameras.find((c) => c.id === alertFilters.cameraId)?.name}

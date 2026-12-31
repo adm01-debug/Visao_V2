@@ -1,5 +1,4 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
-import type { DbAlert } from '@/hooks/useAlerts';
 import { AlertTriangle, Camera, CheckCheck, ArrowUpDown, X, TrendingUp } from 'lucide-react';
 import { AlertCard, UIAlert } from '@/components/AlertCard';
 import {
@@ -9,7 +8,6 @@ import {
   AlertFilters,
   CameraOption,
 } from '@/components/AlertFilters';
-import { ExportMenu } from '@/components/ExportMenu';
 import { EmptyState } from '@/components/EmptyState';
 import { PaginationControls, usePagination } from '@/components/PaginationControls';
 import { Button } from '@/components/ui/button';
@@ -21,7 +19,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { filterAlertsBySearch } from '@/components/SearchInput';
-import { exportAlerts } from '@/lib/exportUtils';
 import { sortAlerts, type AlertSortOption } from './types';
 import type { UICameraData } from './types';
 import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
@@ -32,7 +29,6 @@ interface DashboardAlertsProps {
   uiAlerts: UIAlert[];
   uiCameras: UICameraData[];
   searchQuery: string;
-  alerts: DbAlert[];
   unreadCount: number;
   markAllAsRead: () => void;
 }
@@ -41,7 +37,6 @@ export function DashboardAlerts({
   uiAlerts,
   uiCameras,
   searchQuery,
-  alerts,
   unreadCount,
   markAllAsRead,
 }: DashboardAlertsProps) {
@@ -65,9 +60,6 @@ export function DashboardAlerts({
     paginatedItems: paginatedAlerts,
     totalItems: alertsTotalItems,
   } = usePagination(filteredAlerts, 5);
-
-  const handleExportAlertsCSV = () => exportAlerts(alerts, 'csv');
-  const handleExportAlertsPDF = () => exportAlerts(alerts, 'pdf');
 
   return (
     <div className="space-y-4 animate-fade-in-delay-2">
@@ -95,11 +87,6 @@ export function DashboardAlerts({
             filters={alertFilters}
             onFiltersChange={setAlertFilters}
             cameras={uiCameras.map((c) => ({ id: c.id, name: c.name })) as CameraOption[]}
-          />
-          <ExportMenu
-            onExportCSV={handleExportAlertsCSV}
-            onExportPDF={handleExportAlertsPDF}
-            disabled={alerts.length === 0}
           />
           {unreadCount > 0 && (
             <Button

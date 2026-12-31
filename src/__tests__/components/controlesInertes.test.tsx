@@ -22,7 +22,6 @@ describe('DashboardCameraGrid — "Ver todas"', () => {
           normalCameras={[]}
           onlineCameras={0}
           totalCameras={0}
-          cameras={[]}
           cameraLayout="3x3"
           enableStreams={false}
           showMap={false}
