@@ -9,20 +9,15 @@
 DO $suite$
 DECLARE
   n int;
-  d text;
 BEGIN
   IF to_regprocedure('public.desarquivar(text, timestamptz, uuid)') IS NULL THEN
     RETURN; -- a entrega nao esta aplicada: nada a desfazer
   END IF;
-  -- O desfazer da entrega e aplicado como arquivo (mesmas linhas do .volta.sql): a funcao
-  -- desfazer_20261229190000_gatilhos, se existir, roda primeiro. Tudo fica no bloco: se der erro, nada
-  -- do que ele fez fica; se passar, sai por RAISE logo abaixo e a conferencia segue com o estado aplicado.
+  -- O desfazer desta entrega e aplicado aqui dentro do bloco, exatamente como o arquivo
+  -- supabase/volta/20261229190000_cameras_e_pessoas_arquivam.volta.sql faz (mesmas linhas, sem BEGIN/COMMIT):
+  -- a foto de gatilhos, a derrubada dos gatilhos da funcao de recusa, a devolucao do texto da
+  -- 20261229172000 e a FK do alerta. Se der erro, nada fica; se passar, sai por RAISE abaixo.
   EXECUTE format('SET LOCAL statement_timeout = %L', '120s');
-  IF to_regproc('desfazer_20261229190000_gatilhos') IS NOT NULL THEN
-    EXECUTE 'select public.desfazer_20261229190000_gatilhos()';
-  END IF;
-  -- Resto do desfazer, copiado linha a linha do supremo/volta/...volta.sql entre o BEGIN interno e o
-  -- COMMIT: se o desfazer real mudar, este bloco muda junto (o teste e o arquivo tem que espelhar).
   EXECUTE $volta$
     
     -- A devolução de câmera, gravador e pessoa morre com esta entrega. Se sobrou algo arquivado, o
