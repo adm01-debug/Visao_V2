@@ -445,10 +445,11 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           GRANT EXECUTE ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) TO authenticated;
           GRANT EXECUTE ON FUNCTION public.listar_arquivados() TO authenticated;
           GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authenticated;
-      END $tex_original$;
--- Devolve a chave do alerta ao CASCADE que ela tinha (a guarda acima ja garantiu que nada
-    -- apontava para camera apagada com CASCADE: nao ha o que perder).
     END $original$;
+
+    -- Devolve a chave do alerta ao CASCADE que ela tinha (a guarda acima ja garantiu que nada
+    -- apontava para camera apagada com CASCADE: nao ha o que perder).
+    ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
     ALTER TABLE public.alerts ADD CONSTRAINT alerts_camera_id_fkey FOREIGN KEY (camera_id)
       REFERENCES public.cameras(id) ON DELETE CASCADE;
     
