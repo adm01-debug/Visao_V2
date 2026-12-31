@@ -227,7 +227,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- entrega usa; quem usa e devolvido ao texto original no fim.
     DO $derrubada_arquivar$
     BEGIN
-      IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = 'public.tg_arquivar_no_lugar_de_excluir()'::regprocedure AND NOT tgisinternal) THEN
+      IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc pr ON pr.oid = t.tgfoid WHERE pr.proname = 'tg_arquivar_no_lugar_de_excluir' AND NOT t.tgisinternal) THEN
         DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
       ELSE
         RAISE WARNING 'aviso: tg_arquivar_no_lugar_de_excluir fica: outras entregas usam; volta ao texto original na restauracao';
@@ -238,8 +238,8 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
     -- ao texto original no fim, na restauração.
     DO $$ BEGIN
-      IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgfoid = 'public.tg_arquivar_no_lugar_de_excluir()'::regprocedure AND NOT tgisinternal) THEN
-        DROP FUNCTION public.tg_arquivar_no_lugar_de_excluir();
+      IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc pr ON pr.oid = t.tgfoid WHERE pr.proname = 'tg_arquivar_no_lugar_de_excluir' AND NOT t.tgisinternal) THEN
+        DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
       ELSE
         RAISE NOTICE 'tg_arquivar_no_lugar_de_excluir fica: outras entregas usam; volta ao texto original na restauracao';
       END IF;
