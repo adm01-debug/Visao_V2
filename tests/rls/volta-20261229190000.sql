@@ -320,7 +320,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
     DO $original$
     BEGIN
-      EXECUTE $tex_original$ BEGIN
+      EXECUTE $tex_original$;
       CREATE OR REPLACE FUNCTION public.resumo_arquivados(
             _tabelas text[],
             _desde timestamptz DEFAULT NULL,
@@ -358,7 +358,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
              ORDER BY l.archived_at DESC;
           $corpo_sql$;
 
-          CREATE OR REPLACE FUNCTION public.listar_arquivados()
+      EXECUTE $tex_original$ BEGIN
           RETURNS TABLE (
             tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
             dono uuid, dono_nome text
