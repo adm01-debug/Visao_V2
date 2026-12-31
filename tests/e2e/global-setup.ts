@@ -825,7 +825,12 @@ export default async function globalSetup(config: FullConfig) {
   // auth, então não revoga sessão de ninguém.
   if (serviceKey) await ensureAdminRole(supabaseUrl, serviceKey, session.user.id);
 
-  const storageKey = `sb-${ref}-auth-token`;
+  // O ref em `extractRef` (`localhost-54531`) serve para `if (!ref) return`,
+  // mas NÃO é a chave que o cliente lê: o supabase-js usa
+  // `sb-${hostname.split('.')[0]}-auth-token` = `sb-localhost-auth-token`.
+  // Com a chave antiga o storageState era gravado num nome que ninguém lê
+  // e o navegador caía em /auth.
+  const storageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
   const baseURL =
     (config.projects[0]?.use?.baseURL as string | undefined) || 'http://localhost:5173';
   writeStorageState(STORAGE_STATE_PATH, baseURL, storageKey, session);

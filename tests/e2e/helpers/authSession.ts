@@ -102,10 +102,20 @@ export function isAuthRedirect(url: string): boolean {
   return /\/(auth|login)(\?|#|$|\/)/.test(url);
 }
 
-/** Obtém o "ref" do projeto Supabase a partir da URL pública. */
+/** Obtém o "ref" do projeto Supabase a partir da URL pública.
+ *
+ *  Tem de bater com o `@supabase/supabase-js` v2, que monta a chave de storage
+ *  default como `sb-${baseUrl.hostname.split('.')[0]}-auth-token`. Antes aqui
+ *  só casava host `.supabase.co`: no banco local do CI (`localhost:54531`) o
+ *  ref era `null`, a sessão nunca era injetada e toda rota autenticada caía em
+ *  `/auth` (816 falhas) mesmo com "Sessão E2E pronta". */
 function extractProjectRef(supabaseUrl: string): string | null {
-  const m = supabaseUrl.match(/^https?:\/\/([^.]+)\.supabase\.co/);
-  return m ? m[1] : null;
+  try {
+    const host = new URL(supabaseUrl).hostname;
+    return host ? host.split('.')[0] : null;
+  } catch {
+    return null;
+  }
 }
 
 /** True se o token ainda não expirou (com margem de segurança). */
