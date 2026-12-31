@@ -351,6 +351,11 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
     DO $original$
     BEGIN
+      -- O texto da 20261229172000 vem comando a comando: EXECUTE de um texto que traz DO/END
+      -- nao serve, o plpgsql nao executa script nem comando de transacao.
+      DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
+      DROP FUNCTION IF EXISTS public.listar_arquivados();
+      DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
       CREATE OR REPLACE FUNCTION public.resumo_arquivados(
             _tabelas text[],
             _desde timestamptz DEFAULT NULL,
