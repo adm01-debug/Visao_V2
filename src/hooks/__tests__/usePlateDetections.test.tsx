@@ -17,11 +17,16 @@ function makeQuery(rows: unknown[]) {
   return q;
 }
 
+const invoke = vi.fn(async () => ({
+  data: { results: { telegram: { success: true } } },
+  error: null,
+}));
 const alertsInsert = vi.fn(async () => ({ error: null }));
 let insertedRow: Record<string, unknown> = {};
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    functions: { invoke: (...a: unknown[]) => invoke(...(a as [])) },
     from: (table: string) => {
       if (table === 'registered_plates') return makeQuery(platesRef.current);
       if (table === 'alerts') return { insert: alertsInsert };
@@ -145,6 +150,10 @@ describe('usePlateDetections', () => {
     expect(alertsInsert).toHaveBeenCalledWith(
       expect.objectContaining({ severity: 'critical', type: 'security', camera_id: 'cam-1' })
     );
+    // Sem isto o modo de teste não segura o Telegram.
+    expect(invoke).toHaveBeenCalledWith('send-alert-notification', {
+      body: expect.objectContaining({ testContext: { userId: 'user-1', cameraId: 'cam-1' } }),
+    });
   });
 
   it('veiculo autorizado nao dispara alerta', async () => {
