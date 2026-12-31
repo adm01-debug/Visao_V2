@@ -251,7 +251,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _t text;
       _restou bigint;
     BEGIN
-      FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
+      -- O que a entrega criou sai; alerts e as demais tabelas da 20261229190000 ficam.
+      FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings',
+                                 'registered_persons'] LOOP
         CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
         CONTINUE WHEN NOT EXISTS (
           SELECT 1 FROM information_schema.columns
@@ -277,7 +279,8 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _p record;
     BEGIN
       FOR _v IN
-        SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes ORDER BY funcao
+        SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
+         ORDER BY (funcao LIKE '%tg_arquivar_no_lugar_de_excluir%'), funcao
       LOOP
         RAISE NOTICE 'devolvida %', _v.funcao;
         EXECUTE _v.corpo;
