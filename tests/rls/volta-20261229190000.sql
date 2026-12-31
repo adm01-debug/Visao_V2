@@ -253,13 +253,6 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
     -- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
     -- ao texto original no fim, na restauração.
-    DO $$ BEGIN
-      IF NOT EXISTS (SELECT 1 FROM pg_trigger t JOIN pg_proc pr ON pr.oid = t.tgfoid WHERE pr.proname = 'tg_arquivar_no_lugar_de_excluir' AND NOT t.tgisinternal) THEN
-        DROP FUNCTION IF EXISTS public.tg_arquivar_no_lugar_de_excluir();
-      ELSE
-        RAISE NOTICE 'tg_arquivar_no_lugar_de_excluir fica: outras entregas usam; volta ao texto original na restauracao';
-      END IF;
-    END $$;
     
     -- A devolução dos gatilhos originais já aconteceu acima (antes da derrubada); aqui só sai a foto.
     DO $$
@@ -298,70 +291,12 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
-    DO $restore_guarda$
-    DECLARE
-      _v record;
-      _p record;
-    BEGIN
-      FOR _v IN
-        SELECT funcao, corpo
-        FROM (
-          SELECT 'public.tg_arquivar_no_lugar_de_excluir()'::text AS funcao, $corpo_arquivar$CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $corpo_arquivar_funcao$
-BEGIN
-  IF TG_OP = 'DELETE' THEN
-    IF NOT EXISTS (
-      SELECT 1 FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = TG_TABLE_NAME AND column_name = 'archived_at'
-    ) THEN
-      RETURN OLD;
-    END IF;
-    EXECUTE format('UPDATE public.%I SET archived_at = now() WHERE id = $1', TG_TABLE_NAME) USING OLD.id;
-    RETURN NULL;
-  END IF;
-  RETURN OLD;
-END;
-$corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
-        ) _antes
-      LOOP
-        RAISE NOTICE 'devolvida %', _v.funcao;
-        EXECUTE _v.corpo;
-        -- Recriar a função devolve o EXECUTE de PUBLIC; o desfazer tem de deixar o acesso
-        -- exatamente como era, senão ele abre para visitante o que a produção tinha fechado.
-        IF to_regclass('public.desfazer_20261229190000_permissoes') IS NOT NULL THEN
-        FOR _p IN
-          SELECT funcao, papel, pode_executar FROM public.desfazer_20261229190000_permissoes
-           WHERE funcao = _v.funcao
-        LOOP
-          IF _p.pode_executar THEN
-            EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', _v.funcao, _p.papel);
-          ELSE
-            EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM %I', _v.funcao, _p.papel);
-          END IF;
-        END LOOP;
-        END IF;
-      END LOOP;
-      -- Acesso volta ao que era, item a item (inclusive o EXECUTE de PUBLIC, que é nativo).
-      FOR _v IN SELECT funcao, proacl FROM public.desfazer_20261229190000_acl ORDER BY funcao
-      LOOP
-        EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', _v.funcao);
-        FOR _p IN
-          SELECT (a.grantee)::regrole::text AS papel, a.privilege_type
-            FROM aclexplode(_v.proacl) a
-           WHERE a.grantee <> 0
-        LOOP
-          EXECUTE format('GRANT %s ON FUNCTION %s TO %I', _p.privilege_type, _v.funcao, _p.papel);
-        END LOOP;
-      END LOOP;
-      DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
-      -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
-      DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
-      DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
-    END $restore_guarda$;
+    -- A restauracao das funcoes de outras entregas e feita pelo volta real (DO $$ ... funcoes ... END $$),
+    -- que aqui nao roda: o ensaio so prova o que o desfazer faz com a entrega. O que esta entrega
+    -- trocou de fato (tg_arquivar_no_lugar_de_excluir) volta abaixo, no bloco $original$.
+    -- Guardas de permissao/ACL: o desfazer real as devolve; aqui nao ha funcao de outra entrega para
+    -- recriar, entao nada a fazer.
+END $restore_guarda$;
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
