@@ -177,6 +177,28 @@ passam despercebidas justamente por isso.
 
 ---
 
+## R8 — Limite de uso de IA: 2FA existe, o limite é por instância (não por usuário)
+
+**Classificação: 🟨 PARCIAL** (2FA pronto; o limite persistente nunca entrou em produção)
+
+Medido em 31/12/2026.
+
+| Parte do E115                           | Estado real          | Onde                                                                                                                                                                                                                              |
+| --------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2FA obrigatório para `admin`            | **pronto e ativo**   | `src/components/ProtectedRoute.tsx:33-37` exige `aal2` quando `minRole==='admin'`; `src/lib/auth/mfaAdmin.ts`, `src/hooks/useMfaLevel.ts`, `SecurityMFAPanel.tsx`                                                                 |
+| Limite de uso ligado nas edges de IA    | **ligado no código** | `analyze-image`, `detect-faces`, `compare-faces`, `detect-behavior`, `analyze-license-plate`, `generate-face-encoding`, `send-telegram` chamam `checkRateLimitPersistente` (`supabase/functions/_shared/rateLimiter.ts`)          |
+| Limite **por usuário** valer de verdade | **não vale**         | `consume_rate_limit` **não existe** em produção (`to_regclass('public.rate_limit_hits')` = null). Toda chamada cai para o contador em memória, que zera a cada instância nova do Deno — o limite é por instância, não por pessoa. |
+
+**O que ficou visível (feito aqui, sem DDL):**
+
+- `estadoDoLimitePersistente()` devolve `{ modo, desde, quedas }` da instância.
+- Toda resposta das 7 edges de IA leva `x-ratelimit-modo: banco|memoria` (e `x-ratelimit-modo-desde` quando em
+  memória).
+- `health` devolve `rate_limit_persistente` no JSON — monitoramento externo enxerga a queda sem ler log.
+
+**O que falta e é clique do dono:** `rate_limit_hits` + `consume_rate_limit` (DDL). Só depois disso
+`x-ratelimit-modo` passa a dizer `banco`. Até lá, o limite de 10/min da IA é por instância.
+
 ## R6 — Agendador do banco: instabilidade HISTÓRICA, hoje estável
 
 **Classificação: ✅ ESTÁVEL AGORA — instabilidade medida e encerrada**
