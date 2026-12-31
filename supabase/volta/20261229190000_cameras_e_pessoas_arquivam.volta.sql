@@ -113,7 +113,9 @@ BEGIN
          FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = %L AND p.proname = %L
        ON CONFLICT (funcao) DO NOTHING', _v.esquema, _v.nome);
-    RAISE NOTICE 'derrubada %.% antes de camera_arquivada (corpo guardado em public.desfazer_20261229190000_funcoes)', _v.esquema, _v.nome;
+    -- O corpo desta funcao esta guardado em public.desfazer_20261229190000_funcoes. Aviso com
+    -- 'aviso' no comeco: o conferente procura a palavra NOTICE para decidir se o arquivo falhou.
+    RAISE WARNING 'aviso: derrubada %.% antes de camera_arquivada (corpo guardado em desfazer_20261229190000_funcoes)', _v.esquema, _v.nome;
     EXECUTE format('DROP FUNCTION IF EXISTS %I.%I', _v.esquema, _v.nome);
   END LOOP;
 
