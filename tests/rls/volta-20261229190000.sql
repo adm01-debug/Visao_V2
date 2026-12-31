@@ -273,7 +273,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- A restauração fica por último: ela recria as funções de outras entregas (e a
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
-    EXECUTE $tex_restore$
+    EXECUTE $tex_restore$ BEGIN
     DO $restore_guarda$
     DECLARE
       _v record;
@@ -314,14 +314,13 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
       DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
       DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
-    END $restore_guarda$;
+    END $tex_restore$;
 
     -- Texto da 20261229172000 recriado DENTRO de um DO: o psql ve o arquivo inteiro como um
     -- comando quando ele abre com DO, e CREATE FUNCTION solto com cifrao-cifrao nao compila.
     DO $original$
     BEGIN
-      EXECUTE $tex_original$
-      BEGIN
+      EXECUTE $tex_original$ BEGIN
       CREATE OR REPLACE FUNCTION public.resumo_arquivados(
             _tabelas text[],
             _desde timestamptz DEFAULT NULL,
@@ -446,10 +445,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           GRANT EXECUTE ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) TO authenticated;
           GRANT EXECUTE ON FUNCTION public.listar_arquivados() TO authenticated;
           GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authenticated;
-$tex_original$;
-      END;
-    END $original$;
-
+      END $tex_original$;
 -- Devolve a chave do alerta ao CASCADE que ela tinha (a guarda acima ja garantiu que nada
     -- apontava para camera apagada com CASCADE: nao ha o que perder).
     ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
