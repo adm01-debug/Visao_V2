@@ -44,15 +44,15 @@ describe('filterAlerts', () => {
     expect(ids({ dateRange: '30d' })).toHaveLength(4);
   });
 
-  it('no período personalizado, cada data vale sozinha', () => {
+  it('no período personalizado, as duas datas formam a janela', () => {
     const dia22 = new Date(2026, 11, 22);
+    // Sem as duas datas o filtro não corta nada: uma data só não define janela.
     expect(ids({ dateRange: 'custom' })).toHaveLength(4);
-    expect(ids({ dateRange: 'custom', customDateStart: dia22 })).toEqual([
-      'agora',
-      'hoje',
-      'semana',
-    ]);
-    expect(ids({ dateRange: 'custom', customDateEnd: dia22 })).toEqual(['semana', 'mes']);
+    expect(ids({ dateRange: 'custom', customDateStart: dia22 })).toHaveLength(4);
+    expect(ids({ dateRange: 'custom', customDateEnd: dia22 })).toHaveLength(4);
+    expect(
+      ids({ dateRange: 'custom', customDateStart: new Date(2026, 11, 21), customDateEnd: dia22 })
+    ).toEqual(['semana']);
     expect(ids({ dateRange: 'custom', customDateStart: dia22, customDateEnd: dia22 })).toEqual([
       'semana',
     ]);
