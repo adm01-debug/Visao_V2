@@ -43,7 +43,9 @@ import {
   type UseHLSConnectionOptions,
 } from '@/hooks/video-stream/useHLSConnection';
 
-const token = `cabecalho.${btoa(JSON.stringify({ exp: 1900000000 })).replace(/\+/g, '-').replace(/\//g, '_')}.assinatura`;
+const token = `cabecalho.${btoa(JSON.stringify({ exp: 1900000000 }))
+  .replace(/\+/g, '-')
+  .replace(/\//g, '_')}.assinatura`;
 
 function opcoes(url: string): UseHLSConnectionOptions {
   const noop = vi.fn();
@@ -88,8 +90,7 @@ describe('useHLSConnection — credencial de leitura (E142)', () => {
     });
 
     const xhrSetup = hlsSpy.config?.xhrSetup as
-      | ((xhr: XMLHttpRequest, url: string) => Promise<void> | void)
-      | undefined;
+      ((xhr: XMLHttpRequest, url: string) => Promise<void> | void) | undefined;
     expect(xhrSetup).toBeTypeOf('function');
 
     const chamadas: string[] = [];
