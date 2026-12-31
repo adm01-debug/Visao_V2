@@ -241,17 +241,30 @@ CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channe
 DO $$
 DECLARE
   _t text;
+  _restou bigint;
 BEGIN
-  -- As colunas continuam: hoje elas sao das entregas ja aplicadas (20261229172000 nas telas de
-  -- alerta e 20261230200000 em registered_persons), e o desfazer nao pode tira-las. So sai o que
-  -- ESTA entrega criou e que ficaria orfao: as regras e os indices de arquivamento das tabelas
-  -- que nao tem arquivamento por item (cameras, nvrs, gravadores, pessoas, face_embeddings).
+  -- As colunas archived_* das tabelas de cadastro nasceram NESTA entrega e saem com ela. Sem isso
+  -- ficam orfas: nenhuma outra migration as cria e o codigo passa a filtrar por elas como se a
+  -- entrega continuasse aplicada. Antes da coluna sai a regra e o indice que a citam (senao o
+  -- DROP COLUMN falha com "other objects depend on it"); se sobrou item arquivado, a tabela
+  -- mantem tudo, como a 20261229172000 faz.
   RESET search_path;
   FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
     CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+    CONTINUE WHEN NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = _t AND column_name = 'archived_at'
+    );
+    EXECUTE format('SELECT count(*) FROM public.%I WHERE archived_at IS NOT NULL', _t) INTO _restou;
+    IF _restou <> 0 THEN
+      RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
+      CONTINUE;
+    END IF;
     EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Arquivado fica fora das listas', _t);
     EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
-    RAISE NOTICE 'public.% mantem as colunas archived_*: sao das entregas ja aplicadas', _t;
+  EXECUTE format(
+    'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
+    _t);
   END LOOP;
 END $$;
 
@@ -262,6 +275,7 @@ DO $$
 DECLARE
   _v record;
   _p record;
+  _tem_coluna boolean;
 BEGIN
   FOR _v IN
     SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
@@ -269,6 +283,22 @@ BEGIN
      -- por último, e por CREATE OR REPLACE, para nenhum gatilho ficar sem função no meio do caminho.
      ORDER BY (funcao LIKE '%tg_arquivar_no_lugar_de_excluir%'), funcao
   LOOP
+    -- As funcoes que leem archived_at (das entregas 20261229172000 e 20261230200000, que
+    -- continuam aplicadas) nao podem voltar ao texto antigo aqui: o bloco das colunas, logo
+    -- acima, derrubou archived_at das tabelas de cadastro e o CREATE falharia com
+    -- 'column "archived_at" does not exist'. Elas ficam como a entrega as deixou; a
+    -- tg_arquivar_no_lugar_de_excluir so recebe o corpo de antes se as cinco tabelas ainda
+    -- tiverem a coluna (quando sobrou item arquivado e o DROP foi pulado).
+    IF position('archived_at' in _v.corpo) > 0 THEN
+      SELECT EXISTS (
+        SELECT 1 FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'cameras' AND column_name = 'archived_at'
+      ) INTO _tem_coluna;
+      IF NOT _tem_coluna OR _v.funcao NOT LIKE '%tg_arquivar_no_lugar_de_excluir%' THEN
+        RAISE NOTICE 'devolvida % fica como esta (cita archived_at)', _v.funcao;
+        CONTINUE;
+      END IF;
+    END IF;
     RAISE NOTICE 'devolvida %', _v.funcao;
     EXECUTE _v.corpo;
     -- Recriar a função devolve o EXECUTE de PUBLIC; o desfazer tem de deixar o acesso
@@ -297,7 +327,8 @@ BEGIN
     END LOOP;
   END LOOP;
   DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
-  -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
+  -- antes de soltar a guarda: as funcoes de outras entregas voltam ao texto de antes, que ainda
+  -- cita archived_* (as colunas so saem no bloco seguinte do desfazer).
   DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
   DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
 END $$;
