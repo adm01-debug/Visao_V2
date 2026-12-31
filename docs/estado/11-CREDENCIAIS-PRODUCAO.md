@@ -172,6 +172,45 @@ aplicada só para "bater o registro", porque criaria tabela morta.
 funcionar**, não a linha no registro. Quem tentar `supabase db push` contra produção vai tentar reexecutar
 416 migrations antigas.
 
+## 5.3 Politica de senha, sessao e tentativas — medido em 2026-12-26 (etapa E041)
+
+A API de gestao (`GET /v1/projects/pmzxbffnbenkmzpnbehb/config/auth`) **nao** pode ser usada: sem token
+pessoal ela responde `401 {"message":"No access token provided"}`, e nao existe token de gestao no
+ambiente. Entao esta secao foi medida **por fora**: pelos endpoints publicos do GoTrue
+(`/auth/v1/settings` com a chave publicavel de producao, e o proprio `/auth/v1/signup` respondendo o
+motivo da recusa).
+
+| Valor | Medido | Como foi medido |
+| --- | --- | --- |
+| `password_min_length` | **6** | signup com `abc` -> `422 weak_password` `"Password should be at least 6 characters."` |
+| Classes exigidas (maiuscula, numero, simbolo) | **nenhuma** | signup com `abcdef` nao foi recusado por senha (a recusa veio depois, de rate limit de e-mail) |
+| Senha vazada (HaveIBeenPwned) | **desligado** | nenhuma recusa `weak_password` com motivo `pwned`; a unica recusa por senha foi `length` |
+| Confirmacao de e-mail | **exigida** (`mailer_autoconfirm = false`) | `/auth/v1/settings` |
+| Cadastro aberto | **sim** (`disable_signup = false`) | `/auth/v1/settings` |
+| Provedores sociais | **nenhum ligado** (so `email`); `google = false` | `/auth/v1/settings` |
+| Validade do token de acesso (`jwt_exp`) | **nao exposta** publicamente | so pelo painel (Authentication -> Sessions) |
+| Rotacao do refresh token | **nao exposta** publicamente | so pelo painel |
+| Limite de tentativas de login | **nao testado** — nao foi possivel provar sem bloquear conta real | ver nota abaixo |
+| Janela de rate limit de e-mail | **ativa** | apos 1 signup + 3 tentativas, o GoTrue respondeu `429 over_email_send_rate_limit` |
+| Protecao de senha vazada (captcha) | **nao exposta** publicamente | so pelo painel |
+
+### O que isto significa para o negocio
+
+O navegador exige **8 caracteres e 3 de 5 classes** (`src/lib/passwordPolicy.ts`), mas **o servidor aceita
+6 caracteres sem nenhuma classe**. Quem chama a API de cadastro direto — script, Postman, ou outro sistema
+integrado — cria conta com `abcdef`, e essa senha entra. A regra que o dono ve na tela **nao** esta
+valendo no servidor.
+
+Alem disso, **cadastro esta aberto** (`disable_signup = false`): qualquer pessoa na internet cria conta no
+sistema, mesmo sem convite.
+
+### O que ficou pendente e por que
+
+`jwt_exp`, rotacao de refresh, captcha e limite de tentativas **so aparecem no painel** (o GoTrue nao os
+publica). O limite de tentativas eu deliberadamente **nao** testei: provar significa errar a senha varias
+vezes seguidas contra uma conta real, e o efeito colateral (bloqueio temporario para o dono) e pior que a
+informacao. Ficam para a E042, que ja precisa abrir o painel para aplicar os valores.
+
 ## 6. Como foi medido
 
 ```bash
