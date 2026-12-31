@@ -358,7 +358,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
              ORDER BY l.archived_at DESC;
           $corpo_sql$;
 
-      EXECUTE $tex_original$ BEGIN
+      CREATE OR REPLACE FUNCTION public.listar_arquivados()
           RETURNS TABLE (
             tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
             dono uuid, dono_nome text
@@ -438,6 +438,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
             RETURN _n;
           END;
           $corpo_des$;
+      END $tex_original$;
 
           REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon;
           REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon;
