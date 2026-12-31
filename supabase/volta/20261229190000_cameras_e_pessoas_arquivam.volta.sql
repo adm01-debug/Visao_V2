@@ -271,33 +271,49 @@ END $$;
 -- A restauração fica por último: ela recria as funções de outras entregas (e a
 -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
 -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
+--
+-- As tabelas de cadastro (cameras, nvrs, gravadores, pessoas, face_embeddings) perdem aqui as
+-- colunas archived_* (bloco anterior). Os gatilhos que esta entrega criou nelas (trg_aa_*) e a
+-- tg_arquivar_no_lugar_de_excluir, cuja versao de antes le archived_at, saem: manter qualquer um
+-- dos dois quebraria a exclusao nessas tabelas. Em registered_persons (que continua com as
+-- colunas, da 20261230200000) ficam os gatilhos e a funcao da entrega, que e o texto que vale
+-- depois desta volta.
 DO $$
 DECLARE
   _v record;
   _p record;
+  _t text;
   _tem_coluna boolean;
 BEGIN
+  SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'cameras' AND column_name = 'archived_at'
+  ) INTO _tem_coluna;
+
+  IF NOT _tem_coluna THEN
+    FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
+      CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
+      EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
+      EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
+    END LOOP;
+    -- tg_arquivo_so_pelo_servidor e da 20261229172000 e nao cita archived_at: fica no banco (com
+    -- os gatilhos de registered_persons), senao reaplicar a entrega acusa 'dependencia ausente'.
+  END IF;
+
   FOR _v IN
     SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
-     -- tg_arquivar_no_lugar_de_excluir continua no banco (os gatilhos da 172000/200000 usam): vai
-     -- por último, e por CREATE OR REPLACE, para nenhum gatilho ficar sem função no meio do caminho.
+     -- tg_arquivar_no_lugar_de_excluir continua no banco quando registered_persons ainda tem as
+     -- colunas: vai por último, e por CREATE OR REPLACE, para nenhum gatilho ficar sem função no
+     -- meio do caminho.
      ORDER BY (funcao LIKE '%tg_arquivar_no_lugar_de_excluir%'), funcao
   LOOP
-    -- As funcoes que leem archived_at (das entregas 20261229172000 e 20261230200000, que
-    -- continuam aplicadas) nao podem voltar ao texto antigo aqui: o bloco das colunas, logo
-    -- acima, derrubou archived_at das tabelas de cadastro e o CREATE falharia com
-    -- 'column "archived_at" does not exist'. Elas ficam como a entrega as deixou; a
-    -- tg_arquivar_no_lugar_de_excluir so recebe o corpo de antes se as cinco tabelas ainda
-    -- tiverem a coluna (quando sobrou item arquivado e o DROP foi pulado).
-    IF position('archived_at' in _v.corpo) > 0 THEN
-      SELECT EXISTS (
-        SELECT 1 FROM information_schema.columns
-         WHERE table_schema = 'public' AND table_name = 'cameras' AND column_name = 'archived_at'
-      ) INTO _tem_coluna;
-      IF NOT _tem_coluna OR _v.funcao NOT LIKE '%tg_arquivar_no_lugar_de_excluir%' THEN
-        RAISE NOTICE 'devolvida % fica como esta (cita archived_at)', _v.funcao;
-        CONTINUE;
-      END IF;
+    -- As funcoes que leem archived_at das tabelas de cadastro (as tres de arquivamento da
+    -- 20261229172000) nao podem voltar ao texto antigo aqui: as colunas sairam e o CREATE falharia
+    -- com 'column "archived_at" does not exist'. Sem a coluna, elas ficam como a entrega as deixou;
+    -- a tg_arquivar_no_lugar_de_excluir so recebe o texto de antes enquanto houver a coluna.
+    IF position('archived_at' in _v.corpo) > 0 AND NOT _tem_coluna THEN
+      RAISE NOTICE 'devolvida % fica como esta (cita archived_at; coluna saiu)', _v.funcao;
+      CONTINUE;
     END IF;
     RAISE NOTICE 'devolvida %', _v.funcao;
     EXECUTE _v.corpo;
