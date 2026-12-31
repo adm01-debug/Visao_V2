@@ -68,7 +68,12 @@ interface SignInResponse {
 
 function extractRef(url: string): string | null {
   const m = url.match(/^https?:\/\/([^.]+)\.supabase\.co/);
-  return m ? m[1] : null;
+  if (m) return m[1];
+  // Banco local (`supabase start`): http://localhost:54321 ou http://127.0.0.1:54321.
+  // Sem esta saída o setup saía antes do seed e toda rota autenticada caía em
+  // /auth com `login-failed` (131 falhas), embora o backend estivesse de pé.
+  const local = url.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::(\d+))?/);
+  return local ? `localhost-${local[1] ?? '54321'}` : null;
 }
 
 function log(level: 'info' | 'warn' | 'error', msg: string) {
