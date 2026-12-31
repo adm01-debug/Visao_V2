@@ -10,17 +10,26 @@ DO $suite$
 DECLARE
   antes int;
   a2 int;
+  a3 int;
   n int;
 BEGIN
-  -- Guarda antes do desfazer: a foto da 20261229190000 e apagada por ele. Se ainda nao houver foto,
-  -- a entrega nao esta aplicada e nao ha o que desfazer.
-  SELECT count(*) INTO antes FROM public.gatilhos_20261229190000_antes
-   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir';
-  SELECT count(*) INTO a2 FROM public.gatilhos_20261229190000_antes
-   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor';
+  -- Original das funcoes de tela: sem elas, a lista e o desfazer de alerta param de funcionar.
+  SELECT count(*) INTO antes FROM pg_proc
+   WHERE proname IN ('listar_arquivados', 'desarquivar') AND pronamespace = 'public'::regnamespace;
   IF to_regprocedure('public.desarquivar(text, timestamptz, uuid)') IS NULL THEN
 RETURN; -- a entrega nao esta aplicada: nada a desfazer
   END IF;
+  -- Original dos gatilhos de arquivar das telas (cameras, gravadores, pessoas, face_embeddings e o
+  -- cadastro de 20261230200000): este numero nao depende da entrega. A foto da 20261229190000 so
+  -- existe depois de aplicada e o desfazer a apaga, entao nao serve de referencia aqui.
+  SELECT count(*) INTO a2 FROM pg_trigger
+   WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
+  -- Gatilhos que guardam o arquivamento contra gravar direto so nas 4 tabelas da entrega.
+  SELECT count(*) INTO a3 FROM pg_trigger
+   WHERE tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT tgisinternal
+     AND tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
+                     'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
+  IF a3 <> 4 THEN RAISE EXCEPTION 'DESFECHO consulta: esperado 4 guardas de servidor nas telas da entrega, achou %', a3; END IF;
   -- O desfazer desta entrega e aplicado aqui dentro do bloco, exatamente como o arquivo
   -- supabase/volta/20261229190000_cameras_e_pessoas_arquivam.volta.sql faz (mesmas linhas, sem BEGIN/COMMIT):
   -- a foto de gatilhos, a derrubada dos gatilhos da funcao de recusa, a devolucao do texto da
@@ -447,14 +456,16 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
   -- Contar 9 na mao reprovaria a producao de hoje; o teste exige que nada se perca.
   SELECT count(*) INTO n FROM pg_trigger
    WHERE tgname = 'trg_aa_arquivar_no_lugar_de_excluir' AND NOT tgisinternal;
-  IF n <> antes THEN
-    RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, antes;
+  IF n <> a2 THEN
+    RAISE EXCEPTION 'DESFECHO consulta: arquivar sumiu de % tabelas (havia %)', n, a2;
   END IF;
 
   SELECT count(*) INTO n FROM pg_trigger t
-   WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal;
-  IF n < a2 THEN
-    RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % tabelas', a2 - n, a2;
+   WHERE t.tgname = 'trg_aa_arquivo_so_pelo_servidor' AND NOT t.tgisinternal
+     AND t.tgrelid IN ('public.cameras'::regclass, 'public.nvrs'::regclass,
+                       'public.registered_persons'::regclass, 'public.face_embeddings'::regclass);
+  IF n <> a3 THEN
+    RAISE EXCEPTION 'DESFECHO consulta: a guarda de arquivamento do servidor perdeu % de % telas', a3 - n, a3;
   END IF;
   IF to_regprocedure('public.tg_recusa_item_arquivado()') IS NOT NULL THEN
     SELECT count(*) INTO n FROM pg_trigger t
@@ -470,7 +481,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     IF n > 0 THEN RAISE EXCEPTION 'DESFECHO consulta: % objeto(s) dependem da funcao de recusa e o DROP CASCADE os apaga', n; END IF;
   END IF;
   SELECT count(*) INTO n FROM pg_proc WHERE proname IN ('listar_arquivados', 'desarquivar');
-  IF n <> 2 THEN RAISE EXCEPTION 'DESFECHO consulta: perdeu % funcoes da 20261229172000 (quem desarquiva alerta fica sem tela)', 2 - n; END IF;
+  IF n <> antes OR antes <> 2 THEN
+    RAISE EXCEPTION 'DESFECHO consulta: perdeu % de % funcoes da 20261229172000 (quem desarquiva alerta fica sem tela)', antes - n, antes;
+  END IF;
   -- As tres sao funcoes (sem tabela de mesmo nome), entao nao tem regra nenhuma: exigir zero regra
   -- aqui conferia o alvo errado e nunca achava problema. O que vale e o que segue.
   SELECT count(*) INTO n FROM pg_tables WHERE schemaname = 'public'
