@@ -386,6 +386,7 @@ SELECT conrelid::regclass AS tabela, conname, pg_get_constraintdef(oid) AS defin
    AND conname = 'alerts_camera_id_fkey';
 
 -- Tabela interna de anotacao da entrega: nenhuma tela le, ninguem sem login nem usuario comum acessa.
+ALTER TABLE public.desfazer_20261229190000_chaves ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.desfazer_20261229190000_chaves FROM PUBLIC, anon, authenticated;
 
 ALTER TABLE public.alerts DROP CONSTRAINT IF EXISTS alerts_camera_id_fkey;
