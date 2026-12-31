@@ -243,9 +243,9 @@ DECLARE
   _t text;
   _restou bigint;
 BEGIN
-  -- O que a entrega criou sai; alerts e as demais tabelas da 20261229172000, nao.
-  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings',
-                             'registered_persons'] LOOP
+  -- So as tabelas cujas colunas archived_* ESTA entrega acrescentou. registered_persons nao entra:
+  -- a 20261230200000 criou as colunas dela e continua aplicada depois desta volta.
+  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
     CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
     CONTINUE WHEN NOT EXISTS (
       SELECT 1 FROM information_schema.columns
