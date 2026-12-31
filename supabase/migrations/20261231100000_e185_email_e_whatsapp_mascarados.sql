@@ -78,8 +78,16 @@ COMMENT ON VIEW public.notification_recipients_seguro IS
 REVOKE ALL ON public.notification_recipients_seguro FROM PUBLIC, anon;
 GRANT SELECT ON public.notification_recipients_seguro TO authenticated;
 
--- Sem leitura direta: o dado pessoal sai do banco apenas pela visao mascarada.
+-- Sem leitura direta do dado pessoal: e-mail, WhatsApp e o restante da linha
+-- saem do banco apenas pela visao mascarada.
 REVOKE SELECT ON public.notification_recipients FROM authenticated, anon;
+-- EXCECAO: update/delete da propria linha com .eq('id') precisam enxergar id
+-- (WHERE id = ...) e a policy recipients_own_select autoriza a linha do dono.
+-- Sem isto o Postgres devolve "permission denied for table notification_recipients"
+-- ao editar ou excluir o proprio destinatario (medido pelo coordenador, 10946).
+GRANT SELECT (id) ON public.notification_recipients TO authenticated;
 DROP POLICY IF EXISTS recipients_own_select ON public.notification_recipients;
+CREATE POLICY recipients_own_select ON public.notification_recipients
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
 COMMIT;
