@@ -316,12 +316,10 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
         EXECUTE _v.corpo;
         -- Recriar a função devolve o EXECUTE de PUBLIC; o desfazer tem de deixar o acesso
         -- exatamente como era, senão ele abre para visitante o que a produção tinha fechado.
+        IF to_regclass('public.desfazer_20261229190000_permissoes') IS NOT NULL THEN
         FOR _p IN
-          SELECT * FROM (
-            SELECT funcao, papel, pode_executar FROM public.desfazer_20261229190000_permissoes
-             WHERE to_regclass('public.desfazer_20261229190000_permissoes') IS NOT NULL
-          ) _pr
-           WHERE _pr.funcao = _v.funcao
+          SELECT funcao, papel, pode_executar FROM public.desfazer_20261229190000_permissoes
+           WHERE funcao = _v.funcao
         LOOP
           IF _p.pode_executar THEN
             EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO %I', _v.funcao, _p.papel);
@@ -329,6 +327,7 @@ $corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
             EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM %I', _v.funcao, _p.papel);
           END IF;
         END LOOP;
+        END IF;
       END LOOP;
       -- Acesso volta ao que era, item a item (inclusive o EXECUTE de PUBLIC, que é nativo).
       FOR _v IN SELECT funcao, proacl FROM public.desfazer_20261229190000_acl ORDER BY funcao
