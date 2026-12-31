@@ -11,6 +11,22 @@
 
 BEGIN;
 
+-- Acesso à função depende também do EXECUTE nativo de PUBLIC: recriar com CREATE FUNCTION
+-- devolve esse EXECUTE sem ninguém ver. Guarda o estado exato (ACL da função) de cada
+-- função que a restauração vairecriar, antes de qualquer DROP.
+DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
+CREATE TABLE public.desfazer_20261229190000_acl AS
+SELECT p.oid::regprocedure::text AS funcao, p.proacl
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+ WHERE n.nspname = 'public'
+   AND p.proacl IS NOT NULL
+   AND p.proname IN ('evaluate_and_restart_streams', 'evaluate_dwell_alerts', 'resolve_schedule_cameras',
+       'evaluate_vehicle_recurrence', 'detect_camera_clock_skew', 'correlate_backlog_root_cause',
+       'tick_timelapse_capture', 'authorize_ingest_publish', 'detect_stale_ingest_publishers',
+       'rule_eligible_io_port', 'get_camera_stream_url', 'get_camera_stream_url_v2',
+       'get_ptz_password', 'set_ptz_password', 'apply_camera_setup', 'import_settings_backup',
+       'tg_arquivar_no_lugar_de_excluir');
+
 DO $$
 DECLARE
   _t text;
@@ -180,6 +196,19 @@ BEGIN
       END IF;
     END LOOP;
   END LOOP;
+  -- Acesso volta ao que era, item a item (inclusive o EXECUTE de PUBLIC, que é nativo).
+  FOR _v IN SELECT funcao, proacl FROM public.desfazer_20261229190000_acl ORDER BY funcao
+  LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', _v.funcao);
+    FOR _p IN
+      SELECT (a.grantee)::regrole::text AS papel, a.privilege_type
+        FROM aclexplode(_v.proacl) a
+       WHERE a.grantee <> 0
+    LOOP
+      EXECUTE format('GRANT %s ON FUNCTION %s TO %I', _p.privilege_type, _v.funcao, _p.papel);
+    END LOOP;
+  END LOOP;
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_acl;
   -- só depois de devolver tudo: guarda o que a produção tinha antes desta migration
   DROP TABLE IF EXISTS public.desfazer_20261229190000_funcoes;
   DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
