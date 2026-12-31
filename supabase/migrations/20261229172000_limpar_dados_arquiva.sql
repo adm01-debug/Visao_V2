@@ -30,7 +30,10 @@ DECLARE
   _t text;
 BEGIN
   FOREACH _t IN ARRAY ARRAY[
-    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events'
+    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events',
+    -- cameras, gravadores e pessoas: a #947 (closed) nao entrou, mas a tela e
+    -- src/lib/arquivados.ts da main ja contam com estas colunas.
+    'cameras', 'nvrs', 'registered_persons', 'face_embeddings'
   ] LOOP
     EXECUTE format(
       'ALTER TABLE public.%I

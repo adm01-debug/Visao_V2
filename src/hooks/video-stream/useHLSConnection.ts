@@ -8,7 +8,7 @@ import { StreamQuality, StreamConfig } from '@/types/streaming';
 import { getHls } from '@/lib/lazyHls';
 import { qualidadesDisponiveis, rotuloDeAltura } from '@/lib/streamQuality';
 
-interface UseHLSConnectionOptions {
+export interface UseHLSConnectionOptions {
   url: string;
   videoRef: React.RefObject<HTMLVideoElement>;
   bufferLength?: number;
@@ -91,17 +91,17 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
     // O token so vai para os dominios listados em VITE_VIDEO_AUTH_ORIGINS.
     const origensVideo = origensDeVideoAceitas(import.meta.env.VITE_VIDEO_AUTH_ORIGINS);
 
+    // O hls.js 1.7 espera a promessa de `xhrSetup` antes de abrir e enviar a
+    // requisicao: `open()` aqui e o mesmo que ele faria depois (o `send` segue
+    // no `openAndSendXhr`), e assim o cabecalho sai antes do envio.
+    const cabecalhosVideo = await cabecalhosDeLeitura(url, origensVideo);
+
     const hls = new Hls({
-      xhrSetup: (xhr, _url) => {
-        void cabecalhosDeLeitura(url, origensVideo).then((cabecalhos) => {
-          for (const [chave, valor] of Object.entries(cabecalhos)) {
-            try {
-              xhr.setRequestHeader(chave, valor);
-            } catch {
-              /* requisicao ja enviada: segue sem o header */
-            }
-          }
-        });
+      xhrSetup: async (xhr, _url) => {
+        xhr.open('GET', url, true);
+        for (const [chave, valor] of Object.entries(cabecalhosVideo)) {
+          xhr.setRequestHeader(chave, valor);
+        }
       },
       enableWorker: true,
       lowLatencyMode: true,
