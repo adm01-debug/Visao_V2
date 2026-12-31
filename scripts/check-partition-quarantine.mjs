@@ -79,7 +79,8 @@ const proc = query(`
 `);
 
 if (proc.length === 0) {
-  if (!discontinued) errors.push('public.triage_default_quarantine não existe — a quarentena ficaria sem triagem.');
+  if (!discontinued)
+    errors.push('public.triage_default_quarantine não existe — a quarentena ficaria sem triagem.');
 } else {
   const [secdef, authExec, anonExec, def] = proc[0];
 

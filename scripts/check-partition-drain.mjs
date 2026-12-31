@@ -65,7 +65,6 @@ if (discontinued) {
   );
 }
 
-
 /* 1) Existência e blindagem da rotina --------------------------------- */
 const proc = query(`
   SELECT p.prokind,
@@ -78,9 +77,10 @@ const proc = query(`
 `);
 
 if (proc.length === 0) {
-  if (!discontinued) errors.push(
-    'Procedure `public.drain_default_partitions` ausente — a partição DEFAULT nunca é esvaziada.'
-  );
+  if (!discontinued)
+    errors.push(
+      'Procedure `public.drain_default_partitions` ausente — a partição DEFAULT nunca é esvaziada.'
+    );
 } else {
   const [kind, secdef, authExec, anonExec] = proc[0];
   if (kind !== 'p') {
@@ -179,9 +179,10 @@ try {
     WHERE command ILIKE '%drain_default_partitions%';
   `);
   if (jobs.filter((j) => isTrue(j[2])).length === 0) {
-    if (!discontinued) errors.push(
-      'Nenhum job pg_cron ativo chamando `drain_default_partitions` — a DEFAULT cresceria sem limite.'
-    );
+    if (!discontinued)
+      errors.push(
+        'Nenhum job pg_cron ativo chamando `drain_default_partitions` — a DEFAULT cresceria sem limite.'
+      );
   }
 } catch {
   warnings.push(
