@@ -3,7 +3,11 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { claimsDoToken, exigirUsuarioOuServico } from '../_shared/auth.ts';
 import { exigirPapelDeAnalise } from '../_shared/papelDaAnalise.ts';
 import { analyzeImageSchema, validateInput } from '../_shared/validation.ts';
-import { RATE_LIMITS, checkRateLimitPersistente } from '../_shared/rateLimiter.ts';
+import {
+  RATE_LIMITS,
+  cabecalhosDoModo,
+  checkRateLimitPersistente,
+} from '../_shared/rateLimiter.ts';
 import { createLogger } from '../_shared/logger.ts';
 import { fetchWithRetry } from '../_shared/retry.ts';
 import { sanitizeDetections } from '../_shared/detectionGeometry.ts';
@@ -39,6 +43,10 @@ serve(async (req) => {
   );
   if (!rl.allowed) return rl.response;
 
+  // E115: o modo do limitador (banco ou memoria) vai na resposta, para a queda
+  // para a memoria ser visivel sem depender do log da instancia.
+  const cabecalhosComModo = cabecalhosDoModo(rl, corsHeaders);
+
   const done = log.time('analysis');
 
   try {
@@ -56,7 +64,7 @@ serve(async (req) => {
         JSON.stringify({ success: false, error: provedor.detalhe, code: 'AI_PROVIDER_MISSING' }),
         {
           status: 503,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
         }
       );
     }
@@ -177,7 +185,7 @@ Respond in JSON format:
           JSON.stringify({ error: 'Rate limit exceeded. Please try again later.' }),
           {
             status: 429,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
           }
         );
       }
@@ -186,7 +194,7 @@ Respond in JSON format:
           JSON.stringify({ error: 'AI credits exhausted. Please add credits to continue.' }),
           {
             status: 402,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
           }
         );
       }
@@ -222,7 +230,7 @@ Respond in JSON format:
         timestamp: new Date().toISOString(),
       }),
       {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       }
     );
   } catch (error) {
@@ -235,7 +243,7 @@ Respond in JSON format:
       }),
       {
         status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...cabecalhosComModo, 'Content-Type': 'application/json' },
       }
     );
   }

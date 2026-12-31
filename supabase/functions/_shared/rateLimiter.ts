@@ -14,8 +14,10 @@
  * O modo persistente cai para o modo em memoria quando:
  * - a migration ainda nao foi aplicada (funcao ausente ou erro do Postgres), ou
  * - nao ha como saber quem e o usuario e nao veio header de IP.
- * A queda e silenciosa de proposito: a edge nunca deixa de responder por causa
- * do limitador. Mas a queda e contada e devolvida em `modo` para o log.
+ * A queda nunca derruba a edge — se o banco nao responde, a chamada passa pelo
+ * contador em memoria. Mas nao fica escondida (E115): todo resultado carrega
+ * `modo`, `estadoDoLimitePersistente()` diz ha quanto tempo a instancia esta em
+ * memoria e quantas quedas houve, e `cabecalhosDoModo()` poe isso na resposta.
  */
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -163,16 +165,66 @@ const AVISO_DE_QUEDA = 'rate_limit_persistente_indisponivel';
 const ESPERA_APOS_QUEDA_MS = 5_000;
 let proximaTentativaNoBanco = 0;
 
+// E115: quanto tempo a instancia esta em modo memoria. Medido em 31/12, a
+// funcao `consume_rate_limit` NAO existe em producao: toda edge de IA roda
+// aqui, com o limite por instancia do Deno em vez de por usuario. O contador
+// abaixo e o que permite enxergar isso — vai no cabecalho das respostas e em
+// `/platform-health`.
+const estadoDoModo = { desde: 0, quedas: 0 };
+
+export function estadoDoLimitePersistente(): {
+  modo: 'banco' | 'memoria';
+  desde: string | null;
+  quedas: number;
+} {
+  const memoria = estadoDoModo.desde > 0;
+  return {
+    modo: memoria ? 'memoria' : 'banco',
+    desde: memoria ? new Date(estadoDoModo.desde).toISOString() : null,
+    quedas: estadoDoModo.quedas,
+  };
+}
+
+/** Cabecalho que torna a queda visivel em cada resposta das edges de IA. */
+export const CABECALHO_DO_MODO = 'x-ratelimit-modo';
+
+/** Monta os cabecalhos da resposta ja com o modo do limitador. */
+export function cabecalhosDoModo(
+  resultado: ResultadoDoLimite,
+  corsHeaders: Record<string, string>
+): Record<string, string> {
+  const cabecalhos: Record<string, string> = {
+    ...corsHeaders,
+    [CABECALHO_DO_MODO]: resultado.modo,
+  };
+  if (resultado.modo === 'memoria' && estadoDoModo.desde > 0) {
+    cabecalhos['x-ratelimit-modo-desde'] = new Date(estadoDoModo.desde).toISOString();
+  }
+  return cabecalhos;
+}
+
+function anotarQueda(): null {
+  if (estadoDoModo.desde === 0) estadoDoModo.desde = Date.now();
+  estadoDoModo.quedas++;
+  return null;
+}
+
+function anotarBanco(): true {
+  estadoDoModo.desde = 0;
+  return true;
+}
+
 /**
  * Consome 1 do limite no banco. `null` significa "o banco nao respondeu" —
  * o chamador decide cair para a memoria.
  */
 async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<boolean | null> {
   const supabase = clienteServico();
-  if (!supabase) return null;
+  // Sem o cliente nao ha como consultar o banco: a instancia fica em memoria.
+  if (!supabase) return anotarQueda();
   // Instancia que ja caiu so tenta de novo a cada ESPERA_APOS_QUEDA_MS. A
   // primeira tentativa sempre acontece: o limite tem de valer quando o banco esta.
-  if (proximaTentativaNoBanco > Date.now()) return null;
+  if (proximaTentativaNoBanco > Date.now()) return anotarQueda();
   try {
     const { data, error } = await supabase.rpc('consume_rate_limit', {
       p_chave: chave,
@@ -185,14 +237,14 @@ async function consumirNoBanco(chave: string, config: RateLimitConfig): Promise<
         console.warn(AVISO_DE_QUEDA, error.code ?? error.message);
       }
       proximaTentativaNoBanco = Date.now() + ESPERA_APOS_QUEDA_MS;
-      return null;
+      return anotarQueda();
     }
     proximaTentativaNoBanco = 0;
-    return data === true;
+    return anotarBanco() && data === true;
   } catch (erro) {
     console.warn(AVISO_DE_QUEDA, erro instanceof Error ? erro.message : String(erro));
     proximaTentativaNoBanco = Date.now() + ESPERA_APOS_QUEDA_MS;
-    return null;
+    return anotarQueda();
   }
 }
 
@@ -212,9 +264,7 @@ export async function checkRateLimitPersistente(
 
   if (permitido === null) {
     const emMemoria = checkRateLimit(req, config, prefixo, corsHeaders);
-    return emMemoria.allowed
-      ? { ...emMemoria, modo: 'memoria' }
-      : { ...emMemoria, modo: 'memoria' };
+    return { ...emMemoria, modo: 'memoria' };
   }
 
   const janela = Math.max(1, Math.round(config.windowMs / 1000));
