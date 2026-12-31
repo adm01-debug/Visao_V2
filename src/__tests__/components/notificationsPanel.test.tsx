@@ -94,12 +94,12 @@ describe('NotificationsPanel', () => {
     expect(markAllAsRead).toHaveBeenCalledTimes(1);
   });
 
-  it('excluir chega ao hook com o id certo', async () => {
+  it('nao oferece excluir: o painel so marca como lida', async () => {
     estado = { notifications: [notificacao({ id: 'n-7' })], unreadCount: 1, loading: false };
     montar();
     await userEvent.click(screen.getByRole('button', { name: /Notificações não lidas/i }));
-    await userEvent.click(screen.getByRole('button', { name: /Excluir notificação/i }));
-    expect(deleteNotification).toHaveBeenCalledWith('n-7');
+    expect(screen.queryByRole('button', { name: /Excluir notificação/i })).toBeNull();
+    expect(deleteNotification).not.toHaveBeenCalled();
   });
 
   it('nao oferece marcar como lida no que ja foi lido', async () => {

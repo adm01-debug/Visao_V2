@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,13 +30,11 @@ interface PlateRegistrationFormProps {
     notes: string;
     list_type: 'whitelist' | 'blacklist' | 'visitor';
   }) => void;
-  onDelete: (id: string) => void;
 }
 
 export const PlateRegistrationForm = memo(function PlateRegistrationForm({
   registeredPlates,
   onAdd,
-  onDelete,
 }: PlateRegistrationFormProps) {
   const [newPlate, setNewPlate] = useState({
     plate: '',
@@ -184,9 +182,6 @@ export const PlateRegistrationForm = memo(function PlateRegistrationForm({
                       >
                         {plate.list_type}
                       </Badge>
-                      <Button variant="ghost" size="icon" onClick={() => onDelete(plate.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
                     </div>
                   </div>
                 ))}
