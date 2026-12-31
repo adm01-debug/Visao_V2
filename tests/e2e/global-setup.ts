@@ -371,6 +371,30 @@ async function ensureAdminRole(
     return true;
   }
 
+  // O token de serviço NÃO basta para `POST /rest/v1/user_roles`: a policy
+  // RESTRICTIVE "Only admins can manage roles" exige `has_role(auth.uid(),'admin')`
+  // e, com a chave de serviço, `auth.uid()` chega nulo — o PostgREST respondia 403
+  // e a elevação nunca acontecia (as rotas com `minRole` caíam em /auth).
+  // O caminho que a aplicação usa é a RPC `replace_user_role`: SECURITY DEFINER,
+  // recebe o administrador por id (`_admin_id`), é a única que grava `admin`
+  // (a policy de INSERT barra `role = 'admin'`) e libera o bootstrap quando o
+  // projeto ainda não tem nenhum administrador.
+  const rpc = await fetchWithTimeout(`${supabaseUrl}/rest/v1/rpc/replace_user_role`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify({ _target_user_id: userId, _new_role: 'admin', _admin_id: userId }),
+  }).catch(() => null);
+  if (rpc?.ok) {
+    log('info', `Papel admin garantido para user=${userId.slice(0, 8)}…`);
+    return true;
+  }
+  const detalhe = await rpc?.text().catch(() => '');
+  log(
+    'warn',
+    `replace_user_role recusou a elevação (status=${rpc?.status ?? 'erro'}) ` +
+      `${(detalhe ?? '').slice(0, 200)}`
+  );
+
   log(
     'warn',
     `Não foi possível elevar ${userId.slice(0, 8)}… para admin (status=${insert?.status ?? 'erro'}) ` +
