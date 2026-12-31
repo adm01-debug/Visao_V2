@@ -475,14 +475,12 @@ Deno.serve(async (req: Request) => {
     if (camEditMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('cameras')
-        .select('id')
+        .delete()
         .eq('id', camEditMatch[1])
+        .select('id')
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Camera not found or not accessible' }, 404, cors));
-      // Arquiva: o banco não devolve a linha, por isso a leitura vem antes.
-      const { error: deleteError } = await supabase.from('cameras').delete().eq('id', data.id);
-      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
@@ -623,14 +621,12 @@ Deno.serve(async (req: Request) => {
     if (zoneMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('zones')
-        .select('id')
+        .delete()
         .eq('id', zoneMatch[1])
+        .select('id')
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Zone not found or not accessible' }, 404, cors));
-      // Arquiva: o banco não devolve a linha, por isso a leitura vem antes.
-      const { error: deleteError } = await supabase.from('zones').delete().eq('id', data.id);
-      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
@@ -1192,6 +1188,8 @@ Deno.serve(async (req: Request) => {
         .from('registered_persons')
         .select(PERSON_COLUNAS_PUBLICAS, { count: 'exact' })
         .range(offset, offset + parsed.limit - 1);
+      // Cadastro arquivado não é pessoa reconhecível: só ativo aparece na listagem.
+      q = q.eq('is_active', true);
       if (parsed.from) q = q.gte('created_at', parsed.from);
       if (parsed.to) q = q.lte('created_at', parsed.to);
       q = applyWhere(q, parsed.where);
@@ -1260,17 +1258,12 @@ Deno.serve(async (req: Request) => {
     if (personMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('registered_persons')
-        .select('id')
+        .delete()
         .eq('id', personMatch[1])
+        .select('id')
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Person not found or not accessible' }, 404, cors));
-      // Arquiva: o banco não devolve a linha, por isso a leitura vem antes.
-      const { error: deleteError } = await supabase
-        .from('registered_persons')
-        .delete()
-        .eq('id', data.id);
-      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 
@@ -1289,14 +1282,12 @@ Deno.serve(async (req: Request) => {
     if (alertByIdMatch && method === 'DELETE') {
       const { data, error } = await supabase
         .from('alerts')
-        .select('id')
+        .delete()
         .eq('id', alertByIdMatch[1])
+        .select('id')
         .maybeSingle();
       if (error) throw error;
       if (!data) return wrap(json({ error: 'Alert not found or not accessible' }, 404, cors));
-      // O banco arquiva em vez de apagar e por isso não devolve a linha: a leitura vem antes.
-      const { error: deleteError } = await supabase.from('alerts').delete().eq('id', data.id);
-      if (deleteError) throw deleteError;
       return wrap(json({ data: { id: data.id, deleted: true } }, 200, cors));
     }
 

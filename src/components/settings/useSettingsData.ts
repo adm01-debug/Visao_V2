@@ -60,7 +60,6 @@ export function useSettingsData() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState<string | null>(null);
-  const [clearing, setClearing] = useState(false);
   const [generalSettings, setGeneralSettings] = useState<GeneralSettings>(defaultGeneral);
   const [notificationSettings, setNotificationSettings] =
     useState<NotificationSettings>(defaultNotification);
@@ -135,7 +134,10 @@ export function useSettingsData() {
       const [camerasRes, alertsRes, personsRes, zonesRes] = await Promise.all([
         supabase.from('cameras').select('id, status', { count: 'exact' }),
         supabase.from('alerts').select('id', { count: 'exact' }),
-        supabase.from('registered_persons').select('id', { count: 'exact' }),
+        supabase
+          .from('registered_persons')
+          .select('id', { count: 'exact' })
+          .eq('is_active', true),
         supabase.from('zones').select('id', { count: 'exact' }),
       ]);
       setSystemStats({
@@ -287,18 +289,25 @@ export function useSettingsData() {
     }));
   };
 
-  /** Arquiva, com o motivo: nada é apagado, e um administrador consegue desfazer. */
-  const handleClearData = async (type: string, motivo: string) => {
-    setClearing(true);
-    const { data, error } = await supabase.rpc('limpar_dados', { _tipo: type, _motivo: motivo });
-    setClearing(false);
-    if (error) {
-      toast.error('Não foi possível arquivar. Nada mudou.');
-      return;
+  const handleClearData = async (type: string) => {
+    try {
+      const sentinel = '00000000-0000-0000-0000-000000000000';
+      if (type === 'alerts') {
+        await supabase.from('alerts').delete().neq('id', sentinel);
+        toast.success('Alertas limpos');
+      } else if (type === 'history') {
+        await supabase.from('analysis_history').delete().neq('id', sentinel);
+        await supabase.from('recognition_logs').delete().neq('id', sentinel);
+        toast.success('Histórico limpo');
+      } else if (type === 'zones') {
+        await supabase.from('zone_events').delete().neq('id', sentinel);
+        toast.success('Eventos de zonas limpos');
+      }
+      loadSettings();
+    } catch {
+      toast.error('Erro ao limpar dados');
     }
-    toast.success(data ? `${data} registro(s) arquivado(s)` : 'Não havia nada para arquivar');
     setConfirmClearData(null);
-    void loadSettings();
   };
 
   return {
@@ -306,7 +315,6 @@ export function useSettingsData() {
     saving,
     confirmClearData,
     setConfirmClearData,
-    clearing,
     generalSettings,
     setGeneralSettings,
     notificationSettings,

@@ -241,7 +241,11 @@ export function useOfflineSync(): UseOfflineSyncReturn {
       if (cameras) await cacheCameras(cameras);
 
       // Fetch and cache registered persons
-      const { data: persons } = await supabase.from('registered_persons').select('*').order('name');
+      const { data: persons } = await supabase
+        .from('registered_persons')
+        .select('*')
+        .eq('is_active', true)
+        .order('name');
       if (persons) await cachePersons(persons);
 
       setState((prev) => ({ ...prev, lastSyncAt: new Date() }));
@@ -291,7 +295,11 @@ export function useOfflineSync(): UseOfflineSyncReturn {
   const getPersons = useCallback(async (): Promise<unknown[]> => {
     if (navigator.onLine) {
       try {
-        const { data, error } = await supabase.from('registered_persons').select('*').order('name');
+        const { data, error } = await supabase
+          .from('registered_persons')
+          .select('*')
+          .eq('is_active', true)
+          .order('name');
 
         if (!error && data) {
           await cachePersons(data);

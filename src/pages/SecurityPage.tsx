@@ -41,7 +41,8 @@ export function SecurityPage() {
       const { data: persons } = await supabase
         .from('registered_persons')
         .select('*')
-        .in('list_type', ['whitelist', 'blacklist', 'watchlist']);
+        .in('list_type', ['whitelist', 'blacklist', 'watchlist'])
+        .eq('is_active', true);
       const mapped = (persons || []).map((p) => ({
         id: p.id,
         name: p.name,

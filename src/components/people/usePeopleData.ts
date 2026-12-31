@@ -111,7 +111,12 @@ export function usePeopleData() {
     if (!deleteConfirm) return;
     if (estaOffline()) {
       const id = deleteConfirm.id;
-      await enfileirarSeOffline({ type: 'delete', table: 'registered_persons', data: { id } });
+      // E116: registro não se apaga nem sem sinal — a fila reenvia o arquivamento.
+      await enfileirarSeOffline({
+        type: 'update',
+        table: 'registered_persons',
+        data: { id, is_active: false },
+      });
       setPeople((antigas) => antigas.filter((p) => p.id !== id));
       toast.info(MENSAGEM_NA_FILA);
       setDeleteConfirm(null);

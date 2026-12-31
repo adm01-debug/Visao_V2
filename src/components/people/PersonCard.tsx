@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { MoreHorizontal, Trash2, Edit, Eye } from 'lucide-react';
+import { MoreHorizontal, Archive, Edit, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -23,12 +23,7 @@ interface PersonCardProps {
   onDelete: (person: DbPerson) => void;
 }
 
-export const PersonCard = memo(function PersonCard({
-  person,
-  onView,
-  onEdit,
-  onDelete,
-}: PersonCardProps) {
+export const PersonCard = memo(function PersonCard({ person, onView, onEdit, onDelete }: PersonCardProps) {
   // O cartão já sabe de quem é: repassa a própria pessoa para o chamador poder
   // usar um callback estável (`useCallback`) em vez de uma função por cartão.
   const abrir = () => onView(person);
@@ -118,14 +113,13 @@ export const PersonCard = memo(function PersonCard({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="text-destructive"
                 onClick={(e) => {
                   e.stopPropagation();
                   excluir();
                 }}
               >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Excluir
+                <Archive className="w-4 h-4 mr-2" />
+                Arquivar
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
