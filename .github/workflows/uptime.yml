@@ -1,0 +1,136 @@
+# VISAO - E070: verificacao externa de disponibilidade (decisao D01-A).
+#
+# Consulta a cada 15 min as duas URLs de `ALVOS_OFICIAIS` em
+# `scripts/ci/check-uptime.mjs`: a pagina inicial em `visao-v2-kappa.vercel.app`
+# e a edge publica `health`. Se as 3 tentativas falharem, abre (ou comenta) uma
+# issue com a label `uptime`; quando voltar, comenta e fecha a mesma issue. Nao
+# usa service_role nem JWT.
+#
+# Nao aponte para `vis-o.app`: o dominio nao resolve em DNS (medido 29/12/2026).
+# `visao.app` existe, mas e site de CAD de terceiro.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'URLs a sondar (separadas por espaco). Vazio usa as oficiais.'
+        required: false
+        default: ''
+      tentativas:
+        description: 'Quantas tentativas antes de considerar fora do ar'
+        required: false
+        default: '3'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+env:
+  # Sem esta variavel, vale o par oficial; o `workflow_dispatch` permite trocar
+  # para provar a abertura e o fechamento da issue com uma URL de teste.
+  UPTIME_URLS: ${{ github.event.inputs.urls || 'https://visao-v2-kappa.vercel.app https://pmzxbffnbenkmzpnbehb.supabase.co/functions/v1/health' }}
+  UPTIME_TENTATIVAS: ${{ github.event.inputs.tentativas || '3' }}
+
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Descobrir se ja existe issue de indisponibilidade aberta
+        id: aberta
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'uptime',
+            });
+            const abertas = data.filter((i) => !i.pull_request);
+            core.setOutput('existe', abertas.length > 0 ? 'true' : 'false');
+            core.setOutput('numero', abertas.length > 0 ? String(abertas[0].number) : '');
+
+      - name: Sondar site e banco
+        id: sonda
+        env:
+          UPTIME_ABERTO: ${{ steps.aberta.outputs.existe }}
+        run: node scripts/ci/check-uptime.mjs
+
+      - name: Abrir a issue quando o sistema caiu
+        if: steps.sonda.outputs.estado == 'caiu'
+        uses: actions/github-script@v7
+        env:
+          ALVO: ${{ steps.sonda.outputs.alvo_falho }}
+          STATUS: ${{ steps.sonda.outputs.status_falho }}
+          ERRO: ${{ steps.sonda.outputs.erro_falho }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        with:
+          script: |
+            const agora = new Date().toISOString();
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🔴 Visão fora do ar (${process.env.ALVO})`,
+              body:
+                `A verificação externa não recebeu resposta válida.\n\n` +
+                `- **Endereço:** ${process.env.ALVO}\n` +
+                `- **Status:** ${process.env.STATUS || 'sem resposta'}\n` +
+                `- **Motivo:** ${process.env.ERRO || 'não informado'}\n` +
+                `- **Quando:** ${agora}\n\n` +
+                `Foram 3 tentativas com 20 s de espera entre elas. [Ver execução](${process.env.RUN_URL}).\n\n` +
+                `Esta issue fecha sozinha quando o sistema voltar a responder.`,
+              labels: ['uptime'],
+            });
+
+      - name: Comentar quando continua fora
+        if: steps.sonda.outputs.estado == 'continua_fora'
+        uses: actions/github-script@v7
+        env:
+          NUMERO: ${{ steps.aberta.outputs.numero }}
+          ALVO: ${{ steps.sonda.outputs.alvo_falho }}
+          STATUS: ${{ steps.sonda.outputs.status_falho }}
+          ERRO: ${{ steps.sonda.outputs.erro_falho }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.NUMERO),
+              body:
+                `Continua fora às ${new Date().toISOString()}: ${process.env.ALVO} ` +
+                `(${process.env.STATUS || 'sem resposta'} — ${process.env.ERRO || 'sem motivo'}).`,
+            });
+
+      - name: Fechar a issue quando voltou
+        if: steps.sonda.outputs.estado == 'voltou'
+        uses: actions/github-script@v7
+        env:
+          NUMERO: ${{ steps.aberta.outputs.numero }}
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.NUMERO),
+              body: `Sistema voltou a responder às ${new Date().toISOString()}. Fechando.`,
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: Number(process.env.NUMERO),
+              state: 'closed',
+            });
