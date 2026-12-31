@@ -143,6 +143,28 @@ export function useCameras() {
     }
   };
 
+  /**
+   * Remover pela tela é sempre arquivar. Onde o banco ainda não arquiva câmera (sem a
+   * 20261229190000), o DELETE apagaria de verdade e levaria os alertas junto: aí recusa.
+   */
+  const archiveCamera = async (id: string) => {
+    if (estaOffline()) {
+      toast.error('Para remover a câmera é preciso estar conectado');
+      return;
+    }
+    const { error: semArquivo } = await supabase.from('cameras').select('archived_at').limit(1);
+    if (semArquivo) {
+      toast.error(
+        semArquivo.code === '42703'
+          ? 'Remover câmera ainda não está liberado: falta a atualização do banco que guarda em vez de apagar.'
+          : 'Não foi possível remover a câmera'
+      );
+      return;
+    }
+    // deleteCamera já avisa o resultado, inclusive o erro.
+    await deleteCamera(id).catch(() => undefined);
+  };
+
   // `fetchCameras` era o nome publico do refetch e continua existindo.
   const fetchCameras = useCallback(async () => {
     await refetch();
@@ -157,5 +179,6 @@ export function useCameras() {
     createCamera,
     updateCamera,
     deleteCamera,
+    archiveCamera,
   };
 }

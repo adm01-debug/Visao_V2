@@ -3,7 +3,9 @@
  */
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  Activity,
   Maximize2,
   Pause,
   Play,
@@ -20,6 +22,7 @@ import {
   Clock,
   Brain,
 } from 'lucide-react';
+import { HighlightText } from '@/components/HighlightText';
 import { VideoStreamPlayer } from '@/components/VideoStreamPlayer';
 import { CameraPlaceholder } from './CameraPlaceholder';
 import { ClipRecorderControls } from '@/components/ClipRecorderControls';
@@ -50,10 +53,13 @@ interface CameraCardProps {
   onSelect: () => void;
   onExpand: () => void;
   onSettings: () => void;
+  onRemove: () => void;
   enableContinuousAnalysis?: boolean;
   /** Liga e desliga a análise contínua por IA desta câmera. */
   onToggleIa?: () => void;
   analysisRules?: DbRule[];
+  /** Texto da busca, para destacar onde ele aparece no nome e no local. */
+  searchQuery?: string;
 }
 
 export function CameraCard({
@@ -64,9 +70,11 @@ export function CameraCard({
   onSelect,
   onExpand,
   onSettings,
+  onRemove,
   enableContinuousAnalysis,
   onToggleIa,
   analysisRules,
+  searchQuery = '',
 }: CameraCardProps) {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
@@ -255,11 +263,15 @@ export function CameraCard({
         <CardContent className="p-3.5">
           <div className="flex items-start justify-between">
             <div className="min-w-0">
-              <h3 className="font-semibold text-sm truncate text-foreground">{camera.name}</h3>
+              <h3 className="font-semibold text-sm truncate text-foreground">
+                <HighlightText text={camera.name} highlight={searchQuery} />
+              </h3>
               {camera.location && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                   <MapPin className="w-3 h-3 shrink-0" />
-                  <span className="truncate">{camera.location}</span>
+                  <span className="truncate">
+                    <HighlightText text={camera.location} highlight={searchQuery} />
+                  </span>
                 </p>
               )}
             </div>
@@ -283,6 +295,12 @@ export function CameraCard({
                   <Settings className="w-4 h-4 mr-2" />
                   Configurações
                 </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to={`/cameras/${camera.id}/status`} onClick={(e) => e.stopPropagation()}>
+                    <Activity className="w-4 h-4 mr-2" />
+                    Ver status
+                  </Link>
+                </DropdownMenuItem>
                 {onToggleIa && (
                   <DropdownMenuItem
                     onClick={(e) => {
@@ -295,7 +313,13 @@ export function CameraCard({
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive">
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove();
+                  }}
+                >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Remover
                 </DropdownMenuItem>
