@@ -249,7 +249,6 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
     -- Aqui só sai a marca que ESTA migration acrescentou às tabelas que já existiam, se
     -- não sobrou nenhum item arquivado — senão a linha arquivada reapareceria nas telas.
     DO $$
-    DO $$
     DECLARE
       _t text;
       _restou bigint;
@@ -271,7 +270,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
         _t);
       END LOOP;
     END $guarda_colunas$;
-    -- A restauração fica por último: ela recria as funções de outras entregas (e a
+    END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.
     -- Sem ela, desfazer voltava um banco com as telas de exclusão quebradas.
     EXECUTE $tex_restore$;
