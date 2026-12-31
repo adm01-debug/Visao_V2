@@ -44,6 +44,18 @@ Consequências práticas:
   bloqueando. O comando manual `db:check:cron-jobs` é estrito e sai 3 em banco atrasado.
 - Mudou o perímetro (checks, proteção, workflow) → atualize este arquivo na mesma PR.
 
+### Economia de fila (26/12/2026)
+
+A conta tem um limite único de execuções simultâneas para todos os repositórios. Por isso:
+
+- **`.github/actions/escopo`** diz se a verificação se aplica aos arquivos da PR. Check obrigatório continua
+  respondendo verde quando pula; na dúvida, roda. É o mesmo arquivo em vários repositórios: mudou aqui, mude lá.
+- PR só de `docs/`/`*.md` não roda suíte de testes nem build; PR sem mudança de interface não roda E2E.
+- `lint.yml` e os testes do `test.yml` valem para a `main`; na PR quem roda é a PR Test Suite.
+- Dez rotinas que só refaziam o build com `|| true` a cada merge (`feature-flags`, `bundle-size`, `size`,
+  `chromatic`, `e2e-coverage`, `cd`, `visual-regression`, `semantic-release`, `accessibility`, `performance`) e o
+  `deploy.yml` ficaram só no disparo manual. Para voltarem ao automático precisam verificar algo de verdade.
+
 ## 3. Workflows (48 arquivos em `.github/workflows/`)
 
 Medição da auditoria (`docs/estado/05-INFRA-CI.md`): **0 workflows protegem algo hoje**, 18 executariam um
@@ -96,12 +108,11 @@ global sem pedido: são erros pré-existentes em ~67 arquivos legados.
 
 ## 4. Hooks locais (husky v9)
 
-| Hook         | O que roda                                                            |
-| ------------ | --------------------------------------------------------------------- |
-| `commit-msg` | `commitlint --edit` → `commitlint.config.js`                          |
+| Hook         | O que roda                                                                         |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `commit-msg` | `commitlint --edit` → `commitlint.config.js`                                       |
 | `pre-commit` | `lint-staged` ? `type-check:strict` ? `lint:ci` ? os **tres** bloqueiam (`set -e`) |
-| `pre-push`   | `type-check:strict` (bloqueia) ? `lint:ci` (nao bloqueia: `|| echo`)              |
-
+| `pre-push`   | `type-check:strict` (bloqueia) ? `lint:ci` (nao bloqueia: `                        |     | echo`) |
 
 `--no-verify` é saída de emergência, não rotina: o `type-check:strict` do hook é o mesmo gate do CI
 (`ci.yml:53`). Se precisar pular, diga na PR por quê.

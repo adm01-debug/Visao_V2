@@ -25,14 +25,14 @@ npm run test -- --watch
 npm run coverage
 ```
 
-### E2E Tests (Cypress)
+### E2E Tests (Playwright)
 
 ```bash
 # Interface gráfica
-npm run cypress:open
+npx playwright test --ui
 
 # Headless
-npm run cypress:run
+npm run test:e2e
 ```
 
 ## Padrões de Teste
@@ -87,15 +87,19 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 ```
 
-### API Calls
+### Chamadas ao backend
+
+Não há servidor de mock HTTP: o padrão é mockar o cliente Supabase com `vi.mock` e devolver a
+resposta que o teste precisa:
 
 ```typescript
-import { server } from '@/mocks/server';
-import { rest } from 'msw';
-
-server.use(
-  rest.get('/api/cameras', (req, res, ctx) => {
-    return res(ctx.json([{ id: 1, name: 'Camera 1' }]));
-  })
-);
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn().mockResolvedValue({ data: [], error: null }),
+    })),
+  },
+}));
 ```
+
+Para ponta a ponta de verdade, use o Playwright em `tests/e2e` — nada de servidor de mock.

@@ -71,14 +71,14 @@
 - **Escopo, NÃO fazer:** Não mudar policies do banco nem o catálogo de permissões; os botões de apagar gravação ficam para a etapa E050.
 - **Arquivos/objetos:** `src/pages/AlertsPage.tsx`, `supabase/functions/camera-ptz-control/index.ts`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `grep -c "RequireCapability" src/pages/AlertsPage.tsx` → 1 ou mais
-  - [ ] `grep -n "has_capability" supabase/functions/camera-ptz-control/index.ts` → 1 linha
-  - [ ] `npx vitest run src/__tests__/components/requireCapability.test.tsx` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
-  - [ ] Em produção: Operator com negação de cameras.ptz.control chama camera-ptz-control → 403; sem negação → não 403
-  - [ ] Inventário atualizado: N-166 → resolvido (E038)
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `grep -c "RequireCapability" src/pages/AlertsPage.tsx` → 1 ou mais
+  - [x] `grep -n "has_capability" supabase/functions/camera-ptz-control/index.ts` → 1 linha
+  - [x] `npx vitest run src/__tests__/components/requireCapability.test.tsx` → 0 falhas
+  - [x] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [x] A versão nova da edge aparece como publicada no projeto → versão e horário registrados
+  - [x] Em produção: Operator com negação de cameras.ptz.control chama camera-ptz-control → 403; sem negação → não 403
+  - [x] Inventário atualizado: N-166 → resolvido (E038)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR e republicar camera-ptz-control.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -154,16 +154,18 @@
 - **Escopo, NÃO fazer:** Não alterar nenhum valor e não registrar segredo de provedor ou de SMTP.
 - **Arquivos/objetos:** `docs/estado/11-CREDENCIAIS-PRODUCAO.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] Leitura de /config/auth ou do painel → 7 valores anotados com data
-  - [ ] `grep -n "password_min_length" docs/estado/11-CREDENCIAIS-PRODUCAO.md` → 1 linha com valor
-  - [ ] Resultado registrado no plano, com a decisão de fluxo: seguir ou fechar o item
+  - [x] 🔄 Evidência reconfirmada na `main` do dia — a seção 5.3 já existia (medida em 26/12); completada em 27/12 pela API de gestão
+  - [x] Leitura de `GET /v1/projects/pmzxbffnbenkmzpnbehb/config/auth` → **7 valores** anotados com data na seção 5.4 de `docs/estado/11-CREDENCIAIS-PRODUCAO.md` (o token em `~/.supabase/access-token` passou a existir)
+  - [x] `grep -n "password_min_length" docs/estado/11-CREDENCIAIS-PRODUCAO.md` → **1 linha** com valor (`6`)
+  - [x] Resultado registrado: **fechar a E041**. Confirmado o que a medição indireta suspeitava — servidor aceita 6 caracteres sem classe, cadastro aberto, sem captcha; `jwt_exp` 1 h e rotação de refresh **corretos**. As divergências vão para a **E042**.
   - [ ] PR do registro mergeada, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-149 → resolvido (E041)
   - [ ] Inventário atualizado: N-129 → parcial, fecha em E042; N-145 → parcial, fecha em E042; N-147 → parcial, fecha em E188
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Remover a tabela do documento.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
+
+- **Resultado (2026-12-27):** ✅ medido na fonte oficial pela Management API. Tabela na seção 5.4 do documento.
 
 ### E042 — Aplicar no Supabase Auth a política de senha, sessão e tentativas
 
@@ -209,12 +211,14 @@
 - **Escopo, NÃO fazer:** Não testar `previewAuthStorage.ts` (gerado pelo Lovable) nem mudar comportamento; defeito achado vira PR própria.
 - **Arquivos/objetos:** `src/contexts/__tests__/AuthContext.test.tsx` (novo), `src/contexts/__tests__/NotificationContext.test.tsx` (novo), `src/components/__tests__/ProtectedRoute.test.tsx` (novo), `src/components/__tests__/ErrorBoundary.test.tsx` (novo)
 - **Checklist de conclusão:**
-  - [ ] `npx vitest run src/contexts src/components/__tests__/ProtectedRoute.test.tsx src/components/__tests__/ErrorBoundary.test.tsx` → todos passam
-  - [ ] `grep -c "vi.mock('@/contexts/AuthContext'" src/contexts/__tests__/AuthContext.test.tsx` → 0
-  - [ ] Comentar o bloco do `minRole` em `ProtectedRoute.tsx` localmente → o teste reprova
+  - [x] `npx vitest run src/contexts src/components/__tests__/ProtectedRoute.test.tsx src/components/__tests__/ErrorBoundary.test.tsx` → **5 arquivos / 31 testes passando**
+  - [x] `grep -c "vi.mock('@/contexts/AuthContext'" src/contexts/__tests__/AuthContext.test.tsx` → **0**
+  - [x] Comentar o bloco do `minRole` em `ProtectedRoute.tsx` localmente → **reprova** (`papel insuficiente redireciona para /acesso-negado` falha; arquivo restaurado em seguida)
   - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
   - [ ] Inventário atualizado: N-375 → resolvido (E043)
   - [ ] Inventário atualizado: N-369 → parcial, fecha em E134
 - **Evidência a anexar:** link da PR e saídas do checklist.
 - **Rollback:** Reverter a PR; só arquivos de teste.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
+
+- **Resultado (2026-12-27):** ✅ **resolvido por terceiros** — os 4 arquivos de teste já existiam na `main` e cobrem os 15 casos do escopo, com prova de mutação.

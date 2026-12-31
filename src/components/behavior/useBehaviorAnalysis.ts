@@ -179,11 +179,11 @@ export function useBehaviorAnalysis() {
       let analysisData: BehaviorAnalysis;
 
       // A analise vem da edge `detect-behavior`. Quando ela falha, NAO se
-      // fabrica resultado: o bloco catch chamava generateMockBehavior e o
-      // registro simulado seguia para o insert em `behavior_analyses`, onde
-      // ficava indistinguivel de analise real no historico. Hoje a edge falha
-      // sempre, porque le LOVABLE_API_KEY e esse segredo nao existe em
-      // producao — ou seja, toda analise gravada a partir daqui seria inventada.
+      // fabrica resultado: o registro simulado seguiria para o insert em
+      // `behavior_analyses`, onde ficava indistinguivel de analise real no
+      // historico. A edge depende de SILICONFLOW_API_KEY; sem esse segredo ela
+      // responde 503 e o erro sobe para o usuario em vez de virar analise
+      // inventada.
       try {
         const { data, error } = await supabase.functions.invoke('detect-behavior', {
           body: { cameraId, cameraName, imageUrl: finalImageUrl },

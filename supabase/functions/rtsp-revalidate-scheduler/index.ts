@@ -24,8 +24,11 @@ interface Row {
 }
 
 // Adaptador fino: o Logger compartilhado ja mascara segredo e dado pessoal (E039).
-const logEvento = (level: 'info' | 'warn' | 'error', msg: string, meta: Record<string, unknown> = {}) =>
-  log[level](msg, meta);
+const logEvento = (
+  level: 'info' | 'warn' | 'error',
+  msg: string,
+  meta: Record<string, unknown> = {}
+) => log[level](msg, meta);
 
 async function invokeValidate(cameraId: string, userId: string, target: 'primary' | 'substream') {
   const res = await fetch(`${SUPABASE_URL}/functions/v1/validate-rtsp-stream`, {

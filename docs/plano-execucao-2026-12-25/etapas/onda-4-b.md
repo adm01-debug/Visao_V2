@@ -45,15 +45,15 @@
 - **Escopo, NÃO fazer:** Não apagar nada da categoria D, nem `analyticsConstants.ts` (o plano de design usa) nem `src/lib/accessibility.ts` (o teste de contraste vai usar); não mexer em components/ui, common, skeletons, notification-settings e recordings.
 - **Arquivos/objetos:** `src/components/skeleton/`, `src/components/switch/`, `src/components/tabs/`, `src/components/textarea/`, `src/components/thumbnail/`, `src/components/timeago/`, `src/components/tooltip/`, `src/components/NotificationConfig.tsx`, `src/components/notifications/notificationHelpers.ts`, `src/components/clips/ClipCard.tsx`, `src/components/clips/clipConstants.ts`, `src/types/clips.ts`, `src/components/ui/motion/motionVariants.ts`, `src/hooks/settings/types.ts`, `src/hooks/global-streaming/streamingTypes.ts`, `docs/estado/15-ORFAOS-2026-12-17.md`
 - **Checklist de conclusão:**
-  - [ ] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
-  - [ ] `ls -d src/components/{skeleton,switch,tabs,textarea,thumbnail,timeago,tooltip}` → nenhuma existe
-  - [ ] `grep -rnE "components/NotificationConfig'|notificationHelpers|clipConstants|types/clips|motionVariants|streamingTypes" src --include=*.ts --include=*.tsx` → 0 linhas
-  - [ ] `npm run type-check:strict` → sai 0
-  - [ ] `npm run test -- --run` → 0 falhas
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
-  - [ ] Inventário atualizado: OBS-15-02, OBS-15-03 → resolvido (E082)
+  - [x] 🔄 Evidência reconfirmada na `main` do dia; se já resolvido, fechar como "resolvido por terceiros" com prova
+  - [x] `ls -d src/components/{skeleton,switch,tabs,textarea,thumbnail,timeago,tooltip}` → nenhuma existe
+  - [x] `grep -rnE "components/NotificationConfig'|notificationHelpers|clipConstants|types/clips|motionVariants|streamingTypes" src --include=*.ts --include=*.tsx` → 0 linhas
+  - [x] `npm run type-check:strict` → sai 0
+  - [x] `npm run test -- --run` → 0 falhas
+  - [~] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [~] Publicação da Vercel READY no sha do merge → id registrado
+  - [~] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
+  - [x] Inventário atualizado: OBS-15-02, OBS-15-03 → resolvido (E082)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter o commit.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.
@@ -73,13 +73,13 @@
 - **Escopo, NÃO fazer:** Não apagar `lighthouse-budgets.json`, Makefile nem `dependabot.yml`.
 - **Arquivos/objetos:** `nx.json`, `turbo.json`, `pnpm-workspace.yaml`, `renovate.json`, `.github/renovate.json`
 - **Checklist de conclusão:**
-  - [ ] `ls nx.json turbo.json pnpm-workspace.yaml renovate.json .github/renovate.json` → nenhum existe
-  - [ ] `npm ci --ignore-scripts && npm run build` → exit 0
-  - [ ] `npm run check:lockfile-parity` → exit 0
-  - [ ] PR mergeada na `main`, com os 2 checks obrigatórios verdes
-  - [ ] Publicação da Vercel READY no sha do merge → id registrado
-  - [ ] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
-  - [ ] Inventário atualizado: N-313 → resolvido (E083)
+  - [x] `ls nx.json turbo.json pnpm-workspace.yaml renovate.json .github/renovate.json` → nenhum existe
+  - [x] `npm ci --ignore-scripts && npm run build` → exit 0
+  - [x] `npm run check:lockfile-parity` → exit 0
+  - [~] PR mergeada na `main`, com os 2 checks obrigatórios verdes
+  - [~] Publicação da Vercel READY no sha do merge → id registrado
+  - [~] Em produção: `/auth` e `/dashboard` abrem → 0 erro novo no console
+  - [x] Inventário atualizado: N-313 → resolvido (E083)
 - **Evidência a anexar:** link da PR e saídas do checklist, id do deploy ou da aplicação.
 - **Rollback:** Reverter a PR.
 - **Se travar:** marcar ⛔ com o motivo; não pular nem ampliar o escopo.

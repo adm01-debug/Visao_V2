@@ -101,7 +101,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), se alguém da equipe usa o botão hoje; o teste no início da etapa responde isso. Se ninguém usa ou o botão já falha, (B).
 - **Etapas bloqueadas:** E048, E049
 - **Sem resposta:** Se o teste mostrar que o botão falha, seguir com (B); se funcionar, não mexer até a resposta.
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicada a opção **(B)** em E049 (27/12/2026): o botão do Google, o `OAuthButtons.tsx`, a pasta `src/integrations/lovable` e a dependência `@lovable.dev/cloud-auth-js` **já não existiam** na `main` quando a etapa foi conferida — `grep -rn "cloud-auth-js" src package.json` dá 0 e `npm run check:lockfile-parity` sai 0. Continuam disponíveis e-mail com senha e link por e-mail (3/3 testes de `magicLink`). Se o dono quiser o Google de volta, o caminho é (A): criar o app no Google Cloud e usar `supabase.auth.signInWithOAuth`, sem a Lovable.
 
 ## D09 — Podemos apagar 108 tabelas vazias que sobraram de uma tentativa antiga de dividir o histórico por mês?
 
@@ -230,7 +230,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), desde que o contrato e a finalidade fiquem registrados antes de ligar câmeras reais
 - **Etapas bloqueadas:** E047
 - **Sem resposta:** Fazer só a verificação; não remover o caminho antigo nem cadastrar chave
-- **Resposta:** (quem, quando)
+- **Resposta:** Sem resposta do dono. Aplicado o **caminho seguro** em E047 (26/12/2026): o ramo antigo do gateway da Lovable foi **removido** do `visionProvider.ts` (nenhuma imagem sai para um segundo fornecedor), e a SiliconFlow fica como **único** provedor, passando a valer sozinha assim que `SILICONFLOW_API_KEY` for cadastrada. Prova em produção: `analyze-image` e `analyze-license-plate` respondem 503 `vision_provider_not_configured` — nenhum provedor está configurado hoje, então **nada regrediu**. Falta só o dono: abrir a conta na SiliconFlow, assinar o contrato de tratamento de dados e cadastrar a chave; a IA passa a funcionar sem nenhuma alteração de código.
 
 ## D20 — Quanto dado o sistema pode perder em um desastre?
 
@@ -287,7 +287,12 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque é barato e tira uma dependência que ninguém controla
 - **Etapas bloqueadas:** E154
 - **Sem resposta:** Manter o serviço externo e não executar a etapa
-- **Resposta:** (quem, quando)
+- **Resposta:** (A) — aplicado em E154, 27/12/2026. Os 3 modelos usados
+  (`tiny_face_detector_model`, `face_landmark_68_model`, `face_recognition_model`,
+  ~7,0 MB no total) estão em `public/models` com SHA-256 conferido em
+  `public/models/README.md`, e `MODEL_CONFIG.source` passou a `'local'`. Nenhum dado
+  de sistema sai do domínio. Caminho de volta para (B): trocar `source` para `'cdn'`
+  — a URL continua em `models_config.ts` e o teste cobre as duas.
 
 ## D25 — Vale pagar para o sistema ler placas o tempo todo nas câmeras escolhidas, e não só quando alguém clica?
 
@@ -365,7 +370,7 @@ São 46 decisões, na ordem de quantas etapas cada uma destrava. Sem resposta, v
 - **Recomendação:** (A), porque depois da troca do login nada do sistema depende dele.
 - **Etapas bloqueadas:** E193
 - **Sem resposta:** Não apagar nada; registrar no plano o que ainda depende da Lovable.
-- **Resposta:** (quem, quando)
+- **Resposta:** **sem resposta** — caminho seguro aplicado (E193, 2026-12-27): não apagar nada e registrar em `docs/MIGRATION_PLAN.md` o que ainda depende da Lovable (login Google e fallback de IA).
 
 ## D32 — Quer pagar uma ferramenta externa (Sentry) para acompanhar erros da tela?
 
