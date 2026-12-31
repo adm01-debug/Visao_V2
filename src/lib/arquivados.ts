@@ -60,59 +60,17 @@ export function explicarArquivados(lotes: readonly LoteArquivado[]): string | nu
   return `Fora destes números, por estarem arquivados: ${quantos}. ${detalhes.join('; ')}.`;
 }
 
-/**
- * A RPC `resumo_arquivados` só existe onde a migration que a cria já foi aplicada.
- * Onde falta, o navegador registra um 404 no console antes de o erro chegar aqui, e isso
- * não dá para desfazer pelo código. Por isso a falta fica anotada na sessão: a tela mostra
- * "indisponível" e não há uma requisição por aviso.
- */
-const SEM_RPC = 'arquivados:rpc-ausente';
-
-/**
- * Avisa quando a RPC aparece ou some. Sem isso, um aviso que montou antes de a falta ser
- * descoberta ficaria com a pergunta ligada e voltaria a bater no servidor a cada tela.
- */
-const ouvintes = new Set<() => void>();
-
-const contarOuvinte = (avisar: () => void) => {
-  ouvintes.add(avisar);
-  return () => {
-    ouvintes.delete(avisar);
-  };
-};
-
-const anunciar = () => ouvintes.forEach((avisar) => avisar());
-
-/** Para `useSyncExternalStore`: `true`/`false` enquanto a RPC existe ou falta; `null` antes de saber. */
-export const situacaoDaRpc = () =>
-  globalThis.sessionStorage?.getItem(SEM_RPC) === '1' ? true : null;
-
-export const assinarSituacaoDaRpc = contarOuvinte;
-
-/** `true` quando já se sabe, nesta sessão, que a RPC não existe. */
-export const resumoIndisponivel = () => globalThis.sessionStorage?.getItem(SEM_RPC) === '1';
-
 /** Só os registros da própria pessoa com data no período. */
 export async function buscarArquivados(
   tabelas: readonly TabelaArquivavel[],
   desde?: Date,
   ate?: Date
 ): Promise<LoteArquivado[]> {
-  if (resumoIndisponivel()) return [];
   const { data, error } = await supabase.rpc('resumo_arquivados', {
     _tabelas: [...tabelas],
     _desde: desde?.toISOString(),
     _ate: ate?.toISOString(),
   });
-  if (error) {
-    if (error.code === 'PGRST202' || /does not exist|not find/i.test(error.message)) {
-      if (!resumoIndisponivel()) {
-        globalThis.sessionStorage?.setItem(SEM_RPC, '1');
-        anunciar();
-      }
-      return [];
-    }
-    throw error;
-  }
+  if (error) throw error;
   return (data ?? []) as LoteArquivado[];
 }

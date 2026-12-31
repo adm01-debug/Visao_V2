@@ -22,10 +22,7 @@ const abrir = () =>
   );
 
 describe('AvisoDeArquivados', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    globalThis.sessionStorage?.clear();
-  });
+  beforeEach(() => vi.clearAllMocks());
 
   it('explica o número no período da tela', async () => {
     h.rpc.mockResolvedValue({
@@ -62,24 +59,5 @@ describe('AvisoDeArquivados', () => {
     h.rpc.mockResolvedValue({ data: null, error: { message: 'x' } });
     abrir();
     expect(await screen.findByRole('note')).toHaveTextContent('Não foi possível conferir');
-  });
-
-  it('sem a RPC no banco, diz indisponível e não pede nada ao servidor', async () => {
-    globalThis.sessionStorage?.setItem('arquivados:rpc-ausente', '1');
-    abrir();
-    expect(await screen.findByRole('note')).toHaveTextContent('ainda não está disponível');
-    expect(h.rpc).not.toHaveBeenCalled();
-  });
-
-  it('ao descobrir que a RPC falta, anota para as próximas telas', async () => {
-    h.rpc.mockResolvedValue({
-      data: null,
-      error: { code: 'PGRST202', message: 'Could not find the function' },
-    });
-    abrir();
-    await waitFor(() => expect(h.rpc).toHaveBeenCalled());
-    await waitFor(() =>
-      expect(globalThis.sessionStorage?.getItem('arquivados:rpc-ausente')).toBe('1')
-    );
   });
 });
