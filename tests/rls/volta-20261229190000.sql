@@ -357,7 +357,7 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
                AND (_ate IS NULL OR l.quando IS NULL OR l.quando <= _ate)
              GROUP BY l.t, l.archived_at, l.archived_by, l.archived_reason
              ORDER BY l.archived_at DESC;
-          $$;
+          $corpo_sql$;
 
           CREATE OR REPLACE FUNCTION public.listar_arquivados()
           RETURNS TABLE (
