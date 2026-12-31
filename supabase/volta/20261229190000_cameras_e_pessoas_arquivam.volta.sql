@@ -1,6 +1,10 @@
 BEGIN;
 -- Desfazer: 20261229190000_cameras_e_pessoas_arquivam
 --
+-- A entrega nao deixou gatilho nem policy novos para tras: os trg_aa_* das 4 tabelas sao das
+-- migrations 20261229172000 e 20261230200000, que continuam na main depois desta volta. Elas
+-- voltam ao texto original e podem ser aplicadas de novo; o desfazer para no que a entrega criou.
+--
 -- Volta com zero arquivados nestas quatro tabelas; senão, desfaça antes.
 -- O que esta migration substituiu é devolvido como estava: o índice cameras_nvr_channel_unique sem o
 -- filtro. As funções de arquivamento da 20261229172000_limpar_dados_arquiva (tg_arquivar_no_lugar_de_excluir,
@@ -54,9 +58,9 @@ DECLARE
   _v record;
 BEGIN
   FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'registered_persons', 'face_embeddings'] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.%I', _t);
-    EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
-    EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
+    -- Gatilhos e "Arquivado fica fora das listas": das migrations 20261229172000 e 20261230200000,
+    -- que FICAM aplicadas depois desta volta. Nao sao desta entrega; o bloco $foto$ abaixo os
+    -- devolve ao texto original e para por aí. Derruba-los mudaria o que essas migrations criaram.
     EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
   END LOOP;
 
@@ -132,15 +136,22 @@ BEGIN
 END $$;
 
 -- Gatilho é dependente da função no catálogo e o DROP FUNCTION não derruba gatilho que vive em
--- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer derruba só o que ESTA
--- entrega acrescentou e devolve, com o texto original, o que ela recriou por cima.
--- A devolução vem ANTES da derrubada (os nomes são os mesmos e derrubar depois apagaria o
--- restaurado), e a recusa sai por último nesta ordem: gatilho → função.
+-- tabela de outra migration (cameras, gravadores, pessoas…). O desfazer devolve, com o texto
+-- original, o que a entrega recriou por cima (desfazer_..._gatilhos guardou antes) e derruba só o
+-- trg_ab_recusa_* que ela inventou. Os trg_aa_* NÃO saem: são das 20261229172000 e 20261230200000,
+-- que continuam na main depois desta volta, e cada uma os recria ao ser aplicada de novo.
 DO $desfazer$
 DECLARE
   _v record;
-  _antigo text;
 BEGIN
+  IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NOT NULL THEN
+    FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos LOOP
+      EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.tgname, _v.tabela);
+      EXECUTE _v.definicao;
+      RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
+    END LOOP;
+  END IF;
+
   FOR _v IN
     SELECT c.relname AS filha, t.tgname AS gatilho
       FROM pg_trigger t
@@ -148,10 +159,14 @@ BEGIN
       JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE n.nspname = 'public'
        AND NOT t.tgisinternal
-       AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%')
+       AND t.tgname LIKE 'trg_ab\_%'
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
   END LOOP;
+
+  -- tg_arquivar_no_lugar_de_excluir: a 20261229172000 e a 20261230200000 continuam aplicadas e os
+  -- gatilhos delas usam esta função. Não sai: o corpo original voltou na restauração, mais abaixo.
+  DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
 END $desfazer$;
 
 -- O que a 20261229172000 já tinha volta ao texto original (sem isso a exclusão nessas telas
@@ -225,7 +240,9 @@ DECLARE
   _t text;
   _restou bigint;
 BEGIN
-  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings'] LOOP
+  -- O que a entrega criou sai; alerts e as demais tabelas da 20261229172000, nao.
+  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'gravadores', 'pessoas', 'face_embeddings',
+                             'registered_persons'] LOOP
     CONTINUE WHEN to_regclass('public.' || _t) IS NULL;
     CONTINUE WHEN NOT EXISTS (
       SELECT 1 FROM information_schema.columns
@@ -251,7 +268,10 @@ DECLARE
   _p record;
 BEGIN
   FOR _v IN
-    SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes ORDER BY funcao
+    SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
+     -- tg_arquivar_no_lugar_de_excluir continua no banco (os gatilhos da 172000/200000 usam): vai
+     -- por último, e por CREATE OR REPLACE, para nenhum gatilho ficar sem função no meio do caminho.
+     ORDER BY (funcao LIKE '%tg_arquivar_no_lugar_de_excluir%'), funcao
   LOOP
     RAISE NOTICE 'devolvida %', _v.funcao;
     EXECUTE _v.corpo;
@@ -286,9 +306,9 @@ BEGIN
   DROP TABLE IF EXISTS public.desfazer_20261229190000_permissoes;
 END $$;
 
--- Devolve as três funções de arquivamento ao texto da 20261229172000_limpar_dados_arquiva. Nesta
--- entrega elas filtram câmera, gravador e pessoa; aquelas tabelas perdem a coluna neste desfazer,
--- e por isso ele já recusou acima se havia algo arquivado.
+-- Devolve as três funções de arquivamento ao texto da 20261229172000_limpar_dados_arquiva: a
+-- entrega as tinha trocado e o desfazer as apagava, o que deixava ninguém desarquivando alerta.
+-- registered_persons continua com archived_* (20261230200000): o filtro de lá vale para ela.
 CREATE OR REPLACE FUNCTION public.resumo_arquivados(
   _tabelas text[],
   _desde timestamptz DEFAULT NULL,

@@ -537,6 +537,9 @@ SELECT p.oid::regprocedure::text, pg_get_functiondef(p.oid)
   FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
  WHERE n.nspname = 'public'
    AND p.proname IN (
+     -- As três de arquivamento da 20261229172000: a entrega as trocou e o desfazer as APAGA mais
+     -- abaixo; sem esta guarda, o desfazer não as devolve e ninguém mais desarquiva alerta.
+     'resumo_arquivados', 'listar_arquivados', 'desarquivar',
      'evaluate_and_restart_streams', 'evaluate_dwell_alerts', 'resolve_schedule_cameras',
      'evaluate_vehicle_recurrence', 'detect_camera_clock_skew', 'correlate_backlog_root_cause',
      'tick_timelapse_capture', 'authorize_ingest_publish', 'detect_stale_ingest_publishers',
