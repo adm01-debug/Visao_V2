@@ -9,6 +9,7 @@ vi.mock('@/components/ClipRecorderControls', () => ({ ClipRecorderControls: () =
 
 import { CameraCard } from '../CameraCard';
 
+const onRemove = vi.fn();
 const abrir = (searchQuery: string) =>
   render(
     <MemoryRouter>
@@ -20,6 +21,7 @@ const abrir = (searchQuery: string) =>
           onSelect={vi.fn()}
           onExpand={vi.fn()}
           onSettings={vi.fn()}
+          onRemove={onRemove}
           searchQuery={searchQuery}
         />
       </TooltipProvider>
@@ -45,5 +47,12 @@ describe('CameraCard', () => {
       'href',
       '/cameras/c1/status'
     );
+  });
+
+  it('Remover pede a remoção desta câmera', async () => {
+    abrir('');
+    await userEvent.click(screen.getByRole('button', { name: 'Ação' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Remover' }));
+    expect(onRemove).toHaveBeenCalledOnce();
   });
 });

@@ -41,6 +41,7 @@ import { Activity, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CameraData, ViewMode } from '@/components/cameras';
 import { EmptyState } from '@/components/EmptyState';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CameraSkeleton } from '@/components/ui/skeleton';
@@ -91,6 +92,7 @@ export function CamerasPage() {
   const [selectedCamera, setSelectedCamera] = useState<string | null>(null);
   const [expandedCamera, setExpandedCamera] = useState<CameraData | null>(null);
   const [settingsCamera, setSettingsCamera] = useState<CameraData | null>(null);
+  const [cameraParaRemover, setCameraParaRemover] = useState<CameraData | null>(null);
   // Nome e localizacao eram <Input defaultValue> sem value/onChange e sem botao
   // de salvar: o usuario digitava e nada era gravado. Nao havia nenhum outro
   // lugar no produto para renomear uma camera depois do cadastro.
@@ -152,7 +154,7 @@ export function CamerasPage() {
     }
   };
 
-  const { cameras, loading, refetch, updateCamera } = useCameras();
+  const { cameras, loading, refetch, updateCamera, archiveCamera } = useCameras();
   // N-221: puxar para atualizar no celular, sem container de scroll proprio.
   const { progress: pullProgress, isRefreshing: pulling } = usePullToRefresh({
     onRefresh: async () => {
@@ -452,6 +454,7 @@ export function CamerasPage() {
                 onSelect={() => setSelectedCamera(camera.id)}
                 onExpand={() => setExpandedCamera(camera)}
                 onSettings={() => setSettingsCamera(camera)}
+                onRemove={() => setCameraParaRemover(camera)}
                 enableContinuousAnalysis={ia.ligadas.includes(camera.id)}
                 onToggleIa={() => ia.alternar(camera.id)}
                 analysisRules={activeRules}
@@ -471,6 +474,17 @@ export function CamerasPage() {
         onNext={goToNext}
         hasPrev={currentIndex > 0}
         hasNext={currentIndex < filteredCameras.length - 1}
+      />
+
+      <ConfirmDialog
+        open={!!cameraParaRemover}
+        onOpenChange={(aberto) => !aberto && setCameraParaRemover(null)}
+        title="Remover câmera?"
+        description={`${cameraParaRemover?.name ?? ''} sai das telas e das rotinas, junto com as zonas dela. Alertas e gravações ficam guardados, e um administrador consegue desfazer.`}
+        confirmLabel="Remover"
+        cancelLabel="Cancelar"
+        variant="destructive"
+        onConfirm={() => cameraParaRemover && void archiveCamera(cameraParaRemover.id)}
       />
 
       {/* Settings Sheet */}

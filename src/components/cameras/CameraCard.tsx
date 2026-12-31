@@ -53,6 +53,7 @@ interface CameraCardProps {
   onSelect: () => void;
   onExpand: () => void;
   onSettings: () => void;
+  onRemove: () => void;
   enableContinuousAnalysis?: boolean;
   /** Liga e desliga a análise contínua por IA desta câmera. */
   onToggleIa?: () => void;
@@ -69,6 +70,7 @@ export function CameraCard({
   onSelect,
   onExpand,
   onSettings,
+  onRemove,
   enableContinuousAnalysis,
   onToggleIa,
   analysisRules,
@@ -311,7 +313,13 @@ export function CameraCard({
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive">
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove();
+                  }}
+                >
                   <Trash2 className="w-4 h-4 mr-2" />
                   Remover
                 </DropdownMenuItem>
