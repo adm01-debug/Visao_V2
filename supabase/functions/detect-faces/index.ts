@@ -143,11 +143,7 @@ serve(async (req: Request) => {
     log.info('Detecting faces', { minConfidence, maxFaces, traceId });
     // O schema tem `.default()`, mas o tipo de entrada ainda deixa os campos
     // opcionais; `detectFaces` exige os dois. O zod ja aplicou o padrao.
-    const result = await detectFaces(
-      imageBase64,
-      minConfidence ?? 0.5,
-      maxFaces ?? 10
-    );
+    const result = await detectFaces(imageBase64, minConfidence ?? 0.5, maxFaces ?? 10);
     log.info('Detection complete', { count: result.count });
 
     return new Response(JSON.stringify(result), {
