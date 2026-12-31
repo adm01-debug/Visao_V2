@@ -18,6 +18,7 @@ export function useAnalysisPersistence(
       try {
         await supabase.from('alerts').insert([
           {
+            camera_id: cameraId,
             camera_name: cameraName,
             type: alert.type,
             severity: alert.severity,
@@ -29,7 +30,7 @@ export function useAnalysisPersistence(
         // Silent fail for non-critical persistence
       }
     },
-    [createAlerts, cameraName]
+    [createAlerts, cameraId, cameraName]
   );
 
   const saveHistoryToDatabase = useCallback(
