@@ -288,8 +288,29 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _p record;
     BEGIN
       FOR _v IN
-        SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
-         ORDER BY (funcao LIKE '%tg_arquivar_no_lugar_de_excluir%'), funcao
+        SELECT 'public.tg_arquivar_no_lugar_de_excluir()'::text AS funcao,
+$corpo_arquivar$CREATE OR REPLACE FUNCTION public.tg_arquivar_no_lugar_de_excluir()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $corpo_arquivar_funcao$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = TG_TABLE_NAME AND column_name = 'archived_at'
+    ) THEN
+      RETURN OLD;
+    END IF;
+    EXECUTE format('UPDATE public.%I SET archived_at = now() WHERE id = $1', TG_TABLE_NAME) USING OLD.id;
+    RETURN NULL;
+  END IF;
+  RETURN OLD;
+END;
+$corpo_arquivar_funcao$$corpo_arquivar$ AS corpo
+      UNION ALL
+      SELECT funcao, corpo FROM public.desfazer_20261229190000_funcoes
       LOOP
         RAISE NOTICE 'devolvida %', _v.funcao;
         EXECUTE _v.corpo;
