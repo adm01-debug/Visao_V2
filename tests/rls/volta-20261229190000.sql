@@ -80,10 +80,9 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
       _v record;
     BEGIN
       FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'registered_persons', 'face_embeddings'] LOOP
-        EXECUTE format('DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.%I', _t);
-        EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.%I', _t);
-        EXECUTE format('DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.%I', _t);
-        EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
+        -- Nao derruba mais policy, gatilhos trg_aa_* nem indice das 4 tabelas: as colunas
+        -- archived_* delas sao das migrations ja aplicadas (20261229172000 com a edicao #1039,
+        -- e 20261230200000). Esta volta so desfaz o que a 20261229190000 criou.
       END LOOP;
     
       FOREACH _t IN ARRAY ARRAY[
@@ -287,9 +286,8 @@ RETURN; -- a entrega nao esta aplicada: nada a desfazer
           RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
           CONTINUE;
         END IF;
-      EXECUTE format(
-        'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
-        _t);
+      -- Nao dropa mais archived_*: essas colunas pertencem as migrations ja aplicadas
+      -- (20261229172000 com a edicao #1039, e 20261230200000).
       END LOOP;
     END $$;
     -- tg_arquivar_no_lugar_de_excluir, que esta migration tinha trocado) com o corpo de antes.

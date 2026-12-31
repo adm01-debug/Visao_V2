@@ -57,12 +57,10 @@ DECLARE
   _t text;
   _v record;
 BEGIN
-  FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'registered_persons', 'face_embeddings'] LOOP
-    -- Gatilhos e "Arquivado fica fora das listas": das migrations 20261229172000 e 20261230200000,
-    -- que FICAM aplicadas depois desta volta. Nao sao desta entrega; o bloco $foto$ abaixo os
-    -- devolve ao texto original e para por aí. Derruba-los mudaria o que essas migrations criaram.
-    EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
-  END LOOP;
+  -- As colunas archived_* e os indices idx_*_arquivados de cameras, nvrs, registered_persons e
+  -- face_embeddings NAO sao desta entrega: pertencem a 20261229172000 (editada pela #1039) e a
+  -- 20261230200000 (registered_persons). O desfazer NAO os derruba; o bloco $foto$ abaixo apenas
+  -- devolve ao texto original os gatilhos e regras criados por outras entregas.
 
   FOREACH _t IN ARRAY ARRAY[
     'camera_ptz_config', 'face_recognition_configs', 'onvif_event_subscriptions', 'recording_configs',
@@ -260,11 +258,12 @@ BEGIN
       RAISE NOTICE 'public.% mantem as colunas archived_*: % item(ns) arquivado(s); desarquive antes', _t, _restou;
       CONTINUE;
     END IF;
-    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'Arquivado fica fora das listas', _t);
-    EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
-  EXECUTE format(
-    'ALTER TABLE public.%I DROP COLUMN IF EXISTS archived_at, DROP COLUMN IF EXISTS archived_by, DROP COLUMN IF EXISTS archived_reason',
-    _t);
+    -- Nada a derrubar aqui: as colunas archived_* dessas tabelas sao das migrations ja aplicadas
+    -- (20261229172000 com a edicao #1039, e 20261230200000). DROP COLUMN falharia com
+    -- "other objects depend on it" (gatilho/regra/indice que citam archived_at). A volta para no
+    -- que esta entrega criou: funcoes de arquivamento, gatilhos trg_ab_recusa_* e a policy
+    -- "Câmera arquivada fica fora das telas".
+    NULL;
   END LOOP;
 END $$;
 
