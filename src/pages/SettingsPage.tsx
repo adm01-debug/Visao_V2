@@ -52,6 +52,10 @@ export function SettingsPage() {
 
   return (
     <PageContent>
+      <PageMeta
+        title="Configurações"
+        description="Configure preferências e parâmetros do sistema"
+      />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>

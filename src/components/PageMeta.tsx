@@ -17,7 +17,8 @@ const DEFAULT_DESCRIPTION =
  * Adds title, meta description, canonical URL, Open Graph and JSON-LD structured data.
  */
 export const PageMeta = React.forwardRef<HTMLDivElement, PageMetaProps>(function PageMeta(
-  { title, description, noIndex },
+  // Sistema privado: sem noIndex explicito, a pagina ja nasce bloqueada para buscadores.
+  { title, description, noIndex = true },
   _ref
 ) {
   const location = useLocation();

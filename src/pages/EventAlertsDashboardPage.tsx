@@ -24,6 +24,7 @@ import { AlarmTreatmentDialog } from '@/components/alarms/AlarmTreatmentDialog';
 import { DetectedRisksCard } from '@/components/scanner/DetectedRisksCard';
 import { detectedRisksFromAlerts } from '@/components/scanner/detected-risks/fromAlerts';
 import { useInView } from '@/hooks/usePerformance';
+import { PageMeta } from '@/components/PageMeta';
 
 type Severity = 'low' | 'medium' | 'high' | 'critical';
 type Status = 'open' | 'acknowledged' | 'resolved' | 'dismissed';
@@ -171,6 +172,10 @@ export default function EventAlertsDashboardPage() {
 
   return (
     <PageContent className="space-y-6">
+      <PageMeta
+        title="Alertas de Eventos"
+        description="Alertas de eventos de deteccao das cameras"
+      />
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Dashboard de Alertas</h1>
