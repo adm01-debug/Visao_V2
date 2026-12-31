@@ -29,7 +29,7 @@
 import { existsSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { expectLastRealElementAboveNav } from './helpers/lastRealElement';
-import { gotoAuthenticated } from './helpers/authSession';
+import { gotoAuthenticated, pularOuReprovarAuthIndisponivel } from './helpers/authSession';
 
 const PAGES = [
   { path: '/dashboard', name: 'dashboard-v2' },
@@ -71,7 +71,7 @@ test.describe('BottomNav não cobre conteúdo (multi-viewport mobile)', () => {
           const ready = await gotoAuthenticated(page, path, { waitUntil: 'domcontentloaded' });
           // E115: `return` puro fazia o Playwright contar o teste como APROVADO sem
           // medir nada. `test.skip` registra o motivo e sai como skip no relatório.
-          test.skip(!ready, 'Sem sessão autenticada: a rota caiu em /auth e nada foi medido.');
+          if (!ready) pularOuReprovarAuthIndisponivel(path);
 
           await page.waitForSelector('[data-app-scroll]', { timeout: 10000 }).catch(() => {});
 
