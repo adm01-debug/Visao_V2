@@ -8,16 +8,16 @@ tabelas**; abaixo estão as que o app usa no dia a dia.
 
 ### cameras
 
-| Coluna principal | Descrição |
-| --- | --- |
-| `id` | PK |
-| `name`, `location`, `nvr_id` | identificação e vínculo com o NVR |
+| Coluna principal                                                       | Descrição                                                |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- |
+| `id`                                                                   | PK                                                       |
+| `name`, `location`, `nvr_id`                                           | identificação e vínculo com o NVR                        |
 | `stream_url`, `substream_url`, `stream_protocol`, `substream_protocol` | URLs guardadas no cofre — a tela nunca recebe a URL crua |
-| `stream_status`, `status`, `last_activity` | saúde reportada pelo monitor |
-| `thumbnail` | preview (bucket `camera-thumbnails`) |
-| `ptz_capable`, `channel_number` | capacidades do equipamento |
-| `latitude`, `longitude` | posição no mapa |
-| `user_id`, `version`, `created_at`, `updated_at` | dono, controle otimista e auditoria |
+| `stream_status`, `status`, `last_activity`                             | saúde reportada pelo monitor                             |
+| `thumbnail`                                                            | preview (bucket `camera-thumbnails`)                     |
+| `ptz_capable`, `channel_number`                                        | capacidades do equipamento                               |
+| `latitude`, `longitude`                                                | posição no mapa                                          |
+| `user_id`, `version`, `created_at`, `updated_at`                       | dono, controle otimista e auditoria                      |
 
 ### alerts
 
