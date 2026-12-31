@@ -60,6 +60,9 @@ export default function GoalsAlertsPage() {
     temAjusteSalvo,
     persistenciaIndisponivel,
     erroPersistencia,
+    leituraConfirmada,
+    tentarNovamente,
+    tentando,
   } = useKpiGoals();
   const [rascunho, setRascunho] = useState<KPIGoal[] | null>(null);
   const goals = rascunho ?? metasSalvas;
@@ -196,12 +199,20 @@ export default function GoalsAlertsPage() {
         >
           <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-destructive" />
           <div className="space-y-1">
-            <p className="font-medium text-destructive">As metas abaixo n?o est?o sendo salvas</p>
+            <p className="font-medium text-destructive">Não foi possível carregar as suas metas</p>
             <p className="text-muted-foreground">
-              A leitura das metas gravadas falhou, ent?o a tela mostra o padr?o do sistema. O que
-              voc? ajustar aqui ser? perdido ao sair da p?gina.
-              {erroPersistencia ? ` Detalhe t?cnico: ${erroPersistencia}` : ''}
+              O que aparece abaixo pode não ser o que está gravado. Para não apagar nada, a edição
+              fica desativada até a leitura dar certo.
+              {erroPersistencia ? ` Detalhe técnico: ${erroPersistencia}` : ''}
             </p>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={tentando}
+              onClick={() => void tentarNovamente()}
+            >
+              Tentar novamente
+            </Button>
           </div>
         </div>
       )}
@@ -264,6 +275,7 @@ export default function GoalsAlertsPage() {
         {showSettings && (
           <GoalsSettingsPanel
             goals={goals}
+            bloqueado={!leituraConfirmada}
             onToggle={(id) =>
               setRascunho((prev) =>
                 (prev ?? metasSalvas).map((g) => (g.id === id ? { ...g, enabled: !g.enabled } : g))

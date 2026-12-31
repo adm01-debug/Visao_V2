@@ -13,6 +13,8 @@ import { type KPIGoal } from './goalsTypes';
 
 interface GoalsSettingsPanelProps {
   goals: KPIGoal[];
+  /** As metas gravadas ainda nao chegaram: `goals` e so o padrao. */
+  bloqueado: boolean;
   onToggle: (id: string) => void;
   onUpdateTarget: (id: string, value: number) => void;
   /** Ha edicao pendente de gravacao. */
@@ -27,6 +29,7 @@ interface GoalsSettingsPanelProps {
 
 export function GoalsSettingsPanel({
   goals,
+  bloqueado,
   onToggle,
   onUpdateTarget,
   alterado,
@@ -57,7 +60,11 @@ export function GoalsSettingsPanel({
               >
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-medium">{g.name}</Label>
-                  <Switch checked={g.enabled} onCheckedChange={() => onToggle(g.id)} />
+                  <Switch
+                    checked={g.enabled}
+                    disabled={bloqueado}
+                    onCheckedChange={() => onToggle(g.id)}
+                  />
                 </div>
                 <div className="flex items-center gap-2">
                   <Input
@@ -65,7 +72,7 @@ export function GoalsSettingsPanel({
                     value={g.target}
                     onChange={(e) => onUpdateTarget(g.id, Number(e.target.value))}
                     className="h-8 w-20 text-sm"
-                    disabled={!g.enabled}
+                    disabled={bloqueado || !g.enabled}
                   />
                   <span className="text-xs text-muted-foreground">{g.unit}</span>
                   <Badge variant="outline" className="text-[9px] ml-auto">
@@ -77,7 +84,7 @@ export function GoalsSettingsPanel({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/50 pt-4">
-            <Button size="sm" onClick={onSalvar} disabled={!alterado || salvando}>
+            <Button size="sm" onClick={onSalvar} disabled={bloqueado || !alterado || salvando}>
               <Save className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
               {salvando ? 'Salvando…' : 'Salvar metas'}
             </Button>
@@ -93,11 +100,13 @@ export function GoalsSettingsPanel({
               </Button>
             )}
             <p className="text-xs text-muted-foreground">
-              {alterado
-                ? 'Há alterações não salvas.'
-                : podeRestaurar
-                  ? 'Metas salvas nesta conta.'
-                  : 'Usando as metas padrão.'}
+              {bloqueado
+                ? 'Edição desativada até as metas gravadas carregarem.'
+                : alterado
+                  ? 'Há alterações não salvas.'
+                  : podeRestaurar
+                    ? 'Metas salvas nesta conta.'
+                    : 'Usando as metas padrão.'}
             </p>
           </div>
         </CardContent>

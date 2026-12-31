@@ -38,12 +38,7 @@ export function useKpiGoals() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const {
-    data: rows = [],
-    isLoading,
-    isError,
-    error,
-  } = useQuery({
+  const { data, isLoading, isFetching, isError, error, errorUpdateCount, refetch } = useQuery({
     queryKey: ['kpi-goals', user?.id ?? null],
     enabled: Boolean(user),
     queryFn: async (): Promise<KpiGoalRow[]> => {
@@ -60,7 +55,12 @@ export function useKpiGoals() {
     },
   });
 
+  const rows = useMemo(() => data ?? [], [data]);
   const goals = useMemo(() => mergeGoals(DEFAULT_GOALS, rows), [rows]);
+
+  /** O que acabou de ser gravado vale mesmo que a releitura seguinte falhe. */
+  const guardarNoCache = (linhas: KpiGoalRow[]) =>
+    queryClient.setQueryData(['kpi-goals', user?.id ?? null], linhas);
 
   const salvar = useMutation({
     mutationFn: async (proximas: readonly KPIGoal[]) => {
@@ -81,8 +81,10 @@ export function useKpiGoals() {
         }
       ).upsert(payload, { onConflict: 'user_id,metric' });
       if (error) throw new Error(error.message);
+      return payload;
     },
-    onSuccess: () => {
+    onSuccess: (gravadas) => {
+      guardarNoCache(gravadas);
       void queryClient.invalidateQueries({ queryKey: ['kpi-goals'] });
     },
   });
@@ -103,6 +105,7 @@ export function useKpiGoals() {
       if (error) throw new Error(error.message);
     },
     onSuccess: () => {
+      guardarNoCache([]);
       void queryClient.invalidateQueries({ queryKey: ['kpi-goals'] });
     },
   });
@@ -120,7 +123,15 @@ export function useKpiGoals() {
      * producao, RLS sem policy ou rede. Sem isso a tela mostrava o catalogo
      * padrao como se fosse o ajuste do gestor, e a perda so aparecia ao salvar.
      */
-    persistenciaIndisponivel: isError,
+    // `errorUpdateCount` mantem o aviso na tela enquanto a nova tentativa roda.
+    persistenciaIndisponivel: isError || (data === undefined && errorUpdateCount > 0),
+    /**
+     * Enquanto for `false`, `goals` pode nao ser o que esta gravado (padrao ou
+     * leitura velha): editar ou salvar apagaria dados.
+     */
+    leituraConfirmada: data !== undefined && !isError && !isFetching,
+    tentarNovamente: refetch,
+    tentando: isFetching,
     erroPersistencia: error instanceof Error ? error.message : null,
     salvar,
     restaurarPadrao,
