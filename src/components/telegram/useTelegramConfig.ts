@@ -178,16 +178,13 @@ export function useTelegramConfig(onConfigChange?: (config: TelegramConfig) => v
         setTestResult('error');
         return;
       }
-      // A edge só consegue registrar quando o token do projeto é o mesmo bot.
+      // O robô só responde à conta que guardou o token e o chat no servidor.
       const { data: info } = await supabase.functions.invoke(`telegram-bot/${botId}`, {
         method: 'GET',
       });
       const ativoNoServidor = (info as { ativo?: boolean } | null)?.ativo === true;
       if (!ativoNoServidor) {
-        toast.error(
-          'Falta cadastrar o token deste bot no servidor (TELEGRAM_BOT_TOKEN). ' +
-            'Peça isso ao administrador: os comandos só respondem com o secret.'
-        );
+        toast.error('Salve o Token do Bot e o Chat ID no servidor antes de ativar os comandos');
         setTestResult('error');
         return;
       }
