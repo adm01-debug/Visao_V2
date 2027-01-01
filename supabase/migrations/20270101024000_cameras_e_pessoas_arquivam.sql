@@ -203,6 +203,7 @@ REVOKE ALL ON FUNCTION public.tg_recusa_item_arquivado() FROM PUBLIC, anon, auth
 DO $$
 DECLARE
   _v record;
+  _particao boolean;
 BEGIN
   FOR _v IN
     SELECT c.conrelid::regclass AS filha, a.attname AS coluna, r.relname AS tabela
@@ -215,6 +216,11 @@ BEGIN
        -- Revogar o consentimento de quem foi arquivado continua valendo e fica registrado.
        AND c.conrelid <> 'public.biometric_consent_events'::regclass
   LOOP
+    -- Tabela particionada (recognition_logs): o gatilho fica no pai e as particoes o herdam;
+    -- criar na particao sai do loop com "cannot drop trigger ... because ... requires it" e o
+    -- BEGIN/COMMIT inteiro desfaz. Cobre as particoes que nascerem depois.
+    SELECT EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = _v.filha::regclass) INTO _particao;
+    CONTINUE WHEN _particao;
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', 'trg_ab_recusa_' || _v.coluna, _v.filha);
     EXECUTE format(
       'CREATE TRIGGER %I BEFORE INSERT OR UPDATE OF %I ON %s
@@ -237,6 +243,24 @@ $$;
 REVOKE ALL ON FUNCTION public.camera_arquivada(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.camera_arquivada(uuid) TO authenticated, service_role;
 
+-- A mesma pergunta para as tabelas cujo camera_id é texto (face_recognition_configs, zone_events):
+-- sem esta, a policy do item 4 nem é criada ("function public.camera_arquivada(text) does not exist")
+-- e o BEGIN/COMMIT inteiro desfaz.
+CREATE OR REPLACE FUNCTION public.camera_arquivada(_camera_id text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.cameras
+     WHERE archived_at IS NOT NULL
+       AND lower(id::text) = lower(nullif(btrim(_camera_id), '')));
+$$;
+REVOKE ALL ON FUNCTION public.camera_arquivada(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.camera_arquivada(text) TO authenticated, service_role;
+
 DO $$
 DECLARE
   _t text;
@@ -258,7 +282,10 @@ END $$;
 
 -- 5. Explicar, ver e desfazer também câmeras, gravadores e pessoas ------------------------------------
 -- Câmera, gravador e pessoa não têm data própria: contam em qualquer período.
-CREATE OR REPLACE FUNCTION public.resumo_arquivados(
+-- DROP antes do CREATE: a versão no ar (20261229172000) tem DEFAULT nos dois últimos argumentos, e
+-- CREATE OR REPLACE não consegue tirar esse default ("cannot remove parameter defaults").
+DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
+CREATE FUNCTION public.resumo_arquivados(
   _tabelas text[],
   _desde timestamptz DEFAULT NULL,
   _ate timestamptz DEFAULT NULL
