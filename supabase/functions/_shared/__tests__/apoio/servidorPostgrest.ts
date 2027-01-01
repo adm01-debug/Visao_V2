@@ -21,6 +21,11 @@ export interface Controle {
   limitador?: 'banco' | 'sem-banco';
 }
 
+/** Muda o relogio do banco (janela do limite) sem recriar o apoio. */
+export function fixarRelogio(svc: Servico, agora: number): void {
+  svc.controle.relogio = agora;
+}
+
 export interface Servico {
   url: string;
   controle: Controle;
@@ -256,6 +261,7 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
       const corpo = await req.json();
+      // `p_agora` e o 4o argumento opcional: o PostgREST casa pelo nome; aqui so os 3 obrigatorios sao usados.
       return rpc(corpo as Record<string, unknown>);
     }
     if (u.pathname === '/visao/chat/completions') {
@@ -299,16 +305,74 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     controle,
     async parar() {
       await servidor.shutdown();
-      await limpar(basePg, conta, esquema);
+      await limpar(basePg, conta, esquema, Object.keys(controle.papeis));
     },
   };
 }
 
-async function limpar(basePg: string, conta: string, esquema: string): Promise<void> {
+async function limpar(
+  basePg: string,
+  conta: string,
+  esquema: string,
+  subs: string[] = []
+): Promise<void> {
+  const ja = [];
+  for (const sub of subs) {
+    if (!/^[\w-]+$/.test(sub)) continue;
+    for (const prefixo of ['analyze-image', 'license-plate', 'detect-faces', 'compare-faces']) {
+      ja.push(`chave = '${prefixo}:u:${sub}'`);
+    }
+  }
+  const porUsuario = ja.length ? ` or ${ja.join(' or ')}` : '';
   const r = await rodar(
     basePg,
     null,
-    `drop schema if exists ${esquema} cascade; drop owned by ${conta}; drop role if exists ${conta}; delete from public.rate_limit_hits where chave like '%${conta}%'`
+    `drop schema if exists ${esquema} cascade; drop owned by ${conta}; drop role if exists ${conta}; delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}`
   );
   if (!r.ok) console.warn('limpeza do apoio falhou:', r.saida.slice(0, 200));
+}
+
+/**
+ * Servidor de apoio com a funcao do limite "nao instalada" (PGRST202): e o que
+ * se espera quando a migration ainda nao foi aplicada. Nao usa o banco e sobe
+ * na hora, independente de haver Postgres a mao.
+ */
+export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
+  const controle: Controle = {
+    papeis: cenario.papeis ?? {},
+    tokens: cenario.tokens ?? {},
+    relogio: cenario.relogio ?? 1798775600,
+    chamadasAoProvedor: 0,
+    limitador: 'sem-banco',
+  };
+  const json = (corpo: unknown, status = 200) =>
+    new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+  const handler = async (req: Request): Promise<Response> => {
+    const u = new URL(req.url);
+    if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
+      return json({ code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' }, 404);
+    }
+    if (u.pathname.startsWith('/rest/v1/')) {
+      return json({ code: 'PGRST205', message: 'relacao fora do apoio sem banco' }, 404);
+    }
+    if (u.pathname === '/visao/chat/completions') {
+      controle.chamadasAoProvedor++;
+      return json({ choices: [{ message: { content: JSON.stringify({ ok: true }) } }] });
+    }
+    return json({ erro: 'rota de apoio desconhecida', path: u.pathname }, 404);
+  };
+  const servidor = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
+  const url = `http://127.0.0.1:${servidor.addr.port}`;
+  Deno.env.set('SUPABASE_URL', url);
+  Deno.env.set('SUPABASE_ANON_KEY', 'anon-sem-banco');
+  Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'servico-sem-banco');
+  Deno.env.set('SILICONFLOW_API_KEY', 'chave-de-teste');
+  Deno.env.set('SILICONFLOW_BASE_URL', `${url}/visao`);
+  return {
+    url,
+    controle,
+    async parar() {
+      await servidor.shutdown();
+    },
+  };
 }
