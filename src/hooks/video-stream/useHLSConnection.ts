@@ -2,12 +2,13 @@
  * VISÃO - HLS Connection Handler (lazy-loaded hls.js)
  */
 import { useCallback, useRef } from 'react';
+import { cabecalhosDeLeitura, origensDeVideoAceitas } from '@/lib/leituraVideo';
 import type HlsType from 'hls.js';
 import { StreamQuality, StreamConfig } from '@/types/streaming';
 import { getHls } from '@/lib/lazyHls';
 import { qualidadesDisponiveis, rotuloDeAltura } from '@/lib/streamQuality';
 
-interface UseHLSConnectionOptions {
+export interface UseHLSConnectionOptions {
   url: string;
   videoRef: React.RefObject<HTMLVideoElement>;
   bufferLength?: number;
@@ -86,7 +87,22 @@ export function useHLSConnection(options: UseHLSConnectionOptions) {
       return;
     }
 
+    // E142/N-033: o MediaMTX endurecido exige credencial para ler o stream.
+    // O token so vai para os dominios listados em VITE_VIDEO_AUTH_ORIGINS.
+    const origensVideo = origensDeVideoAceitas(import.meta.env.VITE_VIDEO_AUTH_ORIGINS);
+
+    // O hls.js 1.7 espera a promessa de `xhrSetup` antes de abrir e enviar a
+    // requisicao: `open()` aqui e o mesmo que ele faria depois (o `send` segue
+    // no `openAndSendXhr`), e assim o cabecalho sai antes do envio.
+    const cabecalhosVideo = await cabecalhosDeLeitura(url, origensVideo);
+
     const hls = new Hls({
+      xhrSetup: async (xhr, _url) => {
+        xhr.open('GET', url, true);
+        for (const [chave, valor] of Object.entries(cabecalhosVideo)) {
+          xhr.setRequestHeader(chave, valor);
+        }
+      },
       enableWorker: true,
       lowLatencyMode: true,
       backBufferLength: bufferLength,

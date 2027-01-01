@@ -86,12 +86,18 @@ function hostAllowed(host, allowlist) {
   return false;
 }
 
+function stripComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
 const files = walk(path.join(ROOT, 'src'));
 const allowlist = readAllowlist();
 const violations = new Map();
 
 for (const f of files) {
-  const src = fs.readFileSync(f, 'utf8');
+  // Exemplos de host em comentario (ex.: `https://video.visao.app`) nao viram
+  // requisicao: so o codigo executavel precisa estar na CSP.
+  const src = stripComments(fs.readFileSync(f, 'utf8'));
   for (const m of src.matchAll(HOST_RE)) {
     const host = m[1].toLowerCase();
     if (IGNORE_HOSTS.has(host)) continue;
