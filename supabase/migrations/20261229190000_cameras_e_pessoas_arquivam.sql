@@ -43,6 +43,18 @@ BEGIN
     RAISE EXCEPTION
       'dependencia ausente: public.tabela_arquiva(text) (criada em 20261229200000_regras_placas_e_esquemas_arquivam). Esta migration recusa para nao deixar as tabelas pela metade.';
   END IF;
+  IF NOT EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public'
+       AND p.proname = 'desarquivar'
+       AND p.pronargs = 3
+       AND pg_get_functiondef(p.oid) LIKE '%public.tabela_arquiva(%'
+  ) THEN
+    RAISE EXCEPTION
+      'dependencia ausente: public.desarquivar(text, timestamptz, uuid) ainda usa a lista fixa de tabelas (troca feita em 20261229200000_regras_placas_e_esquemas_arquivam). Esta migration recusa para nao regredir o desfazer de regras, execucoes, esquemas, placas e leituras.';
+  END IF;
 END $$;
 
 -- 1. Quem, quando e por quê ----------------------------------------------------------------------
