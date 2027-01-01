@@ -153,84 +153,67 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     });
   };
 
-  // A mesma conta e schema tambem respondem pela conexao do app: e o que o
-  // PostgREST real faz (anon/authenticated/service_role usam o mesmo schema).
-  const conteudo = async (q: string): Promise<Response> => {
-    const r = await rodar(basePg, conta, q);
+  const json = (corpo: unknown, status = 200) =>
+    new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+
+  /**
+   * Tabela comum do PostgREST (hoje `user_roles`): select com filtros eq/in,
+   * insert, update e delete. O psql devolve na primeira linha o status HTTP e
+   * nas seguintes o JSON, para o supabase-js ler como leria do PostgREST.
+   */
+  const tabela = async (req: Request, corpo: unknown): Promise<Response> => {
+    const alvo = u.pathname.slice('/rest/v1/'.length);
+    if (alvo !== 'user_roles') return json({ code: 'PGRST205', message: `relacao ${alvo} fora do apoio` }, 404);
+    const t = `${esquema}.user_roles`;
+    const pedido = u.searchParams.get('select') ?? 'role';
+    const campos = pedido.split(',').map((c) => c.trim()).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
+    if (!campos.length) return json({ message: 'select invalido' }, 400);
+    const filtro = (coluna: string, valor: string): string | null => {
+      if (!/^[a-z_][a-z0-9_]*$/.test(coluna)) return null;
+      const m = /^(eq|neq|in)\.(.*)$/s.exec(valor);
+      if (!m) return null;
+      const v = decodeURIComponent(m[2]).replace(/^"|"$/g, '');
+      if (m[1] === 'eq') return `${coluna}::text = ${dolar(v)}`;
+      if (m[1] === 'neq') return `${coluna}::text <> ${dolar(v)}`;
+      const itens = v.replace(/^\(|\)$/g, '').split(',').map((x) => dolar(x.replace(/^"|"$/g, ''))).join(', ');
+      return `${coluna}::text in (${itens})`;
+    };
+    const condicoes: string[] = [];
+    for (const [k, v] of u.searchParams.entries()) {
+      if (k === 'select' || k === 'on_conflict') continue;
+      const c = filtro(k, v);
+      if (!c) return json({ message: `filtro nao suportado: ${k}` }, 400);
+      condicoes.push(c);
+    }
+    const onde = condicoes.length ? `where ${condicoes.join(' and ')}` : '';
+    const objeto = (prefixo: string) => `json_build_object(${campos.map((c) => `${dolar(c)}, ${prefixo}.${c}`).join(', ')})`;
+    let sql: string;
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      sql = `select '200' union all select coalesce(json_agg(${objeto('t')} order by t.role), '[]'::json)::text from ${t} t ${onde}`;
+    } else if (req.method === 'POST') {
+      const linhas = (Array.isArray(corpo) ? corpo : [corpo]) as Record<string, unknown>[];
+      if (!linhas.length) return json({ message: 'corpo vazio' }, 400);
+      const colunas = Object.keys(linhas[0]).filter((k) => /^[a-z_][a-z0-9_]*$/.test(k));
+      const valores = linhas.map((l) => `(${colunas.map((c) => dolar(String(l[c] ?? ''))).join(', ')})`).join(', ');
+      sql = `insert into ${t} (${colunas.join(', ')}) values ${valores};`;
+    } else if (req.method === 'DELETE') {
+      sql = `delete from ${t} t ${onde};`;
+    } else if (req.method === 'PATCH') {
+      const sets = Object.keys(corpo as Record<string, unknown>).filter((k) => /^[a-z_][a-z0-9_]*$/.test(k))
+        .map((k) => `${k} = ${dolar(String((corpo as Record<string, unknown>)[k] ?? ''))}`);
+      sql = `update ${t} t set ${sets.join(', ') || 'role = role'} ${onde};`;
+    } else {
+      return json({ message: 'metodo nao suportado' }, 405);
+    }
+    const r = await rodar(basePg, conta, sql);
     if (!r.ok) return json({ message: r.saida.slice(0, 300) }, 500);
-    const [cab, ...resto] = r.saida.split(/\r?\n/);
-    const status = Number(cab) || 200;
-    return new Response(resto.join('\n'), {
-      status,
+    const linhas = r.saida.split(/\r?\n/);
+    return new Response(linhas.slice(1).join('\n'), {
+      status: Number(linhas[0]) || 200,
       headers: { 'Content-Type': 'application/json', 'Content-Range': '0-0/0' },
     });
   };
-  const json = (corpo: unknown, status = 200) =>
-    new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
-  const arvore = async (req: Request, corpo: Record<string, unknown>): Promise<Response> => {
-    const alvo = u.pathname.slice('/rest/v1/'.length);
-    const filtros = [...u.searchParams.entries()].filter(([k]) => k !== 'select' && k !== 'order');
-    const campos = Array.from(
-      new Set(
-        (u.searchParams.get('select') ?? '*')
-          .split(',')
-          .map((c) => c.replace(/\.(count|order)$/, '').trim())
-          .filter((c) => /^[a-z_][a-z0-9_]*$/.test(c))
-      )
-    );
-    let filtroSql = '';
-    for (const [coluna, valor] of filtros) {
-      if (!/^[a-z_][a-z0-9_]*$/.test(coluna)) continue;
-      const m = /^(eq|neq|gt|gte|lt|lte|in|is)\.(.*)$/s.exec(valor);
-      if (!m) continue;
-      const v = decodeURIComponent(m[2]);
-      const op = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=', is: 'is' }[m[1]];
-      if (v === 'null' && m[1] === 'is') filtroSql += ` and t.${coluna} is null`;
-      else if (m[1] === 'in') {
-        const itens = (v.startsWith('(') ? v.slice(1, -1) : v).split(',').map((x) => dolar(x.replace(/^"|"$/g, ''))).join(', ');
-        filtroSql += ` and t.${coluna} in (${itens})`;
-      } else {
-        const limpo = v.replace(/^"|"$/g, '');
-        if (/^-?[0-9]+(\.[0-9]+)?$/.test(limpo) && m[1] !== 'eq') filtroSql += ` and t.${coluna} ${op} ${limpo}`;
-        else filtroSql += ` and t.${coluna}::text ${op} ${dolar(limpo)}`;
-      }
-    }
-    // Filtro que o apoio nao soube traduzir: melhor negar do que devolver linha a mais.
-    const conhecidos = new Set(['select', 'order', 'limit', 'offset']);
-    for (const [k] of u.searchParams) {
-      if (!conhecidos.has(k) && !/^[a-z_][a-z0-9_]*$/.test(k)) return json({ message: 'filtro nao suportado' }, 400);
-    }
-    const campoAtual = (op: string): string => {
-      if (op === 'POST') return 'json_build_object(' + campos.flatMap((c) => [dolar(c), `q.${c}`]).join(', ') + ')';
-      if (op === 'PATCH') return campos.map((c) => `${c} = q.${c}`).join(', ');
-      return '*' + (campos.length === 1 && campos[0] !== '*' ? '--' : '');
-    };
-    void campoAtual;
-    const colunas = campos.includes('*') ? Object.keys(Object.fromEntries(corpo ? [[0, 0]] : [])).length === 0 ? 't' : 't' : 't';
-    void colunas;
-    const jsonT = (lista: string) => `json_build_object('role', t.role)`; // so user_roles por ora
-    void jsonT;
-    if (alvo === 'user_roles') {
-      if (req.method === 'GET') {
-        return conteudo(
-          `select '200' union all select coalesce(json_agg(json_build_object('role', t.role) order by t.role), '[]'::json)::text from ${esquema}.user_roles t where true${filtroSql.replace(/(\bt)\.role/g, '$1.role')};`
-        );
-      }
-      const lista = Array.isArray(corpo) ? corpo : [corpo];
-      if (req.method === 'POST' && lista.length) {
-        const linhas = lista.map((l) => `(select ${dolar(String(l.user_id ?? ''))}, ${dolar(String(l.role ?? ''))})`).join(', ');
-        return conteudo(`insert into ${esquema}.user_roles(user_id, role) values ${linhas};`);
-      }
-      if (req.method === 'DELETE') {
-        return conteudo(`delete from ${esquema}.user_roles t where true${filtroSql};`);
-      }
-      if (req.method === 'PATCH') {
-        const sets = Object.keys(corpo).filter((k) => /^[a-z_][a-z0-9_]*$/.test(k)).map((k) => `${k} = ${dolar(String(corpo[k]))}`);
-        return conteudo(`update ${esquema}.user_roles t set ${sets.join(', ') || 'role = role'} where true${filtroSql};`);
-      }
-    }
-    return json({ code: 'PGRST205', message: `relacao ${alvo} fora do apoio` }, 404);
-  };
+
   const handler = async (req: Request): Promise<Response> => {
     const u = new URL(req.url);
     const autorizacao = req.headers.get('Authorization') ?? '';
@@ -254,8 +237,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       });
     }
     if (u.pathname.startsWith('/rest/v1/') && u.pathname !== '/rest/v1/rpc/consume_rate_limit' && u.pathname !== '/rest/v1/rpc/consume_rate_limit_codigo') {
-      const corpo = req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE' ? {} : await req.json().catch(() => ({}));
-      return await arvore(req, corpo as Record<string, unknown>);
+      const corpo = req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE' ? undefined : await req.json().catch(() => undefined);
+      return await tabela(req, corpo);
     }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
       const corpo = await req.json();
