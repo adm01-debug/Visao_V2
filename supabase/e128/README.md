@@ -69,12 +69,12 @@ liberação**. Elas entram no registro quando forem aplicadas — não precisam 
 
 ### Falta de verdade — feature no ar e quebrada
 
-| Versão           | Arquivo                                               | Tabelas ausentes | Funções ausentes                                |
-| ---------------- | ----------------------------------------------------- | ---------------- | ----------------------------------------------- |
-| `20261218100000` | `20261218100000_kpi_goals_metas_de_produtividade.sql` | kpi_goals        | -                                               |
-| `20261226180000` | `20261226180000_rate_limit_persistente.sql`           | rate_limit_hits  | consume_rate_limit, limpar_rate_limit_expirados |
-| `20261230200000` | `20261230200000_e116_cadastros_arquivam.sql`          | -                | arquivar_cadastro, desarquivar_cadastro         |
-| `20261231190000` | `20261231190000_ver_e_desfazer_veiculos_arquivados.sql` | -              | desarquivar_cadastro, listar_veiculos_arquivados |
+| Versão           | Arquivo                                                 | Tabelas ausentes | Funções ausentes                                 |
+| ---------------- | ------------------------------------------------------- | ---------------- | ------------------------------------------------ |
+| `20261218100000` | `20261218100000_kpi_goals_metas_de_produtividade.sql`   | kpi_goals        | -                                                |
+| `20261226180000` | `20261226180000_rate_limit_persistente.sql`             | rate_limit_hits  | consume_rate_limit, limpar_rate_limit_expirados  |
+| `20261230200000` | `20261230200000_e116_cadastros_arquivam.sql`            | -                | arquivar_cadastro, desarquivar_cadastro          |
+| `20261231190000` | `20261231190000_ver_e_desfazer_veiculos_arquivados.sql` | -                | desarquivar_cadastro, listar_veiculos_arquivados |
 
 - `20261218100000_kpi_goals_metas_de_produtividade` — `src/hooks/useKpiGoals.ts` chama
   `supabase.from('kpi_goals')` e **lança erro** (não devolve lista vazia). A página de metas falha
