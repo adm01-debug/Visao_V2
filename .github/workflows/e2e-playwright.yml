@@ -143,9 +143,12 @@ jobs:
           S_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           S_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
         run: |
-          [ -n "$S_URL" ] && echo "VITE_SUPABASE_URL=$S_URL" >> "$GITHUB_ENV"
-          [ -n "$S_KEY" ] && echo "VITE_SUPABASE_PUBLISHABLE_KEY=$S_KEY" >> "$GITHUB_ENV"
-          [ -n "$S_REF" ] && echo "VITE_SUPABASE_PROJECT_ID=$S_REF" >> "$GITHUB_ENV"
+          # O banco local de teste (passo anterior) ja exportou VITE_SUPABASE_*; os
+          # segredos so preenchem o que faltar. Sem isso o segredo da nuvem sobrescrevia
+          # a URL local e o guard de baixo recusava o job.
+          [ -n "$S_URL" ] && [ -z "${VITE_SUPABASE_URL:-}" ] && echo "VITE_SUPABASE_URL=$S_URL" >> "$GITHUB_ENV"
+          [ -n "$S_KEY" ] && [ -z "${VITE_SUPABASE_PUBLISHABLE_KEY:-}" ] && echo "VITE_SUPABASE_PUBLISHABLE_KEY=$S_KEY" >> "$GITHUB_ENV"
+          [ -n "$S_REF" ] && [ -z "${VITE_SUPABASE_PROJECT_ID:-}" ] && echo "VITE_SUPABASE_PROJECT_ID=$S_REF" >> "$GITHUB_ENV"
           true
 
       - name: Build app
