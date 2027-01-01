@@ -31,6 +31,7 @@ DROP FUNCTION IF EXISTS public.listar_arquivados();
 DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
 DROP FUNCTION IF EXISTS public.tabela_arquiva(text);
 
+
 CREATE OR REPLACE FUNCTION public.resumo_arquivados(_tabelas text[], _desde timestamp with time zone DEFAULT NULL::timestamp with time zone, _ate timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS TABLE(tabela text, quantidade bigint, arquivado_em timestamp with time zone, arquivado_por text, motivo text)
  LANGUAGE sql
@@ -777,5 +778,14 @@ BEGIN
 END;
 $function$;
 
+
+-- Permissoes iguais as que estavam em producao antes da ida: so quem entrou executa.
+-- Permissoes iguais as que estavam em producao antes da ida: so quem entrou executa.
+REVOKE ALL ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.listar_arquivados() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.desarquivar(text, timestamptz, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.resumo_arquivados(text[], timestamptz, timestamptz) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.listar_arquivados() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.desarquivar(text, timestamptz, uuid) TO authenticated;
 
 COMMIT;
