@@ -97,7 +97,8 @@ CREATE POLICY "Limite de volume e legivel por quem esta logado"
 
 DROP POLICY IF EXISTS "Avisos de volume sao legiveis por quem esta logado" ON public.video_volume_avisos;
 CREATE POLICY "Avisos de volume sao legiveis por quem esta logado"
-  ON public.video_volume_avisos FOR SELECT TO authenticated USING (true);
+  ON public.video_volume_avisos FOR SELECT TO authenticated
+  USING (public.has_role((SELECT auth.uid()), 'admin'));
 
 -- Volume ocupado hoje: soma o tamanho das gravações que ainda estão dentro da
 -- guarda da própria câmera. A tabela `video_clips` não tem coluna de tamanho
@@ -174,18 +175,12 @@ BEGIN
 
   v_volume := round(coalesce(v_volume, 0), 1);
 
-  -- Dono do clipe mais recente dentro da guarda: alerts.user_id e NOT NULL e o
-  -- gatilho roda no contexto do usuario que gravou o clipe.
-  SELECT sr.user_id INTO v_dono
-    FROM public.stream_recordings sr
-    LEFT JOIN public.recording_configs rc ON rc.camera_id = sr.camera_id
-   WHERE coalesce(sr.status::text, '') NOT IN ('error', 'deleted')
-     AND coalesce(sr.started_at, sr.created_at) >= now() - make_interval(days => coalesce(rc.retention_days, 30))
-   ORDER BY coalesce(sr.started_at, sr.created_at) DESC
+  -- O aviso e do sistema, nao de um usuario: vai para um administrador.
+  SELECT p.user_id INTO v_dono
+    FROM public.profiles p
+   WHERE public.has_role(p.user_id, 'admin')
+   ORDER BY p.user_id
    LIMIT 1;
-  IF v_dono IS NULL THEN
-    SELECT c.user_id INTO v_dono FROM public.cameras c ORDER BY c.created_at LIMIT 1;
-  END IF;
 
   SELECT id INTO v_aberto
     FROM public.video_volume_avisos
@@ -222,17 +217,19 @@ BEGIN
   v_excesso := round(v_volume - v_limite, 1);
   v_excesso_pct := round((v_volume - v_limite) / v_limite * 100, 1);
 
-  INSERT INTO public.alerts (camera_id, camera_name, user_id, type, severity, message)
-  VALUES (
-    NULL,
-    'Armazenamento',
-    v_dono,
-    'operations'::public.alert_type,
-    'high'::public.rule_severity,
-    format('Volume de vídeo em %s GB passou do limite de %s GB (%s%%, %s clipes de %s câmeras).',
-           v_volume, v_limite, v_excesso_pct, v_clipes, v_cameras)
-  )
-  RETURNING id INTO v_alert_id;
+  IF v_dono IS NOT NULL THEN
+    INSERT INTO public.alerts (camera_id, camera_name, user_id, type, severity, message)
+    VALUES (
+      NULL,
+      'Armazenamento',
+      v_dono,
+      'operations'::public.alert_type,
+      'high'::public.rule_severity,
+      format('Volume de vídeo em %s GB passou do limite de %s GB (%s%%, %s clipes de %s câmeras).',
+             v_volume, v_limite, v_excesso_pct, v_clipes, v_cameras)
+    )
+    RETURNING id INTO v_alert_id;
+  END IF;
 
   INSERT INTO public.video_volume_avisos
     (limite_gb, volume_gb, excesso_gb, excesso_percentual, clipes, cameras, alert_id)
@@ -247,8 +244,8 @@ BEGIN
 END;
 $fn$;
 
-REVOKE ALL ON FUNCTION public.avaliar_volume_de_video() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.avaliar_volume_de_video() TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.avaliar_volume_de_video() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.avaliar_volume_de_video() TO service_role;
 
 -- Chamada pelo gatilho: nada de erro de medição pode impedir o clipe de entrar.
 CREATE OR REPLACE FUNCTION public.registrar_aviso_de_volume()
