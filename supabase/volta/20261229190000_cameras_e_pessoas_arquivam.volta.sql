@@ -47,7 +47,9 @@ END $v$;
 
 -- As funcoes desarquivar, listar_arquivados, resumo_arquivados e tg_arquivar_no_lugar_de_excluir
 -- pertencem a 20261229172000_limpar_dados_arquiva (aplicada): a volta daqui nao as dropa.
-DROP FUNCTION IF EXISTS public.camera_arquivada(uuid);
+-- camera_arquivada(uuid) e camera_arquivada(text) ficam: as rotinas do item 6 da migration
+-- seguem no ar chamando a versao (uuid), e as policies usam a (text). Sem elas o video
+-- nao abre (get_camera_stream_url_v2) e a regra nao aciona saida (rule_eligible_io_port).
 DROP FUNCTION IF EXISTS public.tg_recusa_item_arquivado();
 
 DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
