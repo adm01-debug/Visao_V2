@@ -39,6 +39,10 @@ BEGIN
     RAISE EXCEPTION
       'dependencia ausente: public.tg_arquivo_so_pelo_servidor() (criada em 20261229172000_limpar_dados_arquiva). Esta migration recusa para nao deixar as tabelas pela metade.';
   END IF;
+  IF to_regprocedure('public.tabela_arquiva(text)') IS NULL THEN
+    RAISE EXCEPTION
+      'dependencia ausente: public.tabela_arquiva(text) (criada em 20261229200000_regras_placas_e_esquemas_arquivam). Esta migration recusa para nao deixar as tabelas pela metade.';
+  END IF;
 END $$;
 
 -- 1. Quem, quando e por quê ----------------------------------------------------------------------
@@ -242,124 +246,6 @@ END $$;
 
 -- 5. Explicar, ver e desfazer também câmeras, gravadores e pessoas ------------------------------------
 -- Câmera, gravador e pessoa não têm data própria: contam em qualquer período.
-CREATE OR REPLACE FUNCTION public.resumo_arquivados(
-  _tabelas text[],
-  _desde timestamptz DEFAULT NULL,
-  _ate timestamptz DEFAULT NULL
-)
-RETURNS TABLE (tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text)
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-  WITH linhas AS (
-    SELECT 'alerts' AS t, "timestamp" AS quando, archived_at, archived_by, archived_reason
-      FROM public.alerts WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'analysis_history', "timestamp", archived_at, archived_by, archived_reason
-      FROM public.analysis_history WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'recognition_logs', "timestamp", archived_at, archived_by, archived_reason
-      FROM public.recognition_logs WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'zone_events', "timestamp", archived_at, archived_by, archived_reason
-      FROM public.zone_events WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'zones', NULL, archived_at, archived_by, archived_reason
-      FROM public.zones WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'cameras', NULL, archived_at, archived_by, archived_reason
-      FROM public.cameras WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'nvrs', NULL, archived_at, archived_by, archived_reason
-      FROM public.nvrs WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-    UNION ALL
-    SELECT 'registered_persons', NULL, archived_at, archived_by, archived_reason
-      FROM public.registered_persons WHERE archived_at IS NOT NULL AND user_id = auth.uid()
-  )
-  SELECT l.t, count(*), l.archived_at,
-         CASE WHEN l.archived_by IS NULL THEN 'API' ELSE coalesce(max(p.full_name), 'conta sem nome') END,
-         l.archived_reason
-    FROM linhas l
-    LEFT JOIN public.profiles p ON p.user_id = l.archived_by
-   WHERE l.t = ANY (_tabelas)
-     AND (_desde IS NULL OR l.quando IS NULL OR l.quando >= _desde)
-     AND (_ate IS NULL OR l.quando IS NULL OR l.quando <= _ate)
-   GROUP BY l.t, l.archived_at, l.archived_by, l.archived_reason
-   ORDER BY l.archived_at DESC;
-$$;
-
--- Ganha a coluna `nomes`: o administrador precisa saber qual câmera ou pessoa está devolvendo.
-DROP FUNCTION IF EXISTS public.listar_arquivados();
-CREATE FUNCTION public.listar_arquivados()
-RETURNS TABLE (
-  tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
-  dono uuid, dono_nome text, nomes text
-)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = public
-AS $$
-BEGIN
-  IF NOT public.has_role(auth.uid(), 'admin') THEN
-    RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
-  END IF;
-  RETURN QUERY
-  WITH linhas AS (
-    SELECT 'alerts'::text AS t, a.user_id AS u, a.archived_at AS em, a.archived_by AS por,
-           a.archived_reason AS pq, NULL::text AS nome
-      FROM public.alerts a WHERE a.archived_at IS NOT NULL
-    UNION ALL
-    SELECT 'analysis_history', h.user_id, h.archived_at, h.archived_by, h.archived_reason, NULL
-      FROM public.analysis_history h WHERE h.archived_at IS NOT NULL
-    UNION ALL
-    SELECT 'recognition_logs', r.user_id, r.archived_at, r.archived_by, r.archived_reason, NULL
-      FROM public.recognition_logs r WHERE r.archived_at IS NOT NULL
-    UNION ALL
-    -- Evento arquivado por si; o que foi com a zona volta com ela.
-    SELECT 'zone_events', e.user_id, e.archived_at, e.archived_by, e.archived_reason, NULL
-      FROM public.zone_events e
-      LEFT JOIN public.zones z ON z.id = e.zone_id
-     WHERE e.archived_at IS NOT NULL AND z.archived_at IS DISTINCT FROM e.archived_at
-    UNION ALL
-    -- Zona arquivada por si; a que foi com a câmera volta com ela.
-    SELECT 'zones', z.user_id, z.archived_at, z.archived_by, z.archived_reason, z.name
-      FROM public.zones z
-      LEFT JOIN public.cameras c ON c.id = z.camera_id
-     WHERE z.archived_at IS NOT NULL AND c.archived_at IS DISTINCT FROM z.archived_at
-    UNION ALL
-    -- Câmera arquivada por si; a que foi com o gravador volta com ele.
-    SELECT 'cameras', c.user_id, c.archived_at, c.archived_by, c.archived_reason, c.name
-      FROM public.cameras c
-      LEFT JOIN public.nvrs n ON n.id = c.nvr_id
-     WHERE c.archived_at IS NOT NULL AND n.archived_at IS DISTINCT FROM c.archived_at
-    UNION ALL
-    SELECT 'nvrs', n.user_id, n.archived_at, n.archived_by, n.archived_reason, n.name
-      FROM public.nvrs n WHERE n.archived_at IS NOT NULL
-    UNION ALL
-    SELECT 'registered_persons', g.user_id, g.archived_at, g.archived_by, g.archived_reason, g.name
-      FROM public.registered_persons g WHERE g.archived_at IS NOT NULL
-    UNION ALL
-    -- Rosto arquivado sozinho; o que foi com a pessoa volta com ela.
-    SELECT 'face_embeddings', f.user_id, f.archived_at, f.archived_by, f.archived_reason, g.name
-      FROM public.face_embeddings f
-      JOIN public.registered_persons g ON g.id = f.person_id
-     WHERE f.archived_at IS NOT NULL AND g.archived_at IS DISTINCT FROM f.archived_at
-  )
-  SELECT l.t, count(*), l.em,
-         CASE WHEN l.por IS NULL THEN 'API' ELSE coalesce(max(q.full_name), 'conta sem nome') END,
-         l.pq, l.u, max(d.full_name), left(string_agg(DISTINCT l.nome, ', '), 200)
-    FROM linhas l
-    LEFT JOIN public.profiles q ON q.user_id = l.por
-    LEFT JOIN public.profiles d ON d.user_id = l.u
-   GROUP BY l.t, l.em, l.por, l.pq, l.u
-   ORDER BY l.em DESC
-   LIMIT 200;
-END;
-$$;
-
 CREATE OR REPLACE FUNCTION public.desarquivar(_tabela text, _arquivado_em timestamptz, _dono uuid)
 RETURNS integer
 LANGUAGE plpgsql
@@ -372,10 +258,7 @@ BEGIN
   IF NOT public.has_role(auth.uid(), 'admin') THEN
     RAISE EXCEPTION 'Só administradores' USING ERRCODE = '42501';
   END IF;
-  IF _tabela IS NULL OR _tabela NOT IN (
-    'alerts', 'analysis_history', 'recognition_logs', 'zones', 'zone_events',
-    'cameras', 'nvrs', 'registered_persons', 'face_embeddings'
-  ) THEN
+  IF NOT public.tabela_arquiva(coalesce(_tabela, '')) THEN
     RAISE EXCEPTION 'Tabela desconhecida' USING ERRCODE = '22023';
   END IF;
 
