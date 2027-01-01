@@ -209,6 +209,18 @@ $$;
 REVOKE ALL ON FUNCTION public.camera_arquivada(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.camera_arquivada(uuid) TO authenticated, anon, service_role;
 
+CREATE OR REPLACE FUNCTION public.camera_arquivada(_camera_id text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.cameras WHERE id = _camera_id::uuid AND archived_at IS NOT NULL);
+$$;
+REVOKE ALL ON FUNCTION public.camera_arquivada(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.camera_arquivada(text) TO authenticated, anon, service_role;
+
 DO $$
 DECLARE
   _t text;
@@ -499,8 +511,8 @@ BEGIN
        'WHERE c.id = _camera_id;',
        'WHERE c.id = _camera_id AND c.archived_at IS NULL;'),
       ('public.get_camera_stream_url_v2',
-       'WHERE cc.camera_id = p_camera_id;',
-       'WHERE cc.camera_id = p_camera_id AND NOT public.camera_arquivada(p_camera_id::text);'),
+       'FROM public.camera_credentials cc WHERE cc.camera_id = p_camera_id;',
+       'FROM public.camera_credentials cc WHERE cc.camera_id = p_camera_id AND NOT public.camera_arquivada(p_camera_id);'),
       ('public.get_camera_stream_url_v2',
        'WHERE c.id = p_camera_id;',
        'WHERE c.id = p_camera_id AND c.archived_at IS NULL;'),
