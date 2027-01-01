@@ -70,6 +70,12 @@ async function rodar(
     env.PGUSER = cAdmin.user;
     env.PGPASSWORD = cAdmin.password;
     env.PGDATABASE = cAdmin.db;
+  } else if (admin) {
+    env.PGHOST = cAdmin.host;
+    env.PGPORT = cAdmin.port;
+    env.PGUSER = cAdmin.user;
+    env.PGPASSWORD = cAdmin.password;
+    env.PGDATABASE = cAdmin.db;
   } else {
     env.PGPASSWORD = c.password;
   }
@@ -82,13 +88,13 @@ async function rodar(
         '-v',
         'ON_ERROR_STOP=1',
         '-h',
-        c.host,
+        cAdmin.host,
         '-p',
-        c.port,
+        cAdmin.port,
         '-U',
-        c.user,
+        cAdmin.user,
         '-d',
-        c.db,
+        cAdmin.db,
         '-c',
         sql,
       ],
@@ -115,16 +121,14 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     limitador: cenario.limitador ?? 'banco',
   };
 
-  const preparo = await rodar(
+  const criar = await rodar(
     basePg,
-    conta,
-    `create role ${conta} login nosuperuser nocreatedb nocreaterole noinherit; ` +
-      // O esquema nasce do dono e o search_path e da propria conta (ALTER ... SET
-      // feito por ela), para funcionar tambem quando a conexao nao e superusuario.
-      `grant usage on schema public to ${conta}; ` +
-      `grant create on database ${conexao(basePg).db} to ${conta}; ` +
-      `create schema ${esquema} authorization ${conta}`
+    null,
+    `create role ${conta} login nosuperuser nocreatedb nocreaterole noinherit`
   );
+  if (!criar.ok) throw new Error(`criacao da conta de apoio falhou: ${criar.saida}`);
+
+  const preparo = await rodar(basePg, null, `create schema ${esquema} authorization ${conta}`);
   if (!preparo.ok) throw new Error(`preparo do banco de apoio falhou: ${preparo.saida}`);
 
   const docs = await rodar(
@@ -361,7 +365,7 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
   };
   const json = (corpo: unknown, status = 200) =>
     new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
-  const subDoToken = (req: Request): string => {
+  const subDoToken = (req: Request, tokenDoQuery = false): string => {
     const autorizacao = req.headers.get('Authorization') ?? '';
     const token = autorizacao.startsWith('Bearer ') ? autorizacao.slice(7).trim() : '';
     const entrada = controle.tokens[token];
@@ -391,10 +395,12 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
       return json({ code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' }, 404);
     }
     if (u.pathname === '/rest/v1/user_roles') {
-      const sub = subDoToken(req);
+      // Sem `E115_PG` nao existe papel de servico no banco: o apoio sem banco usa o
+      // proprio `user_id` pedido, que e o que a edge acabou de ler das claims.
       const alvo = u.searchParams.get('user_id') ?? '';
-      const linhaPedida = /eq\.(.*)$/.exec(alvo)?.[1] ?? '';
-      const papel = sub && (!linhaPedida || linhaPedida === sub) ? controle.papeis[sub] ?? [] : [];
+      const pedido = /eq\.(.*)$/.exec(alvo)?.[1] ?? '';
+      const sub = pedido || subDoToken(req);
+      const papel = sub ? controle.papeis[sub] ?? [] : [];
       const select = u.searchParams.get('select') ?? 'role';
       const campos = select.split(',').map((c) => c.trim()).filter(Boolean);
       return json(papel.map((r) => Object.fromEntries(campos.map((c) => [c, c === 'role' ? r : sub]))));

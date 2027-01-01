@@ -64,11 +64,27 @@ async function carregar(edge: string): Promise<Tratar> {
   const g = globalThis as unknown as { __e115_handlers?: Tratar[] };
   g.__e115_handlers ??= [];
   if (!g.__e115_handlers.length) {
+    // O caminho do import map e o mesmo que a edge usa para serve; o relativo
+    // sozinho nao basta quando o import map nao e informado ao deno test.
+    await import('https://deno.land/std@0.168.0/http/server.ts');
     await import('./apoio/_stub_http_server.ts');
   }
+  return await carregarUmaVez(edge);
+}
+
+const carregadas = new Map<string, Tratar>();
+
+async function carregarUmaVez(edge: string): Promise<Tratar> {
+  const guardada = carregadas.get(edge);
+  if (guardada) return guardada;
+  const g = globalThis as unknown as { __e115_handlers?: Tratar[] };
+  g.__e115_handlers ??= [];
   const antes = g.__e115_handlers.length;
   await import(`../../${edge}/index.ts`);
-  return g.__e115_handlers[antes];
+  const tratar = g.__e115_handlers[antes];
+  if (!tratar) throw new Error(`a edge ${edge} nao registrou handler`);
+  carregadas.set(edge, tratar);
+  return tratar;
 }
 
 function chamar(tratar: Tratar, corpo: Record<string, unknown> | null, token?: string): Promise<Response> {
