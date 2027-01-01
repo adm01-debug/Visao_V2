@@ -45,6 +45,40 @@ const BUILD_ID = createHash('sha256')
 const BUILD_ID_TIMESTAMP = Date.now().toString();
 
 /**
+ * Libera no connect-src da CSP apenas o banco local de teste usado pelo E2E.
+ *
+ * O `index.html` declara uma CSP fixa (sem localhost) para o deploy. O job de
+ * E2E sobe o banco local de teste (scripts/e2e-banco-local.mjs, porta 54531)
+ * e marca so este build com `VITE_BUILD_ENV_MODO=test` e
+ * `VITE_E2E_HARNESS=true`; sem esse allowlist o navegador recusa auth, REST,
+ * functions e realtime do banco local. Fora do build de teste (Vercel e
+ * producao) o plugin nao altera nada.
+ */
+function cspBancoLocalE2EPlugin(): Plugin {
+  const ORIGENS_LOCAIS = [
+    'http://localhost:54531',
+    'http://127.0.0.1:54531',
+    'ws://localhost:54531',
+    'ws://127.0.0.1:54531',
+  ];
+  return {
+    name: 'visao-csp-banco-local-e2e',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const modoTeste = process.env.VITE_BUILD_ENV_MODO === 'test';
+      const harness = process.env.VITE_E2E_HARNESS === 'true';
+      if (!modoTeste && !harness) return html;
+      return html.replace(/(connect-src\s+)([^;]*)/i, (linha, prefixo, atual) => {
+        const existentes = String(atual).trim().split(/\s+/).filter(Boolean);
+        const novas = ORIGENS_LOCAIS.filter((origem) => !existentes.includes(origem));
+        if (novas.length === 0) return linha;
+        return prefixo + [...existentes, ...novas].join(' ');
+      });
+    },
+  };
+}
+
+/**
  * Grava `dist/version.json` com o mesmo BUILD_ID injetado no bundle. Antes,
  * o arquivo era extraido do JS depois do build e saia como "unknown", e o
  * vigia de versao recarregava a aba de quem ja estava na versao certa.
@@ -76,6 +110,7 @@ export default defineConfig(async ({ mode }) => ({
   plugins: [
     react(),
     versionJsonPlugin(),
+    cspBancoLocalE2EPlugin(),
     // `lovable-tagger` e importado sob demanda: o pacote declara
     // `tailwindcss/resolveConfig.js`, que nao existe no Tailwind 4. Um import
     // estatico aqui faz qualquer ferramenta que carregue este arquivo
