@@ -54,6 +54,10 @@ export default function SchedulesPage() {
           <p className="text-sm text-muted-foreground">
             Automatize o Arm/Disarm por horário e dia da semana.
           </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Câmera desarmada não envia aviso nem inicia gravação pelas regras de automação — o
+            alerta continua sendo registrado, e alertas críticos ainda chegam no celular.
+          </p>
         </div>
         <Button
           onClick={() => {
