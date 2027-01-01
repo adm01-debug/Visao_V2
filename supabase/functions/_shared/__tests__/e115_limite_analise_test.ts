@@ -71,6 +71,7 @@ async function carregar(edge: string): Promise<Tratar> {
     // sozinho nao basta quando o import map nao e informado ao `deno test`.
     await import('https://deno.land/std@0.168.0/http/server.ts');
     await import('./apoio/_stub_http_server.ts');
+    if (!g.__e115_handlers) g.__e115_handlers = [];
   }
   const antes = g.__e115_handlers!.length;
   await import(`../../${edge}/index.ts`);

@@ -164,7 +164,7 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     const r = await rodar(
       basePg,
       null,
-      `begin; set local role service_role; select public.consume_rate_limit('${chave}', ${limite}, ${janela}, to_timestamp(${Number(controle.relogio)}::double precision)); rollback;`
+      `begin; set local role service_role; select public.consume_rate_limit('${chave}', ${limite}, ${janela}, to_timestamp(${Number(controle.relogio)}::double precision))::text; rollback;`
     );
     if (!r.ok) {
       return new Response(
@@ -323,7 +323,7 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     controle,
     async parar() {
       await servidor.shutdown();
-      await limpar(basePg, conta, esquema, Object.keys(controle.papeis));
+      await limpar(basePg, conta, esquema, Object.keys(controle.papeis), controle.papeis);
     },
   };
 }
@@ -332,24 +332,35 @@ async function limpar(
   basePg: string,
   conta: string,
   esquema: string,
-  subs: string[] = []
+  subs: string[] = [],
+  papeis: Record<string, string[] | null> = {}
 ): Promise<void> {
-  const ja = [];
+  const chaves: string[] = [];
   for (const sub of subs) {
     if (!/^[\w-]+$/.test(sub)) continue;
     for (const prefixo of ['analyze-image', 'license-plate', 'detect-faces', 'compare-faces']) {
-      ja.push(`chave = '${prefixo}:u:${sub}'`);
+      chaves.push(`chave = '${prefixo}:u:${sub}'`);
     }
   }
-  const porUsuario = ja.length ? ` or ${ja.join(' or ')}` : '';
+  const porUsuario = chaves.length ? ` or ${chaves.join(' or ')}` : '';
   const r = await rodar(
     basePg,
     null,
-    `alter role ${conta} reset all; drop schema if exists ${esquema} cascade; drop owned by ${conta}; drop role if exists ${conta}; delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}`
+    `alter role ${conta} reset all; ` +
+      `drop schema if exists ${esquema} cascade; ` +
+      `drop owned by ${conta}; ` +
+      `drop role if exists ${conta}; ` +
+      `delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}; ` +
+      // Depois de uma queda do teste o papel pode ficar sem o schema (o drop
+      // owned falha junto): por isso a varredura pelos orfaos deste projeto.
+      `do $$ declare x record; begin ` +
+      `for x in select rolname from pg_roles where rolname like 'apoio_e115_%' loop ` +
+      `begin execute format('drop owned by %I', x.rolname); exception when others then null; end; ` +
+      `begin execute format('drop role if exists %I', x.rolname); exception when others then null; end; ` +
+      `end loop; end $$`
   );
   if (!r.ok) console.warn('limpeza do apoio falhou:', r.saida.slice(0, 200));
 }
-
 /**
  * Servidor de apoio com a funcao do limite "nao instalada" (PGRST202): e o que
  * se espera quando a migration ainda nao foi aplicada. Nao usa o banco e sobe
