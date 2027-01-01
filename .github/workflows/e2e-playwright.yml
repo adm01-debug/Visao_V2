@@ -137,6 +137,18 @@ jobs:
             console.log("Banco de teste: " + url);
           '
 
+      # O gate do build (scripts/check-supabase-build-env.mjs) só aceita a URL na forma
+      # https://<ref>.supabase.co: ele existe para o Vercel, que em 02/12 embutiu as
+      # VITE_* vazias e serviu tela branca. Aqui o build é o do banco local de teste e a
+      # URL é http://localhost:54531. VITE_BUILD_ENV_OVERRIDE_LOCAL e VITE_BUILD_ENV_MODO
+      # são lidos só pelo gate; o modo continua "production" (o gate usa esse modo para
+      # ler os mesmos arquivos .env do build). Vai para o GITHUB_ENV: os passos seguintes
+      # leem o mesmo ambiente.
+      - name: Marcar build do E2E com o banco local de teste
+        run: |
+          echo "VITE_BUILD_ENV_MODO=test" >> "$GITHUB_ENV"
+          echo "VITE_BUILD_ENV_OVERRIDE_LOCAL=$RUNNER_TEMP/e2e-env.json" >> "$GITHUB_ENV"
+
       - name: Export Supabase env (secrets → build e testes)
         env:
           S_URL: ${{ secrets.VITE_SUPABASE_URL }}
