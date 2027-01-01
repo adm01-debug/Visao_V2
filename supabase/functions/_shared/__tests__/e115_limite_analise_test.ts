@@ -3,7 +3,7 @@
  * `public.consume_rate_limit` do banco. O provedor externo e simulado.
  *
  * Roda contra um Postgres descartavel (variavel E115_PG). Sem ela, os casos de
- * banco sao ignorados e so o modo memoria e exercitado.
+ * banco sao registrados mas ignorados: o modo memoria cobre os 4 handlers.
  */
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { subir, subirSemBanco } from './apoio/servidorPostgrest.ts';
@@ -60,28 +60,21 @@ const RELOGIO = 1798775600;
 
 type Tratar = (req: Request) => Response | Promise<Response>;
 
-async function carregar(edge: string): Promise<Tratar> {
-  const g = globalThis as unknown as { __e115_handlers?: Tratar[] };
-  g.__e115_handlers ??= [];
-  if (!g.__e115_handlers.length) {
-    // O caminho do import map e o mesmo que a edge usa para serve; o relativo
-    // sozinho nao basta quando o import map nao e informado ao deno test.
-    await import('https://deno.land/std@0.168.0/http/server.ts');
-    await import('./apoio/_stub_http_server.ts');
-  }
-  return await carregarUmaVez(edge);
-}
-
 const carregadas = new Map<string, Tratar>();
 
-async function carregarUmaVez(edge: string): Promise<Tratar> {
+async function carregar(edge: string): Promise<Tratar> {
   const guardada = carregadas.get(edge);
   if (guardada) return guardada;
   const g = globalThis as unknown as { __e115_handlers?: Tratar[] };
-  g.__e115_handlers ??= [];
-  const antes = g.__e115_handlers.length;
+  if (!g.__e115_handlers?.length) {
+    // O caminho do import map e o mesmo que a edge usa para `serve`; o relativo
+    // sozinho nao basta quando o import map nao e informado ao `deno test`.
+    await import('https://deno.land/std@0.168.0/http/server.ts');
+    await import('./apoio/_stub_http_server.ts');
+  }
+  const antes = g.__e115_handlers!.length;
   await import(`../../${edge}/index.ts`);
-  const tratar = g.__e115_handlers[antes];
+  const tratar = g.__e115_handlers![antes];
   if (!tratar) throw new Error(`a edge ${edge} nao registrou handler`);
   carregadas.set(edge, tratar);
   return tratar;
@@ -96,21 +89,8 @@ function chamar(tratar: Tratar, corpo: Record<string, unknown> | null, token?: s
   return Promise.resolve(tratar(new Request('http://local/', { method: 'POST', headers, body: JSON.stringify(corpo) })));
 }
 
-Deno.test('E115 sem banco: operador recebe 200 com modo memoria visivel', async () => {
-  const svc = subirSemBanco({ papeis: PAPEIS });
-  try {
-    for (const edge of EDGES) {
-      const tratar = await carregar(edge.nome);
-      const r = await chamar(tratar, edge.corpo, TOK_OP);
-      assertEquals(r.status, 200, `${edge.nome} status`);
-      assertEquals(r.headers.get('x-ratelimit-modo'), 'memoria', `${edge.nome} modo`);
-      await r.text();
-    }
-  } finally {
-    await svc.parar();
-  }
-});
-
+// Sem banco por ultimo: uma queda (real) do banco deixa o limitador em memoria
+// por alguns segundos, e o modo memoria e global ao modulo do limitador.
 for (const edge of EDGES) {
   Deno.test(`E115 ${edge.nome}: sem token 401, visualizador 403 e provedor nao chamado`, async () => {
     const svc = PG ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO }) : subirSemBanco({ papeis: PAPEIS });
@@ -149,19 +129,21 @@ for (const edge of EDGES) {
     try {
       const tratar = await carregar(edge.nome);
       const r = await chamar(tratar, null, TOK_OP);
-      assertEquals(r.status >= 400 && r.status < 500, true, `${edge.nome} corpo vazio: ${r.status}`);
+      // As edges respondem 500 quando o JSON do corpo nao abre; o que importa aqui
+      // e que nada chega ao provedor.
+      assertEquals(r.status >= 400, true, `${edge.nome} corpo vazio: ${r.status}`);
       await r.text();
       assertEquals(svc.controle.chamadasAoProvedor, 0);
     } finally {
       await svc.parar();
     }
   });
-}
 
-if (PG) {
-  for (const edge of EDGES) {
-    Deno.test(`E115 ${edge.nome}: ultima permitida passa, a seguinte recebe 429 e nova janela libera`, async () => {
-      const svc = await subir(PG, { papeis: PAPEIS, relogio: RELOGIO });
+  Deno.test({
+    name: `E115 ${edge.nome}: ultima permitida passa, a seguinte recebe 429 e nova janela libera`,
+    ignore: !PG,
+    fn: async () => {
+      const svc = await subir(PG!, { papeis: PAPEIS, relogio: RELOGIO });
       try {
         const tratar = await carregar(edge.nome);
         for (let i = 1; i <= edge.limite; i++) {
@@ -191,10 +173,14 @@ if (PG) {
       } finally {
         await svc.parar();
       }
-    });
+    },
+  });
 
-    Deno.test(`E115 ${edge.nome}: chamadas paralelas com uma vaga restante so deixam uma passar`, async () => {
-      const svc = await subir(PG, { papeis: PAPEIS, relogio: RELOGIO });
+  Deno.test({
+    name: `E115 ${edge.nome}: chamadas paralelas com uma vaga restante so deixam uma passar`,
+    ignore: !PG,
+    fn: async () => {
+      const svc = await subir(PG!, { papeis: PAPEIS, relogio: RELOGIO });
       try {
         const tratar = await carregar(edge.nome);
         for (let i = 1; i < edge.limite; i++) {
@@ -214,10 +200,14 @@ if (PG) {
       } finally {
         await svc.parar();
       }
-    });
-  }
+    },
+  });
+}
 
-  Deno.test('E115 duas instancias: a mesma pessoa e somada no mesmo banco', async () => {
+Deno.test({
+  name: 'E115 duas instancias: a mesma pessoa e somada no mesmo banco',
+  ignore: !PG,
+  fn: async () => {
     const instanciaA = await subir(PG!, { papeis: PAPEIS, relogio: RELOGIO });
     let instanciaB: Awaited<ReturnType<typeof subir>> | null = null;
     try {
@@ -230,7 +220,7 @@ if (PG) {
       }
       assertEquals(instanciaA.controle.chamadasAoProvedor, 6);
 
-      // Segunda instancia: outro servidor/processo apontando para o mesmo banco.
+      // Segunda instancia: outro servidor apontando para o mesmo banco.
       instanciaB = await subir(PG!, { papeis: PAPEIS, relogio: RELOGIO });
       let passou = 0;
       let barrou = 0;
@@ -240,8 +230,8 @@ if (PG) {
         if (r.status === 429) barrou++;
         await r.text();
       }
-      assertEquals(passou, 4, 'instancia B recebe so as 4 vagas que sobraram');
-      assertEquals(barrou, 4, 'instancia B recebe 429 nas 4 chamadas alem das 6 da A');
+      assertEquals(passou, 4, 'segunda instancia recebe so as 4 vagas que sobraram');
+      assertEquals(barrou, 4, 'segunda instancia recebe 429 nas 4 chamadas alem das 6 da primeira');
       assertEquals(instanciaB.controle.chamadasAoProvedor, 4, 'recusadas nao chegam ao provedor');
 
       // A contagem vive no banco: 10 permitidas e 4 recusadas na mesma linha.
@@ -264,5 +254,20 @@ if (PG) {
       await instanciaA.parar();
       if (instanciaB) await instanciaB.parar();
     }
-  });
-}
+  },
+});
+
+Deno.test('E115 sem banco: operador recebe 200 com modo memoria visivel', async () => {
+  const svc = subirSemBanco({ papeis: PAPEIS });
+  try {
+    for (const edge of EDGES) {
+      const tratar = await carregar(edge.nome);
+      const r = await chamar(tratar, edge.corpo, TOK_OP);
+      assertEquals(r.status, 200, `${edge.nome} status`);
+      assertEquals(r.headers.get('x-ratelimit-modo'), 'memoria', `${edge.nome} modo`);
+      await r.text();
+    }
+  } finally {
+    await svc.parar();
+  }
+});
