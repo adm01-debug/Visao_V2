@@ -87,7 +87,7 @@ jobs:
         with:
           deno-version: v1.x
       - name: Testes Deno dos utilitários compartilhados
-        run: deno test --allow-all supabase/functions/_shared/__tests__/
+        run: deno test --allow-all --import-map=supabase/functions/_shared/__tests__/apoio/import_map_e115.json supabase/functions/_shared/__tests__/
 
   unit-tests:
     name: Unit (${{ matrix.os }})

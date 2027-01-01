@@ -347,10 +347,10 @@ async function limpar(
   const r = await rodar(
     basePg,
     null,
-    `alter role ${conta} reset all; ` +
-      `drop schema if exists ${esquema} cascade; ` +
-      `drop owned by ${conta}; ` +
-      `drop role if exists ${conta}; ` +
+    `do $d$ begin alter role ${conta} reset all; exception when others then null; end $d$; ` +
+      `do $d$ begin drop schema if exists ${esquema} cascade; exception when others then null; end $d$; ` +
+      `do $d$ begin drop owned by ${conta}; exception when others then null; end $d$; ` +
+      `do $d$ begin drop role if exists ${conta}; exception when others then null; end $d$; ` +
       `delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}; ` +
       // Depois de uma queda do teste o papel pode ficar sem o schema (o drop
       // owned falha junto): por isso a varredura pelos orfaos deste projeto.
