@@ -98,7 +98,9 @@ for (const nome of OBRIGATORIAS) {
   }
 }
 
-const url = TESTE_LOCAL ? String(envDoTeste.VITE_SUPABASE_URL ?? '').trim() : (env.VITE_SUPABASE_URL ?? '').trim();
+const url = TESTE_LOCAL
+  ? String(envDoTeste.VITE_SUPABASE_URL ?? '').trim()
+  : (env.VITE_SUPABASE_URL ?? '').trim();
 if (TESTE_LOCAL) {
   // URL local do banco de teste: o loopback ja foi conferido acima.
 } else if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
