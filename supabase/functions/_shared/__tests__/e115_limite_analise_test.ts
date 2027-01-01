@@ -16,7 +16,8 @@ interface Edge {
   marca: string;
 }
 
-const JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQcHBwcICAkKDQoNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/';
+const JPEG =
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQcHBwcICAkKDQoNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/';
 const EDGES: Edge[] = [
   { nome: 'analyze-image', corpo: { imageBase64: JPEG }, limite: 10, marca: 'security analyst' },
   {
@@ -53,7 +54,11 @@ const OUTRA_PESSOA = '33333333-3333-4333-8333-333333333333';
 const TOK_OP = jwt(OPERADOR);
 const TOK_VIEW = jwt(VISUALIZADOR);
 const TOK_OUTRA = jwt(OUTRA_PESSOA);
-const PAPEIS = { [OPERADOR]: ['operator'], [VISUALIZADOR]: ['viewer'], [OUTRA_PESSOA]: ['manager'] };
+const PAPEIS = {
+  [OPERADOR]: ['operator'],
+  [VISUALIZADOR]: ['viewer'],
+  [OUTRA_PESSOA]: ['manager'],
+};
 
 const PG = Deno.env.get('E115_PG');
 const RELOGIO = 1798775600;
@@ -61,6 +66,37 @@ const RELOGIO = 1798775600;
 type Tratar = (req: Request) => Response | Promise<Response>;
 
 const carregadas = new Map<string, Tratar>();
+
+// O rateLimiter abre um setInterval de limpeza ao ser importado. O Deno
+// acusa vazamento do timer no primeiro teste que importa a edge. Guardo os
+// timers abertos para limpar no fim de cada teste (o de memoria nao usa esse
+// timer, o de banco nao passa por ele).
+const g = globalThis as unknown as {
+  __e115_timers?: ReturnType<typeof setInterval>[];
+  __e115_setinterval_original?: typeof setInterval;
+};
+if (!g.__e115_setinterval_original) {
+  g.__e115_setinterval_original = setInterval;
+  g.__e115_timers = [];
+  const orig = g.__e115_setinterval_original;
+  (globalThis as unknown as { setInterval: typeof setInterval }).setInterval = ((
+    fn: (...a: unknown[]) => void,
+    ms?: number,
+    ...args: unknown[]
+  ) => {
+    const id = (orig as unknown as (f: unknown, m?: number, ...a: unknown[]) => unknown)(
+      fn,
+      ms,
+      ...args
+    ) as ReturnType<typeof setInterval>;
+    g.__e115_timers!.push(id);
+    return id;
+  }) as unknown as typeof setInterval;
+}
+function fecharTimers(): void {
+  for (const id of g.__e115_timers ?? []) clearInterval(id);
+  if (g.__e115_timers) g.__e115_timers.length = 0;
+}
 
 async function carregar(edge: string): Promise<Tratar> {
   const guardada = carregadas.get(edge);
@@ -70,13 +106,22 @@ async function carregar(edge: string): Promise<Tratar> {
   // A edge chama `Deno.serve` direto: sem o import map o `deno test` subiria
   // servidores reais na porta 8000. Troco o serve por um que guarda o handler,
   // preservando as outras funcoes do Deno.
-  const deno = Deno as unknown as { serve: ((...args: unknown[]) => unknown) | undefined };
-  const original = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original;
+  const deno = Deno as unknown as { serve: ((...args: never[]) => unknown) | undefined };
+  const original = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve })
+    .__e115_deno_serve_original;
   if (!original) {
-    (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original = Deno.serve.bind(Deno);
+    (
+      globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }
+    ).__e115_deno_serve_original = Deno.serve.bind(Deno);
     deno.serve = (handler: Tratar) => {
       g.__e115_handlers!.push(handler);
-      return { finished: Promise.resolve(), close() {}, shutdown: async () => {}, ref() {}, unref() {} };
+      return {
+        finished: Promise.resolve(),
+        close() {},
+        shutdown: async () => {},
+        ref() {},
+        unref() {},
+      };
     };
   }
   const antes = g.__e115_handlers!.length;
@@ -87,36 +132,53 @@ async function carregar(edge: string): Promise<Tratar> {
   return tratar;
 }
 
-function chamar(tratar: Tratar, corpo: Record<string, unknown> | null, token?: string): Promise<Response> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.9' };
+function chamar(
+  tratar: Tratar,
+  corpo: Record<string, unknown> | null,
+  token?: string
+): Promise<Response> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'x-forwarded-for': '203.0.113.9',
+  };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (corpo === null) {
     return Promise.resolve(tratar(new Request('http://local/', { method: 'POST', headers })));
   }
-  return Promise.resolve(tratar(new Request('http://local/', { method: 'POST', headers, body: JSON.stringify(corpo) })));
+  return Promise.resolve(
+    tratar(new Request('http://local/', { method: 'POST', headers, body: JSON.stringify(corpo) }))
+  );
 }
 
 // Sem banco por ultimo: uma queda (real) do banco deixa o limitador em memoria
 // por alguns segundos, e o modo memoria e global ao modulo do limitador.
 for (const edge of EDGES) {
-  Deno.test(`E115 ${edge.nome}: sem token 401, visualizador 403 e provedor nao chamado`, async () => {
-    const svc = PG ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO }) : subirSemBanco({ papeis: PAPEIS });
-    try {
-      const tratar = await carregar(edge.nome);
-      const semToken = await chamar(tratar, edge.corpo);
-      assertEquals(semToken.status, 401);
-      await semToken.text();
-      const viewer = await chamar(tratar, edge.corpo, TOK_VIEW);
-      assertEquals(viewer.status, 403);
-      await viewer.text();
-      assertEquals(svc.controle.chamadasAoProvedor, 0, `${edge.nome} nao pode chamar o provedor`);
-    } finally {
-      await svc.parar();
+  Deno.test(
+    `E115 ${edge.nome}: sem token 401, visualizador 403 e provedor nao chamado`,
+    async () => {
+      const svc = PG
+        ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO })
+        : subirSemBanco({ papeis: PAPEIS });
+      try {
+        const tratar = await carregar(edge.nome);
+        const semToken = await chamar(tratar, edge.corpo);
+        assertEquals(semToken.status, 401);
+        await semToken.text();
+        const viewer = await chamar(tratar, edge.corpo, TOK_VIEW);
+        assertEquals(viewer.status, 403);
+        await viewer.text();
+        assertEquals(svc.controle.chamadasAoProvedor, 0, `${edge.nome} nao pode chamar o provedor`);
+      } finally {
+        await svc.parar();
+        fecharTimers();
+      }
     }
-  });
+  );
 
   Deno.test(`E115 ${edge.nome}: operador abaixo do limite passa e chega ao provedor`, async () => {
-    const svc = PG ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO }) : subirSemBanco({ papeis: PAPEIS });
+    const svc = PG
+      ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO })
+      : subirSemBanco({ papeis: PAPEIS });
     try {
       const tratar = await carregar(edge.nome);
       const r = await chamar(tratar, edge.corpo, TOK_OP);
@@ -130,11 +192,14 @@ for (const edge of EDGES) {
       }
     } finally {
       await svc.parar();
+      fecharTimers();
     }
   });
 
   Deno.test(`E115 ${edge.nome}: corpo vazio e recusado sem chamar o provedor`, async () => {
-    const svc = PG ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO }) : subirSemBanco({ papeis: PAPEIS });
+    const svc = PG
+      ? await subir(PG, { papeis: PAPEIS, relogio: RELOGIO })
+      : subirSemBanco({ papeis: PAPEIS });
     try {
       const tratar = await carregar(edge.nome);
       const r = await chamar(tratar, null, TOK_OP);
@@ -145,6 +210,7 @@ for (const edge of EDGES) {
       assertEquals(svc.controle.chamadasAoProvedor, 0);
     } finally {
       await svc.parar();
+      fecharTimers();
     }
   });
 
@@ -181,6 +247,7 @@ for (const edge of EDGES) {
         await depois.text();
       } finally {
         await svc.parar();
+        fecharTimers();
       }
     },
   });
@@ -205,9 +272,14 @@ for (const edge of EDGES) {
         const status = respostas.map((r) => r.status).sort();
         for (const r of respostas) await r.text();
         assertEquals(status, [200, 429, 429], `${edge.nome} paralelas`);
-        assertEquals(svc.controle.chamadasAoProvedor, edge.limite, 'so a chamada permitida chega ao provedor');
+        assertEquals(
+          svc.controle.chamadasAoProvedor,
+          edge.limite,
+          'so a chamada permitida chega ao provedor'
+        );
       } finally {
         await svc.parar();
+        fecharTimers();
       }
     },
   });
@@ -247,12 +319,23 @@ Deno.test({
       const c = new URL(PG!);
       const p = await new Deno.Command('psql', {
         args: [
-          '-X', '-qAt', '-h', c.hostname, '-p', c.port || '5432', '-U', decodeURIComponent(c.username),
-          '-d', decodeURIComponent(c.pathname.slice(1)), '-c',
+          '-X',
+          '-qAt',
+          '-h',
+          c.hostname,
+          '-p',
+          c.port || '5432',
+          '-U',
+          decodeURIComponent(c.username),
+          '-d',
+          decodeURIComponent(c.pathname.slice(1)),
+          '-c',
           `select quantidade from public.rate_limit_hits where chave = 'analyze-image:u:${OPERADOR}'`,
         ],
         env: { ...Deno.env.toObject(), PGPASSWORD: decodeURIComponent(c.password) },
-        stdin: 'null', stdout: 'piped', stderr: 'piped',
+        stdin: 'null',
+        stdout: 'piped',
+        stderr: 'piped',
       }).output();
       assertEquals(
         new TextDecoder().decode(p.stdout).trim().split(/\r?\n/).pop(),
@@ -261,6 +344,7 @@ Deno.test({
       );
     } finally {
       await instanciaA.parar();
+      fecharTimers();
       if (instanciaB) await instanciaB.parar();
     }
   },
@@ -278,5 +362,6 @@ Deno.test('E115 sem banco: operador recebe 200 com modo memoria visivel', async 
     }
   } finally {
     await svc.parar();
+    fecharTimers();
   }
 });
