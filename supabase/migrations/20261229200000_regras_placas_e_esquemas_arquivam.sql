@@ -87,7 +87,8 @@ $$;
 REVOKE ALL ON FUNCTION public.tabela_arquiva(text) FROM PUBLIC, anon, authenticated;
 
 -- 3. Explicar, ver e desfazer -------------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.resumo_arquivados(
+DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
+CREATE FUNCTION public.resumo_arquivados(
   _tabelas text[],
   _desde timestamptz DEFAULT NULL,
   _ate timestamptz DEFAULT NULL
@@ -132,7 +133,8 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION public.listar_arquivados()
+DROP FUNCTION IF EXISTS public.listar_arquivados();
+CREATE FUNCTION public.listar_arquivados()
 RETURNS TABLE (
   tabela text, quantidade bigint, arquivado_em timestamptz, arquivado_por text, motivo text,
   dono uuid, dono_nome text, nomes text
@@ -201,11 +203,6 @@ BEGIN
       ('public.desarquivar',
        E'  IF _tabela IS NULL\n     OR _tabela NOT IN (''alerts'', ''analysis_history'', ''recognition_logs'', ''zones'', ''zone_events'') THEN\n    RAISE EXCEPTION ''Tabela desconhecida'' USING ERRCODE = ''22023'';\n  END IF;',
        E'  IF NOT public.tabela_arquiva(coalesce(_tabela, '''')) THEN\n    RAISE EXCEPTION ''Tabela desconhecida'' USING ERRCODE = ''22023'';\n  END IF;'),
-      ('public.desarquivar',
-       '    RAISE EXCEPTION ''O canal do gravador já está em uso por outra câmera'' USING ERRCODE = ''23505'';',
-       E'    RAISE EXCEPTION ''%'', CASE _tabela\n'
-       '      WHEN ''registered_plates'' THEN ''Esta placa já foi cadastrada de novo''\n'
-       '      ELSE ''O canal do gravador já está em uso por outra câmera'' END USING ERRCODE = ''23505'';'),
       -- esquema arquivado não admite evento
       ('public.alarm_admit_event',
        'WHERE s.user_id = p_user_id',
