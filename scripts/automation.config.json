@@ -1123,6 +1123,14 @@
       "reason": "Aplica as migrations do zero num Postgres descartavel (PG_SCRATCH_URL) e relata o que falha; mede se um ambiente novo consegue ser reconstruido. Referencias literais: package.json:scripts. O dispatcher nao executa esta operacao."
     },
     {
+      "id": "legacy-f23e6f36c150c2ee",
+      "kind": "legacy",
+      "files": ["scripts/check-migrations-ci.mjs"],
+      "manual": ["node", "scripts/check-migrations-ci.mjs"],
+      "triggers": ["manual"],
+      "reason": "Portao de CI (E220): aplica todas as migrations num Postgres 17 temporario e reprova falha; chamado pelo job migrations-from-scratch de .github/workflows/pr-test-suite.yml com PG_SCRATCH_URL do container. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-check-edge-version",
       "kind": "legacy",
       "files": ["scripts/check-edge-version.mjs"],
