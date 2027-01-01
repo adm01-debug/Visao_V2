@@ -1,4 +1,4 @@
--- Excluir arquiva: gravadores, câmeras e pessoas (20261229180000).
+-- Excluir arquiva: gravadores, câmeras e pessoas (20270101024000).
 --
 -- Prova: gravador leva as câmeras, câmera leva as zonas e as configurações saem das telas; pessoa leva os
 -- rostos; nada é apagado em cascata; nada novo entra para o que está arquivado; desfazer devolve o
@@ -98,7 +98,7 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', adm, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
   SELECT count(*) INTO n FROM public.listar_arquivados() WHERE dono = dona;
-  IF n <> 2 THEN RAISE EXCEPTION 'FALHA lista do administrador: % itens (esperado gravador e pessoa)', n; END IF;
+  IF n <> 3 THEN RAISE EXCEPTION 'FALHA lista do administrador: % itens (esperado zona, gravador e pessoa; a câmera foi com o gravador)', n; END IF;
   BEGIN
     PERFORM public.desarquivar('cameras', l.arquivado_em, dona)
        FROM public.listar_arquivados() l WHERE l.dono = dona AND l.tabela = 'nvrs';
