@@ -514,7 +514,6 @@ jobs:
             failed=1
           fi
 
-
           if [ "$failed" -ne 0 ]; then
             {
               echo "## ❌ Suíte bloqueada"

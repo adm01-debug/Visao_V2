@@ -35,7 +35,9 @@ if (recusa) {
   process.exit(1);
 }
 if (!temPsql()) {
-  console.error('::error::check-migrations-ci: psql nao encontrado no PATH — sem ele nao ha medicao.');
+  console.error(
+    '::error::check-migrations-ci: psql nao encontrado no PATH — sem ele nao ha medicao.'
+  );
   process.exit(1);
 }
 if (!/\/postgres(\?|$)/.test(URL)) {
@@ -46,14 +48,22 @@ if (!/\/postgres(\?|$)/.test(URL)) {
 }
 
 if (!existsSync(DIR_MIGRATIONS)) {
-  console.error('::error::check-migrations-ci: pasta ' + DIR_MIGRATIONS + ' nao existe — zero migrations nao e sucesso.');
+  console.error(
+    '::error::check-migrations-ci: pasta ' +
+      DIR_MIGRATIONS +
+      ' nao existe — zero migrations nao e sucesso.'
+  );
   process.exit(1);
 }
 const arquivos = readdirSync(DIR_MIGRATIONS)
   .filter((f) => f.endsWith('.sql'))
   .sort();
 if (arquivos.length === 0) {
-  console.error('::error::check-migrations-ci: nenhum .sql em ' + DIR_MIGRATIONS + ' — zero migrations nao e sucesso.');
+  console.error(
+    '::error::check-migrations-ci: nenhum .sql em ' +
+      DIR_MIGRATIONS +
+      ' — zero migrations nao e sucesso.'
+  );
   process.exit(1);
 }
 
@@ -141,9 +151,20 @@ for (const f of arquivos) {
 }
 
 const total = arquivos.length;
-console.log('Migrations aplicadas: ' + aplicadas + ' de ' + total + ' arquivos (Postgres temporario).');
+console.log(
+  'Migrations aplicadas: ' + aplicadas + ' de ' + total + ' arquivos (Postgres temporario).'
+);
 for (const f of falhas) {
-  console.error('::error file=' + DIR_MIGRATIONS + '/' + f.arquivo + '::migration falhou: ' + f.arquivo + ' — ' + f.erro);
+  console.error(
+    '::error file=' +
+      DIR_MIGRATIONS +
+      '/' +
+      f.arquivo +
+      '::migration falhou: ' +
+      f.arquivo +
+      ' — ' +
+      f.erro
+  );
 }
 if (falhas.length > 0) {
   console.error('FALHOU: ' + falhas[0].arquivo + ' — ' + falhas[0].erro);
