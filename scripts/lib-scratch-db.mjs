@@ -16,7 +16,43 @@ import { join } from 'node:path';
 export const DIR_MIGRATIONS = 'supabase/migrations';
 
 /** Ambiente que o Supabase Cloud ja oferece antes da 1a migration do projeto. */
-export const BOOTSTRAP = `
+export const DUBLES_PG_CRON_NET = `
+-- pg_cron / pg_net nao existem num Postgres puro; dubles para a migration nao morrer por isso
+create schema if not exists cron;
+create table if not exists cron.job (
+  jobid bigserial primary key, schedule text, command text, nodename text default 'localhost',
+  nodeport int default 5432, database text, username text, active boolean default true, jobname text);
+create table if not exists cron.job_run_details (
+  jobid bigint, runid bigserial primary key, job_pid int, database text, username text,
+  command text, status text, return_message text, start_time timestamptz, end_time timestamptz);
+create or replace function cron.schedule(job_name text, schedule text, command text) returns bigint
+  language sql as $$ insert into cron.job(jobname, schedule, command) values (job_name, schedule, command) returning jobid $$;
+create or replace function cron.schedule(schedule text, command text) returns bigint
+  language sql as $$ insert into cron.job(schedule, command) values (schedule, command) returning jobid $$;
+create or replace function cron.unschedule(job_name text) returns boolean
+  language sql as $$ delete from cron.job where jobname = job_name; select true $$;
+create or replace function cron.unschedule(job_id bigint) returns boolean
+  language sql as $$ delete from cron.job where jobid = job_id; select true $$;
+create or replace function cron.alter_job(job_id bigint, schedule text default null, command text default null,
+  database text default null, username text default null, active boolean default null) returns void
+  language sql as $$ update cron.job set schedule = coalesce(alter_job.schedule, job.schedule),
+    command = coalesce(alter_job.command, job.command) where jobid = job_id $$;
+create or replace function cron.alter_job(job_id integer, schedule text default null, command text default null,
+  database text default null, username text default null, active boolean default null) returns void
+  language sql as $$ update cron.job set schedule = coalesce(alter_job.schedule, job.schedule),
+    command = coalesce(alter_job.command, job.command) where jobid = job_id $$;
+create schema if not exists net;
+create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint
+  language sql as $$ select 1::bigint $$;
+create or replace function net.http_get(url text, params jsonb default '{}'::jsonb,
+  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint
+  language sql as $$ select 1::bigint $$;
+create table if not exists vault.decrypted_secrets (
+  id uuid default gen_random_uuid(), name text, decrypted_secret text);
+`;
+
+export const BOOTSTRAP_SQL = (comDubles = true) => `
 create schema if not exists extensions;
 -- No Supabase Cloud pgcrypto e uuid-ossp moram em \`extensions\`, nao em \`public\`:
 -- as migrations chamam \`extensions.digest(...)\` e \`extensions.gen_random_bytes(...)\`.
@@ -69,40 +105,10 @@ create table if not exists storage.objects (
 create or replace function storage.foldername(name text) returns text[] language sql immutable as
   $$ select string_to_array(name, '/') $$;
 grant usage on schema auth, storage, extensions, public to anon, authenticated, service_role;
--- pg_cron / pg_net nao existem num Postgres puro; dubles para a migration nao morrer por isso
-create schema if not exists cron;
-create table if not exists cron.job (
-  jobid bigserial primary key, schedule text, command text, nodename text default 'localhost',
-  nodeport int default 5432, database text, username text, active boolean default true, jobname text);
-create table if not exists cron.job_run_details (
-  jobid bigint, runid bigserial primary key, job_pid int, database text, username text,
-  command text, status text, return_message text, start_time timestamptz, end_time timestamptz);
-create or replace function cron.schedule(job_name text, schedule text, command text) returns bigint
-  language sql as $$ insert into cron.job(jobname, schedule, command) values (job_name, schedule, command) returning jobid $$;
-create or replace function cron.schedule(schedule text, command text) returns bigint
-  language sql as $$ insert into cron.job(schedule, command) values (schedule, command) returning jobid $$;
-create or replace function cron.unschedule(job_name text) returns boolean
-  language sql as $$ delete from cron.job where jobname = job_name; select true $$;
-create or replace function cron.unschedule(job_id bigint) returns boolean
-  language sql as $$ delete from cron.job where jobid = job_id; select true $$;
-create or replace function cron.alter_job(job_id bigint, schedule text default null, command text default null,
-  database text default null, username text default null, active boolean default null) returns void
-  language sql as $$ update cron.job set schedule = coalesce(alter_job.schedule, job.schedule),
-    command = coalesce(alter_job.command, job.command) where jobid = job_id $$;
-create or replace function cron.alter_job(job_id integer, schedule text default null, command text default null,
-  database text default null, username text default null, active boolean default null) returns void
-  language sql as $$ update cron.job set schedule = coalesce(alter_job.schedule, job.schedule),
-    command = coalesce(alter_job.command, job.command) where jobid = job_id $$;
-create schema if not exists net;
-create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
-  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint
-  language sql as $$ select 1::bigint $$;
-create or replace function net.http_get(url text, params jsonb default '{}'::jsonb,
-  headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint
-  language sql as $$ select 1::bigint $$;
-create table if not exists vault.decrypted_secrets (
-  id uuid default gen_random_uuid(), name text, decrypted_secret text);
+${comDubles ? DUBLES_PG_CRON_NET : ''}
 `;
+
+export const BOOTSTRAP = BOOTSTRAP_SQL(true);
 
 /**
  * Erros que vem do Postgres descartavel, nao do repo. Contar como defeito do
@@ -137,11 +143,19 @@ export function recusaAlvo(url) {
   return null;
 }
 
+/**
+ * Binario do psql: `PGBIN` (usado quando o cliente e instalado fora do PATH,
+ * ex.: `pg_config --bindir` no runner do GitHub) ou `psql` do PATH.
+ */
+export function binPsql() {
+  return process.env.PGBIN ? join(process.env.PGBIN, 'psql') : 'psql';
+}
+
 export function psql(conn, extra) {
   try {
     return {
       ok: true,
-      saida: execFileSync('psql', [conn, '-v', 'ON_ERROR_STOP=1', '-q', ...extra], {
+      saida: execFileSync(binPsql(), [conn, '-v', 'ON_ERROR_STOP=1', '-q', ...extra], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
       }),
@@ -162,7 +176,7 @@ export function psql(conn, extra) {
 
 export function temPsql() {
   try {
-    execFileSync('sh', ['-c', 'command -v psql'], { stdio: 'ignore' });
+    execFileSync(binPsql(), ['--version'], { stdio: 'ignore' });
     return true;
   } catch {
     return false;
@@ -176,13 +190,13 @@ export function temPsql() {
  * Devolve `{ url, alvo, nome, aplicar, derrubar, arquivos }`; quem chamou e
  * responsavel por `derrubar()` (use `finally`).
  */
-export function montarBanco(url, prefixo = 'visao_scratch') {
+export function montarBanco(url, prefixo = 'visao_scratch', dubles = true) {
   const banco = `${prefixo}_${process.pid}`;
   const base = url.replace(/\/[^/]*$/, '');
   const alvo = `${base}/${banco}`;
   const tmp = mkdtempSync(join(tmpdir(), 'scratch-db-'));
   const arqBootstrap = join(tmp, 'bootstrap.sql');
-  writeFileSync(arqBootstrap, BOOTSTRAP);
+  writeFileSync(arqBootstrap, BOOTSTRAP_SQL(dubles));
 
   const derrubar = () => psql(url, ['-c', `drop database if exists ${banco}`]);
   derrubar();
