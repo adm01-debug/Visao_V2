@@ -466,4 +466,8 @@
     ('20261229170000', 'procedencia_no_atestado'),
     ('20261229171000', 'latencia_alerta_ate_aviso'),
     ('20261229180000', 'cabecalho_cron_fila_de_email'),
-    ('20261231090000', 'e128_registro_conciliado')
+    ('20261230203000', 'fase_dos_crons_de_15min_e_diarios'),
+    ('20261231090000', 'e128_registro_conciliado'),
+    ('20261231193000', 'veiculo_visitante_aceito'),
+    ('20261231194500', 'gravacao_favorita_e_vista'),
+    ('20261231230000', 'relatorio_mensal_do_dia_1')

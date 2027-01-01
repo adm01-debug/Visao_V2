@@ -500,19 +500,33 @@ BEGIN
     ('20261229170000', 'procedencia_no_atestado'),
     ('20261229171000', 'latencia_alerta_ate_aviso'),
     ('20261229180000', 'cabecalho_cron_fila_de_email'),
-    ('20261231090000', 'e128_registro_conciliado')
+    ('20261230203000', 'fase_dos_crons_de_15min_e_diarios'),
+    ('20261231090000', 'e128_registro_conciliado'),
+    ('20261231193000', 'veiculo_visitante_aceito'),
+    ('20261231194500', 'gravacao_favorita_e_vista'),
+    ('20261231230000', 'relatorio_mensal_do_dia_1')
   ;
   SELECT count(*) INTO esperadas FROM _e128;
-  IF esperadas <> 469 THEN
-    RAISE EXCEPTION 'E128: lista com % linhas, esperado 469; abortando', esperadas;
+  IF esperadas <> 473 THEN
+    RAISE EXCEPTION 'E128: lista com % linhas, esperado 473; abortando', esperadas;
   END IF;
 
+  CREATE TABLE IF NOT EXISTS supabase_migrations.e128_inseridas (
+    version text PRIMARY KEY
+  );
+  REVOKE ALL ON supabase_migrations.e128_inseridas FROM PUBLIC, anon, authenticated;
   SELECT string_agg(e.versao, ', ' ORDER BY e.versao) INTO ausentes
   FROM _e128 e
   WHERE NOT EXISTS (SELECT 1 FROM supabase_migrations.schema_migrations m WHERE m.version = e.versao);
-  INSERT INTO supabase_migrations.schema_migrations (version, name)
-  SELECT versao, nome FROM _e128
-  WHERE versao <> '20261231090000'  -- ela propria entra pela execucao da migration, nao pela lista
+  WITH i AS (
+    INSERT INTO supabase_migrations.schema_migrations (version, name)
+    SELECT versao, nome FROM _e128
+    WHERE versao <> '20261231090000'  -- ela propria entra pela execucao da migration, nao pela lista
+    ON CONFLICT (version) DO NOTHING
+    RETURNING version
+  )
+  INSERT INTO supabase_migrations.e128_inseridas (version)
+  SELECT version FROM i
   ON CONFLICT (version) DO NOTHING;
   GET DIAGNOSTICS inseridas = ROW_COUNT;
 

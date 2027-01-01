@@ -52,9 +52,9 @@ node scripts/e128/montar-lista.mjs            # regenera supabase/e128/versoes_c
 node scripts/e128/montar-lista.mjs --conferir # falha se a lista commitada estiver desatualizada
 ```
 
-Resultado atual: **485 arquivos → 469 confirmados, 16 recusados**.
+Resultado atual: **491 arquivos → 473 confirmados, 18 recusados** (o snapshot e de 2026-12-30; as 4 versoes novas da main entraram na lista na regeneracao de 2027-01-01).
 
-## As 16 recusadas
+## As 18 recusadas
 
 ### Já resolvidas por migrations pendentes (entram quando a #959 aplicar)
 
@@ -73,6 +73,8 @@ liberação**. Elas entram no registro quando forem aplicadas — não precisam 
 | ---------------- | ----------------------------------------------------- | ---------------- | ----------------------------------------------- |
 | `20261218100000` | `20261218100000_kpi_goals_metas_de_produtividade.sql` | kpi_goals        | -                                               |
 | `20261226180000` | `20261226180000_rate_limit_persistente.sql`           | rate_limit_hits  | consume_rate_limit, limpar_rate_limit_expirados |
+| `20261230200000` | `20261230200000_e116_cadastros_arquivam.sql`          | -                | arquivar_cadastro, desarquivar_cadastro         |
+| `20261231190000` | `20261231190000_ver_e_desfazer_veiculos_arquivados.sql` | -              | desarquivar_cadastro, listar_veiculos_arquivados |
 
 - `20261218100000_kpi_goals_metas_de_produtividade` — `src/hooks/useKpiGoals.ts` chama
   `supabase.from('kpi_goals')` e **lança erro** (não devolve lista vazia). A página de metas falha
@@ -113,13 +115,16 @@ select count(*) from supabase_migrations.schema_migrations;
 -- ver supabase/e128/versoes_confirmadas.sqlinc para a lista que entra
 ```
 
-Depois de aplicar, a lista das 16 acima é o que resta. Cada uma precisa de decisão:
+Depois de aplicar, a lista das 18 acima é o que resta. Cada uma precisa de decisão:
 aplicar (após conferir se o objeto faz falta) ou aposentar de vez.
 
 ## Rollback
 
-`supabase/volta/20261231090000_e128_registro.volta.sql` remove do registro **exatamente** as 469
-versões desta lista, pela mesma lista embutida. Não toca em nada anterior.
+`supabase/volta/20261231090000_e128_registro.volta.sql` remove do registro **exatamente** as
+versões que esta migration inseriu de fato. A ida anota cada versão inserida na tabela
+`supabase_migrations.e128_inseridas` (sem acesso para `PUBLIC`, `anon` e `authenticated`); a volta
+apaga só o que está nessa tabela e a derruba em seguida. Versão que já estava no registro antes da
+E128 fica intacta.
 
 Atenção: desfazer deixa o registro cego outra vez. Se alguém rodar `db push` nesse estado, ele
 reaplica o DDL dessas versões.
