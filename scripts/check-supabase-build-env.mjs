@@ -22,6 +22,7 @@
  * Falhar o build é de propósito: um deploy que não boota é pior que um deploy
  * que não acontece.
  */
+import { readFileSync } from 'node:fs';
 import { loadEnv } from 'vite';
 
 const MODE = process.env.NODE_ENV === 'development' ? 'development' : 'production';
@@ -57,10 +58,37 @@ for (const nome of Object.keys(process.env)) {
 }
 const env = loadEnv(MODE, process.cwd(), '');
 
+// Modo de teste do job E2E (e2e-playwright.yml): o banco local de teste sobe em
+// http://localhost:54531 e o gate recusaria a URL local. O workflow declara
+// VITE_BUILD_ENV_MODO=test e VITE_BUILD_ENV_OVERRIDE_LOCAL=<e2e-env.json>, o mesmo
+// arquivo de onde as VITE_* sairam para o GITHUB_ENV. O modo de leitura dos arquivos
+// .env continua "production" (MODE); so o valor esperado da URL muda. Sem o arquivo
+// ou com a URL fora do loopback, o gate continua recusando como sempre.
+const TESTE_LOCAL = process.env.VITE_BUILD_ENV_MODO === 'test';
+const URL_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):\d{1,5}$/;
+const OVERRIDE_LOCAL = (process.env.VITE_BUILD_ENV_OVERRIDE_LOCAL ?? '').trim();
+let envDoTeste = {};
+if (TESTE_LOCAL) {
+  let bruto = '';
+  try {
+    bruto = readFileSync(OVERRIDE_LOCAL, 'utf8');
+  } catch {
+    bruto = '';
+  }
+  try {
+    envDoTeste = JSON.parse(bruto).env ?? {};
+  } catch {
+    envDoTeste = {};
+  }
+  if (!URL_LOCAL.test(String(envDoTeste.VITE_SUPABASE_URL ?? ''))) {
+    envDoTeste = {};
+  }
+}
+
 const falhas = [];
 
 for (const nome of OBRIGATORIAS) {
-  const valor = (env[nome] ?? '').trim();
+  const valor = (TESTE_LOCAL ? (envDoTeste[nome] ?? '') : (env[nome] ?? '')).trim();
   if (!valor) {
     falhas.push(
       `${nome} resolve para vazio no modo "${MODE}". ` +
@@ -70,8 +98,10 @@ for (const nome of OBRIGATORIAS) {
   }
 }
 
-const url = (env.VITE_SUPABASE_URL ?? '').trim();
-if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
+const url = TESTE_LOCAL ? String(envDoTeste.VITE_SUPABASE_URL ?? '').trim() : (env.VITE_SUPABASE_URL ?? '').trim();
+if (TESTE_LOCAL) {
+  // URL local do banco de teste: o loopback ja foi conferido acima.
+} else if (url && !/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(url)) {
   falhas.push(
     `VITE_SUPABASE_URL = "${url}" não tem a forma https://<ref>.supabase.co ` +
       `(<ref> = 20 caracteres minúsculos/dígitos).`
