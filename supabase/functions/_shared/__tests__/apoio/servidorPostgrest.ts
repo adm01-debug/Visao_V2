@@ -58,10 +58,21 @@ async function rodar(
   sql: string
 ): Promise<{ ok: boolean; saida: string }> {
   const c = conexao(basePg);
+  // No Supabase o `postgres` nao e superusuario e nao faz SET ROLE; `supabase_admin` faz.
+  const admin = Deno.env.get('E115_PG_ADMIN');
+  const cAdmin = admin ? conexao(admin) : c;
   const env: Record<string, string> = {};
   for (const [k, v] of Object.entries(Deno.env.toObject())) env[k] = v;
-  if (conta) env.PGOPTIONS = `-c role=${conta}`;
-  env.PGPASSWORD = c.password;
+  if (conta) {
+    env.PGOPTIONS = `-c role=${conta}`;
+    env.PGHOST = cAdmin.host;
+    env.PGPORT = cAdmin.port;
+    env.PGUSER = cAdmin.user;
+    env.PGPASSWORD = cAdmin.password;
+    env.PGDATABASE = cAdmin.db;
+  } else {
+    env.PGPASSWORD = c.password;
+  }
   const r = await new Deno.Command(
     'psql',
     {
@@ -106,12 +117,13 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
 
   const preparo = await rodar(
     basePg,
-    null,
+    conta,
     `create role ${conta} login nosuperuser nocreatedb nocreaterole noinherit; ` +
+      // O esquema nasce do dono e o search_path e da propria conta (ALTER ... SET
+      // feito por ela), para funcionar tambem quando a conexao nao e superusuario.
       `grant usage on schema public to ${conta}; ` +
-      `create schema ${esquema} authorization ${conta}; ` +
-      `alter role ${conta} set search_path = ${esquema}; ` +
-      `grant create, usage on schema ${esquema} to ${conta}`
+      `grant create on database ${conexao(basePg).db} to ${conta}; ` +
+      `create schema ${esquema} authorization ${conta}`
   );
   if (!preparo.ok) throw new Error(`preparo do banco de apoio falhou: ${preparo.saida}`);
 
@@ -119,6 +131,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     basePg,
     conta,
     `create type ${esquema}.claim as (sub text); ` +
+      // search_path da propria conta de apoio.
+      `select set_config('search_path', '${esquema}', false); ` +
       `create table ${esquema}.user_roles (user_id text, role text); ` +
       `insert into ${esquema}.user_roles select e.key, r from jsonb_each(${dolar(JSON.stringify(controle.papeis))}::jsonb) e(key, value), jsonb_array_elements_text(e.value) r; ` +
       `create function ${esquema}.auth_get_claims(token text) returns setof ${esquema}.claim language sql stable security definer set search_path = ${esquema} as ${dolar("select value from jsonb_each_text(" + dolar(JSON.stringify(controle.tokens)) + "::jsonb) where key = token")}; ` +
@@ -327,7 +341,7 @@ async function limpar(
   const r = await rodar(
     basePg,
     null,
-    `drop schema if exists ${esquema} cascade; drop owned by ${conta}; drop role if exists ${conta}; delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}`
+    `alter role ${conta} reset all; drop schema if exists ${esquema} cascade; drop owned by ${conta}; drop role if exists ${conta}; delete from public.rate_limit_hits where chave like '%${conta}%'${porUsuario}`
   );
   if (!r.ok) console.warn('limpeza do apoio falhou:', r.saida.slice(0, 200));
 }
@@ -347,10 +361,43 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
   };
   const json = (corpo: unknown, status = 200) =>
     new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+  const subDoToken = (req: Request): string => {
+    const autorizacao = req.headers.get('Authorization') ?? '';
+    const token = autorizacao.startsWith('Bearer ') ? autorizacao.slice(7).trim() : '';
+    const entrada = controle.tokens[token];
+    if (entrada) return entrada;
+    try {
+      const pedaco = token.split('.')[1] ?? '';
+      const b64 = pedaco.replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0));
+      const doJwt = JSON.parse(new TextDecoder().decode(bytes)) as { sub?: string; exp?: number };
+      const agora = Math.floor(Date.now() / 1000);
+      return doJwt.sub && Number(doJwt.exp ?? 0) > agora ? doJwt.sub : '';
+    } catch {
+      return '';
+    }
+  };
   const handler = async (req: Request): Promise<Response> => {
     const u = new URL(req.url);
+    if (u.pathname === '/auth/v1/user' || u.pathname === '/auth/v1/claims') {
+      const sub = subDoToken(req);
+      if (!sub) return json({ msg: 'invalid JWT' }, 401);
+      if (u.pathname === '/auth/v1/user') {
+        return json({ id: sub, sub, role: 'authenticated', email: sub + '@exemplo.test', aud: 'authenticated' });
+      }
+      return json({ claims: { sub, role: 'authenticated', email: sub + '@exemplo.test' } });
+    }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
       return json({ code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' }, 404);
+    }
+    if (u.pathname === '/rest/v1/user_roles') {
+      const sub = subDoToken(req);
+      const alvo = u.searchParams.get('user_id') ?? '';
+      const linhaPedida = /eq\.(.*)$/.exec(alvo)?.[1] ?? '';
+      const papel = sub && (!linhaPedida || linhaPedida === sub) ? controle.papeis[sub] ?? [] : [];
+      const select = u.searchParams.get('select') ?? 'role';
+      const campos = select.split(',').map((c) => c.trim()).filter(Boolean);
+      return json(papel.map((r) => Object.fromEntries(campos.map((c) => [c, c === 'role' ? r : sub]))));
     }
     if (u.pathname.startsWith('/rest/v1/')) {
       return json({ code: 'PGRST205', message: 'relacao fora do apoio sem banco' }, 404);
