@@ -75,7 +75,7 @@ async function carregar(edge: string): Promise<Tratar> {
   // A edge chama `Deno.serve` direto: sem o import map o `deno test` subiria
   // servidores reais na porta 8000. Troco o serve por um que guarda o handler,
   // preservando as outras funcoes do Deno.
-  const deno = Deno as unknown as { serve: ((...args: unknown[]) => unknown) | undefined };
+  const deno = Deno as unknown as { serve: ((...args: never[]) => unknown) | undefined };
   const original = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve })
     .__e115_deno_serve_original;
   if (!original) {
