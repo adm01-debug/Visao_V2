@@ -213,45 +213,43 @@ passam despercebidas justamente por isso.
 
 ---
 
-## R7 — Publicação automática de edge function parada (medido em 2026-12-31)
+## R7 — Publicação de edge function parada (medido em 2027-01-01, E114)
 
-E114 pedia "publicar funções sozinho". Medição de hoje, no projeto `pmzxbffnbenkmzpnbehb`:
+Medição nova feita por `copilot/visao-v2` em 2027-01-01 20:10 UTC, sem alterar nada em produção.
 
-| O que se mediu                                            | Como                                                             | Resultado                                                |
-| --------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
-| Edges no repositório × edges publicadas                   | `supabase functions list` contra `supabase/functions/*/index.ts` | **89 × 89, nenhuma faltando e nenhuma órfã**             |
-| Edges atrasadas em relação ao commit da `main`            | `node scripts/check-edge-version.mjs`                            | **67 em dia, 22 atrasadas** (até 38 h), 0 sem publicação |
-| Última execução do `deploy-edges.yml` que tentou publicar | run `52781032895`, commit de 2026-12-30                          | **vermelha**                                             |
+| O que se mediu                          | Como                                                                                                               | Resultado                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edges no repositório × edges publicadas | API de conteúdo do GitHub (`supabase/functions/*`, `ref=main`) × `GET /v1/projects/pmzxbffnbenkmzpnbehb/functions` | 89 × 89 (sem `_shared`); nenhuma faltando, nenhuma sobrando                                                                                  |
+| Funções atrasadas                       | `updated_at` de cada função × commits da `main` desde a última publicação (29/12 14:46 UTC)                        | **22 atrasadas**, todas publicadas em 29/12 08:39 ou 11:01 e alteradas depois por commits de 30/12 e 01/01                                   |
+| Funções publicadas depois da #1020      | mesma API                                                                                                          | nenhuma: a última é `send-alert-notification` v16 e `process-frame` v10, ambas de 29/12 14:46                                                |
+| Registro de migrations em produção      | `GET` na Management API (somente leitura), `supabase_migrations.schema_migrations`                                 | **66 registradas**; 432 dos 498 arquivos de `supabase/migrations` não têm registro — o mesmo motivo da R3                                    |
+| Endereço oficial                        | `curl` sem cookies                                                                                                 | `https://visao-v2-kappa.vercel.app` → HTTP 200, `server: Vercel`, sem login; `/version.json` com `buildId af258d1d6ccb` (19:34 UTC de 01/01) |
+| Endereço alternativo                    | `curl` sem cookies                                                                                                 | `visao-v2-promo-brindes-2027.vercel.app` → 302 para `vercel.com/sso-api` (não é o oficial)                                                   |
 
-**Causa da vermelha (`deploy-edges.yml`, job _Publicar (ambiente com aprovacao)_):** o step _Recusar quando
-houver migration pendente_ declarava `TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}` mas **não** exportava
-`SUPABASE_ACCESS_TOKEN`, que é a variável que o `supabase link` lê. Resultado real do log:
-`Access token not provided. Supply an access token by running 'supabase login' or setting the
-SUPABASE_ACCESS_TOKEN environment variable.` → exit 1. O step seguinte (_Publicar as edges alteradas_) tem
-o mesmo defeito: `supabase functions deploy` também só lê `SUPABASE_ACCESS_TOKEN`, então mesmo passando o
-passo anterior publicaria nada. A guarda de "token ausente" e o skip com `::warning::` existiam, mas olhavam
-`$TOKEN` — variável que o CLI ignora — e por isso o workflow **parecia** desligado de propósito enquanto na
-verdade quebrava.
+Os 22 atrasados são: `analyze-image`, `analyze-license-plate`, `camera-credentials-vault`, `camera-io-control`, `compare-faces`,
+`detect-behavior`, `detect-faces`, `frame-producer`, `generate-face-encoding`, `health`, `insightface-migrate-batch`,
+`onvif-event-puller`, `ptz-backends-test`, `ptz-onvif-discover`, `ptz-presets-import`, `public-api`, `rtsp-revalidate-scheduler`,
+`send-telegram`, `stream-health-probe`, `timelapse-capture`, `timelapse-render`, `webhook-retry`. A lista vem de quem alterou
+cada edge depois da última publicação (incluindo `_shared`); **não** foi rodado o `funcoes_no_ar.py` (o WSL está fora nesta
+sessão) — a data de publicação sozinha não prova conteúdo igual, por isso o número é a contagem pela data, a mesma
+metodologia da R7 anterior (22 atrasadas).
 
-Corrigido no mesmo PR: os dois passos usam só `SUPABASE_ACCESS_TOKEN` (declarada e exportada com esse nome).
+**Por que nada foi publicado:** (1) o workflow `deploy-edges.yml` (main, lido agora) recusa publicar com migration pendente:
+o passo _Recusar quando houver migration pendente_ roda `supabase db diff --linked` e, com 432 migrations sem registro, o
+resultado é drift; a correção do token entrou na #1020 (`de93666395`, 31/12 15:23 UTC); (2) o ambiente `production` tem
+`Required reviewers` com o usuário `adm01-debug`; o run `53073173285` (head `dbdbb2ee`, 01/01 02:03 UTC, contém a #1020)
+está `pending` aguardando esse aprovador. Os 4 runs anteriores foram cancelados (`53022999405`, `52964139522`,
+`52940578399`, `52935282262`); o run `52799183271` (head `ee55217257`, 30/12 17:09 UTC) está `waiting` com o mesmo
+aprovador.
 
-Depois disso o job passa a depender de outras duas coisas, ambas medidas e **não** alteradas aqui:
+**O que a #841 ainda acrescenta:** foi conferida e está **superada** — ela publica as edges alteradas na main e impede a
+recaída (E027), mas o `deploy-edges.yml` dela é em outro arquivo (`deploy-functions.yml`) e o ramo está divergido da main
+(181 commits atrás, conflito). Não fechar nem juntar sem decisão do coordenador.
 
-1. **Migration pendente.** O step mede com `supabase db diff --linked`. Rodado à mão hoje, o comando devolve
-   **150 KB de drift** com 735 comandos — 24 `drop table` (incluindo as partições `plate_detections_m2027_*`
-   e `recognition_logs_m2027_*`), 154 `drop index`, 100 `drop policy`, 65 `drop trigger`, 40 `drop function`.
-   É exatamente a consequência prevista na R3: as migrations não estão registradas em `schema_migrations`
-   (62 de 485), então o CLI relê o repositório como "o banco não tem quase nada". O bloco **não pode** ser
-   aplicado — ele apagaria tabelas de histórico, o que a regra do dono proíbe. Enquanto o registro não for
-   consertado (`supabase migration repair`, que exige marca do dono), o step **deve** recusar: é o
-   comportamento certo, só o motivo aparente é outro.
-2. **Aprovador do ambiente `production`.** O job `trava` pula a publicação quando o ambiente não tem
-   _Required reviewers_. Dois runs estão presos (`waiting`) desde 2026-12-30 e um segue `pending` há 6 h:
-   isso é o ambiente esperando aprovação humana, não defeito de código.
-
-**O que continua fora do alcance deste repositório (E114, parte de dono):** o endereço único sem o login da
-Vercel e o "publicar sozinho" do site dependem de configuração da conta Vercel (`vercel.json` só desliga o
-deploy automático para `claude/**`, `copilot/**` etc.). Registrar no mural, não tentar pela API.
+**Pedido ao dono (itens 12 da ordem E114):** a) resolver o registro das migrations (#967/E128) se a trava ainda recusar;
+b) descartar o run antigo (não contém a #1020); c) aprovar um run novo a partir da main atual que cubra **todas** as
+atrasadas; d) decidir se o ambiente `production` continua exigindo aprovador — com ele, cada publicação espera uma pessoa;
+sem ele, a main vai direto ao ar.
 
 ---
 
