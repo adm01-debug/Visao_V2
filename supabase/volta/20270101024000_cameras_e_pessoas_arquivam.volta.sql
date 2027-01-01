@@ -206,6 +206,10 @@ DECLARE
 BEGIN
   IF to_regclass('public.gatilhos_20261229190000_antes') IS NULL THEN RETURN; END IF;
   FOR _g IN SELECT tabela, tgname, definicao FROM public.gatilhos_20261229190000_antes LOOP
+    -- partição (recognition_logs): o gatilho mora na mãe; o DROP aqui é recusado pelo Postgres.
+    IF EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = ('public.' || _g.tabela)::regclass) THEN
+      CONTINUE;
+    END IF;
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _g.tgname, _g.tabela);
     EXECUTE _g.definicao;
   END LOOP;
@@ -216,6 +220,7 @@ DROP FUNCTION IF EXISTS public.desarquivar(text, timestamptz, uuid);
 DROP FUNCTION IF EXISTS public.listar_arquivados();
 DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
 DROP FUNCTION IF EXISTS public.camera_arquivada(uuid) CASCADE;
+DROP FUNCTION IF EXISTS public.camera_arquivada(text) CASCADE;
 -- Esta migration fez "CREATE OR REPLACE" nesta função (que já existia desde a
 -- 20261229172000), então a definição anterior está guardada e volta na restauração abaixo.
 -- Só sai se nenhum gatilho de outra entrega usa (senão o banco recusa): quem usa é devolvido
@@ -388,7 +393,10 @@ END $$;
 -- Devolve as três funções de arquivamento ao texto da 20261229172000_limpar_dados_arquiva: a
 -- entrega as tinha trocado e o desfazer as apagava, o que deixava ninguém desarquivando alerta.
 -- registered_persons continua com archived_* (20261230200000): o filtro de lá vale para ela.
-CREATE OR REPLACE FUNCTION public.resumo_arquivados(
+-- DROP antes do CREATE: a entrega tirou o DEFAULT de _tabelas; CREATE OR REPLACE recusa
+-- ("cannot remove parameter defaults from existing function").
+DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
+CREATE FUNCTION public.resumo_arquivados(
   _tabelas text[],
   _desde timestamptz DEFAULT NULL,
   _ate timestamptz DEFAULT NULL

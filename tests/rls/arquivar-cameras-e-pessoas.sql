@@ -21,9 +21,9 @@ INSERT INTO public.cameras (id, user_id, name, location, nvr_id, channel_number)
    'a8000000-0000-4000-8000-00000000000a', 1);
 INSERT INTO public.timelapse_configs (user_id, camera_id) VALUES
   ('a8000000-0000-4000-8000-000000000001', 'a8000000-0000-4000-8000-00000000000c');
-INSERT INTO public.zones (id, camera_id, user_id, name, points) VALUES
+INSERT INTO public.zones (id, camera_id, user_id, name, geometry) VALUES
   ('a8000000-0000-4000-8000-00000000000d', 'a8000000-0000-4000-8000-00000000000c',
-   'a8000000-0000-4000-8000-000000000001', 'Zona', '[]');
+   'a8000000-0000-4000-8000-000000000001', 'Zona', '{"points":[]}'::jsonb);
 INSERT INTO public.alerts (camera_id, camera_name, type, severity, message, user_id) VALUES
   ('a8000000-0000-4000-8000-00000000000c', 'Doca', 'security', 'low', 'antigo',
    'a8000000-0000-4000-8000-000000000001');
@@ -70,8 +70,8 @@ BEGIN
     $q$INSERT INTO public.alerts (camera_id, camera_name, type, severity, message, user_id)
        VALUES ('a8000000-0000-4000-8000-00000000000c', 'Doca', 'security', 'low', 'novo',
                'a8000000-0000-4000-8000-000000000001')$q$,
-    $q$INSERT INTO public.zones (camera_id, user_id, name, points)
-       VALUES ('a8000000-0000-4000-8000-00000000000c', 'a8000000-0000-4000-8000-000000000001', 'Nova', '[]')$q$,
+    $q$INSERT INTO public.zones (camera_id, user_id, name, geometry)
+       VALUES ('a8000000-0000-4000-8000-00000000000c', 'a8000000-0000-4000-8000-000000000001', 'Nova', '{"points":[]}'::jsonb)$q$,
     $q$INSERT INTO public.cameras (user_id, name, location, nvr_id)
        VALUES ('a8000000-0000-4000-8000-000000000001', 'Nova', 'x', 'a8000000-0000-4000-8000-00000000000a')$q$,
     $q$INSERT INTO public.face_embeddings (person_id, user_id, model_version, embedding, embedding_dim)

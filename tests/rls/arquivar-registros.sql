@@ -14,9 +14,9 @@ INSERT INTO public.user_roles (user_id, role)
 VALUES ('a7000000-0000-4000-8000-000000000002', 'admin') ON CONFLICT DO NOTHING;
 INSERT INTO public.cameras (id, user_id, name, location) VALUES
   ('a7000000-0000-4000-8000-00000000000c', 'a7000000-0000-4000-8000-000000000001', 'Doca', 'Galpão');
-INSERT INTO public.zones (id, camera_id, user_id, name, points) VALUES
+INSERT INTO public.zones (id, camera_id, user_id, name, geometry) VALUES
   ('a7000000-0000-4000-8000-00000000000d', 'a7000000-0000-4000-8000-00000000000c',
-   'a7000000-0000-4000-8000-000000000001', 'Zona', '[]');
+   'a7000000-0000-4000-8000-000000000001', 'Zona', '{"points":[]}'::jsonb);
 INSERT INTO public.zone_events (zone_id, user_id, event_type)
 SELECT 'a7000000-0000-4000-8000-00000000000d', 'a7000000-0000-4000-8000-000000000001', 'entry'
   FROM generate_series(1, 2);
