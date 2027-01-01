@@ -2,7 +2,7 @@
 --
 -- Volta com zero arquivados nestas quatro tabelas; senão, desfaça antes.
 -- O que esta migration substituiu é devolvido como estava: o índice cameras_nvr_channel_unique sem o
--- filtro. As funções de arquivamento da 20261229170000_limpar_dados_arquiva (tg_arquivar_no_lugar_de_excluir,
+-- filtro. As funções de arquivamento da 20261229172000_limpar_dados_arquiva (tg_arquivar_no_lugar_de_excluir,
 -- resumo_arquivados, listar_arquivados, desarquivar) NÃO são recriadas aqui de propósito: pertencem
 -- àquela migration. Depois desta volta, rode a volta da 170000, se ela estiver no banco.
 --
@@ -54,6 +54,6 @@ DROP INDEX IF EXISTS public.cameras_nvr_channel_unique;
 CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channel_number)
   WHERE nvr_id IS NOT NULL;
 
--- As colunas archived_* ficam: a 20261229170000_limpar_dados_arquiva usa as mesmas nas tabelas dela.
+-- As colunas archived_* ficam: a 20261229172000_limpar_dados_arquiva usa as mesmas nas tabelas dela.
 
 COMMIT;
