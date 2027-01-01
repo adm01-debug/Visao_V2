@@ -491,7 +491,6 @@ export default function NvrDetailPage(): React.JSX.Element {
     toast({ title: 'PDF em preparação', description: 'Uma nova janela abrirá com o relatório.' });
   };
 
-
   const filteredChannels = useMemo(() => {
     const rows = channelsQuery.data ?? [];
     const q = search.trim().toLowerCase();
