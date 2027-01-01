@@ -67,6 +67,37 @@ type Tratar = (req: Request) => Response | Promise<Response>;
 
 const carregadas = new Map<string, Tratar>();
 
+// O rateLimiter abre um setInterval de limpeza ao ser importado. O Deno
+// acusa vazamento do timer no primeiro teste que importa a edge. Guardo os
+// timers abertos para limpar no fim de cada teste (o de memoria nao usa esse
+// timer, o de banco nao passa por ele).
+const g = globalThis as unknown as {
+  __e115_timers?: ReturnType<typeof setInterval>[];
+  __e115_setinterval_original?: typeof setInterval;
+};
+if (!g.__e115_setinterval_original) {
+  g.__e115_setinterval_original = setInterval;
+  g.__e115_timers = [];
+  const orig = g.__e115_setinterval_original;
+  (globalThis as unknown as { setInterval: typeof setInterval }).setInterval = ((
+    fn: (...a: unknown[]) => void,
+    ms?: number,
+    ...args: unknown[]
+  ) => {
+    const id = (orig as unknown as (f: unknown, m?: number, ...a: unknown[]) => unknown)(
+      fn,
+      ms,
+      ...args
+    ) as ReturnType<typeof setInterval>;
+    g.__e115_timers!.push(id);
+    return id;
+  }) as unknown as typeof setInterval;
+}
+function fecharTimers(): void {
+  for (const id of g.__e115_timers ?? []) clearInterval(id);
+  if (g.__e115_timers) g.__e115_timers.length = 0;
+}
+
 async function carregar(edge: string): Promise<Tratar> {
   const guardada = carregadas.get(edge);
   if (guardada) return guardada;
@@ -139,6 +170,7 @@ for (const edge of EDGES) {
         assertEquals(svc.controle.chamadasAoProvedor, 0, `${edge.nome} nao pode chamar o provedor`);
       } finally {
         await svc.parar();
+        fecharTimers();
       }
     }
   );
@@ -160,6 +192,7 @@ for (const edge of EDGES) {
       }
     } finally {
       await svc.parar();
+      fecharTimers();
     }
   });
 
@@ -177,6 +210,7 @@ for (const edge of EDGES) {
       assertEquals(svc.controle.chamadasAoProvedor, 0);
     } finally {
       await svc.parar();
+      fecharTimers();
     }
   });
 
@@ -213,6 +247,7 @@ for (const edge of EDGES) {
         await depois.text();
       } finally {
         await svc.parar();
+        fecharTimers();
       }
     },
   });
@@ -244,6 +279,7 @@ for (const edge of EDGES) {
         );
       } finally {
         await svc.parar();
+        fecharTimers();
       }
     },
   });
@@ -308,6 +344,7 @@ Deno.test({
       );
     } finally {
       await instanciaA.parar();
+      fecharTimers();
       if (instanciaB) await instanciaB.parar();
     }
   },
@@ -325,5 +362,6 @@ Deno.test('E115 sem banco: operador recebe 200 com modo memoria visivel', async 
     }
   } finally {
     await svc.parar();
+    fecharTimers();
   }
 });
