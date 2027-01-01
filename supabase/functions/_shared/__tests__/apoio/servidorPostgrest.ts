@@ -160,11 +160,11 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     const chave = String(corpo.p_chave ?? '').replace(/'/g, "''");
     const limite = Number(corpo.p_limite);
     const janela = Number(corpo.p_janela_segundos);
-    // A funcao consume_rate_limit so e executavel por service_role; a chamada roda na transacao com SET LOCAL ROLE + relogio fixo.
+    // A funcao consume_rate_limit so e executavel por service_role; a chamada roda na transacao com SET LOCAL ROLE + relogio fixo e COMMIT, porque e o contador que precisa persistir.
     const r = await rodar(
       basePg,
       null,
-      `begin; set local role service_role; select public.consume_rate_limit('${chave}', ${limite}, ${janela}, to_timestamp(${Number(controle.relogio)}::double precision))::text; rollback;`
+      `begin; set local role service_role; select public.consume_rate_limit('${chave}', ${limite}, ${janela}, to_timestamp(${Number(controle.relogio)}::double precision))::text; commit;`
     );
     if (!r.ok) {
       return new Response(
@@ -172,7 +172,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
-    return new Response(r.saida === 't' ? 'true' : 'false', {
+    const permitido = ['t', 'true'].includes(r.saida.trim().toLowerCase());
+    return new Response(permitido ? 'true' : 'false', {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -307,7 +308,7 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     });
   };
 
-  const servidor = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
+  const servidor = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original?.({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
   const porta = servidor.addr.port;
   const url = `http://127.0.0.1:${porta}`;
 
@@ -425,7 +426,7 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
     }
     return json({ erro: 'rota de apoio desconhecida', path: u.pathname }, 404);
   };
-  const servidor = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
+  const servidor = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original?.({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
   const url = `http://127.0.0.1:${servidor.addr.port}`;
   Deno.env.set('SUPABASE_URL', url);
   Deno.env.set('SUPABASE_ANON_KEY', 'anon-sem-banco');

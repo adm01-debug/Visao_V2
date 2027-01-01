@@ -66,12 +66,17 @@ async function carregar(edge: string): Promise<Tratar> {
   const guardada = carregadas.get(edge);
   if (guardada) return guardada;
   const g = globalThis as unknown as { __e115_handlers?: Tratar[] };
-  if (!g.__e115_handlers?.length) {
-    // O caminho do import map e o mesmo que a edge usa para `serve`; o relativo
-    // sozinho nao basta quando o import map nao e informado ao `deno test`.
-    await import('https://deno.land/std@0.168.0/http/server.ts');
-    await import('./apoio/_stub_http_server.ts');
-    if (!g.__e115_handlers) g.__e115_handlers = [];
+  if (!g.__e115_handlers) g.__e115_handlers = [];
+  // A edge chama `Deno.serve` direto: sem o import map o `deno test` subiria
+  // servidores reais na porta 8000. Troco o serve por um que guarda o handler,
+  // preservando as outras funcoes do Deno.
+  const deno = Deno as unknown as { serve: (...args: unknown[]) => unknown };
+  if (!deno.serve.toString().includes('__e115_handlers')) {
+    (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original ??= Deno.serve.bind(Deno);
+    deno.serve = (handler: Tratar) => {
+      g.__e115_handlers!.push(handler);
+      return { finished: Promise.resolve(), close() {}, shutdown: async () => {}, ref() {}, unref() {} };
+    };
   }
   const antes = g.__e115_handlers!.length;
   await import(`../../${edge}/index.ts`);
