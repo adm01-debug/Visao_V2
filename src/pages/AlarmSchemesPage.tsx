@@ -202,7 +202,7 @@ export default function AlarmSchemesPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir esquema de alarme?</AlertDialogTitle>
             <AlertDialogDescription>
-              {`"${paraExcluir?.row.name || 'Sem nome'}" sai do cadastro e para de disparar. Não tem volta.`}
+              {`"${paraExcluir?.row.name || 'Sem nome'}" sai do cadastro e para de disparar. Fica arquivado, e um administrador consegue desfazer.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -215,7 +215,7 @@ export default function AlarmSchemesPage() {
                 if (!alvo) return;
                 remover.mutate(alvo.row.id, {
                   onSuccess: () => {
-                    toast.success('Esquema de alarme excluído');
+                    toast.success('Esquema de alarme arquivado');
                     setParaExcluir(null);
                   },
                   onError: (err) => {

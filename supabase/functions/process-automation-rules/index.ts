@@ -662,7 +662,8 @@ async function processAlert(
       .from('rules')
       .select('*')
       .eq('user_id', alert.user_id)
-      .eq('is_active', true);
+      .eq('is_active', true)
+      .is('archived_at', null);
     if (error) throw new Error(`rules: ${error.message}`);
     rules = (data ?? []) as RuleLike[];
     opts.rulesByUser.set(alert.user_id, rules);

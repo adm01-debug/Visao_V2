@@ -55,7 +55,12 @@ import type { HourlyDistribution } from '@/components/analytics/HourlyHeatmap';
 import { ALERT_TYPE_COLORS, CHART_COLORS } from '@/constants/chartColors';
 import { AvisoDeArquivados } from '@/components/arquivados/AvisoDeArquivados';
 
-const TABELAS_DO_AVISO = ['alerts', 'analysis_history', 'recognition_logs'] as const;
+const TABELAS_DO_AVISO = [
+  'alerts',
+  'analysis_history',
+  'recognition_logs',
+  'plate_detections',
+] as const;
 
 type DateRange = '24h' | '7d' | '30d' | '90d';
 

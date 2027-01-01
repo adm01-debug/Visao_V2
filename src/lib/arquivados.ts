@@ -11,7 +11,12 @@ export type TabelaArquivavel =
   | 'cameras'
   | 'nvrs'
   | 'registered_persons'
-  | 'face_embeddings';
+  | 'face_embeddings'
+  | 'rules'
+  | 'rule_executions'
+  | 'alarm_schemes'
+  | 'registered_plates'
+  | 'plate_detections';
 
 export interface LoteArquivado {
   tabela: TabelaArquivavel;
@@ -32,6 +37,11 @@ const NOMES: Record<TabelaArquivavel, readonly [string, string]> = {
   nvrs: ['gravador', 'gravadores'],
   registered_persons: ['pessoa', 'pessoas'],
   face_embeddings: ['rosto', 'rostos'],
+  rules: ['regra', 'regras'],
+  rule_executions: ['execução de regra', 'execuções de regra'],
+  alarm_schemes: ['esquema de alarme', 'esquemas de alarme'],
+  registered_plates: ['placa cadastrada', 'placas cadastradas'],
+  plate_detections: ['leitura de placa', 'leituras de placa'],
 };
 
 export const contarRegistros = (tabela: TabelaArquivavel, quantidade: number) =>

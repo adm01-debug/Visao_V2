@@ -134,6 +134,7 @@ serve(async (req) => {
       .select('id, rule_id, alert:alerts!rule_executions_alert_id_fkey(camera_id)')
       .eq('user_id', userId)
       .eq('is_test', true)
+      .is('archived_at', null)
       .gte('triggered_at', from)
       .lte('triggered_at', to);
     const { data: rows, error: rErr } = await q;
@@ -181,6 +182,7 @@ serve(async (req) => {
     )
     .in('id', targetIds)
     .eq('user_id', userId)
+    .is('archived_at', null)
     .limit(500);
   if (eErr) {
     return new Response(JSON.stringify({ error: eErr.message }), {

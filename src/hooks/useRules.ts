@@ -78,7 +78,7 @@ export function useRules() {
 
       if (error) throw error;
       setRules((prev) => prev.filter((r) => r.id !== id));
-      toast.success('Regra excluída com sucesso');
+      toast.success('Regra arquivada');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Erro ao excluir regra';
       toast.error(message);
