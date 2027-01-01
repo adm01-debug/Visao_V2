@@ -18,7 +18,7 @@
 --   B1+B2 0 despachos, B3 1, B4 panic 1 push, C1 0, C2 1, D1 sem EXECUTE, D2 com EXECUTE
 --
 -- Nada de dado alterado: arm_disarm_states tem 0 linhas em producao.
-begin;
+BEGIN;
 
 -- ROLLBACK:
 --   Recria as duas funcoes sem a guarda de camera desarmada, a partir da
@@ -150,9 +150,6 @@ comment on function public.camera_esta_armada(uuid, timestamptz) is
 revoke all on function public.camera_esta_armada(uuid, timestamptz) from public, anon, authenticated;
 grant execute on function public.camera_esta_armada(uuid, timestamptz) to service_role;
 
-commit;
-
-begin;
 
 -- ROLLBACK:
 --   Recria fanout_alert_notifications() e push_alert_dispatch(uuid) com o corpo
@@ -236,25 +233,13 @@ language plpgsql
 security definer
 set search_path to 'public'
 as $function$
-declare
-  v_camera_id uuid;
-  v_type text;
-  v_triggered_at timestamptz;
 begin
-  select a.camera_id, a.type, a.timestamp
-    into v_camera_id, v_type, v_triggered_at
-    from public.alerts a
-   where a.id = _alert_id
-     and a.severity in ('high', 'critical')
-     and coalesce(a.is_test, false) = false;
-
-  if not found then
-    return;
-  end if;
-
-  -- E484: camera desarmada nao recebe push (panico sempre passa).
-  if coalesce(v_type, '') <> 'panic'
-     and not public.camera_esta_armada(v_camera_id, v_triggered_at) then
+  if not exists (
+    select 1 from public.alerts a
+     where a.id = _alert_id
+       and a.severity in ('high', 'critical')
+       and coalesce(a.is_test, false) = false
+  ) then
     return;
   end if;
 
@@ -271,4 +256,4 @@ exception when others then
 end;
 $function$;
 
-commit;
+COMMIT;
