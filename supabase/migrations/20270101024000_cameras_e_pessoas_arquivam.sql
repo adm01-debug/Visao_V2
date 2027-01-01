@@ -420,11 +420,14 @@ GRANT ALL ON TABLE public.gatilhos_20261229190000_antes TO service_role;
 
 DROP TABLE IF EXISTS public.desfazer_20261229190000_gatilhos;
 CREATE TABLE public.desfazer_20261229190000_gatilhos AS
-SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao
+SELECT c.relname AS tabela, t.tgname, pg_get_triggerdef(t.oid) AS definicao,
+       EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = c.oid) AS particao
   FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
  WHERE c.relnamespace = 'public'::regnamespace
    AND NOT t.tgisinternal
    AND (t.tgname LIKE 'trg_aa\_%' OR t.tgname LIKE 'trg_ab\_%');
+-- particao herda o gatilho da mae (recognition_logs): nao se solta nem se recria sozinha.
+DELETE FROM public.desfazer_20261229190000_gatilhos WHERE particao;
 ALTER TABLE public.desfazer_20261229190000_gatilhos ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.desfazer_20261229190000_gatilhos FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.desfazer_20261229190000_gatilhos TO service_role;

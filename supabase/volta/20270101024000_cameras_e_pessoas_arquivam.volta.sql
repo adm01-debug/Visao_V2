@@ -146,7 +146,10 @@ DECLARE
   _v record;
 BEGIN
   IF to_regclass('public.desfazer_20261229190000_gatilhos') IS NOT NULL THEN
-    FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos LOOP
+    -- partição clonada: o gatilho mora na tabela-mãe e o DROP na partição é recusado
+    -- ("... because ... on table recognition_logs requires it").
+    FOR _v IN SELECT tabela, tgname, definicao FROM public.desfazer_20261229190000_gatilhos
+               WHERE NOT EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = ('public.' || tabela)::regclass) LOOP
       EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.tgname, _v.tabela);
       EXECUTE _v.definicao;
       RAISE NOTICE 'gatilho % de % devolvido ao texto original', _v.tgname, _v.tabela;
@@ -161,6 +164,8 @@ BEGIN
      WHERE n.nspname = 'public'
        AND NOT t.tgisinternal
        AND t.tgname LIKE 'trg_ab\_%'
+       -- partição clonada não tem gatilho próprio: o gatilho mora na tabela-mãe e sai junto com ela.
+       AND NOT EXISTS (SELECT 1 FROM pg_inherits i WHERE i.inhrelid = c.oid)
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', _v.gatilho, _v.filha);
   END LOOP;
