@@ -185,6 +185,7 @@ BEGIN
                            'public.zones'::regclass, 'public.registered_persons'::regclass)
        -- Revogar o consentimento de quem foi arquivado continua valendo e fica registrado.
        AND c.conrelid <> 'public.biometric_consent_events'::regclass
+       AND c.conparentid = 0
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', 'trg_ab_recusa_' || _v.coluna, _v.filha);
     EXECUTE format(
@@ -223,7 +224,7 @@ BEGIN
     EXECUTE format('DROP POLICY IF EXISTS "Câmera arquivada fica fora das telas" ON public.%I', _t);
     EXECUTE format(
       'CREATE POLICY "Câmera arquivada fica fora das telas" ON public.%I AS RESTRICTIVE
-         FOR SELECT TO authenticated, anon USING (NOT public.camera_arquivada(camera_id))', _t);
+         FOR SELECT TO authenticated, anon USING (NOT public.camera_arquivada(camera_id::text::uuid))', _t);
   END LOOP;
 END $$;
 
@@ -470,7 +471,7 @@ BEGIN
       -- veículo recorrente: não conta leitura de câmera arquivada
       ('public.evaluate_vehicle_recurrence',
        'AND d.plate IS NOT NULL',
-       'AND d.plate IS NOT NULL AND NOT public.camera_arquivada(d.camera_id)'),
+       'AND d.plate IS NOT NULL AND NOT public.camera_arquivada(d.camera_id::text)'),
       -- relógio: não mede nem acusa câmera arquivada
       ('public.detect_camera_clock_skew',
        'WHERE t.camera_id IS NOT NULL',
@@ -481,14 +482,14 @@ BEGIN
       -- time-lapse não marca captura
       ('public.tick_timelapse_capture',
        'FROM public.timelapse_configs WHERE enabled = true',
-       'FROM public.timelapse_configs WHERE enabled = true AND NOT public.camera_arquivada(camera_id)'),
+       'FROM public.timelapse_configs WHERE enabled = true AND NOT public.camera_arquivada(camera_id::text)'),
       -- envio de vídeo: recusa quem publica e não acusa silêncio
       ('public.authorize_ingest_publish',
        E'  IF ep.status = ''revoked'' THEN',
-       E'  IF public.camera_arquivada(ep.camera_id) THEN\n    RETURN jsonb_build_object(''allowed'', false, ''reason'', ''camera_archived'');\n  END IF;\n\n  IF ep.status = ''revoked'' THEN'),
+       E'  IF public.camera_arquivada(ep.camera_id::text) THEN\n    RETURN jsonb_build_object(''allowed'', false, ''reason'', ''camera_archived'');\n  END IF;\n\n  IF ep.status = ''revoked'' THEN'),
       ('public.detect_stale_ingest_publishers',
        'AND status <> ''revoked''',
-       'AND status <> ''revoked'' AND NOT public.camera_arquivada(camera_id)'),
+       'AND status <> ''revoked'' AND NOT public.camera_arquivada(camera_id::text)'),
       -- regra não aciona saída física
       ('public.rule_eligible_io_port',
        'WHERE p.camera_id = p_camera_id',
@@ -499,7 +500,7 @@ BEGIN
        'WHERE c.id = _camera_id AND c.archived_at IS NULL;'),
       ('public.get_camera_stream_url_v2',
        'WHERE cc.camera_id = p_camera_id;',
-       'WHERE cc.camera_id = p_camera_id AND NOT public.camera_arquivada(p_camera_id);'),
+       'WHERE cc.camera_id = p_camera_id AND NOT public.camera_arquivada(p_camera_id::text);'),
       ('public.get_camera_stream_url_v2',
        'WHERE c.id = p_camera_id;',
        'WHERE c.id = p_camera_id AND c.archived_at IS NULL;'),

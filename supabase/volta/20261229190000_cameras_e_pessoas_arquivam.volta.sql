@@ -1,20 +1,14 @@
 -- Desfazer: 20261229190000_cameras_e_pessoas_arquivam
 --
--- Volta com zero arquivados nestas quatro tabelas; senão, desfaça antes.
--- O que esta migration substituiu é devolvido como estava: o índice cameras_nvr_channel_unique sem o
--- filtro. As funções de arquivamento da 20261229172000_limpar_dados_arquiva (tg_arquivar_no_lugar_de_excluir,
--- resumo_arquivados, listar_arquivados, desarquivar) NÃO são recriadas aqui de propósito: pertencem
--- àquela migration. Depois desta volta, rode a volta da 170000, se ela estiver no banco.
---
--- Os gatilhos dinâmicos (trg_ab_recusa_*) são descobertos por catálogo, porque a lista depende das
--- chaves estrangeiras que existirem no banco.
-
+-- (comentario provisorio do ensaio; a versao final reescreve o cabecalho)
+\set ON_ERROR_STOP on
 BEGIN;
-
-DO $$
+DO $v$
 DECLARE
   _t text;
   _v record;
+  _p record;
+  _corpo text;
 BEGIN
   FOREACH _t IN ARRAY ARRAY['cameras', 'nvrs', 'registered_persons', 'face_embeddings'] LOOP
     EXECUTE format('DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.%I', _t);
@@ -23,11 +17,19 @@ BEGIN
     EXECUTE format('DROP INDEX IF EXISTS public.%I', 'idx_' || _t || '_arquivados');
   END LOOP;
 
-  FOREACH _t IN ARRAY ARRAY[
-    'camera_ptz_config', 'face_recognition_configs', 'onvif_event_subscriptions', 'recording_configs',
-    'rtsp_revalidation_schedules', 'stream_alert_thresholds', 'timelapse_configs'
-  ] LOOP
-    EXECUTE format('DROP POLICY IF EXISTS "Câmera arquivada fica fora das telas" ON public.%I', _t);
+  -- As policies que usam camera_arquivada() saem primeiro: a funcao nao pode ser
+  -- dropada com policy apontando para ela. Cobre todas as tabelas com camera_id,
+  -- inclusive as 15 que a migration alterou fora desta lista.
+  FOR _p IN
+    SELECT p.tablename AS tabela, p.policyname AS politica
+      FROM pg_policies p
+      JOIN pg_attribute a
+        ON a.attrelid = format('public.%I', p.tablename)::regclass
+       AND a.attname = 'camera_id' AND NOT a.attisdropped
+     WHERE p.schemaname = 'public'
+       AND p.qual LIKE '%camera_arquivada(%'
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', _p.politica, _p.tabela);
   END LOOP;
 
   FOR _v IN
@@ -41,7 +43,7 @@ BEGIN
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', 'trg_ab_recusa_' || _v.coluna, _v.filha);
   END LOOP;
-END $$;
+END $v$;
 
 -- As funcoes desarquivar, listar_arquivados, resumo_arquivados e tg_arquivar_no_lugar_de_excluir
 -- pertencem a 20261229172000_limpar_dados_arquiva (aplicada): a volta daqui nao as dropa.
@@ -53,5 +55,4 @@ CREATE UNIQUE INDEX cameras_nvr_channel_unique ON public.cameras (nvr_id, channe
   WHERE nvr_id IS NOT NULL;
 
 -- As colunas archived_* ficam: a 20261229172000_limpar_dados_arquiva usa as mesmas nas tabelas dela.
-
 COMMIT;
