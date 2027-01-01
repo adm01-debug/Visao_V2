@@ -114,10 +114,14 @@ jobs:
       # `VITE_SUPABASE_URL` e caia no arquivo de ambiente de producao: os testes de tela
       # escreviam no projeto de producao. Agora o job sobe um stack local com
       # `scripts/e2e-banco-local.mjs` e usa o que ele imprime.
+      # Pelo npm: `supabase/setup-cli` nao esta na lista de actions permitidas do repositorio, e o
+      # GitHub recusa o workflow inteiro antes do primeiro passo.
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: 3.4.0
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@3.4.0
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
       - name: Subir banco local de teste
         run: |
           node scripts/e2e-banco-local.mjs --json > "$RUNNER_TEMP/e2e-env.json"
