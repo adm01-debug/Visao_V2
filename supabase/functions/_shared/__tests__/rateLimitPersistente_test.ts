@@ -50,6 +50,30 @@ Deno.test(
   }
 );
 
+Deno.test('chamada interna, com a chave de servico, fica fora da conta', async () => {
+  const antes = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'chave-de-teste');
+  try {
+    const chamar = (authorization: string) =>
+      checkRateLimitPersistente(
+        req({ 'x-forwarded-for': '203.0.113.11', authorization }),
+        { maxRequests: 1, windowMs: 60_000 },
+        'interna',
+        CORS
+      );
+    for (let i = 0; i < 5; i++) {
+      const r = await chamar('Bearer chave-de-teste');
+      assertEquals([r.allowed, r.modo], [true, 'interna']);
+    }
+    // Quem nao tem a chave continua contado.
+    assertEquals((await chamar('Bearer outra')).allowed, true);
+    assertEquals((await chamar('Bearer outra')).allowed, false);
+  } finally {
+    if (antes === undefined) Deno.env.delete('SUPABASE_SERVICE_ROLE_KEY');
+    else Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', antes);
+  }
+});
+
 Deno.test('usuario logado vira a chave, nao o IP (E035)', async () => {
   const ip = '203.0.113.77';
   const buscarSub = async (r: Request) =>
