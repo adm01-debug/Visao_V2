@@ -7,20 +7,24 @@ BEGIN;
 DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.rules;
 DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.rule_executions;
 DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.alarm_schemes;
-DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.registered_plates;
+DROP POLICY IF EXISTS "Arquivado por esta versao" ON public.registered_plates;
 DROP POLICY IF EXISTS "Arquivado fica fora das listas" ON public.plate_detections;
 
 DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.rules;
 DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.rule_executions;
 DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.alarm_schemes;
-DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.registered_plates;
 DROP TRIGGER IF EXISTS trg_aa_arquivar_no_lugar_de_excluir ON public.plate_detections;
 
 DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.rules;
 DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.rule_executions;
 DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.alarm_schemes;
-DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.registered_plates;
 DROP TRIGGER IF EXISTS trg_aa_arquivo_so_pelo_servidor ON public.plate_detections;
+
+DROP INDEX IF EXISTS public.idx_alarm_schemes_arquivados;
+DROP INDEX IF EXISTS public.idx_plate_detections_arquivados;
+DROP INDEX IF EXISTS public.idx_registered_plates_arquivados;
+DROP INDEX IF EXISTS public.idx_rule_executions_arquivados;
+DROP INDEX IF EXISTS public.idx_rules_arquivados;
 
 DROP FUNCTION IF EXISTS public.resumo_arquivados(text[], timestamptz, timestamptz);
 DROP FUNCTION IF EXISTS public.listar_arquivados();
@@ -169,7 +173,7 @@ BEGIN
   FOR r IN
     SELECT s.id, s.enabled, s.schedule, s.source_ids, s.missing_source_ids, s.actions
       FROM public.alarm_schemes s
-     WHERE s.archived_at IS NULL AND s.user_id = p_user_id
+     WHERE s.user_id = p_user_id
        AND s.event_type = v_type
        AND v_source = ANY (s.source_ids)
      ORDER BY s.created_at, s.id  -- ordem estável de auditoria (lei E7)
@@ -230,9 +234,8 @@ BEGIN
     'perScheme', v_per,
     'missingSourceSchemeIds', to_jsonb(v_missing));
 END;
-$function$
+$function$;
 
--- evaluate_vehicle_recurrence, como na 20261229200000: placa arquivada deixa de contar
 CREATE OR REPLACE FUNCTION public.evaluate_vehicle_recurrence(_window_minutes integer DEFAULT NULL::integer, _min_passes integer DEFAULT NULL::integer)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -261,7 +264,7 @@ BEGIN
              COALESCE(d."timestamp", d.created_at) AS seen_at
         FROM public.plate_detections d
        WHERE COALESCE(d."timestamp", d.created_at) > now() - make_interval(mins => win_min)
-         AND d.archived_at IS NULL AND d.plate IS NOT NULL
+         AND d.plate IS NOT NULL
          AND length(trim(d.plate)) >= 5
          AND COALESCE(d.confidence, 0) >= pol.min_confidence
     ),
@@ -302,7 +305,7 @@ BEGIN
       (CASE WHEN EXISTS (
         SELECT 1 FROM public.registered_plates p
          WHERE p.user_id = rec.user_id AND upper(trim(p.plate)) = rec.plate
-           AND p.archived_at IS NULL AND p.is_active AND p.list_type = 'blacklist'
+           AND p.is_active AND p.list_type = 'blacklist'
       ) THEN 'critical' ELSE 'high' END)::rule_severity,
       format('Veículo recorrente %s: %s passagens em %s min (%s câmera(s))',
              rec.plate, rec.passes, win_min, rec.cameras),
@@ -316,9 +319,8 @@ BEGIN
     'window_minutes', win_min, 'min_passes', min_pass
   );
 END;
-$function$
+$function$;
 
--- import_settings_backup, como na 20261229200000: placa arquivada deixa de contar
 CREATE OR REPLACE FUNCTION public.import_settings_backup(_payload jsonb, _strategy text DEFAULT 'skip'::text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -551,7 +553,7 @@ BEGIN
         WHERE a IN ('alert', 'notify', 'record', 'lockdown', 'dispatch')
       );
 
-      IF EXISTS (SELECT 1 FROM public.rules WHERE user_id = caller AND archived_at IS NULL AND name = btrim(rec->>'name')) THEN
+      IF EXISTS (SELECT 1 FROM public.rules WHERE user_id = caller AND name = btrim(rec->>'name')) THEN
         IF _strategy <> 'overwrite' THEN
           -- sem id estavel na regra: no modo skip o nome repetido e ignorado
           skipped := skipped + 1;
@@ -573,7 +575,7 @@ BEGIN
           END,
           is_active = COALESCE((rec->>'is_active')::boolean, is_active),
           updated_at = now()
-        WHERE user_id = caller AND archived_at IS NULL AND name = btrim(rec->>'name');
+        WHERE user_id = caller AND name = btrim(rec->>'name');
         updated := updated + 1;
         CONTINUE;
       END IF;
@@ -773,6 +775,7 @@ BEGIN
     'schema_version', schema_ver
   );
 END;
-$function$
+$function$;
+
 
 COMMIT;
