@@ -27,18 +27,26 @@ DROP POLICY IF EXISTS "Limite de volume e legivel por quem esta logado" ON publi
 
 DO $g$
 BEGIN
+  -- A configuracao nasce com uma unica linha (id = true, limite padrao de 4000 GB):
+  -- essa linha e da propria migration e sai junto; qualquer mudanca e dado e recusa.
+  IF to_regclass('public.video_volume_config') IS NOT NULL THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM public.video_volume_config
+      HAVING count(*) = 1
+         AND bool_and(id IS TRUE AND limite_gb = 4000 AND alertar_ao_ultrapassar
+                      AND atualizado_por IS NULL)
+         AND max(atualizado_em) - min(atualizado_em) <= interval '1 second'
+    ) THEN
+      RAISE EXCEPTION 'desfazer recusado: public.video_volume_config foi alterado';
+    END IF;
+  END IF;
   IF to_regclass('public.video_volume_avisos') IS NOT NULL THEN
     IF EXISTS (SELECT 1 FROM public.video_volume_avisos) THEN
       RAISE EXCEPTION 'desfazer recusado: public.video_volume_avisos tem dado';
     END IF;
-    DROP TABLE public.video_volume_avisos;
   END IF;
-  IF to_regclass('public.video_volume_config') IS NOT NULL THEN
-    IF EXISTS (SELECT 1 FROM public.video_volume_config) THEN
-      RAISE EXCEPTION 'desfazer recusado: public.video_volume_config tem dado';
-    END IF;
-    DROP TABLE public.video_volume_config;
-  END IF;
+  DROP TABLE IF EXISTS public.video_volume_avisos;
+  DROP TABLE IF EXISTS public.video_volume_config;
 END $g$;
 
 COMMIT;
