@@ -117,6 +117,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       `create table ${esquema}.user_roles (user_id text, role text); ` +
       `insert into ${esquema}.user_roles select e.key, r from jsonb_each(${dolar(JSON.stringify(controle.papeis))}::jsonb) e(key, value), jsonb_array_elements_text(e.value) r; ` +
       `create function ${esquema}.auth_get_claims(token text) returns setof ${esquema}.claim language sql stable security definer set search_path = ${esquema} as ${dolar("select value from jsonb_each_text(" + dolar(JSON.stringify(controle.tokens)) + "::jsonb) where key = token")}; ` +
+      `create table ${esquema}.sessoes (token text primary key, sub text); ` +
+      `insert into ${esquema}.sessoes select e.key, e.value from jsonb_each_text(${dolar(JSON.stringify(controle.tokens))}::jsonb) e; ` +
       `create function ${esquema}.rpc_consume(p_chave text, p_limite integer, p_janela_segundos integer) returns boolean language sql set search_path = ${esquema} as ${dolar("select public.consume_rate_limit(p_chave, p_limite, p_janela_segundos, to_timestamp(" + Number(controle.relogio) + "::double precision))")}; ` +
       `grant execute on all functions in schema ${esquema} to ${conta}`
   );
@@ -161,11 +163,11 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
    * insert, update e delete. O psql devolve na primeira linha o status HTTP e
    * nas seguintes o JSON, para o supabase-js ler como leria do PostgREST.
    */
-  const tabela = async (req: Request, corpo: unknown): Promise<Response> => {
-    const alvo = u.pathname.slice('/rest/v1/'.length);
+  const tabela = async (req: Request, url: URL, corpo: unknown): Promise<Response> => {
+    const alvo = url.pathname.slice('/rest/v1/'.length);
     if (alvo !== 'user_roles') return json({ code: 'PGRST205', message: `relacao ${alvo} fora do apoio` }, 404);
     const t = `${esquema}.user_roles`;
-    const pedido = u.searchParams.get('select') ?? 'role';
+    const pedido = url.searchParams.get('select') ?? 'role';
     const campos = pedido.split(',').map((c) => c.trim()).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
     if (!campos.length) return json({ message: 'select invalido' }, 400);
     const filtro = (coluna: string, valor: string): string | null => {
@@ -179,7 +181,7 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       return `${coluna}::text in (${itens})`;
     };
     const condicoes: string[] = [];
-    for (const [k, v] of u.searchParams.entries()) {
+    for (const [k, v] of url.searchParams.entries()) {
       if (k === 'select' || k === 'on_conflict') continue;
       const c = filtro(k, v);
       if (!c) return json({ message: `filtro nao suportado: ${k}` }, 400);
@@ -218,27 +220,39 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     const u = new URL(req.url);
     const autorizacao = req.headers.get('Authorization') ?? '';
     const token = autorizacao.startsWith('Bearer ') ? autorizacao.slice(7).trim() : '';
-    if (u.pathname === '/auth/v1/claims') {
+    if (u.pathname === '/auth/v1/user' || u.pathname === '/auth/v1/claims') {
+      const decodificado = (() => {
+        try {
+          const pedaco = token.split('.')[1] ?? '';
+          const b64 = pedaco.replace(/-/g, '+').replace(/_/g, '/');
+          const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0));
+          return JSON.parse(new TextDecoder().decode(bytes));
+        } catch {
+          return null;
+        }
+      })() as { sub?: string; exp?: number } | null;
+      const agora = Math.floor(Date.now() / 1000);
       const r = await rodar(
         basePg,
         conta,
-        `select coalesce((select sub from ${esquema}.auth_get_claims('${token.replace(/'/g, "''")}')), '')`
+        `select coalesce((select s.sub from ${esquema}.sessoes s where s.token = ${dolar(token)}), '')`
       );
-      const sub = r.saida.trim();
+      const doJwt = decodificado?.sub && decodificado?.exp && decodificado.exp > agora ? decodificado.sub : '';
+      const sub = r.saida.trim() || doJwt || '';
       if (!sub) {
         return new Response(JSON.stringify({ msg: 'invalid JWT' }), {
           status: 401,
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      return new Response(JSON.stringify({ claims: { sub, role: 'authenticated', email: `${sub}@exemplo.test` } }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      if (u.pathname === '/auth/v1/user') {
+        return json({ id: sub, sub, role: 'authenticated', email: sub + '@exemplo.test', aud: 'authenticated' });
+      }
+      return json({ claims: { sub, role: 'authenticated', email: sub + '@exemplo.test' } });
     }
     if (u.pathname.startsWith('/rest/v1/') && u.pathname !== '/rest/v1/rpc/consume_rate_limit' && u.pathname !== '/rest/v1/rpc/consume_rate_limit_codigo') {
       const corpo = req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE' ? undefined : await req.json().catch(() => undefined);
-      return await tabela(req, corpo);
+      return await tabela(req, u, corpo);
     }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
       const corpo = await req.json();
