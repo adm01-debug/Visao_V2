@@ -67,9 +67,6 @@ BEGIN
 END $$;
 
 -- A placa arquivada pode ser cadastrada de novo.
-DROP INDEX IF EXISTS public.uq_registered_plates_user_plate;
-CREATE UNIQUE INDEX uq_registered_plates_user_plate ON public.registered_plates (user_id, plate)
-  WHERE archived_at IS NULL;
 
 -- 2. Uma lista só de tabelas que arquivam: as que têm o gatilho ----------------------------------------
 CREATE OR REPLACE FUNCTION public.tabela_arquiva(_tabela text)
