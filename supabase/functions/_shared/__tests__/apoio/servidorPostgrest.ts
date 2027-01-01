@@ -32,7 +32,6 @@ export interface Servico {
   parar(): Promise<void>;
 }
 
-
 /** Literal SQL de texto simples (aspas dobradas). */
 function dolar(txt: string): string {
   return `'${txt.replace(/'/g, "''")}'`;
@@ -41,7 +40,13 @@ function dolarIn(txt: string): string {
   return `$${txt}$$`;
 }
 
-function conexao(basePg: string): { host: string; port: string; user: string; db: string; password: string } {
+function conexao(basePg: string): {
+  host: string;
+  port: string;
+  user: string;
+  db: string;
+  password: string;
+} {
   const u = new URL(basePg);
   return {
     host: u.hostname,
@@ -79,31 +84,28 @@ async function rodar(
   } else {
     env.PGPASSWORD = c.password;
   }
-  const r = await new Deno.Command(
-    'psql',
-    {
-      args: [
-        '-X',
-        '-qAt',
-        '-v',
-        'ON_ERROR_STOP=1',
-        '-h',
-        cAdmin.host,
-        '-p',
-        cAdmin.port,
-        '-U',
-        cAdmin.user,
-        '-d',
-        cAdmin.db,
-        '-c',
-        sql,
-      ],
-      stdin: 'null',
-      stdout: 'piped',
-      stderr: 'piped',
-      env,
-    }
-  ).output();
+  const r = await new Deno.Command('psql', {
+    args: [
+      '-X',
+      '-qAt',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-h',
+      cAdmin.host,
+      '-p',
+      cAdmin.port,
+      '-U',
+      cAdmin.user,
+      '-d',
+      cAdmin.db,
+      '-c',
+      sql,
+    ],
+    stdin: 'null',
+    stdout: 'piped',
+    stderr: 'piped',
+    env,
+  }).output();
   const saida = (new TextDecoder().decode(r.stderr) + new TextDecoder().decode(r.stdout)).trim();
   return { ok: r.success, saida };
 }
@@ -139,10 +141,10 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       `select set_config('search_path', '${esquema}', false); ` +
       `create table ${esquema}.user_roles (user_id text, role text); ` +
       `insert into ${esquema}.user_roles select e.key, r from jsonb_each(${dolar(JSON.stringify(controle.papeis))}::jsonb) e(key, value), jsonb_array_elements_text(e.value) r; ` +
-      `create function ${esquema}.auth_get_claims(token text) returns setof ${esquema}.claim language sql stable security definer set search_path = ${esquema} as ${dolar("select value from jsonb_each_text(" + dolar(JSON.stringify(controle.tokens)) + "::jsonb) where key = token")}; ` +
+      `create function ${esquema}.auth_get_claims(token text) returns setof ${esquema}.claim language sql stable security definer set search_path = ${esquema} as ${dolar('select value from jsonb_each_text(' + dolar(JSON.stringify(controle.tokens)) + '::jsonb) where key = token')}; ` +
       `create table ${esquema}.sessoes (token text primary key, sub text); ` +
       `insert into ${esquema}.sessoes select e.key, e.value from jsonb_each_text(${dolar(JSON.stringify(controle.tokens))}::jsonb) e; ` +
-      `create function ${esquema}.rpc_consume(p_chave text, p_limite integer, p_janela_segundos integer) returns boolean language sql set search_path = ${esquema} as ${dolar("select public.consume_rate_limit(p_chave, p_limite, p_janela_segundos, to_timestamp(" + Number(controle.relogio) + "::double precision))")}; ` +
+      `create function ${esquema}.rpc_consume(p_chave text, p_limite integer, p_janela_segundos integer) returns boolean language sql set search_path = ${esquema} as ${dolar('select public.consume_rate_limit(p_chave, p_limite, p_janela_segundos, to_timestamp(' + Number(controle.relogio) + '::double precision))')}; ` +
       `grant execute on all functions in schema ${esquema} to ${conta}`
   );
   if (!docs.ok) {
@@ -153,7 +155,10 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
   const rpc = async (corpo: Record<string, unknown>): Promise<Response> => {
     if (controle.limitador === 'sem-banco') {
       return new Response(
-        JSON.stringify({ code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' }),
+        JSON.stringify({
+          code: 'PGRST202',
+          message: 'Could not find the function public.consume_rate_limit',
+        }),
         { status: 404, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -167,10 +172,10 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       `begin; set local role service_role; select public.consume_rate_limit('${chave}', ${limite}, ${janela}, to_timestamp(${Number(controle.relogio)}::double precision))::text; commit;`
     );
     if (!r.ok) {
-      return new Response(
-        JSON.stringify({ code: 'P0001', message: r.saida.slice(0, 200) }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ code: 'P0001', message: r.saida.slice(0, 200) }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
     const permitido = ['t', 'true'].includes(r.saida.trim().toLowerCase());
     return new Response(permitido ? 'true' : 'false', {
@@ -180,7 +185,10 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
   };
 
   const json = (corpo: unknown, status = 200) =>
-    new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(corpo), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
 
   /**
    * Tabela comum do PostgREST (hoje `user_roles`): select com filtros eq/in,
@@ -189,10 +197,14 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
    */
   const tabela = async (req: Request, url: URL, corpo: unknown): Promise<Response> => {
     const alvo = url.pathname.slice('/rest/v1/'.length);
-    if (alvo !== 'user_roles') return json({ code: 'PGRST205', message: `relacao ${alvo} fora do apoio` }, 404);
+    if (alvo !== 'user_roles')
+      return json({ code: 'PGRST205', message: `relacao ${alvo} fora do apoio` }, 404);
     const t = `${esquema}.user_roles`;
     const pedido = url.searchParams.get('select') ?? 'role';
-    const campos = pedido.split(',').map((c) => c.trim()).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
+    const campos = pedido
+      .split(',')
+      .map((c) => c.trim())
+      .filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
     if (!campos.length) return json({ message: 'select invalido' }, 400);
     const filtro = (coluna: string, valor: string): string | null => {
       if (!/^[a-z_][a-z0-9_]*$/.test(coluna)) return null;
@@ -201,7 +213,11 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       const v = decodeURIComponent(m[2]).replace(/^"|"$/g, '');
       if (m[1] === 'eq') return `${coluna}::text = ${dolar(v)}`;
       if (m[1] === 'neq') return `${coluna}::text <> ${dolar(v)}`;
-      const itens = v.replace(/^\(|\)$/g, '').split(',').map((x) => dolar(x.replace(/^"|"$/g, ''))).join(', ');
+      const itens = v
+        .replace(/^\(|\)$/g, '')
+        .split(',')
+        .map((x) => dolar(x.replace(/^"|"$/g, '')))
+        .join(', ');
       return `${coluna}::text in (${itens})`;
     };
     const condicoes: string[] = [];
@@ -212,7 +228,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       condicoes.push(c);
     }
     const onde = condicoes.length ? `where ${condicoes.join(' and ')}` : '';
-    const objeto = (prefixo: string) => `json_build_object(${campos.map((c) => `${dolar(c)}, ${prefixo}.${c}`).join(', ')})`;
+    const objeto = (prefixo: string) =>
+      `json_build_object(${campos.map((c) => `${dolar(c)}, ${prefixo}.${c}`).join(', ')})`;
     let sql: string;
     if (req.method === 'GET' || req.method === 'HEAD') {
       sql = `select '200' union all select coalesce(json_agg(${objeto('t')} order by t.role), '[]'::json)::text from ${t} t ${onde}`;
@@ -220,12 +237,15 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       const linhas = (Array.isArray(corpo) ? corpo : [corpo]) as Record<string, unknown>[];
       if (!linhas.length) return json({ message: 'corpo vazio' }, 400);
       const colunas = Object.keys(linhas[0]).filter((k) => /^[a-z_][a-z0-9_]*$/.test(k));
-      const valores = linhas.map((l) => `(${colunas.map((c) => dolar(String(l[c] ?? ''))).join(', ')})`).join(', ');
+      const valores = linhas
+        .map((l) => `(${colunas.map((c) => dolar(String(l[c] ?? ''))).join(', ')})`)
+        .join(', ');
       sql = `insert into ${t} (${colunas.join(', ')}) values ${valores};`;
     } else if (req.method === 'DELETE') {
       sql = `delete from ${t} t ${onde};`;
     } else if (req.method === 'PATCH') {
-      const sets = Object.keys(corpo as Record<string, unknown>).filter((k) => /^[a-z_][a-z0-9_]*$/.test(k))
+      const sets = Object.keys(corpo as Record<string, unknown>)
+        .filter((k) => /^[a-z_][a-z0-9_]*$/.test(k))
         .map((k) => `${k} = ${dolar(String((corpo as Record<string, unknown>)[k] ?? ''))}`);
       sql = `update ${t} t set ${sets.join(', ') || 'role = role'} ${onde};`;
     } else {
@@ -249,7 +269,9 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
         try {
           const pedaco = token.split('.')[1] ?? '';
           const b64 = pedaco.replace(/-/g, '+').replace(/_/g, '/');
-          const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0));
+          const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) =>
+            ch.charCodeAt(0)
+          );
           return JSON.parse(new TextDecoder().decode(bytes));
         } catch {
           return null;
@@ -261,7 +283,8 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
         conta,
         `select coalesce((select s.sub from ${esquema}.sessoes s where s.token = ${dolar(token)}), '')`
       );
-      const doJwt = decodificado?.sub && decodificado?.exp && decodificado.exp > agora ? decodificado.sub : '';
+      const doJwt =
+        decodificado?.sub && decodificado?.exp && decodificado.exp > agora ? decodificado.sub : '';
       const sub = r.saida.trim() || doJwt || '';
       if (!sub) {
         return new Response(JSON.stringify({ msg: 'invalid JWT' }), {
@@ -270,12 +293,25 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
         });
       }
       if (u.pathname === '/auth/v1/user') {
-        return json({ id: sub, sub, role: 'authenticated', email: sub + '@exemplo.test', aud: 'authenticated' });
+        return json({
+          id: sub,
+          sub,
+          role: 'authenticated',
+          email: sub + '@exemplo.test',
+          aud: 'authenticated',
+        });
       }
       return json({ claims: { sub, role: 'authenticated', email: sub + '@exemplo.test' } });
     }
-    if (u.pathname.startsWith('/rest/v1/') && u.pathname !== '/rest/v1/rpc/consume_rate_limit' && u.pathname !== '/rest/v1/rpc/consume_rate_limit_codigo') {
-      const corpo = req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE' ? undefined : await req.json().catch(() => undefined);
+    if (
+      u.pathname.startsWith('/rest/v1/') &&
+      u.pathname !== '/rest/v1/rpc/consume_rate_limit' &&
+      u.pathname !== '/rest/v1/rpc/consume_rate_limit_codigo'
+    ) {
+      const corpo =
+        req.method === 'GET' || req.method === 'HEAD' || req.method === 'DELETE'
+          ? undefined
+          : await req.json().catch(() => undefined);
       return await tabela(req, u, corpo);
     }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
@@ -291,9 +327,17 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
       const sistema = JSON.stringify(pedido?.messages?.[0]?.content ?? '');
       let analise: Record<string, unknown> = { summary: 'stub', people_count: 1, detections: [] };
       if (sistema.includes('placas de ve')) {
-        analise = { plate: 'ABC1D23', confidence: 0.95, vehicleType: 'car', vehicleColor: 'prata', notes: 'stub' };
+        analise = {
+          plate: 'ABC1D23',
+          confidence: 0.95,
+          vehicleType: 'car',
+          vehicleColor: 'prata',
+          notes: 'stub',
+        };
       } else if (sistema.includes('face detection')) {
-        analise = { faces: [{ boundingBox: { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }, confidence: 0.9 }] };
+        analise = {
+          faces: [{ boundingBox: { x: 0.1, y: 0.2, width: 0.3, height: 0.4 }, confidence: 0.9 }],
+        };
       } else if (sistema.includes('Compare the two provided faces')) {
         analise = { matched: true, similarity: 0.9, confidence: 90, details: 'stub' };
       }
@@ -308,7 +352,13 @@ export async function subir(basePg: string, cenario: Partial<Controle> = {}): Pr
     });
   };
 
-  const servidor = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original?.({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
+  const servidor =
+    (
+      globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }
+    ).__e115_deno_serve_original?.(
+      { port: 0, hostname: '127.0.0.1', onListen: () => {} },
+      handler
+    ) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
   const porta = servidor.addr.port;
   const url = `http://127.0.0.1:${porta}`;
 
@@ -376,7 +426,10 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
     limitador: 'sem-banco',
   };
   const json = (corpo: unknown, status = 200) =>
-    new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(corpo), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
   const subDoToken = (req: Request, tokenDoQuery = false): string => {
     const autorizacao = req.headers.get('Authorization') ?? '';
     const token = autorizacao.startsWith('Bearer ') ? autorizacao.slice(7).trim() : '';
@@ -385,7 +438,9 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
     try {
       const pedaco = token.split('.')[1] ?? '';
       const b64 = pedaco.replace(/-/g, '+').replace(/_/g, '/');
-      const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) => ch.charCodeAt(0));
+      const bytes = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (ch) =>
+        ch.charCodeAt(0)
+      );
       const doJwt = JSON.parse(new TextDecoder().decode(bytes)) as { sub?: string; exp?: number };
       const agora = Math.floor(Date.now() / 1000);
       return doJwt.sub && Number(doJwt.exp ?? 0) > agora ? doJwt.sub : '';
@@ -399,12 +454,21 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
       const sub = subDoToken(req);
       if (!sub) return json({ msg: 'invalid JWT' }, 401);
       if (u.pathname === '/auth/v1/user') {
-        return json({ id: sub, sub, role: 'authenticated', email: sub + '@exemplo.test', aud: 'authenticated' });
+        return json({
+          id: sub,
+          sub,
+          role: 'authenticated',
+          email: sub + '@exemplo.test',
+          aud: 'authenticated',
+        });
       }
       return json({ claims: { sub, role: 'authenticated', email: sub + '@exemplo.test' } });
     }
     if (u.pathname === '/rest/v1/rpc/consume_rate_limit') {
-      return json({ code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' }, 404);
+      return json(
+        { code: 'PGRST202', message: 'Could not find the function public.consume_rate_limit' },
+        404
+      );
     }
     if (u.pathname === '/rest/v1/user_roles') {
       // Sem `E115_PG` nao existe papel de servico no banco: o apoio sem banco usa o
@@ -412,10 +476,15 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
       const alvo = u.searchParams.get('user_id') ?? '';
       const pedido = /eq\.(.*)$/.exec(alvo)?.[1] ?? '';
       const sub = pedido || subDoToken(req);
-      const papel = sub ? controle.papeis[sub] ?? [] : [];
+      const papel = sub ? (controle.papeis[sub] ?? []) : [];
       const select = u.searchParams.get('select') ?? 'role';
-      const campos = select.split(',').map((c) => c.trim()).filter(Boolean);
-      return json(papel.map((r) => Object.fromEntries(campos.map((c) => [c, c === 'role' ? r : sub]))));
+      const campos = select
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+      return json(
+        papel.map((r) => Object.fromEntries(campos.map((c) => [c, c === 'role' ? r : sub])))
+      );
     }
     if (u.pathname.startsWith('/rest/v1/')) {
       return json({ code: 'PGRST205', message: 'relacao fora do apoio sem banco' }, 404);
@@ -426,7 +495,13 @@ export function subirSemBanco(cenario: Partial<Controle> = {}): Servico {
     }
     return json({ erro: 'rota de apoio desconhecida', path: u.pathname }, 404);
   };
-  const servidor = (globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }).__e115_deno_serve_original?.({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
+  const servidor =
+    (
+      globalThis as unknown as { __e115_deno_serve_original?: typeof Deno.serve }
+    ).__e115_deno_serve_original?.(
+      { port: 0, hostname: '127.0.0.1', onListen: () => {} },
+      handler
+    ) ?? Deno.serve({ port: 0, hostname: '127.0.0.1', onListen: () => {} }, handler);
   const url = `http://127.0.0.1:${servidor.addr.port}`;
   Deno.env.set('SUPABASE_URL', url);
   Deno.env.set('SUPABASE_ANON_KEY', 'anon-sem-banco');
