@@ -82,6 +82,14 @@ Os que importam:
 `environment:` sozinho não restringe nada. Para que nenhuma branch arbitrária consuma a chave, adicione
 required reviewers ou restrição de branch no ambiente. PRs de fork não recebem secrets.
 
+Passos do banco local de teste e do build (E184): o CLI do Supabase é instalado pelo npm
+(`supabase@3.4.0`), porque `supabase/setup-cli` não está na lista de actions permitidas do
+repositório. O banco sobe em `http://localhost:54531` e o passo "Marcar build do E2E com o banco
+local de teste" grava `VITE_BUILD_ENV_MODO=test` e `VITE_BUILD_ENV_OVERRIDE_LOCAL=<e2e-env.json>`;
+só nesse modo o `scripts/check-supabase-build-env.mjs` aceita a URL de loopback. O `loadEnv` continua
+lendo os `.env` do modo `production` e os segredos só preenchem `VITE_*` vazias; sem o modo `test`
+(inclusive no build do Vercel) o gate segue exigindo `https://<ref>.supabase.co`.
+
 ### 3.2. Usuário E2E é compartilhado — não reescreva a senha
 
 O usuário de `E2E_TEST_EMAIL` é o mesmo em todos os jobs do push. `PUT /auth/v1/admin/users/{id}` com

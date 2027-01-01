@@ -114,10 +114,14 @@ jobs:
       # `VITE_SUPABASE_URL` e caia no arquivo de ambiente de producao: os testes de tela
       # escreviam no projeto de producao. Agora o job sobe um stack local com
       # `scripts/e2e-banco-local.mjs` e usa o que ele imprime.
+      # Pelo npm: `supabase/setup-cli` nao esta na lista de actions permitidas do repositorio, e o
+      # GitHub recusa o workflow inteiro antes do primeiro passo.
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: 3.4.0
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@3.4.0
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/supabase-cli/node_modules/.bin/supabase" --version
       - name: Subir banco local de teste
         run: |
           node scripts/e2e-banco-local.mjs --json > "$RUNNER_TEMP/e2e-env.json"
@@ -133,15 +137,30 @@ jobs:
             console.log("Banco de teste: " + url);
           '
 
+      # O gate do build (scripts/check-supabase-build-env.mjs) só aceita a URL na forma
+      # https://<ref>.supabase.co: ele existe para o Vercel, que em 02/12 embutiu as
+      # VITE_* vazias e serviu tela branca. Aqui o build é o do banco local de teste e a
+      # URL é http://localhost:54531. VITE_BUILD_ENV_OVERRIDE_LOCAL e VITE_BUILD_ENV_MODO
+      # são lidos só pelo gate; o modo continua "production" (o gate usa esse modo para
+      # ler os mesmos arquivos .env do build). Vai para o GITHUB_ENV: os passos seguintes
+      # leem o mesmo ambiente.
+      - name: Marcar build do E2E com o banco local de teste
+        run: |
+          echo "VITE_BUILD_ENV_MODO=test" >> "$GITHUB_ENV"
+          echo "VITE_BUILD_ENV_OVERRIDE_LOCAL=$RUNNER_TEMP/e2e-env.json" >> "$GITHUB_ENV"
+
       - name: Export Supabase env (secrets → build e testes)
         env:
           S_URL: ${{ secrets.VITE_SUPABASE_URL }}
           S_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           S_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
         run: |
-          [ -n "$S_URL" ] && echo "VITE_SUPABASE_URL=$S_URL" >> "$GITHUB_ENV"
-          [ -n "$S_KEY" ] && echo "VITE_SUPABASE_PUBLISHABLE_KEY=$S_KEY" >> "$GITHUB_ENV"
-          [ -n "$S_REF" ] && echo "VITE_SUPABASE_PROJECT_ID=$S_REF" >> "$GITHUB_ENV"
+          # O banco local de teste (passo anterior) ja exportou VITE_SUPABASE_*; os
+          # segredos so preenchem o que faltar. Sem isso o segredo da nuvem sobrescrevia
+          # a URL local e o guard de baixo recusava o job.
+          [ -n "$S_URL" ] && [ -z "${VITE_SUPABASE_URL:-}" ] && echo "VITE_SUPABASE_URL=$S_URL" >> "$GITHUB_ENV"
+          [ -n "$S_KEY" ] && [ -z "${VITE_SUPABASE_PUBLISHABLE_KEY:-}" ] && echo "VITE_SUPABASE_PUBLISHABLE_KEY=$S_KEY" >> "$GITHUB_ENV"
+          [ -n "$S_REF" ] && [ -z "${VITE_SUPABASE_PROJECT_ID:-}" ] && echo "VITE_SUPABASE_PROJECT_ID=$S_REF" >> "$GITHUB_ENV"
           true
 
       - name: Build app
@@ -167,8 +186,11 @@ jobs:
               exit 1
               ;;
           esac
-          host=$(echo "$url" | sed -E 's#^https?://([^/]+).*#\1#')
-          if [ -n "$host" ] && ! getent hosts "$host" > /dev/null; then
+          host=$(echo "$url" | sed -E 's#^https?://([^/:]+).*#\1#')
+          # O banco local de teste responde nesta maquina (o passo anterior recusa qualquer
+          # banco que nao seja o local e imprime a URL quando o stack sobe). O `getent hosts`
+          # nao resolve `localhost` em todo runner; nuvem e host de fora continuam no DNS.
+          if [ -n "$host" ] && [ "$host" != "localhost" ] && [ "$host" != "127.0.0.1" ] && ! getent hosts "$host" > /dev/null; then
             echo "::error::VITE_SUPABASE_URL ($host) não resolve no DNS — esse projeto Supabase não existe mais; app e login E2E não funcionam contra ele (corrija o banco local de teste do job)."
             exit 1
           fi

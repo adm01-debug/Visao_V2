@@ -66,9 +66,20 @@ interface SignInResponse {
   user: { id: string; email?: string };
 }
 
+/**
+ * Ref do projeto Supabase a partir da URL. Antes só casava host
+ * `.supabase.co`: no banco local do CI (`http://localhost:54531`) o ref era
+ * `null`, o seed abortava com "Não foi possível extrair project ref" e toda
+ * rota autenticada caía em `/auth` por falta de sessão. Aceita qualquer host,
+ * como o `extractProjectRef` de `helpers/authSession.ts` já fazia.
+ */
 function extractRef(url: string): string | null {
-  const m = url.match(/^https?:\/\/([^.]+)\.supabase\.co/);
-  return m ? m[1] : null;
+  try {
+    const host = new URL(url).hostname;
+    return host ? host.split('.')[0] : null;
+  } catch {
+    return null;
+  }
 }
 
 function log(level: 'info' | 'warn' | 'error', msg: string) {
