@@ -402,12 +402,55 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: npm run db:exercise:healing-loop
 
+  # E220: prova de que as migrations do repo aplicam DO ZERO num Postgres 17
+  # temporario. Roda em todo PR (sem segredo): o container e descartavel e morre
+  # com o job. Nao usa continue-on-error nem || true — falha de migration
+  # reprova o PR. O job `db-guardrails` acima continua exigindo segredo e
+  # pulando quando ele falta; este nao pula.
+  migrations-from-scratch:
+    name: Migrations do zero (Postgres 17 temporário)
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # Versao principal do banco de producao (PostgreSQL 17.6), com as
+        # extensoes da plataforma (pg_cron, pg_net, supabase_vault) como no
+        # Supabase Cloud. Senha so deste container descartavel.
+        image: supabase/postgres:17.6.1.171
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_PASSWORD: scratch_ci_e220
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # Cliente psql na mesma versao do servidor (17), sem depender do psql
+      # antigo que vem na imagem do runner.
+      - name: Instalar cliente psql
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Aplicar todas as migrations do zero (reprova qualquer falha)
+        env:
+          PG_SCRATCH_URL: postgresql://supabase_admin:scratch_ci_e220@127.0.0.1:5432/postgres
+        run: node scripts/check-migrations-ci.mjs
+
   suite-gate:
     name: Suíte completa aprovada
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [static-analysis, unit-tests, e2e-tests, db-guardrails]
+    needs: [static-analysis, unit-tests, e2e-tests, db-guardrails, migrations-from-scratch]
     steps:
       - name: Verificar resultado dos jobs
         env:
@@ -415,6 +458,7 @@ jobs:
           UNIT_RESULT: ${{ needs.unit-tests.result }}
           E2E_RESULT: ${{ needs.e2e-tests.result }}
           DB_RESULT: ${{ needs.db-guardrails.result }}
+          MIGRATIONS_RESULT: ${{ needs.migrations-from-scratch.result }}
           IS_DRAFT: ${{ github.event.pull_request.draft }}
           INTERFACE: ${{ needs.static-analysis.outputs.interface }}
         run: |
@@ -423,6 +467,7 @@ jobs:
           echo "unit-tests:      $UNIT_RESULT"
           echo "e2e-tests:       $E2E_RESULT"
           echo "db-guardrails:   $DB_RESULT"
+          echo "migrations-from-scratch: $MIGRATIONS_RESULT"
 
           failed=0
 
@@ -460,6 +505,14 @@ jobs:
             failed=1
           fi
 
+          # Migrations do zero (E220): sem segredo, roda em todo PR nao-rascunho.
+          # success = todas as migrations aplicadas num Postgres 17 temporario.
+          # Qualquer outro resultado (inclusive skipped) bloqueia o merge: este
+          # job e a unica prova real de que a migration da PR aplica em banco novo.
+          if [ "$MIGRATIONS_RESULT" != "success" ]; then
+            echo "::error::Migrations do zero terminaram como '$MIGRATIONS_RESULT' — merge bloqueado."
+            failed=1
+          fi
 
           if [ "$failed" -ne 0 ]; then
             {
@@ -471,6 +524,7 @@ jobs:
               echo "| unit-tests | $UNIT_RESULT |"
               echo "| e2e-tests (smoke Playwright) | $E2E_RESULT |"
               echo "| db-guardrails (definer + RLS) | $DB_RESULT |"
+              echo "| migrations-from-scratch (Postgres 17 temporário) | $MIGRATIONS_RESULT |"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
