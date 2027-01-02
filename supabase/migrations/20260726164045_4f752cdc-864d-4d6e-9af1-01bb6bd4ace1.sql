@@ -2,6 +2,7 @@
 -- Onda 112 — Detecção de relógio descalibrado (clock skew) por câmera
 -- ============================================================
 
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE public.camera_clock_skew_runs (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at            timestamptz NOT NULL DEFAULT now(),

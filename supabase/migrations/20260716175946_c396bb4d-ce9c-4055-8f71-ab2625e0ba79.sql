@@ -1,6 +1,7 @@
 -- Wave 11: dedicated edge_cache table with per-namespace TTL + cache hit metrics.
 -- Isolated from idempotency_keys so cache retention and access don't conflict with idempotency semantics.
 
+-- lint-ignore: R9 tabela interna: so service_role escreve e le, sem dono
 CREATE TABLE IF NOT EXISTS public.edge_cache (
   key TEXT PRIMARY KEY,
   namespace TEXT NOT NULL,

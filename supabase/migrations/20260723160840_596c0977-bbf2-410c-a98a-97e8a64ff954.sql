@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.edge_function_error_audit (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   function_name TEXT NOT NULL,

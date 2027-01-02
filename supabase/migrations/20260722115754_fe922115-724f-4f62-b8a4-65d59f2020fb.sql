@@ -1,5 +1,6 @@
 
 -- 1) Tabela append-only
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.camera_vault_audit (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   actor_id UUID,

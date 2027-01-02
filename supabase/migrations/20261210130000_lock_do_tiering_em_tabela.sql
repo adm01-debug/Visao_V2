@@ -17,6 +17,7 @@
 
 BEGIN;
 
+-- lint-ignore: R9 tabela interna: so service_role escreve e le, sem dono
 CREATE TABLE IF NOT EXISTS public.service_locks (
   key bigint PRIMARY KEY,
   acquired_at timestamptz NOT NULL DEFAULT now(),

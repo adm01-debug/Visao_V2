@@ -1,4 +1,5 @@
 
+-- lint-ignore: R9 tabela anterior a R9: divida declarada em docs/estado/separacao-de-dados-e122.md
 CREATE TABLE IF NOT EXISTS public.media_forget_audit (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   requested_by UUID NOT NULL,

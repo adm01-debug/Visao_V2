@@ -3,18 +3,46 @@
 Ler ao mexer em câmeras, evidências, zonas, alarmes, colaboração, retenção ou qualquer tela nova.
 Regras curtas em `AGENTS.md`.
 
-## 1. Multi-tenant: `organization_id` em tudo
+## 1. Dono do dado: toda tabela nova nasce com dono e com policy que o respeita
 
-O isolamento do produto é por `organization_id` (70 ocorrências no schema tipado,
-`src/integrations/supabase/types.ts`). Toda tabela nova:
+O isolamento do produto e por dono do dado. Cada tabela nova em `public` declara
+**uma** coluna de dono e uma policy que a usa como condicao de acesso:
 
-1. nasce com a coluna `organization_id`;
-2. nasce com RLS habilitado e policy que filtra pela organização do usuário autenticado;
-3. nasce com `GRANT` explícito para `authenticated`/`service_role`.
+| Caso                    | Coluna de dono          | Policy de referencia                                              |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------- |
+| Dado de uma organizacao | `organization_id`       | `organization_id IN (SELECT public.collab_user_orgs(auth.uid()))` |
+| Dado de uma pessoa      | `user_id`               | `user_id = auth.uid()`                                            |
+| Registro de quem agiu   | `user_id` ou `owner_id` | leitura pelo proprio autor, escrita so por `service_role`         |
 
-Os três são cobrados por `npm run check:migrations` (R1/R2) e pelo check obrigatório
-`Guardrails de banco` na PR. Policy irrestrita, policy ligada a `PUBLIC` e função
-`SECURITY DEFINER` exposta a `anon` **falham o merge** — não tente contornar com `lint-ignore`.
+Toda tabela nova tambem:
+
+1. nasce com RLS habilitado;
+2. nasce com `GRANT` explicito para `authenticated`/`service_role`;
+3. nasce com `created_at`/`updated_at` quando o dado muda.
+
+Os itens sao cobrados por `npm run check:migrations`:
+
+- **R1** — tabela sem RLS;
+- **R2** — tabela sem GRANT;
+- **R9** — tabela sem coluna de dono (`user_id`, `owner_id`, `organization_id`,
+  `owner_org_id`, `org_id`) **ou** com a coluna mas sem nenhuma policy cujo
+  `USING`/`WITH CHECK` cite a coluna (policy que so checa papel nao separa dado
+  de ninguem e nao conta).
+
+Tabela interna — catalogo, fila de sistema, log de infraestrutura que nao tem
+dono por natureza — se justifica na propria linha, com motivo escrito:
+
+```sql
+-- lint-ignore: R9 fila de sistema: so service_role escreve e le, nao ha dono
+```
+
+Policy irrestrita, policy ligada a `PUBLIC` e funcao `SECURITY DEFINER` exposta
+a `anon` **falham o merge** — nao tente contornar com `lint-ignore`.
+
+As tabelas anteriores a esta regra que ainda nao declaram dono estao listadas em
+[separacao-de-dados-e122.md](../estado/separacao-de-dados-e122.md), com o motivo
+de cada uma e a ordem de migracao. Migrar dado existente e etapa propria, com
+aprovacao — a R9 nao retroage e nao muda policy nem coluna do que ja esta no ar.
 
 ## 2. Credencial de câmera: só pela vault
 

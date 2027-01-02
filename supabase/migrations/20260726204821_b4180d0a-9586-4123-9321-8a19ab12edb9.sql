@@ -2,6 +2,7 @@
 -- Onda 128 — Convites e governança da rede colaborativa
 -- =============================================================
 
+-- lint-ignore: R9 rede colaborativa: dono e a org; divida declarada na E122, migrar antes das outras
 CREATE TABLE public.collab_invitations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   network_id uuid NOT NULL REFERENCES public.collab_networks(id) ON DELETE CASCADE,

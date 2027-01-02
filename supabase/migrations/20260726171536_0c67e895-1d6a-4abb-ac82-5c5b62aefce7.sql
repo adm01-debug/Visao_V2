@@ -4,6 +4,7 @@
 -- veredito) vive em src/lib/rootCauseCorrelation.ts, fonte única de verdade.
 -- =====================================================================
 
+-- lint-ignore: R9 historico de execucao de rotina (sem dono por natureza)
 CREATE TABLE public.root_cause_correlation_runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ran_at timestamptz NOT NULL DEFAULT now(),
