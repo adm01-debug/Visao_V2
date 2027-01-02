@@ -174,14 +174,15 @@ jobs:
           # refs/remotes/origin/main; nesse caso `git log origin/main` cai no
           # FETCH_HEAD e devolve a PONTA da main, nao o commit do arquivo. Uma
           # entrega recente que mexe em qualquer arquivo do repo fazia a leitura
-          # cair nela. Fixar o sha do fetch e olhar so' a criacao do arquivo.
+          # cair nela. Fixar o sha do fetch e olhar so' este arquivo: vale a ULTIMA
+          # entrega que mexeu nele, porque e' o conteudo dela que vai ao banco.
           base="$(git rev-parse FETCH_HEAD)"
-          sha_main="$(git log -1 --format=%H "${base}" --diff-filter=A -- "supabase/migrations/${MIGRATION}")"
+          sha_main="$(git log -1 --format=%H "${base}" -- "supabase/migrations/${MIGRATION}")"
           if [[ -z "${sha_main}" ]]; then
-            echo "::error::nao achei o commit da main que trouxe supabase/migrations/${MIGRATION}."
+            echo "::error::nao achei o commit da main com supabase/migrations/${MIGRATION}."
             exit 1
           fi
-          echo "commit que trouxe o arquivo para a main: ${sha_main}"
+          echo "ultimo commit da main que mexeu no arquivo: ${sha_main}"
           entrega="$(gh api "repos/${REPO}/commits/${sha_main}/pulls" \
             --jq '[.[] | select(.merged_at != null)][0] // empty' 2>/dev/null || true)"
           if [[ -z "${entrega}" ]]; then
