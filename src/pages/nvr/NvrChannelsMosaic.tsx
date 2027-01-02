@@ -11,6 +11,8 @@ import {
   AlertTriangle,
   ArrowUpDown,
   Bookmark,
+  FileDown,
+  FileText,
   LayoutGrid,
   Maximize2,
   Pause,
@@ -55,6 +57,8 @@ export interface NvrChannelsMosaicProps {
   hasDefault: boolean;
   onSaveAsDefault: () => void;
   onRestoreDefault: () => void;
+  onExportCSV: () => void;
+  onExportPDF: () => void;
   channelErrors: Record<string, string>;
   channelRetrying: Record<string, boolean>;
   statusBadge: (status: string | null) => ReactNode;
@@ -86,6 +90,8 @@ export function NvrChannelsMosaic({
   hasDefault,
   onSaveAsDefault,
   onRestoreDefault,
+  onExportCSV,
+  onExportPDF,
   channelErrors,
   channelRetrying,
   statusBadge,
@@ -210,6 +216,26 @@ export function NvrChannelsMosaic({
               title={hasDefault ? 'Restaurar padrão salvo' : 'Nenhum padrão salvo'}
             >
               <RotateCcw className="h-4 w-4" />
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onExportCSV}
+              disabled={all.length === 0}
+              aria-label="Exportar status dos canais em CSV"
+              title="Exportar CSV com status dos canais"
+            >
+              <FileText className="h-4 w-4" />
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onExportPDF}
+              disabled={all.length === 0}
+              aria-label="Exportar status dos canais em PDF"
+              title="Exportar PDF com status dos canais"
+            >
+              <FileDown className="h-4 w-4" />
             </Button>
           </div>
         </div>
