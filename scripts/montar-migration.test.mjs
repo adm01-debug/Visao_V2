@@ -49,3 +49,23 @@ test('recusa arquivo que controla a transação de outro jeito', () => {
   assert.throws(() => corpoSemTransacao('BEGIN;\nROLLBACK;\nCOMMIT;\n'), /outro controle/);
   assert.throws(() => corpoSemTransacao('BEGIN;\n\\! ls\nCOMMIT;\n'), /psql/);
 });
+
+test('aceita fim em COMMIT;, commit; ou comentário na última linha', () => {
+  const minusculas = SQL.replace('BEGIN;\nCREATE', 'begin;\nCREATE').replace('COMMIT;', 'commit;');
+  const comentada = `${SQL}-- fim`;
+  const naMesmaLinha = SQL.replace('COMMIT;', 'COMMIT; -- fim');
+  for (const texto of [SQL, minusculas, comentada, naMesmaLinha]) {
+    assert.ok(!/^commit;/im.test(corpoSemTransacao(texto)));
+    assert.ok(montar('aplicar', ARQ, texto, sha(texto)).trimEnd().endsWith('COMMIT;'));
+  }
+});
+
+test('pares seguidos viram uma transação só; comando entre eles é recusado', () => {
+  const dois = 'begin;\nSELECT 1;\ncommit;\n\n-- meio\nbegin;\nSELECT 2;\ncommit;\n';
+  const corpo = corpoSemTransacao(dois);
+  assert.ok(!/^(begin|commit);/im.test(corpo));
+  assert.ok(corpo.indexOf('SELECT 1;') < corpo.indexOf('SELECT 2;'));
+  assert.throws(() => corpoSemTransacao(dois.replace('-- meio', 'SELECT 3;')), /fora do par/);
+  assert.throws(() => corpoSemTransacao('BEGIN;\nBEGIN;\nCOMMIT;\nCOMMIT;\n'), /nessa ordem/);
+  assert.throws(() => corpoSemTransacao('BEGIN;\nCOMMIT;\nBEGIN;\n'), /nessa ordem/);
+});

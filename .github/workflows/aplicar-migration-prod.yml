@@ -13,6 +13,8 @@
 #   - recusa versao repetida (20261229170000 tinha dois arquivos e o
 #     limpar_dados_arquiva nunca rodou, porque o numero ja estava no registro)
 #   - recusa arquivo que apaga tabela/coluna
+#   - modo conferir (padrao) valida e le o registro sem escrever; aplicar grava
+#     o DDL e o registro na mesma transacao
 #
 # ESCOPO MINIMO: aplica UM arquivo por vez, sempre o que esta commitado no git.
 #
@@ -28,9 +30,15 @@ on:
       migration:
         description: 'Arquivo em supabase/migrations/ (ex.: 20261229170000_procedencia_no_atestado.sql)'
         required: true
-      confirmacao:
-        description: 'Digite APLICAR para confirmar que esta migration deve rodar em producao'
+      modo:
+        description: 'conferir: faz todas as validacoes e le o registro, sem escrever. aplicar: grava'
         required: true
+        default: conferir
+        type: choice
+        options: [conferir, aplicar]
+      confirmacao:
+        description: 'So no modo aplicar: digite APLICAR para esta migration rodar em producao'
+        required: false
 
 defaults:
   run:
@@ -46,6 +54,10 @@ concurrency:
   # Duas aplicacoes simultaneas no mesmo banco nao podem se cruzar.
   group: aplicar-migration-prod
   cancel-in-progress: false
+
+env:
+  # Identificador publico do projeto de producao, o mesmo do migrations-producao.yml.
+  PROJETO: pmzxbffnbenkmzpnbehb
 
 jobs:
   # Ambiente que nao existe e' criado pelo GitHub no primeiro uso, SEM revisor, e
@@ -92,8 +104,17 @@ jobs:
         env:
           MIGRATION: ${{ inputs.migration }}
           CONFIRMACAO: ${{ inputs.confirmacao }}
+          MODO: ${{ inputs.modo }}
         run: |
-          if [[ "${CONFIRMACAO}" != "APLICAR" ]]; then
+          if [[ ! "${PROJETO}" =~ ^[a-z]{20}$ ]]; then
+            echo "::error::identificador do projeto fora do formato (20 letras minusculas). Nada foi executado no banco."
+            exit 1
+          fi
+          if [[ "${MODO}" != "conferir" && "${MODO}" != "aplicar" ]]; then
+            echo "::error::modo desconhecido. Use conferir ou aplicar. Nada foi executado no banco."
+            exit 1
+          fi
+          if [[ "${MODO}" == "aplicar" && "${CONFIRMACAO}" != "APLICAR" ]]; then
             echo "::error::confirmacao diferente de APLICAR. Nada foi executado no banco."
             exit 1
           fi
@@ -118,7 +139,12 @@ jobs:
         env:
           MIGRATION: ${{ inputs.migration }}
         run: |
-          git fetch --no-tags --depth=1 origin main
+          # Sem --depth: um fetch raso corta o historico que o passo seguinte percorre.
+          git fetch --no-tags origin main
+          if ! git diff --quiet FETCH_HEAD HEAD -- scripts/montar-migration.mjs; then
+            echo "::error::scripts/montar-migration.mjs neste ref difere do que esta na main. Dispare da main."
+            exit 1
+          fi
           blob_main="$(git rev-parse --verify --quiet "FETCH_HEAD:supabase/migrations/${MIGRATION}" || true)"
           blob_ref="$(git rev-parse "HEAD:supabase/migrations/${MIGRATION}")"
           if [[ -z "${blob_main}" ]]; then
@@ -148,14 +174,15 @@ jobs:
           # refs/remotes/origin/main; nesse caso `git log origin/main` cai no
           # FETCH_HEAD e devolve a PONTA da main, nao o commit do arquivo. Uma
           # entrega recente que mexe em qualquer arquivo do repo fazia a leitura
-          # cair nela. Fixar o sha do fetch e olhar so' a criacao do arquivo.
+          # cair nela. Fixar o sha do fetch e olhar so' este arquivo: vale a ULTIMA
+          # entrega que mexeu nele, porque e' o conteudo dela que vai ao banco.
           base="$(git rev-parse FETCH_HEAD)"
-          sha_main="$(git log -1 --format=%H "${base}" --diff-filter=A -- "supabase/migrations/${MIGRATION}")"
+          sha_main="$(git log -1 --format=%H "${base}" -- "supabase/migrations/${MIGRATION}")"
           if [[ -z "${sha_main}" ]]; then
-            echo "::error::nao achei o commit da main que trouxe supabase/migrations/${MIGRATION}."
+            echo "::error::nao achei o commit da main com supabase/migrations/${MIGRATION}."
             exit 1
           fi
-          echo "commit que trouxe o arquivo para a main: ${sha_main}"
+          echo "ultimo commit da main que mexeu no arquivo: ${sha_main}"
           entrega="$(gh api "repos/${REPO}/commits/${sha_main}/pulls" \
             --jq '[.[] | select(.merged_at != null)][0] // empty' 2>/dev/null || true)"
           if [[ -z "${entrega}" ]]; then
@@ -215,40 +242,53 @@ jobs:
           fi
           echo "sem DROP executavel no arquivo."
 
-      # O Visao_V2 nao tem SUPABASE_DB_URL (conexao psql); tem o token e o
-      # project ref. O Management API roda como owner do projeto e executa o
-      # script inteiro em transacao implicita: erro em qualquer ponto desfaz
-      # tudo, e o HTTP != 2xx e' a prova de que nada foi aplicado.
+      # Mesmo montador do migrations-producao.yml: tira o BEGIN/COMMIT do arquivo e
+      # poe o DDL e o registro numa transacao so'. Roda tambem no modo conferir,
+      # para o arquivo recusado aparecer antes do dia de aplicar.
+      - name: Montar o pedido
+        env:
+          MIGRATION: ${{ inputs.migration }}
+        run: |
+          node --test scripts/montar-migration.test.mjs
+          sha="$(sha256sum "supabase/migrations/${MIGRATION}" | cut -d' ' -f1)"
+          node scripts/montar-migration.mjs aplicar "${MIGRATION}" "${sha}" > "${RUNNER_TEMP}/aplicar.sql"
+          node scripts/montar-migration.mjs conferir "${MIGRATION}" "${sha}" > "${RUNNER_TEMP}/conferir.sql"
+          echo "- sha256 do arquivo: \`${sha}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # O Visao_V2 nao tem SUPABASE_DB_URL (conexao psql); tem o token. O
+      # Management API roda como owner do projeto.
       - name: Conferir credenciais e o registro antes
         env:
           ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
           MIGRATION: ${{ inputs.migration }}
         run: |
-          if [[ -z "${ACCESS_TOKEN:-}" || -z "${PROJECT_REF:-}" ]]; then
-            echo "::error::faltam SUPABASE_ACCESS_TOKEN ou VITE_SUPABASE_PROJECT_ID. Sem eles nao da para aplicar nem registrar."
+          if [[ -z "${ACCESS_TOKEN:-}" ]]; then
+            echo "::error::falta o SUPABASE_ACCESS_TOKEN. Sem ele nao da para aplicar nem registrar."
             exit 1
           fi
-          echo "projeto: ${PROJECT_REF}"
+          echo "projeto: ${PROJETO}"
           versao="${MIGRATION%%_*}"
-          consulta="select coalesce(string_agg(version || ':' || name, ', '), '') from supabase_migrations.schema_migrations;"
+          consulta="select count(*) as total, count(*) filter (where version = '${versao}') as ja from supabase_migrations.schema_migrations;"
           jq -Rn --arg q "${consulta}" '{query: $q}' > "${RUNNER_TEMP}/q.json"
           http=$(curl -sS -o "${RUNNER_TEMP}/antes.json" -w '%{http_code}' \
-            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -X POST "https://api.supabase.com/v1/projects/${PROJETO}/database/query" \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
             -H "Content-Type: application/json" \
             --data-binary @"${RUNNER_TEMP}/q.json")
-          if [[ "${http}" != "200" ]]; then
+          if [[ "${http}" != "200" && "${http}" != "201" ]]; then
             jq -r '.message // .' "${RUNNER_TEMP}/antes.json" 2>/dev/null || cat "${RUNNER_TEMP}/antes.json"
             echo "::error::nao consegui ler o registro (HTTP ${http}). Nada aplicado."
             exit 1
           fi
-          registradas="$(jq -r '.[0].string_agg // ""' "${RUNNER_TEMP}/antes.json" 2>/dev/null || jq -r '.[0] | to_entries[0].value' "${RUNNER_TEMP}/antes.json")"
-          total="$(printf '%s' "${registradas}" | tr ',' '\n' | grep -c . || true)"
+          total="$(jq -r '.[0].total // ""' "${RUNNER_TEMP}/antes.json")"
+          ja="$(jq -r '.[0].ja // ""' "${RUNNER_TEMP}/antes.json")"
+          if [[ ! "${total}" =~ ^[0-9]+$ || ! "${ja}" =~ ^[0-9]+$ ]]; then
+            echo "::error::resposta inesperada ao ler o registro. Nada aplicado."
+            exit 1
+          fi
           echo "versoes registradas: ${total}"
-          if printf '%s' "${registradas}" | tr ',' '\n' | grep -q "^${versao}:"; then
-            ja="$(printf '%s' "${registradas}" | tr ',' '\n' | grep "^${versao}:" | sed 's/^ *//')"
-            echo "::error::a versao ${versao} ja esta no registro do banco (${ja}). Se o DDL desta entrega nao foi aplicado, corrija o numero do arquivo; nao reaplique."
+          if [[ "${ja}" != "0" ]]; then
+            echo "::error::a versao ${versao} ja esta no registro do banco. Se o DDL desta entrega nao foi aplicado, corrija o numero do arquivo; nao reaplique."
             exit 1
           fi
           {
@@ -259,76 +299,55 @@ jobs:
             echo "- versao ${versao}: ausente (livre)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Aplicar e registrar em passos separados: o corpo do arquivo roda sozinho
-      # numa transacao implicita do Management API, e o registro e' um segundo
-      # comando. Juntos, um INSERT que falhasse desfaria o DDL inteiro e o job
-      # diria "falhou" sem que se soubesse o que ficou no banco.
-      - name: Aplicar o arquivo
-        env:
-          ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
+      - name: Resumo do modo conferir
+        if: inputs.modo == 'conferir'
         run: |
-          jq -Rs '{query: .}' "supabase/migrations/${{ inputs.migration }}" > "${RUNNER_TEMP}/corpo.json"
-          http=$(curl -sS -o "${RUNNER_TEMP}/resp.json" -w '%{http_code}' \
-            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
-            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data-binary @"${RUNNER_TEMP}/corpo.json")
-          if [[ "${http}" != "200" && "${http}" != "201" ]]; then
-            jq -r '.message // .' "${RUNNER_TEMP}/resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/resp.json"
-            echo "::error::Management API respondeu HTTP ${http}. Nada foi aplicado (transacao implicita)."
-            exit 1
-          fi
-          echo "arquivo aplicado (HTTP ${http}). Registro ainda pendente: passo seguinte."
+          echo "modo conferir: validacoes e leitura do registro concluidas. Nada foi escrito." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Registrar no ledger (schema_migrations)
+      # DDL e registro no MESMO pedido e na mesma transacao: erro em qualquer
+      # ponto desfaz tudo, e nao ha' janela com a mudanca aplicada sem registro.
+      - name: Aplicar e registrar
+        if: inputs.modo == 'aplicar'
         env:
           ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
           MIGRATION: ${{ inputs.migration }}
         run: |
+          enviar() {
+            jq -Rs '{query: .}' "$1" > "${RUNNER_TEMP}/corpo.json"
+            curl -sS -o "${RUNNER_TEMP}/resp.json" -w '%{http_code}' \
+              -X POST "https://api.supabase.com/v1/projects/${PROJETO}/database/query" \
+              -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              --data-binary @"${RUNNER_TEMP}/corpo.json"
+          }
           versao="${MIGRATION%%_*}"
-          nome="$(basename "${MIGRATION}" .sql)"
-          nome="${nome#"${versao}"_}"
-          sql="insert into supabase_migrations.schema_migrations (version, name) values ('${versao}', '${nome}') on conflict (version) do nothing;"
-          echo "registrando versao ${versao} (${nome})"
-          jq -Rn --arg q "${sql}" '{query: $q}' > "${RUNNER_TEMP}/ledger.json"
-          http=$(curl -sS -o "${RUNNER_TEMP}/ledger-resp.json" -w '%{http_code}' \
-            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
-            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data-binary @"${RUNNER_TEMP}/ledger.json")
+          incerto="Nao reaplique antes de ver se a versao ${versao} esta no registro (modo conferir): DDL e registro entram juntos ou nao entram."
+          http=$(enviar "${RUNNER_TEMP}/aplicar.sql") || { echo "::error::sem resposta do Management API. ${incerto}"; exit 1; }
           if [[ "${http}" != "200" && "${http}" != "201" ]]; then
-            jq -r '.message // .' "${RUNNER_TEMP}/ledger-resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/ledger-resp.json"
-            echo "::error::HTTP ${http} ao registrar a versao ${versao}. DDL aplicada; registro PENDENTE. Rode: ${sql}"
+            jq -r '.message // .' "${RUNNER_TEMP}/resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/resp.json"
+            echo "::error::Management API respondeu HTTP ${http}. ${incerto}"
             exit 1
           fi
-          # Fecha o passo com prova: a versao tem que estar la'.
-          confere="select version from supabase_migrations.schema_migrations where version = '${versao}';"
-          jq -Rn --arg q "${confere}" '{query: $q}' > "${RUNNER_TEMP}/confere.json"
-          http=$(curl -sS -o "${RUNNER_TEMP}/confere-resp.json" -w '%{http_code}' \
-            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
-            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data-binary @"${RUNNER_TEMP}/confere.json")
-          registrada="$(jq -r 'if type=="array" then (.[0].version // "") else "" end' "${RUNNER_TEMP}/confere-resp.json" 2>/dev/null || true)"
-          if [[ "${registrada}" != "${versao}" ]]; then
-            echo "::error::versao ${versao} nao aparece no registro depois do insert (HTTP ${http}). DDL aplicada; registro PENDENTE."
+          # Fecha o passo com prova: o registro guarda o mesmo conteudo da main.
+          http=$(enviar "${RUNNER_TEMP}/conferir.sql") || http=000
+          if [[ "${http}" != "200" && "${http}" != "201" ]]; then
+            jq -r '.message // .' "${RUNNER_TEMP}/resp.json" 2>/dev/null || cat "${RUNNER_TEMP}/resp.json"
+            echo "::error::a conferencia do registro falhou (HTTP ${http}). ${incerto}"
             exit 1
           fi
-          echo "registro confere: versao ${versao} registrada."
+          echo "registro confere: versao ${versao} registrada com o conteudo da main."
 
       - name: Resumo do depois
+        if: inputs.modo == 'aplicar'
         env:
           ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROJECT_REF: ${{ secrets.VITE_SUPABASE_PROJECT_ID }}
           MIGRATION: ${{ inputs.migration }}
         run: |
           versao="${MIGRATION%%_*}"
           sql="select (select count(*) from supabase_migrations.schema_migrations) as versoes, (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','extensions')) as funcoes, (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r') as tabelas;"
           jq -Rn --arg q "${sql}" '{query: $q}' > "${RUNNER_TEMP}/depois.json"
           curl -sS -o "${RUNNER_TEMP}/depois-resp.json" \
-            -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/database/query" \
+            -X POST "https://api.supabase.com/v1/projects/${PROJETO}/database/query" \
             -H "Authorization: Bearer ${ACCESS_TOKEN}" \
             -H "Content-Type: application/json" \
             --data-binary @"${RUNNER_TEMP}/depois.json"
