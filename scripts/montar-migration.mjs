@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Monta o SQL de UMA migration para o fluxo `migrations-producao.yml`.
+ * Monta o SQL de UMA migration para os fluxos `migrations-producao.yml` e `aplicar-migration-prod.yml`.
  *
- * O arquivo do repositório traz o próprio BEGIN/COMMIT. Aqui esse par sai, e o conteúdo vai na mesma
+ * O arquivo do repositório traz o próprio BEGIN/COMMIT. Aqui ele sai, e o conteúdo vai na mesma
  * transação do registro em `supabase_migrations.schema_migrations`: ou entra tudo, ou nada.
  *
  * Uso: node scripts/montar-migration.mjs <simular|aplicar|conferir> <arquivo.sql> <sha256>
@@ -17,22 +17,33 @@ const SHA = /^[0-9a-f]{64}$/;
 const soComentario = (trecho) =>
   trecho.split('\n').every((linha) => !linha.trim() || linha.trimStart().startsWith('--'));
 
-/** Tira o par BEGIN/COMMIT de fora. Recusa arquivo que controle a transação de outro jeito. */
+/**
+ * Tira os pares BEGIN/COMMIT. Vários pares seguidos, só com comentário entre eles, viram uma
+ * transação só. Recusa arquivo que controle a transação de outro jeito.
+ */
 export function corpoSemTransacao(sql) {
-  const abre = [...sql.matchAll(/^BEGIN;[ \t]*$/gm)];
-  const fecha = [...sql.matchAll(/^COMMIT;[ \t]*$/gm)];
-  if (abre.length !== 1 || fecha.length !== 1 || abre[0].index > fecha[0].index)
+  const marcas = [...sql.matchAll(/^(BEGIN|COMMIT);[ \t]*(?:--.*)?$/gim)];
+  const alternadas = marcas.every(
+    (m, i) => m[1].toUpperCase() === (i % 2 === 0 ? 'BEGIN' : 'COMMIT')
+  );
+  if (!marcas.length || marcas.length % 2 || !alternadas)
     throw new Error('o arquivo precisa ter um BEGIN; e um COMMIT;, nessa ordem');
-  const antes = sql.slice(0, abre[0].index);
-  const meio = sql.slice(abre[0].index + abre[0][0].length, fecha[0].index);
-  const depois = sql.slice(fecha[0].index + fecha[0][0].length);
-  if (!soComentario(antes) || !soComentario(depois))
+  // Índices pares ficam fora dos pares; ímpares, dentro.
+  const trechos = [];
+  let lido = 0;
+  for (const m of marcas) {
+    trechos.push(sql.slice(lido, m.index));
+    lido = m.index + m[0].length;
+  }
+  trechos.push(sql.slice(lido));
+  if (!trechos.filter((_, i) => i % 2 === 0).every(soComentario))
     throw new Error('há comando fora do par BEGIN/COMMIT');
+  const meio = trechos.filter((_, i) => i % 2 === 1).join('');
   const semCorpos = meio.replace(/\$([a-z0-9_]*)\$[\s\S]*?\$\1\$/gi, '');
   if (/^\s*(begin|commit|rollback|end|abort|start\s+transaction)\s*;/im.test(semCorpos))
     throw new Error('há outro controle de transação dentro do arquivo');
   if (/^\s*\\/m.test(semCorpos)) throw new Error('comando do psql não é aceito');
-  return antes + meio + depois;
+  return trechos.join('');
 }
 
 export function montar(modo, arquivo, conteudo, sha) {
