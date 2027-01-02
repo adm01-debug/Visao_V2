@@ -19,8 +19,11 @@ const soComentario = (trecho) =>
 
 /** Tira o par BEGIN/COMMIT de fora. Recusa arquivo que controle a transação de outro jeito. */
 export function corpoSemTransacao(sql) {
-  const abre = [...sql.matchAll(/^BEGIN;[ \t]*$/gm)];
-  const fecha = [...sql.matchAll(/^COMMIT;[ \t]*$/gm)];
+  // O SQL não diferencia maiúsculas: `begin;`/`commit;` do arquivo original da
+  // 20270101060000 davam "há comando fora do par BEGIN/COMMIT" e pediam PR só
+  // para trocar a caixa. O par montado pelo fluxo continua em maiúsculas.
+  const abre = [...sql.matchAll(/^BEGIN;[ \t]*(?:--.*)?$/gim)];
+  const fecha = [...sql.matchAll(/^COMMIT;[ \t]*(?:--.*)?$/gim)];
   if (abre.length !== 1 || fecha.length !== 1 || abre[0].index > fecha[0].index)
     throw new Error('o arquivo precisa ter um BEGIN; e um COMMIT;, nessa ordem');
   const antes = sql.slice(0, abre[0].index);

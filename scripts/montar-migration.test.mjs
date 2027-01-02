@@ -49,3 +49,11 @@ test('recusa arquivo que controla a transação de outro jeito', () => {
   assert.throws(() => corpoSemTransacao('BEGIN;\nROLLBACK;\nCOMMIT;\n'), /outro controle/);
   assert.throws(() => corpoSemTransacao('BEGIN;\n\\! ls\nCOMMIT;\n'), /psql/);
 });
+
+test('aceita fim em COMMIT;, commit; ou comentário na última linha', () => {
+  const baixo = SQL.replace('BEGIN;', 'begin;').replace('COMMIT;', 'commit;');
+  assert.equal(corpoSemTransacao(baixo), corpoSemTransacao(SQL));
+  assert.ok(montar('aplicar', ARQ, baixo, sha(baixo)).trimEnd().endsWith('COMMIT;'));
+  const comentarioNoFim = SQL.replace('COMMIT;\n', 'COMMIT; -- fim\n');
+  assert.ok(montar('aplicar', ARQ, comentarioNoFim, sha(comentarioNoFim)).includes('-- fim'));
+});
