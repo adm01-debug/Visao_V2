@@ -7,7 +7,12 @@ import { describe, expect, it } from 'vitest';
  */
 const TELAS = {
   'src/pages/DashboardV2.tsx': ['alerts'],
-  'src/pages/AnalyticsPage.tsx': ['alerts', 'analysis_history', 'recognition_logs'],
+  'src/pages/AnalyticsPage.tsx': [
+    'alerts',
+    'analysis_history',
+    'recognition_logs',
+    'plate_detections',
+  ],
   'src/pages/WeeklyReportPage.tsx': ['recognition_logs'],
   'src/components/RecognitionAnalytics.tsx': ['recognition_logs'],
   'src/components/HeatmapVisualization.tsx': ['zone_events', 'recognition_logs'],

@@ -1109,7 +1109,11 @@ Deno.serve(async (req: Request) => {
           supabase.from('cameras').select('id', { head: true, count: 'exact' }),
           supabase.from('alerts').select('id', { head: true, count: 'exact' }).eq('is_read', false),
           supabase.from('zones').select('id', { head: true, count: 'exact' }),
-          supabase.from('rules').select('id', { head: true, count: 'exact' }).eq('is_active', true),
+          supabase
+            .from('rules')
+            .select('id', { head: true, count: 'exact' })
+            .eq('is_active', true)
+            .is('archived_at', null),
         ]);
       const { data: recentAlerts, error: raErr } = await supabase
         .from('alerts')
